@@ -68,6 +68,7 @@ def main(version):
         deck.add_note(note)
         n += 1
     media = [os.path.join(ROOT, "media", x) for x in sorted(os.listdir(os.path.join(ROOT, "media")))]
+    os.makedirs(os.path.join(ROOT, "dist"), exist_ok=True)
     out = os.path.join(ROOT, "dist", f"speak-engineer-v{version}.apkg")
     genanki.Package(deck, media_files=media).write_to_file(out)
     print(f"{out}: {n} notes in {len(cats)} categories")

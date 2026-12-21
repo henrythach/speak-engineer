@@ -1,0 +1,75 @@
+# Speak Engineer
+
+An Anki deck of general software engineering vocabulary, so the owner can ask people and coding agents for exactly what they mean ("you can only ask for what you can imagine"). Every card has an animated illustration.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `words/NN-category.yaml` | One file per category, built in filename order. The deck content. |
+| `lib/art.py` | Illustration library. Turns each word's `art:` recipe into one self-contained animated SVG. |
+| `templates/` | Card HTML (3 card types) and `style.css`. |
+| `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
+| `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
+| `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
+| `.github/workflows/release.yml` | Builds on every push; a `v*` tag publishes a GitHub Release with the `.apkg`. |
+
+## Commands
+
+```bash
+pip install -r requirements.txt
+python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
+python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
+```
+
+Release: `git tag vX.Y && git push origin vX.Y`. Never commit `.apkg` files; `dist/` is ignored.
+
+## Update-safety rules (do not break)
+
+People import new releases over old ones. Anki matches notes by GUID and refuses updates when the note type changes.
+
+1. Never change or reuse a word's `id`. GUID = `genanki.guid_for("speak-engineer", id)`.
+2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`.
+3. `MyNotes` is the user's own field; the build always writes it empty and Anki keeps the user's copy.
+4. Wording, illustrations, CSS and template HTML changes are safe.
+
+## Word entry schema
+
+```yaml
+- id: debounce                 # permanent, kebab-case, unique across ALL files
+  term: debounce
+  level: Core                  # optional, default Core
+  def: One sentence, plain words.
+  scenario: A concrete situation the card shows (front of "Name it").
+  long: How you'd say it WITHOUT the word (the long way).
+  prompt: '"Debounce the search input by 300 ms."'   # how you'd ask an agent
+  contrast: "<b>vs throttle:</b> ..."   # optional; creates the "Tell them apart" card
+  related: [throttle]          # ids; must exist somewhere in words/
+  source: optional citation
+  alt: optional illustration description
+  art: {kind: ..., ...}        # REQUIRED; every card is illustrated
+```
+
+## Illustration recipes (`art:`)
+
+Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
+
+Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, pull, fill.
+
+Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
+
+## YAML gotchas
+
+Quote any value containing `: `, `?`, `#`, or starting with a quote, inside both block fields and `{...}` flow maps. Validate with:
+
+```bash
+python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*.yaml')]"
+```
+
+## Content and style rules
+
+- General software engineering principles only. Nothing company-, product- or country-specific.
+- Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
+- Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
+- Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.

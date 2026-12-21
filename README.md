@@ -6,7 +6,7 @@ An Anki deck of general software engineering vocabulary: the words that let you 
 
 ## Download
 
-Grab the newest `dist/speak-engineer-vX.Y.apkg` and double-click it. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
+Get the newest `.apkg` from [Releases](https://github.com/henrythach/speak-engineer/releases/latest) and open it with Anki. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
 
 ## How the deck works
 
@@ -21,7 +21,7 @@ Each word makes up to three cards:
 ## Build it yourself
 
 ```bash
-pip install genanki pyyaml
+pip install -r requirements.txt
 python build.py 0.1          # writes dist/speak-engineer-v0.1.apkg
 python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrations
 ```
@@ -35,5 +35,15 @@ python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrati
 1. Never change or reuse a word's `id`.
 2. Never change `MODEL_ID`, `DECK_ID`, the field list or the card template names in `build.py`.
 3. Wording, illustration and style fixes are always safe.
+
+## Releasing
+
+Packages are built by GitHub Actions, not committed. To publish one:
+
+```bash
+git tag v1.5 && git push origin v1.5
+```
+
+The workflow builds `speak-engineer-v1.5.apkg` and attaches it to a new GitHub Release.
 
 License: to be decided.

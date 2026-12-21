@@ -1,0 +1,605 @@
+category: "Accessibility"
+words:
+
+- id: assistive-technology
+  term: assistive technology
+  def: Tools people use to access computers in ways other than a standard screen, mouse and keyboard.
+  scenario: Your users include someone on a screen reader, someone using voice control, and someone with a switch device that only presses "next" and "select".
+  long: Software and hardware like screen readers, magnifiers, voice control or switches that help people with disabilities use apps; our UI has to work with them.
+  prompt: '"Test the checkout with assistive technology: VoiceOver and keyboard only."'
+  related: [screen-reader, keyboard-navigation, accessibility-tree]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: app, label: Your app, x: 120, y: 60, w: 100, tone: accent}
+      - {id: sr, label: Screen reader, x: 6, y: 10, w: 104}
+      - {id: vc, label: Voice control, x: 230, y: 10, w: 104}
+      - {id: mg, label: Magnifier, x: 6, y: 116, w: 104}
+      - {id: sw, label: Switch, x: 230, y: 116, w: 104}
+    edges:
+      - {from: sr, to: app, dots: 1, both: true}
+      - {from: vc, to: app, dots: 1, both: true}
+      - {from: mg, to: app, dots: 1, both: true}
+      - {from: sw, to: app, dots: 1, both: true}
+
+- id: screen-reader
+  term: screen reader
+  def: Software that reads the interface aloud (or to braille) and lets people navigate it without seeing the screen.
+  scenario: VoiceOver says "Search, edit text. Submit, button." as the user swipes through the page.
+  long: A program that speaks out what's on the screen, including each control's name and type, so blind and low-vision users can use the app.
+  prompt: '"Make sure the screen reader announces the filter state when it changes."'
+  related: [accessible-name, alt-text, live-region]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: window, x: 20, y: 20, w: 160, h: 120}
+      - {p: field, x: 34, y: 46, w: 132, h: 24, label: Search, size: 10}
+      - {p: button, x: 34, y: 82, w: 80, h: 26, label: Submit, size: 10}
+      - {p: box, x: 30, y: 78, w: 88, h: 34, fill: none, stroke: accent, anim: {preset: pulse}}
+      - {p: path, d: "M200 70 Q210 80 200 90 M210 62 Q226 80 210 98", tone: accent, sw: 2.5, anim: {preset: blink, L: 1}}
+      - {p: text, x: 230, y: 76, label: '"Submit,', tone: ink, size: 12}
+      - {p: text, x: 230, y: 92, label: ' button"', tone: ink, size: 12}
+
+- id: alt-text
+  term: alt text
+  def: A short text description of an image, read out by screen readers and shown if the image fails to load.
+  scenario: A chart image has alt text "Sales doubled from March to June", so a blind user gets the point of the chart.
+  long: Describe what the image shows and why it matters in a sentence, so people who can't see it still get the information.
+  prompt: '"Write alt text for the product photos that says what''s actually shown."'
+  related: [decorative-image, screen-reader, accessible-name]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 40, y: 20, w: 140, h: 100, fill: white, stroke: line}
+      - {p: path, d: "M50 110 L80 90 L110 96 L140 60 L170 40", tone: accent, sw: 3}
+      - {p: chip, x: 40, y: 130, w: 280, h: 28, fill: accent, stroke: accent, label: '"Sales doubled from March to June"', size: 11, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 200, y: 70, label: "alt =", tone: muted, size: 14}
+
+- id: decorative-image
+  term: decorative image
+  def: An image that adds no information and should be hidden from screen readers with empty alt text.
+  scenario: A purely decorative swirl next to a heading has alt="" so the screen reader skips it instead of saying "image, swirl dot png".
+  long: If a picture is only for looks, mark it so assistive tech ignores it, rather than reading out meaningless file names.
+  prompt: '"Mark the background illustrations as decorative with empty alt."'
+  contrast: "<b>vs alt text:</b> informative images need a description. Decorative ones need alt=\"\" so they're skipped."
+  related: [alt-text, visually-hidden-text]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: path, d: "M50 70 C70 30 100 110 120 70 S170 30 190 70", tone: muted, sw: 4}
+      - {p: text, x: 210, y: 76, label: 'alt=""', tone: accent, size: 16}
+      - {p: cross, x: 120, y: 110, r: 10, anim: {preset: pop}}
+      - {p: text, x: 140, y: 114, label: "skipped, not read aloud", tone: muted}
+
+- id: accessible-name
+  term: accessible name
+  def: The name assistive technology announces for a control, from its label, text content or aria-label.
+  scenario: An icon-only trash button is announced as just "button". Adding aria-label="Delete draft" makes it announce "Delete draft, button".
+  long: Every button, link and field needs a name that a screen reader can read, especially icon-only ones that have no visible text.
+  prompt: '"Give every icon button an accessible name."'
+  related: [label-in-name, screen-reader, accessibility-tree]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: no name
+        h: 150
+        els:
+          - {p: box, x: 140, y: 30, w: 60, h: 60, fill: white, stroke: ink}
+          - {p: path, d: "M155 45 L185 45 M160 45 L162 80 L178 80 L180 45 M165 45 L165 40 L175 40 L175 45", tone: ink, sw: 3}
+          - {p: text, x: 170, y: 126, label: '"button"', tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: named
+        h: 150
+        els:
+          - {p: box, x: 140, y: 30, w: 60, h: 60, fill: white, stroke: accent}
+          - {p: path, d: "M155 45 L185 45 M160 45 L162 80 L178 80 L180 45 M165 45 L165 40 L175 40 L175 45", tone: accent, sw: 3}
+          - {p: text, x: 170, y: 126, label: '"Delete draft, button"', tone: accent, size: 20, anchor: middle}
+
+- id: label-in-name
+  term: label in name
+  def: The accessible name of a control should include its visible text, so voice users can say what they see.
+  scenario: A button shows "Send" but its aria-label is "Submit message". A voice control user says "Click Send" and nothing happens.
+  long: Make the hidden name match or start with the visible label, so someone saying the label out loud can activate it.
+  prompt: '"Fix label-in-name: the aria-label must contain the visible button text."'
+  related: [accessible-name, assistive-technology]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: person, x: 50, y: 50}
+      - {p: text, x: 72, y: 44, label: '"Click Send"', tone: ink, size: 12}
+      - {p: button, x: 160, y: 50, w: 100, h: 34, label: Send}
+      - {p: text, x: 210, y: 110, label: 'name: "Submit message"', tone: red, anchor: middle, size: 10}
+      - {p: cross, x: 280, y: 67, anim: {preset: pop}}
+
+- id: semantic-html
+  term: semantic HTML
+  def: Using HTML elements for what they mean (button, nav, h1, label) so browsers and assistive tech understand the page.
+  scenario: A clickable div looks like a button but can't be focused with Tab and isn't announced as a button. A real button element gets all that for free.
+  long: Use the proper built-in elements instead of generic divs and spans, so keyboard and screen reader support comes built in.
+  prompt: '"Replace the clickable divs with real button elements."'
+  related: [first-rule-of-aria, landmark-regions, heading-structure]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "<div onclick>"
+        h: 150
+        els:
+          - {p: box, x: 90, y: 40, w: 160, h: 50, fill: accent, stroke: accent, label: Save, size: 20}
+          - {p: text, x: 170, y: 124, label: "no Tab, no role", tone: red, size: 18, anchor: middle}
+      - kind: scene
+        title: "<button>"
+        h: 150
+        els:
+          - {p: button, x: 90, y: 40, w: 160, h: 50, label: Save, size: 20}
+          - {p: text, x: 170, y: 124, label: "focus, Enter, role: free", tone: accent, size: 18, anchor: middle}
+
+- id: aria-roles-and-states
+  term: ARIA roles and states
+  def: Attributes that tell assistive tech what a custom widget is and its current state, like expanded or selected.
+  scenario: A custom accordion header has role="button" and aria-expanded="false", which flips to "true" when it opens. The screen reader says "collapsed" or "expanded".
+  long: When you build your own widget, add the attributes that announce what it is and whether it's open, checked or selected.
+  prompt: '"Add aria-expanded to the accordion triggers and keep it in sync."'
+  related: [first-rule-of-aria, accessibility-tree, semantic-html]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 60, y: 20, w: 220, h: 34, fill: white, stroke: ink, label: "Shipping ▾", size: 12}
+      - {p: chip, x: 80, y: 66, w: 180, h: 24, fill: muted, stroke: line, label: 'aria-expanded="false"', size: 10, anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 80, y: 66, w: 180, h: 24, fill: accent, stroke: accent, label: 'aria-expanded="true"', size: 10, anim: {preset: fadein, at: 0.4}}
+      - {p: bars, x: 74, y: 104, w: 190, h: 46, n: 3, anim: {preset: fadein, at: 0.4}}
+
+- id: first-rule-of-aria
+  term: first rule of ARIA
+  def: If a native HTML element already does the job, use it instead of adding ARIA to something else.
+  scenario: Instead of a span with role="checkbox", tabindex and key handlers, just use input type="checkbox", which already works everywhere.
+  long: Don't recreate built-in controls with ARIA; the native element is more reliable, and wrong ARIA is worse than none.
+  prompt: '"Follow the first rule of ARIA: swap the custom checkbox for a native one."'
+  source: W3C, Using ARIA
+  related: [semantic-html, aria-roles-and-states]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: code
+        title: span + ARIA
+        panels:
+          - {lines: [{w: 0.9, tone: red}, {w: 0.7, i: 1}, {w: 0.6, i: 1}, {w: 0.8, i: 1}, {w: 0.5, i: 1}, {w: 0.7, i: 1}, {w: 0.3}]}
+      - kind: code
+        title: native input
+        panels:
+          - {lines: [{w: 0.6, tone: accent}]}
+
+- id: landmark-regions
+  term: landmark regions
+  def: Page areas marked as header, navigation, main, aside and footer, so assistive tech users can jump between them.
+  scenario: A screen reader user opens the landmarks menu and jumps straight to "main", skipping 40 navigation links.
+  long: Wrap the big parts of the page in the right elements (header, nav, main, footer) so people can skip straight to the part they want.
+  prompt: '"Add landmark regions: one main, a nav, and a footer."'
+  related: [skip-link, heading-structure, semantic-html]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: box, x: 60, y: 10, w: 220, h: 26, fill: muted, stroke: line, label: header, size: 10}
+      - {p: box, x: 60, y: 42, w: 60, h: 110, fill: muted, stroke: line, label: nav, size: 10}
+      - {p: box, x: 126, y: 42, w: 154, h: 110, fill: accent, stroke: accent, label: main, size: 12, anim: {preset: pulse}}
+      - {p: box, x: 60, y: 158, w: 220, h: 24, fill: muted, stroke: line, label: footer, size: 10}
+
+- id: heading-structure
+  term: heading structure
+  def: A logical outline of h1–h6 headings that screen reader users navigate by.
+  scenario: The page has one h1, then h2s for each section and h3s inside them. Screen reader users press H to jump from heading to heading.
+  long: Use headings in proper nested order like an outline, not just for big bold text, so the page structure makes sense when listed.
+  prompt: '"Fix the heading structure: one h1, no skipped levels."'
+  related: [landmark-regions, semantic-html]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 60, y: 36, label: "h1  Account", tone: ink, size: 16, weight: 800}
+      - {p: text, x: 84, y: 66, label: "h2  Profile", tone: ink, size: 13}
+      - {p: text, x: 108, y: 92, label: "h3  Photo", tone: muted, size: 12}
+      - {p: text, x: 84, y: 122, label: "h2  Security", tone: ink, size: 13}
+      - {p: text, x: 108, y: 148, label: "h3  Passwords", tone: muted, size: 12}
+      - {p: line, x: 70, y: 44, x2: 70, y2: 140, tone: accent}
+
+- id: keyboard-navigation
+  term: keyboard navigation
+  def: Being able to reach and use every feature with only the keyboard.
+  scenario: A user without a mouse tabs through the form, uses arrow keys in the date picker, and presses Enter to submit.
+  long: Everything you can do with a mouse must also be possible with Tab, arrow keys, Enter, Space and Escape.
+  prompt: '"Make the kanban board fully keyboard navigable, including moving cards."'
+  related: [focus-order, focus-indicator, roving-tabindex]
+  art:
+    kind: scene
+    h: 160
+    L: 3.6
+    els:
+      - {p: field, x: 40, y: 30, w: 120, h: 28}
+      - {p: field, x: 180, y: 30, w: 120, h: 28}
+      - {p: button, x: 120, y: 80, w: 100, h: 30, label: Submit}
+      - {p: box, x: 36, y: 26, w: 128, h: 36, fill: none, stroke: accent, anim: {preset: fadeout, at: 0.33}}
+      - {p: box, x: 176, y: 26, w: 128, h: 36, fill: none, stroke: accent, anim: {preset: fadein, at: 0.33}}
+      - {p: chip, x: 130, y: 128, w: 80, h: 24, fill: white, stroke: ink, label: Tab ⇥, size: 11, anim: {preset: press, L: 1.2}}
+
+- id: focus-indicator
+  term: focus indicator
+  def: A visible outline showing which element currently has keyboard focus.
+  scenario: Designers removed the outline because it looked ugly. Now keyboard users can't tell which button they're on.
+  long: Always show a clear, high-contrast ring around whatever the keyboard is on; never hide it without a replacement.
+  prompt: '"Restore focus indicators: a 2 px accent outline with offset on :focus-visible."'
+  related: [keyboard-navigation, focus-order]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "outline: none"
+        h: 140
+        els:
+          - {p: button, x: 40, y: 50, w: 120, h: 40, label: Save, size: 18}
+          - {p: button, x: 180, y: 50, w: 120, h: 40, label: Share, size: 18}
+          - {p: text, x: 170, y: 120, label: "which one?", tone: red, size: 18, anchor: middle}
+      - kind: scene
+        title: visible focus
+        h: 140
+        L: 2
+        els:
+          - {p: button, x: 40, y: 50, w: 120, h: 40, label: Save, size: 18}
+          - {p: button, x: 180, y: 50, w: 120, h: 40, label: Share, size: 18}
+          - {p: box, x: 172, y: 42, w: 136, h: 56, fill: none, stroke: ink, anim: {preset: pulse}}
+
+- id: focus-order
+  term: focus order (tab order)
+  def: The sequence in which elements receive focus when pressing Tab, which should follow the visual reading order.
+  scenario: Pressing Tab jumps from the name field to the footer and then back to email, because the HTML order doesn't match the layout.
+  long: Make Tab move through the page in the same order people read it, usually by keeping the source order the same as the visual order.
+  prompt: '"Fix the focus order; it jumps to the sidebar between form fields."'
+  related: [keyboard-navigation, focus-indicator]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: field, x: 40, y: 24, w: 150, h: 26}
+      - {p: field, x: 40, y: 64, w: 150, h: 26}
+      - {p: field, x: 40, y: 104, w: 150, h: 26}
+      - {p: box, x: 230, y: 24, w: 80, h: 106, fill: muted, stroke: line}
+      - {p: text, x: 26, y: 42, label: "1", tone: accent, weight: 800}
+      - {p: text, x: 26, y: 82, label: "2", tone: accent, weight: 800}
+      - {p: text, x: 26, y: 122, label: "3", tone: accent, weight: 800}
+      - {p: text, x: 270, y: 82, label: "4", tone: accent, weight: 800, anchor: middle}
+      - {p: path, d: "M190 37 L190 77 M190 77 L190 117 Q215 117 228 80", tone: accent, dashed: true}
+
+- id: focus-trap
+  term: focus trap
+  def: Keeping keyboard focus inside an open dialog until it's closed.
+  scenario: In an open modal, pressing Tab cycles between its fields and buttons and never reaches the page hidden behind it.
+  long: While a dialog is open, make Tab loop within it so keyboard users can't wander into the page behind.
+  prompt: '"Trap focus inside the modal and close it on Escape."'
+  related: [focus-restoration, modal-dialog, keyboard-navigation]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: "#e7e5e4", stroke: line}
+      - {p: box, x: 80, y: 30, w: 180, h: 110, fill: white, stroke: ink}
+      - {p: field, x: 96, y: 48, w: 148, h: 24}
+      - {p: button, x: 96, y: 92, w: 66, h: 26, fill: white, stroke: line, label: Cancel, size: 10}
+      - {p: button, x: 172, y: 92, w: 72, h: 26, label: OK, size: 10}
+      - {p: path, d: "M250 60 Q290 90 250 110 M90 110 Q60 80 90 56", tone: accent, sw: 2.5, dashed: true}
+      - {p: lock, x: 170, y: 150}
+
+- id: focus-restoration
+  term: focus restoration
+  def: Returning keyboard focus to a sensible place, usually the trigger, after a dialog or menu closes.
+  scenario: You close the settings dialog and focus jumps back to the "Settings" button you opened it from, not to the top of the page.
+  long: When something closes, put focus back where the user was, so they don't lose their place.
+  prompt: '"Restore focus to the trigger button when the drawer closes."'
+  related: [focus-trap, keyboard-navigation]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: button, x: 30, y: 100, w: 100, h: 32, label: Settings, size: 11}
+      - {p: box, x: 160, y: 20, w: 150, h: 110, fill: white, stroke: ink, anim: {preset: fadeout, at: 0.4}}
+      - {p: box, x: 24, y: 94, w: 112, h: 44, fill: none, stroke: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: arrow, x: 160, y: 120, x2: 140, y2: 118, tone: accent}
+      - {p: text, x: 80, y: 156, label: "focus comes back here", tone: accent, anchor: middle, size: 10}
+
+- id: skip-link
+  term: skip link
+  def: A hidden-until-focused link at the top of a page that jumps keyboard users straight to the main content.
+  scenario: The first Tab press reveals "Skip to main content". Pressing Enter jumps past 30 menu links.
+  long: Add a link that appears on the first Tab and lets keyboard users jump over the navigation to the content.
+  prompt: '"Add a ''Skip to main content'' link as the first focusable element."'
+  related: [landmark-regions, keyboard-navigation]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: window, x: 40, y: 10, w: 260, h: 160}
+      - {p: bars, x: 54, y: 36, w: 60, h: 120, n: 8}
+      - {p: bars, x: 130, y: 70, w: 150, h: 80, n: 4, fill: accent}
+      - {p: chip, x: 54, y: 32, w: 150, h: 24, fill: ink, stroke: ink, label: Skip to main content, size: 10, anim: {preset: fadein, at: 0.1}}
+      - {p: path, d: "M204 44 Q240 44 240 66", tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.4}}
+
+- id: roving-tabindex
+  term: roving tabindex
+  def: In a group like a toolbar or tabs, only one item is in the Tab order; arrow keys move between items.
+  scenario: Tab moves into the toolbar once. Left and right arrows move between Bold, Italic and Underline. One more Tab leaves the toolbar.
+  long: Treat a set of related buttons as one stop for Tab, and use arrow keys to move inside it, so users don't tab through every single button.
+  prompt: '"Use roving tabindex for the tab list: arrows move, Tab leaves."'
+  related: [keyboard-navigation, focus-order]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 70, y: 40, w: 200, h: 44, fill: white, stroke: line}
+      - {p: text, x: 103, y: 68, label: B, tone: ink, size: 16, weight: 800, anchor: middle}
+      - {p: text, x: 170, y: 68, label: I, tone: ink, size: 16, anchor: middle}
+      - {p: text, x: 237, y: 68, label: U, tone: ink, size: 16, anchor: middle}
+      - {p: box, x: 80, y: 46, w: 46, h: 32, fill: none, stroke: accent, anim: {preset: move, dx: 134, dy: 0, hold: 20}}
+      - {p: text, x: 170, y: 116, label: "← → move inside · Tab leaves", tone: muted, anchor: middle}
+
+- id: live-region
+  term: live region
+  def: An area whose changes screen readers announce automatically, without the user moving focus there.
+  scenario: After adding to cart, a hidden live region says "Added to cart, 3 items" so a screen reader user hears it.
+  long: Mark the spot where status messages appear so changes are read out loud, even though focus is elsewhere.
+  prompt: '"Announce form save status in a polite live region."'
+  related: [screen-reader, visually-hidden-text]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: button, x: 40, y: 50, w: 120, h: 34, label: Add to cart, size: 11, anim: {preset: press}}
+      - {p: chip, x: 180, y: 52, w: 140, h: 30, fill: accent, stroke: accent, label: Added · 3 items, size: 11, anim: {preset: fadein, at: 0.25}}
+      - {p: path, d: "M310 100 Q318 110 310 120 M318 94 Q330 110 318 126", tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 296, y: 114, label: "announced", tone: accent, anchor: end}
+
+- id: visually-hidden-text
+  term: visually hidden text
+  def: Text that's hidden on screen but still read by screen readers.
+  scenario: A "Read more" link has hidden text so it's announced as "Read more about pricing changes", which makes sense out of context.
+  long: Add extra words just for screen reader users, without changing what sighted users see.
+  prompt: '"Add visually hidden text to the ''Edit'' links so each names its row."'
+  related: [accessible-name, live-region, decorative-image]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 60, y: 60, label: Read more, tone: accent, size: 16}
+      - {p: line, x: 60, y: 66, x2: 140, y2: 66, tone: accent}
+      - {p: text, x: 146, y: 60, label: "about pricing changes", tone: "#a8a29e", size: 16, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 112, label: "grey part: heard, not seen", tone: muted, anchor: middle}
+
+- id: contrast-ratio
+  term: contrast ratio
+  def: How different the text color is from its background, from 1:1 to 21:1; at least 4.5:1 is needed for normal text.
+  scenario: Light grey placeholder text on white measures 2.3:1 and fails. Darkening it to 4.6:1 passes WCAG AA.
+  long: Make sure text is dark enough against its background (4.5 to 1 for body text, 3 to 1 for large text) so everyone can read it.
+  prompt: '"Fix contrast ratio failures; the grey helper text is 3.1:1."'
+  source: WCAG 2.2, 1.4.3
+  related: [use-of-color, wcag]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "2.3 : 1  fail"
+        h: 140
+        els:
+          - {p: box, x: 30, y: 20, w: 280, h: 100, fill: white, stroke: line}
+          - {p: text, x: 170, y: 82, label: Helper text, tone: "#c4c0bc", size: 30, anchor: middle}
+      - kind: scene
+        title: "7.1 : 1  pass"
+        h: 140
+        els:
+          - {p: box, x: 30, y: 20, w: 280, h: 100, fill: white, stroke: line}
+          - {p: text, x: 170, y: 82, label: Helper text, tone: "#44403c", size: 30, anchor: middle}
+
+- id: use-of-color
+  term: use of color (not color alone)
+  def: Never use color as the only way to convey information.
+  scenario: Errors were shown only by a red border. Colorblind users couldn't see which field was wrong. Adding an icon and message fixed it.
+  long: Back up color with text, icons or patterns, because some people can't tell colors apart.
+  prompt: '"Don''t rely on color alone for status; add icons and labels."'
+  source: WCAG 2.2, 1.4.1
+  related: [contrast-ratio, error-identification]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: color only
+        h: 150
+        els:
+          - {p: field, x: 40, y: 30, w: 260, h: 40, stroke: red}
+          - {p: field, x: 40, y: 86, w: 260, h: 40, stroke: green}
+      - kind: scene
+        title: color + icon + text
+        h: 150
+        els:
+          - {p: field, x: 40, y: 20, w: 260, h: 40, stroke: red}
+          - {p: cross, x: 280, y: 40, r: 12}
+          - {p: text, x: 44, y: 82, label: Email is required, tone: red, size: 18}
+          - {p: field, x: 40, y: 96, w: 260, h: 40, stroke: green}
+          - {p: check, x: 280, y: 116, r: 12, tone: green}
+
+- id: reflow
+  term: reflow (zoom to 400%)
+  def: Content should rearrange into one column when zoomed, without needing to scroll sideways.
+  scenario: A low-vision user zooms the browser to 400%. The layout becomes one column and every line of text fits without horizontal scrolling.
+  long: Make the layout adapt when people zoom way in, so they never have to scroll left and right to read a line.
+  prompt: '"Check reflow at 320 px wide (400% zoom); no horizontal scrolling."'
+  source: WCAG 2.2, 1.4.10
+  related: [breakpoint, wcag]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 20, y: 30, w: 150, h: 110, fill: white, stroke: ink}
+      - {p: box, x: 28, y: 40, w: 40, h: 90, fill: muted, stroke: none}
+      - {p: bars, x: 76, y: 44, w: 86, h: 80, n: 5}
+      - {p: arrow, x: 180, y: 85, x2: 214, y2: 85, tone: muted}
+      - {p: box, x: 224, y: 10, w: 96, h: 164, fill: white, stroke: accent}
+      - {p: box, x: 232, y: 18, w: 80, h: 22, fill: muted, stroke: none}
+      - {p: bars, x: 234, y: 48, w: 76, h: 118, n: 7, fill: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 94, y: 160, label: "400% zoom", tone: muted, anchor: middle}
+
+- id: captions
+  term: captions
+  def: Synchronized on-screen text of a video's speech and important sounds.
+  scenario: The product demo video shows "[upbeat music]" and each line of the narration at the bottom as it's spoken.
+  long: Show the spoken words and key sounds as text timed to the video, for people who can't hear it or have the sound off.
+  prompt: '"Add captions to all tutorial videos, including sound cues."'
+  related: [assistive-technology, wcag]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 40, y: 14, w: 260, h: 140, fill: ink, stroke: ink}
+      - {p: path, d: "M155 60 L155 100 L190 80 Z", fill: white, tone: white}
+      - {p: chip, x: 70, y: 118, w: 200, h: 24, fill: "#000000", stroke: "#000000", label: '"Click the blue button."', size: 11, text_tone: white, anim: {preset: fadein, at: 0.2}}
+
+- id: flashing-threshold
+  term: flashing threshold (three flashes)
+  def: Nothing should flash more than three times per second, which can trigger seizures.
+  scenario: An error banner that strobed red 8 times a second was replaced with a single gentle fade.
+  long: Avoid fast flashing or strobing; keep it under three flashes per second, or better, don't flash at all.
+  prompt: '"Remove the strobe on the alert; stay under three flashes per second."'
+  source: WCAG 2.2, 2.3.1
+  related: [reduced-motion, wcag]
+  art:
+    kind: chart
+    values: [1, 2, 3, 5, 8]
+    max: 9
+    limit: 3
+    limit_label: "max 3 per second"
+    limit_at: start
+    highlight: [0, 1, 2]
+    labels: [{i: 0, text: "1/s"}, {i: 2, text: "3/s"}, {i: 4, text: "8/s"}]
+    stagger: 0.15
+
+- id: error-identification
+  term: error identification
+  def: Describing input errors in text, next to the field, and linking them to it for assistive tech.
+  scenario: The phone field shows "Enter a 10-digit number" right under it, and the field references that message, so a screen reader reads both.
+  long: When input is wrong, say exactly what's wrong in words beside the field, and connect the message to the field so it's announced.
+  prompt: '"Link each error to its field with aria-describedby and say how to fix it."'
+  source: WCAG 2.2, 3.3.1
+  related: [inline-validation, use-of-color, error-state]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 80, y: 30, label: Phone, tone: ink}
+      - {p: field, x: 80, y: 38, w: 180, h: 32, label: "555-01", stroke: red}
+      - {p: cross, x: 92, y: 90, r: 8}
+      - {p: text, x: 106, y: 94, label: Enter a 10-digit number, tone: red, anim: {preset: fadein, at: 0.2}}
+      - {p: path, d: "M266 54 Q300 70 268 92", tone: accent, dashed: true}
+      - {p: text, x: 170, y: 130, label: "message is linked to the field", tone: accent, anchor: middle, size: 10}
+
+- id: wcag
+  term: WCAG
+  def: The Web Content Accessibility Guidelines, the standard checklist for accessible web content, graded A, AA and AAA.
+  scenario: The contract requires WCAG 2.2 AA, so the team checks contrast, keyboard access, labels and captions against it.
+  long: The widely used set of accessibility rules; most organizations aim for level AA.
+  prompt: '"Audit the signup flow against WCAG 2.2 AA."'
+  source: W3C
+  related: [contrast-ratio, inclusive-design]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 50, y: 30, w: 70, h: 100, fill: muted, stroke: line, label: A, size: 18}
+      - {p: box, x: 135, y: 20, w: 70, h: 110, fill: accent, stroke: accent, label: AA, size: 20, anim: {preset: pulse}}
+      - {p: box, x: 220, y: 10, w: 70, h: 120, fill: muted, stroke: line, label: AAA, size: 18}
+      - {p: text, x: 170, y: 152, label: "most teams target AA", tone: accent, anchor: middle}
+
+- id: inclusive-design
+  term: inclusive design
+  def: Designing for the full range of people, including those with disabilities or in limiting situations, from the start.
+  scenario: Designing for someone with one arm also helps a parent holding a baby and someone with a broken wrist.
+  long: Plan for many kinds of people and situations from the beginning, instead of bolting on accessibility at the end.
+  prompt: '"Use inclusive design for the mobile app: one-handed use, captions, large text."'
+  related: [curb-cut-effect, wcag]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: person, x: 60, y: 50, tone: ink}
+      - {p: text, x: 60, y: 108, label: permanent, tone: muted, anchor: middle, size: 9}
+      - {p: person, x: 170, y: 50, tone: accent}
+      - {p: text, x: 170, y: 108, label: temporary, tone: muted, anchor: middle, size: 9}
+      - {p: person, x: 280, y: 50, tone: ink}
+      - {p: text, x: 280, y: 108, label: situational, tone: muted, anchor: middle, size: 9}
+      - {p: text, x: 170, y: 140, label: "one design helps all three", tone: accent, anchor: middle}
+
+- id: curb-cut-effect
+  term: curb cut effect
+  def: Features made for disabled people often end up helping everyone.
+  scenario: Captions were added for deaf users, but most people who use them are watching in a noisy cafe or with the sound off.
+  long: Accessibility improvements tend to benefit far more people than the group they were designed for.
+  prompt: '"Mention the curb cut effect when pitching keyboard shortcuts."'
+  related: [inclusive-design, captions]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: path, d: "M10 70 L110 70 L170 120 L330 120", tone: ink, sw: 3}
+      - {p: dot, x: 60, y: 58, r: 10, tone: accent, anim: {preset: move, dx: 220, dy: 50, hold: 20}}
+      - {p: box, x: 30, y: 52, w: 20, h: 14, fill: muted, stroke: ink, anim: {preset: move, dx: 220, dy: 50, hold: 20, delay: 0.5}}
+      - {p: text, x: 170, y: 150, label: "wheelchairs, strollers, suitcases", tone: muted, anchor: middle}
+
+- id: accessibility-tree
+  term: accessibility tree
+  def: The browser's simplified version of the page (names, roles, states) that assistive technology reads.
+  scenario: In DevTools, the accessibility tree shows a div with no role and no name where the "Next" button should be, explaining why VoiceOver skips it.
+  long: A parallel, stripped-down view of the page that screen readers actually see; check it to debug what gets announced.
+  prompt: '"Inspect the accessibility tree; the menu items have no names."'
+  related: [accessible-name, aria-roles-and-states, screen-reader]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: r, label: "main", x: 130, y: 10, w: 80}
+      - {id: a, label: "heading\n'Cart'", x: 10, y: 96, w: 90, h: 46}
+      - {id: b, label: "list\n3 items", x: 125, y: 96, w: 90, h: 46}
+      - {id: c, label: "button\n'Checkout'", x: 240, y: 96, w: 90, h: 46, tone: accent}
+    edges:
+      - {from: r, to: a, nohead: true, tone: muted}
+      - {from: r, to: b, nohead: true, tone: muted}
+      - {from: r, to: c, nohead: true, tone: muted}
