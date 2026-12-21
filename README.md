@@ -44,6 +44,6 @@ Packages are built by GitHub Actions, not committed. To publish one:
 git tag v1.5 && git push origin v1.5
 ```
 
-The workflow builds `speak-engineer-v1.5.apkg` and attaches it to a new GitHub Release.
+The workflow builds `speak-engineer-v1.5.apkg` and attaches it to a new GitHub Release. Creating a Release named `v1.5` on GitHub works too: the workflow uploads the package to it.
 
 License: to be decided.

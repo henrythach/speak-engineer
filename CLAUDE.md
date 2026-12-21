@@ -22,7 +22,7 @@ python build.py 1.0                                   # -> dist/speak-engineer-v
 python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
 ```
 
-Release: `git tag vX.Y && git push origin vX.Y`. Never commit `.apkg` files; `dist/` is ignored.
+Release: `git tag vX.Y && git push origin vX.Y`, or create a GitHub Release named `vX.Y` (e.g. `gh api repos/henrythach/speak-engineer/releases -f tag_name=vX.Y -f target_commitish=main -f name="Speak Engineer vX.Y"`); the workflow attaches the `.apkg` either way. Never commit `.apkg` files; `dist/` is ignored.
 
 ## Update-safety rules (do not break)
 

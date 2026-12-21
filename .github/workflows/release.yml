@@ -1,11 +1,15 @@
 name: Build deck
 
 # Every push to main builds the deck to prove it still works.
-# Pushing a tag like v1.5 also publishes a GitHub Release with the .apkg attached.
+# A release gets its .apkg attached in either of two ways:
+#   - push a tag like v1.5 (the workflow creates the Release), or
+#   - create a Release named v1.5 on GitHub (the workflow uploads the .apkg to it).
 on:
   push:
     branches: [main]
     tags: ["v*"]
+  release:
+    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -55,6 +59,10 @@ jobs:
             echo "**Install:** download the .apkg below and open it with Anki."
             echo "Importing a newer release updates your cards in place: no duplicates, and your review history and MyNotes are kept."
           } > notes.md
-          gh release create "$GITHUB_REF_NAME" dist/*.apkg \
-            --title "Speak Engineer $GITHUB_REF_NAME" \
-            --notes-file notes.md
+          if [[ "$GITHUB_EVENT_NAME" == "release" ]]; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.apkg --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.apkg \
+              --title "Speak Engineer $GITHUB_REF_NAME" \
+              --notes-file notes.md
+          fi
