@@ -1,0 +1,75 @@
+name: Deploy site to GitHub Pages
+
+# Builds the marketing site in site/ from the deck's words and illustrations,
+# bundles the newest released .apkg as a download, and publishes to GitHub Pages.
+# Runs when the site or deck content changes on main, after each deck release, or by hand.
+# It only reads the deck; releases and VERSION stay with release.yml.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["Build and release deck"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download the newest released deck
+        id: deck
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/_site/download
+          if tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null)"; then
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apkg' --dir site/_site/download --clobber
+            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+            echo "apkg=$(cd site/_site/download && ls *.apkg | head -1)" >> "$GITHUB_OUTPUT"
+          else
+            echo "No release yet; the site will link to the Releases page."
+            echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the site
+        run: python site/make_site.py --version "${{ steps.deck.outputs.version }}" --apkg "${{ steps.deck.outputs.apkg }}"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/_site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

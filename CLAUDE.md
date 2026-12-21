@@ -14,6 +14,8 @@ An Anki deck of general software engineering vocabulary, so the owner can ask pe
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
+| `site/` | Marketing page (GitHub Pages). `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
+| `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. |
 
 ## Commands
 
