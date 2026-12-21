@@ -106,7 +106,7 @@ def main():
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     os.makedirs(os.path.join(a.out, "fonts"), exist_ok=True)
     open(os.path.join(a.out, "index.html"), "w").write(page)
-    for name in ("site.css", "site.js", "og.png", "favicon.svg"):
+    for name in ("site.css", "site.js", "og.png", "favicon.svg", "henry.jpg"):
         src = os.path.join(HERE, name)
         if os.path.exists(src):
             shutil.copy(src, a.out)
