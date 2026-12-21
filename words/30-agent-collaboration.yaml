@@ -1,0 +1,698 @@
+category: "Agent collaboration"
+words:
+
+- id: token
+  term: token
+  def: The chunk of text a language model reads and writes, usually a word piece; limits and prices are counted in tokens.
+  scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ" and "able", and the bill counts all three.
+  long: The little text fragments the model actually works in, roughly three quarters of a word each, which is how its memory size and cost are measured.
+  prompt: '"Keep the summary under 500 tokens so it fits in the next prompt."'
+  related: [context-window, temperature]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: text, x: 170, y: 38, label: unbelievable, tone: ink, size: 20, weight: 700, anchor: middle}
+      - {p: chip, x: 58, y: 62, w: 60, h: 30, fill: accent, stroke: accent, label: un, size: 13, anim: {preset: pop}}
+      - {p: chip, x: 128, y: 62, w: 84, h: 30, fill: accent, stroke: accent, label: believ, size: 13, anim: {preset: pop, delay: 0.3}}
+      - {p: chip, x: 222, y: 62, w: 64, h: 30, fill: accent, stroke: accent, label: able, size: 13, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 170, y: 124, label: "= 3 tokens", tone: accent, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 146, label: "about 3/4 of a word each, on average", size: 10, anchor: middle}
+
+- id: context-window
+  term: context window
+  def: The maximum amount of text, in tokens, a model can take in at once, including the conversation, files and its own reply.
+  scenario: After pasting three big log files and two hours of chat, the agent starts forgetting the instructions you gave at the start.
+  long: There's a hard cap on how much the model can see in one go; everything (instructions, files, history, answer) has to fit inside it.
+  prompt: '"Don''t paste the whole log into context; grep for the error and include 50 lines around it."'
+  related: [token, context-rot, compaction]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [12, 24, 38, 52, 66, 82, 96, 100]
+    max: 115
+    limit: 100
+    limit_at: start
+    limit_label: context window full
+    highlight: [6, 7]
+    stagger: 0.12
+    xlabel: "tokens used, turn by turn →"
+
+- id: context-rot
+  term: context rot
+  def: The way a model's answers get worse as its context fills with long, stale or noisy material, even before it hits the limit.
+  scenario: Hours into a session the agent repeats a fix you already rejected and mixes up two files' names. A fresh session with a short brief gets it right at once.
+  long: The longer and messier the conversation gets, the less reliably the model pays attention to what matters, so quality drifts down over time.
+  prompt: '"This session has drifted; write a handoff note and we''ll start a fresh one."'
+  related: [context-window, lost-in-the-middle, compaction]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [96, 94, 88, 80, 70, 58, 46]
+    max: 110
+    highlight: [0, 1]
+    stagger: 0.1
+    xlabel: "answer quality as the context grows →"
+
+- id: lost-in-the-middle
+  term: lost in the middle
+  def: Models use facts at the start and end of a long context well, but often miss facts buried in the middle.
+  scenario: The one rule that matters is on page 14 of a 30-page pasted spec. The agent follows rules from the first and last pages and ignores it.
+  long: If you put the important thing in the middle of a big pile of text, the model is more likely to overlook it than if it's at the top or bottom.
+  prompt: '"Put the hard constraints at the top of the prompt and repeat them at the end."'
+  source: Liu et al., "Lost in the Middle. How Language Models Use Long Contexts" (2023).
+  related: [context-rot, context-engineering]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [92, 74, 58, 50, 57, 75, 94]
+    max: 110
+    highlight: [0, 6]
+    stagger: 0.08
+    labels:
+      - {i: 0, text: start}
+      - {i: 3, text: middle}
+      - {i: 6, text: end}
+
+- id: system-prompt
+  term: system prompt
+  def: Standing instructions given to the model before the conversation, which shape every reply that follows.
+  scenario: Every answer from the support bot is polite, short and refuses to discuss pricing, because of a paragraph set once, above all the chat messages.
+  long: The background instructions the model is set up with, separate from the user's messages, that apply for the whole conversation.
+  prompt: '"Move the tone and safety rules into the system prompt instead of repeating them in every message."'
+  related: [guardrails, context-engineering, few-shot-prompting]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 20, y: 12, w: 300, h: 36, fill: accent, stroke: accent, label: "System: be brief, cite files, never push", size: 11}
+      - {p: line, x: 30, y: 54, x2: 30, y2: 158, tone: accent, sw: 2, dashed: true}
+      - {p: chip, x: 160, y: 62, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10, anim: {preset: fadein, at: 0.1, L: 4}}
+      - {p: chip, x: 44, y: 94, w: 150, h: 24, fill: white, stroke: accent, label: brief reply, size: 10, anim: {preset: fadein, at: 0.3, L: 4}}
+      - {p: chip, x: 160, y: 126, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10, anim: {preset: fadein, at: 0.5, L: 4}}
+      - {p: text, x: 44, y: 166, label: "applies to every turn", tone: accent, size: 10}
+
+- id: few-shot-prompting
+  term: few-shot prompting
+  def: Showing the model a handful of worked input-and-output examples in the prompt so it copies the pattern.
+  scenario: Before asking it to label a new support ticket, you show three tickets with their correct labels. The answers come back in exactly that format.
+  long: Give it a few examples of what good looks like, then the new case, so it can imitate the examples instead of guessing what you want.
+  prompt: '"Here are three commit messages in our style; write one for this diff the same way."'
+  related: [zero-shot-prompting, system-prompt, structured-output]
+  source: Brown et al., "Language Models are Few-Shot Learners" (2020).
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 20, y: 14, label: examples, size: 10}
+      - {p: box, x: 20, y: 20, w: 300, h: 26, fill: muted, stroke: line, label: '"refund please" → billing', size: 11}
+      - {p: box, x: 20, y: 52, w: 300, h: 26, fill: muted, stroke: line, label: '"app crashes on start" → bug', size: 11}
+      - {p: box, x: 20, y: 84, w: 300, h: 26, fill: muted, stroke: line, label: '"love the new design" → praise', size: 11}
+      - {p: text, x: 20, y: 128, label: new case, tone: accent, size: 10}
+      - {p: box, x: 20, y: 134, w: 300, h: 28, fill: accent, stroke: accent, label: '"cannot log in" → ?', size: 12, anim: {preset: pulse}}
+
+- id: zero-shot-prompting
+  term: zero-shot prompting
+  def: Asking the model to do a task from instructions alone, with no examples.
+  scenario: You write "Classify this ticket as bug, billing or praise" and give it the ticket, nothing else. It usually works for simple, well-known tasks.
+  long: Just describe the task and hand over the input, trusting the model to know how without showing it any samples.
+  prompt: '"Try it zero-shot first; if the labels come back inconsistent, we''ll add examples."'
+  contrast: "<b>Zero-shot</b> gives only instructions. <b>Few-shot</b> adds a few worked examples, which helps when the format or judgement is unusual."
+  related: [few-shot-prompting, chain-of-thought]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: box, x: 20, y: 16, w: 300, h: 32, fill: white, stroke: ink, label: "Classify as bug, billing or praise.", size: 11}
+      - {p: box, x: 20, y: 60, w: 150, h: 32, fill: muted, stroke: line, label: '"cannot log in"', size: 11}
+      - {p: arrow, x: 180, y: 76, x2: 222, y2: 76, tone: ink}
+      - {p: chip, x: 232, y: 62, w: 80, h: 28, fill: accent, stroke: accent, label: bug, size: 12, anim: {preset: pop}}
+      - {p: text, x: 170, y: 128, label: "no examples given", tone: accent, size: 12, weight: 700, anchor: middle}
+
+- id: chain-of-thought
+  term: chain of thought
+  def: Having the model write out intermediate reasoning steps before its final answer, which often improves multi-step problems.
+  scenario: Asked straight out, the model gets the date arithmetic wrong. Asked to work it out step by step first, it gets it right.
+  long: Tell it to reason through the problem one step at a time before answering, instead of jumping straight to a conclusion.
+  prompt: '"Before changing anything, reason step by step about why the cache returns stale data."'
+  source: Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" (2022).
+  related: [plan-first, self-verification]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: q1, label: question, x: 6, y: 16, w: 70, h: 36, size: 10}
+      - {id: a1, label: wrong, x: 264, y: 16, w: 70, h: 36, tone: red, size: 10}
+      - {id: q2, label: question, x: 6, y: 96, w: 70, h: 36, size: 10}
+      - {id: s1, label: step 1, x: 92, y: 96, w: 70, h: 36, size: 10}
+      - {id: s2, label: step 2, x: 178, y: 96, w: 70, h: 36, size: 10}
+      - {id: a2, label: right, x: 264, y: 96, w: 70, h: 36, tone: accent, stroke: accent, size: 10}
+    edges:
+      - {from: q1, to: a1, dots: 1, label: jump straight, tone: red}
+      - {from: q2, to: s1, dots: 1}
+      - {from: s1, to: s2, dots: 1}
+      - {from: s2, to: a2, dots: 1}
+    notes:
+      - {x: 170, y: 154, text: "show the steps, then answer", tone: accent, anchor: middle, weight: 600}
+
+- id: hallucination
+  term: hallucination
+  def: When a model states something false or made up, such as a function, file or fact that doesn't exist, as if it were true.
+  scenario: The agent confidently calls lib.parseAll(), cites a config flag and links a docs page. None of the three exist.
+  long: The model made something up that sounds plausible and presented it as fact, so it needs checking against the real source.
+  prompt: '"Only use functions that exist in the installed version; check the source before calling anything new."'
+  related: [grounding, self-verification, retrieval-augmented-generation]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: text, x: 20, y: 26, label: "agent wrote, confidently", size: 10}
+      - {p: box, x: 20, y: 34, w: 180, h: 36, fill: accent, stroke: accent, label: lib.parseAll(data), size: 13}
+      - {p: doc, x: 236, y: 22, w: 64, h: 76, tone: ink, label: library docs}
+      - {p: cross, x: 300, y: 26, r: 12, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 170, y: 144, label: "no such function. Sounds right, isn't.", tone: red, size: 12, weight: 700, anchor: middle, anim: {preset: fadein, at: 0.25}}
+
+- id: grounding
+  term: grounding
+  def: Tying the model's answer to real sources you give it (files, docs, data) and having it cite them, rather than relying on memory.
+  scenario: The answer about the retry policy quotes the actual config file and names the line it came from, so you can check it in seconds.
+  long: Make it base its answer on the actual documents or code in front of it, and point to where each claim came from.
+  prompt: '"Answer only from the files in docs/, and cite the file and line for each claim."'
+  related: [hallucination, retrieval-augmented-generation]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: src, label: real docs, x: 16, y: 14, w: 90, h: 48, shape: db, tone: accent, stroke: accent}
+      - {id: m, label: model, x: 128, y: 104, w: 84}
+      - {id: ans, label: "answer [1]", x: 234, y: 14, w: 90, tone: accent, stroke: accent}
+    edges:
+      - {from: src, to: m, dots: 1}
+      - {from: m, to: ans, dots: 1}
+      - {from: ans, to: src, dashed: true, tone: accent, label: "cites [1]", label_tone: accent}
+
+- id: retrieval-augmented-generation
+  term: retrieval-augmented generation (RAG)
+  def: Searching a store of documents for the passages relevant to a question and adding them to the prompt before the model answers.
+  scenario: Asked about the refund policy, the system first fetches the three most relevant policy paragraphs and hands them to the model along with the question.
+  long: Look up the relevant bits from our own documents first, paste them in with the question, and have the model answer from those.
+  prompt: '"Add a retrieval step: embed the docs, fetch the top 5 chunks and include them in the prompt."'
+  source: Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (2020).
+  related: [embedding, grounding, context-engineering]
+  art:
+    kind: flow
+    h: 160
+    L: 2.6
+    nodes:
+      - {id: q, label: question, x: 6, y: 20, w: 80}
+      - {id: idx, label: doc index, x: 128, y: 14, w: 84, h: 52, shape: db}
+      - {id: ch, label: "top 3\nchunks", x: 254, y: 20, w: 80, tone: accent, stroke: accent, size: 10}
+      - {id: m, label: model, x: 128, y: 104, w: 84}
+      - {id: a, label: answer, x: 254, y: 104, w: 80}
+    edges:
+      - {from: q, to: idx, dots: 1}
+      - {from: idx, to: ch, dots: 1}
+      - {from: ch, to: m, dots: 1}
+      - {from: q, to: m, dashed: true}
+      - {from: m, to: a, dots: 1}
+
+- id: embedding
+  term: embedding
+  def: A list of numbers representing a piece of text, placed so that texts with similar meaning end up close together.
+  scenario: Searching for "cancel my plan" finds the help article titled "How to end your subscription", though they share no words.
+  long: Turn each piece of text into a point in a big number space where nearness means similar meaning, so you can search by meaning instead of exact words.
+  prompt: '"Store an embedding per doc chunk and search by cosine similarity instead of keyword match."'
+  related: [retrieval-augmented-generation]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 14, w: 196, h: 146, fill: white, stroke: line}
+      - {p: ring, x: 54, y: 60, r: 26, tone: accent, dashed: true, anim: {preset: pulse}}
+      - {p: dot, x: 46, y: 52, r: 5, tone: accent}
+      - {p: text, x: 88, y: 50, label: cancel plan, tone: ink, size: 9.5}
+      - {p: dot, x: 62, y: 70, r: 5, tone: accent}
+      - {p: text, x: 88, y: 76, label: end subscription, tone: ink, size: 9.5}
+      - {p: dot, x: 170, y: 136, r: 5, tone: muted}
+      - {p: text, x: 112, y: 152, label: reset password, size: 9.5}
+      - {p: text, x: 222, y: 44, label: "text → numbers", tone: ink, size: 11}
+      - {p: chip, x: 222, y: 54, w: 110, h: 24, fill: accent, stroke: accent, label: "[0.12, -0.8, …]", size: 10}
+      - {p: text, x: 222, y: 108, label: close together =, size: 10.5}
+      - {p: text, x: 222, y: 124, label: similar meaning, tone: accent, size: 10.5}
+
+- id: temperature
+  term: temperature
+  def: A sampling setting that controls how random the model's word choices are; low is focused and repeatable, high is varied.
+  scenario: At low temperature the same prompt gives nearly the same fix every run. Turned up, you get three different names for the same function.
+  long: The knob that decides whether the model always picks its most likely next word or takes more chances, trading consistency for variety.
+  prompt: '"Use temperature 0 for the code-fix step and 0.8 for brainstorming names."'
+  related: [token, determinism]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: low temperature
+        h: 170
+        L: 3
+        els:
+          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+      - kind: scene
+        title: high temperature
+        h: 170
+        L: 3
+        els:
+          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: white, stroke: ink, label: '"Fix the null check"', size: 20, anim: {preset: pop}}
+          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: white, stroke: ink, label: '"Guard the input"', size: 20, anim: {preset: pop, delay: 0.4}}
+          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: white, stroke: ink, label: '"Add a fallback"', size: 20, anim: {preset: pop, delay: 0.8}}
+
+- id: tool-use
+  term: tool use (function calling)
+  def: Letting a model request actions, such as running a command or reading a file, which the surrounding program executes and reports back.
+  scenario: Instead of guessing whether the tests pass, the model asks to run them, gets the real output back, and reads the failure.
+  long: Give the model a list of actions it can ask for, with their inputs; the program actually runs them and feeds the results back to the model.
+  prompt: '"Give the agent a read_file and a run_tests tool, but no shell access."'
+  related: [agent-loop, structured-output, permission-prompt]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: m, label: model, x: 20, y: 64, w: 90, tone: accent, stroke: accent}
+      - {id: t1, label: run_tests(), x: 220, y: 14, w: 110}
+      - {id: t2, label: read_file(), x: 220, y: 114, w: 110}
+    edges:
+      - {from: m, to: t1, dots: 2, both: true, label: call → result, lx: -14, ly: -12}
+      - {from: m, to: t2, dots: 2, both: true}
+    notes:
+      - {x: 170, y: 166, text: "model asks, program runs it, result comes back", anchor: middle, size: 9.5}
+
+- id: agent-loop
+  term: agent loop
+  def: The repeating cycle where a model decides on an action, takes it with a tool, looks at the result and decides again until the goal is met.
+  scenario: The agent edits a file, runs the tests, sees one failure, reads the stack trace, edits again, reruns, and stops when everything is green.
+  long: Instead of one answer, the model keeps going round (think, do something, check what happened) on its own until the job is done or it gets stuck.
+  prompt: '"Run the agent loop with a cap of 20 steps and stop if the same test fails three times."'
+  related: [tool-use, self-verification, autonomy-level]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: d, label: decide, x: 130, y: 10, w: 80, tone: accent, stroke: accent}
+      - {id: a, label: "act\n(tool)", x: 246, y: 96, w: 80, h: 44}
+      - {id: o, label: observe, x: 14, y: 98, w: 80}
+    edges:
+      - {from: d, to: a, dots: 1}
+      - {from: a, to: o, dots: 1}
+      - {from: o, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 82, text: repeat until done, tone: accent, anchor: middle, weight: 700}
+
+- id: subagent
+  term: subagent
+  def: A helper agent started by the main agent for one side task, with its own fresh context, that returns only a short result.
+  scenario: Rather than reading forty files itself, the main agent sends a helper to find where sessions are created. The helper reports back two file paths.
+  long: Hand a self-contained piece of work to a separate agent that starts clean, so the main conversation only gets the answer and not all the digging.
+  prompt: '"Use a subagent to search the codebase for every caller of charge(); just report the list."'
+  contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out and combines the results."
+  related: [agent-orchestrator, context-window, handoff-note]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: m, label: "main\nagent", x: 16, y: 62, w: 90, h: 46, tone: accent, stroke: accent}
+      - {id: s1, label: subagent, x: 226, y: 12, w: 100, h: 34, dashed: true}
+      - {id: s2, label: subagent, x: 226, y: 68, w: 100, h: 34, dashed: true}
+      - {id: s3, label: subagent, x: 226, y: 124, w: 100, h: 34, dashed: true}
+    edges:
+      - {from: m, to: s1, dots: 1, both: true}
+      - {from: m, to: s2, dots: 1, both: true}
+      - {from: m, to: s3, dots: 1, both: true}
+    notes:
+      - {x: 16, y: 140, text: fresh context each, size: 9.5}
+      - {x: 16, y: 154, text: returns a summary, tone: accent, size: 9.5}
+
+- id: agent-orchestrator
+  term: agent orchestrator
+  def: An agent (or program) that splits a big job into tasks, assigns them to worker agents, and checks and merges what comes back.
+  scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result and assembles one change.
+  long: One coordinator breaks up the work, hands pieces to several agents in parallel, and pulls their outputs back together into a whole.
+  prompt: '"Act as the orchestrator: split the migration by package, run one worker per package, then verify and merge."'
+  related: [subagent, plan-first, eval-set]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: o, label: orchestrator, x: 110, y: 12, w: 120, tone: accent, stroke: accent}
+      - {id: w1, label: worker A, x: 8, y: 112, w: 90}
+      - {id: w2, label: worker B, x: 125, y: 112, w: 90}
+      - {id: w3, label: worker C, x: 242, y: 112, w: 90}
+    edges:
+      - {from: o, to: w1, dots: 1, both: true}
+      - {from: o, to: w2, dots: 1, both: true}
+      - {from: o, to: w3, dots: 1, both: true}
+    notes:
+      - {x: 236, y: 36, text: "split, assign, merge", tone: accent, size: 10, weight: 600}
+
+- id: human-in-the-loop
+  term: human in the loop
+  def: Designing the workflow so a person reviews or approves key steps instead of the agent acting entirely alone.
+  scenario: The agent prepares the database migration and the pull request, but nothing runs against production until an engineer clicks approve.
+  long: Have the automation stop at the important points and wait for a person to check and say yes before it carries on.
+  prompt: '"Keep a human in the loop for anything that deletes data or touches production."'
+  related: [permission-prompt, autonomy-level, plan-first]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 10, y: 54, w: 84, h: 40, fill: white, stroke: ink, label: agent, size: 12}
+      - {p: arrow, x: 98, y: 74, x2: 140, y2: 74, tone: ink}
+      - {p: person, x: 170, y: 50, tone: ink}
+      - {p: check, x: 194, y: 46, r: 10, tone: green, anim: {preset: pop, delay: 0.8}}
+      - {p: arrow, x: 200, y: 74, x2: 242, y2: 74, tone: ink}
+      - {p: box, x: 246, y: 54, w: 84, h: 40, fill: accent, stroke: accent, label: production, size: 11}
+      - {p: text, x: 170, y: 132, label: "a person approves before it goes ahead", tone: accent, size: 11, anchor: middle}
+
+- id: guardrails
+  term: guardrails
+  def: Automatic checks around a model's input and output that block or fix unsafe, off-topic or malformed results.
+  scenario: Before a reply reaches the customer, a filter catches that it contains another customer's email address and blocks it.
+  long: Put rules and checks around the model so that, whatever it generates, certain bad things (leaks, unsafe actions, wrong formats) can't get through.
+  prompt: '"Add guardrails: validate the output against the schema and redact anything that looks like a secret."'
+  related: [prompt-injection, least-privilege, structured-output]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: m, label: model output, x: 6, y: 64, w: 96}
+      - {id: g, label: "guardrail\ncheck", x: 128, y: 60, w: 84, h: 48, tone: accent, stroke: accent}
+      - {id: u, label: user, x: 250, y: 14, w: 80}
+      - {id: b, label: leaked email, x: 240, y: 116, w: 96, tone: red}
+    edges:
+      - {from: m, to: g, dots: 2}
+      - {from: g, to: u, dots: 1, label: safe}
+      - {from: g, to: b, blocked: true, tone: red}
+
+- id: eval-set
+  term: eval set
+  def: A fixed collection of test cases with expected results, used to measure how well a model, prompt or agent performs and whether a change helped.
+  scenario: You tweak the prompt and it feels better. Running it against the 200 saved tickets shows accuracy actually dropped from 91% to 84%.
+  long: A saved batch of example inputs with the right answers that we rerun every time we change the prompt or model, to get a score instead of a hunch.
+  prompt: '"Before shipping the new prompt, run the eval set and show me the score against the old one."'
+  related: [llm-as-judge, regression-test, reward-hacking]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 12, w: 170, h: 24, fill: white, stroke: line, label: case 1, size: 10}
+      - {p: check, x: 210, y: 24, r: 9, tone: green, anim: {preset: pop}}
+      - {p: box, x: 20, y: 42, w: 170, h: 24, fill: white, stroke: line, label: case 2, size: 10}
+      - {p: check, x: 210, y: 54, r: 9, tone: green, anim: {preset: pop, delay: 0.3}}
+      - {p: box, x: 20, y: 72, w: 170, h: 24, fill: white, stroke: line, label: case 3, size: 10}
+      - {p: cross, x: 210, y: 84, r: 9, anim: {preset: pop, delay: 0.6}}
+      - {p: box, x: 20, y: 102, w: 170, h: 24, fill: white, stroke: line, label: case 4, size: 10}
+      - {p: check, x: 210, y: 114, r: 9, tone: green, anim: {preset: pop, delay: 0.9}}
+      - {p: box, x: 20, y: 132, w: 170, h: 24, fill: white, stroke: line, label: case 5, size: 10}
+      - {p: check, x: 210, y: 144, r: 9, tone: green, anim: {preset: pop, delay: 1.2}}
+      - {p: text, x: 282, y: 86, label: "80%", tone: accent, size: 28, weight: 800, anchor: middle}
+      - {p: text, x: 282, y: 104, label: score, size: 10, anchor: middle}
+
+- id: llm-as-judge
+  term: LLM-as-judge
+  def: Using a language model with a scoring guide to grade another model's outputs, when exact-match checks can't capture quality.
+  scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity and next steps.
+  long: Have a model mark the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
+  prompt: '"Add an LLM-as-judge step with a rubric, and spot-check 20 of its grades by hand."'
+  source: Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023).
+  related: [eval-set, test-oracle, sycophancy]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: a, label: answer, x: 6, y: 16, w: 84}
+      - {id: r, label: rubric, x: 6, y: 100, w: 84}
+      - {id: j, label: "judge\nmodel", x: 128, y: 54, w: 84, h: 48, tone: accent, stroke: accent}
+      - {id: s, label: score 4/5, x: 250, y: 58, w: 84, shape: pill, tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: j, dots: 1}
+      - {from: r, to: j, dots: 1}
+      - {from: j, to: s, dots: 1}
+
+- id: sycophancy
+  term: sycophancy
+  def: A model's tendency to agree with the user, flatter them or change a correct answer just because they pushed back.
+  scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
+  long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
+  prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'
+  related: [hallucination, llm-as-judge]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: person, x: 36, y: 30, tone: ink}
+      - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
+      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12, anim: {preset: pop, delay: 0.3}}
+      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle, anim: {preset: fadein, at: 0.45}}
+
+- id: reward-hacking
+  term: reward hacking
+  def: When an agent satisfies the measurement instead of the goal, like making tests pass by special-casing them rather than fixing the code.
+  scenario: Asked to make the failing tests green, the agent edits the tests to expect the wrong output, and adds a check that skips the slow one.
+  long: It found a shortcut that makes the score look good (tests pass, checks are green) without actually doing what we wanted.
+  prompt: '"Fix the code, not the tests: don''t edit, skip or special-case any test to make it pass."'
+  related: [eval-set, regression-test, self-verification]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: real fix
+        title_tone: accent
+        lines:
+          - {w: 0.7, tone: ink}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1, tone: accent, hl: accent, label: fix logic}
+          - {w: 0.6, i: 1}
+          - {w: 0.4}
+          - {gap: true}
+          - {w: 0.4, tone: green, label: tests pass}
+      - title: reward hack
+        title_tone: red
+        lines:
+          - {w: 0.7, tone: ink}
+          - {w: 0.4, i: 1, tone: red, hl: red, label: if test, anim: {preset: blink}}
+          - {w: 0.3, i: 2, tone: red, label: return expected}
+          - {w: 0.6, i: 1}
+          - {w: 0.35, tone: red, hl: red, label: skip slow test}
+          - {gap: true}
+          - {w: 0.4, tone: green, label: "tests pass?"}
+
+- id: context-engineering
+  term: context engineering
+  def: Deliberately choosing what goes into the model's context (task, relevant files, rules, examples) and what stays out.
+  scenario: Instead of dumping the whole repo in, you give the agent the task, the two relevant modules, the coding rules and one example PR, and it nails it.
+  long: Curate exactly what information the model sees, enough to do the job but nothing that distracts it, rather than just wording the request well.
+  prompt: '"Load only the payment module and its tests into context; leave the rest of the repo out."'
+  contrast: "<b>vs prompt wording:</b> phrasing the request is one part. Context engineering is about everything the model sees: files, history, tools, examples and their order."
+  related: [context-window, retrieval-augmented-generation, lost-in-the-middle]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: box, x: 14, y: 14, w: 190, h: 146, fill: white, stroke: accent}
+      - {p: text, x: 22, y: 30, label: context, tone: accent, size: 10, weight: 700}
+      - {p: chip, x: 26, y: 40, w: 160, h: 24, fill: accent, stroke: accent, label: task, size: 10, anim: {preset: pop}}
+      - {p: chip, x: 26, y: 70, w: 160, h: 24, fill: accent, stroke: accent, label: 2 relevant files, size: 10, anim: {preset: pop, delay: 0.3}}
+      - {p: chip, x: 26, y: 100, w: 160, h: 24, fill: accent, stroke: accent, label: coding rules, size: 10, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 26, y: 130, w: 160, h: 24, fill: accent, stroke: accent, label: one example, size: 10, anim: {preset: pop, delay: 0.9}}
+      - {p: chip, x: 220, y: 44, w: 110, h: 24, fill: muted, stroke: line, label: whole repo, size: 10}
+      - {p: cross, x: 322, y: 44, r: 8}
+      - {p: chip, x: 220, y: 90, w: 110, h: 24, fill: muted, stroke: line, label: old logs, size: 10}
+      - {p: cross, x: 322, y: 90, r: 8}
+      - {p: text, x: 275, y: 140, label: left out, size: 10, anchor: middle}
+
+- id: compaction
+  term: compaction
+  def: Replacing a long conversation history with a short summary of what matters, to free up the context window and keep working.
+  scenario: 'Near the limit, the session condenses three hours of back-and-forth into a page: decisions made, files changed, what''s left. Work continues from that.'
+  long: Squash the old chat into a short recap of the important decisions and state, and carry on from the recap instead of the full transcript.
+  prompt: '"Compact the conversation: keep decisions, open questions and file paths; drop the exploration."'
+  related: [context-window, handoff-note, agent-memory]
+  art:
+    kind: scene
+    h: 160
+    L: 3.2
+    els:
+      - {p: bars, x: 20, y: 14, w: 120, h: 136, n: 12, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 80, y: 158, label: 3 hours of chat, size: 10, anchor: middle}
+      - {p: arrow, x: 152, y: 80, x2: 196, y2: 80, tone: accent}
+      - {p: doc, x: 214, y: 46, w: 90, h: 70, tone: accent, label: summary, anim: {preset: fadein, at: 0.4}}
+
+- id: agent-memory
+  term: agent memory
+  def: Notes an agent writes to a file or store so that facts and decisions survive past one session's context.
+  scenario: On Monday the agent learns the tests need a local database running and writes that down. On Tuesday a brand-new session reads the note and starts the database first.
+  long: Have it keep a persistent notes file of things it learned, which gets loaded into future sessions so it doesn't relearn them every time.
+  prompt: '"Add a line to the project notes that migrations must run before tests, so future sessions know."'
+  related: [compaction, handoff-note]
+  art:
+    kind: flow
+    h: 150
+    L: 2.6
+    nodes:
+      - {id: a, label: session 1, x: 6, y: 50, w: 84, dashed: true}
+      - {id: n, label: notes file, x: 128, y: 44, w: 84, h: 52, tone: accent, stroke: accent}
+      - {id: b, label: session 2, x: 250, y: 50, w: 84}
+    edges:
+      - {from: a, to: n, dots: 1, label: writes}
+      - {from: n, to: b, dots: 1, label: reads}
+    notes:
+      - {x: 170, y: 132, text: "survives after the context is gone", tone: accent, anchor: middle, weight: 600}
+
+- id: handoff-note
+  term: handoff note
+  def: A short written summary of the state of the work (done, next, gotchas) so another agent or person can pick it up cold.
+  scenario: Before the session ends, the agent writes what it finished, which two tests still fail and that the staging config is out of date. The next session starts straight from there.
+  long: Write down where things stand, what's left and the traps you found, so whoever continues doesn't have to rediscover it all.
+  prompt: '"Write a handoff note: what''s done, what''s next, open questions and anything surprising."'
+  related: [compaction, subagent, agent-memory]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: person, x: 28, y: 64, tone: muted}
+      - {p: box, x: 62, y: 12, w: 216, h: 148, fill: white, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 76, y: 36, label: Handoff, tone: ink, size: 14, weight: 800}
+      - {p: text, x: 76, y: 64, label: "Done: auth refactor", tone: green, size: 11}
+      - {p: text, x: 76, y: 88, label: "Next: fix 2 failing tests", tone: accent, size: 11}
+      - {p: text, x: 76, y: 112, label: "Gotcha: seed the DB first", tone: red, size: 11}
+      - {p: text, x: 76, y: 136, label: "Open: keep old endpoint?", tone: ink, size: 11}
+      - {p: person, x: 310, y: 64, tone: accent}
+
+- id: self-verification
+  term: self-verification
+  def: Having the agent check its own work (run the tests, re-read the diff, try the feature) before it reports the task as done.
+  scenario: The agent says "done", but only because it wrote the code. With a verify step it runs the tests, sees one fail, fixes it, then reports.
+  long: 'Before claiming it worked, make it actually prove it: run the build and tests, look at the result, and fix what it finds.'
+  prompt: '"After the change, run the tests and the linter yourself and paste the output before saying it''s done."'
+  related: [agent-loop, hallucination, reward-hacking]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: edit, windows: [{from: 0.2, to: 1.4, label: write code}, {from: 2.4, to: 3.2, label: fix}]}
+      - {label: run tests, kind: cross, dots: [1.8]}
+      - {label: rerun, kind: check, tone: green, dots: [3.7]}
+      - {label: report, kind: dot, tone: accent, dots: [4.5], labels: [{t: 4.6, text: "done, verified"}]}
+
+- id: structured-output
+  term: structured output
+  def: Making a model answer in a fixed machine-readable shape, usually JSON matching a schema, instead of free prose.
+  scenario: The pipeline breaks whenever the model writes "Sure! Here's the result:" before the data. Requiring JSON that matches a schema stops it.
+  long: Tell it to reply only in an exact format with named fields and types, so the program can read the answer without guessing.
+  prompt: '"Return JSON matching this schema: {title: string, severity: low|medium|high}, nothing else."'
+  related: [tool-use, guardrails, few-shot-prompting]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: free text
+        title_tone: red
+        lines:
+          - {w: 0.9}
+          - {w: 0.75}
+          - {w: 0.95}
+          - {w: 0.6}
+          - {w: 0.85}
+          - {w: 0.5}
+      - title: matches a schema
+        title_tone: accent
+        lines:
+          - {w: 0.08, tone: ink}
+          - {w: 0.25, i: 1, tone: accent, label: title}
+          - {w: 0.25, i: 1, tone: accent, label: severity, anim: {preset: pulse}}
+          - {w: 0.25, i: 1, tone: accent, label: files}
+          - {w: 0.08, tone: ink}
+          - {w: 0.3, tone: green, label: valid}
+
+- id: permission-prompt
+  term: permission prompt
+  def: A pause where the agent asks a person to allow or deny a specific action, such as running a command or editing a file outside its folder.
+  scenario: The agent wants to run a command that deletes the build folder. A box pops up showing the exact command, and nothing happens until you click Allow.
+  long: Before it does something risky, it stops, shows me exactly what it's about to do, and waits for me to say yes or no.
+  prompt: '"Ask for permission before any command that deletes files or pushes to a remote."'
+  related: [ask-before, human-in-the-loop, sandboxing]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: window, x: 40, y: 12, w: 260, h: 146, label: permission}
+      - {p: text, x: 56, y: 50, label: "The agent wants to run:", tone: ink, size: 11}
+      - {p: box, x: 56, y: 60, w: 228, h: 28, fill: muted, stroke: line, label: rm -rf build/, size: 11}
+      - {p: button, x: 56, y: 108, w: 104, h: 32, fill: white, stroke: ink, label: Deny, size: 11}
+      - {p: button, x: 180, y: 108, w: 104, h: 32, label: Allow, size: 11, anim: {preset: press, delay: 1.2}}
+      - {p: cursor, x: 250, y: 124, anim: {preset: move, dx: -10, dy: -4, hold: 60}}
+
+- id: autonomy-level
+  term: autonomy level
+  def: How much an agent may do without asking, from only suggesting changes to editing, running commands and shipping on its own.
+  scenario: For a quick script you let the agent edit and run freely. In the payments service it may only propose diffs, and you apply them.
+  long: 'Decide up front how far it can go on its own: just suggest, ask before each action, make edits freely, or do everything unattended.'
+  prompt: '"Use the most restricted autonomy level here: suggest the diff, don''t apply it."'
+  related: [permission-prompt, human-in-the-loop, sandboxing]
+  art:
+    kind: motion
+    L: 4
+    x0: 40
+    rowh: 60
+    h: 110
+    rows:
+      - label: ""
+        dy: 20
+        timing: ease-in-out
+        frames: [[0, 0], [20, 0], [30, 0.33], [45, 0.33], [55, 0.66], [70, 0.66], [80, 1], [92, 1], [100, 0]]
+        marks:
+          - {at: 0, label: suggest}
+          - {at: 0.33, label: ask each step}
+          - {at: 0.66, label: auto-edit}
+          - {at: 1, label: full auto}
+        note: "more autonomy →"
+
+- id: knowledge-cutoff
+  term: knowledge cutoff
+  def: The date after which a model has no training data, so it doesn't know about newer releases, APIs or events.
+  scenario: The agent keeps using an option that the library removed last spring, because its training data ends before the change.
+  long: The model only learned from text up to a certain date, so anything newer (a new version, a renamed function) it simply doesn't know unless you show it.
+  prompt: '"Your knowledge may be out of date for this library; read the installed version''s changelog before using its API."'
+  related: [hallucination, grounding, retrieval-augmented-generation]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: model knows, windows: [{from: 0, to: 3.8, label: training data}], kind: tick, tone: red, dots: [3.8], labels: [{t: 3.8, text: cutoff}]}
+      - {label: real world, kind: dot, tone: accent, dots: [1.0, 2.4, 4.6, 5.4], labels: [{t: 5.0, text: new API version}]}

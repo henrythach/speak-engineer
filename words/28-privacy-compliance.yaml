@@ -1,0 +1,783 @@
+category: "Privacy & compliance"
+words:
+
+- id: personal-data
+  term: personal data (PII)
+  def: Any information that identifies a person, or could identify them when combined with other data.
+  scenario: The signup table holds name and email, but the logs also hold IP addresses and a device id. All of it can point back to one human.
+  long: Anything about a specific person, not just their name; emails, IP addresses, device ids and account numbers count too, because they can be tied back to someone.
+  prompt: '"List every column and log field that holds personal data, including IPs and device ids."'
+  contrast: "<b>PII vs personal data:</b> PII (personally identifiable information) often means obvious identifiers like name or ID number. Many privacy laws use the wider idea of personal data: anything that relates to a person who can be singled out, directly or indirectly."
+  related: [sensitive-data, data-classification, data-inventory]
+  alt: A record whose fields all point to one person
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 16, y: 16, w: 170, h: 150, fill: white, stroke: line}
+      - {p: text, x: 28, y: 36, label: user record, size: 11, tone: muted}
+      - {p: chip, x: 28, y: 46, w: 110, h: 22, fill: accent, stroke: accent, label: name, size: 11, anim: {preset: fadein, at: 0.05}}
+      - {p: chip, x: 28, y: 74, w: 110, h: 22, fill: accent, stroke: accent, label: email, size: 11, anim: {preset: fadein, at: 0.15}}
+      - {p: chip, x: 28, y: 102, w: 110, h: 22, fill: accent, stroke: accent, label: IP address, size: 11, anim: {preset: fadein, at: 0.25}}
+      - {p: chip, x: 28, y: 130, w: 110, h: 22, fill: accent, stroke: accent, label: device id, size: 11, anim: {preset: fadein, at: 0.35}}
+      - {p: arrow, x: 196, y: 90, x2: 262, y2: 90, tone: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: person, x: 292, y: 64, tone: ink}
+      - {p: text, x: 292, y: 130, label: one real person, size: 11, tone: ink, anchor: middle}
+
+- id: sensitive-data
+  term: sensitive data
+  def: Personal data that could cause serious harm if exposed, such as health, biometrics, beliefs or precise location, and that needs stricter handling.
+  scenario: The fitness app stores step counts and also heart conditions. The heart data needs explicit consent, tighter access and extra encryption.
+  long: The extra-risky kinds of personal data, like medical info, fingerprints, religion, sexuality or exact location, where a leak could get someone discriminated against or hurt, so it needs more protection than ordinary data.
+  prompt: '"Flag the health fields as sensitive data: separate table, encrypted, access limited to the care team role."'
+  related: [personal-data, data-classification, need-to-know]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: text, x: 20, y: 24, label: personal, size: 12, tone: muted}
+      - {p: chip, x: 20, y: 36, w: 120, h: 28, fill: white, stroke: line, label: email, size: 12}
+      - {p: chip, x: 20, y: 72, w: 120, h: 28, fill: white, stroke: line, label: step count, size: 12}
+      - {p: chip, x: 20, y: 108, w: 120, h: 28, fill: white, stroke: line, label: city, size: 12}
+      - {p: text, x: 180, y: 24, label: sensitive, size: 12, tone: red}
+      - {p: chip, x: 180, y: 36, w: 140, h: 28, fill: red, stroke: red, label: health condition, size: 12}
+      - {p: chip, x: 180, y: 72, w: 140, h: 28, fill: red, stroke: red, label: fingerprint, size: 12}
+      - {p: chip, x: 180, y: 108, w: 140, h: 28, fill: red, stroke: red, label: exact location, size: 12}
+      - {p: lock, x: 250, y: 146, tone: red, anim: {preset: pulse}}
+
+- id: data-minimization
+  term: data minimization
+  def: Collect and keep only the personal data you actually need for the job, nothing extra.
+  scenario: The newsletter signup asks for name, birthday, phone, address and gender. The newsletter only needs an email address.
+  long: Don't ask for or store information just because it might be handy some day; take the smallest amount of data that does the job, because data you never hold can never leak.
+  prompt: '"Apply data minimization to the signup form: keep email only, drop phone and birthday from the schema."'
+  contrast: "<b>vs purpose limitation:</b> minimization is about how <i>much</i> you collect. Purpose limitation is about what you're allowed to <i>use</i> it for once you have it."
+  related: [purpose-limitation, privacy-by-design, data-retention-policy]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: collect everything
+        h: 300
+        els:
+          - {p: field, x: 40, y: 20, w: 260, h: 36, label: Name, size: 18}
+          - {p: field, x: 40, y: 64, w: 260, h: 36, label: Email, size: 18}
+          - {p: field, x: 40, y: 108, w: 260, h: 36, label: Phone, size: 18}
+          - {p: field, x: 40, y: 152, w: 260, h: 36, label: Birthday, size: 18}
+          - {p: field, x: 40, y: 196, w: 260, h: 36, label: Address, size: 18}
+          - {p: button, x: 40, y: 246, w: 260, h: 40, label: Subscribe, size: 18}
+      - kind: scene
+        title: only what's needed
+        h: 300
+        L: 2.4
+        els:
+          - {p: field, x: 40, y: 64, w: 260, h: 36, label: Email, size: 18, anim: {preset: pulse}}
+          - {p: button, x: 40, y: 118, w: 260, h: 40, label: Subscribe, size: 18}
+          - {p: check, x: 170, y: 210, r: 22}
+
+- id: purpose-limitation
+  term: purpose limitation
+  def: Use personal data only for the purpose you collected it for, not for new, unrelated ones.
+  scenario: Customers gave their phone number for delivery updates. Marketing now wants to text them promotions from that same list.
+  long: If we said we'd use this data for X, we can't quietly start using it for Y; a new use needs its own justification or fresh permission.
+  prompt: '"Enforce purpose limitation: the delivery-phone field can only be read by the shipping service, not by campaigns."'
+  related: [data-minimization, lawful-basis, informed-consent]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: d, label: "phone number\n(for delivery)", x: 10, y: 62, w: 120, h: 46, tone: accent}
+      - {id: s, label: delivery texts, x: 220, y: 14, w: 110, h: 40}
+      - {id: m, label: promo texts, x: 220, y: 116, w: 110, h: 40, tone: red}
+    edges:
+      - {from: d, to: s, dots: 2, label: same purpose, ly: -10}
+      - {from: d, to: m, blocked: true, label: new purpose, label_tone: red, ly: 18}
+
+- id: privacy-by-design
+  term: privacy by design
+  def: Build privacy into a system from the first design decisions, instead of bolting it on after launch.
+  scenario: While sketching the location feature, the team decides to store only city-level location, delete raw points after a day and keep it off by default, before any code is written.
+  long: Think about personal data while you design the feature, deciding what to collect, how long to keep it and who sees it, rather than patching privacy problems after it ships.
+  prompt: '"Treat this as privacy by design: include a data section in the design doc covering what we collect, why, and when we delete it."'
+  contrast: "<b>vs privacy by default:</b> by design is the whole approach, built in from the start. By default is one part of it: the out-of-the-box settings are the most private ones."
+  related: [privacy-by-default, data-minimization, privacy-impact-assessment]
+  source: Ann Cavoukian, Privacy by Design, 7 Foundational Principles (2009)
+  art:
+    kind: flow
+    h: 160
+    L: 2.6
+    nodes:
+      - {id: d, label: "design\n+ privacy", x: 10, y: 20, w: 90, h: 46, tone: accent, anim: {preset: pulse}}
+      - {id: b, label: build, x: 125, y: 23, w: 90, h: 40}
+      - {id: s, label: ship, x: 240, y: 23, w: 90, h: 40}
+      - {id: l, label: "privacy bolted\non later", x: 200, y: 104, w: 130, h: 44, tone: red, dashed: true}
+    edges:
+      - {from: d, to: b, dots: 1}
+      - {from: b, to: s, dots: 1}
+      - {from: s, to: l, dashed: true, tone: red}
+    notes:
+      - {x: 14, y: 126, text: "built in from day one,", size: 10, tone: accent, weight: 600}
+      - {x: 14, y: 140, text: not patched afterwards, size: 10, tone: accent, weight: 600}
+
+- id: privacy-by-default
+  term: privacy by default
+  def: Out of the box, the most privacy-protective settings are on; the user has to choose to share more.
+  scenario: A new account's profile is private, location sharing is off and analytics is off until the user turns them on.
+  long: When someone signs up and touches nothing, their data should be as protected as possible; sharing more should be something they actively switch on.
+  prompt: '"Use privacy by default: new profiles are private and all sharing toggles start off."'
+  related: [privacy-by-design, opt-in-vs-opt-out, secure-by-default]
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: window, x: 50, y: 14, w: 240, h: 154, label: new account settings}
+      - {p: text, x: 68, y: 58, label: Public profile, size: 12, tone: ink}
+      - {p: toggle, x: 236, y: 44, "on": false}
+      - {p: text, x: 68, y: 96, label: Share location, size: 12, tone: ink}
+      - {p: toggle, x: 236, y: 82, "on": false}
+      - {p: text, x: 68, y: 134, label: Usage analytics, size: 12, tone: ink}
+      - {p: toggle, x: 236, y: 120, "on": false}
+      - {p: text, x: 170, y: 162, label: all off until you choose, size: 10, tone: accent, anchor: middle, anim: {preset: pulse}}
+
+- id: informed-consent
+  term: informed consent
+  def: Permission a person gives freely after being told clearly what data you will use, for what, and how they can change their mind.
+  scenario: Before turning on location, the app says exactly what it will be used for and offers a real "Not now" that doesn't break the app.
+  long: Ask people in plain words before using their data, tell them what it's for, let them say no without penalty, and let them take it back later.
+  prompt: '"Get informed consent before enabling voice recording: plain-language explanation, equal Allow and Not now buttons, revocable in settings."'
+  related: [opt-in-vs-opt-out, lawful-basis, dark-pattern]
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: phone, x: 100, y: 8, w: 140, h: 186}
+      - {p: box, x: 110, y: 52, w: 120, h: 110, fill: white, stroke: line}
+      - {p: text, x: 170, y: 72, label: "Use your location?", size: 10, tone: ink, anchor: middle}
+      - {p: bars, x: 120, y: 82, w: 100, h: 24, n: 3}
+      - {p: text, x: 170, y: 116, label: to show nearby stores, size: 8.5, tone: muted, anchor: middle}
+      - {p: button, x: 118, y: 126, w: 50, h: 26, label: Allow, size: 10}
+      - {p: button, x: 174, y: 126, w: 50, h: 26, label: Not now, size: 10, fill: white, stroke: ink}
+      - {p: text, x: 20, y: 70, label: what, size: 11, tone: accent}
+      - {p: text, x: 20, y: 90, label: why, size: 11, tone: accent}
+      - {p: text, x: 20, y: 110, label: real choice, size: 11, tone: accent}
+      - {p: text, x: 254, y: 90, label: can undo later, size: 11, tone: accent}
+
+- id: opt-in-vs-opt-out
+  term: opt-in vs opt-out
+  def: Opt-in means nothing happens until the user says yes; opt-out means it happens unless the user says no.
+  scenario: One signup form has an unticked "Email me offers" box. Another has the box already ticked, buried under the button.
+  long: Either the user has to actively agree before we do something, or we do it automatically and they have to find a way to stop it.
+  prompt: '"Make marketing emails opt-in: checkbox unticked by default, and store when and how consent was given."'
+  contrast: "<b>Opt-in</b> = default is no, user switches it on (needed for most consent). <b>Opt-out</b> = default is yes, user must switch it off. Pre-ticked boxes are opt-out dressed up as consent."
+  related: [informed-consent, privacy-by-default, dark-pattern]
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: scene
+        title: opt-in
+        h: 220
+        L: 2.4
+        els:
+          - {p: box, x: 40, y: 50, w: 40, h: 40, fill: white, stroke: ink}
+          - {p: text, x: 100, y: 78, label: Email me offers, size: 22, tone: ink}
+          - {p: check, x: 60, y: 70, r: 16, anim: {preset: fadein, at: 0.5}}
+          - {p: text, x: 40, y: 150, label: starts off, size: 22, tone: accent}
+          - {p: text, x: 40, y: 180, label: user switches it on, size: 22, tone: muted}
+      - kind: scene
+        title: opt-out
+        h: 220
+        L: 2.4
+        els:
+          - {p: box, x: 40, y: 50, w: 40, h: 40, fill: white, stroke: ink}
+          - {p: text, x: 100, y: 78, label: Email me offers, size: 22, tone: ink}
+          - {p: check, x: 60, y: 70, r: 16, tone: red, anim: {preset: fadeout, at: 0.6}}
+          - {p: text, x: 40, y: 150, label: starts on, size: 22, tone: red}
+          - {p: text, x: 40, y: 180, label: user must switch it off, size: 22, tone: muted}
+
+- id: lawful-basis
+  term: lawful basis
+  def: The specific, valid reason you are allowed to process someone's personal data, such as a contract, a legal duty, consent or a legitimate interest.
+  scenario: For every data use the team writes down why it is allowed. Charging the card is needed for the purchase. Fraud checks protect everyone. The newsletter runs on consent.
+  long: Before using personal data, be able to name the reason it's allowed, like they asked us to do it, the law requires it, or they agreed to it, and write that reason down.
+  prompt: '"Add a lawful basis column to the data inventory and flag any processing that doesn''t have one."'
+  related: [purpose-limitation, informed-consent, data-inventory]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: a, label: charge card, x: 10, y: 10, w: 110, h: 40}
+      - {id: b, label: fraud check, x: 10, y: 70, w: 110, h: 40}
+      - {id: c, label: newsletter, x: 10, y: 130, w: 110, h: 40}
+      - {id: x, label: contract, x: 210, y: 10, w: 120, h: 40, tone: accent}
+      - {id: y, label: legit. interest, x: 210, y: 70, w: 120, h: 40, tone: accent}
+      - {id: z, label: consent, x: 210, y: 130, w: 120, h: 40, tone: accent}
+    edges:
+      - {from: a, to: x, dots: 1, label: because}
+      - {from: b, to: y, dots: 1, label: because}
+      - {from: c, to: z, dots: 1, label: because}
+
+- id: data-retention-policy
+  term: data retention policy
+  def: A written rule for how long each kind of data is kept, and what happens to it when that time is up.
+  scenario: Request logs are deleted after 30 days, closed accounts after 1 year, invoices are kept 7 years for tax. A nightly job enforces it.
+  long: Decide for each type of data how long we hold onto it and then actually delete or anonymize it on schedule, instead of keeping everything forever.
+  prompt: '"Implement the data retention policy: a nightly job that deletes request logs older than 30 days."'
+  related: [data-minimization, legal-hold, right-to-erasure]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: logs, windows: [{from: 0.3, to: 2.0, label: kept 30 days}], kind: cross, dots: [2.0]}
+      - {label: accounts, windows: [{from: 0.3, to: 3.6, label: kept 1 year}], kind: cross, dots: [3.6]}
+      - {label: invoices, windows: [{from: 0.3, to: 5.6, label: kept 7 years}], kind: cross, dots: [5.6]}
+
+- id: right-to-erasure
+  term: right to erasure
+  def: A person's right to have their personal data deleted, everywhere you keep it, when they ask (also called the right to be forgotten).
+  scenario: A user asks to be deleted. Their row goes from the main database, but their email is still in the analytics warehouse, the support tool and last week's backups.
+  long: When someone asks us to delete their data, we have to find and remove it from every system and copy we have, not just the main user table.
+  prompt: '"Build the erasure flow: one request fans out to the DB, search index, analytics and the support tool, and records completion."'
+  related: [access-request, crypto-shredding, data-inventory]
+  art:
+    kind: flow
+    h: 190
+    L: 2.4
+    nodes:
+      - {id: r, label: "delete\nme", x: 10, y: 70, w: 80, h: 50, tone: accent}
+      - {id: a, label: main DB, x: 200, y: 4, w: 130, h: 34}
+      - {id: b, label: search index, x: 200, y: 52, w: 130, h: 34}
+      - {id: c, label: analytics, x: 200, y: 100, w: 130, h: 34}
+      - {id: d, label: support tool, x: 200, y: 148, w: 130, h: 34}
+    edges:
+      - {from: r, to: a, dots: 1}
+      - {from: r, to: b, dots: 1}
+      - {from: r, to: c, dots: 1}
+      - {from: r, to: d, dots: 1}
+
+- id: access-request
+  term: access request
+  def: A person's request to see all the personal data you hold about them, which you must answer completely within a deadline.
+  scenario: A customer writes "Send me everything you have on me." The team needs a report from the account DB, order history, support tickets and marketing lists within a month.
+  long: When someone asks what data we have about them, gather it from every system and send it to them in a readable form, on time.
+  prompt: '"Add an access request export: gather the user''s data from all services into one readable file."'
+  contrast: "<b>vs data portability:</b> an access request is about <i>seeing</i> your data (a readable report). Portability is about <i>taking it with you</i> in a machine-readable format another service can import."
+  related: [right-to-erasure, data-portability, data-inventory]
+  art:
+    kind: flow
+    h: 180
+    L: 2.6
+    nodes:
+      - {id: a, label: accounts, x: 10, y: 10, w: 90, h: 40, shape: db}
+      - {id: o, label: orders, x: 10, y: 70, w: 90, h: 40, shape: db}
+      - {id: t, label: tickets, x: 10, y: 130, w: 90, h: 40, shape: db}
+      - {id: c, label: "collect\nall", x: 140, y: 64, w: 70, h: 52, tone: accent}
+      - {id: r, label: "your\ndata\nreport", x: 250, y: 50, w: 80, h: 80}
+    edges:
+      - {from: a, to: c, dots: 1}
+      - {from: o, to: c, dots: 1}
+      - {from: t, to: c, dots: 1}
+      - {from: c, to: r, dots: 2}
+    notes:
+      - {x: 290, y: 150, text: within the deadline, size: 9.5, tone: accent, weight: 600, anchor: middle}
+
+- id: data-portability
+  term: data portability
+  def: Letting people export their data in a common, machine-readable format so they can move it to another service.
+  scenario: A user leaving a note-taking app clicks "Export" and gets their notes as Markdown and JSON that a competitor's app can import.
+  long: Give users a way to download their own data in a standard format a different app could read, so they aren't locked in.
+  prompt: '"Support data portability: one-click export of the user''s projects as JSON plus CSV, documented schema."'
+  related: [access-request, right-to-erasure]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: a, label: App A, x: 10, y: 40, w: 80, h: 50, tone: white}
+      - {id: f, label: "JSON / CSV\nexport", x: 130, y: 40, w: 80, h: 50, tone: accent}
+      - {id: b, label: App B, x: 250, y: 40, w: 80, h: 50, tone: white}
+    edges:
+      - {from: a, to: f, dots: 2}
+      - {from: f, to: b, dots: 2}
+    notes:
+      - {x: 170, y: 120, text: your data goes where you go, size: 10, tone: muted, weight: 600, anchor: middle}
+
+- id: anonymization-vs-pseudonymization
+  term: anonymization vs pseudonymization
+  def: Anonymization removes any way to link data back to a person; pseudonymization swaps identifiers for codes that can still be linked back with a separate key.
+  scenario: The analytics export replaces names with "user_8f2c". The mapping table still exists in another database, so the data can be re-linked.
+  long: Either strip the data so nobody can ever tell who it was about, or just replace names with IDs while keeping a lookup somewhere that can put the names back.
+  prompt: '"Pseudonymize the export (HMAC the user id with a key stored separately); don''t call it anonymized."'
+  contrast: "<b>Pseudonymized</b> data is still personal data, because the key can re-link it. <b>Anonymized</b> data can't be tied to anyone by any reasonable means, so most privacy rules stop applying. Removing names alone is usually only pseudonymization."
+  related: [re-identification, k-anonymity, data-tokenization]
+  art:
+    kind: flow
+    h: 180
+    L: 2.6
+    nodes:
+      - {id: s, label: "Ana Lee, 34", x: 10, y: 66, w: 100, h: 44}
+      - {id: k, label: separate key, x: 10, y: 6, w: 100, h: 32, tone: accent, size: 10}
+      - {id: p, label: "user_8f2c, 34", x: 200, y: 10, w: 130, h: 44, tone: accent}
+      - {id: n, label: "age 30-39", x: 200, y: 120, w: 130, h: 44}
+    edges:
+      - {from: s, to: p, dots: 1}
+      - {from: k, to: p, dashed: true, tone: accent, label: re-links, label_tone: accent, ly: -8}
+      - {from: s, to: n, dots: 1}
+    notes:
+      - {x: 265, y: 68, text: pseudonymized, size: 9.5, tone: accent, weight: 700, anchor: middle}
+      - {x: 265, y: 178, text: "anonymized, no way back", size: 9.5, tone: ink, weight: 700, anchor: middle}
+
+- id: re-identification
+  term: re-identification
+  def: Working out who a person is in a supposedly anonymous dataset, usually by combining it with other data.
+  scenario: A "de-identified" medical dataset still has postal code, birth date and gender. Matched against a public list, those three point to one named person.
+  long: Even with names removed, a few ordinary details together can be unique, so someone can cross-reference another source and figure out exactly who each row is.
+  prompt: '"Check the export for re-identification risk: count how many rows are unique on postal code + birth date + gender."'
+  related: [k-anonymity, anonymization-vs-pseudonymization, differential-privacy]
+  source: "Latanya Sweeney, Simple Demographics Often Identify People Uniquely (2000)"
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: a, label: "\"anonymous\"\ndataset", x: 10, y: 10, w: 110, h: 50}
+      - {id: b, label: "public\nlist", x: 10, y: 106, w: 110, h: 50}
+      - {id: j, label: "match on\nzip+birth+sex", x: 150, y: 58, w: 90, h: 54, size: 10}
+      - {id: p, label: Ana Lee, x: 266, y: 62, w: 68, h: 46, tone: red}
+    edges:
+      - {from: a, to: j, dots: 1}
+      - {from: b, to: j, dots: 1}
+      - {from: j, to: p, dots: 1, tone: red, dot_tone: red}
+
+- id: k-anonymity
+  term: k-anonymity
+  def: A dataset is k-anonymous when every person looks identical to at least k-1 others on the details that could identify them.
+  scenario: Instead of exact age and full postal code, rows show "30-39" and "021**", so every combination appears at least 5 times.
+  long: Blur or group the identifying columns until no row is unique; each person hides in a crowd of at least k look-alikes.
+  prompt: '"Generalize age to 10-year bands and truncate postal codes until the export is 5-anonymous."'
+  contrast: "<b>vs differential privacy:</b> k-anonymity blurs the data itself and can still leak through rare values or linked datasets. Differential privacy adds calibrated noise to answers and gives a mathematical guarantee."
+  related: [re-identification, differential-privacy, anonymization-vs-pseudonymization]
+  source: "Latanya Sweeney, k-Anonymity: A Model for Protecting Privacy (2002)"
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: box, x: 20, y: 12, w: 220, h: 84, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: text, x: 34, y: 36, label: "30-39  ·  021**  ·  flu", size: 12, tone: ink}
+      - {p: text, x: 34, y: 58, label: "30-39  ·  021**  ·  cold", size: 12, tone: ink}
+      - {p: text, x: 34, y: 80, label: "30-39  ·  021**  ·  flu", size: 12, tone: ink}
+      - {p: box, x: 20, y: 104, w: 220, h: 84, fill: white, stroke: ink}
+      - {p: text, x: 34, y: 128, label: "40-49  ·  034**  ·  cold", size: 12, tone: ink}
+      - {p: text, x: 34, y: 150, label: "40-49  ·  034**  ·  asthma", size: 12, tone: ink}
+      - {p: text, x: 34, y: 172, label: "40-49  ·  034**  ·  flu", size: 12, tone: ink}
+      - {p: text, x: 290, y: 60, label: k = 3, size: 16, tone: accent, weight: 800, anchor: middle}
+      - {p: text, x: 290, y: 152, label: k = 3, size: 16, tone: ink, weight: 800, anchor: middle}
+      - {p: text, x: 290, y: 106, label: each hides in, size: 9.5, tone: muted, anchor: middle}
+      - {p: text, x: 290, y: 118, label: a crowd of 3, size: 9.5, tone: muted, anchor: middle}
+
+- id: differential-privacy
+  term: differential privacy
+  def: A way to publish statistics with carefully added random noise, so the result barely changes whether any one person is in the data or not.
+  scenario: The dashboard reports "about 1,042 users in this town". Remove any single user and it still says about 1,042, so nobody can learn whether you are in it.
+  long: Add a measured amount of randomness to counts and averages so they stay useful overall, but nobody can tell from the output whether a particular person's data was included.
+  prompt: '"Release the usage counts with differential privacy (Laplace noise, epsilon 1) instead of exact numbers."'
+  related: [k-anonymity, re-identification, anonymization-vs-pseudonymization]
+  source: "Cynthia Dwork et al., Calibrating Noise to Sensitivity in Private Data Analysis (2006)"
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: "data\nwith you", x: 10, y: 10, w: 90, h: 50}
+      - {id: b, label: "data\nwithout you", x: 10, y: 110, w: 90, h: 50}
+      - {id: na, label: + noise, x: 135, y: 15, w: 70, h: 40, tone: accent, anim: {preset: shimmer}}
+      - {id: nb, label: + noise, x: 135, y: 115, w: 70, h: 40, tone: accent, anim: {preset: shimmer}}
+      - {id: ra, label: "≈ 1,042", x: 240, y: 15, w: 90, h: 40}
+      - {id: rb, label: "≈ 1,041", x: 240, y: 115, w: 90, h: 40}
+    edges:
+      - {from: a, to: na, dots: 1}
+      - {from: b, to: nb, dots: 1}
+      - {from: na, to: ra, dots: 1}
+      - {from: nb, to: rb, dots: 1}
+    notes:
+      - {x: 285, y: 88, text: "can't tell apart", size: 10, tone: accent, weight: 700, anchor: middle}
+
+- id: data-masking
+  term: data masking
+  def: Showing or copying data with the sensitive parts hidden or replaced, so people and systems see only what they need.
+  scenario: The support screen shows the card as •••• 4242 and the email as j•••@example.com. The test database gets fake but realistic names.
+  long: Hide most of the sensitive value, like showing only the last four digits, or swap real values for fake ones in copies, so it's still usable but doesn't expose the real thing.
+  prompt: '"Mask card numbers in the admin UI to the last four digits, and mask emails in the staging data copy."'
+  contrast: "<b>vs tokenization:</b> masking hides or fakes the value and usually can't be reversed. Tokenization swaps it for a token that a secure vault can turn back into the real value."
+  related: [data-tokenization, log-redaction, need-to-know]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: field, x: 40, y: 30, w: 260, h: 36, label: "", size: 14}
+      - {p: text, x: 52, y: 53, label: 4111 1111 1111 4242, size: 14, tone: red, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 52, y: 53, label: "•••• •••• •••• 4242", size: 14, tone: ink, anim: {preset: fadein, at: 0.4}}
+      - {p: field, x: 40, y: 88, w: 260, h: 36, label: "", size: 14}
+      - {p: text, x: 52, y: 111, label: "jane@example.com", size: 14, tone: red, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 52, y: 111, label: "j•••@example.com", size: 14, tone: ink, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 148, label: usable, but the secret part is hidden, size: 10, tone: accent, anchor: middle}
+
+- id: log-redaction
+  term: log redaction
+  def: Removing or replacing secrets and personal data before they are written to logs, traces or error reports.
+  scenario: A failed login logs the whole request body, including the password and the user's address. Every engineer with log access can now read them.
+  long: Before anything goes into the logs, strip out passwords, tokens and personal details, replacing them with a placeholder, because logs are copied everywhere and kept for a long time.
+  prompt: '"Add log redaction: replace password, token, email and card fields with [REDACTED] in the logger, with a test."'
+  related: [data-masking, structured-logging, secrets-management]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: raw log
+        h: 200
+        els:
+          - {p: box, x: 20, y: 20, w: 300, h: 160, fill: white, stroke: line}
+          - {p: text, x: 36, y: 60, label: "POST /login", size: 20, tone: ink}
+          - {p: text, x: 36, y: 100, label: "pass=hunter2", size: 20, tone: red}
+          - {p: text, x: 36, y: 140, label: "email=jo@ex.com", size: 20, tone: red}
+      - kind: scene
+        title: redacted
+        h: 200
+        L: 2.4
+        els:
+          - {p: box, x: 20, y: 20, w: 300, h: 160, fill: white, stroke: line}
+          - {p: text, x: 36, y: 60, label: "POST /login", size: 20, tone: ink}
+          - {p: text, x: 36, y: 100, label: "pass=[REDACTED]", size: 20, tone: accent, anim: {preset: pulse}}
+          - {p: text, x: 36, y: 140, label: "email=[REDACTED]", size: 20, tone: accent, anim: {preset: pulse}}
+
+- id: data-tokenization
+  term: tokenization (of data)
+  def: Replacing a sensitive value with a random stand-in token, while the real value is kept in one locked-down vault that can swap it back.
+  scenario: The checkout stores "tok_9x2f" instead of the card number. Orders, logs and analytics only ever see the token; only the payment service can exchange it.
+  long: Swap the real sensitive value for a meaningless reference number everywhere in our systems, and keep the real one in a single secure place that only a few services can ask.
+  prompt: '"Tokenize the national ID field at ingestion; only the verification service may detokenize."'
+  related: [data-masking, anonymization-vs-pseudonymization, need-to-know]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: c, label: "4111 ... 4242", x: 10, y: 20, w: 110, h: 40, tone: red}
+      - {id: v, label: "token\nvault", x: 10, y: 110, w: 110, h: 54, shape: db, tone: accent}
+      - {id: t, label: tok_9x2f, x: 170, y: 20, w: 90, h: 40, tone: accent}
+      - {id: o, label: "orders, logs,\nanalytics", x: 170, y: 110, w: 160, h: 54}
+    edges:
+      - {from: c, to: v, dots: 1, label: real value, lx: -32, ly: 4}
+      - {from: c, to: t, dots: 1}
+      - {from: t, to: o, dots: 2, label: token only, lx: 36, ly: 4}
+
+- id: data-classification
+  term: data classification
+  def: Labeling data by how sensitive it is, so each level gets the right handling rules.
+  scenario: Marketing copy is Public, the roadmap is Internal, customer emails are Confidential and health records are Restricted, each with its own storage and access rules.
+  long: Sort our data into sensitivity tiers, like public, internal, confidential and restricted, and attach rules to each tier about who can see it and where it can live.
+  prompt: '"Add a data classification tag to every table in the schema and block Restricted columns from the analytics export."'
+  related: [sensitive-data, personal-data, need-to-know]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: chip, x: 20, y: 14, w: 300, h: 34, fill: white, stroke: line, label: Public, size: 13, anim: {preset: fadein, at: 0.05}}
+      - {p: chip, x: 20, y: 56, w: 300, h: 34, fill: accent, stroke: accent, label: Internal, size: 13, anim: {preset: fadein, at: 0.15}}
+      - {p: chip, x: 20, y: 98, w: 300, h: 34, fill: "#bfd2fb", stroke: accent, label: Confidential, size: 13, anim: {preset: fadein, at: 0.25}}
+      - {p: chip, x: 20, y: 140, w: 300, h: 34, fill: red, stroke: red, label: Restricted, size: 13, anim: {preset: fadein, at: 0.35}}
+      - {p: lock, x: 290, y: 150, tone: red}
+      - {p: doc, x: 36, y: 20, w: 18, h: 22, tone: muted}
+      - {p: doc, x: 36, y: 146, w: 18, h: 22, tone: red}
+
+- id: data-residency
+  term: data residency
+  def: A requirement that certain data is stored and processed only inside a specific geographic region.
+  scenario: A customer's contract says their users' data must stay in their region, so their tenant gets its own database there and backups can't be copied abroad.
+  long: Some data has to physically live on servers in a particular country or region, including backups and replicas, and must not be sent to servers elsewhere.
+  prompt: '"Enforce data residency per tenant: pin storage, replicas and backups to the tenant''s region and fail any cross-region write."'
+  related: [multi-tenancy, data-classification, controller-vs-processor]
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 20, w: 170, h: 140, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 26, y: 40, label: Region A, size: 12, tone: accent, weight: 700}
+      - {p: person, x: 50, y: 70}
+      - {p: server, x: 100, y: 64, w: 60, h: 48}
+      - {p: text, x: 130, y: 136, label: "data + backups", size: 10, tone: ink, anchor: middle}
+      - {p: box, x: 230, y: 20, w: 100, h: 140, fill: white, stroke: line, dashed: true}
+      - {p: text, x: 242, y: 40, label: Region B, size: 12, tone: muted, weight: 700}
+      - {p: server, x: 250, y: 64, w: 60, h: 48, tone: muted}
+      - {p: arrow, x: 166, y: 88, x2: 244, y2: 88, tone: red}
+      - {p: cross, x: 205, y: 88, r: 11, anim: {preset: pulse}}
+
+- id: data-lineage
+  term: data lineage
+  def: The traceable history of where a piece of data came from and every step that copied or transformed it.
+  scenario: A revenue number looks wrong. Lineage shows it came from the orders table, through a nightly job, into a warehouse view, then the dashboard.
+  long: Be able to trace any field or number back through all the systems and transformations it passed through, to its original source.
+  prompt: '"Record data lineage for the warehouse: for every table, store its upstream sources and the job that built it."'
+  related: [data-inventory, etl, change-data-capture]
+  art:
+    kind: flow
+    h: 150
+    L: 3
+    nodes:
+      - {id: a, label: "signup\nform", x: 6, y: 40, w: 66, h: 50}
+      - {id: b, label: "users\ntable", x: 92, y: 40, w: 66, h: 50, shape: db}
+      - {id: c, label: "nightly\njob", x: 178, y: 40, w: 66, h: 50}
+      - {id: d, label: report, x: 264, y: 40, w: 70, h: 50, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 126, text: "← trace any number back to its source", size: 10, tone: accent, weight: 600, anchor: middle}
+
+- id: need-to-know
+  term: need-to-know
+  def: People see a piece of information only if their current task actually requires it, even if they're trusted in general.
+  scenario: A support agent handling a shipping question can see the order and address, but not the customer's payment details or medical notes.
+  long: Even inside the company, only show each person the specific data their job right now needs, not everything they could technically be allowed to look at.
+  prompt: '"Apply need-to-know to the support view: show order and shipping fields only, hide payment and notes."'
+  contrast: "<b>vs least privilege:</b> least privilege limits what actions an account or system can perform. Need-to-know limits which information a person is shown, case by case."
+  related: [least-privilege, data-masking, separation-of-duties]
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: person, x: 36, y: 60, tone: accent}
+      - {p: text, x: 36, y: 122, label: support, size: 11, tone: accent, anchor: middle}
+      - {p: box, x: 90, y: 14, w: 236, h: 154, fill: white, stroke: line}
+      - {p: chip, x: 104, y: 26, w: 100, h: 28, fill: accent, stroke: accent, label: order, size: 11}
+      - {p: chip, x: 212, y: 26, w: 100, h: 28, fill: accent, stroke: accent, label: address, size: 11}
+      - {p: chip, x: 104, y: 72, w: 208, h: 28, fill: muted, stroke: line, label: "payment ••••", size: 11}
+      - {p: chip, x: 104, y: 118, w: 208, h: 28, fill: muted, stroke: line, label: "medical notes ••••", size: 11}
+      - {p: lock, x: 296, y: 79, tone: muted}
+      - {p: lock, x: 296, y: 125, tone: muted}
+      - {p: arrow, x: 56, y: 70, x2: 98, y2: 44, tone: accent, anim: {preset: pulse}}
+
+- id: separation-of-duties
+  term: separation of duties
+  def: Split a risky task so that no single person can complete it alone, such as one person makes a change and another approves it.
+  scenario: An engineer can write a database migration but can't also approve and run it on production. A second person has to sign off.
+  long: Make sure the person who does something isn't also the one who checks or approves it, so a mistake or bad intent needs two people to get through.
+  prompt: '"Enforce separation of duties: the PR author can''t approve their own change or trigger the production deploy."'
+  related: [need-to-know, least-privilege, code-review]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: a, label: "author\nwrites", x: 10, y: 20, w: 90, h: 50}
+      - {id: r, label: "someone else\napproves", x: 130, y: 20, w: 100, h: 50, tone: accent}
+      - {id: p, label: production, x: 250, y: 20, w: 84, h: 50, tone: white}
+      - {id: a2, label: author alone, x: 10, y: 104, w: 90, h: 40}
+      - {id: p2, label: production, x: 250, y: 104, w: 84, h: 40}
+    edges:
+      - {from: a, to: r, dots: 1}
+      - {from: r, to: p, dots: 1}
+      - {from: a2, to: p2, blocked: true, label: self-approve, label_tone: red, ly: -16}
+    notes:
+      - {x: 170, y: 164, text: "one person can't do both", size: 10, tone: red, weight: 600, anchor: middle}
+
+- id: compliance-vs-security
+  term: compliance vs security
+  def: Compliance means meeting a written set of required controls and proving it; security means actually being hard to attack. One does not guarantee the other.
+  scenario: The audit passed with every checkbox ticked, yet an exposed admin panel nobody listed got the company breached a month later.
+  long: Passing the audit checklist isn't the same as being safe; the checklist is a minimum, and real attackers don't care what's on it.
+  prompt: '"Don''t stop at the compliance checklist: also review the real attack paths to the admin panel."'
+  contrast: "<b>Compliance</b> = you meet the required list and can show evidence. <b>Security</b> = attackers actually can't get in. You can be compliant and insecure, or secure but unable to prove it."
+  related: [audit-evidence, threat-model, defense-in-depth]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: compliant
+        h: 220
+        L: 2.4
+        els:
+          - {p: doc, x: 40, y: 20, w: 120, h: 170, tone: ink}
+          - {p: check, x: 70, y: 70, r: 14}
+          - {p: check, x: 70, y: 115, r: 14}
+          - {p: check, x: 70, y: 160, r: 14}
+          - {p: text, x: 190, y: 90, label: "boxes", size: 22, tone: ink}
+          - {p: text, x: 190, y: 120, label: "ticked", size: 22, tone: ink}
+          - {p: text, x: 190, y: 170, label: "door open?", size: 20, tone: red, anim: {preset: blink}}
+      - kind: scene
+        title: secure
+        h: 220
+        L: 1.6
+        els:
+          - {p: server, x: 200, y: 60, w: 100, h: 90}
+          - {p: line, x: 170, y: 40, x2: 170, y2: 180, tone: accent, sw: 6}
+          - {p: arrow, x: 20, y: 110, x2: 150, y2: 110, tone: red, anim: {preset: pull, dx: 20, dy: 0}}
+          - {p: cross, x: 170, y: 110, r: 16}
+          - {p: text, x: 20, y: 200, label: attack stopped, size: 22, tone: accent}
+
+- id: audit-evidence
+  term: audit evidence
+  def: Records that prove a control actually operated over time, like approvals, logs and reports, not just a policy saying it should.
+  scenario: The policy says every production change is reviewed. The auditor asks for proof, and the team pulls approvals for a sample of 25 deploys from the last six months.
+  long: Keep the actual proof that we followed our own rules, such as review approvals and access logs, so we can show an auditor it happened, not just that we wrote it down.
+  prompt: '"Collect audit evidence automatically: export each deploy with its approver and timestamp to the evidence bucket monthly."'
+  related: [audit-log, compliance-vs-security, policy-as-code]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: c, label: "rule: every\ndeploy reviewed", x: 6, y: 56, w: 104, h: 56}
+      - {id: e, label: "approvals\n+ logs", x: 135, y: 56, w: 90, h: 56, tone: accent}
+      - {id: a, label: auditor, x: 250, y: 60, w: 84, h: 48}
+    edges:
+      - {from: c, to: e, dots: 1, label: "did it happen?", ly: -34}
+      - {from: e, to: a, dots: 2, label: proof, ly: -34}
+    notes:
+      - {x: 58, y: 138, text: what you say, size: 10, tone: muted, weight: 600, anchor: middle}
+      - {x: 180, y: 138, text: what you can show, size: 10, tone: accent, weight: 600, anchor: middle}
+
+- id: policy-as-code
+  term: policy as code
+  def: Writing rules (security, privacy, compliance) as machine-checkable code that runs automatically, instead of a document people must remember.
+  scenario: Instead of a wiki page saying "storage buckets must not be public", a check in the pipeline reads every config and fails the build if one is.
+  long: Turn our written rules into automated checks that run on every change and block anything that breaks them, so we don't rely on people reading the wiki.
+  prompt: '"Add policy as code: a CI check that rejects any infrastructure change with a public bucket or unencrypted volume."'
+  related: [infrastructure-as-code, audit-evidence, continuous-integration]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: ch, label: config change, x: 6, y: 64, w: 90, h: 42}
+      - {id: p, label: "policy\ncheck", x: 125, y: 60, w: 80, h: 50, tone: accent, anim: {preset: pulse}}
+      - {id: ok, label: "private ✓", x: 240, y: 10, w: 94, h: 40, tone: green, stroke: green}
+      - {id: no, label: "public ✗", x: 240, y: 120, w: 94, h: 40, tone: red}
+    edges:
+      - {from: ch, to: p, dots: 1}
+      - {from: p, to: ok, dots: 1, label: merge, lx: -22, ly: -4}
+      - {from: p, to: no, blocked: true, label: blocked, label_tone: red, lx: -30, ly: 8}
+
+- id: controller-vs-processor
+  term: data controller vs processor
+  def: The controller decides why and how personal data is used; a processor handles that data on the controller's behalf, following its instructions.
+  scenario: Your company decides to email customers and picks an email vendor to send them. The vendor may only use the list for your sends, as your contract says.
+  long: Whoever decides what the data is for is responsible for it; a vendor that just runs the work for them may only do what they're told with it.
+  prompt: '"List every vendor that acts as a data processor for us and link the data processing agreement for each."'
+  contrast: "<b>Controller</b> = decides the purpose and means, carries most responsibility. <b>Processor</b> = acts only on the controller's instructions, under a data processing agreement. A processor that starts using the data for its own goals becomes a controller."
+  related: [purpose-limitation, data-inventory, lawful-basis]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: c, label: "your company\n(controller)", x: 10, y: 50, w: 120, h: 54, tone: accent}
+      - {id: p, label: "email vendor\n(processor)", x: 210, y: 50, w: 120, h: 54}
+    edges:
+      - {from: c, to: p, dots: 2, label: instructions + data, ly: -36}
+    notes:
+      - {x: 70, y: 130, text: decides why, size: 10, tone: accent, weight: 700, anchor: middle}
+      - {x: 270, y: 130, text: "does only what it's told", size: 10, tone: ink, weight: 600, anchor: middle}
+
+- id: crypto-shredding
+  term: crypto-shredding
+  def: Deleting data by destroying the encryption key it was encrypted with, so every copy, including backups, becomes unreadable at once.
+  scenario: Each user's records are encrypted with their own key. To erase a user, you delete that one key, and their rows in old backups turn into useless ciphertext.
+  long: Encrypt each person's data with its own key; when you need to delete it everywhere, throw the key away instead of hunting down every copy.
+  prompt: '"Use crypto-shredding for erasure: per-user data keys, and deletion destroys the key so backups are unreadable."'
+  contrast: "<b>vs soft delete:</b> soft delete only hides the row and the data is still there. Crypto-shredding leaves the bytes in place but makes them permanently unreadable."
+  related: [right-to-erasure, soft-delete, key-rotation]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: key, x: 30, y: 60, tone: accent, anim: {preset: fadeout, at: 0.3}}
+      - {p: cross, x: 40, y: 60, r: 12, anim: {preset: fadein, at: 0.32}}
+      - {p: text, x: 40, y: 98, label: user key, size: 11, tone: ink, anchor: middle}
+      - {p: doc, x: 110, y: 20, w: 56, h: 70, tone: ink}
+      - {p: doc, x: 180, y: 20, w: 56, h: 70, tone: ink}
+      - {p: doc, x: 250, y: 20, w: 56, h: 70, tone: ink}
+      - {p: text, x: 138, y: 108, label: DB, size: 10, tone: muted, anchor: middle}
+      - {p: text, x: 208, y: 108, label: replica, size: 10, tone: muted, anchor: middle}
+      - {p: text, x: 278, y: 108, label: backup, size: 10, tone: muted, anchor: middle}
+      - {p: text, x: 208, y: 146, label: "#$%&@!  unreadable everywhere", size: 12, tone: red, anchor: middle, anim: {preset: fadein, at: 0.4}}
+
+- id: legal-hold
+  term: legal hold
+  def: An instruction to stop deleting specific data because it may be needed for a lawsuit or investigation, overriding the normal retention schedule.
+  scenario: Chat logs normally auto-delete after 90 days, but a dispute is underway, so the involved accounts' logs must be kept until the hold is lifted.
+  long: When there's a legal case, freeze the relevant data so the automatic cleanup jobs skip it, even if it's past the normal delete date, until legal says it's fine.
+  prompt: '"Support legal hold: a flag on the account that makes the retention job skip its records until the hold is released."'
+  related: [data-retention-policy, right-to-erasure, audit-log]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: retention, windows: [{from: 0.2, to: 2.6, label: 90 days}], kind: tick, dots: [2.6]}
+      - {label: legal hold, windows: [{from: 1.6, to: 4.8, label: on hold, tone: red}]}
+      - {label: deleted, kind: cross, dots: [5.2], labels: [{t: 2.6, text: skipped}, {t: 5.2, text: after release}]}
+
+- id: data-inventory
+  term: data inventory (data map)
+  def: An up-to-date list of what personal data you hold, where it lives, why you have it, who can access it and how long you keep it.
+  scenario: To answer a deletion request, nobody knows whether emails also sit in the CRM export or the old analytics bucket. A data map would have said.
+  long: Keep a living catalog of every place personal data is stored or sent, with what fields, for what reason, which vendors, and the retention period.
+  prompt: '"Build a data inventory from the schemas: each store, its personal fields, purpose, owner and retention."'
+  related: [personal-data, data-lineage, lawful-basis]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: box, x: 10, y: 10, w: 320, h: 170, fill: white, stroke: line}
+      - {p: text, x: 22, y: 32, label: where, size: 10, tone: muted, weight: 700}
+      - {p: text, x: 120, y: 32, label: what, size: 10, tone: muted, weight: 700}
+      - {p: text, x: 220, y: 32, label: why · how long, size: 10, tone: muted, weight: 700}
+      - {p: line, x: 18, y: 40, x2: 322, y2: 40, tone: line}
+      - {p: text, x: 22, y: 64, label: users DB, size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
+      - {p: text, x: 120, y: 64, label: "name, email", size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
+      - {p: text, x: 220, y: 64, label: "account · 2 yr", size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
+      - {p: text, x: 22, y: 98, label: logs, size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 120, y: 98, label: IP address, size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 220, y: 98, label: "security · 30 d", size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 22, y: 132, label: email vendor, size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 120, y: 132, label: email, size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 220, y: 132, label: "receipts · 1 yr", size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 22, y: 166, label: "old bucket?", size: 11, tone: red, anim: {preset: blink}}
+
+- id: privacy-impact-assessment
+  term: privacy impact assessment
+  def: A structured review, done before building, of what personal data a feature uses, what could go wrong for people, and how you'll reduce those risks.
+  scenario: Before launching face-based photo tagging, the team writes down what data it uses, who could be harmed, and decides to make it opt-in and process on the device.
+  long: Before building something that touches personal data, sit down and write out what data, why, what could hurt the people involved, and what we'll change to make it safer.
+  prompt: '"Draft a privacy impact assessment for the contact-sync feature: data used, risks to users, and mitigations."'
+  contrast: "<b>vs threat model:</b> a threat model asks how attackers could hurt the system. A privacy impact assessment asks how the system itself, even working as designed, could hurt the people whose data it uses."
+  related: [privacy-by-design, threat-model, data-minimization]
+  art:
+    kind: scene
+    h: 190
+    L: 3.5
+    els:
+      - {p: chip, x: 20, y: 14, w: 250, h: 30, fill: white, stroke: line, label: "What data, and why?", size: 12, anim: {preset: fadein, at: 0.02}}
+      - {p: chip, x: 20, y: 56, w: 250, h: 30, fill: red, stroke: red, label: "How could it hurt people?", size: 12, anim: {preset: fadein, at: 0.15}}
+      - {p: chip, x: 20, y: 98, w: 250, h: 30, fill: accent, stroke: accent, label: "What will we change?", size: 12, anim: {preset: fadein, at: 0.3}}
+      - {p: chip, x: 20, y: 140, w: 250, h: 30, fill: white, stroke: line, label: "Then build", size: 12, anim: {preset: fadein, at: 0.45}}
+      - {p: check, x: 300, y: 155, r: 12, anim: {preset: fadein, at: 0.55}}

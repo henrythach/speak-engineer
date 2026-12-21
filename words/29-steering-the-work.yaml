@@ -1,0 +1,702 @@
+category: "Steering the work"
+words:
+
+- id: in-scope-vs-out-of-scope
+  term: in scope vs out of scope
+  level: Core
+  def: The explicit line between what this piece of work will change and what it deliberately leaves alone.
+  scenario: You ask for a fix to the login form's validation and say up front that the signup form and the password reset page are not part of this task.
+  long: Here's exactly what I want you to touch, and here's the stuff nearby that you should NOT touch even if it looks related.
+  prompt: '"In scope: the login form validation. Out of scope: signup, password reset, and any styling."'
+  related: [non-goal, scope-creep, scope-ambiguity]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 22, w: 140, h: 126, fill: accent, stroke: accent}
+      - {p: text, x: 30, y: 40, label: in scope, tone: accent, size: 12, weight: 700}
+      - {p: chip, x: 34, y: 56, w: 112, h: 26, fill: white, stroke: accent, label: login form, size: 11}
+      - {p: chip, x: 34, y: 92, w: 112, h: 26, fill: white, stroke: accent, label: validation, size: 11, anim: {preset: pulse}}
+      - {p: box, x: 180, y: 22, w: 140, h: 126, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 190, y: 40, label: out of scope, tone: muted, size: 12, weight: 700}
+      - {p: chip, x: 194, y: 56, w: 112, h: 26, fill: muted, stroke: muted, label: signup, size: 11}
+      - {p: chip, x: 194, y: 92, w: 112, h: 26, fill: muted, stroke: muted, label: password reset, size: 11}
+      - {p: cross, x: 306, y: 128, r: 9, anim: {preset: pop}}
+
+- id: non-goal
+  term: non-goal
+  def: Something you state up front that this work is deliberately NOT trying to achieve, so nobody spends effort on it.
+  scenario: The design doc for the new search says "Non-goals - typo tolerance, ranking changes, mobile layout." Reviewers stop asking about them.
+  long: A list of good ideas that we are consciously not doing this time, written down so they don't sneak in or get mistaken for missing work.
+  prompt: '"Non-goals for this change: no performance work and no API changes. Just make the export correct."'
+  contrast: "<b>vs out of scope:</b> out of scope draws a line around the code you may touch. A <b>non-goal</b> names an outcome you are not chasing, even if it's tempting and nearby."
+  related: [in-scope-vs-out-of-scope, yagni, gold-plating]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: doc, x: 24, y: 18, w: 120, h: 124}
+      - {p: text, x: 164, y: 36, label: "Goals", tone: accent, size: 12, weight: 700}
+      - {p: check, x: 172, y: 54, r: 8}
+      - {p: text, x: 188, y: 58, label: correct export, tone: ink, size: 11}
+      - {p: text, x: 164, y: 90, label: "Non-goals", tone: red, size: 12, weight: 700}
+      - {p: cross, x: 172, y: 108, r: 8, anim: {preset: pop}}
+      - {p: text, x: 188, y: 112, label: faster export, tone: muted, size: 11}
+      - {p: cross, x: 172, y: 130, r: 8, anim: {preset: pop, delay: 0.3}}
+      - {p: text, x: 188, y: 134, label: new API, tone: muted, size: 11}
+
+- id: constraint
+  term: constraint
+  def: A fixed condition the solution must respect, such as a dependency you can't add, a limit you can't exceed or an interface you can't change.
+  scenario: The fix has to run on the old runtime, add no new libraries and keep the public function signature exactly the same.
+  long: These are the rules the answer has to live within; a solution that breaks any of them is wrong even if it works.
+  prompt: '"Constraints: no new dependencies, keep the public API unchanged, and stay under 50 ms per call."'
+  contrast: "<b>vs preference:</b> a <b>constraint</b> is non-negotiable; breaking it makes the solution wrong. A preference is a tie-breaker you can trade away."
+  related: [invariant, trade-off, acceptance-criteria]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: line, x: 40, y: 20, x2: 40, y2: 150, tone: red, sw: 3}
+      - {p: line, x: 300, y: 20, x2: 300, y2: 150, tone: red, sw: 3}
+      - {p: text, x: 46, y: 30, label: no new deps, tone: red, size: 10}
+      - {p: text, x: 294, y: 30, label: API unchanged, tone: red, size: 10, anchor: end}
+      - {p: chip, x: 110, y: 70, w: 120, h: 34, fill: accent, stroke: accent, label: solution, size: 12, anim: {preset: swing}}
+      - {p: text, x: 170, y: 140, label: free to move, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 154, label: only inside the walls, tone: muted, size: 10, anchor: middle}
+
+- id: acceptance-criteria
+  term: acceptance criteria
+  def: A short list of checkable statements that must all be true for the work to count as finished.
+  scenario: "The ticket ends with three bullets: exporting 10,000 rows works, the file opens in a spreadsheet, and dates use the user's time zone."
+  long: Write down, before starting, the concrete conditions I'll check to say yes, this is done and correct.
+  prompt: '"Acceptance criteria: empty cart shows a message, totals round to cents, and the checkout button is disabled while saving."'
+  contrast: "<b>vs acceptance test:</b> <b>acceptance criteria</b> are the conditions written in words. An acceptance test is the automated check that proves one of them."
+  related: [definition-of-done, acceptance-test, given-when-then]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 30, y: 18, w: 280, h: 124, fill: white, stroke: line}
+      - {p: check, x: 54, y: 46, r: 10, anim: {preset: pop, delay: 0}}
+      - {p: text, x: 74, y: 50, label: empty cart shows a message, tone: ink, size: 11.5}
+      - {p: check, x: 54, y: 80, r: 10, anim: {preset: pop, delay: 0.4}}
+      - {p: text, x: 74, y: 84, label: totals round to cents, tone: ink, size: 11.5}
+      - {p: check, x: 54, y: 114, r: 10, anim: {preset: pop, delay: 0.8}}
+      - {p: text, x: 74, y: 118, label: button disabled while saving, tone: ink, size: 11.5}
+
+- id: definition-of-done
+  term: definition of done
+  def: A team-wide checklist every piece of work must pass before it counts as done, regardless of what the work was.
+  scenario: Any change, big or small, is only done when it has tests, passes CI, is reviewed, has docs updated and is deployed behind its flag.
+  long: The standard bar every task has to clear, not just "the code works on my machine", such as tested, reviewed, documented and shipped.
+  prompt: '"Definition of done: tests pass, lint is clean, the README is updated, and you''ve run it end to end once."'
+  contrast: "<b>vs acceptance criteria:</b> acceptance criteria are specific to one task (what this feature must do). The <b>definition of done</b> applies to every task (the quality bar for all work)."
+  source: Scrum Guide
+  related: [acceptance-criteria, stop-condition, sanity-check]
+  art:
+    kind: flow
+    h: 130
+    L: 3
+    nodes:
+      - {id: a, label: tests, x: 8, y: 44, w: 62, h: 36}
+      - {id: b, label: CI green, x: 88, y: 44, w: 70, h: 36}
+      - {id: c, label: reviewed, x: 176, y: 44, w: 70, h: 36}
+      - {id: d, label: done, x: 264, y: 44, w: 68, h: 36, tone: accent, stroke: accent, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 116, text: "same bar for every task", anchor: middle}
+
+- id: minimal-diff
+  term: minimal diff (smallest change)
+  def: Making the fix with the fewest changed lines possible, touching nothing that isn't needed for the goal.
+  scenario: A one-character typo in a condition causes a bug. The fix should be that one character, not the character plus a reformatted file and three renamed variables.
+  long: Change only what you must to fix this; no drive-by cleanup, reformatting or renaming, so the change is easy to review and safe to ship.
+  prompt: '"Fix the off-by-one with the minimal diff. Don''t reformat or rename anything else in the file."'
+  contrast: "<b>vs boy scout rule:</b> the boy scout rule invites small cleanups as you pass. A <b>minimal diff</b> forbids them for this change, usually because it must be easy to review or backport."
+  related: [small-prs, boy-scout-rule, blast-radius]
+  art:
+    kind: code
+    panels:
+      - title: "47 lines changed"
+        title_tone: red
+        lines:
+          - {w: .7, hl: red, tone: red}
+          - {w: .5, hl: red, tone: red}
+          - {w: .8, hl: red, tone: red}
+          - {w: .6, i: 1, hl: red, tone: red}
+          - {w: .7, i: 1, hl: red, tone: red}
+          - {w: .4, hl: red, tone: red}
+      - title: "1 line changed"
+        title_tone: accent
+        lines:
+          - {w: .7}
+          - {w: .5}
+          - {w: .8, hl: accent, tone: accent, anim: {preset: pulse}}
+          - {w: .6, i: 1}
+          - {w: .7, i: 1}
+          - {w: .4}
+
+- id: spike
+  term: spike
+  def: A short, time-limited investigation to answer one technical question, whose code is expected to be thrown away.
+  scenario: "Nobody knows if the PDF library can handle right-to-left text. Someone spends half a day trying it, reports \"yes, with one workaround\", and deletes the experiment."
+  long: Spend a fixed small amount of time poking at the unknown just to learn whether and how it can work, then report back; don't build the real thing yet.
+  prompt: '"Do a two-hour spike: can we stream the upload straight to storage? Report findings, don''t open a PR."'
+  contrast: "<b>vs prototype:</b> a <b>spike</b> answers a technical question (can this work?). A prototype answers a product question (is this what we want?). Both are usually thrown away."
+  source: Extreme Programming (Kent Beck, Ward Cunningham)
+  related: [timebox, throwaway-prototype, tracer-bullet]
+  art:
+    kind: scene
+    h: 160
+    L: 3.2
+    els:
+      - {p: line, x: 20, y: 120, x2: 140, y2: 120, tone: line, sw: 2}
+      - {p: path, d: "M60 120 L80 30 L100 120", tone: accent, sw: 3, fill: accent}
+      - {p: text, x: 80, y: 22, label: "can it work?", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 80, y: 140, label: half a day, tone: muted, size: 10, anchor: middle}
+      - {p: arrow, x: 120, y: 80, x2: 180, y2: 80, tone: ink}
+      - {p: chip, x: 186, y: 64, w: 146, h: 32, fill: white, stroke: ink, label: '"yes, with a workaround"', size: 10, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 259, y: 122, label: code thrown away, tone: muted, size: 10, anchor: middle}
+
+- id: tracer-bullet
+  term: tracer bullet
+  def: A thin but real piece of code that goes through every layer end to end, kept and grown into the final system.
+  scenario: Before building any screens properly, you make one button that calls the real API, hits the real database, and shows the real result, ugly but working.
+  long: Get one real request working all the way through the system first, then flesh it out, instead of finishing each layer separately and hoping they connect.
+  prompt: '"Start with a tracer bullet: one form field saved through the API to the database and read back. Production-quality, but only that."'
+  contrast: "<b>vs spike / prototype:</b> those are thrown away. A <b>tracer bullet</b> is production code that stays; it's just thin."
+  source: The Pragmatic Programmer (Hunt and Thomas)
+  related: [walking-skeleton, vertical-slice, spike]
+  art:
+    kind: flow
+    h: 120
+    L: 1.6
+    nodes:
+      - {id: ui, label: UI, x: 10, y: 40, w: 64, h: 40}
+      - {id: api, label: API, x: 96, y: 40, w: 64, h: 40}
+      - {id: svc, label: logic, x: 182, y: 40, w: 64, h: 40}
+      - {id: db, label: DB, x: 268, y: 36, w: 62, h: 48, shape: db}
+    edges:
+      - {from: ui, to: api, tone: accent, dots: 1}
+      - {from: api, to: svc, tone: accent, dots: 1}
+      - {from: svc, to: db, tone: accent, dots: 1}
+    notes:
+      - {x: 170, y: 106, text: "one real path, all layers, kept", anchor: middle, tone: accent}
+
+- id: walking-skeleton
+  term: walking skeleton
+  def: The smallest version of the whole system that builds, deploys and runs end to end, before any real features exist.
+  scenario: On day one the new service has a hello-world endpoint, a CI pipeline, a deploy to staging and a health check. It does nothing useful, but everything is wired.
+  long: Set up the bare bones of the entire thing, from build to deploy to running in an environment, so every later feature just adds meat to working bones.
+  prompt: '"Set up a walking skeleton first: repo, CI, deploy to staging, one health endpoint. No features yet."'
+  contrast: "<b>vs tracer bullet:</b> a <b>walking skeleton</b> wires the whole delivery chain (build, deploy, run). A tracer bullet wires one feature through the code layers. They often start together."
+  source: Alistair Cockburn
+  related: [tracer-bullet, vertical-slice, continuous-integration]
+  art:
+    kind: flow
+    h: 130
+    L: 2.4
+    nodes:
+      - {id: r, label: repo, x: 8, y: 40, w: 66, h: 38, dashed: true}
+      - {id: c, label: CI, x: 92, y: 40, w: 66, h: 38, dashed: true}
+      - {id: d, label: deploy, x: 176, y: 40, w: 66, h: 38, dashed: true}
+      - {id: h, label: "/health", x: 260, y: 40, w: 72, h: 38, tone: accent, stroke: accent, anim: {preset: pulse}}
+    edges:
+      - {from: r, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+      - {from: d, to: h, dots: 1}
+    notes:
+      - {x: 170, y: 112, text: "no features, but everything runs", anchor: middle}
+
+- id: vertical-slice
+  term: vertical slice
+  def: A small feature built through every layer (UI, logic, storage) at once, rather than one whole layer at a time.
+  scenario: Instead of building the entire database schema, then the entire API, then the entire UI, you ship "rename a project" fully working first.
+  long: Cut the work so each piece is a thin but complete feature a user could actually use, top to bottom, instead of finishing horizontal layers that do nothing alone.
+  prompt: '"Split the work into vertical slices. First slice: create and list projects, UI to database."'
+  related: [tracer-bullet, walking-skeleton, small-prs]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: box, x: 30, y: 20, w: 260, h: 36, fill: white, stroke: line}
+      - {p: box, x: 30, y: 64, w: 260, h: 36, fill: white, stroke: line}
+      - {p: box, x: 30, y: 108, w: 260, h: 36, fill: white, stroke: line}
+      - {p: text, x: 40, y: 42, label: UI, tone: muted, size: 11}
+      - {p: text, x: 40, y: 86, label: logic, tone: muted, size: 11}
+      - {p: text, x: 40, y: 130, label: storage, tone: muted, size: 11}
+      - {p: box, x: 130, y: 14, w: 50, h: 136, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: text, x: 155, y: 164, label: one slice, tone: accent, size: 11, anchor: middle}
+
+- id: throwaway-prototype
+  term: throwaway prototype
+  def: Quick, deliberately rough code built only to learn or to show an idea, agreed in advance never to ship.
+  scenario: You hack a clickable fake of the new dashboard with hard-coded data in an afternoon to show stakeholders, then rebuild it properly once they agree.
+  long: Build it fast and dirty just to see or show the idea; no tests, no error handling, and we promise to delete it instead of shipping it.
+  prompt: '"This is a throwaway prototype: hard-code the data, skip tests and error handling, put it in a scratch folder."'
+  contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimises for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
+  related: [spike, tracer-bullet, technical-debt]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: window, x: 24, y: 20, w: 150, h: 110, label: prototype}
+      - {p: bars, x: 38, y: 48, w: 100, h: 36, n: 3}
+      - {p: button, x: 38, y: 94, w: 70, h: 24, label: Demo, size: 10}
+      - {p: text, x: 99, y: 152, label: hard-coded data, tone: muted, size: 10, anchor: middle}
+      - {p: arrow, x: 186, y: 76, x2: 236, y2: 76, tone: muted, dashed: true}
+      - {p: box, x: 244, y: 50, w: 70, h: 54, fill: red, stroke: red, dashed: true, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 279, y: 81, label: bin, tone: red, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 279, y: 124, label: never shipped, tone: red, size: 10, anchor: middle}
+
+- id: timebox
+  term: timebox
+  def: A fixed amount of time given to a task, after which you stop and decide what to do next no matter how far you got.
+  scenario: '"Give the flaky test 45 minutes. If it''s not fixed by then, quarantine it and write up what you found."'
+  long: Spend at most this much time on it; when the time is up, stop and report back instead of quietly carrying on.
+  prompt: '"Timebox this to 30 minutes. If the root cause isn''t clear by then, stop and summarise what you''ve ruled out."'
+  related: [spike, stop-condition, rabbit-hole]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 50
+    tracks:
+      - {label: timebox, windows: [{from: 0.2, to: 4.2, label: 45 min}], kind: tick, tone: red, dots: [4.2]}
+      - {label: work, kind: dot, tone: accent, dots: [0.6, 1.4, 2.2, 3.0, 3.8]}
+      - {label: then, kind: check, tone: green, dots: [4.6], labels: [{t: 4.6, text: stop and report}]}
+
+- id: scope-creep
+  term: scope creep
+  def: The slow growth of a task beyond what was agreed, one small "while you're at it" at a time.
+  scenario: The ticket was to add a CSV export. Then also Excel, then scheduled exports, then emailing them, and three weeks later it still hasn't shipped.
+  long: The work keeps getting bigger with extra asks bolted on after we started, so it never finishes and nobody agreed to the new size.
+  prompt: '"That''s scope creep. Note it as a follow-up ticket and finish the CSV export as specified."'
+  contrast: "<b>vs gold plating:</b> <b>scope creep</b> usually comes from outside (new asks). Gold plating comes from the builder adding extras nobody asked for."
+  related: [gold-plating, in-scope-vs-out-of-scope, non-goal]
+  art:
+    kind: chart
+    h: 150
+    L: 3.2
+    values: [2, 3, 5, 7, 10, 14]
+    stagger: 0.25
+    limit: 3
+    limit_at: start
+    limit_label: agreed scope
+    highlight: [3, 4, 5]
+    labels: [{i: 0, text: CSV}, {i: 2, text: +Excel}, {i: 4, text: +email}]
+
+- id: gold-plating
+  term: gold plating
+  def: Adding polish or features beyond what was asked for, because the builder thinks they'd be nice.
+  scenario: Asked to fix a date bug, the change also adds animations, a settings panel and a new theme option that no one requested.
+  long: Doing more than the task needs (extra features, extra polish) on your own initiative, which adds review effort and risk for no agreed value.
+  prompt: '"No gold plating: fix the date bug only. Suggest any extras in your summary instead of building them."'
+  contrast: "<b>vs scope creep:</b> <b>gold plating</b> is self-inflicted extra work. Scope creep is extra work that gets requested after the start."
+  related: [scope-creep, yagni, minimal-diff]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: chip, x: 30, y: 60, w: 100, h: 36, fill: white, stroke: ink, label: date fix, size: 12}
+      - {p: text, x: 80, y: 122, label: asked for, tone: muted, size: 10, anchor: middle}
+      - {p: chip, x: 170, y: 24, w: 140, h: 28, fill: accent, stroke: accent, label: + animations, size: 11, anim: {preset: shimmer}}
+      - {p: chip, x: 170, y: 62, w: 140, h: 28, fill: accent, stroke: accent, label: + settings panel, size: 11, anim: {preset: shimmer, delay: 0.3}}
+      - {p: chip, x: 170, y: 100, w: 140, h: 28, fill: accent, stroke: accent, label: + new theme, size: 11, anim: {preset: shimmer, delay: 0.6}}
+      - {p: text, x: 240, y: 148, label: nobody asked for, tone: red, size: 10, anchor: middle}
+
+- id: yak-shaving
+  term: yak shaving
+  def: A chain of side tasks, each needed for the one before, that leads you far from the thing you set out to do.
+  scenario: To fix a typo you need to run the docs build, which needs a newer tool, which needs an OS update, and now you're debugging the OS installer.
+  long: I went to do X, but first needed Y, which needed Z, and now I'm several steps removed from X doing something that barely relates to it.
+  prompt: '"If fixing this turns into yak shaving (upgrading toolchains, etc.), stop and tell me before going down that chain."'
+  contrast: "<b>vs rabbit hole:</b> <b>yak shaving</b> is a chain of necessary prerequisites. A rabbit hole is going deeper into something interesting but not needed."
+  source: Coined at the MIT AI Lab (Carlin Vieri, c. 2000)
+  related: [rabbit-hole, stop-condition, timebox]
+  art:
+    kind: flow
+    h: 150
+    L: 3
+    nodes:
+      - {id: a, label: fix typo, x: 8, y: 14, w: 80, h: 34, tone: accent, stroke: accent}
+      - {id: b, label: docs build, x: 88, y: 58, w: 84, h: 34}
+      - {id: c, label: new tool, x: 172, y: 102, w: 76, h: 34}
+      - {id: d, label: OS update, x: 252, y: 102, w: 80, h: 34, tone: red, anim: {preset: shake}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 330, y: 30, text: "far from the goal", anchor: end, tone: red}
+
+- id: bikeshedding
+  term: bikeshedding
+  def: Spending lots of discussion on trivial, easy-to-grasp details while the hard, important parts get little attention.
+  scenario: The design review spends 40 minutes on the name of a config key and two minutes on the data migration that could lose customer records.
+  long: We're arguing about the small, easy stuff because everyone has an opinion on it, and skipping the big risky thing that actually matters.
+  prompt: '"Don''t bikeshed the naming; pick something reasonable. Spend your review on the migration''s failure cases."'
+  source: "Parkinson's law of triviality (C. Northcote Parkinson, 1957)"
+  related: [nit, trade-off, first-principles]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [40, 2]
+    max: 46
+    highlight: [0]
+    labels: [{i: 0, text: config key name}, {i: 1, text: data migration}]
+
+- id: rabbit-hole
+  term: rabbit hole
+  def: An interesting side question that pulls you deeper and deeper away from the task, without being needed for it.
+  scenario: While fixing a slow page you start reading how the database's query planner works internally, and two hours later the page is still slow.
+  long: Something fascinating but off-task that eats time the more you dig, and that you didn't actually need to understand to finish.
+  prompt: '"Avoid rabbit holes: if the root cause is inside the library, note it and work around it rather than investigating its internals."'
+  related: [yak-shaving, timebox, spike]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: line, x: 20, y: 40, x2: 320, y2: 40, tone: ink, sw: 2}
+      - {p: text, x: 24, y: 30, label: the task, tone: ink, size: 11}
+      - {p: ring, x: 170, y: 90, r: 46, tone: line, sw: 2}
+      - {p: ring, x: 170, y: 100, r: 30, tone: muted, sw: 2}
+      - {p: ring, x: 170, y: 108, r: 14, tone: ink, sw: 2}
+      - {p: dot, x: 170, y: 40, r: 7, tone: accent, anim: {preset: move, dy: 68, hold: 20}}
+      - {p: text, x: 230, y: 140, label: deeper and deeper, tone: muted, size: 10}
+
+- id: stub-it-out
+  term: stub it out (placeholder)
+  def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behaviour, so the rest can proceed.
+  scenario: The payment provider isn't chosen yet, so the checkout calls a chargeCard function that just returns "success" and is clearly marked as a placeholder.
+  long: Put in a fake version that has the right name, inputs and outputs but doesn't really do the work yet, so everything around it can be built and tested.
+  prompt: '"Stub out the email sender: same interface, log the message instead of sending, and mark it with a TODO."'
+  contrast: "<b>vs stub (test double):</b> a test stub replaces something only inside tests. <b>Stubbing it out</b> means shipping a temporary placeholder in the real code until the real part exists."
+  related: [stub, todo-marker, walking-skeleton]
+  art:
+    kind: flow
+    h: 140
+    L: 2.2
+    nodes:
+      - {id: c, label: checkout, x: 14, y: 46, w: 90, h: 42}
+      - {id: s, label: "chargeCard()", x: 148, y: 46, w: 110, h: 42, dashed: true, tone: accent, stroke: accent}
+      - {id: r, label: ok, x: 290, y: 50, w: 40, h: 34, shape: pill, tone: green, stroke: green}
+    edges:
+      - {from: c, to: s, dots: 1}
+      - {from: s, to: r, dots: 1, dot_tone: green}
+    notes:
+      - {x: 203, y: 112, text: "placeholder, fake result", anchor: middle, tone: accent}
+
+- id: todo-marker
+  term: TODO marker
+  def: A standard searchable comment (TODO, FIXME) that flags known unfinished work right where it lives in the code.
+  scenario: 'The agent leaves "TODO: handle currencies other than EUR" above the conversion function, so anyone searching for TODO finds the gap.'
+  long: Put a consistent, greppable comment at the exact spot that's incomplete, saying what's missing, so it isn't forgotten.
+  prompt: '"Where you take a shortcut, leave a TODO with a one-line reason. List all TODOs you added in your summary."'
+  related: [stub-it-out, technical-debt, stated-assumption]
+  art:
+    kind: code
+    panels:
+      - title: converter
+        lines:
+          - {w: .5}
+          - {w: .45, hl: accent, tone: accent, label: "TODO: non-EUR currencies", label_tone: accent, anim: {preset: blink}}
+          - {w: .6, i: 1}
+          - {w: .45, i: 1}
+          - {w: .3}
+
+- id: match-existing-conventions
+  term: match existing conventions
+  def: Write new code in the same style, structure and patterns the codebase already uses, even where you'd personally choose differently.
+  scenario: The project handles errors with Result objects and names files in kebab-case. A new module that throws exceptions and uses camelCase files would stand out and confuse readers.
+  long: Look at how this repo already does things (naming, error handling, folder layout, test style) and do it the same way, not your own way.
+  prompt: '"Match existing conventions: follow how orders/ handles errors and tests. Don''t introduce new patterns."'
+  related: [reference-implementation, consistent-terminology, principle-of-least-surprise]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: chip, x: 14, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: orders, size: 10}
+      - {p: chip, x: 92, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: users, size: 10}
+      - {p: chip, x: 170, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: billing, size: 10}
+      - {p: chip, x: 256, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: new, size: 10, anim: {preset: pop}}
+      - {p: check, x: 291, y: 76, r: 9}
+      - {p: text, x: 14, y: 80, label: existing modules, tone: muted, size: 10}
+      - {p: chip, x: 256, y: 100, w: 70, h: 30, fill: red, stroke: red, label: new, size: 10, anim: {preset: shake}}
+      - {p: cross, x: 236, y: 115, r: 9}
+      - {p: text, x: 220, y: 119, label: "its own style", tone: red, size: 10, anchor: end}
+
+- id: reference-implementation
+  term: reference implementation
+  def: An existing piece of code you point to as the model to copy, so the new work follows its structure and choices.
+  scenario: '"Add a Shipments endpoint. Use the Invoices endpoint as the reference: same folder layout, validation, error format and tests."'
+  long: Here's one we already did right; make the new one look and behave like it.
+  prompt: '"Use src/invoices as the reference implementation for the new shipments module."'
+  contrast: "<b>vs worked example:</b> a <b>reference implementation</b> is real code in the repo to imitate. A worked example is a sample input and output written into the request."
+  related: [match-existing-conventions, worked-example, characterization-test]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: ref, label: "Invoices\n(reference)", x: 18, y: 40, w: 110, h: 52, tone: accent, stroke: accent}
+      - {id: new, label: "Shipments\n(new)", x: 212, y: 40, w: 110, h: 52, dashed: true, anim: {preset: pulse}}
+    edges:
+      - {from: ref, to: new, label: copy the shape, dots: 2}
+    notes:
+      - {x: 170, y: 124, text: "layout, validation, errors, tests", anchor: middle}
+
+- id: worked-example
+  term: worked example
+  def: A concrete input with its exact expected output (and the steps between), given so the reader sees precisely what you mean.
+  scenario: 'Instead of "format names nicely", you write: "anna-lena o''brien" becomes "Anna-Lena O''Brien", and "VAN DER BERG" becomes "van der Berg".'
+  long: Rather than describing the rule in the abstract, show one or two real cases with what should come out, so there's no doubt.
+  prompt: '"Worked example: input 1234.5 in de-DE should render as 1.234,50 €. Make all three locales match their examples."'
+  related: [reference-implementation, edge-case, counterexample]
+  art:
+    kind: flow
+    h: 130
+    L: 2.4
+    nodes:
+      - {id: i, label: '"VAN DER BERG"', x: 10, y: 40, w: 130, h: 40}
+      - {id: o, label: '"van der Berg"', x: 200, y: 40, w: 130, h: 40, tone: accent, stroke: accent, anim: {preset: pop}}
+    edges:
+      - {from: i, to: o, dots: 1, label: becomes}
+    notes:
+      - {x: 75, y: 100, text: input, anchor: middle}
+      - {x: 265, y: 100, text: exact expected output, anchor: middle, tone: accent}
+
+- id: stop-condition
+  term: stop condition
+  def: A clear rule for when to stop working, either because the goal is met or because a limit or blocker has been hit.
+  scenario: '"Keep fixing failing tests until the suite is green, or until you hit one that needs a schema change; then stop and ask."'
+  long: Tell me exactly when to stop, both what success looks like and which situations mean "pause and come back to me" instead of pushing on.
+  prompt: '"Stop when all checkout tests pass, or after three failed approaches, whichever comes first."'
+  related: [definition-of-done, timebox, ask-before]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 50
+    tracks:
+      - {label: working, kind: dot, tone: accent, dots: [0.4, 1.2, 2.0, 2.8, 3.6]}
+      - {label: goal met, kind: check, tone: green, dots: [4.4], labels: [{t: 4.4, text: stop}]}
+      - {label: or blocked, kind: cross, dots: [2.4], labels: [{t: 2.4, text: stop and ask}]}
+
+- id: checkpoint
+  term: checkpoint
+  def: An agreed point partway through the work where you pause to show progress and get a go-ahead before continuing.
+  scenario: The agent writes the database migration, then stops and shows it for approval before touching any of the code that depends on it.
+  long: Do this part, then stop and let me look before you go on, so a wrong turn is caught early instead of after everything is built on it.
+  prompt: '"Checkpoint after the plan and after the migration: show me each before you continue."'
+  contrast: "<b>vs stop condition:</b> a <b>checkpoint</b> pauses and then continues after review. A stop condition ends the work."
+  related: [plan-first, ask-before, stop-condition]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 52
+    tracks:
+      - {label: work, windows: [{from: 0.2, to: 1.8, label: plan}, {from: 2.6, to: 4.2, label: migration}, {from: 5.0, to: 5.9, label: code}]}
+      - {label: review, kind: check, tone: accent, dots: [2.2, 4.6], labels: [{t: 2.2, text: checkpoint}, {t: 4.6, text: checkpoint}]}
+
+- id: ask-before
+  term: ask before (escalation point)
+  def: A named kind of action the worker must not take on their own, but must stop and get approval for first.
+  scenario: An agent may edit code freely, but must ask before deleting files, changing the database schema, or adding a dependency.
+  long: You can decide most things yourself, but for these specific risky or hard-to-undo actions, check with me first.
+  prompt: '"Ask before deleting files, running migrations, or anything that touches production."'
+  related: [one-way-vs-two-way-door, checkpoint, blast-radius]
+  art:
+    kind: flow
+    h: 150
+    L: 2.6
+    nodes:
+      - {id: a, label: agent, x: 10, y: 54, w: 70, h: 40}
+      - {id: e, label: edit code, x: 140, y: 8, w: 92, h: 36, tone: green, stroke: green}
+      - {id: d, label: delete files, x: 140, y: 104, w: 92, h: 36, tone: red}
+      - {id: h, label: "you", x: 268, y: 104, w: 62, h: 36, tone: accent, stroke: accent, anim: {preset: pulse}}
+    edges:
+      - {from: a, to: e, dots: 1, dot_tone: green, label: go ahead, ly: -12, lx: -14}
+      - {from: a, to: d, blocked: true, dots: 1, dot_tone: red}
+      - {from: d, to: h, dashed: true, label: ask first, ly: -24}
+
+- id: moscow-prioritization
+  term: MoSCoW prioritization
+  def: Sorting requirements into Must have, Should have, Could have and Won't have (this time).
+  scenario: With a week left, the team marks login as Must, export as Should, dark mode as Could, and offline mode as Won't, so it's clear what gets cut first.
+  long: Label each requirement by how essential it is, so if time runs short everyone knows what to drop first and what can't be dropped.
+  prompt: '"Use MoSCoW: Must is the import itself, Should is progress reporting, Could is retry-on-error. Do the Musts first and stop to check in."'
+  source: Dai Clegg (DSDM), 1994
+  related: [trade-off, rfc-2119-keywords, non-goal]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: chip, x: 20, y: 16, w: 120, h: 30, fill: accent, stroke: accent, label: Must, size: 12}
+      - {p: chip, x: 20, y: 54, w: 120, h: 30, fill: white, stroke: accent, label: Should, size: 12}
+      - {p: chip, x: 20, y: 92, w: 120, h: 30, fill: white, stroke: line, label: Could, size: 12}
+      - {p: chip, x: 20, y: 130, w: 120, h: 30, fill: muted, stroke: muted, label: "Won't (now)", size: 12}
+      - {p: text, x: 156, y: 35, label: login, tone: ink, size: 11}
+      - {p: text, x: 156, y: 73, label: export, tone: ink, size: 11}
+      - {p: text, x: 156, y: 111, label: dark mode, tone: muted, size: 11, anim: {preset: fadeout, at: 0.6}}
+      - {p: text, x: 156, y: 149, label: offline mode, tone: muted, size: 11}
+      - {p: text, x: 320, y: 111, label: cut first, tone: red, size: 10, anchor: end, anim: {preset: fadein, at: 0.6}}
+
+- id: trade-off
+  term: trade-off
+  def: A choice where getting more of one good thing means accepting less of another.
+  scenario: Caching the prices makes the page three times faster, but customers may see a price that's up to a minute old.
+  long: There's no option that's best at everything; say which quality we're giving up to get the other, and whether that's acceptable.
+  prompt: '"Optimise for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
+  related: [constraint, time-space-tradeoff, stated-assumption]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: path, d: "M170 120 L160 140 L180 140 Z", tone: ink, fill: ink}
+      - {p: line, x: 70, y: 110, x2: 270, y2: 130, tone: ink, sw: 4, anim: {preset: swing, L: 3}}
+      - {p: chip, x: 40, y: 70, w: 90, h: 30, fill: accent, stroke: accent, label: faster, size: 12, anim: {preset: swing, L: 3}}
+      - {p: chip, x: 210, y: 82, w: 90, h: 30, fill: red, stroke: red, label: fresher, size: 12, anim: {preset: swing, L: 3}}
+      - {p: text, x: 170, y: 30, label: more of one = less of the other, tone: muted, size: 11, anchor: middle}
+
+- id: stated-assumption
+  term: stated assumption
+  def: A guess you made to fill a gap in the request, written down explicitly so the other person can confirm or correct it.
+  scenario: 'The spec says "show recent orders". The agent replies: "Assumption: recent means the last 30 days, newest first. Change it if not."'
+  long: Where you had to guess, say what you guessed, so if it's wrong I can catch it now instead of finding out later.
+  prompt: '"Where the spec is unclear, pick a sensible default and list each assumption at the top of your reply."'
+  contrast: "<b>vs open question:</b> a <b>stated assumption</b> keeps the work moving and asks to be corrected. An open question stops and waits for an answer."
+  related: [open-question, scope-ambiguity, todo-marker]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 20, y: 24, w: 140, h: 32, fill: white, stroke: ink, label: '"recent orders"', size: 12}
+      - {p: arrow, x: 166, y: 40, x2: 196, y2: 40, tone: muted}
+      - {p: box, x: 202, y: 14, w: 126, h: 88, fill: accent, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 212, y: 34, label: "Assumption:", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 212, y: 54, label: last 30 days, tone: ink, size: 11}
+      - {p: text, x: 212, y: 72, label: newest first, tone: ink, size: 11}
+      - {p: text, x: 212, y: 92, label: correct me if not, tone: muted, size: 10}
+      - {p: text, x: 20, y: 80, label: vague request, tone: muted, size: 10}
+
+- id: open-question
+  term: open question
+  def: An unresolved point that blocks a decision, listed explicitly so the right person can answer it.
+  scenario: 'The plan ends with "Open questions: should deleted users'' comments stay visible? Who can undo an archive?"'
+  long: Here's what I can't decide myself and need an answer on before (or while) I build this.
+  prompt: '"Before writing code, list any open questions about the refund rules. Don''t guess on money."'
+  related: [stated-assumption, ask-before, plan-first]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: doc, x: 24, y: 16, w: 110, h: 118}
+      - {p: chip, x: 156, y: 30, w: 170, h: 30, fill: white, stroke: accent, label: "keep deleted comments?", size: 11, anim: {preset: blink}}
+      - {p: chip, x: 156, y: 74, w: 170, h: 30, fill: white, stroke: accent, label: "who can undo archive?", size: 11, anim: {preset: blink, delay: 0.6}}
+      - {p: text, x: 241, y: 128, label: waiting on an answer, tone: muted, size: 10, anchor: middle}
+
+- id: sanity-check
+  term: sanity check
+  def: A quick, rough test that a result is plausible before trusting it or doing anything more careful.
+  scenario: The report says revenue grew 4,000% overnight. Before anything else, you check whether it's counting cents as euros.
+  long: Do a fast "does this even make sense?" check, like an order of magnitude, a count, or one known case, before going further.
+  prompt: '"After the migration, sanity check it: row counts should match and the five newest orders should look the same."'
+  related: [smoke-test, counterexample, definition-of-done]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [3, 3.2, 3.1, 3.4, 40]
+    max: 44
+    highlight: [4]
+    limit: 6
+    limit_label: plausible range
+    limit_at: start
+    labels: [{i: 4, text: "4000%?"}]
+
+- id: first-principles
+  term: first principles
+  def: Reasoning from the basic facts and requirements of a problem, rather than from how it's usually done or how it was done before.
+  scenario: Instead of copying how the old system batched jobs every hour, you ask what actually needs to be fresh and find that only one table does.
+  long: Forget what we inherited for a moment; start from what the problem really requires and rebuild the solution up from that.
+  prompt: '"Reason from first principles: what does this cache actually need to guarantee? Don''t just copy the old design."'
+  contrast: "<b>vs reasoning by analogy:</b> analogy copies what worked elsewhere. <b>First principles</b> derives the answer from the problem's own facts, which is slower but avoids inherited mistakes."
+  related: [cargo-cult-programming, trade-off, stated-assumption]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 40, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: box, x: 130, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: box, x: 220, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: text, x: 170, y: 168, label: basic facts, tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 85, y: 88, w: 80, h: 30, fill: white, stroke: ink, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 175, y: 88, w: 80, h: 30, fill: white, stroke: ink, anim: {preset: fadein, at: 0.35}}
+      - {p: box, x: 130, y: 52, w: 80, h: 30, fill: white, stroke: ink, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 170, y: 40, label: solution built up, tone: ink, size: 11, anchor: middle, anim: {preset: fadein, at: 0.6}}
+
+- id: dry-run
+  term: dry run
+  def: Running an operation in a mode that shows what it would do, without actually changing anything.
+  scenario: Before deleting 20,000 old accounts, the script prints the list it would delete and the total, and only runs for real after someone checks it.
+  long: Go through all the steps and report the effects, but don't write, delete or send anything yet.
+  prompt: '"Add a --dry-run flag and run that first; show me what would be deleted before doing it for real."'
+  related: [ask-before, sanity-check, blast-radius]
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: scene
+        title: dry run
+        h: 200
+        els:
+          - {p: doc, x: 40, y: 30, w: 120, h: 140, tone: accent}
+          - {p: text, x: 180, y: 70, label: would delete, tone: accent, size: 20}
+          - {p: text, x: 180, y: 104, label: "20,000", tone: ink, size: 28, weight: 700}
+          - {p: text, x: 180, y: 150, label: nothing changed, tone: muted, size: 18}
+      - kind: scene
+        title: for real
+        h: 200
+        els:
+          - {p: server, x: 60, y: 40, w: 120, h: 120, tone: ink}
+          - {p: cross, x: 240, y: 100, r: 26, anim: {preset: pop, delay: 0.5}}
+          - {p: text, x: 200, y: 160, label: after approval, tone: muted, size: 18}
+
+- id: plan-first
+  term: plan first (plan, then execute)
+  def: Asking for a written plan of the approach to be reviewed before any code is written.
+  scenario: 'For a risky refactor the agent first replies with "1. add the new table, 2. dual-write, 3. backfill, 4. switch reads" and waits for an OK.'
+  long: Don't start changing things yet; tell me how you'd do it, step by step, so we can agree on the approach before you spend effort on it.
+  prompt: '"Plan first: list the files you''ll change and why. Wait for my OK before editing anything."'
+  related: [checkpoint, open-question, architecture-decision-record]
+  art:
+    kind: flow
+    h: 140
+    L: 2.6
+    nodes:
+      - {id: p, label: "1. plan\n2. steps\n3. files", x: 10, y: 30, w: 96, h: 70}
+      - {id: ok, label: "OK?", x: 140, y: 45, w: 60, h: 40, shape: pill, tone: accent, stroke: accent, anim: {preset: pulse}}
+      - {id: c, label: write code, x: 236, y: 45, w: 94, h: 40}
+    edges:
+      - {from: p, to: ok, dots: 1}
+      - {from: ok, to: c, dots: 1}
+    notes:
+      - {x: 170, y: 128, text: "agree the approach, then build", anchor: middle}
