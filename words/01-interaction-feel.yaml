@@ -119,22 +119,23 @@ words:
     kind: split
     panels:
       - kind: scene
+        title: plain
         h: 150
         els:
-          - {p: button, x: 110, y: 60, w: 120, h: 40, label: Collect}
+          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22}
       - kind: scene
+        title: juiced
         h: 150
         L: 1.6
         els:
-          - {p: ring, x: 170, y: 80, r: 40, tone: accent, anim: {preset: ripple}}
-          - {p: button, x: 110, y: 60, w: 120, h: 40, label: Collect, anim: {preset: pop}}
-          - {p: dot, x: 100, y: 46, r: 4, tone: accent, anim: {preset: flash}}
-          - {p: dot, x: 245, y: 50, r: 5, tone: accent, anim: {preset: flash, delay: 0.1}}
-          - {p: dot, x: 240, y: 112, r: 4, tone: accent, anim: {preset: flash, delay: 0.2}}
-          - {p: dot, x: 98, y: 112, r: 5, tone: accent, anim: {preset: flash, delay: 0.15}}
+          - {p: ring, x: 170, y: 75, r: 70, tone: accent, anim: {preset: ripple}}
+          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22, anim: {preset: pop}}
+          - {p: dot, x: 40, y: 30, r: 8, tone: accent, anim: {preset: flash}}
+          - {p: dot, x: 300, y: 28, r: 9, tone: accent, anim: {preset: flash, delay: 0.1}}
+          - {p: dot, x: 305, y: 125, r: 8, tone: accent, anim: {preset: flash, delay: 0.2}}
+          - {p: dot, x: 35, y: 122, r: 9, tone: accent, anim: {preset: flash, delay: 0.15}}
     title_tones: [muted, accent]
     divider: true
-  back_alt: ""
 
 - id: easing-curve
   term: easing curve
@@ -272,3 +273,412 @@ words:
       - {p: row, x: 118, y: 122, w: 104, h: 28, anim: {preset: pull, dy: 30}}
       - {p: finger, x: 260, y: 60, anim: {preset: pull, dy: 40}}
       - {p: arrow, x: 260, y: 80, x2: 260, y2: 120, tone: muted}
+
+- id: momentum-scrolling
+  term: momentum scrolling
+  def: After a flick, content keeps gliding and slows down gradually instead of stopping at once.
+  scenario: You flick a long list and lift your finger. It keeps sliding, slower and slower, until it eases to a stop.
+  long: When the user flicks and lets go, keep the content moving with the speed of the flick and let it slow down naturally, like it has weight.
+  prompt: '"Add momentum scrolling with a gentle deceleration to the carousel."'
+  contrast: "<b>vs rubber banding:</b> momentum is the glide after a flick. Rubber banding is the stretch-and-return when you go past the edge."
+  related: [rubber-banding, scroll-snapping, easing-curve]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: no momentum, tone: muted, timing: linear, frames: [[0, 0], [20, 0.3], [100, 0.3]], marks: [{at: 0.3, label: finger up}]}
+      - {label: momentum, timing: cubic-bezier(.1,.7,.2,1), frames: [[0, 0], [20, 0.3], [85, 1], [100, 1]], marks: [{at: 0.3, label: finger up}], note: "keeps gliding, slows down"}
+
+- id: scroll-snapping
+  term: scroll snapping
+  def: When scrolling stops, the content settles exactly on the nearest item boundary.
+  scenario: You swipe a photo carousel and let go halfway between two photos. It glides the rest of the way so one photo sits perfectly centered.
+  long: When the user stops scrolling, don't leave it half way between items; move it to line up neatly with the nearest item.
+  prompt: '"Use scroll snapping so each card lands centered."'
+  related: [momentum-scrolling, magnetism]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: free scroll, tone: muted, frames: [[0, 0], [50, 0.42], [100, 0.42]], marks: [{at: 0}, {at: 0.33}, {at: 0.66}, {at: 1}], note: "stops between items"}
+      - {label: snapped, frames: [[0, 0], [50, 0.42], [70, 0.33], [100, 0.33]], timing: ease-out, marks: [{at: 0}, {at: 0.33, label: item 2, tone: accent}, {at: 0.66}, {at: 1}], note: "settles on the nearest item"}
+
+- id: touch-target
+  term: touch target
+  def: The area that responds to a tap, which can be bigger than the icon you see.
+  scenario: The close icon is only 16 px wide, but tapping anywhere in a 44 px square around it still closes the panel.
+  long: Make the tappable area around small buttons big enough for a fingertip, even if the visible icon stays small.
+  prompt: '"Give the close icon a 44 px touch target without making the icon bigger."'
+  related: [active-state, haptic-feedback]
+  alt: A tiny icon with a much larger dashed tappable square around it
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 128, y: 43, w: 84, h: 84, fill: accent, stroke: accent, dashed: true}
+      - {p: cross, x: 170, y: 85, r: 9}
+      - {p: text, x: 170, y: 148, label: "44 px tap area", tone: accent, anchor: middle}
+      - {p: text, x: 170, y: 32, label: "16 px icon", tone: muted, anchor: middle}
+      - {p: ring, x: 196, y: 110, r: 14, tone: accent, anim: {preset: ripple}}
+      - {p: finger, x: 196, y: 110, anim: {preset: press}}
+
+- id: hover-intent
+  term: hover intent
+  def: Only react to hover when the pointer slows or pauses, not when it just passes over.
+  scenario: Your mouse crosses the menu bar on the way to something else and nothing opens. When you pause over "Products", its submenu appears.
+  long: Don't open the menu the instant the mouse touches it; wait until the mouse actually slows down or rests on it.
+  prompt: '"Use hover intent on the nav: open the submenu only after the pointer rests 150 ms."'
+  related: [debounce, hysteresis]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: box, x: 20, y: 24, w: 300, h: 30, fill: white, stroke: line}
+      - {p: text, x: 60, y: 43, label: Home, tone: ink}
+      - {p: text, x: 140, y: 43, label: Products, tone: ink}
+      - {p: text, x: 240, y: 43, label: About, tone: ink}
+      - {p: box, x: 128, y: 58, w: 110, h: 78, fill: white, stroke: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: bars, x: 140, y: 70, w: 80, h: 54, n: 4, anim: {preset: fadein, at: 0.6}}
+      - {p: cursor, x: 30, y: 34, anim: {preset: move, dx: 130, dy: 0, hold: 50}}
+      - {p: text, x: 170, y: 156, label: "passing: nothing · resting: opens", tone: muted, anchor: middle, size: 10}
+
+- id: active-state
+  term: active state
+  def: The look of a control while it is being pressed.
+  scenario: As your finger presses the button, it darkens and shrinks slightly, then springs back when you let go.
+  long: While the button is held down, change how it looks so the user can see the press registered.
+  prompt: '"Add an active state to the buttons: darken and scale to 0.97 while pressed."'
+  related: [touch-target, microinteraction]
+  art:
+    kind: scene
+    h: 150
+    L: 1.8
+    els:
+      - {p: button, x: 110, y: 50, w: 120, h: 44, label: Save, anim: {preset: press}}
+      - {p: finger, x: 196, y: 80, anim: {preset: press}}
+      - {p: text, x: 170, y: 125, label: "pressed: darker, slightly smaller", tone: muted, anchor: middle}
+
+- id: haptic-feedback
+  term: haptic feedback
+  def: A small vibration the user feels to confirm an action.
+  scenario: When you toggle silent mode, the phone gives a short tap you feel in your hand.
+  long: Make the phone buzz briefly when something important happens, so the user feels that it worked.
+  prompt: '"Add a light haptic when the item snaps into place."'
+  related: [juice, microinteraction]
+  art:
+    kind: scene
+    h: 180
+    L: 1.6
+    els:
+      - {p: phone, x: 130, y: 20, w: 80, h: 140, anim: {preset: shake}}
+      - {p: toggle, x: 152, y: 80, anim: {preset: shake}}
+      - {p: path, d: "M114 70 Q104 90 114 110 M100 62 Q86 90 100 118", tone: accent, sw: 2.5, anim: {preset: flash}}
+      - {p: path, d: "M226 70 Q236 90 226 110 M240 62 Q254 90 240 118", tone: accent, sw: 2.5, anim: {preset: flash}}
+
+- id: input-latency
+  term: input latency
+  def: The delay between a user's action and the first visible response.
+  scenario: You press a key and the letter appears a noticeable moment later. That gap is the input latency.
+  long: The time between when the user does something and when they first see anything change on screen.
+  prompt: '"Measure input latency on the editor: keypress to first paint."'
+  related: [hitstop, debounce]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: key pressed, tone: ink, dots: [0.8]}
+      - {label: delay, windows: [{from: 0.8, to: 2.6, label: input latency, tone: red}]}
+      - {label: letter shows, kind: check, tone: accent, dots: [2.6]}
+
+- id: long-press
+  term: long press
+  def: Pressing and holding for a moment to trigger a different action than a tap.
+  scenario: You hold your finger on a photo. A ring fills up, then a menu of extra options pops up.
+  long: If the user keeps their finger down for about half a second instead of tapping, show the extra options.
+  prompt: '"Long press on a message opens the reactions menu after 500 ms."'
+  related: [gesture-disambiguation, haptic-feedback]
+  art:
+    kind: scene
+    h: 180
+    L: 2.6
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 168}
+      - {p: row, x: 118, y: 40, w: 104, h: 30}
+      - {p: row, x: 118, y: 76, w: 104, h: 30}
+      - {p: finger, x: 170, y: 91}
+      - {p: box, x: 130, y: 120, w: 80, h: 6, fill: muted, stroke: line}
+      - {p: box, x: 130, y: 120, w: 80, h: 6, fill: accent, stroke: accent, anim: {preset: fill}}
+      - {p: box, x: 132, y: 132, w: 76, h: 34, fill: white, stroke: ink, anim: {preset: fadein, at: 0.6}}
+      - {p: bars, x: 140, y: 140, w: 60, h: 22, n: 2, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 250, y: 125, label: "hold...", tone: accent}
+
+- id: drag-threshold
+  term: drag threshold
+  def: The distance the pointer must move before a press counts as a drag.
+  scenario: Your finger wobbles 2 px while tapping a card. Nothing drags. Only after it moves past 8 px does the card start following.
+  long: Don't start dragging the moment the finger moves; wait until it has moved a few pixels, so shaky taps stay taps.
+  prompt: '"Use an 8 px drag threshold so taps on cards don''t start a drag."'
+  related: [dead-zone, gesture-disambiguation, pointer-capture]
+  art:
+    kind: scene
+    h: 170
+    L: 2.8
+    els:
+      - {p: ring, x: 120, y: 85, r: 30, tone: accent, dashed: true}
+      - {p: text, x: 120, y: 135, label: "inside: still a tap", tone: muted, anchor: middle}
+      - {p: box, x: 100, y: 70, w: 40, h: 30, fill: accent, stroke: accent, anim: {preset: move, dx: 130, dy: 0, hold: 20, ease: ease-in}}
+      - {p: finger, x: 120, y: 85, anim: {preset: move, dx: 130, dy: 0, hold: 20, ease: ease-in}}
+      - {p: text, x: 260, y: 50, label: "past it: drag", tone: accent, anchor: middle}
+
+- id: direct-manipulation
+  term: direct manipulation
+  def: Changing something by acting on it directly, rather than through a separate control.
+  scenario: To resize a photo, you pinch the photo itself instead of typing a new width into a box.
+  long: Let the user grab and move the thing itself, rather than making them change numbers or press buttons somewhere else.
+  prompt: '"Make the crop box direct manipulation: drag its corners instead of editing numbers."'
+  related: [pointer-capture, drag-threshold]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: indirect
+        h: 170
+        els:
+          - {p: box, x: 40, y: 30, w: 100, h: 70, fill: accent, stroke: accent}
+          - {p: field, x: 150, y: 30, w: 170, h: 40, label: "width: 100", size: 20}
+          - {p: field, x: 150, y: 80, w: 170, h: 40, label: "height: 70", size: 20}
+          - {p: cursor, x: 270, y: 52}
+      - kind: scene
+        title: direct
+        h: 170
+        L: 2.4
+        els:
+          - {p: box, x: 60, y: 30, w: 160, h: 100, fill: accent, stroke: accent, dashed: true}
+          - {p: dot, x: 220, y: 130, r: 8, tone: accent, anim: {preset: pull, dx: 40, dy: 25}}
+          - {p: cursor, x: 222, y: 132, anim: {preset: pull, dx: 40, dy: 25}}
+
+- id: microinteraction
+  term: microinteraction
+  def: A small, contained moment of feedback around a single action.
+  scenario: You flip a settings toggle. It slides, changes color, and a tiny checkmark pops next to it.
+  long: Design the little moments, like flipping a switch or liking a post, so each one gives clear and pleasant feedback.
+  prompt: '"Polish the save microinteraction: spinner in the button, then a check."'
+  related: [juice, active-state, haptic-feedback]
+  art:
+    kind: scene
+    h: 150
+    L: 2.2
+    els:
+      - {p: text, x: 80, y: 80, label: Notifications, tone: ink, size: 13}
+      - {p: toggle, x: 200, y: 66, on: false, anim: {preset: fadeout, at: 0.3}}
+      - {p: toggle, x: 200, y: 66, on: true, anim: {preset: fadein, at: 0.3}}
+      - {p: check, x: 262, y: 76, anim: {preset: pop, delay: 0.7}}
+
+- id: cooldown
+  term: cooldown
+  def: A wait after using an action before it can be used again.
+  scenario: After you cast the fireball, its button greys out and a sweep fills back over 3 seconds before you can cast again.
+  long: After the user does this action, make them wait a set time before they can do it again, and show how long is left.
+  prompt: '"Put the resend-code button on a 30-second cooldown with a countdown."'
+  contrast: "<b>vs debounce:</b> a cooldown blocks repeats for a fixed time after an action. Debounce delays the action until input goes quiet."
+  related: [throttle, debounce]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: button, x: 100, y: 40, w: 140, h: 44}
+      - {p: box, x: 100, y: 40, w: 140, h: 44, fill: "#a8a29e", stroke: "#a8a29e", anim: {preset: shrink}}
+      - {p: text, x: 170, y: 67, label: Resend code, tone: white, anchor: middle, size: 12}
+      - {p: text, x: 170, y: 112, label: "wait before using again", tone: muted, anchor: middle}
+
+- id: combo-window
+  term: combo window
+  def: The time allowed between inputs for them to chain into a combo.
+  scenario: Hit, then hit again within half a second, and you get the second move of the combo. Wait too long and it resets.
+  long: If the next press comes within a short time after the last one, continue the combo; if it comes too late, start over.
+  prompt: '"Open a 400 ms combo window after each hit."'
+  related: [input-buffering, cooldown]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: presses, dots: [0.5, 1.3, 3.4]}
+      - {label: window, windows: [{from: 0.5, to: 1.5, label: chain}, {from: 1.3, to: 2.3, label: chain}]}
+      - {label: combo, kind: check, tone: accent, dots: [1.3]}
+      - {label: resets, kind: cross, dots: [3.4], labels: [{t: 3.4, text: too late}]}
+
+- id: invincibility-frames
+  term: invincibility frames
+  def: A short period after being hit (or while dodging) when a character can't take damage.
+  scenario: After you take a hit, your character flickers for a second. Enemies pass right through you during the flicker.
+  long: After the player gets hurt, make them immune for a brief moment so they don't get hit again and again instantly.
+  prompt: '"Give the player 1 second of invincibility frames after damage, and flicker the sprite."'
+  related: [hitstop, knockback]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: hits, tone: red, dots: [0.8, 1.4, 2.0, 3.4]}
+      - {label: immune, windows: [{from: 0.8, to: 2.6, label: i-frames}]}
+      - {label: damage taken, kind: cross, dots: [0.8, 3.4]}
+
+- id: knockback
+  term: knockback
+  def: Pushing a character backward when they're hit, to show the force of the blow.
+  scenario: The enemy's punch sends your character sliding back a few steps.
+  long: When something gets hit, shove it back in the direction of the hit so the impact feels physical.
+  prompt: '"Apply knockback away from the attacker, scaled by damage."'
+  related: [hitstop, screen-shake, invincibility-frames]
+  art:
+    kind: motion
+    L: 2
+    rows:
+      - {label: no knockback, tone: muted, shape: box, frames: [[0, 0.5], [100, 0.5]], marks: [{at: 0.4, label: hit}]}
+      - {label: knockback, shape: box, timing: ease-out, frames: [[0, 0.5], [20, 0.5], [45, 0.85, 0, 1, 1, 12], [60, 0.85], [100, 0.85]], marks: [{at: 0.4, label: hit, tone: red}]}
+
+- id: lerp
+  term: lerp (linear interpolation)
+  def: Move part of the way from a current value toward a target value.
+  scenario: Each frame the camera moves 10% of the remaining distance toward the player, so it follows smoothly and slows as it catches up.
+  long: Instead of jumping straight to the target, move a fraction of the gap each frame so the motion is smooth.
+  prompt: '"Lerp the camera toward the player with a factor of 0.1 per frame."'
+  related: [easing-curve, spring-physics, render-interpolation]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: target, tone: ink, timing: step-end, frames: [[0, 0.1], [10, 0.9], [100, 0.9]]}
+      - {label: snap, tone: muted, timing: step-end, frames: [[0, 0.1], [10, 0.9], [100, 0.9]]}
+      - {label: lerp, timing: cubic-bezier(.2,.8,.3,1), frames: [[0, 0.1], [10, 0.1], [85, 0.9], [100, 0.9]], note: "covers part of the gap each frame"}
+
+- id: delta-time
+  term: delta time
+  def: The time since the last frame, used so movement speed doesn't depend on frame rate.
+  scenario: On a slow computer frames come less often, but each step is bigger, so the car still crosses the screen in 2 seconds.
+  long: Multiply movement by how much time passed since the last frame, so things move at the same speed whether the game runs fast or slow.
+  prompt: '"Scale movement by delta time so speed is the same at 30 and 120 fps."'
+  related: [fixed-timestep, render-interpolation]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: 60 fps, timing: steps(12), frames: [[0, 0], [90, 1], [100, 1]]}
+      - {label: 15 fps, timing: steps(3), frames: [[0, 0], [90, 1], [100, 1]], note: "bigger steps, same arrival time"}
+
+- id: fixed-timestep
+  term: fixed timestep
+  def: Run game logic or physics in equal-sized steps, no matter how uneven the frames are.
+  scenario: Frames arrive at uneven times, but physics always advances in exact 1/60-second steps, so jumps are the same height every time.
+  long: Update physics in steady, equal ticks and catch up with extra ticks when frames are late, so results are repeatable.
+  prompt: '"Move physics to a fixed 60 Hz timestep with an accumulator."'
+  contrast: "<b>vs delta time:</b> delta time scales each update by however long the frame took. A fixed timestep always uses the same step size, running more or fewer steps to catch up."
+  related: [delta-time, render-interpolation]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: frames, kind: tick, tone: muted, dots: [0.2, 0.5, 1.3, 1.6, 2.7, 3.0, 3.8]}
+      - {label: physics steps, kind: tick, tone: accent, dots: [0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2, 3.6]}
+    axis: "uneven frames · even physics"
+
+- id: render-interpolation
+  term: render interpolation
+  def: Drawing an object between its last two physics positions so motion looks smooth.
+  scenario: Physics only updates 30 times a second, but the screen draws at 120. The ball is drawn at in-between positions, so it glides instead of jumping.
+  long: When the screen draws more often than the physics updates, blend between the previous and current positions so movement doesn't stutter.
+  prompt: '"Interpolate render positions between physics steps using the leftover alpha."'
+  related: [fixed-timestep, lerp, delta-time]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: physics only, tone: muted, timing: steps(4), frames: [[0, 0], [90, 1], [100, 1]], note: jumps}
+      - {label: interpolated, timing: linear, frames: [[0, 0], [90, 1], [100, 1]], note: glides between steps}
+
+- id: key-repeat
+  term: key repeat
+  def: Holding a key fires it once, waits, then repeats it steadily.
+  scenario: You hold the down arrow. The cursor moves once, pauses, then keeps moving line after line until you let go.
+  long: When a key is held down, act once, wait a short moment, then keep repeating at a steady rate.
+  prompt: '"Match OS key repeat for the arrow keys in the custom list: 400 ms delay, then 30 per second."'
+  related: [throttle, long-press]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: key held, windows: [{from: 0.4, to: 3.6, label: holding}]}
+      - {label: fires, kind: tick, tone: accent, dots: [0.4, 1.4, 1.7, 2.0, 2.3, 2.6, 2.9, 3.2, 3.5], labels: [{t: 0.9, text: delay}]}
+
+- id: undo-window
+  term: undo window
+  def: A short period after an action when it can still be taken back, instead of asking "Are you sure?" first.
+  scenario: You archive an email. It vanishes and a bar says "Archived · Undo" for 5 seconds before it's final.
+  long: Do the action right away, but show an Undo option for a few seconds instead of a confirm dialog beforehand.
+  prompt: '"Replace the delete confirmation with a 5-second undo window."'
+  related: [cooldown]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    els:
+      - {p: phone, x: 100, y: 6, w: 140, h: 188}
+      - {p: row, x: 108, y: 34, w: 124, h: 30}
+      - {p: row, x: 108, y: 68, w: 124, h: 30, avatar: accent, anim: {preset: fadeout, at: 0.15}}
+      - {p: row, x: 108, y: 102, w: 124, h: 30}
+      - {p: toast, x: 108, y: 146, w: 124, h: 30, label: Archived, action: Undo, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 108, y: 178, w: 124, h: 4, fill: accent, stroke: accent, anim: {preset: shrink}}
+
+- id: gesture-disambiguation
+  term: gesture disambiguation
+  def: Deciding which gesture the user means when one touch could start several.
+  scenario: A finger moves on a photo in a scrolling feed. Mostly sideways means swipe to the next photo; mostly up means scroll the feed.
+  long: When a touch could be a scroll, a swipe or a tap, look at how it moves at first and pick the one the user most likely meant.
+  prompt: '"Disambiguate horizontal swipe from vertical scroll by the angle of the first 10 px."'
+  related: [drag-threshold, long-press]
+  art:
+    kind: scene
+    h: 190
+    L: 2.6
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 178}
+      - {p: ring, x: 170, y: 95, r: 22, tone: muted, dashed: true}
+      - {p: arrow, x: 170, y: 95, x2: 222, y2: 95, tone: accent}
+      - {p: arrow, x: 170, y: 95, x2: 170, y2: 40, tone: muted}
+      - {p: text, x: 250, y: 98, label: "swipe?", tone: accent}
+      - {p: text, x: 170, y: 32, label: "scroll?", tone: muted, anchor: middle}
+      - {p: finger, x: 170, y: 95, anim: {preset: move, dx: 40, dy: -6, hold: 30}}
+
+- id: magnetism
+  term: magnetism
+  def: Pulling a dragged item or cursor toward a target when it gets close.
+  scenario: As you drag a window near the screen edge, it suddenly jumps the last few pixels and sticks to the edge.
+  long: When the thing being moved gets close to a useful spot, pull it the rest of the way in so it's easy to line up.
+  prompt: '"Add magnetism: snap the shape to guides within 6 px."'
+  contrast: "<b>vs scroll snapping:</b> magnetism pulls while you're still dragging, once you're near. Scroll snapping settles after you let go."
+  related: [scroll-snapping, dead-zone]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: drag, shape: box, timing: linear, frames: [[0, 0], [50, 0.6], [55, 0.75], [100, 0.75]], marks: [{at: 0.75, label: guide, tone: accent}], note: "jumps the last bit and sticks"}
+
+- id: pointer-capture
+  term: pointer capture
+  def: Keep sending pointer events to the element you pressed on, even if the pointer leaves it.
+  scenario: You grab a slider knob and drag far outside the slider. The knob keeps following until you let go.
+  long: Once the user grabs this control, keep tracking their movement even when the mouse wanders off it, until they release.
+  prompt: '"Use pointer capture on the slider so dragging off it doesn''t drop the knob."'
+  related: [direct-manipulation, drag-threshold]
+  art:
+    kind: scene
+    h: 160
+    L: 2.8
+    els:
+      - {p: box, x: 40, y: 56, w: 200, h: 8, fill: muted, stroke: line}
+      - {p: dot, x: 70, y: 60, r: 11, tone: accent, anim: {preset: move, dx: 160, dy: 0, hold: 25}}
+      - {p: cursor, x: 72, y: 62, anim: {preset: move, dx: 220, dy: 60, hold: 25}}
+      - {p: text, x: 170, y: 140, label: "pointer left the slider, knob still follows", tone: muted, anchor: middle, size: 10}
