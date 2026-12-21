@@ -1,0 +1,850 @@
+category: "Architecture styles"
+words:
+
+- id: monolith
+  term: monolith
+  def: An application built, deployed and run as one single unit, with all its features in one codebase and one process.
+  scenario: The shop's catalog, checkout, billing and admin screens all live in one repository, ship together in one deploy, and run as one server process.
+  long: Everything is in one app that we build and deploy as a single piece, rather than split into separately running services.
+  prompt: '"Keep this as a monolith for now; add the reports feature as a new folder, not a new service."'
+  contrast: "<b>vs microservices:</b> a monolith is one deployable unit; microservices are many small ones that talk over the network. Neither is a defect on its own."
+  related: [modular-monolith, microservices]
+  art:
+    kind: flow
+    h: 200
+    L: 2.2
+    nodes:
+      - {id: app, label: "", x: 30, y: 14, w: 280, h: 110, tone: none}
+      - {id: ui, label: catalog, x: 46, y: 56, w: 76, h: 36}
+      - {id: orders, label: checkout, x: 132, y: 56, w: 76, h: 36}
+      - {id: billing, label: billing, x: 218, y: 56, w: 76, h: 36}
+      - {id: db, label: one db, x: 130, y: 148, w: 80, h: 44, shape: db}
+    edges:
+      - {from: ui, to: orders, dots: 1}
+      - {from: orders, to: billing, dots: 1}
+      - {from: orders, to: db, dots: 1}
+    notes:
+      - {x: 170, y: 38, text: "one codebase, one deploy", anchor: middle, tone: ink, weight: 700, size: 11}
+
+- id: modular-monolith
+  term: modular monolith
+  def: A monolith split inside into modules with strict boundaries, which talk only through each other's public interfaces.
+  scenario: The app still ships as one deploy, but the billing module hides its tables and classes; checkout may only call billing's published functions, and a lint rule blocks anything else.
+  long: Keep one deployable app, but carve it into walled-off modules that can only use each other's public API, as if they were separate services.
+  prompt: '"Turn this into a modular monolith: give each module a public interface and fail the build on cross-module imports of internals."'
+  related: [monolith, microservices, service-boundary]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: app, label: "", x: 14, y: 14, w: 312, h: 130, tone: none}
+      - {id: a, label: catalog, x: 26, y: 56, w: 72, h: 50, dashed: true}
+      - {id: b, label: checkout, x: 134, y: 56, w: 72, h: 50, dashed: true}
+      - {id: c, label: billing, x: 242, y: 56, w: 72, h: 50, dashed: true, tone: accent}
+    edges:
+      - {from: b, to: c, dots: 1}
+      - {from: a, to: b, dots: 1}
+    notes:
+      - {x: 170, y: 36, text: "one deploy, walled modules inside", anchor: middle, tone: ink, weight: 700, size: 11}
+      - {x: 224, y: 126, text: public API, anchor: middle, tone: accent, weight: 700}
+      - {x: 170, y: 172, text: "no reaching into another module's internals", anchor: middle, tone: red, weight: 600}
+
+- id: microservices
+  term: microservices
+  def: An architecture where the system is split into small services that each own their data, deploy on their own and talk over the network.
+  scenario: The orders team ships its service three times a day without waiting for the payments team. Each service has its own database, and they call each other over HTTP and queues.
+  long: Many small, separately deployed services, each owning one business area and its own data, instead of one big app.
+  prompt: '"If we go microservices, give inventory its own database; no other service reads its tables directly."'
+  contrast: "<b>vs modular monolith:</b> both draw hard boundaries; microservices put a network and separate deploys between them, the modular monolith keeps one process."
+  related: [monolith, distributed-monolith, service-boundary]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: c, label: client, x: 130, y: 8, w: 80, h: 30, shape: pill}
+      - {id: a, label: orders, x: 16, y: 70, w: 80, h: 36}
+      - {id: b, label: payments, x: 130, y: 70, w: 80, h: 36}
+      - {id: d, label: inventory, x: 244, y: 70, w: 80, h: 36}
+      - {id: da, label: db, x: 31, y: 136, w: 50, h: 40, shape: db, tone: accent}
+      - {id: db, label: db, x: 145, y: 136, w: 50, h: 40, shape: db, tone: accent}
+      - {id: dd, label: db, x: 259, y: 136, w: 50, h: 40, shape: db, tone: accent}
+    edges:
+      - {from: c, to: a, dots: 1}
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: d, dots: 1}
+      - {from: a, to: da}
+      - {from: b, to: db}
+      - {from: d, to: dd}
+
+- id: distributed-monolith
+  term: distributed monolith
+  def: A system split into services that are still so tightly tied together that they must change and deploy in lockstep.
+  scenario: There are six "independent" services, but a new field in one means coordinated releases of all six, and if any one is down, every request fails.
+  long: We have the network costs of separate services but none of the independence; they share a database and call each other synchronously, so they all have to ship together.
+  prompt: '"Check whether we are building a distributed monolith: list every change last quarter that needed more than one service deployed together."'
+  related: [microservices, shared-database, temporal-coupling]
+  art:
+    kind: flow
+    h: 190
+    L: 1.6
+    nodes:
+      - {id: a, label: svc A, x: 16, y: 20, w: 80, h: 36, anim: {preset: blink}}
+      - {id: b, label: svc B, x: 130, y: 20, w: 80, h: 36, anim: {preset: blink}}
+      - {id: c, label: svc C, x: 244, y: 20, w: 80, h: 36, anim: {preset: blink}}
+      - {id: db, label: shared db, x: 125, y: 100, w: 90, h: 48, shape: db}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: a, to: db}
+      - {from: b, to: db}
+      - {from: c, to: db}
+    notes:
+      - {x: 170, y: 176, text: "change one, redeploy all three", anchor: middle, tone: red, weight: 700, size: 11}
+
+- id: service-boundary
+  term: service boundary
+  def: The line around what one service owns, its data and its behaviour, which others may cross only through its interface.
+  scenario: Billing owns invoices. When checkout needs an invoice total it calls billing's API instead of querying the invoices table itself.
+  long: The edge of what this service is responsible for; outside code has to go through its front door and never touch its insides.
+  prompt: '"Draw the service boundary around refunds: refunds owns its table and exposes one endpoint; nothing else writes to it."'
+  related: [bounded-context, microservices, modular-monolith]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: za, label: "", x: 10, y: 24, w: 150, h: 140, tone: none, dashed: true, stroke: muted}
+      - {id: zb, label: "", x: 180, y: 24, w: 150, h: 140, tone: none, dashed: true, stroke: accent}
+      - {id: ca, label: logic, x: 45, y: 46, w: 80, h: 34}
+      - {id: ta, label: tables, x: 50, y: 110, w: 70, h: 40, shape: db}
+      - {id: api, label: API, x: 200, y: 46, w: 60, h: 34, tone: accent}
+      - {id: cb, label: logic, x: 265, y: 90, w: 56, h: 30}
+      - {id: tb, label: invoices, x: 200, y: 110, w: 60, h: 40, shape: db}
+    edges:
+      - {from: ca, to: ta}
+      - {from: ca, to: api, dots: 1}
+      - {from: ta, to: tb, blocked: true, tone: red, dashed: true}
+      - {from: api, to: cb}
+    notes:
+      - {x: 14, y: 16, text: checkout, tone: ink, weight: 700}
+      - {x: 184, y: 16, text: billing, tone: accent, weight: 700}
+
+- id: bounded-context
+  term: bounded context
+  def: A part of the system inside which every term has one exact meaning; the same word may mean something else in another context.
+  scenario: To Sales a "customer" is a lead with deals in progress. To Support a "customer" is an account with tickets and a service plan. Forcing one shared Customer class pleases neither.
+  long: Let each area of the business keep its own model and its own meaning of shared words, and translate at the edges instead of building one giant model for everything.
+  prompt: '"Treat shipping as its own bounded context: its Order has only address and parcels; map to it from the sales Order at the edge."'
+  contrast: "<b>vs service boundary:</b> a bounded context is a boundary of meaning and model; a service boundary is a boundary of deployment and ownership. One context often maps to one service, but not always."
+  related: [domain-driven-design, ubiquitous-language, anti-corruption-layer]
+  source: Eric Evans, <i>Domain-Driven Design</i> (2003).
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: za, label: "", x: 8, y: 24, w: 140, h: 120, tone: none, dashed: true}
+      - {id: zb, label: "", x: 192, y: 24, w: 140, h: 120, tone: none, dashed: true}
+      - {id: a, label: "Customer\n= lead + deals", x: 22, y: 58, w: 112, h: 50, tone: accent}
+      - {id: b, label: "Customer\n= tickets + plan", x: 206, y: 58, w: 112, h: 50, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 1, both: true}
+    notes:
+      - {x: 78, y: 16, text: Sales context, anchor: middle, tone: ink, weight: 700}
+      - {x: 262, y: 16, text: Support context, anchor: middle, tone: ink, weight: 700}
+      - {x: 170, y: 72, text: translate, anchor: middle, tone: accent, weight: 700}
+      - {x: 170, y: 166, text: "same word, two exact meanings", anchor: middle, tone: muted, weight: 600}
+
+- id: domain-driven-design
+  term: domain-driven design (DDD)
+  def: An approach that shapes the software's structure and names around a model of the business, worked out together with domain experts.
+  scenario: Before writing the claims system, developers sit with claims adjusters, agree on what "claim", "reserve" and "settlement" mean, and make the classes and modules match that model.
+  long: Model the code on how the business actually works and talks, built together with the people who know the business, and split it along the business's own seams.
+  prompt: '"Apply domain-driven design here: name the modules after the lending domain concepts the underwriters use, not after database tables."'
+  related: [bounded-context, ubiquitous-language, aggregate]
+  source: Eric Evans, <i>Domain-Driven Design</i> (2003).
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: e, label: "domain\nexperts", x: 10, y: 50, w: 86, h: 50}
+      - {id: m, label: "shared\nmodel", x: 127, y: 50, w: 86, h: 50, tone: accent}
+      - {id: c, label: code, x: 244, y: 50, w: 86, h: 50}
+    edges:
+      - {from: e, to: m, dots: 1, both: true}
+      - {from: m, to: c, dots: 1, both: true}
+    notes:
+      - {x: 170, y: 140, text: "the code mirrors the business", anchor: middle, tone: ink, weight: 700, size: 11}
+
+- id: ubiquitous-language
+  term: ubiquitous language
+  def: One shared vocabulary that the business experts and the developers use everywhere, in conversation, docs and the code itself.
+  scenario: Underwriters say "policy", the tickets say "contract" and the code says InsRecord2. A team agrees to call it Policy in meetings, specs and class names alike.
+  long: Use exactly the same words the business uses, in every meeting, document, class and table, so nothing gets lost in translation.
+  prompt: '"Rename CustRec to Member everywhere, to match our ubiquitous language; update tests and docs too."'
+  related: [domain-driven-design, bounded-context, consistent-terminology]
+  source: Eric Evans, <i>Domain-Driven Design</i> (2003).
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: three names
+        h: 220
+        nodes:
+          - {id: a, label: "says policy", x: 20, y: 20, w: 300, h: 50, size: 20}
+          - {id: b, label: "ticket: contract", x: 20, y: 90, w: 300, h: 50, size: 20, tone: red}
+          - {id: c, label: "class InsRecord2", x: 20, y: 160, w: 300, h: 50, size: 20, tone: red}
+      - kind: flow
+        title: one language
+        h: 220
+        nodes:
+          - {id: a, label: "says policy", x: 20, y: 20, w: 300, h: 50, size: 20}
+          - {id: b, label: "ticket: policy", x: 20, y: 90, w: 300, h: 50, size: 20, tone: accent}
+          - {id: c, label: "class Policy", x: 20, y: 160, w: 300, h: 50, size: 20, tone: accent}
+
+- id: aggregate
+  term: aggregate
+  def: A cluster of objects treated as one unit for changes, reached only through its root, which keeps the cluster's rules true.
+  scenario: An order and its line items must always add up to the order total. Code may not edit a line item directly; it asks the Order to add or remove a line, and the Order checks the rules.
+  long: A group of objects that must stay consistent together, so all changes go through one main object that guards the group's rules and is saved as one piece.
+  prompt: '"Make Order the aggregate root: line items are changed only through Order methods, and the whole aggregate saves in one transaction."'
+  related: [domain-driven-design, invariant, bounded-context]
+  source: Eric Evans, <i>Domain-Driven Design</i> (2003).
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: z, label: "", x: 120, y: 10, w: 210, h: 170, tone: none, dashed: true, stroke: accent}
+      - {id: r, label: "Order\n(root)", x: 135, y: 20, w: 80, h: 46, tone: accent}
+      - {id: l1, label: line item, x: 240, y: 22, w: 80, h: 32}
+      - {id: l2, label: line item, x: 240, y: 77, w: 80, h: 32}
+      - {id: l3, label: address, x: 240, y: 132, w: 80, h: 32}
+      - {id: c, label: caller, x: 12, y: 25, w: 70, h: 36, shape: pill}
+    edges:
+      - {from: c, to: r, dots: 1}
+      - {from: r, to: l1}
+      - {from: r, to: l2}
+      - {from: r, to: l3}
+      - {from: c, to: l3, blocked: true, tone: red, dashed: true}
+    notes:
+      - {x: 12, y: 176, text: "only via root", tone: accent, weight: 700}
+
+- id: layered-architecture
+  term: layered architecture
+  def: An architecture that stacks code in horizontal layers, such as UI, business logic and data access, where each layer only calls the one below it.
+  scenario: The screen code calls the order service, the order service calls the order repository, and only the repository talks to the database.
+  long: Split the code into stacked tiers by technical role, and only let each tier talk to the tier directly underneath it.
+  prompt: '"Keep the layered architecture: the controller must not run SQL; move this query into the repository layer."'
+  related: [hexagonal-architecture, clean-architecture]
+  art:
+    kind: flow
+    h: 236
+    L: 2.4
+    nodes:
+      - {id: ui, label: UI / controllers, x: 90, y: 10, w: 160, h: 34}
+      - {id: bl, label: business logic, x: 90, y: 64, w: 160, h: 34, tone: accent}
+      - {id: da, label: data access, x: 90, y: 118, w: 160, h: 34}
+      - {id: db, label: database, x: 120, y: 170, w: 100, h: 40, shape: db}
+    edges:
+      - {from: ui, to: bl, dots: 1}
+      - {from: bl, to: da, dots: 1}
+      - {from: da, to: db, dots: 1}
+    notes:
+      - {x: 170, y: 228, text: "each layer calls only the one below", anchor: middle, tone: ink, weight: 600}
+
+- id: hexagonal-architecture
+  term: hexagonal architecture (ports and adapters)
+  def: An architecture where the business core defines ports (interfaces), and adapters plug the outside world, like HTTP, databases or email, into those ports.
+  scenario: The pricing core declares "I need something that saves quotes". A Postgres adapter implements that in production; an in-memory adapter implements it in tests. The core never imports either.
+  long: Keep the business logic in the middle with no knowledge of web or database code; it declares the interfaces it needs, and swappable plug-ins on the outside connect real technology to them.
+  prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK in an adapter we can swap for a fake in tests."'
+  contrast: "<b>vs layered:</b> layers stack top to bottom and the business layer usually depends on the data layer; in hexagonal, the database is just another adapter, and every dependency points into the core."
+  related: [clean-architecture, layered-architecture, anti-corruption-layer]
+  source: Alistair Cockburn (2005).
+  art:
+    kind: flow
+    h: 196
+    L: 2.2
+    nodes:
+      - {id: core, label: "core\n(ports)", x: 125, y: 62, w: 90, h: 56, tone: accent}
+      - {id: http, label: HTTP, x: 10, y: 20, w: 78, h: 34}
+      - {id: cli, label: CLI, x: 10, y: 126, w: 78, h: 34}
+      - {id: db, label: Postgres, x: 252, y: 20, w: 78, h: 34}
+      - {id: fake, label: fake db, x: 252, y: 126, w: 78, h: 34, dashed: true}
+    edges:
+      - {from: http, to: core, dots: 1}
+      - {from: cli, to: core, dots: 1}
+      - {from: core, to: db, dots: 1}
+      - {from: core, to: fake, dashed: true}
+    notes:
+      - {x: 170, y: 186, text: "adapters plug in, the core stays the same", anchor: middle, tone: ink, weight: 600}
+
+- id: clean-architecture
+  term: clean architecture
+  def: An architecture of concentric rings where source code dependencies only point inward, toward the business rules, never out to frameworks or databases.
+  scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way round.
+  long: Arrange code in rings with the business rules in the middle and frameworks on the outside, and never let inner code import anything from an outer ring.
+  prompt: '"Follow clean architecture: the use case must not import the ORM; define a repository interface in the inner ring and implement it outside."'
+  contrast: "<b>vs hexagonal and onion:</b> all three keep business rules at the center with dependencies pointing inward; clean architecture names more rings (entities, use cases, adapters, frameworks). Onion architecture is a near-identical variant."
+  related: [hexagonal-architecture, layered-architecture]
+  source: Robert C. Martin (2012); onion architecture by Jeffrey Palermo (2008).
+  art:
+    kind: scene
+    h: 222
+    L: 2.4
+    els:
+      - {p: ring, x: 170, y: 100, r: 92, tone: muted}
+      - {p: ring, x: 170, y: 100, r: 68, tone: muted}
+      - {p: ring, x: 170, y: 100, r: 46, tone: accent}
+      - {p: dot, x: 170, y: 100, r: 26, tone: accent}
+      - {p: text, x: 170, y: 104, label: entities, size: 9, tone: white, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 68, label: use cases, size: 9, tone: accent, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 46, label: adapters, size: 9, tone: muted, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 23, label: frameworks, size: 9, tone: muted, weight: 700, anchor: middle}
+      - {p: arrow, x: 300, y: 100, x2: 228, y2: 100, tone: ink, anim: {preset: pulse}}
+      - {p: arrow, x: 40, y: 100, x2: 112, y2: 100, tone: ink, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 214, label: "dependencies point inward", size: 11, tone: ink, weight: 700, anchor: middle}
+
+- id: event-driven-architecture
+  term: event-driven architecture
+  def: An architecture where components announce facts ("order placed") as events, and other components react to them without the sender knowing who listens.
+  scenario: Checkout publishes OrderPlaced and moves on. Email, analytics and warehouse each pick the event up on their own; adding a loyalty-points service later needs no change to checkout.
+  long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts in their own time.
+  prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and stock updates become subscribers instead of direct calls."'
+  related: [message-broker, services-choreography, event-sourcing]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: p, label: checkout, x: 8, y: 75, w: 80, h: 38}
+      - {id: bus, label: event bus, x: 160, y: 75, w: 76, h: 38, shape: pill, tone: accent}
+      - {id: a, label: email, x: 262, y: 14, w: 72, h: 34}
+      - {id: b, label: analytics, x: 262, y: 77, w: 72, h: 34}
+      - {id: c, label: warehouse, x: 262, y: 140, w: 72, h: 34}
+    edges:
+      - {from: p, to: bus, dots: 1, label: OrderPlaced, label_tone: accent}
+      - {from: bus, to: a, dots: 1}
+      - {from: bus, to: b, dots: 1}
+      - {from: bus, to: c, dots: 1}
+    notes:
+      - {x: 10, y: 150, text: "sender doesn't know", tone: muted, weight: 600}
+      - {x: 10, y: 163, text: "who listens", tone: muted, weight: 600}
+
+- id: message-broker
+  term: message broker
+  def: A middleman server that accepts messages from producers, stores them and delivers them to consumers, so the two sides never talk directly.
+  scenario: The web app drops "resize this image" jobs into a middleman. Image workers pull jobs when they are free; if all workers are down, the jobs wait there safely.
+  long: Put a separate server in between that holds and routes messages, so senders and receivers don't need to be up at the same time or know each other's address.
+  prompt: '"Put a message broker between upload and thumbnail generation so uploads still succeed when the workers are down."'
+  related: [message-queue-vs-event-stream, event-driven-architecture, dead-letter-queue]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: p1, label: producer, x: 8, y: 22, w: 80, h: 34}
+      - {id: p2, label: producer, x: 8, y: 106, w: 80, h: 34}
+      - {id: b, label: "broker\nstores + routes", x: 118, y: 52, w: 104, h: 58, tone: accent}
+      - {id: c1, label: consumer, x: 252, y: 22, w: 80, h: 34}
+      - {id: c2, label: consumer, x: 252, y: 106, w: 80, h: 34}
+    edges:
+      - {from: p1, to: b, dots: 1}
+      - {from: p2, to: b, dots: 1}
+      - {from: b, to: c1, dots: 1}
+      - {from: b, to: c2, dots: 1}
+    notes:
+      - {x: 170, y: 160, text: "producers and consumers never talk directly", anchor: middle, tone: muted, weight: 600}
+
+- id: message-queue-vs-event-stream
+  term: message queue vs event stream
+  def: A queue hands each message to one consumer and then deletes it; a stream keeps an ordered log that many readers replay at their own position.
+  scenario: Background jobs should each run once, by whichever worker is free. Order events, however, must be read by billing, search and analytics, and a new service may want to read last month's history.
+  long: Either jobs that get taken by one worker and disappear, or a kept, ordered history of events that any number of readers can go through, each at its own pace.
+  prompt: '"Use a stream, not a queue, for order events: three consumers need every event and we want to replay the last 7 days."'
+  related: [message-broker, append-only-log, at-least-once-delivery]
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: flow
+        title: queue
+        h: 260
+        L: 2
+        nodes:
+          - {id: q, label: "jobs", x: 20, y: 80, w: 110, h: 60, size: 20}
+          - {id: w1, label: worker, x: 200, y: 20, w: 130, h: 56, size: 20}
+          - {id: w2, label: worker, x: 200, y: 144, w: 130, h: 56, size: 20}
+        edges:
+          - {from: q, to: w1, dots: 1}
+          - {from: q, to: w2, dots: 1}
+        notes:
+          - {x: 170, y: 248, text: "one taker, then gone", size: 20, anchor: middle, tone: muted, weight: 600}
+      - kind: flow
+        title: stream
+        h: 260
+        L: 2
+        nodes:
+          - {id: q, label: "log 1 2 3 4", x: 10, y: 80, w: 140, h: 60, size: 20, tone: accent}
+          - {id: w1, label: reader A, x: 200, y: 20, w: 130, h: 56, size: 20}
+          - {id: w2, label: reader B, x: 200, y: 144, w: 130, h: 56, size: 20}
+        edges:
+          - {from: q, to: w1, dots: 2}
+          - {from: q, to: w2, dots: 2}
+        notes:
+          - {x: 170, y: 248, text: "all readers, kept", size: 20, anchor: middle, tone: accent, weight: 600}
+
+- id: serverless
+  term: serverless
+  def: A way of running code where the platform starts instances per request or event, scales them automatically down to zero, and bills only for use.
+  scenario: A thumbnail function runs only when someone uploads a photo. Overnight nothing runs and nothing is billed; on launch day hundreds of copies start by themselves.
+  long: Write just the function and let the provider run, scale and stop it for us on demand, with no servers for us to manage or pay for while idle.
+  prompt: '"Make the PDF export a serverless function; it runs a few times a day, so an always-on server is wasteful. Watch the cold start."'
+  related: [cold-start, autoscaling, stateless-service]
+  art:
+    kind: timeline
+    L: 6
+    axis: time
+    tracks:
+      - label: requests
+        tone: accent
+        dots: [0.6, 0.9, 3.6, 3.8, 4.1]
+      - label: instances
+        windows:
+          - {from: 0.5, to: 1.6, label: running}
+          - {from: 3.5, to: 4.8, label: running}
+        labels:
+          - {t: 2.55, text: "zero, $0"}
+
+- id: stateless-service
+  term: stateless service
+  def: A service that keeps no client data in its own memory between requests, so any copy of it can handle any request.
+  scenario: A user's cart lives in a shared store, not in server memory, so the load balancer can send their next click to any of the five copies, and killing one loses nothing.
+  long: Don't remember anything about the user inside the server process; keep it in a shared store or in the request, so every copy is interchangeable.
+  prompt: '"Make the API stateless: move the session from in-process memory to Redis so we can add and remove instances freely."'
+  related: [sticky-session, horizontal-scaling, load-balancer]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: lb, label: balancer, x: 8, y: 70, w: 76, h: 36, shape: pill}
+      - {id: a, label: copy 1, x: 130, y: 14, w: 76, h: 34}
+      - {id: b, label: copy 2, x: 130, y: 72, w: 76, h: 34}
+      - {id: c, label: copy 3, x: 130, y: 130, w: 76, h: 34}
+      - {id: s, label: "state", x: 258, y: 64, w: 72, h: 48, shape: db, tone: accent}
+    edges:
+      - {from: lb, to: a, dots: 1}
+      - {from: lb, to: b, dots: 1}
+      - {from: lb, to: c, dots: 1}
+      - {from: a, to: s}
+      - {from: b, to: s}
+      - {from: c, to: s}
+
+- id: sticky-session
+  term: sticky session
+  def: A load-balancer setting that sends every request from the same user to the same server instance.
+  scenario: The login session lives only in one server's memory. The balancer pins each user to the server that logged them in; when that server restarts, those users are logged out.
+  long: Make the balancer route a given user back to the same machine every time, because that machine is holding their data in memory.
+  prompt: '"Remove the sticky session requirement; it stops even load spreading and logs people out on every deploy."'
+  contrast: "<b>vs stateless service:</b> sticky sessions work around state held in a server; a stateless service removes the state so any server will do."
+  related: [stateless-service, load-balancer]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: u1, label: user A, x: 8, y: 30, w: 70, h: 34, shape: pill, tone: accent}
+      - {id: u2, label: user B, x: 8, y: 116, w: 70, h: 34, shape: pill}
+      - {id: lb, label: balancer, x: 120, y: 72, w: 80, h: 36}
+      - {id: a, label: server 1, x: 250, y: 14, w: 80, h: 34, tone: accent}
+      - {id: b, label: server 2, x: 250, y: 72, w: 80, h: 34}
+      - {id: c, label: server 3, x: 250, y: 130, w: 80, h: 34}
+    edges:
+      - {from: u1, to: lb, dots: 1, dot_tone: accent}
+      - {from: u2, to: lb, dots: 1, dot_tone: ink}
+      - {from: lb, to: a, dots: 1, dot_tone: accent}
+      - {from: lb, to: c, dots: 1, dot_tone: ink}
+    notes:
+      - {x: 170, y: 172, text: "user A always lands on server 1", anchor: middle, tone: accent, weight: 600}
+
+- id: sidecar
+  term: sidecar
+  def: A helper process deployed right next to each service instance that handles shared concerns like TLS, retries, logs or config for it.
+  scenario: Every service needs encrypted traffic and request metrics. Instead of adding that code to each one, a small proxy runs alongside every instance and does it for whatever app sits next to it.
+  long: Run a small companion process next to each app copy that takes care of networking, security or logging, so the app itself doesn't have to.
+  prompt: '"Move the log shipping out of the app into a sidecar container that tails stdout."'
+  related: [service-mesh, retry]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: pod, label: "", x: 40, y: 20, w: 260, h: 96, tone: none, dashed: true}
+      - {id: app, label: app, x: 60, y: 48, w: 90, h: 44}
+      - {id: sc, label: sidecar, x: 190, y: 48, w: 90, h: 44, tone: accent}
+      - {id: net, label: network, x: 190, y: 146, w: 90, h: 34, shape: pill}
+    edges:
+      - {from: app, to: sc, dots: 1, both: true}
+      - {from: sc, to: net, dots: 1, both: true}
+    notes:
+      - {x: 46, y: 14, text: one instance, tone: muted, weight: 700}
+      - {x: 20, y: 150, text: "TLS, retries,", tone: accent, weight: 600}
+      - {x: 20, y: 164, text: "logs, metrics", tone: accent, weight: 600}
+
+- id: service-mesh
+  term: service mesh
+  def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security and telemetry.
+  scenario: Forty services need mutual TLS, retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
+  long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries and metrics come for free.
+  prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
+  related: [sidecar, distributed-tracing, retry]
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: cp, label: control plane, x: 110, y: 8, w: 120, h: 32, tone: ink}
+      - {id: a, label: svc A, x: 16, y: 80, w: 76, h: 34}
+      - {id: b, label: svc B, x: 132, y: 80, w: 76, h: 34}
+      - {id: c, label: svc C, x: 248, y: 80, w: 76, h: 34}
+      - {id: pa, label: proxy, x: 24, y: 140, w: 60, h: 28, tone: accent, size: 10}
+      - {id: pb, label: proxy, x: 140, y: 140, w: 60, h: 28, tone: accent, size: 10}
+      - {id: pc, label: proxy, x: 256, y: 140, w: 60, h: 28, tone: accent, size: 10}
+    edges:
+      - {from: cp, to: a, dashed: true, nohead: true}
+      - {from: cp, to: c, dashed: true, nohead: true}
+      - {from: cp, to: b, dashed: true, nohead: true}
+      - {from: a, to: pa, nohead: true}
+      - {from: b, to: pb, nohead: true}
+      - {from: c, to: pc, nohead: true}
+      - {from: pa, to: pb, dots: 1}
+      - {from: pb, to: pc, dots: 1}
+
+- id: strangler-fig-pattern
+  term: strangler fig pattern
+  def: Replacing a legacy system gradually by routing one feature at a time to new code, until the old system can be switched off.
+  scenario: A router sits in front of the old billing app. First only /invoices goes to the new service, then /refunds, then the rest; after a year nothing reaches the old app and it is turned off.
+  long: Don't rewrite it all at once; put something in front of the old system and move features to the new one piece by piece until nothing is left in the old one.
+  prompt: '"Use the strangler fig pattern: add a routing layer, move /search to the new service first, and leave every other route on the old app."'
+  related: [anti-corruption-layer, monolith]
+  source: Martin Fowler, "StranglerFigApplication" (2004), named after fig vines that grow around a host tree.
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: c, label: client, x: 8, y: 70, w: 70, h: 36, shape: pill}
+      - {id: r, label: router, x: 110, y: 70, w: 80, h: 36, tone: ink}
+      - {id: old, label: legacy app, x: 236, y: 18, w: 94, h: 40, tone: red, anim: {preset: pulse, L: 3}}
+      - {id: new, label: new service, x: 236, y: 118, w: 94, h: 40, tone: accent}
+    edges:
+      - {from: c, to: r, dots: 2}
+      - {from: r, to: old, dots: 1, dashed: true, label: "/rest", lx: -14}
+      - {from: r, to: new, dots: 3, label: "/invoices", lx: -18, ly: 14, label_tone: accent}
+    notes:
+      - {x: 8, y: 170, text: "move routes over one at a time", tone: ink, weight: 600}
+
+- id: anti-corruption-layer
+  term: anti-corruption layer
+  def: A translation layer between your model and a legacy or outside system, so their awkward concepts and names don't leak into your code.
+  scenario: The old system returns CUST_REC rows with flags like STAT_CD='X'. A thin translator turns them into clean Customer objects with an isClosed field, and nothing else in the new code knows about CUST_REC.
+  long: Wrap the old system in an adapter that converts its messy model into ours at the border, so our code never has to deal with its shapes and quirks.
+  prompt: '"Add an anti-corruption layer around the ERP client; map its codes into our domain types and never pass ERP DTOs past that module."'
+  related: [bounded-context, strangler-fig-pattern, hexagonal-architecture]
+  source: Eric Evans, <i>Domain-Driven Design</i> (2003).
+  art:
+    kind: flow
+    h: 160
+    L: 2.2
+    nodes:
+      - {id: l, label: "legacy\nCUST_REC", x: 8, y: 50, w: 90, h: 50, tone: red}
+      - {id: a, label: "translator", x: 125, y: 50, w: 90, h: 50, tone: ink}
+      - {id: n, label: "our\nCustomer", x: 242, y: 50, w: 90, h: 50, tone: accent}
+    edges:
+      - {from: l, to: a, dots: 1, dot_tone: red}
+      - {from: a, to: n, dots: 1}
+    notes:
+      - {x: 170, y: 140, text: "their quirks stop at the border", anchor: middle, tone: ink, weight: 600}
+
+- id: backend-for-frontend
+  term: backend for frontend (BFF)
+  def: A separate small backend for each kind of client, such as mobile or web, that shapes data from shared services exactly for that client.
+  scenario: The phone app needs a compact feed in one call; the web dashboard needs rich tables. Each gets its own thin server that calls the same core services and returns just what its screen needs.
+  long: Give each client app its own tailored API layer in front of the shared services, owned by the client team, instead of one general API that fits nobody well.
+  prompt: '"Add a backend for frontend for the mobile app that merges profile and orders into one response sized for the phone."'
+  related: [api-gateway, over-fetching, microservices]
+  source: Phil Calçado and Sam Newman (2015).
+  art:
+    kind: flow
+    h: 190
+    L: 2.2
+    nodes:
+      - {id: m, label: mobile, x: 8, y: 30, w: 70, h: 34, shape: pill}
+      - {id: w, label: web, x: 8, y: 122, w: 70, h: 34, shape: pill}
+      - {id: bm, label: mobile BFF, x: 112, y: 30, w: 92, h: 34, tone: accent}
+      - {id: bw, label: web BFF, x: 112, y: 122, w: 92, h: 34, tone: accent}
+      - {id: s1, label: users, x: 250, y: 14, w: 80, h: 32}
+      - {id: s2, label: orders, x: 250, y: 77, w: 80, h: 32}
+      - {id: s3, label: catalog, x: 250, y: 140, w: 80, h: 32}
+    edges:
+      - {from: m, to: bm, dots: 1}
+      - {from: w, to: bw, dots: 1}
+      - {from: bm, to: s1}
+      - {from: bm, to: s2}
+      - {from: bw, to: s2}
+      - {from: bw, to: s3}
+
+- id: shared-database
+  term: shared database (anti-pattern)
+  def: Several services reading and writing the same database tables, which secretly couples them through the schema.
+  scenario: Orders renames a column, and the reporting and shipping services, which query that same table, break in production the same afternoon.
+  long: Two or more services all poke at one set of tables, so no one can change the schema without checking with everyone else.
+  prompt: '"Stop the shared database: reporting should read from an orders API or an event feed, not from the orders tables."'
+  related: [distributed-monolith, service-boundary, change-data-capture]
+  art:
+    kind: flow
+    h: 196
+    L: 2.2
+    nodes:
+      - {id: a, label: orders, x: 16, y: 14, w: 80, h: 36, tone: accent}
+      - {id: b, label: shipping, x: 130, y: 14, w: 80, h: 36, tone: red, anim: {preset: shake, L: 1.6}}
+      - {id: c, label: reports, x: 244, y: 14, w: 80, h: 36, tone: red, anim: {preset: shake, L: 1.6}}
+      - {id: db, label: one schema, x: 120, y: 100, w: 100, h: 50, shape: db}
+    edges:
+      - {from: a, to: db, dots: 1}
+      - {from: b, to: db, dots: 1}
+      - {from: c, to: db, dots: 1}
+    notes:
+      - {x: 16, y: 84, text: rename a column, tone: accent, weight: 700}
+      - {x: 170, y: 184, text: "one change breaks everyone", anchor: middle, tone: red, weight: 700}
+
+- id: conways-law
+  term: Conway's law
+  def: The observation that a system's structure ends up mirroring the communication structure of the organisation that builds it.
+  scenario: Three teams build a compiler and it ends up a three-pass compiler. A company with separate web, mobile and backend teams ends up with exactly three big components with awkward seams between them.
+  long: The way the teams are split and talk to each other is how the software will end up split, whether you plan it or not.
+  prompt: '"Given Conway''s law, propose service boundaries that match the three teams, so no feature needs two teams to coordinate."'
+  related: [service-boundary, bounded-context]
+  source: Melvin Conway, "How Do Committees Invent?" (1968).
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: flow
+        title: teams
+        h: 230
+        nodes:
+          - {id: a, label: team A, x: 110, y: 14, w: 120, h: 54, size: 20, shape: pill}
+          - {id: b, label: team B, x: 14, y: 156, w: 120, h: 54, size: 20, shape: pill}
+          - {id: c, label: team C, x: 206, y: 156, w: 120, h: 54, size: 20, shape: pill}
+        edges:
+          - {from: a, to: b, both: true}
+          - {from: a, to: c, both: true}
+      - kind: flow
+        title: system
+        h: 230
+        nodes:
+          - {id: a, label: part A, x: 110, y: 14, w: 120, h: 54, size: 20, tone: accent}
+          - {id: b, label: part B, x: 14, y: 156, w: 120, h: 54, size: 20, tone: accent}
+          - {id: c, label: part C, x: 206, y: 156, w: 120, h: 54, size: 20, tone: accent}
+        edges:
+          - {from: a, to: b, both: true, dots: 1}
+          - {from: a, to: c, both: true, dots: 1}
+
+- id: architecture-decision-record
+  term: architecture decision record (ADR)
+  def: A short document that records one significant technical decision, its context, the options considered and the consequences.
+  scenario: A new engineer asks why the team uses a queue instead of direct calls. Instead of hunting through chat history, they open a one-page note from two years ago that explains the choice and its trade-offs.
+  long: Write a brief note for each big technical choice saying what we decided, why, what else we looked at and what it costs us, and keep these notes with the code.
+  prompt: '"Write an ADR for switching to Postgres: context, decision, alternatives considered, consequences, status proposed."'
+  related: [one-way-vs-two-way-door, conways-law]
+  source: Michael Nygard, "Documenting Architecture Decisions" (2011).
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    els:
+      - {p: box, x: 60, y: 10, w: 220, h: 180}
+      - {p: text, x: 76, y: 32, label: "ADR 12: use a queue", size: 12, tone: ink, weight: 800}
+      - {p: chip, x: 196, y: 40, w: 72, h: 18, fill: green, stroke: green, label: accepted, size: 9}
+      - {p: text, x: 76, y: 74, label: Context, size: 10, tone: accent, weight: 700, anim: {preset: fadein, at: 0.05}}
+      - {p: bars, x: 140, y: 66, w: 120, h: 14, n: 2, anim: {preset: fadein, at: 0.05}}
+      - {p: text, x: 76, y: 108, label: Decision, size: 10, tone: accent, weight: 700, anim: {preset: fadein, at: 0.25}}
+      - {p: bars, x: 140, y: 100, w: 120, h: 14, n: 2, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 76, y: 142, label: Options, size: 10, tone: accent, weight: 700, anim: {preset: fadein, at: 0.45}}
+      - {p: bars, x: 140, y: 134, w: 120, h: 14, n: 2, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 76, y: 176, label: Consequences, size: 10, tone: accent, weight: 700, anim: {preset: fadein, at: 0.65}}
+      - {p: bars, x: 160, y: 168, w: 100, h: 14, n: 2, anim: {preset: fadein, at: 0.65}}
+
+- id: one-way-vs-two-way-door
+  term: one-way vs two-way door decisions
+  def: Sorting decisions by whether they are easy to undo (two-way door, decide fast) or costly to reverse (one-way door, decide carefully).
+  scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
+  long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
+  prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
+  related: [architecture-decision-record]
+  source: Jeff Bezos, letter to shareholders (2015).
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: flow
+        title: two-way door
+        h: 220
+        L: 2
+        nodes:
+          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
+          - {id: b, label: try it, x: 216, y: 70, w: 110, h: 60, size: 20, tone: accent}
+        edges:
+          - {from: a, to: b, dots: 2, both: true}
+        notes:
+          - {x: 170, y: 190, text: "easy undo: go fast", size: 20, anchor: middle, tone: accent, weight: 700}
+      - kind: flow
+        title: one-way door
+        h: 220
+        L: 2
+        nodes:
+          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
+          - {id: b, label: locked in, x: 196, y: 70, w: 130, h: 60, size: 20, tone: red}
+        edges:
+          - {from: a, to: b, dots: 1}
+        notes:
+          - {x: 170, y: 190, text: "no undo: go slow", size: 20, anchor: middle, tone: red, weight: 700}
+
+- id: temporal-coupling
+  term: temporal coupling
+  def: A dependency where one component works only if another is up and answering at the same moment.
+  scenario: Checkout calls the loyalty service synchronously to add points. Whenever loyalty is down for a minute, customers can't pay, though points could have been added later.
+  long: This part only works when that other part is running right now too, because it waits on it directly instead of leaving it a message.
+  prompt: '"Remove the temporal coupling: publish a PointsEarned event and let loyalty catch up, so checkout no longer fails when loyalty is down."'
+  related: [message-broker, distributed-monolith, cascading-failure]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: B is up
+        windows:
+          - {from: 0, to: 2.4, label: up}
+          - {from: 4.2, to: 6, label: up}
+      - label: A works
+        kind: check
+        tone: green
+        dots: [0.8, 1.8, 4.8]
+      - label: A fails
+        kind: cross
+        dots: [2.9, 3.6]
+
+- id: services-choreography
+  term: choreography (services)
+  def: Coordinating a multi-step business process by having each service react to the previous step's event, with no central coordinator.
+  scenario: Orders emits OrderPlaced; payments hears it and emits Paid; shipping hears that and emits Shipped; email hears that. Nobody holds the whole flow.
+  long: Let each service listen for what happened and do its own step, so the overall process emerges from the reactions rather than from one boss calling everyone.
+  prompt: '"Use choreography for signup: each service subscribes to the previous event; no central signup workflow."'
+  contrast: "<b>vs orchestration:</b> choreography spreads the flow across event reactions, easy to extend but hard to see whole; orchestration puts one coordinator in charge, easy to follow but a central dependency."
+  related: [services-orchestration, event-driven-architecture, saga]
+  art:
+    kind: flow
+    h: 190
+    L: 2.4
+    nodes:
+      - {id: o, label: orders, x: 10, y: 20, w: 84, h: 36}
+      - {id: p, label: payments, x: 246, y: 20, w: 84, h: 36}
+      - {id: s, label: shipping, x: 246, y: 134, w: 84, h: 36}
+      - {id: e, label: email, x: 10, y: 134, w: 84, h: 36}
+    edges:
+      - {from: o, to: p, dots: 1, label: OrderPlaced, label_tone: accent}
+      - {from: p, to: s, dots: 1, label: Paid, lx: 18, label_tone: accent}
+      - {from: s, to: e, dots: 1, label: Shipped, ly: 16, label_tone: accent}
+    notes:
+      - {x: 170, y: 98, text: "no one in charge", anchor: middle, tone: muted, weight: 700, size: 11}
+
+- id: services-orchestration
+  term: orchestration (services)
+  def: Coordinating a multi-step business process with one central coordinator that tells each service what to do and in what order.
+  scenario: A signup workflow calls accounts, then billing, then email in order, tracks which steps finished, and runs undo steps if billing fails.
+  long: Put one component in charge of the whole process; it calls each service step by step and knows the state of the flow.
+  prompt: '"Use orchestration for refunds: one workflow calls payments, inventory and email in order and records each step''s status."'
+  related: [services-choreography, saga, compensating-action]
+  art:
+    kind: flow
+    h: 190
+    L: 2.4
+    nodes:
+      - {id: c, label: orchestrator, x: 120, y: 74, w: 100, h: 42, tone: ink}
+      - {id: a, label: accounts, x: 10, y: 14, w: 84, h: 34}
+      - {id: b, label: billing, x: 246, y: 14, w: 84, h: 34}
+      - {id: d, label: email, x: 10, y: 142, w: 84, h: 34}
+      - {id: e, label: inventory, x: 246, y: 142, w: 84, h: 34}
+    edges:
+      - {from: c, to: a, dots: 1, both: true, label: "1"}
+      - {from: c, to: b, dots: 1, both: true, label: "2"}
+      - {from: c, to: e, dots: 1, both: true, label: "3"}
+      - {from: c, to: d, dots: 1, both: true, label: "4"}
+
+- id: cell-based-architecture
+  term: cell-based architecture
+  def: Running many independent, complete copies of the stack (cells), each serving a slice of customers, so a failure stays inside one cell.
+  scenario: Customers are split across eight identical copies of the whole system, each with its own app servers and database. A bad deploy to one copy affects one eighth of customers, not everyone.
+  long: Instead of one big shared system, stamp out several full, separate copies and route each customer to one of them, so trouble in one copy can't spread.
+  prompt: '"Design this as cell-based architecture: a thin router maps each tenant to a cell, and deploys roll out one cell at a time."'
+  related: [blast-radius, bulkhead, multi-tenancy]
+  art:
+    kind: flow
+    h: 220
+    L: 2.2
+    nodes:
+      - {id: r, label: cell router, x: 120, y: 8, w: 100, h: 32, tone: ink}
+      - {id: z1, label: "", x: 10, y: 66, w: 100, h: 118, tone: none, dashed: true}
+      - {id: z2, label: "", x: 120, y: 66, w: 100, h: 118, tone: none, dashed: true, stroke: red}
+      - {id: z3, label: "", x: 230, y: 66, w: 100, h: 118, tone: none, dashed: true}
+      - {id: a1, label: app, x: 25, y: 78, w: 70, h: 30}
+      - {id: a2, label: app, x: 135, y: 78, w: 70, h: 30, tone: red, anim: {preset: shake, L: 1.6}}
+      - {id: a3, label: app, x: 245, y: 78, w: 70, h: 30}
+      - {id: d1, label: db, x: 35, y: 128, w: 50, h: 40, shape: db}
+      - {id: d2, label: db, x: 145, y: 128, w: 50, h: 40, shape: db}
+      - {id: d3, label: db, x: 255, y: 128, w: 50, h: 40, shape: db}
+    edges:
+      - {from: r, to: a1, dots: 1}
+      - {from: r, to: a2, dots: 1, dot_tone: red}
+      - {from: r, to: a3, dots: 1}
+      - {from: a1, to: d1}
+      - {from: a2, to: d2}
+      - {from: a3, to: d3}
+    notes:
+      - {x: 60, y: 204, text: "customers A-H", anchor: middle, tone: muted, weight: 600}
+      - {x: 170, y: 204, text: "only I-P hurt", anchor: middle, tone: red, weight: 700}
+      - {x: 280, y: 204, text: "customers Q-Z", anchor: middle, tone: muted, weight: 600}
+
+- id: multi-tenancy
+  term: multi-tenancy
+  def: One running system serving many separate customers (tenants), with each tenant's data and settings kept isolated from the others.
+  scenario: Hundreds of companies use the same app servers and database, yet every query is scoped to the signed-in company, and one company can never see another's records.
+  long: All customers share the same deployment, but every piece of data belongs to one customer and the system walls them off from each other.
+  prompt: '"This is multi-tenant: add tenant_id to the new table and enforce it in the repository layer so no query can cross tenants."'
+  contrast: "<b>vs single-tenant:</b> single-tenant gives each customer their own copy of the stack; multi-tenant shares one copy and isolates data inside it. Cheaper to run, but isolation bugs leak data."
+  related: [cell-based-architecture, idor, least-privilege]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: a, label: tenant A, x: 8, y: 14, w: 76, h: 34, shape: pill, tone: accent}
+      - {id: b, label: tenant B, x: 8, y: 72, w: 76, h: 34, shape: pill}
+      - {id: c, label: tenant C, x: 8, y: 130, w: 76, h: 34, shape: pill}
+      - {id: app, label: one app, x: 128, y: 66, w: 80, h: 46, tone: ink}
+      - {id: da, label: A rows, x: 252, y: 14, w: 78, h: 34, tone: accent}
+      - {id: dbb, label: B rows, x: 252, y: 72, w: 78, h: 34}
+      - {id: dc, label: C rows, x: 252, y: 130, w: 78, h: 34}
+    edges:
+      - {from: a, to: app, dots: 1}
+      - {from: b, to: app, dots: 1, dot_tone: ink}
+      - {from: c, to: app, dots: 1, dot_tone: ink}
+      - {from: app, to: da, dots: 1}
+      - {from: app, to: dbb}
+      - {from: app, to: dc}

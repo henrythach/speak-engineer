@@ -1,0 +1,825 @@
+category: "Design patterns"
+words:
+
+- id: design-pattern
+  term: design pattern
+  def: A named, reusable solution shape for a problem that keeps coming up in code.
+  scenario: Three teams each invented a way to "wrap an old library so it looks like our interface". It turns out the solution already has a name everyone can look up.
+  long: Use the well-known, standard way of structuring this kind of code that many people already know, instead of inventing our own.
+  prompt: '"Is there a standard design pattern for this? Name it before you write the code."'
+  related: [adapter-pattern, strategy-pattern, observer-pattern]
+  source: "Gamma, Helm, Johnson, Vlissides (the \"Gang of Four\"), <i>Design Patterns</i>, 1994; idea from Christopher Alexander's <i>A Pattern Language</i>, 1977."
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: p, label: "problem\nseen again", x: 6, y: 50, w: 92, h: 48}
+      - {id: s, label: "known\nsolution", x: 124, y: 50, w: 92, h: 48, tone: accent}
+      - {id: n, label: "shared\nname", x: 242, y: 50, w: 92, h: 48, tone: ink}
+    edges:
+      - {from: p, to: s, dots: 1}
+      - {from: s, to: n, dots: 1}
+    notes:
+      - {x: 170, y: 132, text: "say one word, everyone sees the shape", anchor: middle, tone: accent, weight: 600}
+
+- id: factory-method
+  term: factory method
+  def: A method whose job is to create an object, so callers ask for "one of these" without naming the exact class.
+  scenario: Code all over the app writes new PdfExport() or new CsvExport() depending on a setting. You want one place that picks the right class from the setting.
+  long: Don't call the constructors directly everywhere; put the "which class do I create" decision in one function that hands back the right object.
+  prompt: '"Replace the scattered constructors with a factory method that returns the right exporter for the format."'
+  contrast: "<b>vs abstract factory:</b> a factory method makes one kind of thing. An abstract factory makes a whole matching family (button + menu + dialog) and you swap the entire family at once."
+  related: [abstract-factory, builder-pattern, registry-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: c, label: caller, x: 6, y: 58, w: 70}
+      - {id: f, label: "create(format)", x: 108, y: 58, w: 104, tone: accent}
+      - {id: a, label: PdfExport, x: 246, y: 14, w: 88}
+      - {id: b, label: CsvExport, x: 246, y: 102, w: 88}
+    edges:
+      - {from: c, to: f, dots: 1}
+      - {from: f, to: a, dots: 1}
+      - {from: f, to: b, dashed: true, tone: muted}
+    notes:
+      - {x: 8, y: 150, text: "caller asks for \"pdf\", never writes new PdfExport()", tone: muted}
+
+- id: abstract-factory
+  term: abstract factory
+  def: An object that creates a whole family of related objects that are meant to be used together.
+  scenario: The app has a light and a dark theme. Every button, menu and dialog must come from the same theme; mixing a light button into a dark menu is a bug.
+  long: Have one object per theme that makes all of its pieces, so the rest of the code asks it for a button or a menu and always gets matching ones.
+  prompt: '"Add an abstract factory per theme so components never mix light and dark parts."'
+  contrast: "<b>vs factory method:</b> one creation method for one product. The abstract factory groups several creation methods so the whole set stays consistent."
+  related: [factory-method, bridge-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 190
+    L: 2.6
+    nodes:
+      - {id: f, label: "theme\nfactory", x: 6, y: 72, w: 78, h: 46, dashed: true}
+      - {id: l, label: Light, x: 116, y: 26, w: 76}
+      - {id: d, label: Dark, x: 116, y: 124, w: 76, tone: ink}
+      - {id: lb, label: light button, x: 222, y: 6, w: 112, h: 28}
+      - {id: lm, label: light menu, x: 222, y: 46, w: 112, h: 28}
+      - {id: db, label: dark button, x: 222, y: 112, w: 112, h: 28, tone: ink}
+      - {id: dm, label: dark menu, x: 222, y: 152, w: 112, h: 28, tone: ink}
+    edges:
+      - {from: f, to: l, dashed: true, tone: muted}
+      - {from: f, to: d, dashed: true, tone: muted}
+      - {from: l, to: lb, dots: 1}
+      - {from: l, to: lm, dots: 1}
+      - {from: d, to: db, dots: 1}
+      - {from: d, to: dm, dots: 1}
+
+- id: builder-pattern
+  term: builder
+  def: An object that assembles a complicated object step by step, then hands it over with a final build().
+  scenario: A request object has twelve optional settings. The constructor call is a row of nulls and trues nobody can read.
+  long: Instead of one giant constructor with many arguments in a row, let callers set the options one named step at a time and create the object at the end.
+  prompt: '"Add a builder for HttpRequest so callers set only the options they need, then call build()."'
+  contrast: "<b>vs factory:</b> a factory picks <i>which</i> object to create in one call. A builder controls <i>how</i> one object is put together across many steps."
+  related: [factory-method, prototype-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994; the fluent style popularised by Joshua Bloch, <i>Effective Java</i>.
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: chip, x: 14, y: 14, w: 130, h: 26, label: .url(...), fill: white, anim: {preset: fadein, at: 0.05}}
+      - {p: chip, x: 14, y: 48, w: 130, h: 26, label: .timeout(5s), fill: white, anim: {preset: fadein, at: 0.2}}
+      - {p: chip, x: 14, y: 82, w: 130, h: 26, label: .retries(3), fill: white, anim: {preset: fadein, at: 0.35}}
+      - {p: chip, x: 14, y: 116, w: 130, h: 26, label: .build(), fill: accent, stroke: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: arrow, x: 156, y: 129, x2: 196, y2: 100, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: box, x: 206, y: 46, w: 120, h: 82, fill: white, stroke: accent, anim: {preset: fadein, at: 0.65}}
+      - {p: text, x: 266, y: 70, label: Request, tone: ink, size: 13, anchor: middle, anim: {preset: fadein, at: 0.65}}
+      - {p: bars, x: 220, y: 82, w: 92, h: 36, n: 3, anim: {preset: fadein, at: 0.65}}
+
+- id: singleton
+  term: singleton
+  def: A class that allows only one instance and gives everyone the same shared copy.
+  scenario: Every part of the app calls Config.instance() and always gets the very same object, created once on first use.
+  long: Make sure there is only ever one of this object in the whole program, and let any code reach that one copy.
+  prompt: '"Make the config loader a singleton, but pass it in where you can so tests can swap it."'
+  contrast: "<b>Careful:</b> a singleton is global state in disguise. It makes code hard to test and hides dependencies; passing the one instance in is usually better."
+  related: [registry-pattern, service-locator]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: billing, x: 6, y: 10, w: 80, h: 34}
+      - {id: b, label: search, x: 6, y: 66, w: 80, h: 34}
+      - {id: c, label: emails, x: 6, y: 122, w: 80, h: 34}
+      - {id: s, label: "Config\n(the one copy)", x: 196, y: 56, w: 130, h: 54, tone: accent}
+    edges:
+      - {from: a, to: s, dots: 1}
+      - {from: b, to: s, dots: 1}
+      - {from: c, to: s, dots: 1}
+
+- id: prototype-pattern
+  term: prototype
+  def: Create new objects by copying an existing, pre-configured one and then tweaking the copy.
+  scenario: A level editor has a fully set-up "goblin" with stats, sprite and AI. Placing a new enemy duplicates it and changes only its position.
+  long: Instead of building each new object from scratch, keep a ready-made example and make a copy of it, then change only what differs.
+  prompt: '"Spawn enemies by cloning a prototype instead of re-reading the config each time."'
+  related: [builder-pattern, flyweight-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: doc, x: 30, y: 26, w: 90, h: 110, tone: ink}
+      - {p: text, x: 75, y: 156, label: original, anchor: middle}
+      - {p: arrow, x: 132, y: 80, x2: 200, y2: 80, tone: accent}
+      - {p: text, x: 166, y: 70, label: clone(), tone: accent, anchor: middle}
+      - {p: doc, x: 214, y: 26, w: 90, h: 110, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 220, y: 92, w: 78, h: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.55}}
+      - {p: text, x: 259, y: 156, label: copy + one change, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.25}}
+
+- id: adapter-pattern
+  term: adapter
+  def: A small wrapper that makes one interface look like another, so two pieces that don't fit can work together.
+  scenario: Your code calls storage.save(user), but the old system only accepts PUT_RECORD with XML. A thin layer in between translates every call.
+  long: Write a translation layer that takes the calls our code makes and turns them into what the other library expects, so neither side has to change.
+  prompt: '"Write an adapter so the new payment client implements our existing PaymentGateway interface."'
+  contrast: "<b>vs facade:</b> an adapter converts one interface into a <i>different, expected</i> one. A facade invents a <i>simpler</i> interface over many parts."
+  related: [facade-pattern, decorator-pattern, proxy-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: c, label: your code, x: 6, y: 50, w: 86}
+      - {id: a, label: adapter, x: 127, y: 50, w: 86, tone: accent}
+      - {id: o, label: old system, x: 248, y: 50, w: 86, tone: ink}
+    edges:
+      - {from: c, to: a, dots: 1}
+      - {from: a, to: o, dots: 1}
+    notes:
+      - {x: 49, y: 118, text: save(user), anchor: middle}
+      - {x: 170, y: 118, text: translates, anchor: middle, tone: accent, weight: 600}
+      - {x: 291, y: 118, text: PUT_RECORD, anchor: middle}
+
+- id: facade-pattern
+  term: facade
+  def: One simple front door that hides a tangle of subsystems behind a few easy calls.
+  scenario: Placing an order touches cart, stock, payment and email. Callers just want to call checkout(cart) and not know about the other four.
+  long: Put one simple function or class in front of all these parts that does the common job, so callers don't have to coordinate them themselves.
+  prompt: '"Add a facade with a single checkout() so the controllers stop calling five services directly."'
+  contrast: "<b>vs adapter:</b> a facade simplifies many things into one easy interface. An adapter makes one thing fit an interface that already exists."
+  related: [adapter-pattern, mediator-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 200
+    L: 2.4
+    nodes:
+      - {id: c, label: caller, x: 6, y: 80, w: 66}
+      - {id: f, label: "checkout()", x: 98, y: 76, w: 96, h: 48, tone: accent}
+      - {id: a, label: cart, x: 246, y: 6, w: 88, h: 34}
+      - {id: b, label: stock, x: 246, y: 56, w: 88, h: 34}
+      - {id: p, label: payment, x: 246, y: 108, w: 88, h: 34}
+      - {id: e, label: email, x: 246, y: 158, w: 88, h: 34}
+    edges:
+      - {from: c, to: f, dots: 1}
+      - {from: f, to: a, dots: 1}
+      - {from: f, to: b, dots: 1}
+      - {from: f, to: p, dots: 1}
+      - {from: f, to: e, dots: 1}
+
+- id: decorator-pattern
+  term: decorator
+  def: A wrapper with the same interface as the thing it wraps, adding behaviour before or after passing the call through.
+  scenario: The HTTP client should also log every call and retry on failure, without editing the client. You wrap it in a logging layer and a retry layer that look exactly like a client.
+  long: Wrap the object in another object that has the same methods, does a little extra like logging, and then calls the original; you can stack several.
+  prompt: '"Add retries as a decorator around the HTTP client instead of editing the client itself."'
+  contrast: "<b>vs proxy:</b> both wrap with the same interface. A decorator <i>adds</i> behaviour and is often stacked. A proxy <i>controls access</i> to the real object (lazy load, cache, permission, remote)."
+  related: [proxy-pattern, middleware-pipeline, adapter-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: scene
+    h: 180
+    L: 3.6
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 150, fill: white, stroke: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 32, y: 32, label: + logging, tone: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: box, x: 50, y: 42, w: 240, h: 108, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 62, y: 60, label: + retry, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 90, y: 72, w: 160, h: 62, fill: ink, stroke: ink}
+      - {p: text, x: 170, y: 108, label: "client.send()", tone: white, size: 13, anchor: middle}
+
+- id: proxy-pattern
+  term: proxy
+  def: A stand-in object with the same interface as the real one that controls access to it.
+  scenario: Loading a full-size image is slow, so the gallery holds a placeholder object that only fetches the real image the first time someone asks to draw it.
+  long: Put an object in front of the real one that looks identical to callers but decides when and whether to call the real thing, for example only when it's first needed, or only if you're allowed.
+  prompt: '"Put a caching proxy in front of the pricing client; same interface, cache reads for 60 s."'
+  contrast: "<b>vs decorator:</b> a proxy guards or delays access to one real object. A decorator adds extra behaviour, and you often stack several."
+  related: [decorator-pattern, reverse-proxy, lazy-loading]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: c, label: caller, x: 6, y: 50, w: 74}
+      - {id: p, label: proxy, x: 120, y: 50, w: 90, tone: accent}
+      - {id: r, label: real object, x: 248, y: 50, w: 86, tone: ink}
+    edges:
+      - {from: c, to: p, dots: 2, both: true}
+      - {from: p, to: r, dots: 1, dashed: true}
+    notes:
+      - {x: 165, y: 116, text: "cache? allowed? loaded yet?", anchor: middle, tone: accent, weight: 600}
+      - {x: 165, y: 136, text: same interface as the real one, anchor: middle}
+
+- id: composite-pattern
+  term: composite
+  def: Treat a group of things and a single thing the same way, so a tree of parts can be used as one part.
+  scenario: In a drawing app you can group shapes, group groups, then move or draw the whole group with the same call you use for one circle.
+  long: Make groups follow the same interface as individual items, so code can call draw() on either and a group just passes the call down to its children.
+  prompt: '"Use the composite pattern so a Group is a Shape and draw() recurses into children."'
+  related: [visitor-pattern, iterator-pattern, component]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: g, label: group, x: 130, y: 6, w: 80, h: 34, tone: accent}
+      - {id: g2, label: group, x: 50, y: 70, w: 80, h: 34, tone: accent}
+      - {id: s1, label: circle, x: 210, y: 70, w: 80, h: 34}
+      - {id: s2, label: square, x: 6, y: 134, w: 80, h: 34}
+      - {id: s3, label: line, x: 100, y: 134, w: 80, h: 34}
+    edges:
+      - {from: g, to: g2, dots: 1}
+      - {from: g, to: s1, dots: 1}
+      - {from: g2, to: s2, dots: 1}
+      - {from: g2, to: s3, dots: 1}
+    notes:
+      - {x: 330, y: 150, text: draw() works, anchor: end, tone: accent, weight: 600}
+      - {x: 330, y: 164, text: on either, anchor: end, tone: accent, weight: 600}
+
+- id: bridge-pattern
+  term: bridge
+  def: Split a thing into two separate hierarchies (what it is, and how it's done) joined by a reference, so each side can grow on its own.
+  scenario: You have Circle and Square, and want to draw them with SVG or Canvas. Without care you end up with SvgCircle, CanvasCircle, SvgSquare, CanvasSquare, and it doubles with every new shape.
+  long: Keep the shapes and the drawing back-ends as two independent sets of classes, and have each shape hold a renderer it calls, so we don't need a class for every combination.
+  prompt: '"Use a bridge: shapes hold a Renderer, so adding WebGL is one class, not one per shape."'
+  contrast: "<b>vs adapter:</b> a bridge is designed up front to keep two dimensions apart. An adapter is added afterwards to make existing pieces fit."
+  related: [strategy-pattern, adapter-pattern, abstract-factory]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: Shape, x: 40, y: 10, w: 90, h: 36, tone: accent}
+      - {id: c, label: Circle, x: 6, y: 100, w: 76, h: 34}
+      - {id: q, label: Square, x: 90, y: 100, w: 76, h: 34}
+      - {id: r, label: Renderer, x: 210, y: 10, w: 100, h: 36, tone: ink}
+      - {id: v, label: SVG, x: 180, y: 100, w: 70, h: 34}
+      - {id: k, label: Canvas, x: 262, y: 100, w: 72, h: 34}
+    edges:
+      - {from: s, to: r, dots: 1, tone: accent, label: holds a}
+      - {from: c, to: s, tone: muted}
+      - {from: q, to: s, tone: muted}
+      - {from: v, to: r, tone: muted}
+      - {from: k, to: r, tone: muted}
+    notes:
+      - {x: 170, y: 160, text: "2 + 2 classes, not 2 × 2", anchor: middle, tone: accent, weight: 600}
+
+- id: flyweight-pattern
+  term: flyweight
+  def: Share the heavy, identical part of many objects, and keep only the small per-object details separate.
+  scenario: A forest scene has 50,000 trees. Each one stores its own copy of the same mesh and texture, and memory explodes.
+  long: Keep one shared copy of the data that's the same for all of them, and let each item store only what's unique to it, like its position.
+  prompt: '"Use flyweights for the glyphs: share font data, store only position and color per character."'
+  related: [object-pooling, immutability, prototype-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: m, label: "shared tree model\n(mesh, texture)", x: 95, y: 8, w: 150, h: 48, tone: accent}
+      - {id: a, label: "x,y", x: 6, y: 120, w: 54, h: 30, size: 10}
+      - {id: b, label: "x,y", x: 74, y: 120, w: 54, h: 30, size: 10}
+      - {id: c, label: "x,y", x: 143, y: 120, w: 54, h: 30, size: 10}
+      - {id: d, label: "x,y", x: 212, y: 120, w: 54, h: 30, size: 10}
+      - {id: e, label: "x,y", x: 280, y: 120, w: 54, h: 30, size: 10}
+    edges:
+      - {from: a, to: m, dots: 1}
+      - {from: b, to: m, dots: 1}
+      - {from: c, to: m, dots: 1}
+      - {from: d, to: m, dots: 1}
+      - {from: e, to: m, dots: 1}
+    notes:
+      - {x: 170, y: 172, text: each tree keeps only its own position, anchor: middle}
+
+- id: strategy-pattern
+  term: strategy
+  def: Put interchangeable versions of one algorithm behind a common interface and pick one at runtime.
+  scenario: Shipping cost is calculated three different ways (flat, by weight, free over a threshold), chosen per store, and the code is one long if/else.
+  long: Make each way of calculating it its own small object with the same method, and have the caller just hold whichever one applies instead of branching.
+  prompt: '"Turn the shipping if/else into strategies, one class per pricing rule, picked from store settings."'
+  contrast: "<b>vs state pattern:</b> with strategy the <i>caller</i> picks the behaviour and it rarely changes. With state, the object switches behaviour <i>itself</i> as its state changes."
+  related: [state-pattern, template-method, bridge-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 170
+    L: 3
+    nodes:
+      - {id: c, label: "shipping\ncost()", x: 6, y: 62, w: 96, h: 46, tone: ink}
+      - {id: a, label: flat rate, x: 214, y: 8, w: 120, h: 36, anim: {preset: blink, L: 3, delay: 0}}
+      - {id: b, label: by weight, x: 214, y: 67, w: 120, h: 36, tone: accent}
+      - {id: d, label: free over 50, x: 214, y: 126, w: 120, h: 36, anim: {preset: blink, L: 3, delay: 1.5}}
+    edges:
+      - {from: c, to: a, dashed: true, tone: muted}
+      - {from: c, to: b, dots: 1, tone: accent}
+      - {from: c, to: d, dashed: true, tone: muted}
+    notes:
+      - {x: 8, y: 150, text: one plugged in at a time, tone: accent, weight: 600}
+
+- id: observer-pattern
+  term: observer
+  def: An object keeps a list of listeners and notifies each one directly when it changes.
+  scenario: When the price changes, the chart, the alert badge and the log each need to update, but the price object shouldn't know what any of them do.
+  long: Let other parts register themselves with this object, and whenever it changes, call each registered function so they can react.
+  prompt: '"Use an observer here: components subscribe to the cart and re-render on change."'
+  contrast: "<b>vs pub/sub:</b> in observer, the subject holds its listeners and calls them itself. In pub/sub, a broker sits in between, so publishers and subscribers never know each other."
+  related: [publish-subscribe, mediator-pattern, unidirectional-data-flow]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: s, label: "price\n(subject)", x: 6, y: 60, w: 96, h: 48, tone: accent, anim: {preset: pulse, L: 2}}
+      - {id: a, label: chart, x: 230, y: 8, w: 100, h: 36}
+      - {id: b, label: alert badge, x: 230, y: 66, w: 100, h: 36}
+      - {id: c, label: log, x: 230, y: 124, w: 100, h: 36}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: s, to: b, dots: 1}
+      - {from: s, to: c, dots: 1}
+    notes:
+      - {x: 8, y: 150, text: subject calls each listener, tone: accent, weight: 600}
+
+- id: publish-subscribe
+  term: publish/subscribe (pub/sub)
+  def: Senders publish messages to a named topic and receivers subscribe to topics, with a broker in between so neither knows the other.
+  scenario: When an order is placed, the invoicing, email and analytics services all need to hear about it. The order service shouldn't have to call each one or even know they exist.
+  long: The sender just announces "order placed" to a channel, and any service that's interested listens on that channel; new listeners can join without changing the sender.
+  prompt: '"Publish an order.placed event and let invoicing and email subscribe, instead of calling them directly."'
+  contrast: "<b>vs observer:</b> observer is in-process and the subject calls its listeners itself. Pub/sub decouples through a topic or broker, often across services."
+  related: [observer-pattern, fan-out, at-least-once-delivery]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: p1, label: orders, x: 6, y: 30, w: 80, h: 36}
+      - {id: p2, label: refunds, x: 6, y: 112, w: 80, h: 36}
+      - {id: t, label: "topic\n(broker)", x: 128, y: 64, w: 84, h: 50, tone: accent}
+      - {id: s1, label: invoicing, x: 250, y: 8, w: 84, h: 34}
+      - {id: s2, label: email, x: 250, y: 72, w: 84, h: 34}
+      - {id: s3, label: analytics, x: 250, y: 136, w: 84, h: 34}
+    edges:
+      - {from: p1, to: t, dots: 1}
+      - {from: p2, to: t, dots: 1}
+      - {from: t, to: s1, dots: 1}
+      - {from: t, to: s2, dots: 1}
+      - {from: t, to: s3, dots: 1}
+
+- id: command-pattern
+  term: command
+  def: Wrap a request as an object (what to do, with what), so it can be queued, logged, retried or undone.
+  scenario: Every edit in the text editor (type, bold, delete) should be undoable, replayable in a macro and shown in a history list.
+  long: Turn each action into a little object that knows how to do itself and how to undo itself, then keep those objects in a list.
+  prompt: '"Model editor actions as commands with execute() and undo(), and keep them on a history stack."'
+  related: [memento-pattern, undo-window, event-sourcing]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: scene
+    h: 180
+    L: 4
+    els:
+      - {p: button, x: 10, y: 20, w: 70, h: 30, label: Bold, size: 12}
+      - {p: arrow, x: 86, y: 35, x2: 118, y2: 35, tone: accent}
+      - {p: box, x: 124, y: 14, w: 104, h: 44, fill: accent, stroke: accent, label: "do / undo", size: 12}
+      - {p: text, x: 176, y: 72, label: command object, tone: accent, anchor: middle}
+      - {p: text, x: 286, y: 20, label: history, anchor: middle}
+      - {p: box, x: 246, y: 128, w: 80, h: 24, fill: white, stroke: line, label: type "hi", size: 10}
+      - {p: box, x: 246, y: 100, w: 80, h: 24, fill: white, stroke: line, label: delete, size: 10}
+      - {p: box, x: 246, y: 72, w: 80, h: 24, fill: accent, stroke: accent, label: bold, size: 10, anim: {preset: fadein, at: 0.25}}
+      - {p: arrow, x: 228, y: 50, x2: 260, y2: 68, tone: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: path, d: "M240 84 Q190 120 120 120", tone: red, dashed: true, anim: {preset: fadein, at: 0.65}}
+      - {p: text, x: 80, y: 124, label: "undo()", tone: red, anim: {preset: fadein, at: 0.65}}
+
+- id: iterator-pattern
+  term: iterator
+  def: An object that walks through a collection one item at a time with next(), hiding how the collection is stored.
+  scenario: Callers want to loop over results the same way whether they live in an array, a tree or pages fetched from a server.
+  long: Give the caller something they can keep asking for "the next one" until it's done, without them knowing whether it's a list, a tree or paged data.
+  prompt: '"Expose the paged API as an iterator so callers just loop and pages load as needed."'
+  related: [composite-pattern, lazy-evaluation, cursor-pagination]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: motion
+    L: 4
+    h: 120
+    rows:
+      - label: "next()"
+        timing: ease-in-out
+        frames: [[0, 0], [18, 0], [25, 0.33], [43, 0.33], [50, 0.66], [68, 0.66], [75, 1], [93, 1], [100, 0]]
+        marks: [{at: 0, label: a}, {at: 0.33, label: b}, {at: 0.66, label: c}, {at: 1, label: d}]
+        note: "one at a time, storage hidden"
+      - label: done?
+        track: false
+        shape: box
+        tone: muted
+        frames: [[0, 0.0, 0, 0.01, 0.01], [92, 0.0, 0, 0.01, 0.01], [93, 1, 0, 1, 1], [99, 1, 0, 1, 1], [100, 0, 0, 0.01, 0.01]]
+
+- id: state-pattern
+  term: state pattern
+  def: An object delegates its behaviour to a separate state object, and swaps that object when its state changes.
+  scenario: An order's cancel(), pay() and ship() each have a growing switch on status. Every new status touches every method.
+  long: Make each status its own class that knows how to handle pay, ship and cancel, and have the order hand each call to whichever status object it currently has.
+  prompt: '"Replace the status switch in Order with the state pattern: one class per status."'
+  contrast: "<b>vs strategy:</b> both swap an object behind an interface. In the state pattern the object changes its own state object as it moves along; with strategy, the caller chooses."
+  related: [state-machine, strategy-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 170
+    L: 3
+    nodes:
+      - {id: o, label: "order.ship()", x: 6, y: 62, w: 104, h: 44, tone: ink}
+      - {id: d, label: Draft, x: 214, y: 8, w: 110, h: 36, anim: {preset: blink, L: 3, delay: 0}}
+      - {id: p, label: Paid, x: 214, y: 67, w: 110, h: 36, tone: accent, anim: {preset: blink, L: 3, delay: 1}}
+      - {id: s, label: Shipped, x: 214, y: 126, w: 110, h: 36, anim: {preset: blink, L: 3, delay: 2}}
+    edges:
+      - {from: o, to: d, dashed: true, tone: muted}
+      - {from: o, to: p, dots: 1, tone: accent, label: delegates}
+      - {from: o, to: s, dashed: true, tone: muted}
+      - {from: d, to: p, tone: muted}
+      - {from: p, to: s, tone: muted}
+
+- id: template-method
+  term: template method
+  def: A base method fixes the steps of an algorithm in order, and subclasses fill in only certain steps.
+  scenario: Every report job does load, transform, render, send. Only transform and render differ per report, but each job copies the whole sequence.
+  long: Write the overall sequence once in a parent class, and let each specific version override just the steps that differ, without being able to reorder the rest.
+  prompt: '"Use a template method: the base Report.run() fixes the steps, subclasses override render() only."'
+  contrast: "<b>vs strategy:</b> template method varies steps through inheritance (override a hook). Strategy varies the whole algorithm by passing in a different object."
+  related: [strategy-pattern, plugin-architecture]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: "base: run()"
+        lines:
+          - {w: 0.6, tone: ink, label: load}
+          - {w: 0.5, tone: ink, label: validate}
+          - {w: 0.45, hl: accent, tone: accent, label: render, label_tone: accent}
+          - {w: 0.55, tone: ink, label: send}
+      - title: subclass
+        title_tone: accent
+        lines:
+          - {gap: true}
+          - {gap: true}
+          - {w: 0.7, hl: accent, tone: accent, label: mine, label_tone: accent, anim: {preset: pulse}}
+          - {gap: true}
+
+- id: chain-of-responsibility
+  term: chain of responsibility
+  def: Pass a request along a line of handlers; each one either handles it or hands it to the next.
+  scenario: A support ticket goes to the bot first. If the bot can't solve it, it goes to an agent, and only then to a specialist.
+  long: Line up the handlers in order and give the request to the first; each decides whether it can deal with it or passes it on down the line.
+  prompt: '"Implement the validators as a chain of responsibility so we can add or reorder rules without touching the others."'
+  related: [middleware-pipeline, command-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: r, label: ticket, x: 4, y: 50, w: 58, h: 40, shape: pill}
+      - {id: a, label: bot, x: 88, y: 50, w: 66}
+      - {id: b, label: agent, x: 180, y: 50, w: 66, tone: accent}
+      - {id: c, label: specialist, x: 268, y: 50, w: 68, size: 10}
+    edges:
+      - {from: r, to: a, dots: 1}
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dashed: true, tone: muted}
+    notes:
+      - {x: 121, y: 114, text: "can't", anchor: middle, tone: muted}
+      - {x: 213, y: 114, text: handled here, anchor: middle, tone: accent, weight: 700}
+      - {x: 302, y: 114, text: never reached, anchor: middle, tone: muted}
+
+- id: mediator-pattern
+  term: mediator
+  def: A central object that coordinates how a group of components talk, so they don't reference each other directly.
+  scenario: In a booking form, the date picker, guest count, room list and price box all update each other. Every widget knows every other widget and the wiring is a mess.
+  long: Have the widgets only talk to one coordinator that decides who needs to update, instead of each widget calling all the others.
+  prompt: '"Introduce a mediator for the booking form so widgets only talk to it, not to each other."'
+  contrast: "<b>vs observer:</b> observer is one-to-many broadcast. A mediator is many-to-many coordination with the rules living in one place."
+  related: [observer-pattern, facade-pattern]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: everyone talks to everyone
+        h: 300
+        nodes:
+          - {id: a, label: dates, x: 10, y: 20, w: 120, h: 56, size: 20}
+          - {id: b, label: guests, x: 210, y: 20, w: 120, h: 56, size: 20}
+          - {id: c, label: rooms, x: 10, y: 220, w: 120, h: 56, size: 20}
+          - {id: d, label: price, x: 210, y: 220, w: 120, h: 56, size: 20}
+        edges:
+          - {from: a, to: b, both: true, tone: red}
+          - {from: a, to: c, both: true, tone: red}
+          - {from: a, to: d, both: true, tone: red}
+          - {from: b, to: c, both: true, tone: red}
+          - {from: b, to: d, both: true, tone: red}
+          - {from: c, to: d, both: true, tone: red}
+      - kind: flow
+        title: through a mediator
+        h: 300
+        L: 2.4
+        nodes:
+          - {id: m, label: form, x: 110, y: 120, w: 120, h: 60, size: 20, tone: accent}
+          - {id: a, label: dates, x: 10, y: 20, w: 120, h: 56, size: 20}
+          - {id: b, label: guests, x: 210, y: 20, w: 120, h: 56, size: 20}
+          - {id: c, label: rooms, x: 10, y: 220, w: 120, h: 56, size: 20}
+          - {id: d, label: price, x: 210, y: 220, w: 120, h: 56, size: 20}
+        edges:
+          - {from: a, to: m, both: true, dots: 1}
+          - {from: b, to: m, both: true, dots: 1}
+          - {from: c, to: m, both: true, dots: 1}
+          - {from: d, to: m, both: true, dots: 1}
+
+- id: visitor-pattern
+  term: visitor
+  def: Put a new operation over a fixed set of node types into its own object, which visits each node and runs the right code for its type.
+  scenario: A syntax tree has Number, Add and Call nodes. You keep adding operations (print, type-check, optimize), and each one means editing every node class.
+  long: Keep the node classes as they are and write each new operation as a separate object with one method per node type, then walk the tree with it.
+  prompt: '"Write the type checker as a visitor over the AST so the node classes stay untouched."'
+  contrast: "<b>Trade-off:</b> visitors make new operations cheap and new node types expensive (every visitor must learn the new type). Plain methods on nodes are the reverse."
+  related: [composite-pattern, exhaustive-match]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: n, label: Number, x: 6, y: 10, w: 96, h: 36}
+      - {id: a, label: Add, x: 6, y: 70, w: 96, h: 36}
+      - {id: c, label: Call, x: 6, y: 130, w: 96, h: 36}
+      - {id: v, label: "TypeCheck\nvisitor", x: 214, y: 62, w: 116, h: 52, tone: accent}
+    edges:
+      - {from: v, to: n, dots: 1, label: visitNumber, lx: 18}
+      - {from: v, to: a, dots: 1, label: visitAdd, ly: -6}
+      - {from: v, to: c, dots: 1, label: visitCall, lx: 18, ly: 14}
+
+- id: memento-pattern
+  term: memento
+  def: Save an object's internal state as an opaque snapshot so it can be restored later, without exposing its insides.
+  scenario: A drawing tool saves a snapshot before each risky operation, so "revert" can put the canvas back exactly as it was.
+  long: Before changing it, take a sealed copy of its state that only it knows how to read, and keep that copy so we can roll back to it.
+  prompt: '"Save a memento of the editor state before each AI rewrite so the user can revert."'
+  contrast: "<b>vs command undo:</b> a memento stores the whole <i>before</i> state. A command stores the action and knows how to reverse it."
+  related: [command-pattern, snapshot, undo-window]
+  source: Gang of Four, <i>Design Patterns</i>, 1994.
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: edits, dots: [0.6, 1.2, 2.6, 3.1, 3.6, 4.1]}
+      - {label: snapshots, kind: check, tone: accent, dots: [0.3, 2.3]}
+      - {label: restore, kind: tick, tone: red, dots: [4.6], labels: [{t: 4.6, text: back to snapshot 2}]}
+
+- id: null-object
+  term: null object
+  def: A do-nothing stand-in that has the right interface, used instead of null so callers don't need null checks.
+  scenario: Half the code is "if (logger != null) logger.info(...)". Someone forgets one check and production crashes.
+  long: Instead of passing null when there's nothing to use, pass an object that has all the right methods but does nothing, so the code can call it without checking.
+  prompt: '"Use a null object: default to a NoopLogger instead of null and delete the null checks."'
+  related: [sensible-defaults, null-vs-empty, strategy-pattern]
+  source: Bobby Woolf, "Null Object", <i>Pattern Languages of Program Design 3</i>, 1998.
+  art:
+    kind: code
+    panels:
+      - title: with null checks
+        title_tone: red
+        lines:
+          - {w: 0.6, tone: red, label: "if != null"}
+          - {w: 0.5, i: 1}
+          - {w: 0.4}
+          - {w: 0.6, tone: red, label: "if != null"}
+          - {w: 0.5, i: 1}
+          - {w: 0.6, tone: red, label: "if != null"}
+          - {w: 0.5, i: 1}
+      - title: with NoopLogger
+        title_tone: accent
+        lines:
+          - {w: 0.5, tone: accent}
+          - {w: 0.4}
+          - {w: 0.5, tone: accent}
+          - {w: 0.5, tone: accent}
+          - {gap: true}
+          - {gap: true}
+          - {w: 0.4, hl: accent, tone: accent, label: does nothing, label_tone: accent}
+
+- id: repository-pattern
+  term: repository
+  def: An object that looks like an in-memory collection of domain objects (find, add, remove) and hides how they are stored.
+  scenario: SQL queries for users are sprinkled through controllers and services. You want them in one place, and you want tests that don't need a database.
+  long: Put all the "get and save users" code behind one class with simple methods like findById and save, so the rest of the app never writes queries directly.
+  prompt: '"Move the user queries into a UserRepository and give tests an in-memory implementation."'
+  contrast: "<b>vs ORM:</b> an ORM maps rows to objects generically. A repository is your own narrow, domain-shaped interface, often built on top of an ORM."
+  related: [unit-of-work, orm, specification-pattern]
+  source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002; Eric Evans, <i>Domain-Driven Design</i>, 2003.
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: s, label: service, x: 6, y: 50, w: 74}
+      - {id: r, label: "UserRepository\nfind / save", x: 106, y: 44, w: 124, h: 52, tone: accent}
+      - {id: d, label: SQL, x: 262, y: 10, w: 72, h: 56, shape: db}
+      - {id: m, label: in-memory, x: 254, y: 116, w: 80, h: 36, dashed: true, size: 10}
+    edges:
+      - {from: s, to: r, dots: 1, both: true}
+      - {from: r, to: d, dots: 1}
+      - {from: r, to: m, dashed: true, tone: muted}
+    notes:
+      - {x: 290, y: 172, text: in tests, anchor: middle}
+      - {x: 8, y: 140, text: no queries out here, tone: accent, weight: 600}
+
+- id: unit-of-work
+  term: unit of work
+  def: An object that tracks every change made during one business operation and writes them all at once, in one transaction.
+  scenario: Placing an order updates stock, creates the order and adds a loyalty point. Each saves on its own, so a crash halfway leaves half an order.
+  long: Collect all the inserts and updates for this operation in memory, and only at the end write them together so they either all happen or none do.
+  prompt: '"Wrap the checkout in a unit of work so stock, order and points commit together or not at all."'
+  contrast: "<b>vs repository:</b> a repository is where you get and add objects. The unit of work decides <i>when</i> all the pending changes are written."
+  related: [repository-pattern, transaction, batching]
+  source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002.
+  art:
+    kind: timeline
+    L: 5
+    rowh: 58
+    tracks:
+      - {label: changes, dots: [0.5, 1.3, 2.1], labels: [{t: 0.5, text: stock}, {t: 1.3, text: order}, {t: 2.1, text: points}]}
+      - {label: tracked, windows: [{from: 0.5, to: 3.2, label: pending in memory}]}
+      - {label: database, kind: check, tone: accent, dots: [3.2], labels: [{t: 3.2, text: one commit}]}
+
+- id: middleware-pipeline
+  term: middleware pipeline
+  def: A chain of small functions that each get the request, do one job (log, auth, parse), and call the next one.
+  scenario: Every route repeats the same lines to log the request, check the token and parse JSON before doing its real work.
+  long: Put each cross-cutting step in its own function that runs before the handler, in order, where each one can stop the request or pass it along.
+  prompt: '"Move the auth check into middleware that runs before every /api route."'
+  contrast: "<b>vs chain of responsibility:</b> in a classic chain one handler takes the request and stops. In a middleware pipeline every step usually runs, wrapping the next."
+  related: [chain-of-responsibility, decorator-pattern]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: r, label: request, x: 2, y: 40, w: 58, h: 40, shape: pill, size: 10}
+      - {id: a, label: log, x: 74, y: 40, w: 54, size: 10}
+      - {id: b, label: auth, x: 142, y: 40, w: 54, size: 10, tone: accent}
+      - {id: c, label: parse, x: 210, y: 40, w: 54, size: 10}
+      - {id: h, label: handler, x: 278, y: 40, w: 58, tone: ink, size: 10}
+    edges:
+      - {from: r, to: a, dots: 1}
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: h, dots: 1}
+    notes:
+      - {x: 170, y: 108, text: "each one: do its job, then call next()", anchor: middle, tone: accent, weight: 600}
+      - {x: 169, y: 126, text: or stop the request early, anchor: middle}
+
+- id: plugin-architecture
+  term: plugin architecture
+  def: A small core that defines extension points, with features added as separate plugins that the core loads.
+  scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
+  long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
+  prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
+  related: [registry-pattern, template-method, strategy-pattern]
+  art:
+    kind: flow
+    h: 180
+    L: 3
+    nodes:
+      - {id: c, label: "core\n+ plugin API", x: 120, y: 62, w: 100, h: 52, tone: ink}
+      - {id: a, label: PDF export, x: 6, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3}}
+      - {id: b, label: spell check, x: 238, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 0.6}}
+      - {id: d, label: dark theme, x: 6, y: 134, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 1.2}}
+      - {id: e, label: your plugin, x: 238, y: 134, w: 96, h: 34, dashed: true, tone: accent, anim: {preset: pop, L: 3, delay: 1.8}}
+    edges:
+      - {from: a, to: c, tone: muted}
+      - {from: b, to: c, tone: muted}
+      - {from: d, to: c, tone: muted}
+      - {from: e, to: c, tone: accent, dots: 1}
+
+- id: specification-pattern
+  term: specification
+  def: A business rule wrapped in an object with isSatisfiedBy(x), which can be combined with and/or/not and reused.
+  scenario: "\"Active customer with an overdue invoice\" is checked in the UI, in a nightly job and in a database query, and the three copies have drifted apart."
+  long: Write each business rule once as its own small object that answers yes or no, combine them like building blocks, and use the same rule everywhere.
+  prompt: '"Turn the eligibility rules into specifications and reuse them for both validation and the query filter."'
+  related: [repository-pattern, single-source-of-truth]
+  source: Eric Evans and Martin Fowler, "Specifications", 1997; Evans, <i>Domain-Driven Design</i>, 2003.
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: a, label: IsActive, x: 6, y: 20, w: 92, h: 36}
+      - {id: b, label: HasOverdue, x: 6, y: 110, w: 92, h: 36}
+      - {id: x, label: AND, x: 126, y: 63, w: 44, h: 40, shape: circle, tone: accent}
+      - {id: u, label: validate form, x: 220, y: 14, w: 114, h: 34}
+      - {id: q, label: query filter, x: 220, y: 66, w: 114, h: 34}
+      - {id: j, label: nightly job, x: 220, y: 118, w: 114, h: 34}
+    edges:
+      - {from: a, to: x, dots: 1}
+      - {from: b, to: x, dots: 1}
+      - {from: x, to: u, dots: 1}
+      - {from: x, to: q, dots: 1}
+      - {from: x, to: j, dots: 1}
+    notes:
+      - {x: 170, y: 174, text: "one rule, reused everywhere", anchor: middle, tone: accent, weight: 600}
+
+- id: registry-pattern
+  term: registry
+  def: A well-known lookup table where implementations register under a key and others fetch them by that key.
+  scenario: Each export format registers itself under "csv", "pdf" or "xlsx", and the export button just looks up whichever format the user picked.
+  long: Keep a central map from names to handlers that things add themselves to, so code can find the right one by name instead of a growing switch statement.
+  prompt: '"Replace the format switch with a registry: exporters register by key, the endpoint looks them up."'
+  related: [plugin-architecture, factory-method, service-locator]
+  source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002.
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 150, y: 14, w: 176, h: 140, fill: white, stroke: ink}
+      - {p: text, x: 160, y: 32, label: registry, tone: ink, weight: 700}
+      - {p: box, x: 158, y: 82, w: 160, h: 26, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: text, x: 168, y: 64, label: pdf  →  PdfExporter, tone: ink}
+      - {p: text, x: 168, y: 99, label: csv  →  CsvExporter, tone: ink}
+      - {p: text, x: 168, y: 134, label: xlsx  →  XlsxExporter, tone: ink}
+      - {p: arrow, x: 20, y: 95, x2: 146, y2: 95, tone: accent}
+      - {p: text, x: 24, y: 86, label: get("csv"), tone: accent}
+
+- id: service-locator
+  term: service locator
+  def: A global lookup that code calls to fetch the services it needs, instead of having them passed in.
+  scenario: Deep inside a class, a line asks Services.get(Mailer). Nothing in the constructor says the class needs a mailer, so tests fail in surprising ways.
+  long: There's one global object every class asks for its helpers, so each class pulls what it needs from there rather than getting it handed in.
+  prompt: '"Replace the service locator calls in OrderService with constructor parameters."'
+  contrast: "<b>vs dependency injection:</b> a locator makes the class <i>pull</i> its dependencies, which hides them. Injection <i>pushes</i> them in through the constructor, so they're visible and easy to fake."
+  related: [registry-pattern, singleton, dependency-injection]
+  source: Martin Fowler, "Inversion of Control Containers and the Dependency Injection pattern", 2004.
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: "locator: class pulls"
+        h: 300
+        L: 2.4
+        nodes:
+          - {id: c, label: OrderService, x: 70, y: 20, w: 200, h: 60, size: 20}
+          - {id: l, label: "global locator", x: 70, y: 200, w: 200, h: 60, size: 20, tone: red}
+        edges:
+          - {from: c, to: l, dots: 1}
+        notes:
+          - {x: 184, y: 150, text: "get(Mailer)", size: 20, tone: red, weight: 600}
+      - kind: flow
+        title: "injection: passed in"
+        h: 300
+        L: 2.4
+        nodes:
+          - {id: m, label: Mailer, x: 70, y: 20, w: 200, h: 60, size: 20}
+          - {id: c, label: OrderService, x: 70, y: 200, w: 200, h: 60, size: 20, tone: accent}
+        edges:
+          - {from: m, to: c, dots: 1}
+        notes:
+          - {x: 184, y: 150, text: constructor, size: 20, tone: accent, weight: 600}

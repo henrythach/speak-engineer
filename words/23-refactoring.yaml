@@ -1,0 +1,888 @@
+category: "Refactoring moves"
+words:
+
+- id: refactoring
+  term: refactoring
+  def: Changing the structure of code without changing what it does, in small safe steps.
+  scenario: Before adding a feature, you rename things, split a long function and remove duplication. Every test still passes after each step, and users see no difference.
+  long: Clean up and reorganize the code, but don't change any behavior; it should do exactly the same thing afterwards, just be easier to work with.
+  prompt: '"This is a pure refactoring: no behavior changes, keep every test green, and commit after each step."'
+  contrast: "<b>vs rewrite:</b> a refactoring keeps behavior identical and moves in small, always-working steps. A rewrite builds a replacement from scratch and only works again at the end."
+  related: [preparatory-refactoring, extract-function, parallel-change]
+  source: Martin Fowler, Refactoring (2nd ed., 2018)
+  alt: Tangled code on the left and tidy code on the right, both marked with the same passing tests
+  art:
+    kind: code
+    panels:
+      - title: before
+        title_tone: muted
+        lines:
+          - {w: 0.8}
+          - {w: 0.6, i: 1}
+          - {w: 0.7, i: 2}
+          - {w: 0.4, i: 3}
+          - {w: 0.9, i: 1}
+          - {w: 0.5, i: 2}
+          - {w: 0.35, tone: green, label: tests pass}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.5, tone: accent}
+          - {w: 0.6, i: 1}
+          - {w: 0.4, i: 1}
+          - {gap: true}
+          - {w: 0.5, tone: accent}
+          - {w: 0.5, i: 1}
+          - {w: 0.35, tone: green, label: same tests pass, anim: {preset: pop}}
+
+- id: extract-function
+  term: extract function
+  def: Pull a chunk of code out into its own well-named function and call it from where it was.
+  scenario: A 60-line checkout function has six lines that work out the discount. You move them into calculateDiscount() and the checkout code now reads like a list of steps.
+  long: Take these few lines, put them in a new function with a name that says what they do, and call that function here instead.
+  prompt: '"Extract function: pull the discount math out of checkout() into calculateDiscount(order)."'
+  contrast: "<b>vs inline function:</b> they are exact opposites. Extract makes a new function from some lines; inline puts a function's body back into its callers and deletes it."
+  related: [inline-function, extract-variable, decompose-conditional]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three highlighted lines move out of a long function into a new named function
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: before
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.7, i: 1}
+          - {w: 0.6, i: 1, tone: accent, hl: accent}
+          - {w: 0.8, i: 1, tone: accent, hl: accent}
+          - {w: 0.5, i: 1, tone: accent, hl: accent}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.7, i: 1}
+          - {w: 0.25, i: 1, tone: accent, label: discount(), anim: {preset: pop}}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1}
+          - {gap: true}
+          - {w: 0.35, tone: accent, label: "def discount()", anim: {preset: fadein, at: 0.3}}
+
+- id: inline-function
+  term: inline function
+  def: Replace calls to a function with its body and delete the function, when the name adds nothing.
+  scenario: isMoreThanFive(n) just returns n &gt; 5 and is called once. Reading the call is no clearer than reading the comparison, so you put the comparison back.
+  long: This little function isn't helping; put its one line straight into the place that calls it and get rid of the function.
+  prompt: '"Inline function: getRating() is only used once and is no clearer than its body."'
+  contrast: "<b>vs extract function:</b> exact opposites. Inline removes a needless function; extract creates a useful one."
+  related: [extract-function, inline-variable, remove-middle-man]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A one-line function disappears and its body takes the place of the call
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: before
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.25, i: 1, tone: accent, hl: accent, label: isBig(n)}
+          - {w: 0.4, i: 1}
+          - {gap: true}
+          - {w: 0.3, tone: red, label: def isBig(n)}
+          - {w: 0.3, i: 1, label: "n > 5"}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.2, i: 1, tone: accent, hl: accent, label: "if n > 5", anim: {preset: pop}}
+          - {w: 0.4, i: 1}
+
+- id: extract-variable
+  term: extract variable
+  def: Give part of a complicated expression a name by storing it in a well-named local variable.
+  scenario: A return line multiplies quantity by price, subtracts a discount and adds shipping, all at once. You pull each piece into basePrice, discount and shipping, then add them up.
+  long: This expression is too hard to read in one go; break it into a few named pieces and then combine them.
+  prompt: '"Extract variable: name the parts of that price formula (basePrice, discount, shipping) before returning."'
+  contrast: "<b>vs replace temp with query:</b> extract variable keeps the named value local to one function. Replace temp with query turns it into a function so other code can reuse it."
+  related: [inline-variable, replace-temp-with-query, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: One long tangled line becomes three short named lines and a simple sum
+  art:
+    kind: code
+    panels:
+      - title: one long line
+        title_tone: red
+        lines:
+          - {w: 0.95, tone: red, hl: red}
+          - {gap: true}
+          - {w: 0.5}
+      - title: named parts
+        title_tone: accent
+        lines:
+          - {w: 0.25, tone: accent, label: basePrice}
+          - {w: 0.25, tone: accent, label: discount}
+          - {w: 0.25, tone: accent, label: shipping}
+          - {w: 0.6, tone: ink}
+
+- id: inline-variable
+  term: inline variable
+  def: Remove a local variable and use its expression directly, when the name says no more than the expression.
+  scenario: '"let base = order.basePrice; return base &gt; 1000;" The variable adds a line but no meaning, so you write "return order.basePrice &gt; 1000".'
+  long: Get rid of this throwaway variable and just use the value directly where it's needed.
+  prompt: '"Inline the temp variable base in isExpensive(); it just repeats order.basePrice."'
+  related: [extract-variable, inline-function, replace-temp-with-query]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A two-line version with a pointless variable becomes one line
+  art:
+    kind: code
+    panels:
+      - title: before
+        lines:
+          - {w: 0.4, tone: red, label: base = price}
+          - {w: 0.4, label: return base}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.4, tone: accent, label: return price, anim: {preset: pop}}
+
+- id: rename-symbol
+  term: rename (symbol)
+  def: Change the name of a variable, function, class or field everywhere it is used, so it says what it really means.
+  scenario: A variable called d holds the days left on a trial. You rename it to trialDaysLeft in all 14 places, using the editor's rename so nothing is missed.
+  long: Change this name to something clearer, and update every place that uses it, not just this one.
+  prompt: '"Rename the symbol d to trialDaysLeft across the codebase, including tests."'
+  related: [change-function-signature, codemod, boy-scout-rule]
+  source: Martin Fowler, Refactoring (2nd ed.), "Rename Variable", "Rename Field"
+  alt: A cryptic name in several places changes to a clear name in every place at once
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: d means?
+        title_tone: red
+        lines:
+          - {w: 0.15, tone: red, label: d = 30}
+          - {w: 0.3, i: 1, label: "if d < 3"}
+          - {w: 0.3, i: 1, tone: red, label: warn(d)}
+          - {w: 0.3, tone: red, label: save(d)}
+      - title: renamed everywhere
+        title_tone: accent
+        lines:
+          - {w: 0.15, tone: accent, label: trialDaysLeft, anim: {preset: pop}}
+          - {w: 0.15, i: 1, tone: accent, label: "if trialDaysLeft < 3", anim: {preset: pop, delay: 0.15}}
+          - {w: 0.15, i: 1, tone: accent, label: warn(trialDaysLeft), anim: {preset: pop, delay: 0.3}}
+          - {w: 0.15, tone: accent, label: save(trialDaysLeft), anim: {preset: pop, delay: 0.45}}
+
+- id: change-function-signature
+  term: change function signature
+  def: Change a function's name or its parameters (add, remove, reorder) and update every caller to match.
+  scenario: send(message) needs to know whether a message is urgent. You add an urgent parameter and update all 9 callers, most of them passing false.
+  long: Change what this function takes as inputs, and go fix every place that calls it so they all pass the new arguments.
+  prompt: '"Change the function signature of send() to send(message, {urgent}) and update all callers."'
+  related: [introduce-parameter-object, parallel-change, rename-symbol]
+  source: Martin Fowler, Refactoring (2nd ed.), also called Change Function Declaration
+  alt: A function gains a parameter and each of its callers updates in turn
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: before
+        lines:
+          - {w: 0.3, tone: ink, label: send(msg)}
+          - {gap: true}
+          - {w: 0.3, label: send(a)}
+          - {w: 0.3, label: send(b)}
+          - {w: 0.3, label: send(c)}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: accent, label: "send(msg, urgent)"}
+          - {gap: true}
+          - {w: 0.3, tone: accent, label: "send(a, false)", anim: {preset: fadein, at: 0.2}}
+          - {w: 0.3, tone: accent, label: "send(b, true)", anim: {preset: fadein, at: 0.4}}
+          - {w: 0.3, tone: accent, label: "send(c, false)", anim: {preset: fadein, at: 0.6}}
+
+- id: introduce-parameter-object
+  term: introduce parameter object
+  def: Replace a group of parameters that always travel together with one object that holds them.
+  scenario: Five functions all take startDate, endDate and timezone, in that order. You bundle them into a DateRange and pass one argument instead of three.
+  long: These same three arguments are passed around together everywhere; wrap them in one object and pass that instead.
+  prompt: '"Introduce a parameter object: replace (start, end, tz) with a DateRange in all the report functions."'
+  related: [change-function-signature, replace-primitive-with-object, extract-class]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three loose parameters repeated in several calls become a single range object
+  art:
+    kind: code
+    panels:
+      - title: same 3 args everywhere
+        title_tone: red
+        lines:
+          - {w: 0.2, label: "f(start, end, tz)"}
+          - {w: 0.2, label: "g(start, end, tz)"}
+          - {w: 0.2, label: "h(start, end, tz)"}
+      - title: one object
+        title_tone: accent
+        lines:
+          - {w: 0.2, tone: accent, label: f(range)}
+          - {w: 0.2, tone: accent, label: g(range)}
+          - {w: 0.2, tone: accent, label: h(range)}
+
+- id: replace-primitive-with-object
+  term: replace primitive with object
+  def: Turn a plain string or number that carries meaning into a small class with its own rules and behavior.
+  scenario: Phone numbers are plain strings, and four places each check and format them differently. A PhoneNumber type validates once and knows how to format itself.
+  long: Stop passing this around as a bare string; make a little type for it that checks it's valid and holds the logic for it.
+  prompt: '"Replace the primitive email string with an Email value object that validates on creation."'
+  related: [introduce-parameter-object, extract-class, encapsulate-variable]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Scattered checks on a plain string collapse into one small type that owns them
+  art:
+    kind: code
+    panels:
+      - title: "phone: string"
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: red, label: check format}
+          - {w: 0.5}
+          - {w: 0.3, tone: red, label: check again}
+          - {w: 0.5}
+          - {w: 0.3, tone: red, label: format by hand}
+      - title: "phone: PhoneNumber"
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: accent, hl: accent, label: class PhoneNumber}
+          - {w: 0.3, i: 1, tone: accent, label: validate()}
+          - {w: 0.3, i: 1, tone: accent, label: format()}
+          - {gap: true}
+          - {w: 0.5}
+
+- id: replace-magic-number-with-constant
+  term: replace magic number with named constant
+  def: Swap an unexplained literal value in the code for a constant whose name says what it means.
+  scenario: The code says if (elapsed &gt; 86400). Nobody remembers why. It becomes if (elapsed &gt; SECONDS_PER_DAY).
+  long: This raw number in the middle of the code means something; give it a name that says what, and use the name.
+  prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES."'
+  related: [extract-variable, rename-symbol]
+  source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
+  alt: A bare 86400 becomes SECONDS_PER_DAY
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: magic number
+        h: 130
+        els:
+          - {p: box, x: 30, y: 30, w: 280, h: 56, fill: white, stroke: red}
+          - {p: text, x: 170, y: 66, label: "wait(86400)", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 170, y: 116, label: "86400 what?", tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: named constant
+        h: 130
+        els:
+          - {p: box, x: 10, y: 30, w: 320, h: 56, fill: accent, stroke: accent}
+          - {p: text, x: 170, y: 66, label: "wait(ONE_DAY_SEC)", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 170, y: 116, label: says what it is, tone: accent, size: 20, anchor: middle}
+
+- id: decompose-conditional
+  term: decompose conditional
+  def: Pull a complicated condition and its branches out into functions whose names say what they check and do.
+  scenario: 'An if tests three date comparisons joined with &amp;&amp; and ||, and each branch has six lines of pricing. It becomes: if (isSummer(date)) summerCharge() else regularCharge().'
+  long: This if is hard to read; move the condition and each branch into small functions with names, so the if reads like a sentence.
+  prompt: '"Decompose the conditional in charge(): extract isSummer(), summerCharge() and regularCharge()."'
+  contrast: "<b>vs consolidate conditional:</b> decompose names one complicated condition and its branches. Consolidate merges several separate checks that lead to the same result into one."
+  related: [consolidate-conditional, extract-function, replace-nested-conditional-with-guard-clauses]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A long tangled if and its big branches become three short named calls
+  art:
+    kind: code
+    panels:
+      - title: before
+        title_tone: red
+        lines:
+          - {w: 0.95, tone: red, hl: red}
+          - {w: 0.7, i: 1}
+          - {w: 0.8, i: 1}
+          - {w: 0.6, i: 1}
+          - {w: 0.2, tone: ink, label: else}
+          - {w: 0.7, i: 1}
+          - {w: 0.6, i: 1}
+      - title: after
+        title_tone: accent
+        lines:
+          - {w: 0.15, tone: accent, label: if isSummer(d)}
+          - {w: 0.15, i: 1, tone: accent, label: summerCharge()}
+          - {w: 0.15, tone: ink, label: else}
+          - {w: 0.15, i: 1, tone: accent, label: regularCharge()}
+
+- id: consolidate-conditional
+  term: consolidate conditional
+  def: Merge several separate checks that all lead to the same result into one condition with a clear name.
+  scenario: Three ifs in a row each return 0 for a different reason (too new, part-time, on leave). You combine them into if (isNotEligibleForBonus()) return 0.
+  long: All these checks do the same thing at the end; combine them into one check and give it a name that says why.
+  prompt: '"Consolidate the three early-return-zero checks into one isNotEligible() condition."'
+  contrast: "<b>vs decompose conditional:</b> consolidate merges many checks with the same outcome into one. Decompose breaks one hard-to-read condition into named pieces."
+  related: [decompose-conditional, replace-nested-conditional-with-guard-clauses]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three separate ifs that all return zero become one named check
+  art:
+    kind: code
+    panels:
+      - title: 3 checks, same result
+        title_tone: red
+        lines:
+          - {w: 0.25, label: if tooNew}
+          - {w: 0.25, i: 1, tone: red, label: return 0}
+          - {w: 0.25, label: if partTime}
+          - {w: 0.25, i: 1, tone: red, label: return 0}
+          - {w: 0.25, label: if onLeave}
+          - {w: 0.25, i: 1, tone: red, label: return 0}
+      - title: one named check
+        title_tone: accent
+        lines:
+          - {w: 0.15, tone: accent, hl: accent, label: if notEligible()}
+          - {w: 0.25, i: 1, tone: accent, label: return 0}
+          - {gap: true}
+          - {w: 0.6}
+
+- id: replace-conditional-with-polymorphism
+  term: replace conditional with polymorphism
+  def: Swap a switch on an object's type for separate classes that each implement the behavior their own way.
+  scenario: Five functions each switch on bird.type to decide speed, sound and plumage. You make African, Norwegian and European subclasses, each with its own speed() and sound().
+  long: Instead of checking the type in a switch everywhere, give each type its own class with its own version of the method, and just call the method.
+  prompt: '"Replace the conditional on shape.kind with polymorphism: give Circle, Square and Triangle their own area()."'
+  related: [decompose-conditional, extract-class, move-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A switch over three types becomes three classes, each with its own method
+  art:
+    kind: code
+    panels:
+      - title: switch everywhere
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: red, hl: red, label: switch shape.kind}
+          - {w: 0.3, i: 1, label: circle}
+          - {w: 0.5, i: 2}
+          - {w: 0.3, i: 1, label: square}
+          - {w: 0.5, i: 2}
+          - {w: 0.3, i: 1, label: triangle}
+          - {w: 0.5, i: 2}
+      - title: one class per type
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: accent, label: Circle.area()}
+          - {w: 0.5, i: 1}
+          - {w: 0.3, tone: accent, label: Square.area()}
+          - {w: 0.5, i: 1}
+          - {w: 0.3, tone: accent, label: Triangle.area()}
+          - {w: 0.5, i: 1}
+          - {w: 0.25, tone: ink, label: shape.area()}
+
+- id: replace-nested-conditional-with-guard-clauses
+  term: replace nested conditional with guard clauses
+  def: Handle the special and error cases first with early returns, so the main logic sits flat at the bottom instead of deep inside ifs.
+  scenario: The real work is four ifs deep, after checks for no user, unpaid account and banned user. You flip each check to return early, and the work moves to the left margin.
+  long: Get the bail-out cases out of the way at the top with early returns, so the normal path isn't buried inside layers of if-else.
+  prompt: '"Replace the nested ifs in pay() with guard clauses that return early for each invalid case."'
+  related: [decompose-conditional, consolidate-conditional, introduce-assertion]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
+  art:
+    kind: code
+    panels:
+      - title: nested
+        title_tone: red
+        lines:
+          - {w: 0.3, label: if user}
+          - {w: 0.3, i: 1, label: if paid}
+          - {w: 0.3, i: 2, label: "if !banned"}
+          - {w: 0.6, i: 3, tone: red, hl: red}
+          - {w: 0.2, i: 2}
+          - {w: 0.2, i: 1}
+          - {w: 0.2}
+      - title: guard clauses
+        title_tone: accent
+        lines:
+          - {w: 0.2, tone: accent, label: "if !user return"}
+          - {w: 0.2, tone: accent, label: "if !paid return"}
+          - {w: 0.2, tone: accent, label: if banned return}
+          - {gap: true}
+          - {w: 0.8, tone: ink, hl: accent}
+
+- id: split-loop
+  term: split loop
+  def: Turn one loop that does two unrelated things into two loops that each do one.
+  scenario: A single loop over people both totals their salaries and finds the youngest. You split it into two loops, then extract each into its own function.
+  long: This loop is doing two separate jobs at once; give each job its own loop so they can be understood and moved separately.
+  prompt: '"Split the loop in summary(): one loop for totalSalary, one for youngestAge."'
+  contrast: "<b>vs split phase:</b> split loop separates two independent jobs done in one pass. Split phase separates two stages where the second uses the first one's output."
+  related: [replace-loop-with-pipeline, split-phase, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: One loop with two mixed jobs becomes two loops with one job each
+  art:
+    kind: code
+    panels:
+      - title: one loop, two jobs
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: ink, label: for p in people}
+          - {w: 0.3, i: 1, tone: accent, label: total +=}
+          - {w: 0.3, i: 1, tone: green, label: youngest =}
+      - title: two loops
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: ink, label: for p in people}
+          - {w: 0.3, i: 1, tone: accent, label: total +=}
+          - {gap: true}
+          - {w: 0.3, tone: ink, label: for p in people}
+          - {w: 0.3, i: 1, tone: green, label: youngest =}
+
+- id: replace-loop-with-pipeline
+  term: replace loop with pipeline
+  def: Rewrite a loop as a chain of collection operations such as filter, map and reduce.
+  scenario: A loop skips inactive users, pulls out their emails and pushes them into a list. It becomes users.filter(isActive).map(u =&gt; u.email).
+  long: Instead of a for loop with ifs and pushes, write it as a chain of filter and map steps so each step is visible.
+  prompt: '"Replace the loop in activeEmails() with a pipeline: filter active users, then map to email."'
+  related: [split-loop, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A for-loop with an if and a push becomes a filter then a map
+  art:
+    kind: code
+    panels:
+      - title: loop
+        title_tone: red
+        lines:
+          - {w: 0.25, tone: ink, label: "result = []"}
+          - {w: 0.25, tone: ink, label: for u in users}
+          - {w: 0.3, i: 1, label: if u.active}
+          - {w: 0.3, i: 2, label: push(u.email)}
+      - title: pipeline
+        title_tone: accent
+        lines:
+          - {w: 0.25, tone: ink, label: users}
+          - {w: 0.25, i: 1, tone: accent, label: .filter(active), anim: {preset: pop}}
+          - {w: 0.25, i: 1, tone: accent, label: .map(email), anim: {preset: pop, delay: 0.3}}
+
+- id: slide-statements
+  term: slide statements
+  def: Move a line up or down so that related code sits together, often as a first step before extracting it.
+  scenario: A variable is declared at the top of a function but only used 30 lines later. You slide the declaration down next to the code that uses it.
+  long: Move this line closer to the code that actually uses it, so the related lines are next to each other.
+  prompt: '"Slide the declaration of discount down next to where it is first used, then extract that block."'
+  related: [extract-function, split-loop, move-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A highlighted line slides down past unrelated lines to sit next to the line that uses it
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: move the line next to its use
+        title_tone: accent
+        lines:
+          - {w: 0.25, tone: accent, anim: {preset: move, dy: 42, hold: 30}}
+          - {w: 0.7}
+          - {w: 0.5}
+          - {gap: true}
+          - {w: 0.25, tone: ink, label: uses it}
+
+- id: move-function
+  term: move function
+  def: Move a function to the class or module whose data it uses most, so it lives with what it works on.
+  scenario: Account.overdraftCharge() reads five fields of AccountType and none of Account. You move it to AccountType, and Account just calls through.
+  long: This function mostly uses the other class's data, so put it in that class instead of where it is now.
+  prompt: '"Move function: overdraftCharge() belongs on AccountType, not Account."'
+  contrast: "<b>vs extract class:</b> move function relocates one function to an existing home. Extract class creates a new home and moves a group of fields and functions into it."
+  related: [extract-class, slide-statements, hide-delegate]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A function chip slides from one class box to the class whose data it uses
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: window, x: 14, y: 30, w: 140, h: 110, label: Account}
+      - {p: window, x: 186, y: 30, w: 140, h: 110, label: AccountType}
+      - {p: bars, x: 200, y: 60, w: 110, h: 30, n: 3}
+      - {p: bars, x: 28, y: 60, w: 70, h: 20, n: 2}
+      - {p: chip, x: 24, y: 104, w: 118, h: 24, fill: accent, stroke: accent, label: overdraftCharge(), size: 10, anim: {preset: move, dx: 172, hold: 30}}
+      - {p: text, x: 255, y: 154, label: uses this data, tone: muted, size: 9.5, anchor: middle}
+
+- id: extract-class
+  term: extract class
+  def: Split a class that does too much by moving a related group of fields and methods into a new class.
+  scenario: Person holds name plus officeAreaCode, officeNumber and three phone-formatting methods. You pull the phone parts out into a TelephoneNumber class that Person owns.
+  long: This class has a whole second job tucked inside it; pull those related fields and methods out into their own class.
+  prompt: '"Extract class: move the phone fields and formatting out of User into a PhoneNumber class."'
+  contrast: "<b>vs inline class:</b> opposites. Extract class splits a crowded class in two; inline class folds a class that does too little back into another."
+  related: [inline-class, move-function, replace-primitive-with-object]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: One crowded class splits into a smaller class and a new class holding the phone details
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: a, label: "Person\nname\nareaCode\nnumber\nformat()", x: 14, y: 20, w: 110, h: 110, tone: red}
+      - {id: b, label: "Person\nname", x: 214, y: 12, w: 112, h: 50}
+      - {id: c, label: "Phone\nareaCode, number\nformat()", x: 194, y: 86, w: 132, h: 64, tone: accent, stroke: accent, anim: {preset: pop, L: 2.4}}
+    edges:
+      - {from: a, to: b}
+      - {from: a, to: c, dots: 1}
+
+- id: inline-class
+  term: inline class
+  def: Fold a class that no longer pulls its weight into the class that uses it, and delete it.
+  scenario: After earlier changes, TrackingInfo has just one field and one getter, used only by Shipment. You move them into Shipment and delete TrackingInfo.
+  long: This class barely does anything anymore; merge its bits back into the class that uses it and remove it.
+  prompt: '"Inline class: fold TrackingInfo into Shipment; it only has one field left."'
+  contrast: "<b>vs extract class:</b> opposites. Inline merges a too-small class away; extract splits a too-big class apart."
+  related: [extract-class, inline-function, remove-middle-man]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A tiny class fades out and its one field moves into the class that used it
+  art:
+    kind: flow
+    h: 150
+    L: 3
+    nodes:
+      - {id: a, label: "Shipment\nid, weight", x: 14, y: 46, w: 120, h: 56}
+      - {id: t, label: "TrackingInfo\ntrackingNo", x: 200, y: 50, w: 126, h: 50, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.5, L: 3}}
+      - {id: c, label: "Shipment\nid, weight\ntrackingNo", x: 14, y: 40, w: 120, h: 68, tone: accent, stroke: accent, anim: {preset: fadein, at: 0.5, L: 3}}
+    edges:
+      - {from: t, to: c, dots: 1, dur: 3}
+
+- id: hide-delegate
+  term: hide delegate
+  def: Add a method on an object so callers ask it directly, instead of reaching through it to another object.
+  scenario: Callers write person.department.manager everywhere. You add person.manager, so callers no longer need to know departments exist.
+  long: Don't make callers dig through this object to get to the one behind it; give this object a method that does the reaching for them.
+  prompt: '"Hide the delegate: add order.customerName() so callers stop writing order.customer.profile.name."'
+  contrast: "<b>vs remove middle man:</b> opposites. Hide delegate adds forwarding methods to hide a chain; remove middle man deletes forwarding methods that have piled up and lets callers talk to the real object."
+  related: [remove-middle-man, encapsulate-variable, move-function]
+  source: Martin Fowler, Refactoring (2nd ed.); related to the Law of Demeter
+  alt: The client talks only to Person, which asks Department behind the scenes; the direct client-to-department line is cut
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: c, label: Client, x: 6, y: 64, w: 70}
+      - {id: p, label: Person, x: 136, y: 64, w: 80, tone: accent, stroke: accent}
+      - {id: d, label: Department, x: 240, y: 64, w: 90}
+    edges:
+      - {from: c, to: p, dots: 1, label: manager(), ly: -14}
+      - {from: p, to: d, dots: 1}
+      - {from: c, to: d, offset: 46, dashed: true, blocked: true, tone: muted}
+    notes:
+      - {x: 170, y: 150, text: client no longer knows Department, anchor: middle, size: 9.5}
+
+- id: remove-middle-man
+  term: remove middle man
+  def: Delete methods that only forward to another object and let callers use that object directly.
+  scenario: Person has grown 15 methods that just pass calls through to Department. You expose person.department and delete the forwarding methods.
+  long: This class is just passing everything along to another one; let callers talk to that other object directly and delete all the pass-through methods.
+  prompt: '"Remove the middle man: delete the forwarding methods on Session and let callers use session.user directly."'
+  contrast: "<b>vs hide delegate:</b> opposites. Remove middle man drops forwarding when it has become pure clutter; hide delegate adds forwarding to keep callers from knowing too much."
+  related: [hide-delegate, inline-class, inline-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: The middle object fades and the client talks straight to the real object
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: c, label: Client, x: 10, y: 90, w: 80}
+      - {id: p, label: Person, sub: just forwards, x: 130, y: 14, w: 80, dashed: true, stroke: muted}
+      - {id: d, label: Department, x: 240, y: 90, w: 90, tone: accent, stroke: accent}
+    edges:
+      - {from: c, to: p, dashed: true, tone: muted}
+      - {from: p, to: d, dashed: true, tone: muted}
+      - {from: c, to: d, dots: 2}
+
+- id: encapsulate-variable
+  term: encapsulate variable
+  def: Route every read and write of a widely used piece of data through functions, so you control and can change how it is accessed.
+  scenario: Twenty files read and write a global defaultOwner directly. You add getDefaultOwner() and setDefaultOwner(), switch every use to them, then make the variable private.
+  long: Stop letting code poke this data directly; put a getter and setter in front of it and make everyone go through those.
+  prompt: '"Encapsulate the global config variable behind getConfig()/setConfig() and make the raw variable private."'
+  related: [hide-delegate, replace-primitive-with-object, parallel-change]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Several modules reach the data only through a getter-setter gate; a direct line is cut
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: a, label: module A, x: 10, y: 10, w: 84, h: 34}
+      - {id: b, label: module B, x: 10, y: 66, w: 84, h: 34}
+      - {id: c, label: module C, x: 10, y: 122, w: 84, h: 34}
+      - {id: g, label: "get / set", x: 140, y: 62, w: 74, h: 42, shape: pill, tone: accent, stroke: accent}
+      - {id: v, label: data, x: 260, y: 60, w: 66, h: 46, shape: db}
+    edges:
+      - {from: a, to: g, dots: 1}
+      - {from: b, to: g, dots: 1}
+      - {from: c, to: g, dots: 1}
+      - {from: g, to: v}
+      - {from: c, to: v, blocked: true, dashed: true, tone: muted}
+
+- id: replace-temp-with-query
+  term: replace temp with query
+  def: Turn a local variable that holds a computed value into a small function, so other code can use the same calculation.
+  scenario: Three methods each compute basePrice = quantity * itemPrice in a local variable. You make it a basePrice getter on the class and all three call it.
+  long: Instead of calculating this into a local variable, make it a method so anything in the class can ask for it.
+  prompt: '"Replace the temp basePrice with a query: add a basePrice() method and use it everywhere."'
+  contrast: "<b>vs extract variable:</b> extract variable names a value inside one function. Replace temp with query makes the value a function, which is what you want when several places need it."
+  related: [extract-variable, inline-variable, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A local variable computed in each method becomes one method that all of them call
+  art:
+    kind: code
+    panels:
+      - title: temp in each method
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: red, label: "base = q * p"}
+          - {w: 0.5, i: 1}
+          - {gap: true}
+          - {w: 0.3, tone: red, label: "base = q * p"}
+          - {w: 0.5, i: 1}
+      - title: one query
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: accent, hl: accent, label: basePrice()}
+          - {w: 0.25, i: 1, label: "q * p"}
+          - {gap: true}
+          - {w: 0.3, tone: accent, label: basePrice()}
+          - {w: 0.3, tone: accent, label: basePrice()}
+
+- id: split-phase
+  term: split phase
+  def: Separate code that does two stages of work into two parts joined by a simple data structure that the first hands to the second.
+  scenario: One function parses an order string and calculates its price in the same tangle. You split it into parseOrder(), which returns a plain object, and price(order), which only computes.
+  long: 'Do this in two clear stages: first turn the input into a tidy data structure, then do the real work on that structure, with no mixing.'
+  prompt: '"Split phase: first parse the CSV row into an OrderRecord, then compute the total from the record."'
+  contrast: "<b>vs split loop:</b> split phase separates stages where the second depends on the first's output. Split loop separates independent jobs that happened to share one loop."
+  related: [split-loop, extract-function, separate-query-from-modifier]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Raw input flows into a parse stage, out as a tidy record, then into a compute stage
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: i, label: raw input, x: 6, y: 50, w: 66, h: 40, size: 10}
+      - {id: p, label: parse, x: 92, y: 50, w: 66, h: 40, tone: accent, stroke: accent}
+      - {id: r, label: record, x: 178, y: 54, w: 60, h: 32, shape: pill, size: 10}
+      - {id: c, label: compute, x: 258, y: 50, w: 74, h: 40, tone: accent, stroke: accent}
+    edges:
+      - {from: i, to: p, dots: 1}
+      - {from: p, to: r, dots: 1}
+      - {from: r, to: c, dots: 1}
+    notes:
+      - {x: 125, y: 118, text: phase 1, anchor: middle}
+      - {x: 295, y: 118, text: phase 2, anchor: middle}
+
+- id: separate-query-from-modifier
+  term: separate query from modifier
+  def: Split a function that both returns a value and changes state into one that only reads and one that only changes.
+  scenario: getTotalAndSendBill() returns the total but also emails the customer, so calling it twice sends two bills. You split it into getTotal() and sendBill().
+  long: This function both answers a question and does something with side effects; make one function that just answers and another that just does.
+  prompt: '"Separate the query from the modifier: findMiscreant() should only return the name, and alerting should be its own function."'
+  related: [split-phase, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.); based on Bertrand Meyer's command-query separation
+  alt: One function that reads and sends becomes a safe read-only function and a separate action
+  art:
+    kind: code
+    panels:
+      - title: reads AND acts
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: red, hl: red, label: getTotalAndBill()}
+          - {w: 0.4, i: 1, label: sum lines}
+          - {w: 0.4, i: 1, tone: red, label: send email}
+          - {w: 0.4, i: 1, label: return total}
+      - title: separated
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: green, label: getTotal()}
+          - {w: 0.25, i: 1, label: safe to repeat}
+          - {gap: true}
+          - {w: 0.3, tone: accent, label: sendBill()}
+          - {w: 0.25, i: 1, label: has an effect}
+
+- id: replace-error-code-with-exception
+  term: replace error code with exception
+  def: Stop returning special values like -1 to signal failure, and throw an exception that callers cannot silently ignore.
+  scenario: save() returns -1 or -2 on failure, and half the callers never check. You make it throw SaveError, so a forgotten check can no longer hide a failure.
+  long: Instead of returning a magic number when it fails and hoping every caller checks it, make it throw an error.
+  prompt: '"Replace the -1 error codes in save() with a thrown SaveError and update the callers."'
+  related: [introduce-assertion, replace-magic-number-with-constant]
+  source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
+  alt: Every caller checking for -1 is replaced by one place that catches a thrown error
+  art:
+    kind: code
+    panels:
+      - title: error codes
+        title_tone: red
+        lines:
+          - {w: 0.3, label: r = save()}
+          - {w: 0.3, tone: red, label: if r == -1}
+          - {w: 0.3, tone: red, label: if r == -2}
+          - {gap: true}
+          - {w: 0.3, label: r = save()}
+          - {w: 0.3, tone: red, hl: red, label: forgot to check}
+      - title: exception
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: ink, label: try}
+          - {w: 0.3, i: 1, label: save()}
+          - {w: 0.3, i: 1, label: save()}
+          - {w: 0.3, tone: accent, hl: accent, label: catch SaveError}
+
+- id: introduce-assertion
+  term: introduce assertion
+  def: Add a check that states an assumption the code relies on, so it fails loudly the moment the assumption is broken.
+  scenario: The discount code assumes the rate is never negative but nothing says so. You add assert(rate &gt;= 0) at the top, and a bad value now fails right there instead of corrupting a bill later.
+  long: Write down the thing this code assumes is always true as a check that blows up if it's ever false.
+  prompt: '"Introduce an assertion that the cart is non-empty at the top of checkout()."'
+  related: [replace-nested-conditional-with-guard-clauses, replace-error-code-with-exception, invariant]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: An assert line at the top of a function flashes red when a bad value arrives
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: state the assumption
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: ink, label: applyDiscount(rate)}
+          - {w: 0.25, i: 1, tone: accent, hl: accent, label: "assert rate >= 0"}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1}
+          - {w: 0.3, i: 1, tone: red, label: "rate = -5 fails at the assert", anim: {preset: blink}}
+
+- id: remove-dead-code
+  term: remove dead code
+  def: Delete code that never runs or whose result is never used, instead of leaving it in "just in case".
+  scenario: A legacy export function has had no callers for two years and a commented-out block sits below it. You delete both; version control remembers them if anyone ever needs them.
+  long: Get rid of the code that nothing calls anymore; don't comment it out, just delete it, it's in the history.
+  prompt: '"Remove dead code: delete unused exports and the commented-out block in utils.ts."'
+  related: [boy-scout-rule, inline-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Lines marked as never called fade away, leaving shorter code
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: delete what never runs
+        title_tone: accent
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.5, i: 1}
+          - {w: 0.4, tone: red, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.5, i: 1, tone: red, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.4, tone: red, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.6, tone: ink}
+          - {w: 0.5, i: 1}
+
+- id: preparatory-refactoring
+  term: preparatory refactoring
+  def: Reshape the existing code first so that the feature you're about to add becomes simple to add.
+  scenario: Adding a new payment method would mean touching six tangled switches. You first collapse them into one place, merge that, and the feature becomes a ten-line change.
+  long: Before building the feature, clean up the code around it so the feature itself is easy, and do that cleanup as a separate step.
+  prompt: '"Do a preparatory refactoring first: pull the shipping rules into one module, then add the new carrier in a separate commit."'
+  contrast: "<b>vs boy scout rule:</b> preparatory refactoring is cleanup aimed at the change you're about to make. The boy scout rule is small opportunistic tidying of whatever you touch."
+  related: [refactoring, boy-scout-rule, parallel-change]
+  source: 'Kent Beck: "Make the change easy (warning: this may be hard), then make the easy change."'
+  alt: A longer refactor window comes first, then a short feature window
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: refactor
+        windows: [{from: 0.3, to: 3.8, label: make the change easy}]
+        dots: [3.8]
+        kind: check
+        tone: green
+      - label: feature
+        windows: [{from: 4.0, to: 5.4, label: easy change}]
+        dots: [5.4]
+        kind: check
+        tone: green
+
+- id: boy-scout-rule
+  term: boy scout rule
+  def: Leave the code a little cleaner than you found it whenever you work in it.
+  scenario: While fixing a bug in a function, you also rename a confusing variable and delete an unused import nearby. The fix stays small and the area improves a bit each visit.
+  long: 'While you''re in here anyway, tidy up a little: small cleanups in the code you touch, nothing sweeping.'
+  prompt: '"Follow the boy scout rule in files you touch, but keep cleanups small and in a separate commit from the fix."'
+  contrast: "<b>vs preparatory refactoring:</b> the boy scout rule is small, opportunistic tidying. Preparatory refactoring is deliberate restructuring to make a specific change easy."
+  related: [preparatory-refactoring, remove-dead-code, rename-symbol]
+  source: Robert C. Martin, Clean Code (2008), after the scouts' rule "leave the campground cleaner than you found it"
+  alt: A bug fix line plus two small cleanups beside it
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: the fix
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.3, i: 1, tone: accent, hl: accent, label: bug fixed}
+          - {w: 0.4, i: 1, tone: muted, label: x (unclear name)}
+          - {w: 0.4, tone: muted, label: unused import}
+      - title: plus a little tidy
+        title_tone: green
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.3, i: 1, tone: accent, hl: accent, label: bug fixed}
+          - {w: 0.4, i: 1, tone: green, label: renamed, anim: {preset: pop}}
+          - {w: 0.4, tone: green, label: removed, anim: {preset: pop, delay: 0.3}}
+
+- id: codemod
+  term: codemod (mechanical change)
+  def: A script that rewrites code automatically across many files, usually by editing the syntax tree instead of plain text.
+  scenario: An old API call appears in 800 files. Instead of editing them by hand, you write a codemod that finds every call and rewrites it to the new form, then review the diff.
+  long: Write a script that makes this same change in every file automatically, rather than editing them one by one.
+  prompt: '"Write a codemod that rewrites every oldFetch(url) call to request.get(url), run it, and show me the diff."'
+  related: [rename-symbol, change-function-signature, parallel-change]
+  alt: One script sends the same edit out to many files at once
+  art:
+    kind: flow
+    h: 180
+    L: 2
+    nodes:
+      - {id: s, label: "codemod\nscript", x: 14, y: 64, w: 90, h: 52, tone: accent, stroke: accent}
+      - {id: a, label: file 1, x: 230, y: 6, w: 96, h: 32}
+      - {id: b, label: file 2, x: 230, y: 52, w: 96, h: 32}
+      - {id: c, label: file 3, x: 230, y: 98, w: 96, h: 32}
+      - {id: d, label: "file 800", x: 230, y: 144, w: 96, h: 32}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: s, to: b, dots: 1}
+      - {from: s, to: c, dots: 1}
+      - {from: s, to: d, dots: 1}
+
+- id: parallel-change
+  term: parallel change (expand/contract)
+  def: Change an interface in three safe steps, adding the new form beside the old, moving every user over, then removing the old.
+  scenario: You want to rename a column used by three services. First add the new column and write both, then switch each reader to it, then drop the old column once nothing uses it.
+  long: Don't change it in one breaking step. Add the new version alongside the old, move everyone over, and only then delete the old one.
+  prompt: '"Use parallel change: add the new field next to the old one, migrate callers, and remove the old field in a later PR."'
+  related: [online-schema-migration, change-function-signature, preparatory-refactoring]
+  source: Danilo Sato, "ParallelChange" (martinfowler.com, 2014)
+  alt: The old form and new form overlap during a migrate phase between expand and contract
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - label: old field
+        windows: [{from: 0.2, to: 4.6, tone: muted}]
+        dots: [4.6]
+        kind: cross
+      - label: new field
+        windows: [{from: 1.4, to: 5.8}]
+        dots: [1.4]
+        kind: check
+        tone: accent
+        labels: [{t: 1.4, text: expand}, {t: 3.0, text: migrate}, {t: 4.6, text: contract}]

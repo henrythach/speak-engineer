@@ -1,0 +1,968 @@
+category: "Code shape & API design"
+words:
+
+- id: cohesion
+  term: cohesion
+  def: How closely the things inside one module belong together and serve one purpose.
+  scenario: A file called utils holds date formatting, PDF export, tax rules and login checks. Every change touches it, and nobody can say what it is for.
+  long: Keep code that works on the same thing in the same place, and move unrelated stuff out, so each module has one clear job.
+  prompt: '"This module has low cohesion. Split the tax rules out of utils into their own module."'
+  contrast: "<b>vs coupling:</b> cohesion is about how well the inside of one module hangs together (want high). Coupling is about how much modules depend on each other (want low)."
+  related: [coupling, single-responsibility-principle, separation-of-concerns]
+  alt: A module of mixed unrelated parts next to a module whose parts are all about tax
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: low cohesion
+        h: 220
+        els:
+          - {p: box, x: 30, y: 20, w: 280, h: 180, fill: white, stroke: red, dashed: true}
+          - {p: chip, x: 50, y: 40, w: 120, h: 40, fill: white, stroke: muted, label: dates, size: 20}
+          - {p: chip, x: 180, y: 70, w: 110, h: 40, fill: red, stroke: red, label: PDF, size: 20}
+          - {p: chip, x: 60, y: 110, w: 100, h: 40, fill: white, stroke: ink, label: tax, size: 20, anim: {preset: shake}}
+          - {p: chip, x: 170, y: 140, w: 120, h: 40, fill: muted, stroke: muted, label: login, size: 20}
+      - kind: scene
+        title: high cohesion
+        h: 220
+        els:
+          - {p: box, x: 30, y: 20, w: 280, h: 180, fill: white, stroke: accent}
+          - {p: chip, x: 60, y: 40, w: 220, h: 40, fill: accent, stroke: accent, label: tax rates, size: 20}
+          - {p: chip, x: 60, y: 90, w: 220, h: 40, fill: accent, stroke: accent, label: tax rules, size: 20, anim: {preset: pulse}}
+          - {p: chip, x: 60, y: 140, w: 220, h: 40, fill: accent, stroke: accent, label: tax totals, size: 20}
+
+- id: coupling
+  term: coupling
+  def: How much one module depends on the details of another, so that changing one forces changes in the other.
+  scenario: Renaming a column in the orders table breaks the email templates, the reports and the mobile app, because they all read that table directly.
+  long: These parts know too much about each other's insides, so you can't change one without breaking the others; make them talk through a small, stable connection.
+  prompt: '"Reduce coupling: the email service should get an Order object, not query the orders table."'
+  contrast: "<b>vs cohesion:</b> coupling is between modules (keep it loose). Cohesion is within a module (keep it high). Good design: high cohesion, low coupling."
+  related: [cohesion, information-hiding, law-of-demeter]
+  alt: Two modules joined by many wires versus two modules joined by one line through an interface
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: tight
+        h: 180
+        nodes:
+          - {id: a, label: A, x: 20, y: 40, w: 90, h: 100, size: 24}
+          - {id: b, label: B, x: 230, y: 40, w: 90, h: 100, size: 24}
+        edges:
+          - {from: a, to: b, offset: -36, tone: red, nohead: true, dots: 1, dot_tone: red}
+          - {from: a, to: b, offset: -12, tone: red, nohead: true}
+          - {from: b, to: a, offset: -12, tone: red, nohead: true, dots: 1, dot_tone: red}
+          - {from: a, to: b, offset: 36, tone: red, nohead: true}
+      - kind: flow
+        title: loose
+        h: 180
+        nodes:
+          - {id: a, label: A, x: 10, y: 40, w: 80, h: 100, size: 24}
+          - {id: i, label: interface, x: 120, y: 70, w: 100, h: 40, shape: pill, tone: accent, stroke: accent, size: 18}
+          - {id: b, label: B, x: 250, y: 40, w: 80, h: 100, size: 24}
+        edges:
+          - {from: a, to: i, dots: 1}
+          - {from: i, to: b, dots: 1}
+
+- id: separation-of-concerns
+  term: separation of concerns
+  def: Splitting a program so each part deals with one kind of problem, such as display, business rules or storage.
+  scenario: A button click handler builds SQL, checks discount rules and sets CSS classes, all in one 200-line function.
+  long: Keep the screen code, the rules about the business and the database code in separate places, so each can change without dragging the others along.
+  prompt: '"Separate concerns: the component renders, a service applies the discount rules, a repository talks to the database."'
+  source: Edsger W. Dijkstra, "On the role of scientific thought" (1974)
+  related: [single-responsibility-principle, cohesion, component]
+  alt: Three stacked layers, UI, rules and data, with requests flowing down through them
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: ui, label: UI (what it looks like), x: 80, y: 10, w: 180, h: 38}
+      - {id: rules, label: rules (what it means), x: 80, y: 72, w: 180, h: 38, tone: accent, stroke: accent}
+      - {id: data, label: data (where it lives), x: 80, y: 134, w: 180, h: 38, shape: db}
+    edges:
+      - {from: ui, to: rules, dots: 2}
+      - {from: rules, to: data, dots: 2}
+
+- id: single-responsibility-principle
+  term: single responsibility principle (SRP)
+  def: A module should have one reason to change, meaning it answers to one group of people or one concern.
+  scenario: The finance team asks for a new tax column, legal asks for new footer text and ops asks to email it instead of saving it. All three edits land in the same Report class.
+  long: This class gets changed for lots of unrelated reasons by different people; break it up so each piece only changes for one kind of reason.
+  prompt: '"Apply SRP: split Report into a calculator, a formatter and a sender."'
+  source: Robert C. Martin, the "S" in SOLID (early 2000s)
+  related: [cohesion, separation-of-concerns, interface-segregation]
+  alt: Three people all pulling on one Report box, versus three boxes with one person each
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: three reasons to change
+        h: 200
+        els:
+          - {p: person, x: 60, y: 14, tone: red}
+          - {p: person, x: 170, y: 14, tone: red}
+          - {p: person, x: 280, y: 14, tone: red}
+          - {p: arrow, x: 70, y: 60, x2: 140, y2: 116, tone: red}
+          - {p: arrow, x: 170, y: 60, x2: 170, y2: 112, tone: red}
+          - {p: arrow, x: 270, y: 60, x2: 200, y2: 116, tone: red}
+          - {p: box, x: 90, y: 120, w: 160, h: 56, fill: red, stroke: red, label: Report, size: 22, anim: {preset: shake}}
+      - kind: scene
+        title: one reason each
+        h: 200
+        els:
+          - {p: person, x: 60, y: 14, tone: accent}
+          - {p: person, x: 170, y: 14, tone: accent}
+          - {p: person, x: 280, y: 14, tone: accent}
+          - {p: arrow, x: 60, y: 60, x2: 60, y2: 112, tone: accent}
+          - {p: arrow, x: 170, y: 60, x2: 170, y2: 112, tone: accent}
+          - {p: arrow, x: 280, y: 60, x2: 280, y2: 112, tone: accent}
+          - {p: box, x: 14, y: 120, w: 92, h: 56, fill: accent, stroke: accent, label: calc, size: 20}
+          - {p: box, x: 124, y: 120, w: 92, h: 56, fill: accent, stroke: accent, label: format, size: 20}
+          - {p: box, x: 234, y: 120, w: 92, h: 56, fill: accent, stroke: accent, label: send, size: 20}
+
+- id: encapsulation
+  term: encapsulation
+  def: Bundling data with the code that changes it, and letting outsiders change it only through that code.
+  scenario: Three different screens set account.balance directly, and one of them forgets to record a transaction, so the books no longer add up.
+  long: Don't let other code poke at this object's fields; make them private and give it methods like deposit() that keep its rules intact.
+  prompt: '"Encapsulate the balance: make it private and only change it through deposit() and withdraw()."'
+  contrast: "<b>vs information hiding:</b> encapsulation is the mechanism (data and its methods in one capsule, fields private). Information hiding is the goal: keep design decisions that may change out of everyone else's sight."
+  related: [information-hiding, invariant, tell-dont-ask]
+  alt: Caller reaches balance only through deposit(); a direct line to balance is blocked
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: wall, label: "", x: 120, y: 12, w: 212, h: 146, tone: none, stroke: accent, dashed: true}
+      - {id: you, label: caller, x: 8, y: 66, w: 78, h: 40}
+      - {id: m, label: deposit(), x: 140, y: 30, w: 92, h: 36, shape: pill, tone: accent, stroke: accent}
+      - {id: s, label: balance, x: 246, y: 96, w: 76, h: 40, tone: muted}
+    edges:
+      - {from: you, to: m, dots: 1}
+      - {from: m, to: s, dots: 1}
+      - {from: you, to: s, blocked: true, tone: red, ly: 18, label: "account.balance = 0", label_tone: red}
+    notes:
+      - {x: 326, y: 28, text: object, anchor: end, tone: accent, weight: 700}
+
+- id: information-hiding
+  term: information hiding
+  def: Designing a module so the decisions most likely to change are kept inside it, invisible to the code that uses it.
+  scenario: The cache switches from local files to a network key-value store. Only one module changes, because callers only ever saw get(key) and put(key, value).
+  long: Hide how this works behind a small interface, so we can change the storage format or algorithm later without anyone else noticing.
+  prompt: '"Hide the file format behind the store module; callers should not know it is JSON on disk."'
+  source: David Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (1972)
+  contrast: "<b>vs encapsulation:</b> encapsulation is a language mechanism (private fields). Information hiding is the design choice of what to keep secret, and it works even without private fields."
+  related: [encapsulation, deep-module, leaky-abstraction]
+  alt: An iceberg; callers see get and put above the waterline, the format, retries and cache sit hidden below
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: chip, x: 110, y: 18, w: 120, h: 30, fill: accent, stroke: accent, label: "get() · put()", size: 12}
+      - {p: text, x: 244, y: 38, label: what callers see, tone: accent, size: 10}
+      - {p: line, x: 10, y: 62, x2: 330, y2: 62, tone: accent, sw: 1.5, dashed: true}
+      - {p: path, d: "M110 48 L60 160 L280 160 L230 48", tone: line, fill: muted}
+      - {p: text, x: 170, y: 92, label: file format, tone: muted, anchor: middle, size: 11, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 114, label: retries · locking, tone: muted, anchor: middle, size: 11, anim: {preset: pulse, delay: 0.6}}
+      - {p: text, x: 170, y: 136, label: cache eviction, tone: muted, anchor: middle, size: 11, anim: {preset: pulse, delay: 1.2}}
+      - {p: text, x: 16, y: 176, label: hidden decisions can change freely, size: 10}
+
+- id: leaky-abstraction
+  term: leaky abstraction
+  def: An abstraction whose hidden details still show through, so callers have to understand what it was meant to hide.
+  scenario: The file API looks like it saves to local disk, but because it secretly hits the network, callers have to handle random timeouts and retries anyway.
+  long: This wrapper is supposed to hide the details, but they still show through in its errors and slowness, so users end up needing to know what's underneath.
+  prompt: '"The storage wrapper leaks: it throws raw network errors. Translate them into StorageUnavailable."'
+  source: Joel Spolsky, "The Law of Leaky Abstractions" (2002)
+  related: [information-hiding, deep-module, escape-hatch]
+  alt: A neat save(file) box with red details dripping out of the bottom
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: box, x: 80, y: 24, w: 180, h: 56, fill: accent, stroke: accent, label: save(file), size: 14}
+      - {p: text, x: 170, y: 16, label: looks simple, tone: accent, anchor: middle, size: 10}
+      - {p: dot, x: 130, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30}}
+      - {p: dot, x: 170, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30, delay: 0.8}}
+      - {p: dot, x: 210, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30, delay: 1.6}}
+      - {p: text, x: 170, y: 158, label: network timeout · retry · 503, tone: red, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 170, y: 174, label: details callers had to learn anyway, anchor: middle, size: 10}
+
+- id: deep-module
+  term: deep module
+  def: A module with a small, simple interface that hides a lot of useful work behind it.
+  scenario: A file API offers just open, read, write and close, yet handles caching, permissions and disk layout. A different module wraps one line of code in three classes and five methods.
+  long: Give it a small, easy interface that does a lot of work for the caller, rather than many thin layers that each expose almost as much as they hide.
+  prompt: '"Make this a deep module: one export(report, format) call instead of six setup methods."'
+  source: John Ousterhout, A Philosophy of Software Design (2018)
+  contrast: "<b>vs shallow module:</b> a shallow module's interface is nearly as complex as what it does, so it adds cost without hiding much."
+  related: [information-hiding, api-surface-area, leaky-abstraction]
+  alt: Shallow module, a wide interface on a thin body, beside a deep module, a narrow interface on a tall body
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: shallow
+        h: 220
+        els:
+          - {p: box, x: 30, y: 40, w: 280, h: 30, fill: red, stroke: red, label: interface, size: 18}
+          - {p: box, x: 30, y: 70, w: 280, h: 36, fill: muted, stroke: line}
+          - {p: text, x: 170, y: 140, label: lots to learn, tone: red, anchor: middle, size: 20}
+          - {p: text, x: 170, y: 168, label: little done for you, tone: red, anchor: middle, size: 20}
+      - kind: scene
+        title: deep
+        h: 220
+        els:
+          - {p: box, x: 120, y: 20, w: 100, h: 30, fill: accent, stroke: accent, label: interface, size: 18, anim: {preset: pulse}}
+          - {p: box, x: 50, y: 50, w: 240, h: 160, fill: muted, stroke: line}
+          - {p: text, x: 170, y: 120, label: lots of work, tone: ink, anchor: middle, size: 20}
+          - {p: text, x: 170, y: 148, label: hidden inside, tone: ink, anchor: middle, size: 20}
+
+- id: interface-segregation
+  term: interface segregation
+  def: Split a big interface into small ones, so no client has to depend on methods it doesn't use.
+  scenario: A simple printer class must implement scan(), fax() and staple(), throwing "not supported" from each, because the one Machine interface demands all four.
+  long: Break this huge interface into smaller ones by role, so each class only promises what it actually does and each caller only sees what it needs.
+  prompt: '"Segregate the Machine interface into Printable, Scannable and Faxable."'
+  source: Robert C. Martin, the "I" in SOLID
+  related: [single-responsibility-principle, api-surface-area, liskov-substitution]
+  alt: One fat interface forcing a printer to stub methods, versus small role interfaces
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: one fat interface
+        h: 200
+        nodes:
+          - {id: i, label: "print · scan\nfax · staple", x: 60, y: 14, w: 220, h: 70, size: 20}
+          - {id: c, label: Printer, x: 90, y: 130, w: 160, h: 44, size: 20, tone: red, stroke: red}
+        edges:
+          - {from: c, to: i, tone: red}
+        notes:
+          - {x: 270, y: 116, text: stubs 3, tone: red, size: 18, weight: 700}
+      - kind: flow
+        title: small role interfaces
+        h: 200
+        nodes:
+          - {id: p, label: print, x: 10, y: 20, w: 96, h: 50, size: 20, tone: accent, stroke: accent}
+          - {id: s, label: scan, x: 122, y: 20, w: 96, h: 50, size: 20, tone: accent, stroke: accent}
+          - {id: f, label: fax, x: 234, y: 20, w: 96, h: 50, size: 20, tone: accent, stroke: accent}
+          - {id: c1, label: Printer, x: 10, y: 130, w: 96, h: 44, size: 18}
+          - {id: c2, label: Scanner, x: 122, y: 130, w: 96, h: 44, size: 18}
+        edges:
+          - {from: c1, to: p, dots: 1}
+          - {from: c2, to: s, dots: 1}
+
+- id: dependency-inversion
+  term: dependency inversion
+  def: High-level code depends on an abstraction it owns, and low-level details implement that abstraction, instead of the high-level code depending on the details.
+  scenario: The billing rules import the database driver directly, so you can't test billing without a database or move to another store without rewriting billing.
+  long: Make the important business code define the interface it needs, and have the database code plug into that, so the business code never points at the database.
+  prompt: '"Invert the dependency: billing defines an InvoiceRepository interface, and the SQL adapter implements it."'
+  source: Robert C. Martin, the "D" in SOLID (1996)
+  contrast: "<b>vs dependency injection:</b> inversion is about which way the source-code arrows point (details depend on policy). Injection is just the technique of passing a dependency in from outside."
+  related: [dependency-injection, coupling, open-closed-principle]
+  alt: Billing points at a repository interface; the SQL adapter points up at the same interface
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: p, label: "Billing\n(policy)", x: 14, y: 20, w: 110, h: 46}
+      - {id: i, label: "Repository\n(interface)", x: 200, y: 20, w: 126, h: 46, tone: accent, stroke: accent}
+      - {id: d, label: "SQL adapter\n(detail)", x: 200, y: 116, w: 126, h: 46}
+    edges:
+      - {from: p, to: i, dots: 1, label: uses}
+      - {from: d, to: i, dashed: true, label: implements, lx: -34, ly: 4, dots: 1}
+    notes:
+      - {x: 14, y: 120, text: both point at, size: 10}
+      - {x: 14, y: 134, text: the abstraction, size: 10}
+
+- id: dependency-injection
+  term: dependency injection
+  def: Passing the things a piece of code needs (clock, database, HTTP client) in from outside instead of having it create them itself.
+  scenario: A function calls new Date() inside, so its tests fail at midnight. If the clock were handed in, the test could pass a fixed time.
+  long: Don't build the database client inside this class; take it as a constructor argument so tests and other callers can hand in a different one.
+  prompt: '"Inject the clock into ReminderService so tests can pass a fake one."'
+  contrast: "<b>vs dependency inversion:</b> injection is the mechanic (pass it in). Inversion is the design rule (depend on an abstraction you own). You can inject without inverting."
+  related: [dependency-inversion, pure-function, determinism]
+  alt: A real clock and a fake clock can both be passed into the same service
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: real, label: real clock, x: 10, y: 20, w: 100, h: 40}
+      - {id: fake, label: "fake clock\n(9:00 fixed)", x: 10, y: 106, w: 100, h: 44, tone: accent, stroke: accent}
+      - {id: svc, label: "ReminderService\n(clock)", x: 192, y: 58, w: 136, h: 50}
+    edges:
+      - {from: real, to: svc, dashed: true, label: in production, lx: 6, ly: -8}
+      - {from: fake, to: svc, dots: 2, label: in tests, label_tone: accent, lx: 6, ly: 16}
+    notes:
+      - {x: 260, y: 140, text: handed in, anchor: middle, size: 10}
+      - {x: 260, y: 154, text: not created inside, anchor: middle, size: 10}
+
+- id: pure-function
+  term: pure function
+  def: A function whose result depends only on its inputs and that changes nothing outside itself.
+  scenario: calculateTotal(items, taxRate) gives the same answer every time for the same items, reads no globals and writes nothing, so it can be tested with one line.
+  long: Make this function take everything it needs as arguments and just return a result, without touching the database, globals, clock or anything else.
+  prompt: '"Make the price calculation a pure function and move the database write to the caller."'
+  contrast: "<b>vs idempotent:</b> a pure function has no side effects at all. An idempotent operation may have effects, but repeating it doesn't add more."
+  related: [side-effect, determinism, memoization]
+  alt: Inputs go in, one output comes out, and a line to the database is blocked
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: in, label: "2, 3", x: 10, y: 40, w: 70, h: 36, shape: pill}
+      - {id: f, label: add, x: 135, y: 28, w: 70, h: 60, shape: circle, tone: accent, stroke: accent}
+      - {id: out, label: "5", x: 260, y: 40, w: 70, h: 36, shape: pill, tone: accent, stroke: accent}
+      - {id: db, label: DB, x: 145, y: 120, w: 50, h: 40, shape: db, tone: muted}
+    edges:
+      - {from: in, to: f, dots: 1}
+      - {from: f, to: out, dots: 1}
+      - {from: f, to: db, blocked: true, tone: red}
+    notes:
+      - {x: 220, y: 136, text: same in → same out, size: 10}
+      - {x: 220, y: 150, text: no outside changes, size: 10}
+
+- id: side-effect
+  term: side effect
+  def: Anything a function does besides returning a value, like writing to a database, changing a global, logging or sending email.
+  scenario: Calling getUser() also updates a last-seen timestamp and fires an analytics event, so a harmless-looking read changes data.
+  long: This function does more than give back an answer; it also changes something out in the world, which callers can't see from its name or signature.
+  prompt: '"getUser() has a hidden side effect. Move the last-seen update into its own markSeen() call."'
+  related: [pure-function, command-query-separation, idempotence]
+  alt: A function returns its value, while red arrows fly out to a database, a log and an email
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: f, label: getUser(), x: 20, y: 66, w: 100, h: 44, tone: accent, stroke: accent}
+      - {id: r, label: returns user, x: 200, y: 8, w: 126, h: 36, shape: pill}
+      - {id: db, label: DB write, x: 200, y: 70, w: 126, h: 36, tone: red, stroke: red}
+      - {id: em, label: analytics event, x: 200, y: 132, w: 126, h: 36, tone: red, stroke: red}
+    edges:
+      - {from: f, to: r, dots: 1}
+      - {from: f, to: db, dots: 1, tone: red, dot_tone: red}
+      - {from: f, to: em, dots: 1, tone: red, dot_tone: red}
+    notes:
+      - {x: 70, y: 132, text: "the extra effects", tone: red, anchor: middle, size: 10, weight: 700}
+
+- id: command-query-separation
+  term: command-query separation (CQS)
+  def: Every method either answers a question (query, no changes) or does something (command, no answer), never both.
+  scenario: stack.pop() both removes and returns the top item, so a debugger that evaluates it to "just look" silently changes the stack.
+  long: Have methods that only read and return, and separate methods that only change things, so asking a question can never change state by accident.
+  prompt: '"Follow CQS: split nextId() into peekNextId() and reserveId()."'
+  source: Bertrand Meyer, Object-Oriented Software Construction (1988)
+  contrast: "<b>vs CQRS:</b> CQS is a rule for single methods. CQRS applies the same split to whole models or services, with separate read and write sides."
+  related: [side-effect, cqrs, tell-dont-ask]
+  alt: A query returns a value and leaves state unchanged; a command changes state and returns nothing
+  art:
+    kind: split
+    title_tones: [accent, ink]
+    panels:
+      - kind: flow
+        title: query
+        h: 200
+        nodes:
+          - {id: c, label: balance(), x: 10, y: 60, w: 130, h: 60, size: 20}
+          - {id: s, label: state, x: 220, y: 60, w: 110, h: 60, size: 20, tone: muted}
+        edges:
+          - {from: c, to: s, offset: -14, dots: 1}
+          - {from: s, to: c, offset: -14, dots: 1}
+        notes:
+          - {x: 180, y: 50, text: "→ 42", anchor: middle, size: 20, tone: accent, weight: 700}
+          - {x: 170, y: 176, text: answers · changes nothing, anchor: middle, size: 18, tone: accent, weight: 700}
+      - kind: flow
+        title: command
+        h: 200
+        nodes:
+          - {id: c, label: deposit(5), x: 10, y: 60, w: 130, h: 60, size: 20}
+          - {id: s, label: state, x: 220, y: 60, w: 110, h: 60, size: 20, tone: accent, stroke: accent, anim: {preset: pulse}}
+        edges:
+          - {from: c, to: s, dots: 1}
+        notes:
+          - {x: 170, y: 176, text: changes · answers nothing, anchor: middle, size: 18, tone: ink, weight: 700}
+
+- id: guard-clause
+  term: guard clause
+  def: A check at the top of a function that returns or throws early for bad or trivial cases, so the main logic isn't nested inside if-blocks.
+  scenario: The real work of a function sits five if-statements deep, and the else branches for each failure are 40 lines further down.
+  long: Handle the bad cases first and bail out right away, so the normal path runs straight down the function without all the nesting.
+  prompt: '"Flatten this with guard clauses: return early if the user is null or the cart is empty."'
+  contrast: "<b>vs early return:</b> early return is the general move of leaving a function before the end. A guard clause is the specific use of it to reject preconditions up front."
+  related: [fail-fast, precondition, happy-path]
+  alt: Deeply nested code beside flat code with early returns at the top
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: nested
+        title_tone: red
+        lines:
+          - {w: .5}
+          - {w: .55, i: 1}
+          - {w: .55, i: 2}
+          - {w: .5, i: 3}
+          - {w: .6, i: 4, tone: ink, hl: accent}
+          - {w: .4, i: 3, tone: red}
+          - {w: .4, i: 2, tone: red}
+          - {w: .4, i: 1, tone: red}
+      - title: guard clauses
+        title_tone: accent
+        lines:
+          - {w: .5}
+          - {w: .45, i: 1, tone: red, label: return}
+          - {w: .45, i: 1, tone: red, label: return}
+          - {gap: true}
+          - {w: .8, i: 1, tone: ink, hl: accent, anim: {preset: pulse}}
+          - {w: .7, i: 1, tone: ink}
+          - {w: .6, i: 1, tone: ink}
+
+- id: boolean-trap
+  term: boolean trap
+  def: A function that takes bare true/false arguments, so call sites can't be read without looking up what each flag means.
+  scenario: You see save(doc, true, false) in a review and have to open the definition to learn it means "overwrite, don't notify".
+  long: Don't pass bare true/false flags; use named options or separate functions so the call says what it does.
+  prompt: '"Fix the boolean trap: replace save(doc, true, false) with save(doc, { overwrite: true, notify: false })."'
+  contrast: "<b>vs flag argument:</b> a flag argument is the cause, a boolean that switches what a function does. The boolean trap is the result at the call site: a row of unreadable trues and falses."
+  related: [intention-revealing-name, principle-of-least-surprise, api-surface-area]
+  alt: "save(doc, true, false) with question marks, then the same call with named options"
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 170, y: 46, label: "save(doc, true, false)", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 72, label: "which is which?", tone: red, size: 12, anchor: middle, anim: {preset: blink}}
+      - {p: arrow, x: 170, y: 82, x2: 170, y2: 104, tone: muted}
+      - {p: chip, x: 10, y: 114, w: 320, h: 34, fill: accent, stroke: accent, label: "save(doc, { overwrite: true, notify: false })", size: 12, anim: {preset: fadein, at: 0.35}}
+
+- id: fluent-interface
+  term: fluent interface
+  def: An API where each call returns an object you can keep calling on, so a setup reads like a sentence.
+  scenario: Instead of eight separate setter lines, a query is written as query.from("users").where("active").orderBy("name").limit(10).
+  long: Make each method return the builder so the calls can be chained in one readable line instead of many separate statements.
+  prompt: '"Give the email builder a fluent interface: to().subject().body().send()."'
+  source: Martin Fowler and Eric Evans (2005)
+  related: [api-surface-area, pit-of-success, deep-module]
+  alt: Four method chips chained left to right, each passing the object on
+  art:
+    kind: scene
+    h: 140
+    L: 3.2
+    els:
+      - {p: chip, x: 6, y: 50, w: 70, h: 30, fill: white, stroke: ink, label: from(), size: 11, anim: {preset: pop, L: 3.2}}
+      - {p: arrow, x: 78, y: 65, x2: 90, y2: 65, tone: accent}
+      - {p: chip, x: 92, y: 50, w: 74, h: 30, fill: white, stroke: ink, label: where(), size: 11, anim: {preset: pop, L: 3.2, delay: 0.4}}
+      - {p: arrow, x: 168, y: 65, x2: 180, y2: 65, tone: accent}
+      - {p: chip, x: 182, y: 50, w: 80, h: 30, fill: white, stroke: ink, label: orderBy(), size: 11, anim: {preset: pop, L: 3.2, delay: 0.8}}
+      - {p: arrow, x: 264, y: 65, x2: 272, y2: 65, tone: accent}
+      - {p: chip, x: 274, y: 50, w: 60, h: 30, fill: accent, stroke: accent, label: limit(), size: 11, anim: {preset: pop, L: 3.2, delay: 1.2}}
+      - {p: text, x: 170, y: 32, label: each call returns the query, tone: accent, anchor: middle, size: 10.5}
+      - {p: text, x: 170, y: 112, label: reads like one sentence, anchor: middle, size: 10.5}
+
+- id: dry
+  term: DRY (don't repeat yourself)
+  def: Every piece of knowledge, like a rule or a constant, should live in one place in the code.
+  scenario: The 20% tax rate is typed in four files. It changes to 21%, three get updated, and invoices disagree with the checkout.
+  long: This same rule is written out in several places; put it in one spot and have everything use that, so a change only has to happen once.
+  prompt: '"DRY up the tax rate: one constant in pricing, imported everywhere."'
+  source: Andy Hunt and Dave Thomas, The Pragmatic Programmer (1999)
+  contrast: "<b>vs rule of three:</b> DRY says knowledge should live once. The rule of three warns not to merge look-alike code too early; similar-looking code is not always the same knowledge."
+  related: [rule-of-three, single-source-of-truth, cohesion]
+  alt: Four copies of the tax rate, one drifting out of sync, versus one shared constant used by four callers
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: repeated
+        h: 210
+        els:
+          - {p: chip, x: 40, y: 20, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
+          - {p: chip, x: 40, y: 66, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
+          - {p: chip, x: 40, y: 112, w: 260, h: 36, fill: red, stroke: red, label: "price × 0.21", size: 20, anim: {preset: shake}}
+          - {p: chip, x: 40, y: 158, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
+      - kind: flow
+        title: one place
+        h: 210
+        nodes:
+          - {id: t, label: TAX_RATE, x: 190, y: 80, w: 140, h: 50, size: 20, tone: accent, stroke: accent}
+          - {id: a, label: cart, x: 10, y: 10, w: 100, h: 40, size: 18}
+          - {id: b, label: invoice, x: 10, y: 85, w: 100, h: 40, size: 18}
+          - {id: c, label: report, x: 10, y: 160, w: 100, h: 40, size: 18}
+        edges:
+          - {from: a, to: t, dots: 1}
+          - {from: b, to: t, dots: 1}
+          - {from: c, to: t, dots: 1}
+
+- id: yagni
+  term: YAGNI (you aren't gonna need it)
+  def: Don't build a feature or a flexibility until there is a real, present need for it.
+  scenario: The task is "export to CSV". The pull request also adds a plugin system for PDF, XML and future formats that nobody has asked for.
+  long: Only build what's needed right now; skip the hooks and options for imagined future cases, since they cost time and usually guess wrong.
+  prompt: '"YAGNI: just the CSV export, no format plugin system."'
+  source: Extreme Programming, Ron Jeffries and Kent Beck (late 1990s)
+  contrast: "<b>vs KISS:</b> YAGNI says don't build it yet. KISS says whatever you do build, build it the simple way."
+  related: [kiss, premature-optimization, rule-of-three]
+  alt: CSV export built and checked; PDF, XML and plugin boxes fade away crossed out
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 60, w: 110, h: 50, fill: accent, stroke: accent, label: CSV export, size: 12}
+      - {p: check, x: 130, y: 60, tone: green}
+      - {p: text, x: 75, y: 130, label: needed now, tone: accent, anchor: middle, size: 10.5, weight: 700}
+      - {p: box, x: 180, y: 16, w: 140, h: 32, fill: white, stroke: muted, dashed: true, label: PDF export, size: 11, anim: {preset: fadeout, at: 0.4}}
+      - {p: box, x: 180, y: 62, w: 140, h: 32, fill: white, stroke: muted, dashed: true, label: XML export, size: 11, anim: {preset: fadeout, at: 0.5}}
+      - {p: box, x: 180, y: 108, w: 140, h: 32, fill: white, stroke: muted, dashed: true, label: plugin system, size: 11, anim: {preset: fadeout, at: 0.6}}
+      - {p: text, x: 250, y: 160, label: maybe someday → not now, tone: red, anchor: middle, size: 10.5}
+
+- id: kiss
+  term: KISS (keep it simple)
+  def: Prefer the simplest design that solves the problem; complexity has to earn its place.
+  scenario: To store three settings, the draft adds a config service, a cache layer and an event bus, when a plain file read once at startup would do.
+  long: Do this the most straightforward way that works; don't add layers, patterns or abstractions unless there's a concrete reason.
+  prompt: '"Keep it simple: a plain function and a dictionary, no framework."'
+  source: "Usually attributed to engineer Kelly Johnson (1960s)"
+  related: [yagni, deep-module, orthogonality]
+  alt: A tangle of boxes and arrows versus three boxes in a straight line
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: clever
+        h: 200
+        nodes:
+          - {id: a, label: "", x: 20, y: 20, w: 60, h: 40}
+          - {id: b, label: "", x: 140, y: 10, w: 60, h: 40}
+          - {id: c, label: "", x: 260, y: 30, w: 60, h: 40}
+          - {id: d, label: "", x: 40, y: 130, w: 60, h: 40}
+          - {id: e, label: "", x: 150, y: 100, w: 60, h: 40}
+          - {id: f, label: "", x: 260, y: 140, w: 60, h: 40}
+        edges:
+          - {from: a, to: c, tone: red}
+          - {from: a, to: e, tone: red, dots: 1, dot_tone: red}
+          - {from: b, to: d, tone: red}
+          - {from: c, to: d, tone: red, dots: 1, dot_tone: red}
+          - {from: e, to: f, tone: red}
+          - {from: f, to: b, tone: red}
+          - {from: d, to: f, tone: red}
+      - kind: flow
+        title: simple
+        h: 200
+        nodes:
+          - {id: a, label: read, x: 10, y: 75, w: 90, h: 50, size: 20}
+          - {id: b, label: fix, x: 125, y: 75, w: 90, h: 50, size: 20, tone: accent, stroke: accent}
+          - {id: c, label: save, x: 240, y: 75, w: 90, h: 50, size: 20}
+        edges:
+          - {from: a, to: b, dots: 1}
+          - {from: b, to: c, dots: 1}
+
+- id: rule-of-three
+  term: rule of three
+  def: Tolerate code duplication once; when the same thing shows up a third time, extract the shared abstraction.
+  scenario: Two report screens have similar filtering code. Someone wants to build a generic filter framework now, before the third screen shows what actually varies.
+  long: Wait until we've seen the same pattern three times before abstracting it, so we know which parts really are shared.
+  prompt: '"Leave the duplication for now; rule of three. We''ll extract once a third report needs it."'
+  source: Don Roberts, quoted in Martin Fowler's Refactoring (1999)
+  related: [dry, yagni, make-the-change-easy]
+  alt: First use written, second copied, third triggers extraction
+  art:
+    kind: timeline
+    L: 6
+    rowh: 40
+    tracks:
+      - {label: 1st use, dots: [1], labels: [{t: 1, text: write it}]}
+      - {label: 2nd use, dots: [2.6], tone: muted, labels: [{t: 2.6, text: copy it}]}
+      - label: 3rd use
+        kind: check
+        tone: accent
+        dots: [4.4]
+        windows: [{from: 3.9, to: 5.6, label: extract it}]
+
+- id: orthogonality
+  term: orthogonality
+  def: Parts are orthogonal when you can change one without affecting the others, like independent dials.
+  scenario: Turning on verbose logging also changes the retry behaviour, because both read the same "debug" flag.
+  long: Make these settings independent, so changing one never secretly changes another and they can be combined freely.
+  prompt: '"Make logging and retries orthogonal: separate config keys, no shared debug flag."'
+  source: Andy Hunt and Dave Thomas, The Pragmatic Programmer (1999)
+  related: [coupling, separation-of-concerns, kiss]
+  alt: Two axes, logging and retries; a dot moves along one axis while the other stays still
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: arrow, x: 60, y: 150, x2: 320, y2: 150, tone: ink}
+      - {p: arrow, x: 60, y: 150, x2: 60, y2: 16, tone: ink}
+      - {p: text, x: 316, y: 170, label: logging level, anchor: end, size: 10.5, tone: ink}
+      - {p: text, x: 70, y: 22, label: retry count, size: 10.5, tone: ink}
+      - {p: dot, x: 80, y: 150, r: 7, tone: accent, anim: {preset: move, dx: 200, hold: 30}}
+      - {p: dot, x: 60, y: 130, r: 7, tone: muted, anim: {preset: move, dy: -90, hold: 30, delay: 1.5}}
+      - {p: text, x: 190, y: 100, label: move one dial, anchor: middle, size: 10.5}
+      - {p: text, x: 190, y: 116, label: the other stays put, anchor: middle, size: 10.5}
+
+- id: composition-over-inheritance
+  term: composition over inheritance
+  def: Build behaviour by combining small objects that each do one thing, rather than by stacking up subclass hierarchies.
+  scenario: The class tree has Bird, FlyingBird, SwimmingBird and now needs FlyingSwimmingBird, and every new ability doubles the number of classes.
+  long: Instead of a deep chain of subclasses, give the object separate parts it holds and delegates to, so abilities can be mixed and swapped.
+  prompt: '"Prefer composition: give Duck a Flyer and a Swimmer instead of inheriting from FlyingSwimmingBird."'
+  source: Gamma, Helm, Johnson and Vlissides, Design Patterns (1994)
+  contrast: "<b>vs composition over configuration:</b> that is a component-API idea (let callers assemble pieces instead of passing many options). This one is about objects holding parts instead of subclassing."
+  related: [liskov-substitution, composition-over-configuration, open-closed-principle]
+  alt: A growing inheritance tree versus a Duck that holds swappable Fly, Swim and Quack parts
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: inheritance
+        h: 210
+        nodes:
+          - {id: b, label: Bird, x: 120, y: 6, w: 100, h: 40, size: 18}
+          - {id: f, label: Flying, x: 20, y: 82, w: 120, h: 40, size: 18}
+          - {id: s, label: Swimming, x: 200, y: 82, w: 120, h: 40, size: 18}
+          - {id: fs, label: FlyingSwimming, x: 70, y: 160, w: 200, h: 40, size: 18, tone: red, stroke: red, anim: {preset: shake}}
+        edges:
+          - {from: f, to: b}
+          - {from: s, to: b}
+          - {from: fs, to: f, tone: red}
+          - {from: fs, to: s, tone: red}
+      - kind: flow
+        title: composition
+        h: 210
+        nodes:
+          - {id: d, label: Duck, x: 110, y: 10, w: 120, h: 50, size: 22, tone: accent, stroke: accent}
+          - {id: a, label: Fly, x: 10, y: 140, w: 90, h: 44, size: 18}
+          - {id: b, label: Swim, x: 125, y: 140, w: 90, h: 44, size: 18}
+          - {id: c, label: Quack, x: 240, y: 140, w: 90, h: 44, size: 18, anim: {preset: pop}}
+        edges:
+          - {from: d, to: a, dots: 1}
+          - {from: d, to: b, dots: 1}
+          - {from: d, to: c, dots: 1}
+
+- id: liskov-substitution
+  term: Liskov substitution principle (LSP)
+  def: A subtype must work anywhere its parent type is expected, without surprising the code that uses it.
+  scenario: flyAll(birds) crashes because one of the birds is a Penguin whose fly() throws "penguins can't fly".
+  long: If this class claims to be a kind of that one, it has to honour the same promises, so code written for the parent never breaks when handed the child.
+  prompt: '"ReadOnlyList breaks LSP by throwing on add(). Don''t make it extend List; give it its own interface."'
+  source: Barbara Liskov, "Data Abstraction and Hierarchy" (1987); the "L" in SOLID
+  related: [interface-segregation, composition-over-inheritance, postcondition]
+  alt: flyAll sends birds onward; the sparrow passes, the penguin is blocked
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: c, label: "flyAll(birds)", x: 10, y: 62, w: 110, h: 44}
+      - {id: s, label: Sparrow, x: 220, y: 14, w: 106, h: 40, tone: accent, stroke: accent}
+      - {id: p, label: Penguin, x: 220, y: 112, w: 106, h: 40, tone: red, stroke: red, anim: {preset: shake}}
+    edges:
+      - {from: c, to: s, dots: 1, label: "fly() ✓", label_tone: accent}
+      - {from: c, to: p, blocked: true, tone: red, label: fly() throws, label_tone: red, ly: 18}
+
+- id: open-closed-principle
+  term: open-closed principle
+  def: Code should be open for extension but closed for modification, so new behaviour is added by plugging in, not by editing what works.
+  scenario: Every new export format means another case in a 300-line switch statement inside the exporter, and each edit risks breaking the existing formats.
+  long: Set this up so we can add new kinds by writing a new piece that plugs in, without reopening and changing the core code every time.
+  prompt: '"Make the exporter open-closed: each format registers a Formatter, no switch on format names."'
+  source: Bertrand Meyer (1988); the "O" in SOLID
+  related: [dependency-inversion, composition-over-inheritance, escape-hatch]
+  alt: An unchanged exporter core with CSV, PDF and a new XML plugin snapping in below
+  art:
+    kind: flow
+    h: 170
+    L: 3
+    nodes:
+      - {id: core, label: "Exporter core\n(unchanged)", x: 100, y: 12, w: 140, h: 48}
+      - {id: a, label: CSV, x: 10, y: 116, w: 90, h: 38}
+      - {id: b, label: PDF, x: 125, y: 116, w: 90, h: 38}
+      - {id: c, label: XML (new), x: 240, y: 116, w: 90, h: 38, tone: accent, stroke: accent, anim: {preset: pop, L: 3}}
+    edges:
+      - {from: a, to: core, dashed: true}
+      - {from: b, to: core, dashed: true}
+      - {from: c, to: core, dots: 1}
+    notes:
+      - {x: 300, y: 70, text: plug in, anchor: middle, tone: accent, size: 10, weight: 700}
+
+- id: law-of-demeter
+  term: law of Demeter
+  def: A method should only talk to its close collaborators, not reach through them to the objects they hold.
+  scenario: The checkout calls order.getCustomer().getAddress().getZip(), so changing how addresses are stored breaks checkout.
+  long: Don't chain through one object to get at its insides; ask the object you have for what you need and let it go get it.
+  prompt: '"Fix the Demeter violation: add order.shippingZip() instead of reaching through customer.address."'
+  source: Northeastern University's Demeter project (1987)
+  related: [coupling, tell-dont-ask, encapsulation]
+  alt: Checkout talks to Order; a direct reach through to Address is blocked
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: you, label: checkout, x: 8, y: 64, w: 90, h: 40}
+      - {id: o, label: Order, x: 128, y: 10, w: 86, h: 38}
+      - {id: c, label: Customer, x: 244, y: 64, w: 88, h: 40}
+      - {id: a, label: Address, x: 128, y: 122, w: 86, h: 38, tone: muted}
+    edges:
+      - {from: you, to: o, dots: 1, label: ok, label_tone: accent}
+      - {from: o, to: c}
+      - {from: c, to: a}
+      - {from: you, to: a, blocked: true, tone: red}
+    notes:
+      - {x: 8, y: 150, text: order.customer, tone: red, size: 9}
+      - {x: 8, y: 162, text: .address.zip, tone: red, size: 9}
+
+- id: tell-dont-ask
+  term: tell, don't ask
+  def: Tell an object to do something with its own data, instead of pulling the data out, deciding, and pushing results back.
+  scenario: Code reads account.balance, checks it against the amount, subtracts and writes account.balance back, and the same check is copied in five places.
+  long: Instead of getting the values out of this object and doing the logic yourself, call one method on it and let it handle its own rules.
+  prompt: '"Tell, don''t ask: replace the balance check-and-set with account.withdraw(amount)."'
+  source: Alec Sharp, Smalltalk by Example (1997); popularized by Andy Hunt and Dave Thomas
+  related: [encapsulation, law-of-demeter, command-query-separation]
+  alt: Asking pulls balance out and pushes it back; telling sends one withdraw call
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: ask
+        h: 200
+        nodes:
+          - {id: c, label: caller, x: 10, y: 70, w: 110, h: 60, size: 20}
+          - {id: a, label: account, x: 220, y: 70, w: 110, h: 60, size: 20}
+        edges:
+          - {from: a, to: c, offset: -18, dots: 1, tone: red, dot_tone: red}
+          - {from: c, to: a, offset: -18, dots: 1, tone: red, dot_tone: red}
+        notes:
+          - {x: 170, y: 50, text: get · decide · set, anchor: middle, tone: red, size: 18}
+          - {x: 65, y: 160, text: logic here, anchor: middle, tone: red, size: 18}
+      - kind: flow
+        title: tell
+        h: 200
+        nodes:
+          - {id: c, label: caller, x: 10, y: 70, w: 110, h: 60, size: 20}
+          - {id: a, label: account, x: 220, y: 70, w: 110, h: 60, size: 20, tone: accent, stroke: accent}
+        edges:
+          - {from: c, to: a, dots: 1}
+        notes:
+          - {x: 170, y: 56, text: withdraw(10), anchor: middle, tone: ink, size: 20, weight: 700}
+          - {x: 275, y: 160, text: logic here, anchor: middle, tone: accent, size: 18}
+
+- id: parse-dont-validate
+  term: parse, don't validate
+  def: Turn raw input into a type that can only hold valid values at the edge, instead of checking it and passing the raw value along.
+  scenario: An email string is checked in the signup handler, then checked again in the mailer "just in case", and a third path forgets to check at all.
+  long: Check the input once when it comes in and convert it into a proper typed value, so the rest of the code never sees unchecked data and never re-checks.
+  prompt: '"Parse, don''t validate: turn the request body into an EmailAddress at the boundary and pass that type down."'
+  source: Alexis King, "Parse, don't validate" (2019)
+  contrast: "<b>vs validate:</b> validation answers yes/no and throws the proof away. Parsing keeps the proof in the type, so later code can rely on it."
+  related: [make-illegal-states-unrepresentable, input-validation, invariant]
+  alt: Raw input goes through a parser and comes out either as a typed EmailAddress or an error
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: raw, label: raw string, x: 6, y: 64, w: 86, h: 40, tone: muted}
+      - {id: p, label: parse, x: 118, y: 64, w: 76, h: 40, tone: accent, stroke: accent}
+      - {id: ok, label: EmailAddress, x: 224, y: 18, w: 110, h: 40, tone: accent, stroke: accent}
+      - {id: err, label: error, x: 224, y: 110, w: 110, h: 40, tone: red, stroke: red}
+    edges:
+      - {from: raw, to: p, dots: 2}
+      - {from: p, to: ok, dots: 1}
+      - {from: p, to: err, dashed: true, tone: red}
+    notes:
+      - {x: 279, y: 76, text: trusted from here on, anchor: middle, tone: accent, size: 9.5, weight: 700}
+
+- id: make-the-change-easy
+  term: make the change easy, then make the easy change
+  def: Before adding a feature, first reshape the code so the feature becomes simple, then add it as a small separate step.
+  scenario: Adding a third payment method means touching ten tangled if-statements. You first refactor payment methods into one shape, then the new one is a ten-line addition.
+  long: Don't force the feature into the code as it is; first tidy the code (without changing behaviour) so the feature fits naturally, then add it.
+  prompt: '"First a refactor-only commit that makes payment methods pluggable, then a second commit that adds the new one."'
+  source: Kent Beck (2012)
+  related: [rule-of-three, open-closed-principle, yagni]
+  alt: A long refactor step that changes no behaviour, followed by a short feature step
+  art:
+    kind: timeline
+    L: 6
+    rowh: 50
+    axis: two separate commits
+    tracks:
+      - label: refactor
+        tone: muted
+        dots: [3.2]
+        kind: check
+        windows: [{from: 0.3, to: 3.4, tone: muted, label: make the change easy}]
+      - label: feature
+        tone: accent
+        dots: [4.8]
+        kind: check
+        windows: [{from: 3.8, to: 5, label: easy change}]
+
+- id: intention-revealing-name
+  term: intention-revealing name
+  def: A name that tells the reader what a thing is for, so they don't need a comment or the implementation to understand it.
+  scenario: A variable is called d and a function process(list1). You have to read 40 lines to learn they mean daysSinceLastLogin and sendOverdueReminders.
+  long: Rename these so the names say what they mean and why they exist, not single letters or vague words like data, temp or process.
+  prompt: '"Use intention-revealing names: rename d to daysSinceLastLogin and process() to sendOverdueReminders()."'
+  source: Robert C. Martin, Clean Code (2008)
+  related: [boolean-trap, principle-of-least-surprise, consistent-terminology]
+  alt: Vague names d, list1 and process() beside clear names
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: vague
+        h: 190
+        els:
+          - {p: text, x: 170, y: 50, label: d, tone: red, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 100, label: list1, tone: red, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 150, label: process(), tone: red, size: 24, weight: 700, anchor: middle}
+      - kind: scene
+        title: says what it means
+        h: 190
+        els:
+          - {p: text, x: 170, y: 50, label: daysSinceLastLogin, tone: accent, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 100, label: overdueInvoices, tone: accent, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 150, label: sendReminders(), tone: accent, size: 24, weight: 700, anchor: middle, anim: {preset: pulse}}
+
+- id: api-surface-area
+  term: API surface area
+  def: Everything a module exposes to outsiders, such as public functions, options, fields and error types, that you must keep working once people rely on it.
+  scenario: A library exports 40 helper functions "in case they're useful". Two years later none can be changed, because someone somewhere imports each one.
+  long: Keep the number of public functions, options and types small, since every exposed thing is a promise we have to keep and test forever.
+  prompt: '"Shrink the API surface area: export only createClient and the Client type; make the rest internal."'
+  contrast: "<b>vs attack surface:</b> API surface is what you've promised to keep working. Attack surface is what an attacker can reach. Shrinking one often shrinks the other."
+  related: [deep-module, breaking-change, attack-surface]
+  alt: A module bristling with many exposed points versus one with only two
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: 40 exports
+        h: 200
+        els:
+          - {p: box, x: 80, y: 40, w: 180, h: 120, fill: white, stroke: ink}
+          - {p: dot, x: 80, y: 60, r: 9, tone: red}
+          - {p: dot, x: 80, y: 100, r: 9, tone: red}
+          - {p: dot, x: 80, y: 140, r: 9, tone: red}
+          - {p: dot, x: 260, y: 60, r: 9, tone: red}
+          - {p: dot, x: 260, y: 100, r: 9, tone: red, anim: {preset: pulse}}
+          - {p: dot, x: 260, y: 140, r: 9, tone: red}
+          - {p: dot, x: 120, y: 40, r: 9, tone: red}
+          - {p: dot, x: 170, y: 40, r: 9, tone: red}
+          - {p: dot, x: 220, y: 40, r: 9, tone: red}
+          - {p: dot, x: 120, y: 160, r: 9, tone: red}
+          - {p: dot, x: 170, y: 160, r: 9, tone: red}
+          - {p: dot, x: 220, y: 160, r: 9, tone: red}
+          - {p: text, x: 170, y: 194, label: every dot is a promise, tone: red, anchor: middle, size: 18}
+      - kind: scene
+        title: 2 exports
+        h: 200
+        els:
+          - {p: box, x: 80, y: 40, w: 180, h: 120, fill: white, stroke: accent}
+          - {p: dot, x: 80, y: 80, r: 9, tone: accent, anim: {preset: pulse}}
+          - {p: dot, x: 80, y: 120, r: 9, tone: accent}
+          - {p: text, x: 170, y: 106, label: internals, tone: muted, anchor: middle, size: 20}
+          - {p: text, x: 170, y: 194, label: free to change inside, tone: accent, anchor: middle, size: 18}
+
+- id: pit-of-success
+  term: pit of success
+  def: Designing an API so the easiest, most obvious way to use it is also the correct and safe way.
+  scenario: The database library's simplest query call already uses parameters, so developers never have to remember to avoid string-built SQL.
+  long: Make the right thing the default and the easy path, so people fall into using it correctly without having to know the rules.
+  prompt: '"Design the client for a pit of success: retries and timeouts on by default, the raw socket only behind an explicit option."'
+  source: Rico Mariani (2003)
+  related: [secure-by-default, sensible-defaults, escape-hatch]
+  alt: Balls rolling from both rims of a bowl down into a correct spot at the bottom
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: path, d: "M20 30 Q170 230 320 30", tone: ink, sw: 2.5}
+      - {p: dot, x: 46, y: 50, r: 8, tone: accent, anim: {preset: move, dx: 124, dy: 76, ease: ease-in, hold: 30}}
+      - {p: dot, x: 294, y: 50, r: 8, tone: accent, anim: {preset: move, dx: -124, dy: 76, ease: ease-in, hold: 30, delay: 1.3}}
+      - {p: check, x: 170, y: 150, tone: green, r: 9}
+      - {p: text, x: 170, y: 24, label: the easy path is the right path, tone: ink, anchor: middle, size: 11, weight: 700}
+
+- id: escape-hatch
+  term: escape hatch
+  def: A deliberate, clearly marked way to bypass an abstraction's defaults and reach the lower level when you really need to.
+  scenario: The query builder covers 95% of queries, and for the one report that needs a window function there is db.raw(sql) instead of fighting the builder.
+  long: Keep the nice high-level API, but leave an explicit, documented way out to the raw layer for the rare cases it can't handle.
+  prompt: '"Add an escape hatch: let callers pass a custom fetch function, but keep the default behaviour unchanged."'
+  related: [pit-of-success, leaky-abstraction, sensible-defaults]
+  alt: A big high-level API box handles most traffic, and a small marked door leads out to the raw layer
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: c, label: caller, x: 8, y: 64, w: 76, h: 40}
+      - {id: q, label: "query builder\n(95% of cases)", x: 112, y: 20, w: 130, h: 128, tone: accent, stroke: accent}
+      - {id: d, label: raw(sql), x: 262, y: 120, w: 70, h: 34, dashed: true, shape: box}
+      - {id: db, label: DB, x: 270, y: 20, w: 56, h: 44, shape: db}
+    edges:
+      - {from: c, to: q, dots: 2}
+      - {from: q, to: db, dots: 1}
+      - {from: d, to: db, dashed: true, dots: 1, dot_tone: muted}
+    notes:
+      - {x: 297, y: 168, text: rare way out, anchor: middle, size: 9.5}
+
+- id: robustness-principle
+  term: robustness principle (Postel's law)
+  def: "Be conservative in what you send and liberal in what you accept: tolerate odd input, but produce strictly correct output."
+  scenario: A config reader accepts "Yes", "yes " and "TRUE" as true, but always writes the file back as true.
+  long: Accept slightly messy input that we can safely understand, but always send out clean, exact output that follows the spec.
+  prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180."'
+  source: Jon Postel, RFC 761 (1980)
+  contrast: "<b>vs parse, don't validate:</b> both normalise input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
+  related: [parse-dont-validate, input-validation, backward-compatibility]
+  alt: Varied spellings of yes flow into a reader that always outputs exact true
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: a, label: '"Yes"', x: 8, y: 14, w: 74, h: 34, shape: pill, tone: muted}
+      - {id: b, label: '" yes "', x: 8, y: 66, w: 74, h: 34, shape: pill, tone: muted}
+      - {id: c, label: '"TRUE"', x: 8, y: 118, w: 74, h: 34, shape: pill, tone: muted}
+      - {id: r, label: reader, x: 132, y: 62, w: 80, h: 42, tone: accent, stroke: accent}
+      - {id: o, label: "true", x: 256, y: 64, w: 74, h: 38, shape: pill, tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: r, dots: 1}
+      - {from: b, to: r, dots: 1}
+      - {from: c, to: r, dots: 1}
+      - {from: r, to: o, dots: 1}
+    notes:
+      - {x: 107, y: 164, text: accept liberally, anchor: middle, size: 9.5}
+      - {x: 293, y: 124, text: send strictly, anchor: middle, size: 9.5, tone: accent, weight: 700}
