@@ -215,7 +215,7 @@ words:
 - id: output-encoding
   term: output encoding
   def: Converting data into a safe form for the place it is being written, like escaping HTML, so it is shown as text and never run as code.
-  scenario: A user's display name is "<script>alert(1)</script>". On the profile page it appears literally as that text, instead of running as a script.
+  scenario: A user's display name is "&lt;script&gt;alert(1)&lt;/script&gt;". On the profile page it appears literally as that text, instead of running as a script.
   long: When you put user data into HTML, SQL, a URL or a shell command, escape it for that specific context so special characters lose their meaning.
   prompt: '"Use context-aware output encoding everywhere user text is rendered; no raw innerHTML."'
   related: [input-validation, cross-site-scripting, content-security-policy]

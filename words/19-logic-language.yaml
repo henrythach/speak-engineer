@@ -344,8 +344,8 @@ words:
 
 - id: off-by-one-error
   term: off-by-one error
-  def: A bug where a loop or range runs one time too many or one too few, usually from mixing up < and <= or counting from 0 vs 1.
-  scenario: A loop over 5 items uses "i <= length" and tries to read item 5, which doesn't exist. Or the last page of results is never shown.
+  def: A bug where a loop or range runs one time too many or one too few, usually from mixing up &lt; and &lt;= or counting from 0 vs 1.
+  scenario: A loop over 5 items uses "i &lt;= length" and tries to read item 5, which doesn't exist. Or the last page of results is never shown.
   long: The count is wrong by exactly one; we're either skipping the last item or going one past the end.
   prompt: '"There''s an off-by-one in the pagination: the last page is never fetched. Fix the bound and add a test."'
   source: Closely related to the "fencepost error" (10 m of fence with posts every metre needs 11 posts, not 10).
@@ -453,7 +453,7 @@ words:
   long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
   prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
   related: [null-vs-empty, outer-join, check-constraint]
-  alt: "WHERE age > 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears"
+  alt: "WHERE age &gt; 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears"
   art:
     kind: scene
     h: 170

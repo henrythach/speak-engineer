@@ -47,6 +47,11 @@ def notes(cats, m):
             assert w["id"] not in seen, f"duplicate id {w['id']}"
             seen.add(w["id"])
             assert "art" in w, f"{w['id']} has no illustration"
+            for k in ("term", "def", "scenario", "long", "prompt", "contrast", "source", "alt"):
+                bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", str(w.get(k, "")))
+                assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
+            missing = [r for r in w.get("related", []) if r not in terms]
+            assert not missing, f"{w['id']} relates to unknown ids {missing}"
             f = {k: "" for k in FIELDS}
             f.update(ID=w["id"], Term=w["term"], Category=c["category"], Level=w.get("level", "Core"),
                      Definition=w["def"], Scenario=w["scenario"], LongWay=w["long"], Prompt=w["prompt"],

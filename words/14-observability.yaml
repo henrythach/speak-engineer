@@ -236,7 +236,7 @@ words:
   def: Keeping only some traces to control cost; head sampling decides at the start, tail sampling decides after seeing how the request went.
   scenario: Keeping 1% of traces at random throws away most of the rare errors. Deciding at the end lets you keep every error and every slow request, plus 1% of the rest.
   long: Don't store a trace for every request; pick which ones to keep, ideally the interesting ones like failures and slow ones.
-  prompt: '"Use tail sampling: keep all errored or >1 s traces and 5% of the rest."'
+  prompt: '"Use tail sampling: keep all errored or &gt;1 s traces and 5% of the rest."'
   contrast: "<b>Head sampling:</b> decide at the first span, cheap, but blind to the outcome. <b>Tail sampling:</b> decide when the trace is complete, keeps the interesting ones, needs buffering."
   related: [distributed-tracing, tail-latency]
   art:
