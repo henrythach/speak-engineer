@@ -449,7 +449,7 @@ words:
 - id: three-valued-logic
   term: three-valued logic (SQL NULL)
   def: Logic with true, false and unknown, as in SQL, where any comparison with NULL is unknown and the row is silently dropped.
-  scenario: '"WHERE age <> 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
+  scenario: '"WHERE age &lt;&gt; 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
   long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
   prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
   related: [null-vs-empty, outer-join, check-constraint]
