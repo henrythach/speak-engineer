@@ -195,12 +195,23 @@ words:
   prompt: '"Exaggerate the error: shake the field 3 times by 8 px."'
   related: [screen-shake, juice]
   art:
-    kind: scene
-    h: 140
-    L: 1.4
-    els:
-      - {p: field, x: 80, y: 46, w: 180, h: 34, stroke: red, label: "••••••", anim: {preset: shake}}
-      - {p: text, x: 170, y: 110, label: Wrong password, tone: red, anchor: middle}
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: barely shakes
+        h: 170
+        L: 3
+        els:
+          - {p: field, x: 60, y: 46, w: 220, h: 56, stroke: red, label: "••••••", size: 22, anim: {preset: keys, frames: [[0, 0, 0], [8, -3, 0], [16, 3, 0], [24, -2.0999999999999996, 0], [32, 1.5, 0], [40, 0, 0], [100, 0, 0]]}}
+          - {p: text, x: 170, y: 144, label: Wrong password, tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: "shakes its head: no"
+        h: 170
+        L: 3
+        els:
+          - {p: field, x: 60, y: 46, w: 220, h: 56, stroke: red, label: "••••••", size: 22, anim: {preset: keys, frames: [[0, 0, 0], [8, -34, 0], [16, 34, 0], [24, -23.799999999999997, 0], [32, 17.0, 0], [40, 0, 0], [100, 0, 0]]}}
+          - {p: text, x: 170, y: 144, label: Wrong password, tone: red, size: 20, anchor: middle}
 
 - id: staging
   term: staging
@@ -245,12 +256,12 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
+    L: 5
     els:
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: muted, stroke: ink, anim: {preset: fadeout, at: 0.4}}
-      - {p: bars, x: 112, y: 46, w: 116, h: 50, n: 3, anim: {preset: fadeout, at: 0.4}}
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
-      - {p: dot, x: 170, y: 75, r: 22, tone: white, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: white, stroke: ink, anim: {preset: fadeout, at: 0.25, fade: 35}}
+      - {p: bars, x: 112, y: 46, w: 116, h: 50, n: 3, anim: {preset: fadeout, at: 0.25, fade: 35}}
+      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25, fade: 35}}
+      - {p: dot, x: 170, y: 75, r: 22, tone: white, anim: {preset: fadein, at: 0.25, fade: 35}}
 
 - id: shape-morphing
   term: shape morphing
@@ -262,12 +273,10 @@ words:
   art:
     kind: scene
     h: 150
-    L: 2.4
+    L: 5
     els:
-      - {p: path, d: "M150 40 L150 110 L205 75 Z", fill: accent, tone: accent, anim: {preset: fadeout, at: 0.45}}
-      - {p: box, x: 148, y: 40, w: 16, h: 70, fill: accent, stroke: none, anim: {preset: fadein, at: 0.45}}
-      - {p: box, x: 178, y: 40, w: 16, h: 70, fill: accent, stroke: none, anim: {preset: fadein, at: 0.5}}
-      - {p: text, x: 170, y: 136, label: "play → pause", tone: muted, anchor: middle}
+      - {p: morph, tone: accent, from: [[[150, 40], [177.5, 57.5], [177.5, 92.5], [150, 110]], [[177.5, 57.5], [205, 75], [205, 75], [177.5, 92.5]]], to: [[[150, 40], [168, 40], [168, 110], [150, 110]], [[187, 40], [205, 40], [205, 110], [187, 110]]]}
+      - {p: text, x: 177, y: 136, label: "play → pause", tone: muted, anchor: middle}
 
 - id: parallax
   term: parallax
@@ -293,12 +302,12 @@ words:
   art:
     kind: scene
     h: 190
-    L: 3
+    L: 5
     els:
       - {p: phone, x: 110, y: 6, w: 120, h: 178}
-      - {p: toast, x: 118, y: 138, w: 104, h: 28, label: Saved, anim: {preset: pull, dy: -20}}
-      - {p: text, x: 250, y: 140, label: "slides in,", tone: accent}
-      - {p: text, x: 250, y: 154, label: "slides out", tone: accent}
+      - {p: group, clip: [112, 30, 116, 146], els: [{p: toast, x: 118, y: 138, w: 104, h: 28, label: Saved, anim: {preset: keys, frames: [[0, 0, 44, 0], [8, 0, 44, 0], [24, 0, 0, 1], [62, 0, 0, 1], [78, 0, 44, 0], [100, 0, 44, 0]]}}]}
+      - {p: text, x: 244, y: 140, label: "slides in", tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0.25], [8, 0, 0, 1], [50, 0, 0, 1], [56, 0, 0, 0.25], [100, 0, 0, 0.25]]}}
+      - {p: text, x: 244, y: 156, label: "slides out", tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0.25], [56, 0, 0, 0.25], [62, 0, 0, 1], [90, 0, 0, 1], [100, 0, 0, 0.25]]}}
 
 - id: motion-path
   term: motion path

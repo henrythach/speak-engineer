@@ -58,13 +58,13 @@ words:
   art:
     kind: scene
     h: 170
-    L: 2.4
+    L: 5
     els:
       - {p: line, x: 40, y: 20, x2: 40, y2: 150, tone: red, sw: 3}
       - {p: line, x: 300, y: 20, x2: 300, y2: 150, tone: red, sw: 3}
       - {p: text, x: 46, y: 30, label: no new deps, tone: red, size: 10}
       - {p: text, x: 294, y: 30, label: API unchanged, tone: red, size: 10, anchor: end}
-      - {p: chip, x: 110, y: 70, w: 120, h: 34, fill: accent, stroke: accent, label: solution, size: 12, anim: {preset: swing}}
+      - {p: chip, x: 120, y: 66, w: 100, h: 34, fill: accent, stroke: accent, label: solution, size: 12, anim: {preset: keys, frames: [[0, 0, 0], [22, 72, 0], [32, 72, 0], [66, -72, 0], [76, -72, 0], [100, 0, 0]]}}
       - {p: text, x: 170, y: 140, label: free to move, tone: muted, size: 10, anchor: middle}
       - {p: text, x: 170, y: 154, label: only inside the walls, tone: muted, size: 10, anchor: middle}
 
@@ -100,13 +100,14 @@ words:
   related: [acceptance-criteria, stop-condition, sanity-check]
   art:
     kind: flow
+    order: true
     h: 130
     L: 3
     nodes:
-      - {id: a, label: tests, x: 8, y: 44, w: 62, h: 36}
-      - {id: b, label: CI green, x: 88, y: 44, w: 70, h: 36}
-      - {id: c, label: reviewed, x: 176, y: 44, w: 70, h: 36}
-      - {id: d, label: done, x: 264, y: 44, w: 68, h: 36, tone: accent, stroke: accent, anim: {preset: pop}}
+      - {id: a, label: tests, x: 4, y: 44, w: 53, h: 36}
+      - {id: b, label: CI green, x: 87, y: 44, w: 72, h: 36}
+      - {id: c, label: reviewed, x: 188, y: 44, w: 72, h: 36}
+      - {id: d, label: done, x: 290, y: 44, w: 46, h: 36, tone: accent, stroke: accent, anim: {preset: pop}}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
@@ -177,6 +178,7 @@ words:
   related: [walking-skeleton, vertical-slice, spike]
   art:
     kind: flow
+    order: true
     h: 120
     L: 1.6
     nodes:
@@ -202,13 +204,14 @@ words:
   related: [tracer-bullet, vertical-slice, continuous-integration]
   art:
     kind: flow
+    order: true
     h: 130
     L: 2.4
     nodes:
-      - {id: r, label: repo, x: 8, y: 40, w: 66, h: 38, dashed: true}
-      - {id: c, label: CI, x: 92, y: 40, w: 66, h: 38, dashed: true}
-      - {id: d, label: deploy, x: 176, y: 40, w: 66, h: 38, dashed: true}
-      - {id: h, label: "/health", x: 260, y: 40, w: 72, h: 38, tone: accent, stroke: accent, anim: {preset: pulse}}
+      - {id: r, label: repo, x: 4, y: 40, w: 56, h: 38, dashed: true}
+      - {id: c, label: CI, x: 90, y: 40, w: 43, h: 38, dashed: true}
+      - {id: d, label: deploy, x: 163, y: 40, w: 68, h: 38, dashed: true}
+      - {id: h, label: "/health", x: 261, y: 40, w: 75, h: 38, tone: accent, stroke: accent, anim: {preset: pulse}}
     edges:
       - {from: r, to: c, dots: 1}
       - {from: c, to: d, dots: 1}
@@ -248,16 +251,14 @@ words:
   art:
     kind: scene
     h: 170
-    L: 3.2
+    L: 5
     els:
-      - {p: window, x: 24, y: 20, w: 150, h: 110, label: prototype}
-      - {p: bars, x: 38, y: 48, w: 100, h: 36, n: 3}
-      - {p: button, x: 38, y: 94, w: 70, h: 24, label: Demo, size: 10}
-      - {p: text, x: 99, y: 152, label: hard-coded data, tone: muted, size: 10, anchor: middle}
       - {p: arrow, x: 186, y: 76, x2: 236, y2: 76, tone: muted, dashed: true}
-      - {p: box, x: 244, y: 50, w: 70, h: 54, fill: red, stroke: red, dashed: true, anim: {preset: fadeout, at: 0.5}}
+      - {p: box, x: 244, y: 50, w: 70, h: 54, fill: red, stroke: red, dashed: true}
       - {p: text, x: 279, y: 81, label: bin, tone: red, size: 12, anchor: middle, weight: 700}
       - {p: text, x: 279, y: 124, label: never shipped, tone: red, size: 10, anchor: middle}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1, 1, 1], [40, 0, 0, 1, 1, 1], [62, 180, 2, 1, 0.35, 0.35], [72, 180, 2, 0, 0.2, 0.2], [94, 180, 2, 0, 0.2, 0.2], [95, 0, 0, 0, 1, 1], [100, 0, 0, 1, 1, 1]]}, els: [{p: window, x: 24, y: 20, w: 150, h: 110, label: prototype}, {p: bars, x: 38, y: 48, w: 100, h: 36, n: 3}, {p: button, x: 38, y: 94, w: 70, h: 24, label: Demo, size: 10}]}
+      - {p: text, x: 99, y: 152, label: hard-coded data, tone: muted, size: 10, anchor: middle, anim: {preset: keys, frames: [[0, 0, 0, 1], [40, 0, 0, 1], [48, 0, 0, 0], [95, 0, 0, 0], [100, 0, 0, 1]]}}
 
 - id: timebox
   term: timebox
@@ -326,13 +327,14 @@ words:
   related: [rabbit-hole, stop-condition, timebox]
   art:
     kind: flow
-    h: 150
+    order: true
+    h: 176
     L: 3
     nodes:
-      - {id: a, label: fix typo, x: 8, y: 14, w: 80, h: 34, tone: accent, stroke: accent}
-      - {id: b, label: docs build, x: 88, y: 58, w: 84, h: 34}
-      - {id: c, label: new tool, x: 172, y: 102, w: 76, h: 34}
-      - {id: d, label: OS update, x: 252, y: 102, w: 80, h: 34, tone: red, anim: {preset: shake}}
+      - {id: a, label: fix typo, x: 8, y: 8, w: 80, h: 34, tone: accent, stroke: accent}
+      - {id: b, label: docs build, x: 74, y: 66, w: 84, h: 34}
+      - {id: c, label: new tool, x: 146, y: 124, w: 76, h: 34}
+      - {id: d, label: OS update, x: 252, y: 124, w: 80, h: 34, tone: red, anim: {preset: shake}}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
@@ -387,6 +389,7 @@ words:
   related: [stub, todo-marker, walking-skeleton]
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.2
     nodes:
@@ -489,11 +492,12 @@ words:
   art:
     kind: timeline
     L: 6
-    rowh: 50
+    rowh: 44
     tracks:
-      - {label: working, kind: dot, tone: accent, dots: [0.4, 1.2, 2.0, 2.8, 3.6]}
-      - {label: goal met, kind: check, tone: green, dots: [4.4], labels: [{t: 4.4, text: stop}]}
-      - {label: or blocked, kind: cross, dots: [2.4], labels: [{t: 2.4, text: stop and ask}]}
+      - {label: task 1, kind: dot, tone: accent, dots: [0.3, 0.8, 1.3, 1.8]}
+      - {label: goal met, kind: check, tone: green, dots: [2.3], labels: [{t: 2.3, text: stop}]}
+      - {label: task 2, kind: dot, tone: accent, dots: [3.2, 3.7, 4.2]}
+      - {label: blocked, kind: cross, dots: [4.7], labels: [{t: 4.7, text: stop and ask}]}
 
 - id: checkpoint
   term: checkpoint
@@ -692,6 +696,7 @@ words:
   related: [checkpoint, open-question, architecture-decision-record]
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.6
     nodes:

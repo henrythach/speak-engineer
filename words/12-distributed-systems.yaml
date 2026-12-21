@@ -204,14 +204,14 @@ words:
   source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
   art:
     kind: flow
-    h: 172
+    h: 196
     L: 2.4
     nodes:
-      - {id: m, label: "agreed: B", x: 124, y: 66, w: 92, h: 40, shape: pill, tone: accent, anim: {preset: pop}}
+      - {id: m, label: "agreed: B", x: 124, y: 86, w: 92, h: 40, shape: pill, tone: accent, anim: {preset: pop}}
       - {id: n1, label: A, x: 20, y: 8, w: 44, h: 44, shape: circle}
-      - {id: n2, label: B, x: 20, y: 120, w: 44, h: 44, shape: circle}
+      - {id: n2, label: B, x: 20, y: 144, w: 44, h: 44, shape: circle}
       - {id: n3, label: B, x: 276, y: 8, w: 44, h: 44, shape: circle}
-      - {id: n4, label: A, x: 276, y: 120, w: 44, h: 44, shape: circle}
+      - {id: n4, label: A, x: 276, y: 144, w: 44, h: 44, shape: circle}
       - {id: n5, label: B, x: 148, y: 4, w: 44, h: 44, shape: circle}
     edges:
       - {from: n1, to: m, dots: 1}
@@ -318,6 +318,7 @@ words:
   related: [replication-lag, multi-leader-replication, failover]
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.2
     nodes:
@@ -518,10 +519,18 @@ words:
     els:
       - {p: ring, x: 90, y: 70, r: 40, tone: ink, sw: 2.5}
       - {p: ring, x: 250, y: 70, r: 40, tone: ink, sw: 2.5}
-      - {p: line, x: 90, y: 70, x2: 90, y2: 40, tone: ink, sw: 3}
-      - {p: line, x: 90, y: 70, x2: 112, y2: 70, tone: ink, sw: 2}
-      - {p: line, x: 250, y: 70, x2: 268, y2: 44, tone: red, sw: 3, anim: {preset: pulse}}
-      - {p: line, x: 250, y: 70, x2: 272, y2: 70, tone: ink, sw: 2}
+      - {p: line, x: 90, y: 70, x2: 90, y2: 52, tone: ink, sw: 5}
+      - {p: line, x: 90, y: 70, x2: 90, y2: 44, tone: ink, sw: 3}
+      - {p: line, x: 90, y: 70, x2: 90, y2: 36, tone: accent, sw: 2}
+      - {p: line, x: 250, y: 70, x2: 250, y2: 52, tone: ink, sw: 5}
+      - {p: line, x: 250, y: 70, x2: 250, y2: 44, tone: ink, sw: 3}
+      - {p: line, x: 250, y: 70, x2: 260.5, y2: 37.7, tone: red, sw: 2}
+      - {p: line, x: 128, y: 70, x2: 124, y2: 70, tone: muted, sw: 2}
+      - {p: line, x: 90, y: 108, x2: 90, y2: 104, tone: muted, sw: 2}
+      - {p: line, x: 52, y: 70, x2: 56, y2: 70, tone: muted, sw: 2}
+      - {p: line, x: 288, y: 70, x2: 284, y2: 70, tone: muted, sw: 2}
+      - {p: line, x: 250, y: 108, x2: 250, y2: 104, tone: muted, sw: 2}
+      - {p: line, x: 212, y: 70, x2: 216, y2: 70, tone: muted, sw: 2}
       - {p: text, x: 90, y: 130, label: "server A 12:00:00", tone: ink, size: 11, anchor: middle}
       - {p: text, x: 250, y: 130, label: "server B 12:00:03", tone: red, size: 11, anchor: middle}
       - {p: text, x: 170, y: 158, label: "same moment, different times", tone: muted, size: 11, anchor: middle}
@@ -553,14 +562,15 @@ words:
   source: Garcia-Molina and Salem, "Sagas" (1987).
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.6
     nodes:
-      - {id: t1, label: book flight, x: 6, y: 16, w: 100}
-      - {id: t2, label: book hotel, x: 120, y: 16, w: 100}
-      - {id: t3, label: charge card, x: 234, y: 16, w: 100, tone: red}
-      - {id: c2, label: cancel hotel, x: 120, y: 116, w: 100, dashed: true}
-      - {id: c1, label: cancel flight, x: 6, y: 116, w: 100, dashed: true}
+      - {id: t1, label: book flight, x: 4, y: 16, w: 88}
+      - {id: t2, label: book hotel, x: 126, y: 16, w: 88}
+      - {id: t3, label: charge card, x: 248, y: 16, w: 88, tone: red}
+      - {id: c2, label: cancel hotel, x: 126, y: 116, w: 88, dashed: true}
+      - {id: c1, label: cancel flight, x: 4, y: 116, w: 88, dashed: true}
     edges:
       - {from: t1, to: t2, dots: 1}
       - {from: t2, to: t3, dots: 1}
@@ -576,13 +586,14 @@ words:
   related: [dual-write, change-data-capture, at-least-once-delivery]
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.4
     nodes:
-      - {id: s, label: service, x: 4, y: 58, w: 68}
-      - {id: d, label: "order\n+ outbox", x: 98, y: 36, w: 92, h: 88, shape: db, tone: accent}
-      - {id: r, label: relay, x: 214, y: 58, w: 52}
-      - {id: q, label: queue, x: 282, y: 58, w: 54}
+      - {id: s, label: service, x: 4, y: 58, w: 65}
+      - {id: d, label: "order\n+ outbox", x: 99, y: 36, w: 72, h: 88, shape: db, tone: accent}
+      - {id: r, label: relay, x: 201, y: 58, w: 53}
+      - {id: q, label: queue, x: 283, y: 58, w: 53}
     edges:
       - {from: s, to: d, dots: 1}
       - {from: d, to: r, dots: 1, tone: accent}
@@ -632,6 +643,7 @@ words:
   related: [at-least-once-delivery, idempotence, outbox-pattern]
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.2
     nodes:
@@ -639,8 +651,8 @@ words:
       - {id: c, label: "consumer\nskips seen ids", x: 108, y: 54, w: 116, h: 56, tone: accent}
       - {id: e, label: charged once, x: 248, y: 62, w: 86, tone: green, size: 10}
     edges:
-      - {from: q, to: c, dots: 2}
-      - {from: c, to: e, dots: 1, tone: green, dot_tone: green}
+      - {from: q, to: c, dots: 2, step: [1, 3]}
+      - {from: c, to: e, dots: 1, tone: green, dot_tone: green, step: 2}
     notes:
       - {x: 42, y: 44, text: "msg 7, msg 7", anchor: middle, tone: ink, weight: 600}
       - {x: 170, y: 150, text: "duplicate arrives, effect happens once", anchor: middle}
@@ -700,6 +712,7 @@ words:
   related: [heartbeat, fan-out, eventual-consistency]
   art:
     kind: flow
+    order: true
     h: 186
     L: 2.4
     nodes:
@@ -710,8 +723,8 @@ words:
       - {id: d0, x: 104, y: 136, w: 40, h: 40, shape: circle, stroke: line}
       - {id: e0, x: 196, y: 136, w: 40, h: 40, shape: circle, stroke: line}
       - {id: f0, x: 290, y: 120, w: 40, h: 40, shape: circle, stroke: line}
-      - {id: a, label: "2", x: 64, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.25}}
-      - {id: b, label: "2", x: 236, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {id: a, label: "2", x: 64, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.3}}
+      - {id: b, label: "2", x: 236, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.3}}
       - {id: c, label: "3", x: 10, y: 120, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
       - {id: d, label: "3", x: 104, y: 136, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
       - {id: e, label: "3", x: 196, y: 136, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}

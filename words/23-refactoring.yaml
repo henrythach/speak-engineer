@@ -543,13 +543,13 @@ words:
   art:
     kind: flow
     h: 150
-    L: 3
+    pace: 1.6
     nodes:
       - {id: a, label: "Shipment\nid, weight", x: 14, y: 46, w: 120, h: 56}
-      - {id: t, label: "TrackingInfo\ntrackingNo", x: 200, y: 50, w: 126, h: 50, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.5, L: 3}}
-      - {id: c, label: "Shipment\nid, weight\ntrackingNo", x: 14, y: 40, w: 120, h: 68, tone: accent, stroke: accent, anim: {preset: fadein, at: 0.5, L: 3}}
+      - {id: t, label: "TrackingInfo\ntrackingNo", x: 200, y: 50, w: 126, h: 50, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.55}}
+      - {id: c, label: "Shipment\nid, weight\ntrackingNo", x: 14, y: 40, w: 120, h: 68, tone: accent, stroke: accent, anim: {preset: fadein, at: 0.55}}
     edges:
-      - {from: t, to: c, dots: 1, dur: 3}
+      - {from: t, to: c, dots: 1, step: 1, anim: {preset: fadeout, at: 0.55}}
 
 - id: hide-delegate
   term: hide delegate
@@ -563,6 +563,7 @@ words:
   alt: The client talks only to Person, which asks Department behind the scenes; the direct client-to-department line is cut
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.4
     nodes:
@@ -616,8 +617,8 @@ words:
       - {id: a, label: module A, x: 10, y: 10, w: 84, h: 34}
       - {id: b, label: module B, x: 10, y: 66, w: 84, h: 34}
       - {id: c, label: module C, x: 10, y: 122, w: 84, h: 34}
-      - {id: g, label: "get / set", x: 140, y: 62, w: 74, h: 42, shape: pill, tone: accent, stroke: accent}
-      - {id: v, label: data, x: 260, y: 60, w: 66, h: 46, shape: db}
+      - {id: g, label: "get / set", x: 140, y: 40, w: 74, h: 42, shape: pill, tone: accent, stroke: accent}
+      - {id: v, label: data, x: 260, y: 84, w: 66, h: 46, shape: db}
     edges:
       - {from: a, to: g, dots: 1}
       - {from: b, to: g, dots: 1}
@@ -667,6 +668,7 @@ words:
   alt: Raw input flows into a parse stage, out as a tidy record, then into a compute stage
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.4
     nodes:

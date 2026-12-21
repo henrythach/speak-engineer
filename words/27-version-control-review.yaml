@@ -446,13 +446,14 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3.2
+    L: 6
     els:
       - {p: window, x: 20, y: 20, w: 130, h: 110, label: working copy}
       - {p: box, x: 200, y: 60, w: 120, h: 70, fill: muted, stroke: line}
       - {p: text, x: 260, y: 50, label: stash, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: doc, x: 60, y: 50, w: 46, h: 58, tone: accent, anim: {preset: pull, dx: 180, dy: 10}}
-      - {p: text, x: 85, y: 146, label: clean for the hotfix, tone: muted, size: 10, anchor: middle}
+      - {p: chip, x: 40, y: 66, w: 90, h: 26, fill: green, stroke: green, label: urgent fix, size: 10.5, anim: {preset: keys, frames: [[0, 0, 0, 0], [30, 0, 0, 0], [35, 0, 0, 1], [56, 0, 0, 1], [61, 0, 0, 0], [100, 0, 0, 0]]}}
+      - {p: doc, x: 60, y: 50, w: 46, h: 58, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [12, 0, 0], [28, 177, 16], [64, 177, 16], [80, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 85, y: 146, label: clean for the hotfix, tone: muted, size: 10, anchor: middle, anim: {preset: keys, frames: [[0, 0, 0, 0], [28, 0, 0, 0], [33, 0, 0, 1], [58, 0, 0, 1], [63, 0, 0, 0], [100, 0, 0, 0]]}}
 
 - id: git-tag
   term: tag
@@ -513,19 +514,22 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
+    L: 5
     els:
       - {p: text, x: 20, y: 36, label: remote, tone: ink, size: 11, weight: 700}
       - {p: line, x: 90, y: 32, x2: 320, y2: 32, tone: line, sw: 3}
       - {p: dot, x: 110, y: 32, r: 8}
-      - {p: dot, x: 170, y: 32, r: 8}
-      - {p: dot, x: 230, y: 32, r: 9, tone: red, anim: {preset: fadeout, at: 0.5}}
-      - {p: text, x: 230, y: 60, label: "teammate's commit", tone: red, size: 9.5, anchor: middle, anim: {preset: fadeout, at: 0.5}}
+      - {p: dot, x: 170, y: 32, r: 8, anim: {preset: fadeout, at: 0.35}}
+      - {p: dot, x: 230, y: 32, r: 8, tone: red, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 230, y: 60, label: "teammate's commit", tone: red, size: 9.5, anchor: middle, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 200, y: 60, label: "replaced by yours", tone: accent, size: 9.5, anchor: middle, anim: {preset: fadein, at: 0.65}}
       - {p: text, x: 20, y: 116, label: yours, tone: ink, size: 11, weight: 700}
       - {p: line, x: 90, y: 112, x2: 320, y2: 112, tone: line, sw: 3}
       - {p: dot, x: 110, y: 112, r: 8}
       - {p: dot, x: 170, y: 112, r: 8, tone: accent}
       - {p: dot, x: 230, y: 112, r: 8, tone: accent}
+      - {p: dot, x: 170, y: 112, r: 8, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [36, 0, 0, 0], [38, 0, 0, 1], [60, 0, -80, 1], [94, 0, -80, 1], [97, 0, -80, 0], [100, 0, 0, 0]]}}
+      - {p: dot, x: 230, y: 112, r: 8, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [36, 0, 0, 0], [38, 0, 0, 1], [60, 0, -80, 1], [94, 0, -80, 1], [97, 0, -80, 0], [100, 0, 0, 0]]}}
       - {p: arrow, x: 290, y: 104, x2: 290, y2: 44, tone: red}
       - {p: text, x: 300, y: 80, label: "--force", tone: red, size: 10}
 
@@ -546,9 +550,9 @@ words:
       - {id: ok, label: overwrite, x: 252, y: 14, w: 80}
       - {id: no, label: refused, x: 252, y: 116, w: 80, tone: red}
     edges:
-      - {from: me, to: chk, dots: 1}
-      - {from: chk, to: ok, dots: 1, label: "yes", ly: -8, lx: -16}
-      - {from: chk, to: no, dots: 1, dot_tone: red, label: "it moved", ly: 24, lx: -30}
+      - {from: me, to: chk, dots: 1, step: [1, 3]}
+      - {from: chk, to: ok, dots: 1, label: "yes", ly: -8, lx: -16, step: 2}
+      - {from: chk, to: no, dots: 1, dot_tone: red, label: "it moved", ly: 24, lx: -30, step: 4}
 
 - id: monorepo
   term: monorepo
@@ -595,6 +599,7 @@ words:
   related: [code-review, small-prs, stacked-prs]
   art:
     kind: flow
+    order: true
     h: 160
     L: 2.4
     nodes:
@@ -690,14 +695,14 @@ words:
   related: [blocking-comment, code-review]
   art:
     kind: scene
-    h: 150
+    h: 158
     L: 3
     els:
       - {p: box, x: 20, y: 14, w: 300, h: 70, stroke: line}
       - {p: bars, x: 34, y: 26, w: 200, h: 48, n: 4}
       - {p: chip, x: 120, y: 94, w: 200, h: 26, fill: white, stroke: muted, label: "nit: name it userCount", size: 10, anim: {preset: fadein, at: 0.2}}
-      - {p: check, x: 34, y: 128, r: 9, tone: green}
-      - {p: text, x: 50, y: 132, label: approved anyway, tone: green, size: 10.5}
+      - {p: check, x: 34, y: 138, r: 9, tone: green}
+      - {p: text, x: 50, y: 142, label: approved anyway, tone: green, size: 10.5}
 
 - id: blocking-comment
   term: blocking comment
@@ -729,6 +734,7 @@ words:
   related: [code-review, monorepo, pull-request]
   art:
     kind: flow
+    order: true
     h: 170
     L: 2.4
     nodes:
@@ -803,9 +809,9 @@ words:
       - {id: ok, label: saved, x: 252, y: 14, w: 80}
       - {id: no, label: blocked, x: 252, y: 116, w: 80, tone: red}
     edges:
-      - {from: c, to: h, dots: 1}
-      - {from: h, to: ok, dots: 1, label: pass, ly: -8, lx: -16}
-      - {from: h, to: no, dots: 1, dot_tone: red, label: fail, ly: 22, lx: -20}
+      - {from: c, to: h, dots: 1, step: [1, 3]}
+      - {from: h, to: ok, dots: 1, label: pass, ly: -8, lx: -16, step: 2}
+      - {from: h, to: no, dots: 1, dot_tone: red, label: fail, ly: 22, lx: -20, step: 4}
 
 - id: changelog
   term: changelog
