@@ -1,0 +1,832 @@
+category: "Version control & review"
+words:
+
+- id: commit
+  term: commit
+  def: A saved snapshot of the code, with a message saying what changed and why.
+  scenario: You finish fixing the login bug and record that exact state of the files, with a note, so anyone can return to it later.
+  long: Save the current state of the files into the project history as one entry, with a short note about the change, so we can see it and go back to it.
+  prompt: '"Commit the login fix on its own before you start the refactor."'
+  related: [atomic-commit, commit-message, branch]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: line, x: 30, y: 64, x2: 300, y2: 64, tone: line, sw: 3}
+      - {p: dot, x: 60, y: 64, r: 9}
+      - {p: dot, x: 130, y: 64, r: 9}
+      - {p: dot, x: 200, y: 64, r: 9}
+      - {p: dot, x: 270, y: 64, r: 11, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 60, y: 40, label: a1f, anchor: middle}
+      - {p: text, x: 130, y: 40, label: 7c2, anchor: middle}
+      - {p: text, x: 200, y: 40, label: e09, anchor: middle}
+      - {p: text, x: 270, y: 40, label: 4bd, anchor: middle, tone: accent}
+      - {p: chip, x: 170, y: 92, w: 160, h: 28, fill: accent, stroke: accent, label: Fix login redirect loop, size: 10.5, anim: {preset: fadein, at: 0.15}}
+      - {p: text, x: 30, y: 136, label: "snapshot + message, added to history", tone: muted, size: 10}
+
+- id: atomic-commit
+  term: atomic commit
+  def: A commit that contains exactly one logical change, complete on its own.
+  scenario: Instead of one commit holding a bug fix, a rename and a formatting pass, there are three, and each one builds and passes tests.
+  long: Split the work so each saved change does just one thing and still works by itself, rather than lumping everything together.
+  prompt: '"Split this into atomic commits: the rename, the fix and the formatting separately."'
+  contrast: "<b>vs squash merge:</b> atomic commits keep each logical step separate in history. A squash merge collapses a whole branch into one commit on purpose."
+  related: [commit, squash-merge, small-prs]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: one mixed commit
+        h: 250
+        els:
+          - {p: line, x: 20, y: 60, x2: 320, y2: 60, tone: line, sw: 4}
+          - {p: dot, x: 170, y: 60, r: 18, tone: red}
+          - {p: chip, x: 40, y: 110, w: 120, h: 40, fill: red, stroke: red, label: fix, size: 20}
+          - {p: chip, x: 180, y: 110, w: 130, h: 40, fill: red, stroke: red, label: rename, size: 20}
+          - {p: chip, x: 90, y: 166, w: 160, h: 40, fill: red, stroke: red, label: format, size: 20}
+      - kind: scene
+        title: atomic commits
+        h: 250
+        L: 2.4
+        els:
+          - {p: line, x: 20, y: 60, x2: 320, y2: 60, tone: line, sw: 4}
+          - {p: dot, x: 70, y: 60, r: 16, tone: accent, anim: {preset: pop}}
+          - {p: dot, x: 170, y: 60, r: 16, tone: accent, anim: {preset: pop, delay: 0.3}}
+          - {p: dot, x: 270, y: 60, r: 16, tone: accent, anim: {preset: pop, delay: 0.6}}
+          - {p: text, x: 70, y: 115, label: fix, size: 22, anchor: middle, tone: ink}
+          - {p: text, x: 170, y: 115, label: rename, size: 22, anchor: middle, tone: ink}
+          - {p: text, x: 270, y: 115, label: format, size: 22, anchor: middle, tone: ink}
+          - {p: text, x: 170, y: 185, label: each one builds, size: 20, anchor: middle, tone: accent}
+
+- id: commit-message
+  term: commit message
+  def: The note on a commit; a short imperative summary line, then the reason for the change.
+  scenario: '"fixed stuff" tells a future reader nothing. "Retry upload on timeout" plus a line about slow networks tells them what and why.'
+  long: Write the note on the saved change as a short command-style title, and underneath explain why we needed it, not just what lines moved.
+  prompt: '"Write the commit message in imperative mood and explain why in the body."'
+  related: [commit, conventional-commits, git-blame]
+  source: Common guidance (imperative subject, ~50 chars, blank line, body explains why), popularized by Chris Beams, "How to Write a Git Commit Message" (2014).
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 34, fill: red, stroke: red}
+      - {p: text, x: 34, y: 36, label: fixed stuff, tone: ink, size: 12}
+      - {p: cross, x: 300, y: 31, r: 9}
+      - {p: box, x: 20, y: 62, w: 300, h: 96, fill: white, stroke: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 34, y: 84, label: Retry upload on timeout, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 34, y: 108, label: Uploads failed on slow networks because, tone: muted, size: 10}
+      - {p: text, x: 34, y: 122, label: the client gave up after one 10 s attempt., tone: muted, size: 10}
+      - {p: text, x: 34, y: 144, label: "subject = what (imperative), body = why", tone: accent, size: 9.5}
+      - {p: check, x: 300, y: 84, r: 9}
+
+- id: conventional-commits
+  term: conventional commits
+  def: A commit message format that starts with a type like feat or fix, so tools can read it.
+  scenario: Every commit begins "feat:", "fix:" or "docs:", and a script reads them to bump the version and write the release notes.
+  long: Start every commit message with a fixed label for the kind of change, like feature or bug fix, so a tool can tell what kind of release it is and list the changes.
+  prompt: '"Use conventional commits: feat, fix, docs, and mark breaking changes with !."'
+  related: [commit-message, changelog, breaking-change]
+  source: Conventional Commits specification (conventionalcommits.org), based on the Angular commit guidelines.
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: "feat(auth): add passkey login", x: 8, y: 12, w: 200, h: 30, tone: accent, size: 10}
+      - {id: b, label: "fix(cart): keep items on refresh", x: 8, y: 66, w: 200, h: 30, size: 10}
+      - {id: c, label: "feat!: drop v1 endpoints", x: 8, y: 120, w: 200, h: 30, tone: red, size: 10}
+      - {id: t, label: "tool reads\ntypes", x: 246, y: 56, w: 86, h: 50, shape: pill}
+    edges:
+      - {from: a, to: t, dots: 1}
+      - {from: b, to: t, dots: 1}
+      - {from: c, to: t, dots: 1}
+    notes:
+      - {x: 289, y: 128, text: "version + notes", anchor: middle, tone: accent, weight: 700}
+
+- id: branch
+  term: branch
+  def: A separate line of commits that splits off so work can happen without touching the main line.
+  scenario: You start a new line of history from today's main, try an idea there for two days, and main stays untouched the whole time.
+  long: Make a separate copy of the history line to work on, so my changes don't affect the main code until we decide to bring them in.
+  prompt: '"Do this on a new branch off main, not directly on main."'
+  related: [feature-branch, merge-commit, trunk-based-development]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: line, x: 20, y: 50, x2: 320, y2: 50, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 50, r: 8}
+      - {p: dot, x: 110, y: 50, r: 8}
+      - {p: dot, x: 200, y: 50, r: 8}
+      - {p: dot, x: 280, y: 50, r: 8}
+      - {p: path, d: "M110 50 Q130 110 170 110 L300 110", tone: accent, sw: 3}
+      - {p: dot, x: 180, y: 110, r: 8, tone: accent, anim: {preset: pop}}
+      - {p: dot, x: 240, y: 110, r: 8, tone: accent, anim: {preset: pop, delay: 0.4}}
+      - {p: text, x: 20, y: 30, label: main, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 300, y: 136, label: my-idea, tone: accent, size: 11, weight: 700, anchor: end}
+
+- id: feature-branch
+  term: feature branch
+  def: A branch for one feature or fix that gets merged back into main when it's done.
+  scenario: All the search work goes on "search-filters"; when it's reviewed, it is merged into main and the branch is deleted.
+  long: Put the work for this one change on its own branch, and merge it back into main when it's finished and reviewed.
+  prompt: '"Put the export feature on its own feature branch and open a pull request when it''s ready."'
+  contrast: "<b>vs trunk-based development:</b> a feature branch can live as long as the feature takes. Trunk-based development merges into main at least daily, hiding unfinished work behind flags."
+  related: [branch, pull-request, trunk-based-development]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: line, x: 20, y: 50, x2: 320, y2: 50, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 50, r: 8}
+      - {p: dot, x: 90, y: 50, r: 8}
+      - {p: path, d: "M90 50 Q105 105 140 105 L230 105 Q265 105 280 50", tone: accent, sw: 3}
+      - {p: dot, x: 150, y: 105, r: 8, tone: accent}
+      - {p: dot, x: 195, y: 105, r: 8, tone: accent}
+      - {p: dot, x: 235, y: 105, r: 8, tone: accent}
+      - {p: dot, x: 280, y: 50, r: 10, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 20, y: 30, label: main, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 190, y: 134, label: search-filters, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 280, y: 30, label: merged, tone: accent, size: 10, anchor: middle}
+
+- id: trunk-based-development
+  term: trunk-based development
+  def: Everyone merges small changes into the main branch at least daily, instead of keeping long-lived branches.
+  scenario: Branches last a few hours. Half-built features ship to main switched off, and nobody faces a week-old merge.
+  long: Have everyone merge small pieces into main very often, at least once a day, and hide unfinished things behind a switch, instead of keeping big branches around for weeks.
+  prompt: '"We do trunk-based development, so keep this branch under a day and put the new flow behind a flag."'
+  contrast: "<b>vs feature branches:</b> trunk-based keeps branches tiny and short. Long-lived feature branches drift away from main and make big, painful merges."
+  related: [feature-branch, small-prs, merge-conflict]
+  source: Described by Paul Hammant and others (trunkbaseddevelopment.com); a core practice in the DORA research on delivery performance.
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: long-lived branch
+        h: 230
+        els:
+          - {p: line, x: 10, y: 60, x2: 330, y2: 60, tone: line, sw: 5}
+          - {p: path, d: "M30 60 Q50 160 90 160 L260 160 Q300 160 310 60", tone: red, sw: 5}
+          - {p: text, x: 170, y: 205, label: 3 weeks, size: 22, anchor: middle, tone: red}
+          - {p: cross, x: 310, y: 60, r: 16}
+      - kind: scene
+        title: trunk-based
+        h: 230
+        L: 2.4
+        els:
+          - {p: line, x: 10, y: 60, x2: 330, y2: 60, tone: line, sw: 5}
+          - {p: path, d: "M30 60 Q45 120 70 60", tone: accent, sw: 5}
+          - {p: path, d: "M100 60 Q115 120 140 60", tone: accent, sw: 5}
+          - {p: path, d: "M170 60 Q185 120 210 60", tone: accent, sw: 5}
+          - {p: path, d: "M240 60 Q255 120 280 60", tone: accent, sw: 5}
+          - {p: dot, x: 70, y: 60, r: 10, tone: accent, anim: {preset: pop}}
+          - {p: dot, x: 140, y: 60, r: 10, tone: accent, anim: {preset: pop, delay: 0.4}}
+          - {p: dot, x: 210, y: 60, r: 10, tone: accent, anim: {preset: pop, delay: 0.8}}
+          - {p: dot, x: 280, y: 60, r: 10, tone: accent, anim: {preset: pop, delay: 1.2}}
+          - {p: text, x: 170, y: 160, label: hours each, size: 22, anchor: middle, tone: accent}
+
+- id: merge-commit
+  term: merge commit
+  def: A commit with two parents that joins one branch's history into another.
+  scenario: The feature branch and main both moved on; joining them creates a new commit that points back at both.
+  long: Bring the branch into main by adding a joining entry that keeps both lines of history exactly as they happened.
+  prompt: '"Merge the branch with a merge commit so the feature''s history stays visible."'
+  contrast: "<b>vs rebase:</b> a merge keeps both lines and adds a joining commit. A rebase rewrites the branch's commits so they sit on top of main in one straight line."
+  related: [rebase, fast-forward-merge, squash-merge]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: line, x: 20, y: 50, x2: 280, y2: 50, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 50, r: 8}
+      - {p: dot, x: 130, y: 50, r: 8}
+      - {p: dot, x: 200, y: 50, r: 8}
+      - {p: path, d: "M50 50 Q65 105 100 105 L210 105 Q250 105 270 50", tone: muted, sw: 3}
+      - {p: dot, x: 110, y: 105, r: 8, tone: muted}
+      - {p: dot, x: 180, y: 105, r: 8, tone: muted}
+      - {p: dot, x: 270, y: 50, r: 11, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 270, y: 28, label: 2 parents, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 20, y: 30, label: main, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 145, y: 134, label: feature, tone: muted, size: 11, weight: 700, anchor: middle}
+
+- id: rebase
+  term: rebase
+  def: Replay a branch's commits on top of a newer base, giving a straight-line history.
+  scenario: Main moved on while you worked. Your three commits are lifted off the old starting point and re-applied after main's latest commit.
+  long: Take my branch's changes and re-apply them one by one starting from the current tip of main, as if I'd started my work today.
+  prompt: '"Rebase this branch onto the latest main and fix any conflicts before pushing."'
+  contrast: "<b>vs merge:</b> rebase rewrites your commits (new hashes) for a straight line. Merge leaves them untouched and adds a joining commit. Don't rebase commits others have already pulled."
+  related: [merge-commit, force-with-lease, merge-conflict]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: line, x: 20, y: 50, x2: 200, y2: 50, tone: line, sw: 3}
+      - {p: dot, x: 40, y: 50, r: 8}
+      - {p: dot, x: 80, y: 50, r: 8}
+      - {p: dot, x: 140, y: 50, r: 8}
+      - {p: dot, x: 190, y: 50, r: 8}
+      - {p: text, x: 190, y: 30, label: main tip, tone: ink, size: 10, anchor: middle}
+      - {p: path, d: "M80 50 Q90 105 115 105 L160 105", tone: muted, sw: 2, dashed: true, anim: {preset: fadeout, at: 0.5}}
+      - {p: path, d: "M190 50 Q200 105 225 105 L320 105", tone: accent, sw: 3, anim: {preset: fadein, at: 0.6}}
+      - {p: dot, x: 110, y: 105, r: 8, tone: accent, anim: {preset: move, dx: 120, hold: 30}}
+      - {p: dot, x: 150, y: 105, r: 8, tone: accent, anim: {preset: move, dx: 120, hold: 30}}
+      - {p: dot, x: 190, y: 105, r: 8, tone: accent, anim: {preset: move, dx: 120, hold: 30}}
+      - {p: text, x: 20, y: 140, label: "same changes, replayed on top (new hashes)", tone: accent, size: 10}
+
+- id: fast-forward-merge
+  term: fast-forward merge
+  def: A merge where main simply moves its pointer ahead to the branch tip, because main hasn't changed since the branch started.
+  scenario: Nobody touched main while you worked, so merging just slides the "main" label forward onto your last commit. No new commit is made.
+  long: Since main has no new commits, don't create a joining commit; just move main up to where my branch is.
+  prompt: '"Only allow fast-forward merges so main stays a straight line."'
+  related: [merge-commit, rebase, branch]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: line, x: 20, y: 80, x2: 320, y2: 80, tone: line, sw: 3}
+      - {p: dot, x: 40, y: 80, r: 8}
+      - {p: dot, x: 100, y: 80, r: 8}
+      - {p: dot, x: 170, y: 80, r: 8, tone: accent}
+      - {p: dot, x: 230, y: 80, r: 8, tone: accent}
+      - {p: dot, x: 290, y: 80, r: 8, tone: accent}
+      - {p: chip, x: 74, y: 30, w: 52, h: 24, fill: ink, stroke: ink, label: main, size: 10.5, anim: {preset: move, dx: 190, hold: 35}}
+      - {p: chip, x: 252, y: 98, w: 76, h: 24, fill: accent, stroke: accent, label: feature, size: 10.5}
+      - {p: text, x: 20, y: 132, label: "no new commit, main just moves ahead", tone: muted, size: 10}
+
+- id: squash-merge
+  term: squash merge
+  def: Merge a branch as one single commit that contains all its changes combined.
+  scenario: The branch has twelve commits like "wip" and "oops", but main gets one clean commit called "Add CSV export".
+  long: When the branch goes into main, combine all of its little commits into one commit with a good message.
+  prompt: '"Squash merge this PR into one commit titled ''Add CSV export''."'
+  contrast: "<b>vs merge commit:</b> squash leaves one new commit and throws away the branch's step-by-step history. A merge commit keeps every commit and joins them."
+  related: [merge-commit, atomic-commit, pull-request]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: line, x: 20, y: 110, x2: 320, y2: 110, tone: line, sw: 3}
+      - {p: dot, x: 40, y: 110, r: 8}
+      - {p: dot, x: 100, y: 110, r: 8}
+      - {p: dot, x: 70, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 190, dy: 70, hold: 40}}
+      - {p: dot, x: 110, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 150, dy: 70, hold: 40}}
+      - {p: dot, x: 150, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 110, dy: 70, hold: 40}}
+      - {p: dot, x: 190, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 70, dy: 70, hold: 40}}
+      - {p: dot, x: 230, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 30, dy: 70, hold: 40}}
+      - {p: text, x: 150, y: 20, label: "wip, oops, fix test...", tone: muted, size: 10, anchor: middle}
+      - {p: dot, x: 260, y: 110, r: 12, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 260, y: 140, label: 1 commit, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 20, y: 140, label: main, tone: ink, size: 11, weight: 700}
+
+- id: merge-conflict
+  term: merge conflict
+  def: Two branches changed the same lines differently, so the tool can't combine them and a person must choose.
+  scenario: You and a teammate both edited the same line of the price calculation. The merge stops and shows both versions between markers.
+  long: Both of us changed the same part of the file in different ways, so the merge stopped and someone has to decide which version, or what mix, to keep.
+  prompt: '"Resolve the merge conflict in pricing.ts by keeping both the discount and the new rounding."'
+  related: [rebase, merge-commit, trunk-based-development]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: pricing file during merge
+        lines:
+          - {w: 0.5}
+          - {w: 0.35, tone: red, label: "<<<<<<< ours", label_tone: red}
+          - {w: 0.6, i: 1, hl: red, tone: red}
+          - {w: 0.35, tone: ink, label: "=======", label_tone: ink}
+          - {w: 0.5, i: 1, hl: accent, tone: accent}
+          - {w: 0.35, tone: accent, label: ">>>>>>> theirs", label_tone: accent}
+          - {w: 0.45}
+          - {w: 0.5, tone: muted, label: you pick, label_tone: ink, anim: {preset: blink}}
+
+- id: cherry-pick
+  term: cherry-pick
+  def: Copy one specific commit from another branch onto the current branch.
+  scenario: A security fix landed on main, but the release branch needs only that fix and none of main's other new work.
+  long: Take just that single change from the other branch and apply it here, without bringing over anything else from that branch.
+  prompt: '"Cherry-pick the null-check fix onto the release-2.3 branch."'
+  related: [git-revert, branch, git-tag]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: line, x: 20, y: 50, x2: 320, y2: 50, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 50, r: 8}
+      - {p: dot, x: 110, y: 50, r: 8}
+      - {p: dot, x: 170, y: 50, r: 10, tone: accent}
+      - {p: dot, x: 230, y: 50, r: 8}
+      - {p: dot, x: 290, y: 50, r: 8}
+      - {p: text, x: 20, y: 30, label: main, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 170, y: 30, label: the fix, tone: accent, size: 10, anchor: middle}
+      - {p: path, d: "M50 50 Q60 115 90 115 L300 115", tone: muted, sw: 3}
+      - {p: dot, x: 120, y: 115, r: 8}
+      - {p: dot, x: 170, y: 50, r: 10, tone: accent, anim: {preset: move, dx: 30, dy: 65, hold: 30}}
+      - {p: text, x: 20, y: 146, label: release, tone: muted, size: 11, weight: 700}
+      - {p: text, x: 200, y: 146, label: copy of just that commit, tone: accent, size: 10, anchor: middle}
+
+- id: git-revert
+  term: revert (a commit)
+  def: Undo a commit by adding a new commit that does the exact opposite, keeping history intact.
+  scenario: Yesterday's change broke checkout. A new commit is added that undoes it; the bad commit stays in the history for the record.
+  long: Undo that change by adding a new change that reverses it, rather than deleting it from the history everyone already has.
+  prompt: '"Revert commit 4bd on main; don''t rewrite history."'
+  contrast: "<b>vs reset:</b> revert adds an undo commit and is safe on shared branches. Reset moves the branch back and drops commits, which rewrites history."
+  related: [git-reset, cherry-pick, git-bisect]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: line, x: 20, y: 64, x2: 320, y2: 64, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 64, r: 8}
+      - {p: dot, x: 110, y: 64, r: 8}
+      - {p: dot, x: 170, y: 64, r: 10, tone: red}
+      - {p: dot, x: 230, y: 64, r: 8}
+      - {p: dot, x: 290, y: 64, r: 10, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 170, y: 40, label: bad change, tone: red, size: 10, anchor: middle}
+      - {p: text, x: 290, y: 40, label: undo of it, tone: accent, size: 10, anchor: middle}
+      - {p: path, d: "M285 80 Q230 118 175 80", tone: accent, sw: 2, dashed: true}
+      - {p: text, x: 20, y: 130, label: "history kept, nothing deleted", tone: muted, size: 10}
+
+- id: git-reset
+  term: reset (a branch)
+  def: Move a branch back to an earlier commit, dropping the commits after it from that branch.
+  scenario: Your last two local commits were a dead end. You move your branch back to before them as if they never happened.
+  long: Point my branch back at that older commit and throw away the commits made after it (or keep their changes as unsaved edits).
+  prompt: '"Reset my local branch to origin/main; I don''t need those two experiment commits."'
+  contrast: "<b>vs revert:</b> reset removes commits from the branch (rewrites history), fine for local work. Revert adds an undo commit and is safe once others have the commits."
+  related: [git-revert, force-push, git-stash]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: line, x: 20, y: 80, x2: 180, y2: 80, tone: line, sw: 3}
+      - {p: line, x: 180, y: 80, x2: 320, y2: 80, tone: line, sw: 3, anim: {preset: fadeout, at: 0.4}}
+      - {p: dot, x: 50, y: 80, r: 8}
+      - {p: dot, x: 110, y: 80, r: 8}
+      - {p: dot, x: 170, y: 80, r: 8}
+      - {p: dot, x: 230, y: 80, r: 8, tone: red, anim: {preset: fadeout, at: 0.4}}
+      - {p: dot, x: 290, y: 80, r: 8, tone: red, anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 260, y: 30, w: 60, h: 24, fill: ink, stroke: ink, label: branch, size: 10.5, anim: {preset: move, dx: -120, hold: 40}}
+      - {p: text, x: 20, y: 124, label: later commits dropped from the branch, tone: muted, size: 10}
+
+- id: git-bisect
+  term: bisect
+  def: Find the commit that introduced a bug by repeatedly testing the midpoint between a known-good and a known-bad commit.
+  scenario: It worked 200 commits ago and fails now. You test the middle, then the middle of the bad half, and find the culprit in about 8 steps.
+  long: Do a binary search through the history; check out the commit halfway between working and broken, test it, and keep halving until we find the change that broke it.
+  prompt: '"Bisect between v2.1 and main to find which commit broke the PDF export."'
+  related: [git-blame, git-revert, commit]
+  art:
+    kind: scene
+    h: 150
+    L: 4
+    els:
+      - {p: line, x: 20, y: 70, x2: 320, y2: 70, tone: line, sw: 3}
+      - {p: check, x: 30, y: 70, r: 9, tone: green}
+      - {p: dot, x: 65, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 100, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 135, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 170, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 205, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 240, y: 70, r: 6, tone: muted}
+      - {p: dot, x: 275, y: 70, r: 6, tone: muted}
+      - {p: cross, x: 310, y: 70, r: 9}
+      - {p: text, x: 30, y: 46, label: good, tone: green, size: 10, anchor: middle}
+      - {p: text, x: 310, y: 46, label: bad, tone: red, size: 10, anchor: middle}
+      - {p: ring, x: 170, y: 70, r: 13, tone: red, sw: 2.5, anim: {preset: fadein, at: 0.1}}
+      - {p: text, x: 170, y: 100, label: "1: bad", tone: red, size: 10, anchor: middle, anim: {preset: fadein, at: 0.1}}
+      - {p: ring, x: 100, y: 70, r: 13, tone: green, sw: 2.5, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 100, y: 100, label: "2: good", tone: green, size: 10, anchor: middle, anim: {preset: fadein, at: 0.3}}
+      - {p: ring, x: 135, y: 70, r: 13, tone: accent, sw: 3, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 135, y: 128, label: "3: first bad commit", tone: accent, size: 11, weight: 700, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: git-blame
+  term: blame (annotate)
+  def: Show, for every line of a file, which commit and author last changed it.
+  scenario: You wonder why a timeout is 47 seconds. The line-by-line history shows the commit that set it and its message explaining why.
+  long: For this line, show me who last changed it, in which commit and when, so I can read the reason behind it.
+  prompt: '"Run blame on the retry config and tell me which commit set the 47 s timeout and why."'
+  related: [commit-message, git-bisect, diff]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: line-by-line history
+        lines:
+          - {w: 0.45, label: "a1f  3y ago"}
+          - {w: 0.55, i: 1, label: "a1f  3y ago"}
+          - {w: 0.4, i: 1, hl: accent, tone: accent, label: "c9e  Raise timeout for big uploads", label_tone: accent}
+          - {w: 0.5, i: 1, label: "7d0  8m ago"}
+          - {w: 0.3, label: "a1f  3y ago"}
+
+- id: git-stash
+  term: stash
+  def: Put unfinished, uncommitted changes aside temporarily, leaving a clean working copy, and bring them back later.
+  scenario: You're halfway through an edit when an urgent fix comes in. You shelve the half-done edits, fix the bug, then pull the edits back out.
+  long: Save my uncommitted changes somewhere temporary so my files are clean, and let me restore them afterwards.
+  prompt: '"Stash my local changes, switch to main for the hotfix, then pop the stash back."'
+  related: [git-reset, branch, commit]
+  art:
+    kind: scene
+    h: 150
+    L: 3.2
+    els:
+      - {p: window, x: 20, y: 20, w: 130, h: 110, label: working copy}
+      - {p: box, x: 200, y: 60, w: 120, h: 70, fill: muted, stroke: line}
+      - {p: text, x: 260, y: 50, label: stash, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: doc, x: 60, y: 50, w: 46, h: 58, tone: accent, anim: {preset: pull, dx: 180, dy: 10}}
+      - {p: text, x: 85, y: 146, label: clean for the hotfix, tone: muted, size: 10, anchor: middle}
+
+- id: git-tag
+  term: tag
+  def: A permanent name attached to one commit, usually marking a release version.
+  scenario: The commit that shipped as version 2.3.0 gets a fixed label, so anyone can check out exactly what shipped, months later.
+  long: Put a fixed name on this exact commit, like the release number, so we can always find what went out.
+  prompt: '"Tag the release commit v2.3.0 and push the tag."'
+  contrast: "<b>vs branch:</b> a branch name moves forward with every new commit. A tag stays on its one commit forever."
+  related: [changelog, branch, cherry-pick]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: line, x: 20, y: 90, x2: 320, y2: 90, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 90, r: 8}
+      - {p: dot, x: 110, y: 90, r: 8}
+      - {p: dot, x: 170, y: 90, r: 10, tone: accent}
+      - {p: dot, x: 230, y: 90, r: 8}
+      - {p: dot, x: 290, y: 90, r: 8}
+      - {p: line, x: 170, y: 54, x2: 170, y2: 80, tone: accent, sw: 2}
+      - {p: chip, x: 132, y: 28, w: 76, h: 26, fill: accent, stroke: accent, label: v2.3.0, size: 11, anim: {preset: pop}}
+      - {p: chip, x: 250, y: 104, w: 80, h: 24, fill: ink, stroke: ink, label: main moves, size: 10}
+      - {p: text, x: 20, y: 130, label: tag stays put, tone: accent, size: 10}
+
+- id: detached-head
+  term: detached HEAD
+  def: You've checked out a commit directly rather than a branch, so new commits belong to no branch and are easy to lose.
+  scenario: You check out an old commit to look around, make two commits, switch back to main, and those two commits now have no branch pointing at them.
+  long: I'm sitting on a specific old commit, not on a branch, so anything I commit here won't be kept unless I create a branch for it.
+  prompt: '"You''re in detached HEAD; create a branch for those commits before switching away."'
+  related: [branch, git-tag, git-reset]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: line, x: 20, y: 60, x2: 320, y2: 60, tone: line, sw: 3}
+      - {p: dot, x: 50, y: 60, r: 8}
+      - {p: dot, x: 120, y: 60, r: 10, tone: accent}
+      - {p: dot, x: 200, y: 60, r: 8}
+      - {p: dot, x: 290, y: 60, r: 8}
+      - {p: chip, x: 260, y: 20, w: 60, h: 24, fill: ink, stroke: ink, label: main, size: 10.5}
+      - {p: chip, x: 88, y: 20, w: 64, h: 24, fill: accent, stroke: accent, label: HEAD, size: 10.5}
+      - {p: path, d: "M120 60 Q130 115 160 115 L230 115", tone: red, sw: 2, dashed: true}
+      - {p: dot, x: 170, y: 115, r: 8, tone: red, anim: {preset: pop}}
+      - {p: dot, x: 220, y: 115, r: 8, tone: red, anim: {preset: pop, delay: 0.3}}
+      - {p: text, x: 195, y: 146, label: no branch points here, tone: red, size: 10, anchor: middle}
+
+- id: force-push
+  term: force push
+  def: Push that overwrites the remote branch with your version, discarding any commits there that you don't have.
+  scenario: After rebasing, a normal push is refused. Forcing it replaces the shared branch, and a teammate's commit from an hour ago silently disappears.
+  long: Make the remote branch match mine exactly even though the histories differ, throwing away whatever's on the server that I don't have.
+  prompt: '"Never force push to main; on your own branch use force-with-lease."'
+  contrast: "<b>vs force-with-lease:</b> a plain force push overwrites whatever is there. Force-with-lease only overwrites if the remote is still where you last saw it."
+  related: [force-with-lease, rebase, git-reset]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 20, y: 36, label: remote, tone: ink, size: 11, weight: 700}
+      - {p: line, x: 90, y: 32, x2: 320, y2: 32, tone: line, sw: 3}
+      - {p: dot, x: 110, y: 32, r: 8}
+      - {p: dot, x: 170, y: 32, r: 8}
+      - {p: dot, x: 230, y: 32, r: 9, tone: red, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 230, y: 60, label: "teammate's commit", tone: red, size: 9.5, anchor: middle, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 20, y: 116, label: yours, tone: ink, size: 11, weight: 700}
+      - {p: line, x: 90, y: 112, x2: 320, y2: 112, tone: line, sw: 3}
+      - {p: dot, x: 110, y: 112, r: 8}
+      - {p: dot, x: 170, y: 112, r: 8, tone: accent}
+      - {p: dot, x: 230, y: 112, r: 8, tone: accent}
+      - {p: arrow, x: 290, y: 104, x2: 290, y2: 44, tone: red}
+      - {p: text, x: 300, y: 80, label: "--force", tone: red, size: 10}
+
+- id: force-with-lease
+  term: force-with-lease
+  def: A safer force push that only overwrites the remote branch if it hasn't changed since you last fetched it.
+  scenario: You rebased and need to force push, but a teammate pushed in the meantime. The push is refused instead of wiping out their work.
+  long: Overwrite the remote branch only if it's still exactly where I last saw it; if someone pushed since, stop.
+  prompt: '"After the rebase, push with --force-with-lease, not --force."'
+  related: [force-push, rebase]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: me, label: your push, x: 8, y: 64, w: 86, tone: accent}
+      - {id: chk, label: "remote still\nat 7c2?", x: 128, y: 58, w: 96, h: 52, shape: pill}
+      - {id: ok, label: overwrite, x: 252, y: 14, w: 80}
+      - {id: no, label: refused, x: 252, y: 116, w: 80, tone: red}
+    edges:
+      - {from: me, to: chk, dots: 1}
+      - {from: chk, to: ok, dots: 1, label: "yes", ly: -8, lx: -16}
+      - {from: chk, to: no, dots: 1, dot_tone: red, label: "it moved", ly: 24, lx: -30}
+
+- id: monorepo
+  term: monorepo
+  def: One repository holding many projects or services that are versioned together.
+  scenario: The web app, the API and the shared UI library all live in one repo, so one commit can change the library and every user of it at once.
+  long: Keep all our projects in a single repository instead of one repository per project, so cross-cutting changes happen in one commit.
+  prompt: '"This is a monorepo; update the shared date helper and every package that calls it in one PR."'
+  contrast: "<b>vs polyrepo:</b> a monorepo puts everything in one repository with atomic cross-project changes. A polyrepo gives each project its own repository, versioned and released separately."
+  related: [code-owners, atomic-commit, pull-request]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: monorepo
+        h: 240
+        L: 2.4
+        els:
+          - {p: box, x: 20, y: 20, w: 300, h: 200, fill: accent, stroke: accent}
+          - {p: chip, x: 40, y: 44, w: 120, h: 42, label: web, size: 20}
+          - {p: chip, x: 180, y: 44, w: 120, h: 42, label: api, size: 20}
+          - {p: chip, x: 40, y: 104, w: 120, h: 42, label: mobile, size: 20}
+          - {p: chip, x: 180, y: 104, w: 120, h: 42, label: shared, size: 20}
+          - {p: text, x: 170, y: 194, label: 1 repo, size: 22, anchor: middle, tone: accent, anim: {preset: pulse}}
+      - kind: scene
+        title: polyrepo
+        h: 240
+        els:
+          - {p: box, x: 20, y: 20, w: 140, h: 90, stroke: muted}
+          - {p: box, x: 180, y: 20, w: 140, h: 90, stroke: muted}
+          - {p: box, x: 20, y: 130, w: 140, h: 90, stroke: muted}
+          - {p: box, x: 180, y: 130, w: 140, h: 90, stroke: muted}
+          - {p: text, x: 90, y: 72, label: web, size: 20, anchor: middle, tone: ink}
+          - {p: text, x: 250, y: 72, label: api, size: 20, anchor: middle, tone: ink}
+          - {p: text, x: 90, y: 182, label: mobile, size: 20, anchor: middle, tone: ink}
+          - {p: text, x: 250, y: 182, label: shared, size: 20, anchor: middle, tone: ink}
+
+- id: pull-request
+  term: pull request
+  def: A request to merge a branch into another, where the change is reviewed, discussed and checked before it lands.
+  scenario: Your branch is done. You open a page showing its diff, teammates comment, automated checks run, and only then is it merged into main.
+  long: Put my branch up for others to look at and test, with a description, and merge it into main only after it's approved.
+  prompt: '"Open a pull request against main with a summary of the change and how you tested it."'
+  related: [code-review, small-prs, stacked-prs]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: br, label: "your\nbranch", x: 8, y: 54, w: 76, h: 48, tone: accent}
+      - {id: pr, label: "pull request\nreview + checks", x: 116, y: 48, w: 116, h: 60, shape: pill}
+      - {id: m, label: main, x: 262, y: 58, w: 70}
+    edges:
+      - {from: br, to: pr, dots: 1}
+      - {from: pr, to: m, dots: 1}
+    notes:
+      - {x: 174, y: 132, text: "comments, approval, CI", anchor: middle, tone: muted}
+
+- id: stacked-prs
+  term: stacked PRs
+  def: A chain of small pull requests, each built on the one before, so a big change can be reviewed in pieces.
+  scenario: The new billing flow is split into three PRs - schema, then API on top of it, then UI on top of that - reviewed one at a time.
+  long: Break the big change into a series of pull requests where each one is based on the previous branch, so reviewers see one layer at a time instead of one huge diff.
+  prompt: '"Split this into stacked PRs: schema first, then the API on top, then the UI."'
+  related: [small-prs, pull-request, rebase]
+  art:
+    kind: flow
+    h: 180
+    L: 2.6
+    nodes:
+      - {id: m, label: main, x: 8, y: 130, w: 80, h: 36}
+      - {id: a, label: "PR 1: schema", x: 70, y: 86, w: 110, h: 34, tone: accent, anim: {preset: pop, L: 2.6}}
+      - {id: b, label: "PR 2: API", x: 140, y: 46, w: 100, h: 34, tone: accent, anim: {preset: pop, L: 2.6, delay: 0.3}}
+      - {id: c, label: "PR 3: UI", x: 210, y: 6, w: 100, h: 34, tone: accent, anim: {preset: pop, L: 2.6, delay: 0.6}}
+    edges:
+      - {from: a, to: m}
+      - {from: b, to: a}
+      - {from: c, to: b}
+    notes:
+      - {x: 240, y: 150, text: each based on, anchor: middle}
+      - {x: 240, y: 164, text: the one below, anchor: middle}
+
+- id: small-prs
+  term: small PRs
+  def: Keeping each pull request small and focused so it gets a fast, careful review.
+  scenario: A 2,000-line PR gets "looks fine" after a skim. Five 150-line PRs each get real comments within an hour.
+  long: Send the change in small pieces that each do one thing, because reviewers actually read small diffs and rubber-stamp huge ones.
+  prompt: '"Keep PRs under about 300 lines; split the migration out from the feature."'
+  related: [stacked-prs, atomic-commit, code-review]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: one huge PR
+        h: 240
+        els:
+          - {p: doc, x: 100, y: 20, w: 140, h: 150, tone: red}
+          - {p: text, x: 170, y: 200, label: "+2,140 lines", size: 22, anchor: middle, tone: red}
+          - {p: text, x: 170, y: 232, label: '"looks fine"', size: 20, anchor: middle, tone: muted}
+      - kind: scene
+        title: small PRs
+        h: 240
+        L: 2.4
+        els:
+          - {p: doc, x: 30, y: 50, w: 80, h: 90, tone: accent, anim: {preset: pop}}
+          - {p: doc, x: 130, y: 50, w: 80, h: 90, tone: accent, anim: {preset: pop, delay: 0.3}}
+          - {p: doc, x: 230, y: 50, w: 80, h: 90, tone: accent, anim: {preset: pop, delay: 0.6}}
+          - {p: text, x: 170, y: 200, label: "+150 each", size: 22, anchor: middle, tone: accent}
+          - {p: text, x: 170, y: 232, label: real comments, size: 20, anchor: middle, tone: ink}
+
+- id: code-review
+  term: code review
+  def: Another person reads your change before it merges, to catch bugs, share knowledge and keep the code consistent.
+  scenario: Before the change goes in, a teammate reads the diff, asks why a lock is needed, and spots that an error is swallowed.
+  long: Have someone else read through my changes and comment on problems or questions before they go into main.
+  prompt: '"Review this diff like a senior engineer: correctness first, then readability."'
+  related: [pull-request, nit, blocking-comment]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: "your diff, being read"
+        lines:
+          - {w: 0.5}
+          - {w: 0.6, i: 1, tone: green}
+          - {w: 0.45, i: 1, tone: green, hl: red, label: "error swallowed?", label_tone: red, anim: {preset: fadein, at: 0.2}}
+          - {w: 0.5, i: 1}
+          - {w: 0.4, i: 1, tone: green, hl: accent, label: "why a lock here?", label_tone: accent, anim: {preset: fadein, at: 0.5}}
+          - {w: 0.3}
+
+- id: nit
+  term: nit
+  def: A minor, optional review comment about style or polish that shouldn't hold up merging.
+  scenario: The reviewer approves the PR but adds "nit - this name could be clearer". You can take it or leave it.
+  long: A small, picky suggestion that would be nice to fix but isn't a reason to block the change.
+  prompt: '"Approve if it''s correct; mark style comments as nits."'
+  contrast: "<b>vs blocking comment:</b> a nit is optional polish and the PR can merge without it. A blocking comment must be addressed before merging."
+  related: [blocking-comment, code-review]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 70, stroke: line}
+      - {p: bars, x: 34, y: 26, w: 200, h: 48, n: 4}
+      - {p: chip, x: 120, y: 94, w: 200, h: 26, fill: white, stroke: muted, label: "nit: name it userCount", size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: check, x: 34, y: 128, r: 9, tone: green}
+      - {p: text, x: 50, y: 132, label: approved anyway, tone: green, size: 10.5}
+
+- id: blocking-comment
+  term: blocking comment
+  def: A review comment that must be resolved before the change can merge, usually about correctness or risk.
+  scenario: '"This drops the user''s data if the retry fails" - the reviewer requests changes, and the PR can''t merge until it''s fixed.'
+  long: This one is a real problem, not a suggestion; the change can't go in until it's fixed.
+  prompt: '"Separate blocking issues from nits in your review, and list the blocking ones first."'
+  contrast: "<b>vs nit:</b> a blocking comment stops the merge until resolved. A nit is optional and doesn't."
+  related: [nit, code-review, pull-request]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 50, fill: red, stroke: red}
+      - {p: text, x: 34, y: 34, label: "blocking: data lost if retry fails", tone: ink, size: 11, weight: 700}
+      - {p: text, x: 34, y: 52, label: changes requested, tone: red, size: 10}
+      - {p: chip, x: 20, y: 76, w: 200, h: 24, fill: white, stroke: line, label: "nit: spacing", size: 10}
+      - {p: box, x: 20, y: 112, w: 120, h: 30, fill: muted, stroke: line, label: Merge, size: 11, text_tone: muted}
+      - {p: cross, x: 160, y: 127, r: 10, anim: {preset: shake}}
+      - {p: text, x: 180, y: 131, label: blocked, tone: red, size: 11, weight: 700}
+
+- id: code-owners
+  term: code owners
+  def: A file mapping folders or files to the people responsible for them, who are automatically asked to review changes there.
+  scenario: Any PR touching the payments folder automatically requests a review from the payments team, and can't merge without their approval.
+  long: Keep a list of who's responsible for each part of the code, so the right people are pulled in as reviewers whenever their area changes.
+  prompt: '"Add the infra team as owners of the deploy folder so they review every change there."'
+  related: [code-review, monorepo, pull-request]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: pr, label: "PR changes\npayments/\ndocs/", x: 8, y: 50, w: 96, h: 64, tone: accent}
+      - {id: f, label: owners file, x: 128, y: 62, w: 86, h: 40, shape: pill}
+      - {id: p, label: payments team, x: 236, y: 22, w: 96, h: 36}
+      - {id: d, label: docs team, x: 236, y: 108, w: 96, h: 36}
+    edges:
+      - {from: pr, to: f, dots: 1}
+      - {from: f, to: p, dots: 1}
+      - {from: f, to: d, dots: 1}
+    notes:
+      - {x: 284, y: 162, text: auto-requested, anchor: middle, tone: accent}
+
+- id: diff
+  term: diff
+  def: The line-by-line difference between two versions of the code, showing what was removed and what was added.
+  scenario: Instead of rereading the whole file, you look at just the two red lines that went and the three green lines that came in.
+  long: Show me only what changed between the old version and the new one, line by line, not the whole file.
+  prompt: '"Show me the diff before you commit, and keep unrelated formatting out of it."'
+  related: [hunk, code-review, commit]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: changes only
+        lines:
+          - {w: 0.5}
+          - {w: 0.55, i: 1}
+          - {w: 0.5, i: 1, tone: red, hl: red, label: "- removed", label_tone: red}
+          - {w: 0.4, i: 1, tone: red, hl: red, label: "- removed", label_tone: red}
+          - {w: 0.6, i: 1, tone: green, hl: green, label: "+ added", label_tone: green, anim: {preset: fadein, at: 0.3}}
+          - {w: 0.45, i: 1, tone: green, hl: green, label: "+ added", label_tone: green, anim: {preset: fadein, at: 0.4}}
+          - {w: 0.3}
+
+- id: hunk
+  term: hunk
+  def: One contiguous block of changes inside a diff, which can be staged, reviewed or reverted on its own.
+  scenario: Your file has a real fix near the top and a stray debug print near the bottom. You stage only the top block of changes.
+  long: Just take that one group of changed lines in the file, not every change I made to it.
+  prompt: '"Stage only the first hunk; leave the debug logging out of the commit."'
+  related: [diff, atomic-commit]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: "one file, two hunks"
+        lines:
+          - {w: 0.4}
+          - {w: 0.5, i: 1, tone: red, hl: accent, label: hunk 1 (staged), label_tone: accent}
+          - {w: 0.55, i: 1, tone: green, hl: accent}
+          - {w: 0.4, i: 1}
+          - {w: 0.5, i: 1}
+          - {w: 0.45, i: 1}
+          - {w: 0.35, i: 1, tone: green, hl: muted, label: hunk 2 (left out), label_tone: muted}
+          - {w: 0.3}
+
+- id: pre-commit-hook
+  term: pre-commit hook
+  def: A script that runs automatically before each commit is saved and can block it, for example if linting or formatting fails.
+  scenario: You try to commit, and a check runs the formatter and linter first; it stops the commit because of an unused import.
+  long: Every time someone commits, automatically run the checks first and refuse the commit if they fail.
+  prompt: '"Add a pre-commit hook that runs the formatter and linter on staged files."'
+  related: [commit, conventional-commits]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: c, label: git commit, x: 8, y: 64, w: 86, tone: accent}
+      - {id: h, label: "hook:\nlint + format", x: 124, y: 56, w: 96, h: 56, shape: pill}
+      - {id: ok, label: saved, x: 252, y: 14, w: 80}
+      - {id: no, label: blocked, x: 252, y: 116, w: 80, tone: red}
+    edges:
+      - {from: c, to: h, dots: 1}
+      - {from: h, to: ok, dots: 1, label: pass, ly: -8, lx: -16}
+      - {from: h, to: no, dots: 1, dot_tone: red, label: fail, ly: 22, lx: -20}
+
+- id: changelog
+  term: changelog
+  def: A human-readable file listing the notable changes in each release, newest first.
+  scenario: Before upgrading, a user opens one file and sees what was added, fixed and broken in version 2.4, without reading commits.
+  long: Keep a running list, per version, of the changes people actually care about, like new features, fixes and anything that breaks.
+  prompt: '"Add a changelog entry under Unreleased: Added CSV export, Fixed the timezone bug."'
+  related: [conventional-commits, git-tag, breaking-change]
+  source: Format popularized by "Keep a Changelog" (keepachangelog.com, Olivier Lacan).
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 20, y: 12, w: 300, h: 158, fill: white, stroke: line}
+      - {p: text, x: 36, y: 38, label: "2.4.0", tone: ink, size: 14, weight: 800, anim: {preset: fadein, at: 0.1}}
+      - {p: text, x: 36, y: 60, label: Added, tone: accent, size: 11, weight: 700}
+      - {p: text, x: 100, y: 60, label: CSV export, tone: ink, size: 11}
+      - {p: text, x: 36, y: 80, label: Fixed, tone: green, size: 11, weight: 700}
+      - {p: text, x: 100, y: 80, label: timezone in reports, tone: ink, size: 11}
+      - {p: text, x: 36, y: 100, label: Removed, tone: red, size: 11, weight: 700}
+      - {p: text, x: 100, y: 100, label: v1 endpoints, tone: ink, size: 11}
+      - {p: text, x: 36, y: 130, label: "2.3.1", tone: muted, size: 13, weight: 800}
+      - {p: bars, x: 100, y: 140, w: 160, h: 20, n: 2}

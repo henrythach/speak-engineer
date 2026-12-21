@@ -1,0 +1,785 @@
+category: "Build, deploy & ops"
+words:
+
+- id: continuous-integration
+  term: continuous integration (CI)
+  def: Everyone merges small changes into the main branch often, and every merge is automatically built and tested.
+  scenario: Three people each push small changes to main several times a day. Each push kicks off a build and the full test suite within minutes, and a red result is fixed right away.
+  long: Don't let branches drift apart for weeks; get everyone's work into the shared branch often, and have a machine build and test every change automatically.
+  prompt: '"Set up CI so every push to main and every PR runs lint, type check and the test suite."'
+  related: [build-pipeline, continuous-delivery-vs-deployment]
+  source: Grady Booch (1991); popularised by Extreme Programming and Martin Fowler's 2000 article.
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: dev A, x: 6, y: 12, w: 70, h: 34}
+      - {id: b, label: dev B, x: 6, y: 68, w: 70, h: 34}
+      - {id: c, label: dev C, x: 6, y: 124, w: 70, h: 34}
+      - {id: m, label: main, x: 128, y: 62, w: 76, h: 46, tone: accent}
+      - {id: t, label: "build +\ntests", x: 250, y: 62, w: 84, h: 46}
+    edges:
+      - {from: a, to: m, dots: 1}
+      - {from: b, to: m, dots: 1}
+      - {from: c, to: m, dots: 1}
+      - {from: m, to: t, dots: 2}
+    notes:
+      - {x: 292, y: 128, text: every merge, anchor: middle, tone: accent, weight: 600}
+      - {x: 292, y: 141, text: checked, anchor: middle, tone: accent, weight: 600}
+
+- id: continuous-delivery-vs-deployment
+  term: continuous delivery vs continuous deployment
+  def: Continuous delivery keeps every change ready to ship with one click; continuous deployment ships every passing change to production automatically.
+  scenario: Both teams run the same pipeline. On one team a person presses "Deploy" when they choose; on the other, anything that passes the tests is live a few minutes later.
+  long: Every change that passes is packaged and ready to go out, but do we still want a human to press the button, or should it go straight to production on its own?
+  prompt: '"We want continuous delivery, not deployment: build and stage every merge, but keep a manual approve step before prod."'
+  contrast: "<b>Continuous delivery:</b> always releasable, a human decides when. <b>Continuous deployment:</b> no human step; every green change goes live."
+  related: [continuous-integration, build-pipeline, deploy-vs-release]
+  source: Jez Humble and David Farley, Continuous Delivery (2010).
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: flow
+        title: delivery
+        h: 170
+        L: 2
+        nodes:
+          - {id: t, label: tests, x: 6, y: 55, w: 90, h: 60, size: 20}
+          - {id: h, label: "human\nclicks", x: 125, y: 55, w: 90, h: 60, size: 20, dashed: true}
+          - {id: p, label: prod, x: 244, y: 55, w: 90, h: 60, size: 20}
+        edges:
+          - {from: t, to: h, dots: 1}
+          - {from: h, to: p, dashed: true}
+        notes:
+          - {x: 170, y: 155, text: ready, size: 22, anchor: middle, tone: ink}
+      - kind: flow
+        title: deployment
+        h: 170
+        L: 2
+        nodes:
+          - {id: t, label: tests, x: 6, y: 55, w: 90, h: 60, size: 20}
+          - {id: h, label: auto, x: 125, y: 55, w: 90, h: 60, size: 20}
+          - {id: p, label: prod, x: 244, y: 55, w: 90, h: 60, size: 20, tone: accent}
+        edges:
+          - {from: t, to: h, dots: 1}
+          - {from: h, to: p, dots: 1}
+        notes:
+          - {x: 170, y: 155, text: live, size: 22, anchor: middle, tone: accent}
+
+- id: build-pipeline
+  term: build pipeline
+  def: The automated chain of stages a change goes through, from checkout to build, test, package and deploy.
+  scenario: A commit lands. A machine checks it out, compiles it, runs the tests, packages it and deploys it to staging, stopping at the first stage that fails.
+  long: The series of automatic steps that take a code change, build it, test it, package it and push it out, where any failing step stops the rest.
+  prompt: '"Add a security scan stage to the pipeline between test and package, and fail the build on high findings."'
+  related: [continuous-integration, build-artifact]
+  art:
+    kind: flow
+    h: 130
+    L: 2.4
+    nodes:
+      - {id: a, label: checkout, x: 6, y: 44, w: 58, h: 40, size: 9.5}
+      - {id: b, label: build, x: 75, y: 44, w: 58, h: 40, size: 9.5}
+      - {id: c, label: test, x: 144, y: 44, w: 58, h: 40, size: 9.5}
+      - {id: d, label: package, x: 213, y: 44, w: 58, h: 40, size: 9.5}
+      - {id: e, label: deploy, x: 282, y: 44, w: 52, h: 40, size: 9.5, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+      - {from: d, to: e, dots: 1}
+    notes:
+      - {x: 170, y: 112, text: any red stage stops the line, anchor: middle}
+
+- id: build-artifact
+  term: build artifact
+  def: The versioned output of a build (a package, binary or image) that gets deployed, built once and promoted unchanged.
+  scenario: Build 812 produces one file. That exact file goes to staging, and after testing, the same file goes to production. Nobody rebuilds it for prod.
+  long: Build the thing once, give it a version, store it, and ship that exact same file to every environment instead of rebuilding it each time.
+  prompt: '"Build once and promote the artifact: deploy to prod by artifact version, never by rebuilding from the branch."'
+  related: [build-pipeline, container-image, reproducible-build]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: s, label: "source\ncode", x: 6, y: 52, w: 64, h: 44}
+      - {id: a, label: "build\n#812", x: 96, y: 52, w: 64, h: 44, shape: pill, tone: accent}
+      - {id: d, label: dev, x: 190, y: 8, w: 64, h: 34}
+      - {id: st, label: staging, x: 190, y: 57, w: 64, h: 34}
+      - {id: p, label: prod, x: 190, y: 106, w: 64, h: 34}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: a, to: d, dots: 1}
+      - {from: a, to: st, dots: 1}
+      - {from: a, to: p, dots: 1}
+    notes:
+      - {x: 266, y: 66, text: same, tone: accent, weight: 700}
+      - {x: 266, y: 80, text: bytes, tone: accent, weight: 700}
+      - {x: 266, y: 94, text: everywhere, tone: accent, weight: 700}
+
+- id: reproducible-build
+  term: reproducible build
+  def: Building the same source with the same inputs always gives a bit-for-bit identical result.
+  scenario: Two machines build release 3.2 from the same commit a month apart, and the output files have exactly the same checksum.
+  long: Make sure that if anyone rebuilds this version from the same code, they get exactly the same output file, byte for byte, so it can be verified.
+  prompt: '"Make the build reproducible: pin the toolchain, strip timestamps, sort file order, then check two builds match by hash."'
+  related: [hermetic-build, lockfile, determinism]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: "commit\na1f3", x: 6, y: 63, w: 80, h: 44}
+      - {id: b1, label: "build on\nmachine 1", x: 120, y: 14, w: 90, h: 44}
+      - {id: b2, label: "build on\nmachine 2", x: 120, y: 112, w: 90, h: 44}
+      - {id: o1, label: "sha 9f2c", x: 244, y: 14, w: 90, h: 44, tone: accent}
+      - {id: o2, label: "sha 9f2c", x: 244, y: 112, w: 90, h: 44, tone: accent}
+    edges:
+      - {from: s, to: b1, dots: 1}
+      - {from: s, to: b2, dots: 1}
+      - {from: b1, to: o1, dots: 1}
+      - {from: b2, to: o2, dots: 1}
+    notes:
+      - {x: 289, y: 89, text: identical, anchor: middle, tone: accent, weight: 700}
+
+- id: hermetic-build
+  term: hermetic build
+  def: A build sealed off from its machine and the network, using only inputs it declares up front.
+  scenario: The build fails on purpose when a script tries to download a package mid-build or call a tool that happens to be installed on the laptop.
+  long: The build may only use the exact inputs listed for it, nothing from whatever's installed on this machine and nothing fetched from the internet while it runs.
+  prompt: '"Make the build hermetic: vendor all dependencies, block network access during the build step, and use the pinned toolchain only."'
+  related: [reproducible-build, lockfile]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: i, label: "declared\ninputs", x: 6, y: 66, w: 84, h: 46}
+      - {id: b, label: "sealed\nbuild", x: 128, y: 66, w: 84, h: 46, tone: accent, dashed: true}
+      - {id: o, label: output, x: 250, y: 66, w: 84, h: 46}
+      - {id: n, label: internet, x: 128, y: 140, w: 84, h: 32, stroke: muted}
+      - {id: g, label: "laptop's tools", x: 122, y: 4, w: 96, h: 32, stroke: muted}
+    edges:
+      - {from: i, to: b, dots: 1}
+      - {from: b, to: o, dots: 1}
+      - {from: n, to: b, blocked: true}
+      - {from: g, to: b, blocked: true}
+
+- id: lockfile
+  term: lockfile (dependency pinning)
+  def: A generated file that records the exact version of every dependency, direct and indirect, so every install is the same.
+  scenario: The manifest says "any 2.x". Without the lock file, Monday's install gets 2.1 and Friday's gets 2.4 with a new bug. With it, both get exactly 2.1.7.
+  long: Write down the exact version of every package we use, including the packages they pull in, and always install exactly those until we choose to upgrade.
+  prompt: '"Commit the lockfile, install with the frozen-lockfile flag in CI, and open a separate PR for dependency upgrades."'
+  contrast: "<b>vs version range:</b> the manifest says what versions are <i>allowed</i> (^2.1). The lockfile says what was <i>actually installed</i> (2.1.7), including transitive dependencies."
+  related: [reproducible-build, semantic-versioning, supply-chain-attack]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: manifest (ranges)
+        lines:
+          - {w: .25, label: "web ^2.1"}
+          - {w: .25, label: "db ~5.0"}
+          - {w: .25, label: "log *", label_tone: red}
+          - {gap: true}
+          - {w: .25, label: "any match goes", label_tone: muted}
+      - title: lockfile (exact)
+        title_tone: accent
+        lines:
+          - {w: .25, tone: accent, label: "web 2.1.7", label_tone: accent}
+          - {w: .25, tone: accent, label: "db 5.0.3", label_tone: accent}
+          - {w: .25, tone: accent, label: "log 1.9.0", label_tone: accent}
+          - {i: 1, w: .2, tone: accent, label: "+ 41 indirect", label_tone: accent, anim: {preset: pulse}}
+          - {w: .25, label: "same every install", label_tone: ink}
+
+- id: semantic-versioning
+  term: semantic versioning (semver)
+  def: A MAJOR.MINOR.PATCH version number whose parts say what kind of change a release contains.
+  scenario: A library goes from 2.4.1 to 2.4.2 for a bug fix, 2.5.0 for a new optional feature, and 3.0.0 when it removes a function people used.
+  long: 'Number releases so the number itself tells people whether upgrading is safe: last number for fixes, middle for additions, first for anything that breaks callers.'
+  prompt: '"This removes a public method, so bump the major version per semver and add it to the changelog under Breaking."'
+  related: [breaking-change, backward-compatibility, lockfile]
+  source: Tom Preston-Werner, semver.org (2010).
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 30, y: 20, w: 80, h: 50, label: "3", size: 26, fill: red, stroke: red, anim: {preset: pop}}
+      - {p: box, x: 130, y: 20, w: 80, h: 50, label: "5", size: 26, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.3}}
+      - {p: box, x: 230, y: 20, w: 80, h: 50, label: "2", size: 26, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 120, y: 60, label: ".", size: 26, tone: ink, anchor: middle}
+      - {p: text, x: 220, y: 60, label: ".", size: 26, tone: ink, anchor: middle}
+      - {p: text, x: 70, y: 92, label: MAJOR, tone: red, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 70, y: 108, label: breaks callers, anchor: middle, size: 9.5}
+      - {p: text, x: 170, y: 92, label: MINOR, tone: accent, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 170, y: 108, label: new feature, anchor: middle, size: 9.5}
+      - {p: text, x: 170, y: 122, label: still compatible, anchor: middle, size: 9.5}
+      - {p: text, x: 270, y: 92, label: PATCH, tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 270, y: 108, label: bug fix only, anchor: middle, size: 9.5}
+
+- id: environment-parity
+  term: environment parity (dev/prod parity)
+  def: Keeping development, staging and production as alike as possible, so what works in one works in the others.
+  scenario: Tests pass locally on SQLite but fail in production on Postgres. After the change, every environment runs the same database version in a container.
+  long: Make the developer setup and the test servers run the same kinds and versions of things as production, so we don't get "works on my machine" surprises.
+  prompt: '"Improve dev/prod parity: run the same Postgres 16 and Redis versions locally via containers instead of SQLite and an in-memory fake."'
+  related: [twelve-factor-app, container-image, configuration-drift]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: window, x: 8, y: 10, w: 102, h: 120, label: dev}
+      - {p: window, x: 119, y: 10, w: 102, h: 120, label: staging}
+      - {p: window, x: 230, y: 10, w: 102, h: 120, label: prod}
+      - {p: chip, x: 16, y: 38, w: 86, h: 24, label: SQLite, fill: red, stroke: red, size: 10, anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 16, y: 38, w: 86, h: 24, label: Postgres 16, fill: accent, stroke: accent, size: 10, anim: {preset: fadein, at: 0.45}}
+      - {p: chip, x: 127, y: 38, w: 86, h: 24, label: Postgres 16, fill: accent, stroke: accent, size: 10}
+      - {p: chip, x: 238, y: 38, w: 86, h: 24, label: Postgres 16, fill: accent, stroke: accent, size: 10}
+      - {p: chip, x: 16, y: 68, w: 86, h: 24, label: Node 22, size: 10}
+      - {p: chip, x: 127, y: 68, w: 86, h: 24, label: Node 22, size: 10}
+      - {p: chip, x: 238, y: 68, w: 86, h: 24, label: Node 22, size: 10}
+      - {p: chip, x: 16, y: 98, w: 86, h: 24, label: Linux, size: 10}
+      - {p: chip, x: 127, y: 98, w: 86, h: 24, label: Linux, size: 10}
+      - {p: chip, x: 238, y: 98, w: 86, h: 24, label: Linux, size: 10}
+      - {p: text, x: 170, y: 156, label: same stack everywhere, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: infrastructure-as-code
+  term: infrastructure as code (IaC)
+  def: Describing servers, networks and other infrastructure in version-controlled files that a tool applies, instead of setting them up by hand.
+  scenario: Adding a new queue means editing a file, reviewing the PR and letting the tool create it. Nobody clicks around in a cloud console.
+  long: Write down all our servers and settings as code in the repo, review changes like any other code, and have a tool create or update the real thing from that.
+  prompt: '"Move the staging database and its firewall rules into infrastructure as code; no more console changes."'
+  related: [configuration-drift, immutable-infrastructure]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: f, label: "infra\nfiles (git)", x: 6, y: 60, w: 84, h: 50}
+      - {id: a, label: "plan +\napply", x: 118, y: 63, w: 80, h: 44, shape: pill, tone: accent}
+      - {id: s, label: servers, x: 236, y: 10, w: 98, h: 36}
+      - {id: d, label: database, x: 236, y: 66, w: 98, h: 40, shape: db}
+      - {id: n, label: network rules, x: 236, y: 124, w: 98, h: 36}
+    edges:
+      - {from: f, to: a, dots: 1}
+      - {from: a, to: s, dots: 1}
+      - {from: a, to: d, dots: 1}
+      - {from: a, to: n, dots: 1}
+
+- id: configuration-drift
+  term: configuration drift
+  def: Servers or environments slowly diverge from their intended, recorded setup through manual or untracked changes.
+  scenario: Two servers were built identically. During an outage someone edited a setting by hand on one of them, and months later only that server behaves strangely.
+  long: The machines don't match what's written down any more because people changed things directly on them over time, and nobody remembers what or why.
+  prompt: '"Detect configuration drift: run a nightly plan against prod and alert if the live state differs from the code."'
+  related: [infrastructure-as-code, immutable-infrastructure, cattle-not-pets]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: in code, windows: [{from: 0.2, to: 5.8, label: config v1}]}
+      - {label: server A, windows: [{from: 0.2, to: 5.8, label: config v1, tone: muted}]}
+      - {label: server B, kind: tick, tone: red, dots: [2.5], windows: [{from: 0.2, to: 2.4, label: config v1, tone: muted}, {from: 2.6, to: 5.8, label: v1 + hand edit, tone: red}]}
+
+- id: immutable-infrastructure
+  term: immutable infrastructure
+  def: Never modify a running server; to change anything, build a new one from a new image and replace the old one.
+  scenario: A security patch is due. Instead of logging in to 40 servers to update them, the team builds a new image and swaps every server for a fresh one.
+  long: Don't log in and patch servers; make a new server image with the change and replace the old servers with new ones, so every server is exactly what the image says.
+  prompt: '"Treat these hosts as immutable: bake the config into the image and redeploy instead of running the update script over SSH."'
+  related: [cattle-not-pets, configuration-drift, container-image]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: server, x: 50, y: 30, w: 80, h: 90, anim: {preset: fadeout, at: 0.55}}
+      - {p: text, x: 90, y: 140, label: v1 (never edited), anchor: middle, anim: {preset: fadeout, at: 0.55}}
+      - {p: arrow, x: 150, y: 75, x2: 192, y2: 75, tone: accent}
+      - {p: text, x: 171, y: 64, label: new image, tone: accent, anchor: middle, size: 9}
+      - {p: server, x: 210, y: 30, w: 80, h: 90, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 250, y: 140, label: v2 replaces it, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 170, y: 162, label: "replace, never patch in place", tone: ink, anchor: middle}
+
+- id: containers-vs-virtual-machines
+  term: containers vs virtual machines
+  def: A virtual machine emulates a whole computer with its own operating system; a container is an isolated process sharing the host's OS kernel.
+  scenario: Running 3 apps as VMs means 3 full guest operating systems booting in a minute each. As containers, they share one kernel and start in under a second.
+  long: Should each app get its own fully simulated computer with its own OS, or just its own sealed-off process and files on one shared OS?
+  prompt: '"Run the test databases as containers instead of VMs so CI spins them up in seconds."'
+  contrast: "<b>VM:</b> own kernel, strong isolation, heavy and slow to boot. <b>Container:</b> shares the host kernel, light and fast, weaker isolation."
+  related: [container-image, container-orchestration]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: virtual machines
+        h: 210
+        L: 3
+        els:
+          - {p: box, x: 10, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
+          - {p: box, x: 120, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
+          - {p: box, x: 230, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
+          - {p: box, x: 10, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
+          - {p: box, x: 120, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
+          - {p: box, x: 230, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
+          - {p: box, x: 10, y: 140, w: 320, h: 30, label: hypervisor, size: 18}
+          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
+      - kind: scene
+        title: containers
+        h: 210
+        L: 3
+        els:
+          - {p: box, x: 10, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
+          - {p: box, x: 120, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
+          - {p: box, x: 230, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
+          - {p: box, x: 10, y: 140, w: 320, h: 30, label: one shared OS kernel, size: 18, fill: muted, stroke: ink}
+          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
+
+- id: container-image
+  term: container image
+  def: A read-only, layered package of an app plus everything it needs to run, from which identical containers are started.
+  scenario: One image holds the OS base, the runtime, the dependencies and the app. The same image starts 3 containers on a laptop and 30 in production.
+  long: Package the app together with its runtime and libraries into one sealed bundle, and start every running copy from that exact bundle.
+  prompt: '"Slim the container image: use a minimal base, multi-stage build, and put dependencies in a layer before the app code so it caches."'
+  related: [containers-vs-virtual-machines, build-artifact, immutable-infrastructure]
+  art:
+    kind: scene
+    h: 175
+    L: 3
+    els:
+      - {p: text, x: 95, y: 22, label: image (read-only layers), anchor: middle, tone: ink}
+      - {p: box, x: 20, y: 32, w: 150, h: 28, label: app code, size: 10, fill: accent, stroke: accent}
+      - {p: box, x: 20, y: 64, w: 150, h: 28, label: dependencies, size: 10, fill: muted, stroke: ink}
+      - {p: box, x: 20, y: 96, w: 150, h: 28, label: runtime, size: 10, fill: muted, stroke: ink}
+      - {p: box, x: 20, y: 128, w: 150, h: 28, label: base OS layer, size: 10, fill: muted, stroke: ink}
+      - {p: arrow, x: 180, y: 94, x2: 222, y2: 94, tone: accent}
+      - {p: box, x: 234, y: 40, w: 92, h: 30, label: container, size: 10, anim: {preset: pop}}
+      - {p: box, x: 234, y: 79, w: 92, h: 30, label: container, size: 10, anim: {preset: pop, delay: 0.25}}
+      - {p: box, x: 234, y: 118, w: 92, h: 30, label: container, size: 10, anim: {preset: pop, delay: 0.5}}
+
+- id: container-orchestration
+  term: container orchestration
+  def: Software that places containers on machines and keeps the running set matching what you declared, restarting and moving them as needed.
+  scenario: You declare "3 copies of the API". A machine dies and takes one copy with it; within seconds the orchestrator starts a replacement elsewhere.
+  long: Instead of starting containers by hand on specific servers, tell a system how many of what you want, and let it decide where they run and fix things when they die.
+  prompt: '"Declare the worker as 3 replicas with CPU and memory limits and let the orchestrator reschedule them; no pinning to specific nodes."'
+  related: [container-image, cattle-not-pets, readiness-probe]
+  art:
+    kind: flow
+    h: 170
+    L: 4
+    nodes:
+      - {id: s, label: "want 3\ncopies", x: 6, y: 63, w: 76, h: 44}
+      - {id: o, label: orchestrator, x: 104, y: 60, w: 96, h: 50, tone: accent}
+      - {id: c1, label: copy 1, x: 240, y: 10, w: 94, h: 36}
+      - {id: c2, label: copy 2, x: 240, y: 67, w: 94, h: 36, tone: red, anim: {preset: fadeout, at: 0.4}}
+      - {id: c2b, label: copy 2, x: 240, y: 67, w: 94, h: 36, tone: accent, anim: {preset: fadein, at: 0.5}}
+      - {id: c3, label: copy 3, x: 240, y: 124, w: 94, h: 36}
+    edges:
+      - {from: s, to: o, dots: 1}
+      - {from: o, to: c1}
+      - {from: o, to: c2b, dots: 1}
+      - {from: o, to: c3}
+    notes:
+      - {x: 152, y: 132, text: restarts what dies, anchor: middle, tone: accent, weight: 600}
+
+- id: blue-green-deployment
+  term: blue-green deployment
+  def: Run the new version alongside the old one, then switch all traffic over at once, keeping the old one ready to switch back.
+  scenario: Version 2 is fully running and warmed up next to version 1. The router flips all traffic to version 2; if anything looks wrong, it flips back in seconds.
+  long: Bring up a complete second copy with the new version, test it, then point all users at it in one switch, and keep the old copy around so we can point back instantly.
+  prompt: '"Use blue-green for this release: deploy to the idle environment, smoke test it, then switch the load balancer and keep blue for an hour."'
+  contrast: "<b>vs canary:</b> blue-green switches 100% at once with an instant way back. A canary moves a small slice first and grows it while watching metrics."
+  related: [canary-release, deploy-rollback, zero-downtime-deployment]
+  art:
+    kind: scene
+    h: 180
+    L: 4
+    els:
+      - {p: box, x: 14, y: 70, w: 84, h: 40, label: router}
+      - {p: box, x: 218, y: 20, w: 110, h: 44, label: blue (v1)}
+      - {p: box, x: 218, y: 116, w: 110, h: 44, label: green (v2), fill: accent, stroke: accent}
+      - {p: arrow, x: 100, y: 84, x2: 214, y2: 44, anim: {preset: fadeout, at: 0.5}}
+      - {p: arrow, x: 100, y: 96, x2: 214, y2: 136, tone: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 150, y: 52, label: "100%", tone: ink, anchor: middle, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 150, y: 138, label: "100%", tone: accent, anchor: middle, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 170, y: 176, label: all traffic flips at once, tone: muted, anchor: middle}
+
+- id: canary-release
+  term: canary release
+  def: Send a small share of real traffic to the new version first, watch its metrics, and widen it step by step only if it looks healthy.
+  scenario: The new version gets 5% of users. Error rate and latency match the old version for 30 minutes, so it goes to 25%, then 100%.
+  long: Don't give the new version to everyone at once; let a few users hit it first, compare how it behaves with the old one, and roll it out further only if it's fine.
+  prompt: '"Canary the release at 5% for 30 minutes and auto-rollback if the error rate is more than 1 point above baseline."'
+  related: [blue-green-deployment, rolling-deployment, feature-flag]
+  source: Named after the canaries miners carried to detect gas early.
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: u, label: users, x: 6, y: 63, w: 70, h: 44}
+      - {id: r, label: router, x: 112, y: 63, w: 80, h: 44}
+      - {id: a, label: "v1 · 95%", x: 236, y: 14, w: 98, h: 44}
+      - {id: b, label: "v2 · 5%", x: 236, y: 112, w: 98, h: 44, tone: accent}
+    edges:
+      - {from: u, to: r, dots: 3}
+      - {from: r, to: a, dots: 4}
+      - {from: r, to: b, dots: 1, tone: accent}
+    notes:
+      - {x: 285, y: 92, text: watch errors, anchor: middle, tone: accent, weight: 600}
+
+- id: rolling-deployment
+  term: rolling deployment
+  def: Replace the old version with the new one a few instances at a time, while the rest keep serving traffic.
+  scenario: Of 4 servers, one is taken out, updated and put back, then the next, until all 4 run the new version. The site never goes down.
+  long: Update the servers in small batches rather than all at once, so most of them are always up and serving while the change goes through.
+  prompt: '"Do a rolling deploy, 25% at a time, and pause the rollout if readiness checks fail."'
+  related: [canary-release, zero-downtime-deployment, readiness-probe]
+  art:
+    kind: scene
+    h: 140
+    L: 5
+    els:
+      - {p: box, x: 20, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.15}}
+      - {p: box, x: 20, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 100, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.35}}
+      - {p: box, x: 100, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 180, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.55}}
+      - {p: box, x: 180, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: box, x: 260, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.75}}
+      - {p: box, x: 260, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.8}}
+      - {p: text, x: 170, y: 120, label: one at a time; the rest keep serving, anchor: middle}
+
+- id: feature-flag
+  term: feature flag (feature toggle)
+  def: A runtime switch that turns a piece of already-deployed code on or off, for everyone or for chosen users.
+  scenario: The new checkout is in production but switched off. Product turns it on for staff, then 10% of users, then everyone, without a new deploy.
+  long: Ship the new code hidden behind an on/off setting we can change while the app is running, and decide later who gets to see it.
+  prompt: '"Put the new checkout behind a feature flag, default off, enabled for internal users first."'
+  contrast: "<b>vs kill switch:</b> a feature flag controls who gets a new feature; a kill switch is an emergency off for something already live. Same mechanism, different job."
+  related: [deploy-vs-release, dark-launch, kill-switch]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: text, x: 20, y: 70, label: new_checkout, tone: ink, size: 10}
+      - {p: toggle, x: 20, y: 80, "on": false, anim: {preset: fadeout, at: 0.5}}
+      - {p: toggle, x: 20, y: 80, anim: {preset: fadein, at: 0.5}}
+      - {p: arrow, x: 70, y: 90, x2: 140, y2: 90, tone: muted}
+      - {p: window, x: 150, y: 20, w: 175, h: 125, label: app (same deploy)}
+      - {p: box, x: 166, y: 62, w: 143, h: 50, label: old checkout, fill: muted, stroke: line, anim: {preset: fadeout, at: 0.5}}
+      - {p: box, x: 166, y: 62, w: 143, h: 50, label: new checkout, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 237, y: 162, label: no new code shipped, anchor: middle}
+
+- id: dark-launch
+  term: dark launch
+  def: Run new code in production on real traffic while hiding its results from users, to see how it behaves under load.
+  scenario: Every search request also goes to the new search engine. Its answers are logged and compared with the old one's, but users only ever see the old results.
+  long: Turn the new thing on in production for real requests but don't show its output to anyone yet; just measure how fast and correct it is.
+  prompt: '"Dark launch the new ranking service: mirror 10% of search traffic to it, log latency and diffs, never return its results."'
+  related: [feature-flag, canary-release, deploy-vs-release]
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: u, label: user, x: 6, y: 63, w: 64, h: 44}
+      - {id: a, label: app, x: 110, y: 63, w: 74, h: 44}
+      - {id: o, label: "old code\n(answers)", x: 236, y: 12, w: 98, h: 46}
+      - {id: n, label: "new code\n(hidden)", x: 236, y: 112, w: 98, h: 46, tone: accent, dashed: true}
+    edges:
+      - {from: u, to: a, dots: 2, both: true}
+      - {from: a, to: o, dots: 2, both: true}
+      - {from: a, to: n, dots: 2, dashed: true}
+    notes:
+      - {x: 160, y: 160, text: results logged, anchor: middle, tone: accent}
+
+- id: deploy-vs-release
+  term: deploy vs release
+  def: Deploying puts code on production servers; releasing makes the change visible to users. They can happen at different times.
+  scenario: The code went to production on Tuesday, switched off. Marketing turned it on for users on Thursday morning, with no new deploy.
+  long: Getting the code onto the servers and letting users actually see the feature are two separate steps, and we want to control them separately.
+  prompt: '"Decouple deploy from release here: ship the code dark this week, release it with the flag on launch day."'
+  contrast: "<b>Deploy</b> is a technical event (new code running). <b>Release</b> is a product event (users get the change). Feature flags let you separate them."
+  related: [feature-flag, dark-launch, continuous-delivery-vs-deployment]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: deploy, kind: tick, dots: [1.0], labels: [{t: 1.0, text: Tue}]}
+      - {label: "in prod, dark", windows: [{from: 1.0, to: 4.0, label: code live but off, tone: muted}]}
+      - {label: release, kind: check, tone: accent, dots: [4.0], labels: [{t: 4.0, text: "Thu, flag on"}]}
+
+- id: deploy-rollback
+  term: rollback (deploy)
+  def: Put the previous known-good version back into production when a new release causes problems.
+  scenario: Errors spike two minutes after version 42 goes out. The team redeploys version 41 and the errors stop, then investigates at leisure.
+  long: The new version is broken, so put the last version that worked back live right away, and figure out what went wrong afterwards.
+  prompt: '"If the error rate doubles in the first 10 minutes, roll back automatically to the previous release."'
+  contrast: "<b>vs roll forward:</b> a rollback goes back to the old version; rolling forward ships a new fix on top. <b>vs database rollback:</b> that undoes one transaction, not a release."
+  related: [roll-forward, blue-green-deployment, rollback]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: running, windows: [{from: 0.2, to: 2.0, label: v41, tone: muted}, {from: 2.0, to: 3.4, label: v42, tone: red}, {from: 3.5, to: 5.8, label: back to v41}]}
+      - {label: errors, kind: cross, dots: [2.4, 2.8, 3.1]}
+      - {label: rolled back, kind: check, tone: accent, dots: [3.5]}
+
+- id: roll-forward
+  term: roll forward
+  def: Fix a bad release by shipping a new fixed version quickly, rather than reverting to the previous one.
+  scenario: The new release has a typo in one query, but it also ran a migration that can't be undone. Going back isn't safe, so the team ships a one-line fix ten minutes later.
+  long: Instead of going back to the old version, quickly push out another new version that fixes the problem.
+  prompt: '"The migration isn''t reversible, so roll forward: hotfix the query and ship it as 42.1."'
+  contrast: "<b>vs rollback:</b> rollback returns to known-good code; roll forward needs a fast, safe pipeline and is the only option when the change can't be undone."
+  related: [deploy-rollback, build-pipeline]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: running, windows: [{from: 0.2, to: 2.0, label: v41, tone: muted}, {from: 2.0, to: 3.6, label: v42, tone: red}, {from: 3.7, to: 5.8, label: v42.1 (fix)}]}
+      - {label: errors, kind: cross, dots: [2.4, 2.8, 3.2]}
+      - {label: fix shipped, kind: check, tone: accent, dots: [3.7]}
+
+- id: deploy-freeze
+  term: deploy freeze (change freeze)
+  def: A period when normal changes to production are paused, usually around a big event or holiday.
+  scenario: From Black Friday week to the new year, nothing ships except urgent fixes approved by the on-call lead.
+  long: For this stretch of time, don't push any normal changes to production; only emergency fixes, and only with approval.
+  prompt: '"Add a deploy freeze check to the pipeline: block prod deploys between Dec 20 and Jan 2 unless the hotfix label is set."'
+  related: [release-train, on-call]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: deploys, kind: check, tone: accent, dots: [0.3, 0.8, 1.3, 1.8, 4.6, 5.1, 5.6]}
+      - {label: freeze, windows: [{from: 2.2, to: 4.3, label: freeze, tone: red}]}
+      - {label: hotfix only, kind: tick, tone: red, dots: [3.2]}
+
+- id: release-train
+  term: release train
+  def: Releases leave on a fixed schedule; whatever is ready by the cutoff ships, and anything late waits for the next one.
+  scenario: Every second Wednesday a release is cut from main. A feature that misses Tuesday night's cutoff simply goes out two weeks later.
+  long: We ship on a regular timetable no matter what; we don't hold the release for a feature, the feature catches the next one.
+  prompt: '"Move the mobile app to a two-week release train with a code cutoff on Tuesday."'
+  related: [deploy-freeze, semantic-versioning]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: features ready, dots: [0.4, 0.9, 1.6, 2.2, 2.7, 3.6, 4.1, 5.3]}
+      - {label: cutoff, kind: tick, tone: red, dots: [1.95, 3.95, 5.95]}
+      - {label: train leaves, kind: check, tone: accent, dots: [2.0, 4.0, 6.0], labels: [{t: 2.0, text: every 2 weeks}]}
+
+- id: twelve-factor-app
+  term: twelve-factor app
+  def: A set of twelve practices for building services that deploy and scale cleanly, like config in the environment and stateless processes.
+  scenario: The service reads all its settings from environment variables, keeps no data on local disk, logs to stdout and can be killed and restarted at any moment.
+  long: 'Build the service the well-known cloud-friendly way: one codebase, settings from outside, no local state, logs as a stream, quick to start and stop.'
+  prompt: '"Make this service twelve-factor: move config to env vars, log to stdout, and remove the local file cache."'
+  related: [environment-variable, environment-parity, stateless-service]
+  source: Adam Wiggins and colleagues, 12factor.net (2011).
+  art:
+    kind: scene
+    h: 150
+    L: 4
+    els:
+      - {p: chip, x: 8, y: 12, w: 104, h: 26, label: one codebase, size: 9, anim: {preset: pop}}
+      - {p: chip, x: 118, y: 12, w: 104, h: 26, label: explicit deps, size: 9, anim: {preset: pop, delay: 0.1}}
+      - {p: chip, x: 228, y: 12, w: 104, h: 26, label: config in env, size: 9, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
+      - {p: chip, x: 8, y: 46, w: 104, h: 26, label: backing services, size: 9, anim: {preset: pop, delay: 0.3}}
+      - {p: chip, x: 118, y: 46, w: 104, h: 26, label: build/release/run, size: 9, anim: {preset: pop, delay: 0.4}}
+      - {p: chip, x: 228, y: 46, w: 104, h: 26, label: stateless processes, size: 9, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.5}}
+      - {p: chip, x: 8, y: 80, w: 104, h: 26, label: port binding, size: 9, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 118, y: 80, w: 104, h: 26, label: scale out, size: 9, anim: {preset: pop, delay: 0.7}}
+      - {p: chip, x: 228, y: 80, w: 104, h: 26, label: disposable, size: 9, anim: {preset: pop, delay: 0.8}}
+      - {p: chip, x: 8, y: 114, w: 104, h: 26, label: dev/prod parity, size: 9, anim: {preset: pop, delay: 0.9}}
+      - {p: chip, x: 118, y: 114, w: 104, h: 26, label: logs as streams, size: 9, anim: {preset: pop, delay: 1.0}}
+      - {p: chip, x: 228, y: 114, w: 104, h: 26, label: admin tasks, size: 9, anim: {preset: pop, delay: 1.1}}
+
+- id: environment-variable
+  term: environment variable
+  def: A named value the operating system hands to a process at startup, commonly used to pass configuration from outside the code.
+  scenario: The same build runs in staging and production. Only DATABASE_URL differs, set by each environment, so no code or file changes between them.
+  long: Don't hard-code the database address or settings; let whoever starts the program pass them in from the outside, so the same build works anywhere.
+  prompt: '"Read the port and database URL from environment variables, fail fast if they''re missing, and document them in .env.example."'
+  related: [twelve-factor-app, secrets-management, build-artifact]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: e1, label: DB_URL=staging-db, x: 6, y: 16, w: 130, h: 40, size: 10}
+      - {id: e2, label: DB_URL=prod-db, x: 6, y: 114, w: 130, h: 40, size: 10, tone: accent}
+      - {id: a1, label: "same build\n(staging)", x: 214, y: 16, w: 120, h: 40}
+      - {id: a2, label: "same build\n(prod)", x: 214, y: 114, w: 120, h: 40}
+    edges:
+      - {from: e1, to: a1, dots: 1}
+      - {from: e2, to: a2, dots: 1}
+    notes:
+      - {x: 170, y: 90, text: set from outside at startup, anchor: middle, tone: ink}
+
+- id: incident
+  term: incident
+  def: An unplanned event that disrupts or degrades a service and needs a coordinated response right now.
+  scenario: Checkout errors jump to 30%. An alert fires, someone declares an incident, a lead coordinates, a fix is applied, and status updates go out until it's resolved.
+  long: Something in production is broken or badly degraded for users, so we stop normal work and handle it together, with someone in charge, until it's fixed.
+  prompt: '"Write an incident checklist: declare, assign a lead, open a channel, post status every 30 minutes, then schedule the postmortem."'
+  related: [severity-levels, blameless-postmortem, on-call]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 50
+    tracks:
+      - {label: users hurt, windows: [{from: 1.0, to: 3.8, label: "errors at 30%", tone: red}]}
+      - {label: declared, kind: tick, tone: red, dots: [1.4], labels: [{t: 1.4, text: alert + lead}]}
+      - {label: resolved, kind: check, tone: accent, dots: [3.8], labels: [{t: 4.8, text: then postmortem}]}
+
+- id: blameless-postmortem
+  term: blameless postmortem
+  def: A written review after an incident that looks for causes in systems and processes, not people to blame.
+  scenario: After the outage, the write-up says "the deploy script allowed prod without a review", not "Sam pushed a bad config", and lists fixes with owners.
+  long: Write up what happened and why our systems let it happen, assuming everyone acted reasonably with what they knew, and decide what to change so it can't happen again.
+  prompt: '"Draft a blameless postmortem for yesterday''s outage: timeline, contributing factors, what went well, and action items with owners."'
+  related: [incident, severity-levels]
+  source: Popularised by John Allspaw, "Blameless PostMortems and a Just Culture" (2012).
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 40, y: 10, w: 260, h: 150, fill: white, stroke: ink}
+      - {p: text, x: 56, y: 34, label: Postmortem, size: 13, tone: ink, weight: 800}
+      - {p: check, x: 66, y: 56, r: 8, anim: {preset: pop}}
+      - {p: text, x: 82, y: 60, label: timeline, tone: ink}
+      - {p: check, x: 66, y: 80, r: 8, anim: {preset: pop, delay: 0.2}}
+      - {p: text, x: 82, y: 84, label: contributing factors, tone: ink}
+      - {p: check, x: 66, y: 104, r: 8, anim: {preset: pop, delay: 0.4}}
+      - {p: text, x: 82, y: 108, label: action items + owners, tone: ink}
+      - {p: cross, x: 66, y: 134, r: 8}
+      - {p: text, x: 82, y: 138, label: who is to blame, tone: red}
+      - {p: line, x: 80, y: 134, x2: 172, y2: 134, tone: red, sw: 2}
+
+- id: severity-levels
+  term: severity levels (SEV)
+  def: A shared scale that ranks incidents by impact, so everyone knows how urgently and how broadly to respond.
+  scenario: A full outage is SEV1, so people are paged at 3 a.m. A broken export with a workaround is SEV3 and waits for the morning.
+  long: Agree on a few levels of how bad an incident is, with what each level means for who gets woken up and how fast we respond.
+  prompt: '"Add severity levels to the incident template, SEV1 to SEV4, each with an example and the expected response time."'
+  related: [incident, on-call, slo]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 16, y: 10, w: 66, h: 26, label: SEV 1, fill: red, stroke: red, text_tone: red, anim: {preset: pulse}}
+      - {p: text, x: 94, y: 27, label: "everyone down, page all hands", tone: ink, size: 10}
+      - {p: chip, x: 16, y: 44, w: 66, h: 26, label: SEV 2, fill: red, stroke: line}
+      - {p: text, x: 94, y: 61, label: "major feature broken, page on-call", size: 10}
+      - {p: chip, x: 16, y: 78, w: 66, h: 26, label: SEV 3, fill: muted, stroke: line}
+      - {p: text, x: 94, y: 95, label: "workaround exists, next workday", size: 10}
+      - {p: chip, x: 16, y: 112, w: 66, h: 26, label: SEV 4, fill: white, stroke: line}
+      - {p: text, x: 94, y: 129, label: "minor, normal backlog", size: 10}
+
+- id: toil
+  term: toil
+  def: Manual, repetitive operational work that scales with load, could be automated, and leaves nothing of lasting value.
+  scenario: Every week someone restarts the stuck job by hand, rotates the full disk and re-runs the failed import. The hours grow as traffic grows.
+  long: The boring hands-on ops chores we keep doing over and over, that a script could do, and that grow as we grow.
+  prompt: '"List our top sources of toil from the on-call log and automate the stuck-job restart first."'
+  related: [runbook, on-call]
+  source: Google's Site Reliability Engineering book (2016), which suggests capping it at 50% of an engineer's time.
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [2, 3, 3, 4, 5, 6, 7, 8]
+    highlight: [6, 7]
+    stagger: 0.15
+    limit: 6
+    limit_label: cap
+    limit_at: start
+    xlabel: hours of manual ops work, week by week
+
+- id: cattle-not-pets
+  term: cattle, not pets
+  def: Treat servers as interchangeable and disposable, replaced when sick, rather than unique machines you name and nurse back to health.
+  scenario: One server is misbehaving. Instead of logging in to debug it for an hour, the team deletes it and the system starts an identical new one.
+  long: Don't treat any one server as special; they should all be the same and numbered, so if one acts up we just throw it away and get a fresh one.
+  prompt: '"Make the workers cattle, not pets: no hand-edited state on any host, so we can terminate and replace any of them at will."'
+  related: [immutable-infrastructure, container-orchestration, configuration-drift]
+  source: Bill Baker (around 2012), popularised by Randy Bias.
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: pet
+        h: 200
+        els:
+          - {p: server, x: 130, y: 50, w: 80, h: 100}
+          - {p: heart, x: 170, y: 22}
+          - {p: text, x: 170, y: 186, label: '"zeus", hand-tuned', tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: cattle
+        h: 200
+        L: 3
+        els:
+          - {p: server, x: 30, y: 20, w: 70, h: 70}
+          - {p: server, x: 135, y: 20, w: 70, h: 70, tone: red, anim: {preset: fadeout, at: 0.35}}
+          - {p: server, x: 135, y: 20, w: 70, h: 70, tone: accent, anim: {preset: fadein, at: 0.45}}
+          - {p: server, x: 240, y: 20, w: 70, h: 70}
+          - {p: server, x: 30, y: 105, w: 70, h: 70}
+          - {p: server, x: 135, y: 105, w: 70, h: 70}
+          - {p: server, x: 240, y: 105, w: 70, h: 70}
+          - {p: text, x: 170, y: 196, label: "sick? replace it", tone: accent, size: 20, anchor: middle}
+
+- id: graceful-shutdown
+  term: graceful shutdown
+  def: On a stop signal, stop taking new work, finish what's in flight, release resources, then exit.
+  scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections and exits.
+  long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
+  prompt: '"Handle SIGTERM gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
+  related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 44
+    tracks:
+      - {label: stop signal, kind: tick, tone: red, dots: [1.2]}
+      - {label: new requests, dots: [0.3, 0.6, 0.9], windows: [{from: 1.25, to: 4.8, label: sent elsewhere, tone: muted}]}
+      - {label: in-flight, windows: [{from: 0.5, to: 2.3, label: finish}, {from: 0.9, to: 3.0}]}
+      - {label: exit, kind: check, tone: accent, dots: [3.4]}
+
+- id: zero-downtime-deployment
+  term: zero-downtime deployment
+  def: Shipping a new version without any moment where users get errors or can't reach the service.
+  scenario: Version 2 starts and passes its checks while version 1 still serves. Traffic moves over, version 1 drains and stops. No request fails along the way.
+  long: Deploy so that the site never goes down or drops a request while the new version replaces the old one.
+  prompt: '"Make deploys zero-downtime: start new instances first, wait for readiness, then drain the old ones; schema changes must be backward compatible."'
+  related: [rolling-deployment, blue-green-deployment, graceful-shutdown]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 44
+    tracks:
+      - {label: v1 running, windows: [{from: 0.2, to: 3.4, label: v1, tone: muted}]}
+      - {label: v2 running, windows: [{from: 2.4, to: 5.8, label: v2}]}
+      - {label: requests ok, tone: green, dots: [0.3, 0.7, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5]}

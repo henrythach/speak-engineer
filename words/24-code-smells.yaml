@@ -1,0 +1,874 @@
+category: "Code smells"
+words:
+
+- id: code-smell
+  term: code smell
+  def: A surface sign in the code that usually points to a deeper design problem.
+  scenario: The code works and the tests pass, but one function is 300 lines long and takes nine arguments. A reviewer says it isn't a bug, yet it hints that something is wrong underneath.
+  long: Nothing here is broken yet, but this pattern usually means the design has a problem, so it's worth a closer look.
+  prompt: '"Review this module for code smells and list them with the refactoring you would apply to each."'
+  contrast: "<b>vs anti-pattern:</b> a code smell is a hint to look closer; it may be fine. An anti-pattern is a known bad solution that people keep reaching for."
+  related: [anti-pattern, refactoring, technical-debt]
+  source: Kent Beck, in Martin Fowler, Refactoring (1999)
+  alt: Code where one highlighted line blinks as a warning
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: works, tests pass
+        lines:
+          - {w: 0.4, tone: ink}
+          - {w: 0.5, i: 1}
+          - {w: 0.45, i: 1}
+          - {w: 0.3, i: 1, tone: red, hl: red, label: "something smells off", label_tone: red, anim: {preset: blink}}
+          - {w: 0.55, i: 1}
+          - {w: 0.4, i: 1}
+          - {w: 0.25, tone: green, label: all green, label_tone: green}
+
+- id: anti-pattern
+  term: anti-pattern
+  def: A common, tempting solution that looks right at first but causes more problems than it solves.
+  scenario: A team keeps adding retries with a fixed one-second sleep to fix flaky calls. It helps today, then the retries pile up and take the whole service down.
+  long: This is a well-known kind of fix that seems fine and people use it a lot, but it reliably backfires later, so don't do it.
+  prompt: '"Is this sleep-and-retry loop a known anti-pattern? If so, name it and replace it with the usual fix."'
+  contrast: "<b>vs code smell:</b> an anti-pattern is a recognised bad solution with a known better alternative. A smell is only a symptom that might or might not be a problem."
+  related: [code-smell, golden-hammer, cargo-cult-programming]
+  source: Andrew Koenig (1995); Brown et al., AntiPatterns (1998)
+  alt: An obvious fix leads to a quick win and then to long-term pain
+  art:
+    kind: flow
+    h: 120
+    L: 2.4
+    nodes:
+      - {id: a, x: 8, y: 40, w: 92, h: 44, label: "obvious\nfix"}
+      - {id: b, x: 124, y: 40, w: 92, h: 44, label: "quick win", tone: green, stroke: green}
+      - {id: c, x: 240, y: 40, w: 92, h: 44, label: "long-term\npain", tone: red, anim: {preset: shake, L: 2.4, delay: 1.2}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1, dot_tone: red}
+    notes:
+      - {x: 170, y: 112, text: "looks right, backfires later", anchor: middle}
+
+- id: long-function
+  term: long function
+  def: A function that has grown so long it does many things and no longer fits in your head.
+  scenario: To change how tax is rounded, you scroll through 400 lines of one function that validates, prices, taxes, saves and emails an order.
+  long: This function is way too big and does too many things; it's hard to read and change, so it should be split into smaller pieces with clear names.
+  prompt: '"process() is a long function. Break it into named steps of under 30 lines each, no behavior change."'
+  related: [extract-function, god-object, cyclomatic-complexity]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: One very long function next to a short one that calls named steps
+  art:
+    kind: code
+    panels:
+      - title: one long function
+        title_tone: red
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.8, i: 1}
+          - {w: 0.6, i: 2}
+          - {w: 0.7, i: 2}
+          - {w: 0.9, i: 1}
+          - {w: 0.5, i: 2}
+          - {w: 0.8, i: 3}
+          - {w: 0.6, i: 1}
+          - {w: 0.7, i: 2}
+          - {w: 0.9, i: 1}
+          - {w: 0.4, i: 2}
+          - {w: 0.8, i: 1}
+          - {w: 0.6, i: 1}
+      - title: named steps
+        title_tone: accent
+        lines:
+          - {w: 0.6, tone: ink}
+          - {w: 0.3, i: 1, tone: accent, label: "validate()"}
+          - {w: 0.3, i: 1, tone: accent, label: "price()"}
+          - {w: 0.3, i: 1, tone: accent, label: "save()"}
+          - {w: 0.3, i: 1, tone: accent, label: "notify()"}
+
+- id: god-object
+  term: god object
+  def: One class that knows too much and does too much, so nearly every change has to go through it.
+  scenario: AppManager has 4,000 lines and handles users, billing, email, PDFs, caching and settings. Every feature touches it, and every merge conflicts in it.
+  long: This one class has become responsible for almost everything in the app; break it up so each part has its own focused class.
+  prompt: '"AppManager has become a god object. Propose how to split it into focused classes, starting with billing."'
+  related: [extract-class, single-responsibility-principle, cohesion]
+  source: Arthur Riel, Object-Oriented Design Heuristics (1996); also called large class or blob
+  alt: One huge box holding every unrelated job, next to small idle classes
+  art:
+    kind: scene
+    h: 190
+    L: 2.4
+    els:
+      - {p: box, x: 10, y: 14, w: 228, h: 166, fill: white, stroke: red}
+      - {p: text, x: 124, y: 34, label: AppManager, tone: red, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 22, y: 48, w: 66, h: 24, label: users, size: 10}
+      - {p: chip, x: 94, y: 48, w: 66, h: 24, label: billing, size: 10}
+      - {p: chip, x: 166, y: 48, w: 62, h: 24, label: email, size: 10}
+      - {p: chip, x: 22, y: 80, w: 66, h: 24, label: PDF, size: 10}
+      - {p: chip, x: 94, y: 80, w: 66, h: 24, label: cache, size: 10}
+      - {p: chip, x: 166, y: 80, w: 62, h: 24, label: auth, size: 10}
+      - {p: chip, x: 22, y: 112, w: 66, h: 24, label: tax, size: 10}
+      - {p: chip, x: 94, y: 112, w: 66, h: 24, label: settings, size: 10}
+      - {p: chip, x: 166, y: 112, w: 62, h: 24, label: UI, size: 10}
+      - {p: chip, x: 58, y: 144, w: 132, h: 24, fill: red, stroke: red, label: + your new feature, size: 10, anim: {preset: pop}}
+      - {p: box, x: 256, y: 30, w: 72, h: 30, fill: white, stroke: line}
+      - {p: box, x: 256, y: 74, w: 72, h: 30, fill: white, stroke: line}
+      - {p: box, x: 256, y: 118, w: 72, h: 30, fill: white, stroke: line}
+      - {p: text, x: 292, y: 168, label: other classes, tone: muted, size: 10, anchor: middle}
+
+- id: long-parameter-list
+  term: long parameter list
+  def: A function that takes so many arguments that callers mix them up and nobody can read the call.
+  scenario: A call reads send(a, b, null, null, true, false, 3, "x"). Two strings got swapped last week and nobody noticed for a month.
+  long: This function takes too many arguments; it's easy to pass them in the wrong order, so group them or cut them down.
+  prompt: '"createUser has a long parameter list. Replace the eight arguments with one options object."'
+  contrast: "<b>vs data clumps:</b> a long parameter list is about one function taking too much. Data clumps are the same few values travelling together through many functions."
+  related: [introduce-parameter-object, data-clumps, boolean-trap]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Eight argument chips in a row, two of them swapped
+  art:
+    kind: scene
+    h: 130
+    L: 2.6
+    els:
+      - {p: text, x: 170, y: 30, label: "send( ... eight arguments ... )", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 10, y: 50, w: 36, h: 26, label: to, size: 10}
+      - {p: chip, x: 50, y: 50, w: 36, h: 26, label: from, size: 10, anim: {preset: move, dx: 40, hold: 40}}
+      - {p: chip, x: 90, y: 50, w: 36, h: 26, label: cc, size: 10, anim: {preset: move, dx: -40, hold: 40}}
+      - {p: chip, x: 130, y: 50, w: 36, h: 26, label: subj, size: 10}
+      - {p: chip, x: 170, y: 50, w: 36, h: 26, label: body, size: 10}
+      - {p: chip, x: 210, y: 50, w: 36, h: 26, label: "true", size: 10}
+      - {p: chip, x: 250, y: 50, w: 36, h: 26, label: "false", size: 10}
+      - {p: chip, x: 290, y: 50, w: 36, h: 26, label: "3", size: 10}
+      - {p: text, x: 170, y: 104, label: "swapped two? nobody can tell", tone: red, size: 12, anchor: middle}
+
+- id: data-clumps
+  term: data clumps
+  def: The same small group of values that always travel together as separate variables or arguments.
+  scenario: street, city and zip are passed side by side into ship(), bill() and validate(), and stored as three separate fields in four classes.
+  long: These few values always go around together; bundle them into one object so they move as one thing.
+  prompt: '"street, city and zip are a data clump. Introduce an Address type and pass that instead."'
+  contrast: "<b>vs long parameter list:</b> data clumps are a recurring group across many places. A long parameter list is one function with too many inputs, related or not."
+  related: [introduce-parameter-object, long-parameter-list, primitive-obsession]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three functions each take the same three highlighted arguments
+  art:
+    kind: code
+    panels:
+      - title: same trio everywhere
+        title_tone: red
+        lines:
+          - {w: 0.08, tone: ink, hl: red, label: "ship(street, city, zip)"}
+          - {w: 0.5, i: 1}
+          - {gap: true}
+          - {w: 0.08, tone: ink, hl: red, label: "bill(street, city, zip)"}
+          - {w: 0.45, i: 1}
+          - {gap: true}
+          - {w: 0.08, tone: ink, hl: red, label: "check(street, city, zip)"}
+      - title: one Address
+        title_tone: accent
+        lines:
+          - {w: 0.08, tone: ink, hl: accent, label: "ship(address)"}
+          - {w: 0.5, i: 1}
+          - {gap: true}
+          - {w: 0.08, tone: ink, hl: accent, label: "bill(address)"}
+          - {w: 0.45, i: 1}
+          - {gap: true}
+          - {w: 0.08, tone: ink, hl: accent, label: "check(address)"}
+
+- id: primitive-obsession
+  term: primitive obsession
+  def: Using raw strings and numbers for domain ideas that deserve their own small types.
+  scenario: Money is a float, a phone number is a string, a currency is another string. Someone adds dollars to yen and the compiler never complains.
+  long: Don't keep using plain strings and numbers for things like money and emails; give them their own types so they can't be mixed up or be invalid.
+  prompt: '"Fix the primitive obsession in billing: introduce Money and Currency types instead of float and string."'
+  contrast: "<b>vs stringly typed:</b> stringly typed is the string-only special case, where text stands in for enums, flags and structure. Primitive obsession covers any bare primitive used for a domain idea."
+  related: [replace-primitive-with-object, stringly-typed, make-illegal-states-unrepresentable]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Bare string and number chips on the left, named Money, Email and Phone types on the right
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: bare primitives
+        h: 200
+        els:
+          - {p: chip, x: 30, y: 20, w: 280, h: 44, fill: white, stroke: red, label: "price = 9.99", size: 22}
+          - {p: chip, x: 30, y: 76, w: 280, h: 44, fill: white, stroke: red, label: "email = \"bob\"", size: 22}
+          - {p: chip, x: 30, y: 132, w: 280, h: 44, fill: white, stroke: red, label: "phone = 42", size: 22, anim: {preset: shake}}
+      - kind: scene
+        title: own small types
+        h: 200
+        els:
+          - {p: chip, x: 30, y: 20, w: 280, h: 44, fill: accent, stroke: accent, label: Money, size: 22}
+          - {p: chip, x: 30, y: 76, w: 280, h: 44, fill: accent, stroke: accent, label: Email, size: 22}
+          - {p: chip, x: 30, y: 132, w: 280, h: 44, fill: accent, stroke: accent, label: Phone, size: 22, anim: {preset: pop}}
+
+- id: stringly-typed
+  term: stringly typed
+  def: Code that passes plain strings around where an enum, a type or a structure should be.
+  scenario: setStatus("actve") compiles, ships, and silently does nothing because the code only checks for "active".
+  long: Stop passing these values around as free-form text; use an enum or a proper type so typos and invalid values are caught before running.
+  prompt: '"status is stringly typed. Replace the strings with a Status enum and fix every caller."'
+  contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavour of primitive obsession, often used for things like states, keys and commands."
+  related: [primitive-obsession, make-illegal-states-unrepresentable, magic-number]
+  alt: A typo in a status string slips through, while an enum value is checked
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: strings
+        h: 180
+        els:
+          - {p: box, x: 20, y: 30, w: 300, h: 56, fill: white, stroke: red}
+          - {p: text, x: 170, y: 66, label: "setStatus(\"actve\")", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 170, y: 130, label: typo runs fine, tone: red, size: 20, anchor: middle}
+          - {p: text, x: 170, y: 160, label: does nothing, tone: red, size: 20, anchor: middle, anim: {preset: blink}}
+      - kind: scene
+        title: enum
+        h: 180
+        els:
+          - {p: box, x: 20, y: 30, w: 300, h: 56, fill: accent, stroke: accent}
+          - {p: text, x: 170, y: 66, label: "setStatus(ACTIVE)", tone: ink, size: 22, anchor: middle}
+          - {p: check, x: 170, y: 130, r: 18, anim: {preset: pop}}
+          - {p: text, x: 170, y: 172, label: typos fail to compile, tone: accent, size: 18, anchor: middle}
+
+- id: magic-number
+  term: magic number
+  def: A bare literal value in the code whose meaning or origin isn't explained.
+  scenario: The code says if (retries &gt; 7). Nobody knows why 7, whether it can change, or whether the 7 in another file is the same rule.
+  long: There's an unexplained raw number here; nobody can tell what it means or whether it's safe to change.
+  prompt: '"Find the magic numbers in the scheduler and list what each one seems to mean before we name them."'
+  contrast: "<b>vs replace magic number with named constant:</b> the magic number is the smell; giving it a named constant is the fix."
+  related: [replace-magic-number-with-constant, stringly-typed, intention-revealing-name]
+  alt: A bare 7 inside a condition, circled, asking why
+  art:
+    kind: scene
+    h: 140
+    L: 2
+    els:
+      - {p: box, x: 50, y: 30, w: 240, h: 50, fill: white, stroke: ink}
+      - {p: text, x: 150, y: 62, label: "if (retries >", tone: ink, size: 18, anchor: middle}
+      - {p: text, x: 242, y: 62, label: "7", tone: red, size: 22, weight: 800, anchor: middle}
+      - {p: ring, x: 242, y: 55, r: 18, tone: red, sw: 2.5, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 112, label: "why 7? can it change? same as the other 7?", tone: red, size: 12, anchor: middle}
+
+- id: duplicated-code
+  term: duplicated code
+  def: The same logic written out in more than one place, so every fix must be made in all of them.
+  scenario: A rounding bug is fixed in checkout(). The identical block in refund() still has the bug, and customers get refunded a cent too much.
+  long: This same chunk of logic is copied in several places; merge it into one shared piece so a fix only has to happen once.
+  prompt: '"checkout and refund duplicate the rounding code. Extract it once and call it from both."'
+  contrast: "<b>vs copy-paste that should stay:</b> two blocks that look alike but change for different reasons are not real duplication; merging them couples unrelated rules. That's why the rule of three says wait for a third copy."
+  related: [dry, rule-of-three, extract-function]
+  source: Martin Fowler, Refactoring (2nd ed.); also copy-paste programming
+  alt: The same highlighted block in two functions; it is fixed in one and still broken in the other
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: checkout()
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1, tone: accent, hl: accent}
+          - {w: 0.25, i: 1, tone: green, hl: accent, label: fixed, label_tone: green, anim: {preset: fadein, at: 0.2}}
+          - {w: 0.6, i: 1, tone: accent, hl: accent}
+          - {w: 0.4, i: 1}
+      - title: refund()
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.4, i: 1}
+          - {w: 0.5, i: 1, tone: accent, hl: accent}
+          - {w: 0.25, i: 1, tone: red, hl: red, label: still buggy, label_tone: red, anim: {preset: fadein, at: 0.5}}
+          - {w: 0.6, i: 1, tone: accent, hl: accent}
+          - {w: 0.5, i: 1}
+
+- id: shotgun-surgery
+  term: shotgun surgery
+  def: One small change forces many small edits scattered across many files.
+  scenario: Adding a new currency means editing the price formatter, three API handlers, the report, the CSV export, two tests and a config file.
+  long: Every time we make this one kind of change we have to touch a dozen different places; pull that knowledge together so it lives in one spot.
+  prompt: '"Adding a field here is shotgun surgery across 9 files. Gather the currency logic into one module."'
+  contrast: "<b>vs divergent change:</b> shotgun surgery is one reason to change hitting many modules. Divergent change is many reasons to change hitting one module."
+  related: [divergent-change, cohesion, move-function]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: One change fans out into edits across six files
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: c, x: 110, y: 8, w: 120, h: 36, label: "add a currency", tone: accent, stroke: accent}
+      - {id: f1, x: 6, y: 108, w: 48, h: 34, label: fmt, tone: red, anim: {preset: shake, delay: 0.4}}
+      - {id: f2, x: 61, y: 108, w: 48, h: 34, label: api, tone: red, anim: {preset: shake, delay: 0.5}}
+      - {id: f3, x: 116, y: 108, w: 48, h: 34, label: report, tone: red, anim: {preset: shake, delay: 0.6}}
+      - {id: f4, x: 176, y: 108, w: 48, h: 34, label: csv, tone: red, anim: {preset: shake, delay: 0.7}}
+      - {id: f5, x: 231, y: 108, w: 48, h: 34, label: tests, tone: red, anim: {preset: shake, delay: 0.8}}
+      - {id: f6, x: 286, y: 108, w: 48, h: 34, label: config, tone: red, anim: {preset: shake, delay: 0.9}}
+    edges:
+      - {from: c, to: f1, dots: 1}
+      - {from: c, to: f2, dots: 1}
+      - {from: c, to: f3, dots: 1}
+      - {from: c, to: f4, dots: 1}
+      - {from: c, to: f5, dots: 1}
+      - {from: c, to: f6, dots: 1}
+
+- id: divergent-change
+  term: divergent change
+  def: One module keeps getting edited for many unrelated reasons.
+  scenario: Report.js changes when the tax law changes, when the database moves, and when marketing wants a new chart colour. Three teams keep colliding in it.
+  long: This one file changes for lots of different, unrelated reasons; split it so each reason to change lives in its own module.
+  prompt: '"Report.js shows divergent change. Split the tax rules, the data access and the formatting into separate modules."'
+  contrast: "<b>vs shotgun surgery:</b> divergent change is many reasons converging on one module. Shotgun surgery is one reason spreading across many modules."
+  related: [shotgun-surgery, single-responsibility-principle, separation-of-concerns]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three unrelated reasons to change all point into one module
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: r1, x: 6, y: 8, w: 98, h: 34, label: tax law, shape: pill}
+      - {id: r2, x: 121, y: 8, w: 98, h: 34, label: new database, shape: pill}
+      - {id: r3, x: 236, y: 8, w: 98, h: 34, label: chart colours, shape: pill}
+      - {id: m, x: 110, y: 108, w: 120, h: 40, label: Report.js, tone: red, anim: {preset: shake}}
+    edges:
+      - {from: r1, to: m, dots: 1}
+      - {from: r2, to: m, dots: 1}
+      - {from: r3, to: m, dots: 1}
+
+- id: feature-envy
+  term: feature envy
+  def: A method that uses another object's data more than its own, so it probably belongs over there.
+  scenario: Invoice.discount() reads customer.tier, customer.joinDate, customer.region and customer.orders, and touches nothing of Invoice itself.
+  long: This method is mostly poking at another object's fields; move it into that object, where the data it needs already lives.
+  prompt: '"Invoice.discount() has feature envy for Customer. Move it to Customer and call it from Invoice."'
+  contrast: "<b>vs inappropriate intimacy:</b> feature envy is one method reaching into another object's public data. Inappropriate intimacy is two classes digging into each other's private internals."
+  related: [move-function, tell-dont-ask, inappropriate-intimacy]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A method in Invoice keeps reaching across into Customer's fields
+  art:
+    kind: flow
+    h: 160
+    L: 1.8
+    nodes:
+      - {id: i, x: 10, y: 56, w: 110, h: 50, label: "Invoice\n.discount()"}
+      - {id: t, x: 222, y: 30, w: 96, h: 28, label: tier, shape: pill, tone: accent, stroke: accent}
+      - {id: r, x: 222, y: 68, w: 96, h: 28, label: region, shape: pill, tone: accent, stroke: accent}
+      - {id: o, x: 222, y: 106, w: 96, h: 28, label: orders, shape: pill, tone: accent, stroke: accent}
+    edges:
+      - {from: i, to: t, dots: 1}
+      - {from: i, to: r, dots: 1, dur: 1.4}
+      - {from: i, to: o, dots: 1, dur: 2.2}
+    notes:
+      - {x: 270, y: 20, text: Customer's fields, tone: accent, weight: 700, anchor: middle}
+      - {x: 170, y: 154, text: uses Customer's data more than its own, anchor: middle}
+
+- id: inappropriate-intimacy
+  term: inappropriate intimacy
+  def: Two classes that reach into each other's private details and can't change apart.
+  scenario: Order reads Cart's internal item array directly, and Cart pokes Order's private status field. Renaming either field breaks the other class.
+  long: These two classes know too much about each other's insides; give them a proper interface and stop them touching each other's private parts.
+  prompt: '"Order and Cart have inappropriate intimacy. Hide their internals behind methods and remove the cross-access."'
+  contrast: "<b>vs feature envy:</b> feature envy is one-way use of another object's data. Inappropriate intimacy is a two-way tangle through private internals."
+  related: [feature-envy, encapsulation, coupling]
+  source: Martin Fowler, Refactoring (1st ed., 1999); renamed insider trading in the 2nd edition
+  alt: Two classes reaching across into each other's locked private parts
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 24, w: 120, h: 104, fill: white, stroke: ink}
+      - {p: text, x: 74, y: 44, label: Order, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 34, y: 82, w: 80, h: 26, fill: muted, stroke: muted, label: private, size: 10}
+      - {p: box, x: 206, y: 24, w: 120, h: 104, fill: white, stroke: ink}
+      - {p: text, x: 266, y: 44, label: Cart, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 226, y: 82, w: 80, h: 26, fill: muted, stroke: muted, label: private, size: 10}
+      - {p: arrow, x: 116, y: 60, x2: 232, y2: 90, tone: red, anim: {preset: pulse}}
+      - {p: arrow, x: 224, y: 60, x2: 108, y2: 90, tone: red, anim: {preset: pulse, delay: 0.6}}
+      - {p: text, x: 170, y: 146, label: "each digs into the other's insides", tone: red, size: 11, anchor: middle}
+
+- id: message-chain
+  term: message chain
+  def: A long run of calls that walks through object after object to reach the thing you want.
+  scenario: The code reads order.getCustomer().getAddress().getCity().getZone(). When Address changes shape, this line and forty like it break.
+  long: Don't walk through a whole chain of objects to get one value; ask the first object for what you need directly.
+  prompt: '"Replace the message chain order.customer.address.city.zone with an order.deliveryZone() method."'
+  contrast: "<b>vs fluent interface:</b> a fluent chain returns the same builder each step, so callers don't learn the structure. A message chain navigates through different objects and couples the caller to all of them."
+  related: [law-of-demeter, hide-delegate, fluent-interface]
+  source: Martin Fowler, Refactoring (2nd ed.); also called a train wreck
+  alt: A call hops through four objects one after another
+  art:
+    kind: flow
+    h: 110
+    L: 2.4
+    nodes:
+      - {id: a, x: 6, y: 40, w: 72, h: 36, label: order}
+      - {id: b, x: 92, y: 40, w: 72, h: 36, label: customer}
+      - {id: c, x: 178, y: 40, w: 72, h: 36, label: address}
+      - {id: d, x: 264, y: 40, w: 70, h: 36, label: zone, tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 24, text: "order.customer().address().zone()", tone: ink, weight: 700, anchor: middle}
+      - {x: 170, y: 100, text: the caller now depends on every link, tone: red, anchor: middle}
+
+- id: refused-bequest
+  term: refused bequest
+  def: A subclass that inherits things it doesn't want and overrides them to do nothing or throw.
+  scenario: Penguin extends Bird, and Penguin.fly() throws "not supported". Any code that loops over birds and calls fly() crashes on penguins.
+  long: This subclass doesn't really want what the parent gives it; it's disabling inherited methods, so the inheritance is probably wrong.
+  prompt: '"ReadOnlyList refuses its bequest by throwing on add(). Replace the inheritance with composition."'
+  related: [liskov-substitution, composition-over-inheritance, yo-yo-problem]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Penguin inherits fly() from Bird and throws when it is called
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: p, x: 110, y: 10, w: 120, h: 50, label: "Bird\nfly()  eat()"}
+      - {id: c, x: 110, y: 108, w: 120, h: 50, label: "Penguin\nfly(): throws", tone: red, anim: {preset: shake}}
+    edges:
+      - {from: c, to: p, label: inherits, lx: 30, ly: 3}
+    notes:
+      - {x: 246, y: 138, text: refuses what it got, tone: red}
+
+- id: speculative-generality
+  term: speculative generality
+  def: Abstractions, hooks and options built for future needs that never arrived.
+  scenario: There is a PaymentProviderFactory, an IPaymentProvider interface and a plugin registry. There is still exactly one payment provider, and there always has been.
+  long: We built all these layers and options for "someday" and nothing uses them; remove the extra flexibility until we actually need it.
+  prompt: '"Remove the speculative generality in payments: collapse the factory and interface into the one real implementation."'
+  contrast: "<b>vs lazy class:</b> speculative generality is extra structure built for an imagined future. A lazy class is any class too small to earn its keep, whatever the reason."
+  related: [yagni, lazy-class, inline-class]
+  source: Brian Foote, named in Fowler, Refactoring (1999)
+  alt: A caller goes through a factory and an interface to reach the only implementation
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, x: 6, y: 50, w: 66, h: 40, label: caller}
+      - {id: b, x: 90, y: 50, w: 72, h: 40, label: Factory, dashed: true, stroke: muted}
+      - {id: c, x: 180, y: 50, w: 72, h: 40, label: Interface, dashed: true, stroke: muted}
+      - {id: d, x: 270, y: 50, w: 64, h: 40, label: "the one\nimpl", tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 30, text: built for plugins that never came, tone: red, anchor: middle}
+      - {x: 170, y: 120, text: "two layers, one real thing", anchor: middle}
+
+- id: lazy-class
+  term: lazy class
+  def: A class or module that does too little to justify being its own thing.
+  scenario: StringHelper has one method that calls trim(). Readers open the file, find nothing, and go back.
+  long: This class barely does anything; fold it into whatever uses it so there's one less thing to read and keep track of.
+  prompt: '"StringHelper is a lazy class. Inline it into its one caller and delete the file."'
+  contrast: "<b>vs speculative generality:</b> a lazy class is simply too small to be worth it, often after its job shrank. Speculative generality was built big for a future that never came."
+  related: [inline-class, speculative-generality, remove-middle-man]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Busy classes full of code next to a dashed, nearly empty one
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 20, w: 90, h: 100, fill: white, stroke: ink}
+      - {p: bars, x: 24, y: 32, w: 70, h: 80, n: 7}
+      - {p: box, x: 124, y: 20, w: 90, h: 100, fill: white, stroke: ink}
+      - {p: bars, x: 134, y: 32, w: 70, h: 80, n: 7}
+      - {p: box, x: 234, y: 20, w: 90, h: 100, fill: white, stroke: muted, dashed: true, anim: {preset: pulse}}
+      - {p: bars, x: 244, y: 32, w: 40, h: 12, n: 1, fill: red}
+      - {p: text, x: 279, y: 140, label: "one line, earns nothing", tone: red, size: 10.5, anchor: middle}
+
+- id: comments-as-deodorant
+  term: comments as deodorant
+  def: Comments written to explain confusing code, when the code itself should be made clear.
+  scenario: Above a tangle of nested ifs sits a ten-line comment explaining what the variables x2, tmp and flag actually mean.
+  long: These comments are covering up messy code; rename things and split it up so the code explains itself, and keep comments for the why.
+  prompt: '"These comments are deodorant. Rename the variables and extract functions so most of them become unnecessary."'
+  source: Martin Fowler, Refactoring (2nd ed.), the Comments smell
+  related: [intention-revealing-name, extract-function, code-smell]
+  alt: Long comments propping up tangled code, next to clear code that needs none
+  art:
+    kind: code
+    panels:
+      - title: explained mess
+        title_tone: red
+        lines:
+          - {w: 0.9, tone: green, label: "//"}
+          - {w: 0.8, tone: green}
+          - {w: 0.85, tone: green}
+          - {w: 0.4, tone: red, label: "x2 = tmp"}
+          - {w: 0.5, i: 2, tone: red}
+          - {w: 0.3, i: 4, tone: red, label: "flag"}
+      - title: says it itself
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: accent, label: "totalWithTax"}
+          - {w: 0.3, tone: accent, label: "isOverdue()"}
+          - {w: 0.3, tone: accent, label: "sendReminder()"}
+
+- id: arrow-code
+  term: arrow code
+  def: Code so deeply nested in ifs and loops that its indentation forms an arrow pointing right.
+  scenario: The real work happens on line 40, eight levels deep, inside an if inside a loop inside an if inside a try. Each closing brace has a different meaning.
+  long: This code is nested way too deep; flatten it with early returns so the main path runs down the left edge.
+  prompt: '"Flatten this arrow code with guard clauses so the happy path isn''t nested more than two levels."'
+  related: [guard-clause, replace-nested-conditional-with-guard-clauses, cyclomatic-complexity]
+  alt: Code lines indent further and further, then back, forming an arrow shape
+  art:
+    kind: code
+    panels:
+      - title: arrow code
+        title_tone: red
+        lines:
+          - {w: 0.35, i: 0, tone: ink}
+          - {w: 0.35, i: 2}
+          - {w: 0.35, i: 4}
+          - {w: 0.35, i: 6}
+          - {w: 0.35, i: 8}
+          - {w: 0.4, i: 10, tone: red, hl: red, label: real work, label_tone: red, anim: {preset: blink}}
+          - {w: 0.35, i: 8}
+          - {w: 0.35, i: 6}
+          - {w: 0.35, i: 4}
+          - {w: 0.35, i: 2}
+          - {w: 0.35, i: 0}
+
+- id: cyclomatic-complexity
+  term: cyclomatic complexity
+  def: A count of the independent paths through a piece of code, roughly its number of decisions plus one.
+  scenario: A linter flags a function with a score of 27. It has 26 ifs, loops and boolean branches, and testing every path would take dozens of cases.
+  long: This function has too many branches and paths through it; it's hard to test and reason about, so cut down the number of decisions in it.
+  prompt: '"Bring every function in pricing under a cyclomatic complexity of 10 and show the before and after scores."'
+  source: Thomas McCabe, A Complexity Measure (1976)
+  related: [long-function, arrow-code, guard-clause]
+  alt: A small control-flow graph with two decisions, giving complexity 3
+  art:
+    kind: flow
+    h: 190
+    L: 2.4
+    nodes:
+      - {id: s, x: 8, y: 74, w: 40, h: 40, shape: circle, label: start, size: 9}
+      - {id: d1, x: 66, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
+      - {id: a, x: 126, y: 24, w: 40, h: 40, shape: circle, label: ""}
+      - {id: b, x: 126, y: 124, w: 40, h: 40, shape: circle, label: ""}
+      - {id: d2, x: 186, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
+      - {id: c, x: 246, y: 24, w: 40, h: 40, shape: circle, label: ""}
+      - {id: e, x: 292, y: 74, w: 40, h: 40, shape: circle, label: end, size: 9}
+    edges:
+      - {from: s, to: d1, dots: 1}
+      - {from: d1, to: a, dots: 1}
+      - {from: d1, to: b, dots: 1}
+      - {from: a, to: d2, dots: 1}
+      - {from: b, to: d2, dots: 1}
+      - {from: d2, to: c, dots: 1}
+      - {from: d2, to: e, dots: 1}
+      - {from: c, to: e, dots: 1}
+    notes:
+      - {x: 170, y: 184, text: 2 decisions + 1 = complexity 3, tone: ink, weight: 700, anchor: middle}
+
+- id: repeated-switch
+  term: repeated switch
+  def: The same switch on the same type code copied across several functions, so a new case must be added to all of them.
+  scenario: area(), draw() and export() each switch on shape.kind. Someone adds triangle to two of them, and export() silently falls through to the default.
+  long: We're switching on the same kind of thing in many places; give each kind its own class or table entry so a new kind is added in one place.
+  prompt: '"There are three repeated switches on shape.kind. Replace them with polymorphism so a new shape is one new class."'
+  related: [replace-conditional-with-polymorphism, shotgun-surgery, exhaustive-match]
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: Three functions with the same switch; the new case is missing from the third
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: area()
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.6, i: 1, tone: green, hl: green, anim: {preset: fadein, at: 0.2}}
+      - title: draw()
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.6, i: 1, tone: green, hl: green, anim: {preset: fadein, at: 0.35}}
+      - title: export()
+        title_tone: red
+        lines:
+          - {w: 0.5, tone: ink}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.6, i: 1, tone: accent}
+          - {w: 0.25, i: 1, tone: red, hl: red, label: missed, label_tone: red, anim: {preset: fadein, at: 0.5}}
+
+- id: global-mutable-state
+  term: global mutable state
+  def: Data that any part of the program can read and change at any time.
+  scenario: A test passes alone but fails in the full suite, because an earlier test changed the global config.currency to EUR and never set it back.
+  long: Lots of different code can change this shared value from anywhere, so you can't tell who changed it or when; pass it in explicitly or make it read-only.
+  prompt: '"Remove the global mutable state in config: pass settings in through constructors and make them read-only."'
+  related: [singleton, immutability, side-effect]
+  alt: Four modules all writing to one shared global value, which flickers
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: g, x: 120, y: 66, w: 100, h: 40, label: global config, tone: red, anim: {preset: shake}}
+      - {id: a, x: 10, y: 10, w: 80, h: 34, label: module A}
+      - {id: b, x: 250, y: 10, w: 80, h: 34, label: module B}
+      - {id: c, x: 10, y: 128, w: 80, h: 34, label: test 1}
+      - {id: d, x: 250, y: 128, w: 80, h: 34, label: module C}
+    edges:
+      - {from: a, to: g, dots: 1, dot_tone: red, label: write, label_tone: red}
+      - {from: b, to: g, dots: 1, dot_tone: red, dur: 1.4}
+      - {from: c, to: g, dots: 1, dot_tone: red, dur: 1.7}
+      - {from: d, to: g, dots: 1, dot_tone: red, dur: 2.3}
+    notes:
+      - {x: 170, y: 140, text: "who changed it?", tone: red, weight: 700, anchor: middle}
+
+- id: spaghetti-code
+  term: spaghetti code
+  def: Code with tangled, unstructured control flow that jumps around so much you can't follow it.
+  scenario: A function sets flags that change which branch runs three functions later, which then calls back into the first function with different flags.
+  long: The flow of this code jumps all over the place and is impossible to follow; restructure it so it reads top to bottom.
+  prompt: '"This handler is spaghetti code. Untangle it into a straight sequence of named steps and draw the new flow."'
+  contrast: "<b>vs big ball of mud:</b> spaghetti code is tangled control flow inside a piece of code. A big ball of mud is a whole system with no real structure between its parts."
+  related: [big-ball-of-mud, arrow-code, cyclomatic-complexity]
+  source: Brown et al., AntiPatterns (1998)
+  alt: Lines loop and cross between steps in a tangle
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: path, d: "M30 30 C120 10 150 140 60 120 S200 20 260 60 S150 150 220 130 S320 90 300 30 S180 80 120 70 S40 160 300 140", tone: red, sw: 2.5}
+      - {p: dot, x: 30, y: 30, r: 7, tone: ink}
+      - {p: dot, x: 300, y: 140, r: 7, tone: ink}
+      - {p: text, x: 18, y: 20, label: start, tone: ink, size: 10}
+      - {p: text, x: 300, y: 158, label: end, tone: ink, size: 10, anchor: middle}
+      - {p: ring, x: 170, y: 80, r: 22, tone: red, anim: {preset: ripple}}
+
+- id: big-ball-of-mud
+  term: big ball of mud
+  def: A system with no recognisable structure, where everything depends on everything.
+  scenario: Any module can call any other, the database is shared by all of them, and nobody can draw the architecture on a whiteboard.
+  long: This whole codebase has no real structure; everything is connected to everything, so start drawing boundaries and enforcing them.
+  prompt: '"The app is a big ball of mud. Map the actual dependencies and propose three module boundaries we can enforce."'
+  contrast: "<b>vs spaghetti code:</b> a big ball of mud is the whole system lacking structure. Spaghetti code is tangled flow within a piece of code."
+  related: [spaghetti-code, modular-monolith, coupling]
+  source: Brian Foote and Joseph Yoder, Big Ball of Mud (1997)
+  alt: Seven parts all wired to each other
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: path, d: "M60 40 L170 22 L280 40 L300 120 L170 150 L40 120 L60 40 L280 40 L40 120 L170 22 L300 120 L60 40 L170 150 L280 40 L170 85 L60 40 M170 22 L170 150 M40 120 L300 120 L170 85 L40 120 M170 85 L170 22", tone: muted, sw: 1.5}
+      - {p: dot, x: 60, y: 40, r: 10, tone: ink}
+      - {p: dot, x: 170, y: 22, r: 10, tone: ink}
+      - {p: dot, x: 280, y: 40, r: 10, tone: ink}
+      - {p: dot, x: 300, y: 120, r: 10, tone: ink}
+      - {p: dot, x: 170, y: 150, r: 10, tone: ink}
+      - {p: dot, x: 40, y: 120, r: 10, tone: ink}
+      - {p: dot, x: 170, y: 85, r: 12, tone: red, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 168, label: everything touches everything, tone: red, size: 10.5, anchor: middle}
+
+- id: lava-flow
+  term: lava flow
+  def: Old, unexplained code that has hardened in place because nobody dares to remove it.
+  scenario: A module still holds a 2019 experiment, a half-finished v1 API and a "temporary" fix. Nobody knows if anything calls them, so every new feature is built around them.
+  long: There's a pile of old code here that nobody understands or dares delete; find out what is really used and remove the rest.
+  prompt: '"Audit the lava flow in legacy/: find which functions have no callers or traffic and propose what to delete."'
+  contrast: "<b>vs dead code:</b> dead code is provably unused. Lava flow is code nobody can prove is unused, so it stays and gets built around."
+  related: [remove-dead-code, technical-debt, software-rot]
+  source: Brown et al., AntiPatterns (1998)
+  alt: Layers of hardened old code with new code on top
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 30, fill: accent, stroke: accent, label: "today's code", anim: {preset: pop}}
+      - {p: box, x: 20, y: 50, w: 300, h: 30, fill: "#e7e5e4", stroke: line, label: "temporary fix, 2021"}
+      - {p: box, x: 20, y: 86, w: 300, h: 30, fill: "#d6d3d1", stroke: line, label: "v1 API, half done"}
+      - {p: box, x: 20, y: 122, w: 300, h: 30, fill: "#a8a29e", stroke: line, label: "2019 experiment"}
+      - {p: text, x: 170, y: 166, label: nobody dares delete the layers below, tone: red, size: 10.5, anchor: middle}
+
+- id: cargo-cult-programming
+  term: cargo cult programming
+  def: Copying code or rituals without understanding why they work, hoping for the same result.
+  scenario: Every handler starts with sleep(200) and a try/catch that swallows errors, because the first handler had them. Nobody remembers why.
+  long: We keep including this bit of code everywhere just because other code has it; find out whether it actually does anything and drop it if not.
+  prompt: '"Every handler has the same sleep and empty catch. Check whether any of it is needed; this looks like cargo cult code."'
+  related: [anti-pattern, duplicated-code, lava-flow]
+  source: After Richard Feynman's "cargo cult science" (1974)
+  alt: Mystery lines copied into every handler, each marked with a question
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: handler A
+        lines:
+          - {w: 0.3, tone: ink}
+          - {w: 0.2, i: 1, tone: red, hl: red, label: "sleep(200)", label_tone: red}
+          - {w: 0.2, i: 1, tone: red, hl: red, label: "catch {}", label_tone: red}
+          - {w: 0.6, i: 1}
+          - {w: 0.4, i: 1}
+      - title: handler B, copied
+        lines:
+          - {w: 0.3, tone: ink}
+          - {w: 0.2, i: 1, tone: red, hl: red, label: "sleep(200)", label_tone: red, anim: {preset: fadein, at: 0.2}}
+          - {w: 0.2, i: 1, tone: red, hl: red, label: "catch {}", label_tone: red, anim: {preset: fadein, at: 0.35}}
+          - {w: 0.5, i: 1}
+          - {w: 0.4, i: 1, tone: red, label: "why? nobody knows", label_tone: red, anim: {preset: fadein, at: 0.55}}
+
+- id: golden-hammer
+  term: golden hammer
+  def: Using one familiar tool or technique for every problem, whether it fits or not.
+  scenario: The team knows regular expressions well, so they parse HTML, validate dates and do arithmetic on version numbers with them.
+  long: We're forcing our favourite tool onto problems it wasn't made for; pick the tool that fits this problem instead.
+  prompt: '"Before reaching for the same queue again, compare it with two simpler options for this job. Avoid a golden hammer."'
+  related: [anti-pattern, not-invented-here, cargo-cult-programming]
+  source: "Abraham Maslow (1966): if all you have is a hammer, everything looks like a nail"
+  alt: One favourite tool pointed at every different problem
+  art:
+    kind: flow
+    h: 145
+    L: 2
+    nodes:
+      - {id: t, x: 10, y: 64, w: 104, h: 44, label: "our favourite\ntool", tone: accent, stroke: accent}
+      - {id: a, x: 220, y: 8, w: 112, h: 34, label: parse HTML, tone: red}
+      - {id: b, x: 220, y: 54, w: 112, h: 34, label: validate dates, tone: red}
+      - {id: c, x: 220, y: 100, w: 112, h: 34, label: do maths, tone: red}
+    edges:
+      - {from: t, to: a, dots: 1}
+      - {from: t, to: b, dots: 1}
+      - {from: t, to: c, dots: 1}
+
+- id: not-invented-here
+  term: not invented here
+  def: Rejecting existing, proven solutions and building your own instead, just because they came from outside.
+  scenario: Instead of using a well-tested date library, the team writes its own. Six months later it still gets leap years and time zones wrong.
+  long: Don't build our own version of this; a well-tested one already exists, so use it unless there's a real reason not to.
+  prompt: '"Before writing our own CSV parser, list the mature libraries and why each would or wouldn''t fit. No not-invented-here."'
+  related: [golden-hammer, anti-pattern, yagni]
+  alt: A proven library is blocked, and the app builds its own buggy copy
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: lib, x: 10, y: 20, w: 110, h: 44, label: "proven\nlibrary", tone: green, stroke: green}
+      - {id: app, x: 220, y: 20, w: 110, h: 44, label: our app}
+      - {id: own, x: 220, y: 100, w: 110, h: 40, label: "our own copy", tone: red, anim: {preset: shake}}
+    edges:
+      - {from: lib, to: app, blocked: true, label: "not ours", ly: -14}
+      - {from: own, to: app, dots: 1}
+    notes:
+      - {x: 120, y: 124, text: leap-year bugs, tone: red, anchor: middle}
+
+- id: yo-yo-problem
+  term: yo-yo problem
+  def: Having to bounce up and down a deep inheritance hierarchy to understand what one call does.
+  scenario: To see what save() does, you open the class, then its parent, then the grandparent, then back down to an override two levels below.
+  long: The inheritance tree is so deep that following one method means jumping up and down through many classes; flatten it.
+  prompt: '"save() has a yo-yo problem across five levels. Flatten the hierarchy and use composition where it makes sense."'
+  related: [composition-over-inheritance, refused-bequest, template-method]
+  source: Taenzer, Ganti and Podar, Problems in Object-Oriented Software Reuse (1989)
+  alt: A reader's eye bounces up and down a stack of five classes
+  art:
+    kind: scene
+    h: 200
+    L: 2.4
+    els:
+      - {p: box, x: 90, y: 10, w: 130, h: 30, fill: white, stroke: ink, label: Base}
+      - {p: box, x: 90, y: 46, w: 130, h: 30, fill: white, stroke: ink, label: Entity}
+      - {p: box, x: 90, y: 82, w: 130, h: 30, fill: white, stroke: ink, label: Model}
+      - {p: box, x: 90, y: 118, w: 130, h: 30, fill: white, stroke: ink, label: Document}
+      - {p: box, x: 90, y: 154, w: 130, h: 30, fill: accent, stroke: accent, label: "Invoice.save()"}
+      - {p: arrow, x: 238, y: 172, x2: 238, y2: 16, tone: red}
+      - {p: arrow, x: 256, y: 16, x2: 256, y2: 172, tone: red}
+      - {p: dot, x: 238, y: 169, r: 7, tone: red, anim: {preset: move, dy: -150, hold: 10, L: 1.6}}
+      - {p: text, x: 266, y: 92, label: up, tone: red, size: 11}
+      - {p: text, x: 266, y: 106, label: and down, tone: red, size: 11}
+
+- id: technical-debt
+  term: technical debt
+  def: The future cost you take on when you choose a quick solution now over a cleaner one.
+  scenario: To hit a launch date, the team skips tests and hard-codes the pricing rules. Every feature since then has taken longer because of it.
+  long: We took shortcuts that made things faster at the time, and now they're slowing down every change; we should pay some of that back.
+  prompt: '"List the technical debt in this service, rank it by how much it slows us down, and propose what to pay down first."'
+  contrast: "<b>vs software rot:</b> technical debt comes from choices you made (shortcuts). Software rot happens to code you didn't touch while the world around it changed."
+  related: [code-smell, boy-scout-rule, software-rot]
+  source: Ward Cunningham, OOPSLA (1992)
+  alt: Bars showing each new feature taking longer and longer
+  art:
+    kind: chart
+    h: 150
+    values: [2, 2.3, 2.8, 3.4, 4.2, 5.2, 6.4, 7.8]
+    highlight: [5, 6, 7]
+    stagger: 0.12
+    xlabel: time per feature, release after release
+    limit: 2
+    limit_at: start
+    limit_label: clean cost
+
+- id: software-rot
+  term: software rot
+  def: Code that slowly stops working or gets harder to change even though nobody touched it, because everything around it moved on.
+  scenario: A tool that ran fine two years ago now fails to build. Its dependencies, the language version and an API it calls have all changed.
+  long: This code hasn't been changed in ages, and the world around it has, so it no longer builds or works the way it used to.
+  prompt: '"This repo has software rot. Get it building on current versions and list each dependency that had to change."'
+  contrast: "<b>vs technical debt:</b> rot needs no bad decision; neglect plus a changing environment is enough. Debt is a cost from shortcuts someone chose."
+  related: [technical-debt, broken-windows, lava-flow]
+  source: Also called bit rot or code rot
+  alt: The code stays the same while the language, dependencies and API change, and it stops working
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: our code, windows: [{from: 0.2, to: 5.8, label: unchanged}]}
+      - {label: world, dots: [1.2, 2.4, 3.6], labels: [{t: 1.2, text: deps}, {t: 2.4, text: language}, {t: 3.6, text: API}]}
+      - {label: "still builds?", kind: check, tone: green, dots: [0.6, 1.8]}
+      - {label: breaks, kind: cross, dots: [4.4]}
+
+- id: broken-windows
+  term: broken windows
+  def: The idea that visible small messes signal nobody cares, so more mess soon follows.
+  scenario: One ignored lint warning becomes fifty. Once a file has a few hacks in it, the next person adds another without a second thought.
+  long: Fix the small messes as soon as you see them, because once some are left lying around, people stop caring and it gets worse fast.
+  prompt: '"Fix the broken windows in this folder first: the failing lint rules, the commented-out code and the TODOs older than a year."'
+  related: [boy-scout-rule, technical-debt, software-rot]
+  source: Andrew Hunt and David Thomas, The Pragmatic Programmer (1999)
+  alt: A grid of windows where one crack is followed by more and more
+  art:
+    kind: scene
+    h: 160
+    L: 4
+    els:
+      - {p: box, x: 30, y: 16, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 110, y: 16, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 190, y: 16, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 270, y: 16, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 30, y: 76, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 110, y: 76, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 190, y: 76, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: box, x: 270, y: 76, w: 60, h: 40, fill: white, stroke: ink}
+      - {p: path, d: "M50 20 L60 36 L52 44 L64 54", tone: red, sw: 2.5}
+      - {p: path, d: "M130 20 L142 34 L134 42 L146 54", tone: red, sw: 2.5, anim: {preset: fadein, at: 0.2}}
+      - {p: path, d: "M50 80 L60 94 L54 104 L66 114", tone: red, sw: 2.5, anim: {preset: fadein, at: 0.35}}
+      - {p: path, d: "M290 80 L300 96 L292 104 L304 114", tone: red, sw: 2.5, anim: {preset: fadein, at: 0.5}}
+      - {p: path, d: "M210 20 L220 34 L214 44 L226 54", tone: red, sw: 2.5, anim: {preset: fadein, at: 0.65}}
+      - {p: path, d: "M130 80 L140 96 L134 104 L146 114", tone: red, sw: 2.5, anim: {preset: fadein, at: 0.8}}
+      - {p: text, x: 180, y: 146, label: one crack invites the next, tone: red, size: 11, anchor: middle}
