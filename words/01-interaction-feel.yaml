@@ -1,0 +1,274 @@
+category: "Interaction & game feel"
+words:
+
+- id: debounce
+  term: debounce
+  def: Wait until events stop for a set time, then act once.
+  scenario: Every keystroke restarts a timer. The search only runs after you stop typing for 700 ms.
+  long: Don't run the search on every keystroke; wait until the user has stopped typing for a moment, then run it once.
+  prompt: '"Debounce the search input by 300 ms."'
+  contrast: "<b>vs throttle:</b> debounce waits for quiet, then fires once. Throttle fires at most once per interval, even while events keep coming."
+  related: [throttle, input-buffering]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: keystrokes, dots: [0.4, 0.75, 1.0, 1.3, 3.0, 3.25, 3.5]}
+      - {label: quiet timer, windows: [{from: 1.3, to: 2.0, label: 700 ms}, {from: 3.5, to: 4.2, label: 700 ms}]}
+      - {label: search runs, kind: check, tone: accent, dots: [2.0, 4.2]}
+
+- id: throttle
+  term: throttle
+  def: Act at most once per time window, even while events keep coming.
+  scenario: While you scroll, the position check runs at most once every 100 ms, no matter how many scroll events fire.
+  long: While the user keeps scrolling, only run the check every so often instead of on every single scroll event.
+  prompt: '"Throttle the scroll handler to once every 100 ms."'
+  contrast: "<b>vs debounce:</b> throttle keeps firing at a steady rate during a burst. Debounce waits until the burst ends."
+  related: [debounce]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: scroll events, dots: [0.3, 0.5, 0.7, 0.9, 1.1, 1.3, 1.5, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, 3.7]}
+      - {label: allowed, windows: [{from: 0.3, to: 1.3, label: 1 per window}, {from: 1.35, to: 2.3}, {from: 2.35, to: 3.3}, {from: 3.35, to: 4.3}]}
+      - {label: handler runs, kind: check, tone: accent, dots: [0.3, 1.35, 2.35, 3.35]}
+
+- id: coyote-time
+  term: coyote time
+  def: A short grace period after leaving a ledge during which jump still works.
+  scenario: The player runs off a ledge and presses jump a split second too late. The game still lets them jump.
+  long: If the player presses jump a few frames after they've already walked off the edge of a platform, still let the jump happen as if they were on the ground.
+  prompt: '"Add 100 ms of coyote time to the jump."'
+  related: [input-buffering, juice]
+  alt: A character runs past a cliff edge and still jumps from mid-air
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: -6, y: 118, w: 166, h: 60, fill: "#e7e5e4", stroke: line}
+      - {p: box, x: 160, y: 58, w: 46, h: 60, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 183, y: 52, label: grace, tone: accent, anchor: middle}
+      - {p: path, d: "M40 108 L160 108 L183 110 Q220 30 290 150", tone: muted, dashed: true}
+      - {p: dot, x: 60, y: 108, r: 8, anim: {preset: fadein, at: 0.0}}
+      - {p: dot, x: 110, y: 108, r: 8, anim: {preset: fadein, at: 0.15}}
+      - {p: dot, x: 150, y: 108, r: 8, anim: {preset: fadein, at: 0.3}}
+      - {p: dot, x: 183, y: 110, r: 8, tone: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: dot, x: 215, y: 72, r: 8, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: dot, x: 250, y: 75, r: 8, tone: accent, anim: {preset: fadein, at: 0.72}}
+      - {p: text, x: 183, y: 140, label: jump pressed here, tone: accent, anchor: middle}
+
+- id: input-buffering
+  term: input buffering
+  def: Remember a press made slightly too early and run it as soon as it becomes possible.
+  scenario: You press jump just before landing. The game remembers it and jumps the instant you touch the ground.
+  long: If the player presses jump shortly before they land, don't drop that press; keep it for a moment and do the jump as soon as they're on the ground.
+  prompt: '"Buffer jump input for 120 ms before landing."'
+  related: [coyote-time, combo-window]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: jump pressed, tone: accent, dots: [1.2], windows: [{from: 1.2, to: 1.6, label: remembered}]}
+      - {label: lands, kind: tick, dots: [1.6]}
+      - {label: jump happens, kind: check, tone: accent, dots: [1.6]}
+
+- id: hitstop
+  term: hitstop
+  def: A brief freeze of the action at the moment of impact, so a hit feels heavy.
+  scenario: The sword hits on frame 4. Frames 4, 5 and 6 are the same picture, then the swing carries on.
+  long: When an attack connects, pause the animation for a few frames before continuing, so it feels like it really hit something solid.
+  prompt: '"Add 3 frames of hitstop when an attack lands."'
+  related: [impact-frame, screen-shake, juice]
+  art: {kind: frames, angles: [-70, -45, -20, 5, 5, 5, 40, 70], frozen: [3, 4, 5], frozen_label: "frozen on impact"}
+
+- id: screen-shake
+  term: screen shake
+  def: A short, sharp shake of the camera to sell a big impact.
+  scenario: When the boss slams the ground, the whole view jolts for a fraction of a second.
+  long: When something big hits, quickly jiggle the whole view a few pixels in random directions for a moment, then settle.
+  prompt: '"Add a 150 ms screen shake on heavy hits, small amplitude."'
+  related: [hitstop, juice]
+  art:
+    kind: scene
+    h: 160
+    L: 1.6
+    els:
+      - {p: window, x: 70, y: 18, w: 200, h: 124, label: game view, anim: {preset: shake}}
+      - {p: box, x: 92, y: 106, w: 156, h: 10, fill: "#e7e5e4", stroke: line, anim: {preset: shake}}
+      - {p: box, x: 150, y: 60, w: 40, h: 46, fill: ink, stroke: ink, anim: {preset: shake}}
+      - {p: path, d: "M130 112 L120 124 M170 116 L170 130 M210 112 L220 124", tone: accent, sw: 2.5, anim: {preset: flash}}
+
+- id: impact-frame
+  term: impact frame
+  def: One stylized, high-contrast frame shown at the moment of contact.
+  scenario: As the punch lands, a single frame flashes in stark black and white before the animation continues.
+  long: Right when the hit connects, show one special frame that looks very different from the rest, like a flash, so the moment pops.
+  prompt: '"Insert a one-frame impact flash when the punch connects."'
+  related: [hitstop, screen-shake]
+  art: {kind: frames, angles: [-70, -45, -20, 5, 30, 55, 75, 85], flash: [3], flash_label: "impact frame"}
+
+- id: juice
+  term: juice
+  def: Small extra feedback (motion, sound, particles) that makes actions feel satisfying.
+  scenario: Same button, two versions. One just changes. The other bounces, sparkles and clicks.
+  long: Add lots of little reactions when the user does something, like a bounce, a sparkle and a sound, so it feels good to do.
+  prompt: '"Add some juice to the collect button: a pop, a few particles and a soft click."'
+  related: [microinteraction, screen-shake, hitstop]
+  art:
+    kind: split
+    panels:
+      - kind: scene
+        h: 150
+        els:
+          - {p: button, x: 110, y: 60, w: 120, h: 40, label: Collect}
+      - kind: scene
+        h: 150
+        L: 1.6
+        els:
+          - {p: ring, x: 170, y: 80, r: 40, tone: accent, anim: {preset: ripple}}
+          - {p: button, x: 110, y: 60, w: 120, h: 40, label: Collect, anim: {preset: pop}}
+          - {p: dot, x: 100, y: 46, r: 4, tone: accent, anim: {preset: flash}}
+          - {p: dot, x: 245, y: 50, r: 5, tone: accent, anim: {preset: flash, delay: 0.1}}
+          - {p: dot, x: 240, y: 112, r: 4, tone: accent, anim: {preset: flash, delay: 0.2}}
+          - {p: dot, x: 98, y: 112, r: 5, tone: accent, anim: {preset: flash, delay: 0.15}}
+    title_tones: [muted, accent]
+    divider: true
+  back_alt: ""
+
+- id: easing-curve
+  term: easing curve
+  def: The shape of how speed changes during an animation.
+  scenario: Three dots travel the same distance in the same time. One moves at a constant speed, one slows at the end, one speeds up then slows.
+  long: Make the animation not move at a constant speed but start fast and slow down gently as it arrives, so it feels natural.
+  prompt: '"Use an ease-out curve for the drawer, 250 ms."'
+  related: [spring-physics, overshoot, anticipation]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: linear, timing: linear, frames: [[0, 0], [70, 1], [100, 1]], tone: muted}
+      - {label: ease-out, timing: "cubic-bezier(.16,1,.3,1)", frames: [[0, 0], [70, 1], [100, 1]]}
+      - {label: ease-in-out, timing: "cubic-bezier(.65,0,.35,1)", frames: [[0, 0], [70, 1], [100, 1]], tone: ink}
+
+- id: anticipation
+  term: anticipation
+  def: A small wind-up in the opposite direction before the main motion.
+  scenario: Before the ball shoots right, it pulls back and squashes a little, like a crouch before a jump.
+  long: Before the object moves, have it first move slightly the other way as if gathering energy, then go.
+  prompt: '"Give the card a little anticipation: pull back 4 px before it flies out."'
+  related: [easing-curve, squash-and-stretch, overshoot]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: no wind-up, timing: ease-in, frames: [[0, 0.1], [20, 0.1], [55, 1], [100, 1]], tone: muted}
+      - {label: anticipation, timing: ease-in-out, frames: [[0, 0.1], [20, 0.02, 0, 0.8, 1.15], [35, 0.02, 0, 0.8, 1.15], [55, 1], [100, 1]]}
+
+- id: overshoot
+  term: overshoot
+  def: Motion goes slightly past its target, then settles back.
+  scenario: The panel slides in, goes a few pixels too far, and springs back into place.
+  long: When the thing animates to its spot, let it go a tiny bit past where it should stop and then settle back, so it feels lively.
+  prompt: '"Animate the toast in with a slight overshoot."'
+  related: [spring-physics, easing-curve]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: settles, timing: ease-out, frames: [[0, 0], [50, 0.8], [100, 0.8]], tone: muted, marks: [{at: 0.8, label: target}]}
+      - {label: overshoot, timing: ease-out, frames: [[0, 0], [40, 0.92], [55, 0.76], [68, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
+
+- id: squash-and-stretch
+  term: squash and stretch
+  def: Shapes deform to show weight, speed and force, while keeping their volume.
+  scenario: The ball flattens when it hits the floor and stretches tall as it leaps back up.
+  long: Make the object squish flat when it lands and get a bit taller and thinner when it moves fast, so it feels soft and alive.
+  prompt: '"Add squash and stretch to the bouncing icon."'
+  related: [anticipation, easing-curve]
+  art:
+    kind: motion
+    L: 1.4
+    rowh: 70
+    h: 160
+    rows:
+      - {label: rigid, timing: ease-in-out, origin: bottom, dy: 20, frames: [[0, 0.3, -40], [45, 0.3, 0], [55, 0.3, 0], [100, 0.3, -40]], tone: muted}
+      - {label: squash and stretch, timing: ease-in-out, origin: bottom, dy: 20, frames: [[0, 0.3, -40, 0.9, 1.15], [45, 0.3, 0, 1, 1], [50, 0.3, 2, 1.35, 0.65], [56, 0.3, 0, 0.85, 1.2], [100, 0.3, -40, 0.9, 1.15]]}
+
+- id: spring-physics
+  term: spring physics
+  def: Motion driven by a simulated spring (stiffness and damping) instead of a fixed duration.
+  scenario: Drag the sheet and let go. It springs to its spot with a natural little wobble, and fast flicks feel faster.
+  long: Instead of a fixed-time animation, move it like it's attached to a spring so it reacts to how hard you flick it and wobbles a bit before settling.
+  prompt: '"Use a spring (stiffness 300, damping 25) for the sheet instead of a duration."'
+  related: [overshoot, easing-curve, momentum-scrolling]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: fixed duration, timing: ease-in-out, frames: [[0, 0], [50, 0.8], [100, 0.8]], tone: muted, marks: [{at: 0.8, label: rest}]}
+      - {label: spring, timing: linear, frames: [[0, 0], [18, 0.95], [30, 0.7], [42, 0.86], [54, 0.77], [66, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
+
+- id: hysteresis
+  term: hysteresis
+  def: Use a different threshold for switching on than for switching off, so a value hovering near one line doesn't make it flicker.
+  scenario: The fan turns on at 70 degrees but only turns off at 66. Temperatures bouncing around 69 to 70 don't make it click on and off.
+  long: Don't use one cutoff for both on and off; turn it on at a higher value and off at a lower one, so it doesn't flip back and forth constantly.
+  prompt: '"Add hysteresis to the sticky header: show after 80 px scroll, hide below 40 px."'
+  related: [debounce, dead-zone]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 10, y: 52, x2: 330, y2: 52, tone: accent, dashed: true}
+      - {p: text, x: 330, y: 46, label: turn on, tone: accent, anchor: end}
+      - {p: line, x: 10, y: 92, x2: 330, y2: 92, tone: muted, dashed: true}
+      - {p: text, x: 330, y: 106, label: turn off, tone: muted, anchor: end}
+      - {p: path, d: "M10 110 C40 70 60 40 80 48 S110 68 130 58 S160 40 180 60 S210 70 230 98 S270 116 290 96 S320 60 330 50", tone: ink, sw: 2.5}
+      - {p: box, x: 10, y: 132, w: 60, h: 18, fill: muted, stroke: line, label: "off", size: 9}
+      - {p: box, x: 70, y: 132, w: 156, h: 18, fill: accent, stroke: accent, label: "on (stays on through the wobble)", size: 9}
+      - {p: box, x: 226, y: 132, w: 100, h: 18, fill: muted, stroke: line, label: "off", size: 9}
+      - {p: line, x: 10, y: 30, x2: 10, y2: 156, tone: ink, sw: 1.5, anim: {preset: move, dx: 316, hold: 0, ease: linear}}
+
+- id: dead-zone
+  term: dead zone
+  def: A small region of input near zero that is ignored on purpose.
+  scenario: A worn joystick rests slightly off-center. Small drifts inside the inner circle are ignored, so the character stands still.
+  long: Ignore tiny stick movements near the middle so the character doesn't drift when nobody's touching the controller.
+  prompt: '"Add a 15% radial dead zone to the stick input."'
+  related: [hysteresis, drag-threshold]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: ring, x: 170, y: 85, r: 66, tone: ink}
+      - {p: ring, x: 170, y: 85, r: 20, tone: accent, dashed: true}
+      - {p: text, x: 170, y: 120, label: dead zone, tone: accent, anchor: middle}
+      - {p: dot, x: 170, y: 85, r: 7, tone: muted, anim: {preset: move, dx: 8, dy: -6, hold: 30}}
+      - {p: text, x: 250, y: 40, label: "inside: ignored", tone: muted}
+      - {p: dot, x: 214, y: 60, r: 7, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 250, y: 140, label: "outside: counts", tone: accent}
+
+- id: rubber-banding
+  term: rubber banding
+  def: Content stretches past its edge with resistance, then springs back.
+  scenario: You keep pulling a list that's already at the top. It stretches down a little, then snaps back when you let go.
+  long: When the user drags past the end of the content, let it move a bit with resistance and then bounce back instead of just stopping dead.
+  prompt: '"Add rubber-band overscroll to the custom list."'
+  related: [momentum-scrolling, spring-physics, scroll-snapping]
+  art:
+    kind: scene
+    h: 200
+    L: 2.4
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 188}
+      - {p: box, x: 120, y: 24, w: 100, h: 30, fill: bg, stroke: line, dashed: true}
+      - {p: text, x: 170, y: 43, label: empty space, tone: muted, anchor: middle, size: 9}
+      - {p: row, x: 118, y: 26, w: 104, h: 28, anim: {preset: pull, dy: 30}}
+      - {p: row, x: 118, y: 58, w: 104, h: 28, anim: {preset: pull, dy: 30}}
+      - {p: row, x: 118, y: 90, w: 104, h: 28, anim: {preset: pull, dy: 30}}
+      - {p: row, x: 118, y: 122, w: 104, h: 28, anim: {preset: pull, dy: 30}}
+      - {p: finger, x: 260, y: 60, anim: {preset: pull, dy: 40}}
+      - {p: arrow, x: 260, y: 80, x2: 260, y2: 120, tone: muted}

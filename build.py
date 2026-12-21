@@ -1,0 +1,77 @@
+"""Build the Speak Engineer .apkg from words/*.yaml.
+
+IDs here are permanent. Never change MODEL_ID, DECK_ID, the field list,
+the template names, or any word's `id` once released (see docs/plan).
+"""
+import glob, os, sys, yaml, genanki, re
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
+import art
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+MODEL_ID = 1734567101
+DECK_ID = 1734567102
+GUID_NS = "speak-engineer"
+FIELDS = ["ID", "Term", "Category", "Level", "Definition", "Scenario", "LongWay", "Prompt", "Contrast", "Related",
+          "Illustration", "IllustrationBack", "Source", "Spare1", "Spare2", "MyNotes"]
+TEMPLATE_NAMES = ["1 Name it", "2 Explain it", "3 Tell them apart"]
+
+
+def load_words():
+    cats = []
+    for path in sorted(glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
+        d = yaml.safe_load(open(path))
+        cats.append(d)
+    return cats
+
+
+def model():
+    css = open(os.path.join(ROOT, "templates", "style.css")).read()
+    t = {n: open(os.path.join(ROOT, "templates", f)).read() for n, f in
+         [("q1", "name_front.html"), ("a1", "name_back.html"), ("q2", "explain_front.html"), ("a2", "explain_back.html"),
+          ("q3", "apart_front.html"), ("a3", "apart_back.html")]}
+    return genanki.Model(MODEL_ID, "Speak Engineer", fields=[{"name": f} for f in FIELDS], css=css, sort_field_index=0,
+                         templates=[{"name": TEMPLATE_NAMES[0], "qfmt": t["q1"], "afmt": t["a1"]},
+                                    {"name": TEMPLATE_NAMES[1], "qfmt": t["q2"], "afmt": t["a2"]},
+                                    {"name": TEMPLATE_NAMES[2], "qfmt": t["q3"], "afmt": t["a3"]}])
+
+
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
+
+
+def notes(cats, m):
+    terms = {w["id"]: w["term"] for c in cats for w in c["words"]}
+    seen = set()
+    for c in cats:
+        for w in c["words"]:
+            assert w["id"] not in seen, f"duplicate id {w['id']}"
+            seen.add(w["id"])
+            assert "art" in w, f"{w['id']} has no illustration"
+            f = {k: "" for k in FIELDS}
+            f.update(ID=w["id"], Term=w["term"], Category=c["category"], Level=w.get("level", "Core"),
+                     Definition=w["def"], Scenario=w["scenario"], LongWay=w["long"], Prompt=w["prompt"],
+                     Contrast=w.get("contrast", ""), Source=w.get("source", ""),
+                     Related=" · ".join(terms.get(r, r) for r in w.get("related", [])))
+            f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", w["term"]))
+            if w.get("back_art"):
+                f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", w["term"]))
+            tags = ["vocab::" + slug(c["category"]), "level::" + f["Level"].lower()]
+            yield w, genanki.Note(model=m, fields=[f[k] for k in FIELDS], guid=genanki.guid_for(GUID_NS, w["id"]), tags=tags)
+
+
+def main(version):
+    cats = load_words()
+    m = model()
+    deck = genanki.Deck(DECK_ID, "Speak Engineer")
+    n = 0
+    for w, note in notes(cats, m):
+        deck.add_note(note)
+        n += 1
+    media = [os.path.join(ROOT, "media", x) for x in sorted(os.listdir(os.path.join(ROOT, "media")))]
+    out = os.path.join(ROOT, "dist", f"speak-engineer-v{version}.apkg")
+    genanki.Package(deck, media_files=media).write_to_file(out)
+    print(f"{out}: {n} notes in {len(cats)} categories")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

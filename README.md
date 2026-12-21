@@ -1,1 +1,39 @@
-# speak-engineer
+# Speak Engineer
+
+An Anki deck of general software engineering vocabulary: the words that let you ask a person or a coding agent for exactly what you want. Every card has an animated illustration.
+
+> "You can only ask for what you can imagine." Learning the right word turns a paragraph of explaining into a phrase.
+
+## Download
+
+Grab the newest `dist/speak-engineer-vX.Y.apkg` and double-click it. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
+
+## How the deck works
+
+Each word makes up to three cards:
+
+| Card | Front | Back |
+| --- | --- | --- |
+| Name it | Illustration + situation | The word, definition, how to say it |
+| Explain it | The word | Meaning, the long way you'd say it without the word |
+| Tell them apart | The word | How it differs from a look-alike (only when there is one) |
+
+## Build it yourself
+
+```bash
+pip install genanki pyyaml
+python build.py 0.1          # writes dist/speak-engineer-v0.1.apkg
+python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrations
+```
+
+- `words/*.yaml` – one file per category. Every word has a permanent `id`.
+- `lib/art.py` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
+- `templates/` – card HTML and CSS.
+
+## Update-safety rules
+
+1. Never change or reuse a word's `id`.
+2. Never change `MODEL_ID`, `DECK_ID`, the field list or the card template names in `build.py`.
+3. Wording, illustration and style fixes are always safe.
+
+License: to be decided.

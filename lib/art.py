@@ -1,0 +1,572 @@
+"""Illustration library for the Speak Engineer deck.
+
+Every card's picture is a small declarative recipe (in words/*.yaml, key `art`)
+that this module turns into one self-contained, animated SVG string.
+Animations are CSS keyframes inside the SVG, so they work in Anki desktop,
+AnkiDroid and AnkiMobile, and they stop under prefers-reduced-motion.
+
+Recipe kinds:
+  timeline  events appearing on tracks as a playhead passes; shaded windows
+  flow      boxes joined by arrows, with dots travelling along the arrows
+  motion    objects moving along tracks with keyframes (easing, springs...)
+  scene     free drawing from primitives (phone, button, row, toast, finger...)
+  chart     bar series with an optional limit line
+  code      abstract code: lines as bars, highlighted, in one or two panels
+Any recipe can be wrapped in `panels` to show two pictures side by side.
+"""
+import hashlib, html, math
+
+INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#d6d3d1", "#e7e5e4", "#f5f1ea"
+ACCENT, ACCENT_DARK, TINT, RED, RED_TINT, GREEN = "#2563eb", "#1d4ed8", "#dbe6fd", "#dc2626", "#fde2e2", "#15803d"
+TONES = {"ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
+FILLS = {"ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
+W = 340
+RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def tone(t, default=INK):
+    return TONES.get(t, t) if t else default
+
+
+def fill(t, default="#ffffff"):
+    return FILLS.get(t, t) if t else default
+
+
+class Ctx:
+    """Collects CSS for one illustration; class names are prefixed per word."""
+
+    def __init__(self, key):
+        self.p = "v" + hashlib.md5(key.encode()).hexdigest()[:5]
+        self.n = 0
+        self.css = []
+
+    def anim(self, frames, L, timing="linear", origin="center", extra=""):
+        """frames: list of (percent, css-declarations). Returns a class name."""
+        self.n += 1
+        c = f"{self.p}{self.n}"
+        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in frames)
+        self.css.append(f".{c}{{transform-box:fill-box;transform-origin:{origin};animation:{c} {L}s {timing} infinite{extra}}}@keyframes {c}{{{kf}}}")
+        return c
+
+    def appear(self, t, L, until=None):
+        """Faint until time t, then fully visible (until `until`, if given)."""
+        fr = [(0, "opacity:.15"), (100 * t / L, "opacity:1")]
+        if until is not None:
+            fr.append((100 * until / L, "opacity:.15"))
+        self.n += 1
+        c = f"{self.p}{self.n}"
+        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in fr)
+        self.css.append(f".{c}{{animation:{c} {L}s step-end infinite}}@keyframes {c}{{{kf}}}")
+        return c
+
+    def preset(self, name, L=2.0, delay=0.0, **o):
+        """Named motion presets used by `scene` elements."""
+        d = f";animation-delay:{delay}s" if delay else ""
+        if name == "pop":
+            return self.anim([(0, "transform:scale(.6);opacity:.3"), (10, "transform:scale(1.15);opacity:1"), (20, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
+        if name == "blink":
+            return self.anim([(0, "opacity:.2"), (50, "opacity:1"), (100, "opacity:.2")], L, "ease-in-out", extra=d)
+        if name == "pulse":
+            return self.anim([(0, "opacity:1"), (50, "opacity:.4"), (100, "opacity:1")], L, "ease-in-out", extra=d)
+        if name == "shake":
+            return self.anim([(0, "transform:translate(0,0)"), (10, "transform:translate(-4px,2px)"), (20, "transform:translate(4px,-2px)"), (30, "transform:translate(-3px,1px)"), (40, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, extra=d)
+        if name == "move":
+            dx, dy = o.get("dx", 0), o.get("dy", 0)
+            hold = o.get("hold", 15)
+            return self.anim([(0, "transform:translate(0,0)"), (100 - hold, f"transform:translate({dx}px,{dy}px)"), (100, f"transform:translate({dx}px,{dy}px)")], L, o.get("ease", "ease-in-out"), extra=d)
+        if name == "fadein":
+            t = o.get("at", 0.5)
+            return self.anim([(0, "opacity:0"), (100 * t, "opacity:0"), (100 * t + 5, "opacity:1"), (95, "opacity:1"), (100, "opacity:0")], L, extra=d)
+        if name == "fadeout":
+            t = o.get("at", 0.5)
+            return self.anim([(0, "opacity:1"), (100 * t, "opacity:1"), (100 * t + 8, "opacity:0"), (95, "opacity:0"), (100, "opacity:1")], L, extra=d)
+        if name == "grow":
+            return self.anim([(0, "transform:scaleX(0)"), (85, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
+        if name == "shrink":
+            return self.anim([(0, "transform:scaleX(1)"), (90, "transform:scaleX(0)"), (100, "transform:scaleX(0)")], L, "linear", origin="left", extra=d)
+        if name == "rise":
+            return self.anim([(0, "transform:scaleY(.05)"), (30, "transform:scaleY(1)"), (70, "transform:scaleY(1)"), (100, "transform:scaleY(.05)")], L, "ease-out", origin="bottom", extra=d)
+        if name == "spin":
+            return self.anim([(0, "transform:rotate(0deg)"), (100, "transform:rotate(360deg)")], L, extra=d)
+        if name == "press":
+            return self.anim([(0, "transform:scale(1)"), (10, "transform:scale(.92)"), (25, "transform:scale(1)"), (100, "transform:scale(1)")], L, extra=d)
+        if name == "ripple":
+            return self.anim([(0, "transform:scale(.3);opacity:.9"), (40, "transform:scale(1.6);opacity:0"), (100, "transform:scale(1.6);opacity:0")], L, "ease-out", extra=d)
+        if name == "shimmer":
+            return self.anim([(0, "opacity:1"), (50, "opacity:.45"), (100, "opacity:1")], L, "ease-in-out", extra=d)
+        if name == "flash":
+            return self.anim([(0, "opacity:0"), (5, "opacity:1"), (15, "opacity:0"), (100, "opacity:0")], L, extra=d)
+        if name == "swing":
+            return self.anim([(0, "transform:rotate(-12deg)"), (50, "transform:rotate(12deg)"), (100, "transform:rotate(-12deg)")], L, "ease-in-out", extra=d)
+        if name == "pull":
+            dy, dx = o.get("dy", 30), o.get("dx", 0)
+            return self.anim([(0, "transform:translate(0,0)"), (35, f"transform:translate({dx}px,{dy}px)"), (55, f"transform:translate({-dx * .12:.1f}px,{-dy * .12:.1f}px)"), (68, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, "ease-out", extra=d)
+        if name == "fill":
+            return self.anim([(0, "transform:scaleX(0)"), (60, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
+        raise ValueError(f"unknown preset {name}")
+
+
+def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls=""):
+    c = f' class="{cls}"' if cls else ""
+    return f'<text{c} x="{x:.1f}" y="{y:.1f}" font-family="Inter, sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(s)}</text>'
+
+
+def arrow_head(x2, y2, ang, color, size=7):
+    a1, a2 = ang + math.radians(150), ang - math.radians(150)
+    return (f'<path d="M{x2 + size * math.cos(a1):.1f} {y2 + size * math.sin(a1):.1f} L{x2:.1f} {y2:.1f} '
+            f'L{x2 + size * math.cos(a2):.1f} {y2 + size * math.sin(a2):.1f}" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>')
+
+
+# ---------------------------------------------------------------- timeline
+def timeline(r, cx):
+    L = r.get("L", 6.0)
+    tracks = r["tracks"]
+    x0, x1 = 96, W - 16
+    tx = lambda t: x0 + (x1 - x0) * t / L
+    rowh = r.get("rowh", 44)
+    H = 20 + rowh * len(tracks) + (16 if r.get("axis") else 0)
+    s = []
+    for i, tr in enumerate(tracks):
+        y = 28 + i * rowh
+        s.append(text(12, y + 4, tr["label"], 10.5, MUTED, 600))
+        s.append(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{LINE}" stroke-width="2"/>')
+        for w in tr.get("windows", []):
+            a, b = tx(w["from"]), tx(w["to"])
+            s.append(f'<rect x="{a:.1f}" y="{y - 13}" width="{b - a:.1f}" height="26" rx="5" fill="{fill(w.get("tone", "accent"))}" opacity=".85"/>')
+            if w.get("label"):
+                s.append(text((a + b) / 2, y - 16, w["label"], 9, ACCENT_DARK, 600, "middle"))
+        kind = tr.get("kind", "dot")
+        col = tone(tr.get("tone", "ink"))
+        for t in tr.get("dots", []):
+            x = tx(t)
+            c = cx.appear(t, L) if r.get("animate", True) else ""
+            ca = f' class="{c}"' if c else ""
+            if kind == "check":
+                s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{col}"/><path d="M{x - 4:.1f} {y} L{x - 1:.1f} {y + 4} L{x + 4.5:.1f} {y - 4}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
+            elif kind == "cross":
+                s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{RED}"/><path d="M{x - 4:.1f} {y - 4} L{x + 4:.1f} {y + 4} M{x + 4:.1f} {y - 4} L{x - 4:.1f} {y + 4}" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
+            elif kind == "tick":
+                s.append(f'<line{ca} x1="{x:.1f}" y1="{y - 9}" x2="{x:.1f}" y2="{y + 9}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
+            else:
+                s.append(f'<circle{ca} cx="{x:.1f}" cy="{y}" r="6" fill="{col}"/>')
+        for lab in tr.get("labels", []):
+            s.append(text(tx(lab["t"]), y + 22, lab["text"], 9, MUTED, 500, "middle"))
+    if r.get("axis"):
+        s.append(text(x0, H - 4, r["axis"], 9, MUTED, 500))
+    if r.get("playhead", True):
+        c = cx.anim([(0, "transform:translateX(0)"), (100, f"transform:translateX({x1 - x0}px)")], L)
+        s.append(f'<line class="{c}" x1="{x0}" y1="10" x2="{x0}" y2="{H - 8}" stroke="{INK}" stroke-width="1.5" opacity=".35"/>')
+    return H, "".join(s)
+
+
+# ---------------------------------------------------------------- flow
+def flow(r, cx):
+    nodes = {n["id"]: n for n in r["nodes"]}
+    H = r.get("h", 170)
+    L = r.get("L", 2.0)
+    s = []
+    for n in r["nodes"]:
+        n.setdefault("w", 80)
+        n.setdefault("h", 40)
+    def center(n):
+        return n["x"] + n["w"] / 2, n["y"] + n["h"] / 2
+    def edge_pt(n, tx_, ty_):
+        cx_, cy_ = center(n)
+        dx, dy = tx_ - cx_, ty_ - cy_
+        if dx == 0 and dy == 0:
+            return cx_, cy_
+        sx = (n["w"] / 2) / abs(dx) if dx else 1e9
+        sy = (n["h"] / 2) / abs(dy) if dy else 1e9
+        k = min(sx, sy)
+        return cx_ + dx * k, cy_ + dy * k
+    for e in r.get("edges", []):
+        a, b = nodes[e["from"]], nodes[e["to"]]
+        (ax, ay), (bx, by) = center(a), center(b)
+        off = e.get("offset", 0)
+        if off:
+            nx, ny = -(by - ay), (bx - ax)
+            ln = math.hypot(nx, ny) or 1
+            ax, ay, bx, by = ax + nx / ln * off, ay + ny / ln * off, bx + nx / ln * off, by + ny / ln * off
+        x1, y1 = edge_pt(a, bx, by) if not off else (ax, ay)
+        x2, y2 = edge_pt(b, ax, ay) if not off else (bx, by)
+        if off:  # clip offset lines to boxes roughly
+            x1, y1 = edge_pt(a, bx, by)[0] if False else x1, y1
+        col = tone(e.get("tone", "ink"))
+        dash = ' stroke-dasharray="5 4"' if e.get("dashed") else ""
+        ang = math.atan2(y2 - y1, x2 - x1)
+        gap = 4
+        x2g, y2g = x2 - gap * math.cos(ang), y2 - gap * math.sin(ang)
+        x1g, y1g = x1 + gap * math.cos(ang), y1 + gap * math.sin(ang)
+        if e.get("blocked"):
+            s.append(f'<line x1="{x1g:.1f}" y1="{y1g:.1f}" x2="{x2g:.1f}" y2="{y2g:.1f}" stroke="{col}" stroke-width="2"{dash}/>')
+            mx, my = (x1g + x2g) / 2, (y1g + y2g) / 2
+            s.append(f'<path d="M{mx - 6:.1f} {my - 6:.1f} L{mx + 6:.1f} {my + 6:.1f} M{mx + 6:.1f} {my - 6:.1f} L{mx - 6:.1f} {my + 6:.1f}" stroke="{RED}" stroke-width="3" stroke-linecap="round"/>')
+        else:
+            s.append(f'<line x1="{x1g:.1f}" y1="{y1g:.1f}" x2="{x2g:.1f}" y2="{y2g:.1f}" stroke="{col}" stroke-width="2"{dash}/>')
+            if not e.get("nohead"):
+                s.append(arrow_head(x2g, y2g, ang, col))
+            if e.get("both"):
+                s.append(arrow_head(x1g, y1g, ang + math.pi, col))
+        if e.get("label"):
+            mx, my = (x1g + x2g) / 2, (y1g + y2g) / 2
+            lx, ly = e.get("lx", 0), e.get("ly", -7)
+            s.append(text(mx + lx, my + ly, e["label"], 9, tone(e.get("label_tone", "muted")), 600, "middle"))
+        nd = e.get("dots", 0)
+        if nd:
+            dur = e.get("dur", L)
+            stop = 0.5 if e.get("blocked") else 1.0
+            dcol = tone(e.get("dot_tone", "accent"))
+            for k in range(nd):
+                c = cx.anim([(0, f"transform:translate(0,0);opacity:1"), (80, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:1"), (100, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:0")],
+                            dur, "linear", extra=f";animation-delay:{k * dur / nd:.2f}s")
+                s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
+    for n in r["nodes"]:
+        st = n.get("tone", "white")
+        stroke = tone(n.get("stroke", "ink" if st != "red" else "red"))
+        shape = n.get("shape", "box")
+        cls = ""
+        if n.get("anim"):
+            a = n["anim"]
+            cls = f' class="{cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})}"'
+        x, y, w, h = n["x"], n["y"], n["w"], n["h"]
+        if shape == "db":
+            s.append(f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/></g>')
+        elif shape == "circle":
+            s.append(f'<circle{cls} cx="{x + w / 2}" cy="{y + h / 2}" r="{min(w, h) / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
+        elif shape == "pill":
+            s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
+        elif shape == "none":
+            pass
+        else:
+            dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
+            s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
+        lines = str(n.get("label", "")).split("\\n")
+        tc = "#ffffff" if st == "ink" else INK
+        fs = n.get("size", 11)
+        for j, ln in enumerate(lines):
+            yy = y + h / 2 + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
+            s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle"))
+        if n.get("sub"):
+            s.append(text(x + w / 2, y + h + 13, n["sub"], 9, MUTED, 500, "middle"))
+    for nt in r.get("notes", []):
+        s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
+    return H, "".join(s)
+
+
+# ---------------------------------------------------------------- motion
+def motion(r, cx):
+    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]"""
+    L = r.get("L", 2.4)
+    rows = r["rows"]
+    rowh = r.get("rowh", 50)
+    x0, x1 = r.get("x0", 96), W - 24
+    H = r.get("h", 16 + rowh * len(rows))
+    s = []
+    for i, row in enumerate(rows):
+        y = 30 + i * rowh + row.get("dy", 0)
+        if row.get("label"):
+            s.append(text(12, y + 4, row["label"], 10.5, MUTED, 600))
+        if row.get("track", True):
+            s.append(f'<line x1="{x0}" y1="{y + 12}" x2="{x1}" y2="{y + 12}" stroke="{LINE}" stroke-width="2"/>')
+        for m in row.get("marks", []):
+            mx = x0 + (x1 - x0) * m["at"]
+            s.append(f'<line x1="{mx:.1f}" y1="{y - 14}" x2="{mx:.1f}" y2="{y + 14}" stroke="{tone(m.get("tone", "muted"))}" stroke-width="1.5" stroke-dasharray="3 3"/>')
+            if m.get("label"):
+                s.append(text(mx, y - 17, m["label"], 9, MUTED, 600, "middle"))
+        span = x1 - x0
+        frs = []
+        for f in row["frames"]:
+            pct, x = f[0], f[1]
+            yy = f[2] if len(f) > 2 else 0
+            sx = f[3] if len(f) > 3 else 1
+            sy = f[4] if len(f) > 4 else 1
+            rot = f[5] if len(f) > 5 else 0
+            frs.append((pct, f"transform:translate({x * span:.1f}px,{yy}px) scale({sx},{sy}) rotate({rot}deg)"))
+        c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"))
+        col = tone(row.get("tone", "accent"))
+        shp = row.get("shape", "ball")
+        if shp == "box":
+            s.append(f'<rect class="{c}" x="{x0 - 10}" y="{y - 10}" width="20" height="20" rx="4" fill="{col}"/>')
+        elif shp == "bar":
+            s.append(f'<rect class="{c}" x="{x0 - 3}" y="{y - 14}" width="6" height="26" rx="3" fill="{col}"/>')
+        else:
+            s.append(f'<circle class="{c}" cx="{x0}" cy="{y}" r="10" fill="{col}"/>')
+        if row.get("note"):
+            s.append(text(x1, y + 28, row["note"], 9, MUTED, 500, "end"))
+    return H, "".join(s)
+
+
+# ---------------------------------------------------------------- scene primitives
+def scene(r, cx):
+    H = r.get("h", 180)
+    L = r.get("L", 2.4)
+    s = []
+    for el in r["els"]:
+        s.append(prim(el, cx, L))
+    return H, "".join(s)
+
+
+def prim(el, cx, L):
+    p = el["p"]
+    x, y = el.get("x", 0), el.get("y", 0)
+    w, h = el.get("w", 40), el.get("h", 20)
+    cls = ""
+    if el.get("anim"):
+        a = el["anim"]
+        cls = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
+    ca = f' class="{cls}"' if cls else ""
+    col = tone(el.get("tone", "ink"))
+    fl = fill(el.get("fill", "white"))
+    lab = el.get("label", "")
+    out = ""
+    if p == "phone":
+        out = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="16" fill="#fff" stroke="{INK}" stroke-width="2.5"/>'
+               f'<rect x="{x + w / 2 - 14}" y="{y + 7}" width="28" height="5" rx="2.5" fill="{INK}"/>')
+    elif p == "window":
+        out = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="#fff" stroke="{INK}" stroke-width="2"/>'
+               f'<line x1="{x}" y1="{y + 16}" x2="{x + w}" y2="{y + 16}" stroke="{INK}" stroke-width="1.5"/>'
+               + "".join(f'<circle cx="{x + 9 + 8 * k}" cy="{y + 8}" r="2.5" fill="{LINE}"/>' for k in range(3))
+               + (text(x + w / 2, y + 11.5, lab, 8.5, MUTED, 600, "middle") if lab else ""))
+        lab = ""
+    elif p in ("box", "button", "field", "chip"):
+        rx = {"box": 8, "button": 8, "field": 5, "chip": h / 2}[p]
+        if p == "button" and el.get("fill") is None:
+            fl = ACCENT
+        dash = ' stroke-dasharray="5 4"' if el.get("dashed") else ""
+        sw = 0 if (p == "button" and el.get("fill") is None) else 1.8
+        out = f'<rect{ca} x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fl}" stroke="{tone(el.get("stroke", "line" if p == "field" else "ink"))}" stroke-width="{sw}"{dash}/>'
+        if lab:
+            tc = "#ffffff" if (p == "button" and el.get("fill") is None) or el.get("fill") == "ink" else INK
+            al = "start" if p == "field" else "middle"
+            tx_ = x + 8 if p == "field" else x + w / 2
+            out += text(tx_, y + h / 2 + 4, lab, el.get("size", 11), tone(el.get("text_tone"), tc) if el.get("text_tone") else tc, 600, al)
+        lab = ""
+        if cls:
+            out = f'<g class="{cls}">{out.replace(ca, "", 1)}</g>'
+            cls = ""
+    elif p == "row":  # list row: avatar + two bars
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fl}"/>'
+               f'<circle cx="{x + 14}" cy="{y + h / 2}" r="{min(9, h / 2 - 3)}" fill="{fill(el.get("avatar", "muted"))}"/>'
+               f'<rect x="{x + 30}" y="{y + h / 2 - 7}" width="{w * .5}" height="5" rx="2.5" fill="{LINE}"/>'
+               f'<rect x="{x + 30}" y="{y + h / 2 + 2}" width="{w * .32}" height="5" rx="2.5" fill="{TRACK}"/></g>')
+        cls = ""
+    elif p == "bars":  # stacked placeholder lines
+        n = el.get("n", 3)
+        out = f'<g{ca}>' + "".join(f'<rect x="{x}" y="{y + k * (h / n)}" width="{w * (1 - .18 * (k % 3))}" height="{max(3, h / n - 5)}" rx="2.5" fill="{fill(el.get("fill", "muted"))}"/>' for k in range(n)) + "</g>"
+        cls = ""
+    elif p == "text":
+        out = text(x, y, lab, el.get("size", 11), tone(el.get("tone", "muted")), el.get("weight", 600), el.get("anchor", "start"), cls)
+        lab = ""
+        cls = ""
+    elif p == "line":
+        dash = ' stroke-dasharray="5 4"' if el.get("dashed") else ""
+        out = f'<line{ca} x1="{x}" y1="{y}" x2="{el["x2"]}" y2="{el["y2"]}" stroke="{col}" stroke-width="{el.get("sw", 2)}"{dash} stroke-linecap="round"/>'
+        cls = ""
+    elif p == "arrow":
+        x2, y2 = el["x2"], el["y2"]
+        ang = math.atan2(y2 - y, x2 - x)
+        dash = ' stroke-dasharray="5 4"' if el.get("dashed") else ""
+        out = f'<g{ca}><line x1="{x}" y1="{y}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2"{dash}/>{arrow_head(x2, y2, ang, col)}</g>'
+        cls = ""
+    elif p == "path":
+        out = f'<path{ca} d="{el["d"]}" fill="{fill(el.get("fill", "none"))}" stroke="{col}" stroke-width="{el.get("sw", 2)}" stroke-linecap="round" stroke-linejoin="round"{" stroke-dasharray=\"5 4\"" if el.get("dashed") else ""}/>'
+        cls = ""
+    elif p == "dot":
+        out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 6)}" fill="{col}"/>'
+        cls = ""
+    elif p == "ring":
+        out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 12)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2)}"{" stroke-dasharray=\"4 3\"" if el.get("dashed") else ""}/>'
+        cls = ""
+    elif p == "check":
+        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="{tone(el.get("tone", "accent"))}"/><path d="M{x - 4.5} {y} L{x - 1} {y + 4.5} L{x + 5} {y - 4.5}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>'
+        cls = ""
+    elif p == "cross":
+        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="{RED}"/><path d="M{x - 4} {y - 4} L{x + 4} {y + 4} M{x + 4} {y - 4} L{x - 4} {y + 4}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>'
+        cls = ""
+    elif p == "finger":  # simple fingertip marker
+        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="11" fill="{INK}" opacity=".12"/><circle cx="{x}" cy="{y}" r="6" fill="{INK}" opacity=".55"/></g>'
+        cls = ""
+    elif p == "cursor":
+        out = f'<path{ca} d="M{x} {y} L{x} {y + 16} L{x + 4.5} {y + 12} L{x + 8} {y + 19} L{x + 10.5} {y + 18} L{x + 7} {y + 11} L{x + 12} {y + 11} Z" fill="{INK}" stroke="#fff" stroke-width="1"/>'
+        cls = ""
+    elif p == "person":
+        c2 = col
+        out = (f'<g{ca}><circle cx="{x}" cy="{y}" r="7" fill="none" stroke="{c2}" stroke-width="2"/>'
+               f'<path d="M{x} {y + 7} L{x} {y + 26} M{x} {y + 13} L{x - 9} {y + 20} M{x} {y + 13} L{x + 9} {y + 20} M{x} {y + 26} L{x - 7} {y + 38} M{x} {y + 26} L{x + 7} {y + 38}" stroke="{c2}" stroke-width="2" fill="none" stroke-linecap="round"/></g>')
+        cls = ""
+    elif p == "server":
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>'
+               + "".join(f'<line x1="{x + 6}" y1="{y + (k + 1) * h / 4}" x2="{x + w - 6}" y2="{y + (k + 1) * h / 4}" stroke="{LINE}" stroke-width="1.5"/><circle cx="{x + w - 10}" cy="{y + (k + .5) * h / 4 + 1}" r="2" fill="{ACCENT}"/>' for k in range(3)) + "</g>")
+        cls = ""
+    elif p == "cloud":
+        out = (f'<g{ca}><circle cx="{x + 18}" cy="{y + 22}" r="16" fill="#fff" stroke="{col}" stroke-width="2"/><circle cx="{x + 40}" cy="{y + 16}" r="20" fill="#fff" stroke="{col}" stroke-width="2"/>'
+               f'<rect x="{x + 6}" y="{y + 22}" width="50" height="16" fill="#fff"/><line x1="{x + 2}" y1="{y + 38}" x2="{x + 60}" y2="{y + 38}" stroke="{col}" stroke-width="2"/></g>')
+        cls = ""
+    elif p == "heart":
+        out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
+        cls = ""
+    elif p == "toast":
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{INK}"/>'
+               + text(x + 10, y + h / 2 + 4, lab, 10.5, "#fff", 500)
+               + (text(x + w - 10, y + h / 2 + 4, el["action"], 10.5, "#93b4f8", 700, "end") if el.get("action") else "") + "</g>")
+        lab = ""
+        cls = ""
+    elif p == "spinner":
+        c = cx.preset("spin", 1.0)
+        out = f'<g class="{c}"><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="none" stroke="{LINE}" stroke-width="3"/><path d="M{x} {y - el.get("r", 10)} A{el.get("r", 10)} {el.get("r", 10)} 0 0 1 {x + el.get("r", 10)} {y}" fill="none" stroke="{ACCENT}" stroke-width="3" stroke-linecap="round"/></g>'
+    elif p == "toggle":
+        on = el.get("on", True)
+        out = f'<g{ca}><rect x="{x}" y="{y}" width="36" height="20" rx="10" fill="{ACCENT if on else LINE}"/><circle cx="{x + (26 if on else 10)}" cy="{y + 10}" r="7" fill="#fff"/></g>'
+        cls = ""
+    elif p == "lock":
+        out = f'<g{ca}><rect x="{x - 9}" y="{y}" width="18" height="14" rx="3" fill="{col}"/><path d="M{x - 5} {y} L{x - 5} {y - 5} A5 5 0 0 1 {x + 5} {y - 5} L{x + 5} {y}" fill="none" stroke="{col}" stroke-width="2.2"/></g>'
+        cls = ""
+    elif p == "key":
+        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="6" fill="none" stroke="{col}" stroke-width="2.2"/><path d="M{x + 6} {y} L{x + 20} {y} M{x + 16} {y} L{x + 16} {y + 5} M{x + 20} {y} L{x + 20} {y + 5}" stroke="{col}" stroke-width="2.2" stroke-linecap="round"/></g>'
+        cls = ""
+    elif p == "doc":
+        out = (f'<g{ca}><path d="M{x} {y} L{x + w - 10} {y} L{x + w} {y + 10} L{x + w} {y + h} L{x} {y + h} Z" fill="#fff" stroke="{col}" stroke-width="2"/>'
+               + "".join(f'<line x1="{x + 6}" y1="{y + 14 + k * 8}" x2="{x + w - 8 - (k % 2) * 8}" y2="{y + 14 + k * 8}" stroke="{LINE}" stroke-width="2"/>' for k in range(int((h - 18) / 8))) + "</g>")
+        cls = ""
+    else:
+        raise ValueError(f"unknown primitive {p}")
+    if cls:
+        out = f'<g class="{cls}">{out}</g>'
+    if lab:
+        out += text(x + w / 2, y + h + 14, lab, 9.5, MUTED, 600, "middle")
+    return out
+
+
+# ---------------------------------------------------------------- chart
+def chart(r, cx):
+    vals = r["values"]
+    H = r.get("h", 140)
+    L = r.get("L", 2.4)
+    x0, x1, base, top = 24, W - 14, H - 24, 22
+    n = len(vals)
+    bw = (x1 - x0) / n
+    vmax = r.get("max", max(vals) * 1.1 or 1)
+    s = [f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{LINE}" stroke-width="1.5"/>']
+    if r.get("limit") is not None:
+        ly = base - (base - top) * r["limit"] / vmax
+        s.append(f'<line x1="{x0}" y1="{ly:.1f}" x2="{x1}" y2="{ly:.1f}" stroke="{RED}" stroke-width="1.5" stroke-dasharray="4 4"/>')
+        s.append(text(x1, ly - 5, r.get("limit_label", "limit"), 9, RED, 600, "end"))
+    hl = set(r.get("highlight", []))
+    for i, v in enumerate(vals):
+        hgt = (base - top) * v / vmax
+        col = ACCENT if (i in hl or r.get("tone") == "accent") else "#94a3b8"
+        c = cx.preset("rise", L, (i * r.get("stagger", 0)) % L) if r.get("animate", True) else ""
+        ca = f' class="{c}"' if c else ""
+        s.append(f'<rect{ca} x="{x0 + i * bw + bw * .15:.1f}" y="{base - hgt:.1f}" width="{bw * .7:.1f}" height="{max(hgt, 1):.1f}" rx="2" fill="{col}"/>')
+    if r.get("xlabel"):
+        s.append(text(x0, H - 8, r["xlabel"], 9, MUTED, 500))
+    for lb in r.get("labels", []):
+        s.append(text(x0 + (lb["i"] + .5) * bw, H - 8, lb["text"], 9, MUTED, 600, "middle"))
+    return H, "".join(s)
+
+
+# ---------------------------------------------------------------- code
+def code(r, cx):
+    panels = r["panels"]
+    L = r.get("L", 2.4)
+    n = len(panels)
+    gap = 12
+    pw = (W - 16 - gap * (n - 1)) / n
+    maxl = max(len(p["lines"]) for p in panels)
+    H = 40 + maxl * 14 + 12
+    s = []
+    for k, pnl in enumerate(panels):
+        x = 8 + k * (pw + gap)
+        s.append(f'<rect x="{x:.1f}" y="22" width="{pw:.1f}" height="{H - 26}" rx="8" fill="#fff" stroke="{LINE}" stroke-width="1.5"/>')
+        if pnl.get("title"):
+            s.append(text(x + 2, 14, pnl["title"], 10, tone(pnl.get("title_tone", "muted")), 700))
+        for i, ln in enumerate(pnl["lines"]):
+            if isinstance(ln, (int, float)):
+                ln = {"w": ln}
+            ind = ln.get("i", 0) * 12
+            yy = 34 + i * 14
+            if ln.get("gap"):
+                continue
+            col = {"accent": ACCENT, "red": RED, "green": GREEN, "ink": INK, "muted": "#cbd5e1"}.get(ln.get("tone", "muted"))
+            ww = (pw - 22 - ind) * ln.get("w", .7)
+            cls = ""
+            if ln.get("anim"):
+                a = ln["anim"]
+                cls = f' class="{cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{q: v for q, v in a.items() if q not in ("preset", "L", "delay")})}"'
+            if ln.get("hl"):
+                s.append(f'<rect{cls} x="{x + 4:.1f}" y="{yy - 4}" width="{pw - 8:.1f}" height="13" rx="3" fill="{fill(ln["hl"])}"/>')
+                cls = ""
+            s.append(f'<rect{cls} x="{x + 11 + ind:.1f}" y="{yy}" width="{max(ww, 8):.1f}" height="6" rx="3" fill="{col}"/>')
+            if ln.get("label"):
+                s.append(text(x + 14 + ind + max(ww, 8), yy + 6, ln["label"], 8.5, tone(ln.get("label_tone", "muted")), 600))
+    return H, "".join(s)
+
+
+# ---------------------------------------------------------------- frames (animation frame strip)
+def frames(r, cx):
+    angles = r.get("angles", [-70, -45, -20, 5, 30, 55, 75, 85])
+    n = len(angles)
+    L = r.get("L", 3.2)
+    frozen, flash = set(r.get("frozen", [])), set(r.get("flash", []))
+    bw, gap, x0, y0, h = 34, 6, 12, 26, 60
+    s = []
+    for i, a in enumerate(angles):
+        x = x0 + i * (bw + gap)
+        fz, fl = i in frozen, i in flash
+        bg = INK if fl else (TINT if fz else "#fff")
+        st = INK if fl else (ACCENT if fz else LINE)
+        s.append(f'<rect x="{x}" y="{y0}" width="{bw}" height="{h}" rx="5" fill="{bg}" stroke="{st}" stroke-width="1.8"/>')
+        cx_, cy_ = x + bw / 2, y0 + h - 12
+        rr = math.radians(a - 90)
+        col = "#fff" if fl else (ACCENT if fz else INK)
+        s.append(f'<line x1="{cx_}" y1="{cy_}" x2="{cx_ + 26 * math.cos(rr):.1f}" y2="{cy_ + 26 * math.sin(rr):.1f}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
+        s.append(text(cx_, y0 + h + 14, str(i + 1), 9, MUTED, 600, "middle"))
+    if frozen:
+        a, b = min(frozen), max(frozen)
+        s.append(text(x0 + (a + b + 1) * (bw + gap) / 2 - gap / 2, y0 - 8, r.get("frozen_label", "same frame, held"), 9.5, ACCENT_DARK, 700, "middle"))
+    if flash:
+        i = min(flash)
+        s.append(text(x0 + i * (bw + gap) + bw / 2, y0 - 8, r.get("flash_label", "flash"), 9.5, INK, 700, "middle"))
+    steps = "".join(f"{100 * i / n:.2f}%{{transform:translateX({i * (bw + gap)}px)}}" for i in range(n))
+    cx.n += 1
+    c = f"{cx.p}{cx.n}"
+    cx.css.append(f".{c}{{animation:{c} {L}s step-end infinite}}@keyframes {c}{{{steps}}}")
+    s.append(f'<rect class="{c}" x="{x0 - 3}" y="{y0 - 3}" width="{bw + 6}" height="{h + 6}" rx="7" fill="none" stroke="{INK}" stroke-width="2"/>')
+    return y0 + h + 24, "".join(s)
+
+
+KINDS = {"timeline": timeline, "flow": flow, "motion": motion, "scene": scene, "chart": chart, "code": code, "frames": frames}
+
+
+def render_inner(r, cx):
+    if "panels" in r and r.get("kind") == "split":
+        # two sub-recipes side by side, each scaled to half width
+        parts, H = [], 0
+        subs = []
+        for k, sub in enumerate(r["panels"]):
+            h, body = KINDS[sub["kind"]](sub, cx)
+            subs.append((h, body, sub.get("title")))
+            H = max(H, h)
+        sc = (W - 12) / 2 / W
+        for k, (h, body, title) in enumerate(subs):
+            ox = k * (W / 2 + 6)
+            parts.append(f'<g transform="translate({ox:.1f} 18) scale({sc:.3f})">{body}</g>')
+            if title:
+                parts.append(text(ox + 4, 12, title, 10, tone(r.get("title_tones", ["muted", "accent"])[k]), 700))
+        if r.get("divider", True):
+            parts.append(f'<line x1="{W / 2:.1f}" y1="4" x2="{W / 2:.1f}" y2="{H * sc + 18:.1f}" stroke="{LINE}" stroke-width="1.5"/>')
+        return H * sc + 22, "".join(parts)
+    return KINDS[r["kind"]](r, cx)
+
+
+def render(key, recipe, label=""):
+    """Return a complete <svg> string for one recipe."""
+    cx = Ctx(key)
+    H, body = render_inner(recipe, cx)
+    css = "".join(cx.css) + RM
+    return (f'<svg class="art" role="img" aria-label="{esc(label)}" viewBox="0 0 {W} {H:.0f}" xmlns="http://www.w3.org/2000/svg">'
+            f'<style>{css}</style><rect width="{W}" height="{H:.0f}" rx="10" fill="{BG}"/>{body}</svg>')
