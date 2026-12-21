@@ -1,0 +1,638 @@
+category: "Visual design"
+words:
+
+- id: visual-hierarchy
+  term: visual hierarchy
+  def: Arranging size, weight, color and position so the most important thing is seen first.
+  scenario: On a pricing card, the price is huge and bold, the plan name is medium, and the fine print is small and grey. Your eye reads them in that order.
+  long: Make the most important thing the biggest or boldest, and step everything else down, so people know where to look first.
+  prompt: '"Fix the visual hierarchy: the total should be the most prominent thing on the receipt."'
+  related: [focal-point, visual-weight, type-scale]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: flat
+        h: 170
+        els:
+          - {p: text, x: 40, y: 50, label: Pro plan, tone: ink, size: 26, weight: 500}
+          - {p: text, x: 40, y: 90, label: "$12 / month", tone: ink, size: 26, weight: 500}
+          - {p: text, x: 40, y: 130, label: Billed yearly, tone: ink, size: 26, weight: 500}
+      - kind: scene
+        title: hierarchy
+        h: 170
+        L: 3
+        els:
+          - {p: text, x: 40, y: 44, label: Pro plan, tone: muted, size: 22}
+          - {p: text, x: 40, y: 108, label: "$12", tone: ink, size: 64, weight: 800, anim: {preset: pop}}
+          - {p: text, x: 40, y: 146, label: Billed yearly, tone: muted, size: 18, weight: 400}
+
+- id: whitespace
+  term: whitespace (negative space)
+  def: Empty space around and between elements, used on purpose to group and give room.
+  scenario: The same form feels cramped and confusing with 4 px gaps, and calm and readable with 24 px between sections.
+  long: Leave enough empty space around things so the layout can breathe and related items read as groups.
+  prompt: '"Add more whitespace between the form sections; it feels cramped."'
+  related: [proximity, spacing-scale, information-density]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 100, y: 20, w: 140, h: 130, fill: white, stroke: line}
+      - {p: bars, x: 116, y: 34, w: 108, h: 30, n: 2, anim: {preset: move, dx: 0, dy: -4, hold: 40}}
+      - {p: bars, x: 116, y: 66, w: 108, h: 30, n: 2}
+      - {p: bars, x: 116, y: 98, w: 108, h: 30, n: 2, anim: {preset: move, dx: 0, dy: 8, hold: 40}}
+      - {p: text, x: 252, y: 70, label: room to, tone: accent}
+      - {p: text, x: 252, y: 84, label: breathe, tone: accent}
+
+- id: alignment
+  term: alignment
+  def: Lining up elements along shared edges or centers so the layout looks orderly.
+  scenario: Labels, inputs and the button all start at the same left edge. Before, each was a few pixels off and it looked sloppy.
+  long: Make things share the same edges so the eye can follow clean lines down the page.
+  prompt: '"Align the form labels and inputs to a single left edge."'
+  contrast: "<b>vs optical alignment:</b> alignment lines up the measured edges. Optical alignment nudges things so they look lined up to the eye."
+  related: [grid-system, optical-alignment]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: line, x: 90, y: 14, x2: 90, y2: 156, tone: accent, dashed: true}
+      - {p: bars, x: 104, y: 30, w: 120, h: 14, n: 1, anim: {preset: move, dx: -14, dy: 0, hold: 40}}
+      - {p: field, x: 82, y: 52, w: 160, h: 24, anim: {preset: move, dx: 8, dy: 0, hold: 40}}
+      - {p: bars, x: 96, y: 90, w: 120, h: 14, n: 1, anim: {preset: move, dx: -6, dy: 0, hold: 40}}
+      - {p: field, x: 100, y: 110, w: 160, h: 24, anim: {preset: move, dx: -10, dy: 0, hold: 40}}
+
+- id: grid-system
+  term: grid system
+  def: A set of columns and gutters that layouts are built on, so pages share a consistent structure.
+  scenario: Every page uses a 12-column grid. A card spans 4 columns, the sidebar 3, and everything lines up from page to page.
+  long: Lay things out on fixed columns with set gaps, so every page has the same underlying structure.
+  prompt: '"Put the dashboard on a 12-column grid with 24 px gutters."'
+  related: [gutter, alignment, breakpoint]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 20, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 48, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 76, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 104, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 132, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 160, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 188, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 216, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 244, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 272, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 300, y: 14, w: 22, h: 132, fill: accent, stroke: none}
+      - {p: box, x: 20, y: 30, w: 106, h: 50, fill: white, stroke: ink, anim: {preset: fadein, at: 0.1}}
+      - {p: box, x: 132, y: 30, w: 190, h: 50, fill: white, stroke: ink, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 20, y: 88, w: 162, h: 50, fill: white, stroke: ink, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 188, y: 88, w: 134, h: 50, fill: white, stroke: ink, anim: {preset: fadein, at: 0.55}}
+
+- id: gutter
+  term: gutter
+  def: The fixed gap between columns in a grid.
+  scenario: Cards in a row sit 24 px apart, always. On mobile the gutter shrinks to 16 px.
+  long: The empty space between columns, kept the same everywhere so the layout looks even.
+  prompt: '"Use a 16 px gutter between cards on mobile, 24 px on desktop."'
+  related: [grid-system, spacing-scale]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 30, y: 30, w: 80, h: 90, fill: white, stroke: ink}
+      - {p: box, x: 130, y: 30, w: 80, h: 90, fill: white, stroke: ink}
+      - {p: box, x: 230, y: 30, w: 80, h: 90, fill: white, stroke: ink}
+      - {p: box, x: 111, y: 30, w: 18, h: 90, fill: accent, stroke: none, anim: {preset: pulse}}
+      - {p: box, x: 211, y: 30, w: 18, h: 90, fill: accent, stroke: none, anim: {preset: pulse}}
+      - {p: text, x: 120, y: 140, label: gutter, tone: accent, anchor: middle}
+
+- id: spacing-scale
+  term: spacing scale
+  def: A small fixed set of allowed spacing values, like 4, 8, 16, 24, 32, used everywhere.
+  scenario: Instead of 7 px here and 13 px there, every margin and padding comes from the 8-point scale, so the UI feels consistent.
+  long: Only use spacing values from a short, agreed list, so gaps look consistent across the whole product.
+  prompt: '"Snap all paddings to the 4/8/16/24/32 spacing scale."'
+  related: [design-token, whitespace, vertical-rhythm]
+  art:
+    kind: chart
+    values: [4, 8, 16, 24, 32, 48]
+    max: 52
+    tone: accent
+    labels: [{i: 0, text: "4"}, {i: 1, text: "8"}, {i: 2, text: "16"}, {i: 3, text: "24"}, {i: 4, text: "32"}, {i: 5, text: "48"}]
+    stagger: 0.15
+
+- id: vertical-rhythm
+  term: vertical rhythm
+  def: Consistent vertical spacing so text and elements line up on a regular beat down the page.
+  scenario: Headings, paragraphs and images all have spacing in multiples of 8 px, so lines across columns sit on the same baselines.
+  long: Keep the spacing between lines and blocks on a regular step so the page has an even, calm rhythm from top to bottom.
+  prompt: '"Fix the vertical rhythm in the article: margins should be multiples of the line height."'
+  related: [spacing-scale, line-height]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: line, x: 60, y: 30, x2: 262, y2: 30, tone: tint}
+      - {p: line, x: 60, y: 50, x2: 262, y2: 50, tone: tint}
+      - {p: line, x: 60, y: 70, x2: 262, y2: 70, tone: tint}
+      - {p: line, x: 60, y: 90, x2: 262, y2: 90, tone: tint}
+      - {p: line, x: 60, y: 110, x2: 262, y2: 110, tone: tint}
+      - {p: line, x: 60, y: 130, x2: 262, y2: 130, tone: tint}
+      - {p: line, x: 60, y: 150, x2: 262, y2: 150, tone: tint}
+      - {p: text, x: 70, y: 48, label: Heading, tone: ink, size: 18, weight: 800}
+      - {p: box, x: 70, y: 64, w: 190, h: 5, fill: muted, stroke: none}
+      - {p: box, x: 70, y: 84, w: 170, h: 5, fill: muted, stroke: none}
+      - {p: box, x: 70, y: 104, w: 180, h: 5, fill: muted, stroke: none}
+      - {p: box, x: 70, y: 144, w: 160, h: 5, fill: muted, stroke: none}
+      - {p: text, x: 268, y: 94, label: even beat, tone: accent, size: 10}
+
+- id: proximity
+  term: proximity (Gestalt)
+  def: Things placed close together are seen as a group.
+  scenario: A form's "First name" label sits closer to the field below it than the field above, so it's obvious which field it labels.
+  long: Put related things close together and unrelated things further apart, so the grouping is obvious without borders.
+  prompt: '"Use proximity: tighten label-to-field spacing and widen the gap between field groups."'
+  contrast: "<b>vs similarity:</b> proximity groups by closeness. Similarity groups by looking alike (same color, shape or size)."
+  related: [similarity, whitespace, closure]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: dot, x: 60, y: 60, r: 10, tone: ink, anim: {preset: move, dx: 20, dy: 0, hold: 40}}
+      - {p: dot, x: 100, y: 60, r: 10, tone: ink}
+      - {p: dot, x: 140, y: 60, r: 10, tone: ink, anim: {preset: move, dx: -20, dy: 0, hold: 40}}
+      - {p: dot, x: 200, y: 60, r: 10, tone: accent, anim: {preset: move, dx: 20, dy: 0, hold: 40}}
+      - {p: dot, x: 240, y: 60, r: 10, tone: accent}
+      - {p: dot, x: 280, y: 60, r: 10, tone: accent, anim: {preset: move, dx: -20, dy: 0, hold: 40}}
+      - {p: text, x: 100, y: 110, label: one group, tone: muted, anchor: middle}
+      - {p: text, x: 240, y: 110, label: another, tone: accent, anchor: middle}
+
+- id: similarity
+  term: similarity (Gestalt)
+  def: Things that look alike are seen as related.
+  scenario: All clickable links are blue and underlined. Anything else blue would be mistaken for a link.
+  long: Give things that work the same way the same look, and make different things look different.
+  prompt: '"By similarity, status chips shouldn''t look like buttons."'
+  contrast: "<b>vs proximity:</b> similarity groups by appearance even when items are spread out. Proximity groups by distance."
+  related: [proximity, visual-consistency]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: dot, x: 60, y: 50, r: 11, tone: ink}
+      - {p: dot, x: 110, y: 50, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 160, y: 50, r: 11, tone: ink}
+      - {p: dot, x: 210, y: 50, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 260, y: 50, r: 11, tone: ink}
+      - {p: dot, x: 60, y: 96, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 110, y: 96, r: 11, tone: ink}
+      - {p: dot, x: 160, y: 96, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 210, y: 96, r: 11, tone: ink}
+      - {p: dot, x: 260, y: 96, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 136, label: "same color = same group", tone: accent, anchor: middle}
+
+- id: closure
+  term: closure (Gestalt)
+  def: People mentally complete shapes that are only partly drawn.
+  scenario: A card with only a light background and no border still reads as a box. A circle made of dashes still reads as a circle.
+  long: You don't need to draw every edge; people fill in the gaps, so lighter outlines and partial shapes can still group things.
+  prompt: '"Rely on closure: drop the card borders and use background tint only."'
+  related: [proximity, figure-ground]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: path, d: "M120.2 53 A46 46 0 0 1 199.8 53", tone: ink, sw: 4}
+      - {p: path, d: "M205.3 84 A46 46 0 0 1 175.7 119.2", tone: ink, sw: 4}
+      - {p: path, d: "M144.3 119.2 A46 46 0 0 1 114.7 68", tone: ink, sw: 4}
+      - {p: ring, x: 160, y: 76, r: 46, tone: accent, dashed: true, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 160, y: 148, label: "your eye completes it", tone: accent, anchor: middle}
+
+- id: figure-ground
+  term: figure-ground
+  def: How we separate the main object (figure) from what's behind it (ground).
+  scenario: A dialog sits on a dimmed backdrop, so it clearly pops forward as the thing to deal with.
+  long: Make it clear what's in front and what's background, using contrast, dimming or shadows.
+  prompt: '"Improve figure-ground: dim the page behind the drawer."'
+  related: [elevation, closure, modal-dialog]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: bars, x: 30, y: 20, w: 280, h: 130, n: 7}
+      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: "#a8a29e", stroke: none, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 100, y: 44, w: 140, h: 82, fill: white, stroke: ink, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 170, y: 90, label: figure, tone: accent, anchor: middle, size: 14, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 34, y: 150, label: ground, tone: white, anim: {preset: fadein, at: 0.25}}
+
+- id: focal-point
+  term: focal point
+  def: The one spot in a design that draws the eye first.
+  scenario: On the landing page, a single bright illustration of the product draws attention before anything else.
+  long: Give each screen one clear place for the eye to land, and don't let several things compete for it.
+  prompt: '"The hero has no focal point; make the product shot the clear center of attention."'
+  related: [visual-hierarchy, visual-weight]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 40, y: 30, w: 50, h: 30, fill: muted, stroke: none}
+      - {p: box, x: 250, y: 30, w: 50, h: 30, fill: muted, stroke: none}
+      - {p: box, x: 40, y: 110, w: 50, h: 30, fill: muted, stroke: none}
+      - {p: box, x: 250, y: 110, w: 50, h: 30, fill: muted, stroke: none}
+      - {p: dot, x: 170, y: 85, r: 34, tone: accent}
+      - {p: ring, x: 170, y: 85, r: 34, tone: accent, anim: {preset: ripple}}
+
+- id: visual-weight
+  term: visual weight
+  def: How strongly an element pulls the eye, based on its size, darkness, color and detail.
+  scenario: A small solid black icon outweighs a large pale grey box; your eye goes to the icon first.
+  long: How heavy something looks on the page; darker, bigger, more saturated things grab more attention.
+  prompt: '"The delete icon has too much visual weight; make it lighter than the primary button."'
+  related: [balance, visual-hierarchy, focal-point]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: line, x: 60, y: 120, x2: 262, y2: 120, tone: ink, sw: 3, anim: {preset: swing}}
+      - {p: path, d: "M160 120 L150 142 L170 142 Z", fill: ink, tone: ink}
+      - {p: box, x: 70, y: 66, w: 60, h: 50, fill: muted, stroke: line, anim: {preset: swing}}
+      - {p: dot, x: 240, y: 104, r: 14, tone: ink, anim: {preset: swing}}
+      - {p: text, x: 100, y: 56, label: big + pale, tone: muted, anchor: middle}
+      - {p: text, x: 240, y: 78, label: small + dark, tone: ink, anchor: middle}
+
+- id: balance
+  term: balance
+  def: Distributing visual weight so a layout feels stable rather than lopsided.
+  scenario: A large photo on the left is balanced by a block of text and a bold button on the right.
+  long: Arrange heavy and light elements so the page doesn't feel like it's tipping to one side.
+  prompt: '"The header feels heavy on the left; balance it with the actions on the right."'
+  related: [visual-weight, alignment]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: line, x: 50, y: 110, x2: 290, y2: 110, tone: ink, sw: 3}
+      - {p: path, d: "M170 110 L160 132 L180 132 Z", fill: ink, tone: ink}
+      - {p: box, x: 60, y: 50, w: 70, h: 56, fill: accent, stroke: accent}
+      - {p: bars, x: 214, y: 66, w: 60, h: 24, n: 2}
+      - {p: button, x: 214, y: 90, w: 60, h: 16, size: 8}
+
+- id: type-scale
+  term: type scale
+  def: A fixed set of font sizes, usually related by a ratio, used for all text.
+  scenario: The app only uses 12, 14, 16, 20, 25 and 31 px text. Every heading and label picks from those, so sizes never look random.
+  long: Choose a short list of text sizes that step up evenly, and use only those for headings, body and labels.
+  prompt: '"Define a type scale with a 1.25 ratio from 14 px body."'
+  related: [visual-hierarchy, design-token, spacing-scale]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: text, x: 40, y: 32, label: Aa 12, tone: muted, size: 12, anim: {preset: fadein, at: 0.0}}
+      - {p: text, x: 40, y: 58, label: Aa 16, tone: ink, size: 16, anim: {preset: fadein, at: 0.15}}
+      - {p: text, x: 40, y: 92, label: Aa 20, tone: ink, size: 20, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 40, y: 132, label: Aa 25, tone: ink, size: 25, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 40, y: 172, label: Aa 31, tone: accent, size: 31, weight: 800, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 300, y: 100, label: "× 1.25 each step", tone: muted, anchor: end}
+
+- id: line-length
+  term: line length (measure)
+  def: How many characters fit on one line of text; about 45 to 75 reads most comfortably.
+  scenario: On a wide monitor, an article spanning 180 characters per line is tiring to read. Capping it at about 70 makes it easy.
+  long: Don't let lines of text get too long or too short; keep paragraphs to a comfortable width.
+  prompt: '"Cap the article body at 68ch for a comfortable line length."'
+  related: [line-height, letter-spacing]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: 180 characters
+        h: 170
+        els:
+          - {p: bars, x: 10, y: 30, w: 320, h: 110, n: 6}
+      - kind: scene
+        title: about 70
+        h: 170
+        els:
+          - {p: bars, x: 80, y: 20, w: 180, h: 140, n: 9, fill: accent}
+
+- id: line-height
+  term: line height (leading)
+  def: The vertical distance between lines of text.
+  scenario: Body text at 1.0 line height looks cramped and lines blur together; at 1.5 it's comfortable to read.
+  long: How much vertical space each line of text gets; give body text enough so lines don't crowd each other.
+  prompt: '"Set body line height to 1.5 and headings to 1.2."'
+  contrast: "<b>vs letter spacing:</b> line height is space between lines. Letter spacing is space between characters."
+  related: [letter-spacing, vertical-rhythm, line-length]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: bars, x: 60, y: 30, w: 220, h: 40, n: 4, anim: {preset: move, dx: 0, dy: 0, hold: 0}}
+      - {p: box, x: 60, y: 90, w: 220, h: 7, fill: accent, stroke: none}
+      - {p: box, x: 60, y: 90, w: 200, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 18, hold: 40}}
+      - {p: box, x: 60, y: 90, w: 180, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 36, hold: 40}}
+      - {p: box, x: 60, y: 90, w: 210, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 54, hold: 40}}
+      - {p: text, x: 290, y: 46, label: "1.0", tone: red}
+      - {p: text, x: 290, y: 124, label: "1.5", tone: accent}
+
+- id: letter-spacing
+  term: letter spacing (tracking)
+  def: Uniform extra space added between all characters in a run of text.
+  scenario: Small all-caps labels like "NEW" get a little extra letter spacing so they don't look cramped.
+  long: Spread or tighten every letter in a piece of text evenly; usually a bit wider for small capitals, a bit tighter for big headings.
+  prompt: '"Add 0.06em letter spacing to the uppercase eyebrow labels."'
+  contrast: "<b>vs kerning:</b> letter spacing changes all gaps evenly. Kerning adjusts the gap between one specific pair of letters."
+  related: [kerning, line-height]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: text, x: 170, y: 64, label: "N E W   R E L E A S E", tone: accent, size: 18, anchor: middle, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 64, label: "NEWRELEASE", tone: red, size: 18, anchor: middle, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 170, y: 114, label: "every gap widens evenly", tone: muted, anchor: middle}
+
+- id: kerning
+  term: kerning
+  def: Adjusting the space between one specific pair of letters so they look evenly spaced.
+  scenario: In the logo "AV", the A and V look too far apart, so the designer pulls the V slightly under the A.
+  long: Fix the gap between particular letter pairs that look too loose or too tight, mainly in large headings and logos.
+  prompt: '"Kern the AV in the wordmark."'
+  contrast: "<b>vs letter spacing:</b> kerning targets one pair; letter spacing changes every gap."
+  related: [letter-spacing, optical-alignment]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: text, x: 120, y: 100, label: "A", tone: ink, size: 72, weight: 800, anchor: middle}
+      - {p: text, x: 190, y: 100, label: "V", tone: accent, size: 72, weight: 800, anchor: middle, anim: {preset: move, dx: -14, dy: 0, hold: 40}}
+      - {p: text, x: 170, y: 140, label: "just this pair moves closer", tone: muted, anchor: middle}
+
+- id: font-weight
+  term: font weight
+  def: How thick a typeface's strokes are, from thin to black.
+  scenario: The page title uses weight 800, the body text 400, and secondary labels 500 in grey.
+  long: Use thicker or thinner versions of the font to show importance, instead of only making text bigger.
+  prompt: '"Use font weight, not size, to emphasize the labels: 600 for labels, 400 for values."'
+  related: [type-scale, visual-hierarchy]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 60, y: 44, label: "Weight 400", tone: ink, size: 20, weight: 400}
+      - {p: text, x: 60, y: 84, label: "Weight 600", tone: ink, size: 20, weight: 600}
+      - {p: text, x: 60, y: 124, label: "Weight 800", tone: accent, size: 20, weight: 800, anim: {preset: pop}}
+
+- id: color-palette
+  term: color palette
+  def: The limited set of colors a product uses, with defined roles for each.
+  scenario: The product uses one blue accent, five greys, and red, amber and green only for status. No one-off colors.
+  long: Pick a small set of colors and give each a job, so the product looks consistent and colors mean something.
+  prompt: '"Limit the UI to the palette: neutrals, one accent, and three status colors."'
+  related: [accent-color, semantic-color, tint-and-shade]
+  art:
+    kind: scene
+    h: 140
+    L: 2.6
+    els:
+      - {p: box, x: 30, y: 40, w: 40, h: 50, fill: "#1c1917", stroke: none, anim: {preset: rise}}
+      - {p: box, x: 74, y: 40, w: 40, h: 50, fill: "#57534e", stroke: none, anim: {preset: rise, delay: 0.1}}
+      - {p: box, x: 118, y: 40, w: 40, h: 50, fill: "#d6d3d1", stroke: none, anim: {preset: rise, delay: 0.2}}
+      - {p: box, x: 162, y: 40, w: 40, h: 50, fill: "#2563eb", stroke: none, anim: {preset: rise, delay: 0.3}}
+      - {p: box, x: 206, y: 40, w: 30, h: 50, fill: "#dc2626", stroke: none, anim: {preset: rise, delay: 0.4}}
+      - {p: box, x: 240, y: 40, w: 30, h: 50, fill: "#d97706", stroke: none, anim: {preset: rise, delay: 0.5}}
+      - {p: box, x: 274, y: 40, w: 30, h: 50, fill: "#15803d", stroke: none, anim: {preset: rise, delay: 0.6}}
+      - {p: text, x: 94, y: 114, label: neutrals, tone: muted, anchor: middle}
+      - {p: text, x: 182, y: 114, label: accent, tone: accent, anchor: middle}
+      - {p: text, x: 255, y: 114, label: status, tone: muted, anchor: middle}
+
+- id: accent-color
+  term: accent color
+  def: One strong color reserved for the most important interactive elements.
+  scenario: Everything is neutral grey except the blue primary buttons, links and the selected tab, so the eye goes right to them.
+  long: Keep most of the interface neutral and save one bright color for the things people should click or notice.
+  prompt: '"Use the accent color only for primary actions and selection."'
+  related: [color-palette, primary-action]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: window, x: 60, y: 10, w: 220, h: 140}
+      - {p: bars, x: 76, y: 40, w: 180, h: 50, n: 3}
+      - {p: button, x: 76, y: 104, w: 70, h: 26, fill: white, stroke: line, label: Back, size: 10}
+      - {p: button, x: 186, y: 104, w: 80, h: 26, label: Continue, size: 10, anim: {preset: pulse}}
+
+- id: semantic-color
+  term: semantic color
+  def: Colors named and used by meaning (success, warning, danger), not by hue.
+  scenario: Code says color "danger" instead of "red", so if the brand changes the shade, every error updates together.
+  long: Give colors names that describe their purpose, and use them consistently, so red always means a problem and green always means success.
+  prompt: '"Replace hard-coded reds with the semantic danger color."'
+  related: [color-palette, design-token]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: chip, x: 60, y: 30, w: 220, h: 30, fill: green, stroke: green, label: "success: Saved", size: 11}
+      - {p: chip, x: 60, y: 68, w: 220, h: 30, fill: "#fef3c7", stroke: "#d97706", label: "warning: Almost full", size: 11}
+      - {p: chip, x: 60, y: 106, w: 220, h: 30, fill: red, stroke: red, label: "danger: Payment failed", size: 11, anim: {preset: pulse}}
+
+- id: tint-and-shade
+  term: tint and shade
+  def: A lighter (tint) or darker (shade) version of a color, made by mixing with white or black.
+  scenario: The brand blue has a pale tint for selected-row backgrounds and a darker shade for text on that background.
+  long: Make lighter and darker versions of the main colors for backgrounds, borders and text, instead of picking unrelated new colors.
+  prompt: '"Generate tints and shades of the accent from 50 to 900."'
+  related: [color-palette, accent-color]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: box, x: 30, y: 40, w: 40, h: 50, fill: "#eff4ff", stroke: none}
+      - {p: box, x: 70, y: 40, w: 40, h: 50, fill: "#dbe6fd", stroke: none}
+      - {p: box, x: 110, y: 40, w: 40, h: 50, fill: "#93b4f8", stroke: none}
+      - {p: box, x: 150, y: 40, w: 40, h: 50, fill: "#2563eb", stroke: none, anim: {preset: pop}}
+      - {p: box, x: 190, y: 40, w: 40, h: 50, fill: "#1d4ed8", stroke: none}
+      - {p: box, x: 230, y: 40, w: 40, h: 50, fill: "#1e3a8a", stroke: none}
+      - {p: box, x: 270, y: 40, w: 40, h: 50, fill: "#172554", stroke: none}
+      - {p: text, x: 90, y: 114, label: "← tints (+ white)", tone: muted, anchor: middle}
+      - {p: text, x: 250, y: 114, label: "shades (+ black) →", tone: muted, anchor: middle}
+
+- id: elevation
+  term: elevation
+  def: How far an element appears to float above the page, shown with shadows or layering.
+  scenario: Cards sit flat; a dropdown floats a bit above them with a soft shadow; a dialog floats highest with the strongest shadow.
+  long: Use shadow and layering to show what's on top of what, with higher things being more temporary or important.
+  prompt: '"Use elevation levels 0–3 consistently: cards 1, menus 2, dialogs 3."'
+  related: [figure-ground, modal-dialog]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 40, y: 100, w: 260, h: 50, fill: white, stroke: line}
+      - {p: text, x: 50, y: 140, label: "0 page", tone: muted, size: 9}
+      - {p: box, x: 74, y: 82, w: 200, h: 50, fill: "#d6d3d1", stroke: none}
+      - {p: box, x: 70, y: 76, w: 200, h: 50, fill: white, stroke: line}
+      - {p: text, x: 80, y: 118, label: "1 card", tone: muted, size: 9}
+      - {p: box, x: 110, y: 52, w: 140, h: 48, fill: "#a8a29e", stroke: none, anim: {preset: move, dx: 4, dy: 4, hold: 30}}
+      - {p: box, x: 102, y: 42, w: 140, h: 48, fill: white, stroke: ink, anim: {preset: move, dx: 0, dy: -6, hold: 30}}
+      - {p: text, x: 112, y: 70, label: "2 menu", tone: accent, size: 10, anim: {preset: move, dx: 0, dy: -6, hold: 30}}
+
+- id: border-radius
+  term: border radius
+  def: How rounded an element's corners are.
+  scenario: Buttons use 8 px corners, chips are fully round, and dialogs use 12 px, so the shapes feel like one family.
+  long: Choose a few corner roundness values and use them consistently; rounder feels softer, sharper feels more serious.
+  prompt: '"Standardize border radius: 4 px inputs, 8 px buttons and cards, full for chips."'
+  related: [design-token, visual-consistency]
+  art:
+    kind: scene
+    h: 140
+    L: 2.6
+    els:
+      - {p: box, x: 30, y: 40, w: 70, h: 50, fill: white, stroke: ink}
+      - {p: text, x: 65, y: 112, label: "8 px", tone: muted, anchor: middle}
+      - {p: chip, x: 130, y: 40, w: 80, h: 50, fill: accent, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 170, y: 112, label: "full", tone: accent, anchor: middle}
+      - {p: path, d: "M240 90 L240 40 L310 40 L310 90 Z", fill: white, tone: ink}
+      - {p: text, x: 275, y: 112, label: "0", tone: muted, anchor: middle}
+
+- id: optical-alignment
+  term: optical alignment
+  def: Nudging elements off their measured position so they look aligned to the human eye.
+  scenario: A play triangle centered mathematically in a circle looks off to the left, so it's shifted right a few pixels to look centered.
+  long: Sometimes exact measurements look wrong; adjust by eye so shapes like triangles and round letters appear properly centered or aligned.
+  prompt: '"Optically center the play icon; it looks shifted left."'
+  contrast: "<b>vs alignment:</b> alignment matches measured edges. Optical alignment adjusts so it looks right, even if the numbers differ."
+  related: [alignment, kerning]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: math center
+        h: 160
+        els:
+          - {p: ring, x: 170, y: 80, r: 60, tone: ink, sw: 4}
+          - {p: path, d: "M145 50 L145 110 L197 80 Z", fill: ink, tone: ink}
+      - kind: scene
+        title: looks centered
+        h: 160
+        L: 2.4
+        els:
+          - {p: ring, x: 170, y: 80, r: 60, tone: accent, sw: 4}
+          - {p: path, d: "M145 50 L145 110 L197 80 Z", fill: accent, tone: accent, anim: {preset: move, dx: 9, dy: 0, hold: 50}}
+
+- id: design-token
+  term: design token
+  def: A named value for a design decision (color, spacing, radius, font size) shared across code and design tools.
+  scenario: Instead of "#2563eb" in 140 files, everything uses "color.accent". Changing the token updates every screen.
+  long: Store design values like colors and spacing under names in one place, and reference the names everywhere instead of raw numbers.
+  prompt: '"Replace hard-coded colors and spacings with design tokens."'
+  related: [spacing-scale, semantic-color, type-scale]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: t, label: "color.accent", x: 110, y: 10, w: 120, tone: accent}
+      - {id: a, label: Button, x: 10, y: 100, w: 90}
+      - {id: b, label: Link, x: 125, y: 100, w: 90}
+      - {id: c, label: Tab, x: 240, y: 100, w: 90}
+    edges:
+      - {from: t, to: a, dots: 1}
+      - {from: t, to: b, dots: 1}
+      - {from: t, to: c, dots: 1}
+
+- id: breakpoint
+  term: breakpoint
+  def: A screen width at which the layout changes to fit better.
+  scenario: Above 768 px the page has a sidebar and three columns; below it, the sidebar becomes a menu and cards stack in one column.
+  long: Pick screen widths where the design switches to a different arrangement so it works well on phones, tablets and desktops.
+  prompt: '"At the 768 px breakpoint, collapse the sidebar into a menu."'
+  related: [grid-system, aspect-ratio]
+  art:
+    kind: scene
+    h: 180
+    L: 3.2
+    els:
+      - {p: box, x: 20, y: 20, w: 190, h: 140, fill: white, stroke: ink}
+      - {p: box, x: 28, y: 30, w: 40, h: 120, fill: muted, stroke: none}
+      - {p: box, x: 76, y: 30, w: 38, h: 60, fill: accent, stroke: none}
+      - {p: box, x: 120, y: 30, w: 38, h: 60, fill: accent, stroke: none}
+      - {p: box, x: 164, y: 30, w: 38, h: 60, fill: accent, stroke: none}
+      - {p: line, x: 230, y: 10, x2: 230, y2: 170, tone: red, dashed: true}
+      - {p: text, x: 234, y: 22, label: "768 px", tone: red, size: 9}
+      - {p: box, x: 250, y: 20, w: 70, h: 140, fill: white, stroke: ink}
+      - {p: box, x: 258, y: 30, w: 54, h: 30, fill: accent, stroke: none, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 258, y: 66, w: 54, h: 30, fill: accent, stroke: none, anim: {preset: fadein, at: 0.35}}
+      - {p: box, x: 258, y: 102, w: 54, h: 30, fill: accent, stroke: none, anim: {preset: fadein, at: 0.5}}
+
+- id: aspect-ratio
+  term: aspect ratio
+  def: The proportion of width to height, like 16:9 or 1:1.
+  scenario: All thumbnails are cropped to 1:1 squares, so the grid lines up even when photos are portrait or landscape.
+  long: Keep images and frames at a fixed width-to-height shape so they don't stretch and the layout stays tidy.
+  prompt: '"Crop all avatars to a 1:1 aspect ratio with object-fit: cover."'
+  related: [reserved-space, breakpoint]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: box, x: 30, y: 30, w: 160, h: 90, fill: accent, stroke: accent}
+      - {p: text, x: 110, y: 140, label: "16 : 9", tone: accent, anchor: middle}
+      - {p: box, x: 220, y: 30, w: 90, h: 90, fill: muted, stroke: ink, anim: {preset: pop}}
+      - {p: text, x: 265, y: 140, label: "1 : 1", tone: muted, anchor: middle}
+
+- id: visual-consistency
+  term: visual consistency
+  def: Using the same styles for the same kinds of things across the whole product.
+  scenario: Every "Save" button in the app looks the same, sits in the same place, and uses the same wording.
+  long: Make similar things look and behave the same everywhere, so people learn the interface once.
+  prompt: '"Audit the settings pages for visual consistency; three different button styles exist."'
+  related: [similarity, design-token, border-radius]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: inconsistent
+        h: 160
+        els:
+          - {p: button, x: 40, y: 20, w: 110, h: 36, label: Save, size: 16}
+          - {p: chip, x: 180, y: 60, w: 130, h: 40, fill: green, stroke: green, label: SAVE, size: 16}
+          - {p: box, x: 60, y: 110, w: 90, h: 30, fill: white, stroke: red, label: save, size: 16}
+      - kind: scene
+        title: consistent
+        h: 160
+        els:
+          - {p: button, x: 100, y: 20, w: 140, h: 36, label: Save, size: 16}
+          - {p: button, x: 100, y: 64, w: 140, h: 36, label: Save, size: 16}
+          - {p: button, x: 100, y: 108, w: 140, h: 36, label: Save, size: 16}
