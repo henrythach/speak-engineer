@@ -57,11 +57,15 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 
 Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
 
-Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, tip, pull, fill, extend, follow.
+Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, tip, pull, fill, extend, follow, keys.
 
 - Things that move together go in one `group` with one `anim`. Separate `anim`s each turn around their own centre and drift apart.
 - Seesaws: `swing` (both ways) or `tip` (right side sinks) with `pivot: [x, y]` and `deg`.
 - `follow: {d: "M...", at: [start%, end%], span: [0, 1], base, offset, ease, fade, rest}` rides along a drawn path. Draw the element around (0,0), its contact point. `base` is half the wheelbase, `offset` lifts a ball off the line, `rest` is where it sits under reduced motion.
+- Order in `flow`: `order: true` sends one dot at a time from the first arrow to the last. By hand, `step: 2`, `step: [1, 4]` (used twice) or `step: [1, -2]` (there and back) on an edge. `pace` is seconds per step. Use it when the order is the lesson; leave steady traffic (queues, load balancers) flowing. A node that lights up should do so when its dot lands: `at` = step x pace / (pace x steps + 1.2).
+- An edge can take its own `anim`, for lines that come and go with their node. Leave at least 22 px between boxes so the arrow shows.
+- `keys: {frames: [[pct, dx, dy, opacity, sx, sy], ...]}` moves an element by hand; `fadein` / `fadeout` take `fade` (percent) for a slow blend; `morph` turns `from` polygons into `to` polygons with the same number of corners.
+- The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card.
 - Curved arrows: add `head: true` to a `path`.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
@@ -81,6 +85,6 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
-- In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both.
+- In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
 - Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.

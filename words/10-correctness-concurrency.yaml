@@ -384,6 +384,7 @@ words:
   related: [postcondition, invariant]
   art:
     kind: flow
+    order: true
     h: 150
     L: 2
     nodes:
@@ -407,6 +408,7 @@ words:
   related: [precondition, invariant]
   art:
     kind: flow
+    order: true
     h: 150
     L: 2
     nodes:
@@ -431,14 +433,14 @@ words:
   art:
     kind: scene
     h: 165
-    L: 3
+    L: 7
     els:
       - {p: box, x: 210, y: 24, w: 116, h: 96, fill: red, stroke: red, dashed: true}
       - {p: text, x: 268, y: 66, label: bad states, tone: red, anchor: middle, weight: 700}
       - {p: text, x: 268, y: 82, label: 2 lock holders, tone: red, size: 9.5, anchor: middle}
-      - {p: path, d: "M20 120 Q60 30 110 80 T190 60 Q200 120 140 130 T60 100", tone: accent, dashed: true}
-      - {p: dot, x: 20, y: 120, r: 6, tone: accent}
-      - {p: dot, x: 190, y: 60, r: 8, tone: accent, anim: {preset: pulse}}
+      - {p: path, d: "M20 120 Q60 30 110 80 Q160 130 190 60 Q200 120 140 130 Q80 140 60 100", tone: accent, dashed: true}
+      - {p: dot, x: 20, y: 120, r: 4, tone: muted}
+      - {p: dot, x: 0, y: 0, r: 8, tone: accent, anim: {preset: follow, at: [2, 90], d: "M20 120 Q60 30 110 80 Q160 130 190 60 Q200 120 140 130 Q80 140 60 100"}}
       - {p: text, x: 20, y: 156, label: the run wanders but never goes in, tone: ink}
 
 - id: liveness-property
@@ -453,16 +455,13 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
+    L: 5
     els:
-      - {p: path, d: "M20 110 Q60 30 110 80 T200 70 Q250 120 290 60", tone: muted, dashed: true}
-      - {p: dot, x: 20, y: 110, r: 6, tone: accent}
-      - {p: dot, x: 75, y: 62, r: 6, tone: accent, anim: {preset: fadein, at: 0.15}}
-      - {p: dot, x: 130, y: 86, r: 6, tone: accent, anim: {preset: fadein, at: 0.3}}
-      - {p: dot, x: 200, y: 70, r: 6, tone: accent, anim: {preset: fadein, at: 0.45}}
-      - {p: dot, x: 250, y: 96, r: 6, tone: accent, anim: {preset: fadein, at: 0.6}}
-      - {p: check, x: 292, y: 58, r: 13, tone: green, anim: {preset: fadein, at: 0.75}}
-      - {p: text, x: 292, y: 36, label: answered, tone: green, anchor: middle, weight: 700}
+      - {p: path, d: "M20 110 Q60 30 110 80 Q160 130 200 70 Q250 120 290 60", tone: muted, dashed: true}
+      - {p: dot, x: 20, y: 110, r: 4, tone: muted}
+      - {p: dot, x: 0, y: 0, r: 7, tone: accent, anim: {preset: follow, at: [2, 72], d: "M20 110 Q60 30 110 80 Q160 130 200 70 Q250 120 290 60"}}
+      - {p: check, x: 292, y: 58, r: 13, tone: green, anim: {preset: fadein, at: 0.72}}
+      - {p: text, x: 292, y: 36, label: answered, tone: green, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.72}}
       - {p: text, x: 20, y: 142, label: "may take a while, but it gets there", tone: ink}
 
 - id: check-then-act
@@ -511,6 +510,7 @@ words:
   related: [mutex, deadlock, thread-safety]
   art:
     kind: flow
+    order: true
     h: 175
     L: 2
     nodes:
@@ -586,6 +586,7 @@ words:
   related: [idempotence, immutability, race-condition]
   art:
     kind: flow
+    order: true
     h: 160
     L: 2
     nodes:
@@ -626,6 +627,7 @@ words:
   related: [async-await, cancellation]
   art:
     kind: flow
+    order: true
     h: 160
     L: 2
     nodes:

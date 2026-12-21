@@ -32,6 +32,7 @@ words:
   related: [single-source-of-truth, projection, backfill]
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
@@ -106,8 +107,8 @@ words:
       - {id: c, label: Cache, x: 130, y: 60, w: 80, tone: red, stroke: red, anim: {preset: pulse}}
       - {id: db, label: Database, x: 262, y: 60, w: 72, shape: db, tone: accent, stroke: accent}
     edges:
-      - {from: c, to: app, dots: 1, label: reads}
-      - {from: db, to: c, dots: 1, tone: red, dot_tone: red, label: evict, label_tone: red}
+      - {from: c, to: app, dots: 1, label: reads, step: 2}
+      - {from: db, to: c, dots: 1, tone: red, dot_tone: red, label: evict, label_tone: red, step: 1}
     notes:
       - {x: 175, y: 136, text: old copy dropped, anchor: middle, tone: red, weight: 600}
 
@@ -251,9 +252,9 @@ words:
       - {id: w, label: "write model", x: 140, y: 14, w: 110, tone: accent, stroke: accent}
       - {id: r, label: "read model", x: 140, y: 114, w: 110}
     edges:
-      - {from: u, to: w, dots: 1, label: commands, lx: -22, ly: -4}
-      - {from: r, to: u, dots: 1, label: queries, lx: -22, ly: 12}
-      - {from: w, to: r, dots: 1, dashed: true, label: sync, lx: 18, ly: 3}
+      - {from: u, to: w, dots: 1, label: commands, lx: -22, ly: -4, step: 1}
+      - {from: r, to: u, dots: 1, label: queries, lx: -22, ly: 12, step: 3}
+      - {from: w, to: r, dots: 1, dashed: true, label: sync, lx: 18, ly: 3, step: 2}
 
 - id: snapshot
   term: snapshot
@@ -340,6 +341,7 @@ words:
   related: [backward-compatibility, forward-compatibility, data-migration]
   art:
     kind: flow
+    order: true
     h: 130
     L: 2.4
     nodes:
@@ -490,14 +492,14 @@ words:
   art:
     kind: flow
     h: 170
-    L: 2.4
+    pace: 1.4
     nodes:
       - {id: u, label: "upsert\nkey 7", x: 10, y: 60, w: 84, h: 46, tone: accent, stroke: accent}
       - {id: a, label: "exists: update", x: 190, y: 14, w: 140}
       - {id: b, label: "missing: insert", x: 190, y: 112, w: 140}
     edges:
-      - {from: u, to: a, dots: 1}
-      - {from: u, to: b, dots: 1}
+      - {from: u, to: a, dots: 1, step: 1}
+      - {from: u, to: b, dots: 1, step: 2}
 
 - id: natural-key
   term: natural key
@@ -549,7 +551,7 @@ words:
     L: 2.4
     nodes:
       - {id: o, label: "order\ncustomer 99", x: 14, y: 46, w: 110, h: 46}
-      - {id: c, label: "customers\n1..98", x: 220, y: 46, w: 106, h: 46, shape: db}
+      - {id: c, label: "customers\n1..98", x: 220, y: 41, w: 106, h: 56, shape: db}
     edges:
       - {from: o, to: c, dots: 1, blocked: true, tone: red}
     notes:
@@ -595,10 +597,10 @@ words:
       - {id: p, label: published, x: 246, y: 20, w: 86, shape: pill}
       - {id: c, label: "changes asked", x: 116, y: 96, w: 110, shape: pill}
     edges:
-      - {from: d, to: r, dots: 1}
-      - {from: r, to: p, dots: 1}
-      - {from: r, to: c, dots: 1, tone: muted}
-      - {from: c, to: d, dots: 1, tone: muted}
+      - {from: d, to: r, dots: 1, step: [1, 4]}
+      - {from: r, to: p, dots: 1, step: 5}
+      - {from: r, to: c, dots: 1, tone: muted, step: 2}
+      - {from: c, to: d, dots: 1, tone: muted, step: 3}
 
 - id: make-illegal-states-unrepresentable
   term: make illegal states unrepresentable
@@ -627,6 +629,7 @@ words:
   related: [forward-compatibility, schema-evolution]
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.4
     nodes:
@@ -649,13 +652,14 @@ words:
   related: [change-data-capture, derived-data]
   art:
     kind: flow
+    order: true
     h: 120
     L: 2.4
     nodes:
-      - {id: e, label: Extract, x: 8, y: 40, w: 74}
-      - {id: t, label: Transform, x: 92, y: 40, w: 78}
-      - {id: l, label: Load, x: 180, y: 40, w: 66}
-      - {id: w, label: Reports, x: 258, y: 37, w: 74, h: 46, shape: db, tone: accent, stroke: accent}
+      - {id: e, label: Extract, x: 4, y: 40, w: 62}
+      - {id: t, label: Transform, x: 96, y: 40, w: 75}
+      - {id: l, label: Load, x: 201, y: 40, w: 43}
+      - {id: w, label: Reports, x: 274, y: 37, w: 62, h: 46, shape: db, tone: accent, stroke: accent}
     edges:
       - {from: e, to: t, dots: 1}
       - {from: t, to: l, dots: 1}

@@ -77,15 +77,15 @@ words:
   art:
     kind: scene
     h: 160
-    L: 2.4
+    L: 5
     els:
       - {p: row, x: 90, y: 30, w: 180, h: 34}
-      - {p: row, x: 90, y: 70, w: 180, h: 34, avatar: accent, anim: {preset: pull, dy: 26}}
-      - {p: row, x: 90, y: 110, w: 180, h: 34}
       - {p: path, d: "M76 41 h1 M82 41 h1 M76 47 h1 M82 47 h1 M76 53 h1 M82 53 h1", tone: muted, sw: 3}
-      - {p: path, d: "M76 81 h1 M82 81 h1 M76 87 h1 M82 87 h1 M76 93 h1 M82 93 h1", tone: accent, sw: 3, anim: {preset: pull, dy: 26}}
-      - {p: path, d: "M76 121 h1 M82 121 h1 M76 127 h1 M82 127 h1 M76 133 h1 M82 133 h1", tone: muted, sw: 3}
-      - {p: text, x: 64, y: 90, label: grip, tone: accent, anchor: end}
+      - {p: row, x: 90, y: 110, w: 180, h: 34, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, -40], [70, 0, -40], [95, 0, 0], [100, 0, 0]]}}
+      - {p: path, d: "M76 121 h1 M82 121 h1 M76 127 h1 M82 127 h1 M76 133 h1 M82 133 h1", tone: muted, sw: 3, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, -40], [70, 0, -40], [95, 0, 0], [100, 0, 0]]}}
+      - {p: row, x: 90, y: 70, w: 180, h: 34, avatar: accent, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, 40], [70, 0, 40], [95, 0, 0], [100, 0, 0]]}}
+      - {p: path, d: "M76 81 h1 M82 81 h1 M76 87 h1 M82 87 h1 M76 93 h1 M82 93 h1", tone: accent, sw: 3, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, 40], [70, 0, 40], [95, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 64, y: 90, label: grip, tone: accent, anchor: end, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, 40], [70, 0, 40], [95, 0, 0], [100, 0, 0]]}}
 
 - id: mental-model
   term: mental model
@@ -285,6 +285,7 @@ words:
   related: [user-flow, error-state]
   art:
     kind: flow
+    order: true
     h: 160
     L: 2.4
     nodes:
@@ -532,13 +533,14 @@ words:
   related: [happy-path, friction]
   art:
     kind: flow
+    order: true
     h: 120
     L: 3
     nodes:
-      - {id: a, label: Login, x: 8, y: 40, w: 70}
-      - {id: b, label: "Forgot\npassword", x: 92, y: 40, w: 70}
-      - {id: c, label: "Check\nemail", x: 176, y: 40, w: 70}
-      - {id: d, label: "In", x: 260, y: 40, w: 70, tone: accent}
+      - {id: a, label: Login, x: 4, y: 40, w: 60}
+      - {id: b, label: "Forgot\npassword", x: 94, y: 40, w: 80}
+      - {id: c, label: "Check\nemail", x: 204, y: 40, w: 60}
+      - {id: d, label: "In", x: 295, y: 40, w: 41, tone: accent}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
