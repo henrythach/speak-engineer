@@ -1,0 +1,1166 @@
+category: "Algorithms & data structures"
+words:
+
+- id: big-o-notation
+  term: Big O notation
+  def: A shorthand for how an algorithm's work grows as its input grows, ignoring constants and small inputs.
+  scenario: Your function is fine with 100 items, but with 100,000 it takes minutes, because it compares every item with every other item.
+  long: 'Describe how much slower this gets as the input gets bigger: stays the same, grows a little, grows in step, or blows up with the square of the size.'
+  prompt: '"What''s the Big O of this dedupe? Get it from O(n²) to O(n)."'
+  contrast: <b>vs actual speed:</b> Big O is about growth, not seconds. An O(n) loop can lose to an O(n²) one on 10 items; it wins on a million.
+  related: [time-space-tradeoff, brute-force, hash-map]
+  source: Notation from Bachmann (1894) and Landau; popularized for algorithms by Knuth.
+  art:
+    kind: "scene"
+    h: 180
+    L: 6
+    els:
+      - {p: "line", x: 40, y: 150, x2: 320, y2: 150, tone: "line"}
+      - {p: "line", x: 40, y: 150, x2: 40, y2: 14, tone: "line"}
+      - {p: "text", x: 180, y: 172, label: "input size n →", size: 10, tone: "muted", anchor: "middle"}
+      - {p: "text", x: 34, y: 20, label: "work", size: 10, tone: "muted", anchor: "end"}
+      - {p: "path", d: "M40 138 L280 138", tone: "green", sw: 3, anim: {preset: "fadein", at: 0.05}}
+      - {p: "text", x: 286, y: 142, label: "O(1)", size: 11, tone: "green", anim: {preset: "fadein", at: 0.05}}
+      - {p: "path", d: "M40 150 Q70 118 280 108", tone: "accent", sw: 3, anim: {preset: "fadein", at: 0.25}}
+      - {p: "text", x: 286, y: 112, label: "O(log n)", size: 11, tone: "accent", anim: {preset: "fadein", at: 0.25}}
+      - {p: "path", d: "M40 150 L250 50", tone: "ink", sw: 3, anim: {preset: "fadein", at: 0.45}}
+      - {p: "text", x: 256, y: 52, label: "O(n)", size: 11, tone: "ink", anim: {preset: "fadein", at: 0.45}}
+      - {p: "path", d: "M40 150 Q150 150 175 18", tone: "red", sw: 3, anim: {preset: "fadein", at: 0.65}}
+      - {p: "text", x: 182, y: 24, label: "O(n²)", size: 11, tone: "red", anim: {preset: "fadein", at: 0.65}}
+
+- id: time-space-tradeoff
+  term: time–space tradeoff
+  def: Choosing to use more memory to save time, or more time to save memory.
+  scenario: Checking whether a number is prime takes a while each time. Precomputing a table of the first million answers makes every check instant, but the table costs 1 MB.
+  long: We can make this faster by storing precomputed results, but it will use more memory; or save memory by recomputing every time, which is slower.
+  prompt: '"Trade space for time here: precompute the lookup table at startup instead of recalculating per request."'
+  related: [big-o-notation, memoization, bloom-filter]
+  art:
+    kind: "split"
+    title_tones: ["muted", "accent"]
+    panels:
+      - kind: "scene"
+        title: "recompute each time"
+        h: 200
+        L: 3
+        els:
+          - {p: "box", x: 90, y: 30, w: 160, h: 60, label: "f(x)", size: 24}
+          - {p: "spinner", x: 170, y: 125, r: 18}
+          - {p: "box", x: 150, y: 152, w: 40, h: 16, fill: "accent", stroke: "accent"}
+          - {p: "text", x: 170, y: 196, label: "slow · small memory", size: 18, tone: "muted", anchor: "middle"}
+      - kind: "scene"
+        title: "lookup table"
+        h: 200
+        L: 3
+        els:
+          - {p: "box", x: 60, y: 20, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.05}}
+          - {p: "box", x: 116, y: 20, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.08}}
+          - {p: "box", x: 172, y: 20, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.11}}
+          - {p: "box", x: 228, y: 20, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.14}}
+          - {p: "box", x: 60, y: 56, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.17}}
+          - {p: "box", x: 116, y: 56, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.2}}
+          - {p: "box", x: 172, y: 56, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.23}}
+          - {p: "box", x: 228, y: 56, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.26}}
+          - {p: "box", x: 60, y: 92, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.29}}
+          - {p: "box", x: 116, y: 92, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.32}}
+          - {p: "box", x: 172, y: 92, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.35}}
+          - {p: "box", x: 228, y: 92, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.38}}
+          - {p: "box", x: 60, y: 128, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.41}}
+          - {p: "box", x: 116, y: 128, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.44}}
+          - {p: "box", x: 172, y: 128, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.47}}
+          - {p: "box", x: 228, y: 128, w: 50, h: 30, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+          - {p: "check", x: 300, y: 50, r: 18, anim: {preset: "pop"}}
+          - {p: "text", x: 170, y: 196, label: "fast · big memory", size: 18, tone: "accent", anchor: "middle"}
+
+- id: brute-force
+  term: brute force
+  def: Solving a problem by trying every possibility, which is simple and certainly correct but often too slow.
+  scenario: To find the best 3 of 40 items you check all 9,880 combinations. It works, it's easy to verify, and it's fine until there are 4,000 items.
+  long: Just try every option and keep the best, without anything clever; we can optimize later if it's too slow.
+  prompt: '"Write the brute-force version first as a reference, then use it to test the fast one."'
+  contrast: <b>vs brute-force attack:</b> same idea, different context; a brute-force attack is an attacker guessing every password.
+  related: [big-o-notation, greedy-algorithm, brute-force-attack]
+  art:
+    kind: "scene"
+    h: 170
+    L: 6
+    els:
+      - {p: "text", x: 10, y: 18, label: "try every option", size: 11, tone: "ink", weight: 700}
+      - {p: "chip", x: 12, y: 30, w: 48, h: 28, label: "#1", size: 10, anim: {preset: "fadein", at: 0.03}}
+      - {p: "chip", x: 66, y: 30, w: 48, h: 28, label: "#2", size: 10, anim: {preset: "fadein", at: 0.075}}
+      - {p: "chip", x: 120, y: 30, w: 48, h: 28, label: "#3", size: 10, anim: {preset: "fadein", at: 0.12}}
+      - {p: "chip", x: 174, y: 30, w: 48, h: 28, label: "#4", size: 10, anim: {preset: "fadein", at: 0.165}}
+      - {p: "chip", x: 228, y: 30, w: 48, h: 28, label: "#5", size: 10, anim: {preset: "fadein", at: 0.21}}
+      - {p: "chip", x: 282, y: 30, w: 48, h: 28, label: "#6", size: 10, anim: {preset: "fadein", at: 0.255}}
+      - {p: "chip", x: 12, y: 68, w: 48, h: 28, label: "#7", size: 10, anim: {preset: "fadein", at: 0.3}}
+      - {p: "chip", x: 66, y: 68, w: 48, h: 28, label: "#8", size: 10, anim: {preset: "fadein", at: 0.345}}
+      - {p: "chip", x: 120, y: 68, w: 48, h: 28, label: "#9", size: 10, anim: {preset: "fadein", at: 0.39}}
+      - {p: "chip", x: 174, y: 68, w: 48, h: 28, label: "#10", size: 10, anim: {preset: "fadein", at: 0.435}}
+      - {p: "chip", x: 228, y: 68, w: 48, h: 28, label: "#11", size: 10, anim: {preset: "fadein", at: 0.48}}
+      - {p: "chip", x: 282, y: 68, w: 48, h: 28, label: "#12", size: 10, anim: {preset: "fadein", at: 0.525}}
+      - {p: "chip", x: 12, y: 106, w: 48, h: 28, label: "#13", size: 10, anim: {preset: "fadein", at: 0.57}}
+      - {p: "chip", x: 66, y: 106, w: 48, h: 28, label: "#14", size: 10, anim: {preset: "fadein", at: 0.615}}
+      - {p: "chip", x: 120, y: 106, w: 48, h: 28, label: "#15", size: 10, anim: {preset: "fadein", at: 0.66}}
+      - {p: "chip", x: 174, y: 106, w: 48, h: 28, label: "#16", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.705}}
+      - {p: "chip", x: 228, y: 106, w: 48, h: 28, label: "#17", size: 10, anim: {preset: "fadein", at: 0.75}}
+      - {p: "chip", x: 282, y: 106, w: 48, h: 28, label: "#18", size: 10, anim: {preset: "fadein", at: 0.795}}
+      - {p: "cross", x: 54, y: 32, r: 6, anim: {preset: "fadein", at: 0.06}}
+      - {p: "cross", x: 108, y: 32, r: 6, anim: {preset: "fadein", at: 0.105}}
+      - {p: "cross", x: 162, y: 32, r: 6, anim: {preset: "fadein", at: 0.15}}
+      - {p: "cross", x: 216, y: 32, r: 6, anim: {preset: "fadein", at: 0.195}}
+      - {p: "cross", x: 270, y: 32, r: 6, anim: {preset: "fadein", at: 0.24}}
+      - {p: "cross", x: 324, y: 32, r: 6, anim: {preset: "fadein", at: 0.285}}
+      - {p: "cross", x: 54, y: 70, r: 6, anim: {preset: "fadein", at: 0.33}}
+      - {p: "cross", x: 108, y: 70, r: 6, anim: {preset: "fadein", at: 0.375}}
+      - {p: "cross", x: 162, y: 70, r: 6, anim: {preset: "fadein", at: 0.42}}
+      - {p: "cross", x: 216, y: 70, r: 6, anim: {preset: "fadein", at: 0.465}}
+      - {p: "cross", x: 270, y: 70, r: 6, anim: {preset: "fadein", at: 0.51}}
+      - {p: "cross", x: 324, y: 70, r: 6, anim: {preset: "fadein", at: 0.555}}
+      - {p: "cross", x: 54, y: 108, r: 6, anim: {preset: "fadein", at: 0.6}}
+      - {p: "cross", x: 108, y: 108, r: 6, anim: {preset: "fadein", at: 0.645}}
+      - {p: "cross", x: 162, y: 108, r: 6, anim: {preset: "fadein", at: 0.69}}
+      - {p: "cross", x: 270, y: 108, r: 6, anim: {preset: "fadein", at: 0.78}}
+      - {p: "cross", x: 324, y: 108, r: 6, anim: {preset: "fadein", at: 0.825}}
+      - {p: "check", x: 216, y: 108, r: 7, anim: {preset: "fadein", at: 0.735}}
+      - {p: "text", x: 330, y: 160, label: "simple, sure, slow", size: 11, tone: "accent", weight: 700, anchor: "end", anim: {preset: "fadein", at: 0.85}}
+
+- id: hash-map
+  term: hash map
+  def: A key-value store that turns each key into a slot number with a hash function, so lookups take about the same time no matter how big it gets.
+  scenario: For each of 50,000 orders you look up the customer by scanning a 50,000-item list. Storing customers by ID instead makes each lookup instant.
+  long: Put the items in a structure where I can jump straight to one by its key, instead of searching the whole list each time.
+  prompt: '"Build a hash map of users by id first, then do the join in one pass instead of the nested loop."'
+  contrast: <b>vs array:</b> an array finds things by position (0, 1, 2…). A hash map finds them by key ("alice"), in about the same time.
+  related: [hash-collision, big-o-notation, bloom-filter]
+  art:
+    kind: "flow"
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: "k", label: "\"alice\"", x: 6, y: 70, w: 74, shape: "pill"}
+      - {id: "h", label: "hash()", x: 112, y: 70, w: 72, tone: "ink"}
+      - {id: "b0", label: "[0]", x: 224, y: 8, w: 110, h: 26, size: 10}
+      - {id: "b1", label: "[1]", x: 224, y: 42, w: 110, h: 26, size: 10}
+      - {id: "b2", label: "[2]", x: 224, y: 76, w: 110, h: 26, size: 10}
+      - {id: "b3", label: "[3]  alice → 42", x: 224, y: 110, w: 110, h: 26, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.45}}
+      - {id: "b4", label: "[4]", x: 224, y: 144, w: 110, h: 26, size: 10}
+    edges:
+      - {from: "k", to: "h", dots: 1}
+      - {from: "h", to: "b3", dots: 1, label: "3", lx: -4, ly: -6}
+    notes:
+      - {x: 8, y: 150, text: "key → slot number", size: 10}
+      - {x: 8, y: 166, text: "→ straight to it", size: 10}
+
+- id: hash-collision
+  term: hash collision
+  def: Two different keys hash to the same slot, so the structure has to store both there and tell them apart.
+  scenario: '''alice'' and ''zed'' both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
+  long: Two keys ended up with the same hash, so they share a slot; we need a way to keep both and check which one we actually want.
+  prompt: '"Check how the custom hash handles collisions; I suspect lots of keys land in the same bucket."'
+  related: [hash-map, consistent-hashing, bloom-filter]
+  art:
+    kind: "flow"
+    h: 180
+    L: 2.6
+    nodes:
+      - {id: "a", label: "\"alice\"", x: 4, y: 30, w: 66, h: 32, shape: "pill"}
+      - {id: "z", label: "\"zed\"", x: 4, y: 110, w: 66, h: 32, shape: "pill"}
+      - {id: "h", label: "hash()", x: 100, y: 70, w: 66, h: 34, tone: "ink"}
+      - {id: "b0", label: "[0]", x: 198, y: 8, w: 40, h: 26, size: 10}
+      - {id: "b1", label: "[1]", x: 198, y: 42, w: 40, h: 26, size: 10}
+      - {id: "b2", label: "[2]", x: 198, y: 76, w: 40, h: 26, size: 10}
+      - {id: "b3", label: "[3]", x: 198, y: 110, w: 40, h: 26, size: 10, tone: "red", anim: {preset: "pulse"}}
+      - {id: "b4", label: "[4]", x: 198, y: 144, w: 40, h: 26, size: 10}
+      - {id: "c1", label: "alice", x: 262, y: 110, w: 70, h: 26, size: 10, tone: "accent", stroke: "accent"}
+      - {id: "c2", label: "zed", x: 262, y: 144, w: 70, h: 26, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.4}}
+    edges:
+      - {from: "a", to: "h", dots: 1}
+      - {from: "z", to: "h", dots: 1}
+      - {from: "h", to: "b3", dots: 1, dot_tone: "red"}
+      - {from: "b3", to: "c1"}
+      - {from: "c1", to: "c2"}
+    notes:
+      - {x: 100, y: 170, text: "both → slot 3", tone: "red", weight: 700, size: 11}
+
+- id: linked-list
+  term: linked list
+  def: A sequence where each item holds a pointer to the next, so inserting is cheap but reaching item n means walking from the start.
+  scenario: To get the 4th item you start at the head and follow next, next, next. Inserting in the middle only rewires two pointers.
+  long: A chain of items each pointing to the next one, rather than all sitting side by side in memory with numbered positions.
+  prompt: '"Use an array here, not a linked list; we index by position constantly and never insert in the middle."'
+  contrast: <b>vs array:</b> an array jumps straight to item n but must shift everything to insert. A linked list inserts cheaply but must walk to item n.
+  related: [stack, queue, lru-cache]
+  art:
+    kind: "scene"
+    h: 190
+    L: 4
+    els:
+      - {p: "text", x: 8, y: 18, label: "array", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 14, y: 26, w: 40, h: 30, label: "0", stroke: "line"}
+      - {p: "box", x: 58, y: 26, w: 40, h: 30, label: "1", stroke: "line"}
+      - {p: "box", x: 102, y: 26, w: 40, h: 30, label: "2", stroke: "line"}
+      - {p: "box", x: 146, y: 26, w: 40, h: 30, label: "3", stroke: "line"}
+      - {p: "box", x: 190, y: 26, w: 40, h: 30, label: "4", stroke: "line"}
+      - {p: "box", x: 234, y: 26, w: 40, h: 30, label: "5", stroke: "line"}
+      - {p: "path", d: "M34 62 Q90 86 146 62", tone: "accent", sw: 2.5, anim: {preset: "fadein", at: 0.1}}
+      - {p: "box", x: 146, y: 26, w: 40, h: 30, label: "3", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {p: "text", x: 200, y: 80, label: "jump straight to [3]", size: 10, tone: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {p: "text", x: 8, y: 112, label: "linked list", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 14, y: 124, w: 44, h: 30, label: "0"}
+      - {p: "box", x: 86, y: 124, w: 44, h: 30, label: "1"}
+      - {p: "box", x: 158, y: 124, w: 44, h: 30, label: "2"}
+      - {p: "box", x: 230, y: 124, w: 44, h: 30, label: "3"}
+      - {p: "arrow", x: 58, y: 139, x2: 84, y2: 139}
+      - {p: "arrow", x: 130, y: 139, x2: 156, y2: 139}
+      - {p: "arrow", x: 202, y: 139, x2: 228, y2: 139}
+      - {p: "arrow", x: 274, y: 139, x2: 300, y2: 139, tone: "muted"}
+      - {p: "text", x: 304, y: 143, label: "null", size: 9, tone: "muted"}
+      - {p: "box", x: 14, y: 124, w: 44, h: 30, label: "0", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {p: "box", x: 86, y: 124, w: 44, h: 30, label: "1", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.28}}
+      - {p: "box", x: 158, y: 124, w: 44, h: 30, label: "2", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.46}}
+      - {p: "box", x: 230, y: 124, w: 44, h: 30, label: "3", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.64}}
+      - {p: "text", x: 14, y: 176, label: "walk: 0 → 1 → 2 → 3", size: 10, tone: "muted", anim: {preset: "fadein", at: 0.1}}
+
+- id: stack
+  term: stack (LIFO)
+  def: 'A pile where the last item added is the first one taken off: push on top, pop from the top.'
+  scenario: 'Undo history: you type A, then B, then C. Pressing undo removes C first, then B, never A before them.'
+  long: Keep a pile where I always take back the most recent thing I put on, like a stack of plates.
+  prompt: '"Track the open brackets with a stack and pop when you hit a closing one."'
+  contrast: <b>vs queue:</b> a stack serves the newest item first (last in, first out). A queue serves the oldest first (first in, first out).
+  related: [queue, deque, recursion]
+  art:
+    kind: "scene"
+    h: 180
+    L: 6
+    els:
+      - {p: "path", d: "M120 40 L120 160 L220 160 L220 40", tone: "ink", sw: 2.5}
+      - {p: "box", x: 130, y: 124, w: 80, h: 30, label: "A", fill: "muted", anim: {preset: "fadein", at: 0.05}}
+      - {p: "box", x: 130, y: 90, w: 80, h: 30, label: "B", fill: "muted", anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 130, y: 56, w: 80, h: 30, label: "C", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.35}}
+      - {p: "box", x: 130, y: 56, w: 80, h: 30, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.6}}
+      - {p: "box", x: 250, y: 30, w: 60, h: 30, label: "C", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.6}}
+      - {p: "arrow", x: 60, y: 22, x2: 120, y2: 50, tone: "accent", anim: {preset: "flash", delay: -4.2}}
+      - {p: "text", x: 30, y: 18, label: "push", size: 11, tone: "accent", weight: 700}
+      - {p: "arrow", x: 210, y: 50, x2: 250, y2: 28, tone: "accent", anim: {preset: "fadein", at: 0.6}}
+      - {p: "text", x: 260, y: 20, label: "pop", size: 11, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.6}}
+      - {p: "text", x: 14, y: 110, label: "last in,", size: 11, tone: "ink"}
+      - {p: "text", x: 14, y: 126, label: "first out", size: 11, tone: "ink"}
+
+- id: queue
+  term: queue (FIFO)
+  def: 'A line where items leave in the order they arrived: add at the back, take from the front.'
+  scenario: 'Print jobs: whoever sent first gets printed first, and new jobs join the end of the line.'
+  long: Handle these in the order they came in, oldest first, like people waiting in line.
+  prompt: '"Put incoming jobs in a FIFO queue so they''re processed in arrival order."'
+  contrast: <b>vs stack:</b> a queue serves the oldest item first. A stack serves the newest first.
+  related: [stack, deque, priority-queue]
+  art:
+    kind: "scene"
+    h: 150
+    L: 4
+    els:
+      - {p: "line", x: 60, y: 52, x2: 280, y2: 52, tone: "line"}
+      - {p: "line", x: 60, y: 98, x2: 280, y2: 98, tone: "line"}
+      - {p: "box", x: 268, y: 60, w: 30, h: 30, label: "A", fill: "accent", stroke: "accent", anim: {preset: "move", dx: -220, hold: 0, ease: "linear", L: 4, delay: -3.6}}
+      - {p: "box", x: 268, y: 60, w: 30, h: 30, label: "B", fill: "white", stroke: "ink", anim: {preset: "move", dx: -220, hold: 0, ease: "linear", L: 4, delay: -2.6}}
+      - {p: "box", x: 268, y: 60, w: 30, h: 30, label: "C", fill: "white", stroke: "ink", anim: {preset: "move", dx: -220, hold: 0, ease: "linear", L: 4, delay: -1.6}}
+      - {p: "box", x: 268, y: 60, w: 30, h: 30, label: "D", fill: "white", stroke: "ink", anim: {preset: "move", dx: -220, hold: 0, ease: "linear", L: 4, delay: -0.6}}
+      - {p: "arrow", x: 330, y: 75, x2: 300, y2: 75, tone: "muted"}
+      - {p: "text", x: 330, y: 120, label: "enqueue at the back", size: 10, tone: "muted", anchor: "end"}
+      - {p: "arrow", x: 44, y: 75, x2: 10, y2: 75, tone: "accent"}
+      - {p: "text", x: 10, y: 120, label: "dequeue the oldest", size: 10, tone: "accent"}
+      - {p: "text", x: 170, y: 30, label: "first in, first out", size: 12, tone: "ink", anchor: "middle"}
+
+- id: deque
+  term: deque
+  def: 'A double-ended queue: you can add or remove items cheaply at both the front and the back.'
+  scenario: A sliding-window maximum keeps candidates in a line, dropping stale ones from the front and weaker ones from the back.
+  long: A list I can push to and pop from at either end quickly, not just one end.
+  prompt: '"Use a deque for the recent-items buffer so trimming from the front is O(1)."'
+  related: [queue, stack, sliding-window]
+  art:
+    kind: "scene"
+    h: 150
+    L: 5
+    els:
+      - {p: "box", x: 100, y: 56, w: 44, h: 34, label: "B"}
+      - {p: "box", x: 148, y: 56, w: 44, h: 34, label: "C"}
+      - {p: "box", x: 196, y: 56, w: 44, h: 34, label: "D"}
+      - {p: "box", x: 52, y: 56, w: 44, h: 34, label: "A", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.15}}
+      - {p: "box", x: 244, y: 56, w: 44, h: 34, label: "E", fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.4}}
+      - {p: "box", x: 52, y: 56, w: 44, h: 34, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.65}}
+      - {p: "box", x: 244, y: 56, w: 44, h: 34, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.82}}
+      - {p: "arrow", x: 8, y: 64, x2: 44, y2: 64, tone: "accent"}
+      - {p: "arrow", x: 44, y: 82, x2: 8, y2: 82, tone: "accent"}
+      - {p: "arrow", x: 332, y: 64, x2: 296, y2: 64, tone: "accent"}
+      - {p: "arrow", x: 296, y: 82, x2: 332, y2: 82, tone: "accent"}
+      - {p: "text", x: 10, y: 46, label: "front", size: 10, tone: "ink", weight: 700}
+      - {p: "text", x: 330, y: 46, label: "back", size: 10, tone: "ink", weight: 700, anchor: "end"}
+      - {p: "text", x: 170, y: 124, label: "push or pop at either end", size: 11, tone: "ink", anchor: "middle"}
+
+- id: priority-queue
+  term: priority queue (heap)
+  def: A queue that always hands out the most urgent item next, usually built on a heap so adding and taking are both fast.
+  scenario: Tasks arrive with urgency 5, 2, 9, 1. The scheduler always takes the 1 first, no matter that it arrived last.
+  long: Keep the items so I can always grab the smallest (or most urgent) one quickly, instead of re-sorting the whole list every time.
+  prompt: '"Use a min-heap priority queue for the timers so the next one due is always on top."'
+  contrast: <b>vs queue:</b> a queue serves by arrival time. A priority queue serves by priority.
+  related: [queue, shortest-path, greedy-algorithm]
+  art:
+    kind: "scene"
+    h: 180
+    L: 5
+    els:
+      - {p: "text", x: 10, y: 20, label: "arrived", size: 10, tone: "muted", weight: 700}
+      - {p: "chip", x: 10, y: 28, w: 26, h: 22, label: "5", size: 10, anim: {preset: "fadein", at: 0.05}}
+      - {p: "chip", x: 40, y: 28, w: 26, h: 22, label: "2", size: 10, anim: {preset: "fadein", at: 0.15}}
+      - {p: "chip", x: 70, y: 28, w: 26, h: 22, label: "9", size: 10, anim: {preset: "fadein", at: 0.25}}
+      - {p: "chip", x: 100, y: 28, w: 26, h: 22, label: "1", size: 10, anim: {preset: "fadein", at: 0.35}}
+      - {p: "line", x: 170, y: 64, x2: 130, y2: 104, tone: "line"}
+      - {p: "line", x: 170, y: 64, x2: 210, y2: 104, tone: "line"}
+      - {p: "line", x: 130, y: 104, x2: 104, y2: 144, tone: "line"}
+      - {p: "dot", x: 130, y: 104, r: 16, tone: "line"}
+      - {p: "dot", x: 210, y: 104, r: 16, tone: "line"}
+      - {p: "dot", x: 104, y: 144, r: 16, tone: "line"}
+      - {p: "dot", x: 170, y: 64, r: 16, tone: "accent", anim: {preset: "pulse", L: 1.2}}
+      - {p: "text", x: 170, y: 69, label: "1", size: 13, tone: "white", weight: 700, anchor: "middle"}
+      - {p: "text", x: 130, y: 109, label: "2", size: 13, tone: "ink", weight: 700, anchor: "middle"}
+      - {p: "text", x: 210, y: 109, label: "5", size: 13, tone: "ink", weight: 700, anchor: "middle"}
+      - {p: "text", x: 104, y: 149, label: "9", size: 13, tone: "ink", weight: 700, anchor: "middle"}
+      - {p: "arrow", x: 192, y: 56, x2: 262, y2: 40, tone: "accent", anim: {preset: "fadein", at: 0.5}}
+      - {p: "chip", x: 266, y: 26, w: 56, h: 26, label: "1 next", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+      - {p: "text", x: 330, y: 168, label: "smallest on top, not oldest", size: 10, tone: "ink", anchor: "end"}
+
+- id: ring-buffer
+  term: ring buffer
+  def: A fixed-size buffer whose write position wraps around to the start, so the newest data overwrites the oldest.
+  scenario: 'Keep the last 1,000 log lines in memory for a crash report: line 1,001 overwrites line 1, and memory use never grows.'
+  long: 'A fixed-length array used in a circle: when it''s full, new items replace the oldest ones instead of the buffer growing.'
+  prompt: '"Keep the last 500 events in a ring buffer so the debug overlay has bounded memory."'
+  contrast: <b>vs queue:</b> a growing queue keeps everything until it's consumed. A ring buffer has a fixed size and drops (overwrites) the oldest when full.
+  related: [queue, sliding-window, backpressure]
+  alt: Eight slots in a circle; a pointer goes round filling them, then overwrites the oldest.
+  art:
+    kind: "scene"
+    h: 180
+    L: 8
+    els:
+      - {p: "box", x: 128, y: 20, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 161, y: 53, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 161, y: 101, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 128, y: 134, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 80, y: 134, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 47, y: 101, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 47, y: 53, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 80, y: 20, w: 32, h: 26, stroke: "line"}
+      - {p: "box", x: 128, y: 20, w: 32, h: 26, label: "1", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.037}}
+      - {p: "box", x: 161, y: 53, w: 32, h: 26, label: "2", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {p: "box", x: 161, y: 101, w: 32, h: 26, label: "3", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.163}}
+      - {p: "box", x: 128, y: 134, w: 32, h: 26, label: "4", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.225}}
+      - {p: "box", x: 80, y: 134, w: 32, h: 26, label: "5", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.287}}
+      - {p: "box", x: 47, y: 101, w: 32, h: 26, label: "6", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.35}}
+      - {p: "box", x: 47, y: 53, w: 32, h: 26, label: "7", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.412}}
+      - {p: "box", x: 80, y: 20, w: 32, h: 26, label: "8", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.475}}
+      - {p: "box", x: 128, y: 20, w: 32, h: 26, label: "9", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.537}}
+      - {p: "box", x: 161, y: 53, w: 32, h: 26, label: "10", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.6}}
+      - {p: "box", x: 161, y: 101, w: 32, h: 26, label: "11", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.662}}
+      - {p: "box", x: 128, y: 134, w: 32, h: 26, label: "12", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.725}}
+      - {p: "box", x: 80, y: 134, w: 32, h: 26, label: "13", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.787}}
+      - {p: "box", x: 47, y: 101, w: 32, h: 26, label: "14", size: 10, fill: "ink", stroke: "ink", anim: {preset: "fadein", at: 0.85}}
+      - {p: "path", d: "M94 74 A30 30 0 1 1 100 112", tone: "accent", sw: 2.5}
+      - {p: "path", d: "M89 103 L100 112 L103 99", tone: "accent", sw: 2.5}
+      - {p: "ring", x: 144, y: 33, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -0.1}}
+      - {p: "ring", x: 144, y: 33, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -4.1}}
+      - {p: "ring", x: 177, y: 66, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -7.6}}
+      - {p: "ring", x: 177, y: 66, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -3.6}}
+      - {p: "ring", x: 177, y: 114, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -7.1}}
+      - {p: "ring", x: 177, y: 114, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -3.1}}
+      - {p: "ring", x: 144, y: 147, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -6.6}}
+      - {p: "ring", x: 144, y: 147, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -2.6}}
+      - {p: "ring", x: 96, y: 147, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -6.1}}
+      - {p: "ring", x: 96, y: 147, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -2.1}}
+      - {p: "ring", x: 63, y: 114, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -5.6}}
+      - {p: "ring", x: 63, y: 114, r: 19, tone: "ink", sw: 2.5, anim: {preset: "flash", delay: -1.6}}
+      - {p: "ring", x: 63, y: 66, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -5.1}}
+      - {p: "ring", x: 96, y: 33, r: 19, tone: "accent", sw: 2.5, anim: {preset: "flash", delay: -4.6}}
+      - {p: "text", x: 212, y: 40, label: "writes go", size: 11, tone: "accent", weight: 700}
+      - {p: "text", x: 212, y: 56, label: "round and round", size: 11, tone: "accent", weight: 700}
+      - {p: "text", x: 212, y: 96, label: "full? overwrite", size: 11, tone: "ink", weight: 700}
+      - {p: "text", x: 212, y: 112, label: "the oldest", size: 11, tone: "ink", weight: 700}
+      - {p: "text", x: 212, y: 150, label: "fixed size,", size: 10, tone: "muted"}
+      - {p: "text", x: 212, y: 164, label: "never grows", size: 10, tone: "muted"}
+
+- id: lru-cache
+  term: LRU cache
+  def: A fixed-size cache that, when full, evicts the entry that hasn't been used for the longest time.
+  scenario: The thumbnail cache holds 500 images. Viewing one moves it to the front; when a new one arrives, the image nobody has looked at for longest gets dropped.
+  long: Cache with a size limit that throws out whatever was used least recently when it needs room for something new.
+  prompt: '"Wrap the resolver in an LRU cache capped at 1,000 entries so memory stays bounded."'
+  contrast: <b>vs LFU:</b> LRU evicts what was used longest ago. LFU (least frequently used) evicts what was used the fewest times.
+  related: [cache-hit-and-miss, cache-invalidation, hash-map]
+  art:
+    kind: "scene"
+    h: 186
+    L: 6
+    els:
+      - {p: "text", x: 96, y: 16, label: "most recent", size: 9, tone: "accent", weight: 700}
+      - {p: "text", x: 274, y: 16, label: "least recent", size: 9, tone: "muted", anchor: "middle"}
+      - {p: "text", x: 10, y: 47, label: "start", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 96, y: 26, w: 44, h: 32, label: "A", size: 13, fill: "white", stroke: "ink"}
+      - {p: "box", x: 146, y: 26, w: 44, h: 32, label: "B", size: 13, fill: "white", stroke: "ink"}
+      - {p: "box", x: 196, y: 26, w: 44, h: 32, label: "C", size: 13, fill: "white", stroke: "ink"}
+      - {p: "box", x: 246, y: 26, w: 44, h: 32, label: "D", size: 13, fill: "white", stroke: "ink"}
+      - {p: "text", x: 10, y: 93, label: "use C", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 96, y: 72, w: 44, h: 32, label: "C", size: 13, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 146, y: 72, w: 44, h: 32, label: "A", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 196, y: 72, w: 44, h: 32, label: "B", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 246, y: 72, w: 44, h: 32, label: "D", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+      - {p: "text", x: 10, y: 139, label: "add E", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 96, y: 118, w: 44, h: 32, label: "E", size: 13, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 146, y: 118, w: 44, h: 32, label: "C", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 196, y: 118, w: 44, h: 32, label: "A", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 246, y: 118, w: 44, h: 32, label: "B", size: 13, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 300, y: 118, w: 34, h: 32, label: "D", size: 13, fill: "red", stroke: "red", anim: {preset: "fadein", at: 0.65}}
+      - {p: "text", x: 317, y: 164, label: "evicted", size: 9, tone: "red", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.65}}
+      - {p: "text", x: 10, y: 178, label: "capacity 4: full? drop the one unused longest", size: 10, tone: "ink"}
+
+- id: bloom-filter
+  term: Bloom filter
+  def: A tiny bit array that answers "definitely not in the set" or "maybe in the set", trading occasional false positives for very little memory.
+  scenario: Before hitting the disk to look up a key, you check a few kilobytes of bits. If they say no, you skip the disk read entirely.
+  long: A compact structure that can tell me for sure an item is absent, or that it's probably present so I should do the real lookup.
+  prompt: '"Put a Bloom filter in front of the store so lookups for missing keys skip the disk read."'
+  contrast: <b>vs hash set:</b> a hash set gives exact answers but stores every item. A Bloom filter stores only bits and can say "maybe" for things that were never added.
+  related: [hash-map, time-space-tradeoff, cache-hit-and-miss]
+  source: Burton H. Bloom, 1970.
+  art:
+    kind: "scene"
+    h: 170
+    L: 6
+    els:
+      - {p: "chip", x: 14, y: 8, w: 70, h: 26, label: "add \"cat\"", size: 10, fill: "accent", stroke: "accent"}
+      - {p: "box", x: 14, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 26, y: 114, label: "0", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 40, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 52, y: 114, label: "1", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 66, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 78, y: 114, label: "2", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 92, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 104, y: 114, label: "3", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 118, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 130, y: 114, label: "4", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 144, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 156, y: 114, label: "5", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 170, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 182, y: 114, label: "6", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 196, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 208, y: 114, label: "7", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 222, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 234, y: 114, label: "8", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 248, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 260, y: 114, label: "9", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 274, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 286, y: 114, label: "10", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 300, y: 74, w: 24, h: 28, label: "0", size: 11, stroke: "line"}
+      - {p: "text", x: 312, y: 114, label: "11", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "arrow", x: 50, y: 36, x2: 78, y2: 70, tone: "accent", anim: {preset: "fadein", at: 0.08}}
+      - {p: "box", x: 66, y: 74, w: 24, h: 28, label: "1", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.12}}
+      - {p: "arrow", x: 50, y: 36, x2: 156, y2: 70, tone: "accent", anim: {preset: "fadein", at: 0.16}}
+      - {p: "box", x: 144, y: 74, w: 24, h: 28, label: "1", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.2}}
+      - {p: "arrow", x: 50, y: 36, x2: 260, y2: 70, tone: "accent", anim: {preset: "fadein", at: 0.24}}
+      - {p: "box", x: 248, y: 74, w: 24, h: 28, label: "1", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.28}}
+      - {p: "chip", x: 236, y: 8, w: 92, h: 26, label: "has \"dog\"?", size: 10, anim: {preset: "fadein", at: 0.45}}
+      - {p: "arrow", x: 282, y: 36, x2: 156, y2: 70, tone: "ink", dashed: true, anim: {preset: "fadein", at: 0.5}}
+      - {p: "arrow", x: 282, y: 36, x2: 286, y2: 70, tone: "ink", dashed: true, anim: {preset: "fadein", at: 0.58}}
+      - {p: "cross", x: 286, y: 136, r: 9, anim: {preset: "fadein", at: 0.66}}
+      - {p: "text", x: 14, y: 140, label: "bit 10 is 0 → definitely not in the set", size: 10, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.66}}
+      - {p: "text", x: 14, y: 160, label: "all 1s would only mean maybe", size: 10, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.75}}
+
+- id: binary-search
+  term: binary search
+  def: Finding an item in a sorted list by checking the middle and throwing away the half it can't be in, again and again.
+  scenario: 'To find a name in a sorted list of a million, you check the middle, then the middle of the right half, and so on: about 20 looks instead of a million.'
+  long: Since the list is sorted, check the middle item and keep only the half where the answer must be; repeat until found.
+  prompt: '"The array is sorted, so use binary search instead of a linear scan."'
+  contrast: <b>vs linear search:</b> linear search checks items one by one and works on any list. Binary search needs the list sorted but takes about log₂ n looks.
+  related: [big-o-notation, binary-search-tree, two-pointers]
+  art:
+    kind: "scene"
+    h: 180
+    L: 7
+    els:
+      - {p: "text", x: 10, y: 18, label: "find 35 in a sorted list", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 18, y: 50, w: 32, h: 32, label: "3", size: 12}
+      - {p: "text", x: 34, y: 96, label: "0", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 52, y: 50, w: 32, h: 32, label: "8", size: 12}
+      - {p: "text", x: 68, y: 96, label: "1", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 86, y: 50, w: 32, h: 32, label: "12", size: 12}
+      - {p: "text", x: 102, y: 96, label: "2", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 120, y: 50, w: 32, h: 32, label: "17", size: 12}
+      - {p: "text", x: 136, y: 96, label: "3", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 154, y: 50, w: 32, h: 32, label: "21", size: 12}
+      - {p: "text", x: 170, y: 96, label: "4", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 188, y: 50, w: 32, h: 32, label: "26", size: 12}
+      - {p: "text", x: 204, y: 96, label: "5", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 222, y: 50, w: 32, h: 32, label: "30", size: 12}
+      - {p: "text", x: 238, y: 96, label: "6", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 256, y: 50, w: 32, h: 32, label: "35", size: 12}
+      - {p: "text", x: 272, y: 96, label: "7", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "box", x: 290, y: 50, w: 32, h: 32, label: "41", size: 12}
+      - {p: "text", x: 306, y: 96, label: "8", size: 8, tone: "muted", anchor: "middle"}
+      - {p: "ring", x: 170, y: 66, r: 22, tone: "accent", sw: 3, anim: {preset: "flash", delay: -6.51}}
+      - {p: "text", x: 170, y: 42, label: "mid", size: 9, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "flash", delay: -6.51}}
+      - {p: "box", x: 18, y: 50, w: 32, h: 32, label: "3", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.26}}
+      - {p: "box", x: 52, y: 50, w: 32, h: 32, label: "8", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.26}}
+      - {p: "box", x: 86, y: 50, w: 32, h: 32, label: "12", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.26}}
+      - {p: "box", x: 120, y: 50, w: 32, h: 32, label: "17", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.26}}
+      - {p: "box", x: 154, y: 50, w: 32, h: 32, label: "21", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.26}}
+      - {p: "text", x: 18, y: 124, label: "1. 21 < 35 → drop left", size: 10, tone: "ink", anim: {preset: "fadein", at: 0.13}}
+      - {p: "ring", x: 238, y: 66, r: 22, tone: "accent", sw: 3, anim: {preset: "flash", delay: -4.55}}
+      - {p: "text", x: 238, y: 42, label: "mid", size: 9, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "flash", delay: -4.55}}
+      - {p: "box", x: 188, y: 50, w: 32, h: 32, label: "26", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.54}}
+      - {p: "box", x: 222, y: 50, w: 32, h: 32, label: "30", size: 12, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.54}}
+      - {p: "text", x: 18, y: 140, label: "2. 30 < 35 → drop left", size: 10, tone: "ink", anim: {preset: "fadein", at: 0.41}}
+      - {p: "ring", x: 272, y: 66, r: 22, tone: "accent", sw: 3, anim: {preset: "flash", delay: -2.73}}
+      - {p: "text", x: 272, y: 42, label: "mid", size: 9, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "flash", delay: -2.73}}
+      - {p: "text", x: 18, y: 156, label: "3. 35 found", size: 10, tone: "accent", anim: {preset: "fadein", at: 0.67}}
+      - {p: "box", x: 256, y: 50, w: 32, h: 32, label: "35", size: 12, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.68}}
+      - {p: "text", x: 330, y: 172, label: "3 looks, not 8", size: 11, tone: "accent", weight: 700, anchor: "end", anim: {preset: "fadein", at: 0.72}}
+
+- id: binary-search-tree
+  term: binary search tree
+  def: A tree where everything in a node's left branch is smaller and everything in its right branch is larger, so a search goes down one path.
+  scenario: 'To find 60 you start at 50: bigger, go right to 70: smaller, go left, found. Three stops among seven values.'
+  long: Store items in a branching structure sorted so that at each step you know whether to go left or right, instead of checking everything.
+  prompt: '"Store the intervals in a balanced binary search tree so range lookups don''t scan the whole list."'
+  related: [balanced-tree, binary-search, trie]
+  art:
+    kind: "flow"
+    h: 190
+    L: 5
+    nodes:
+      - {id: "n50", label: "50", x: 152, y: 8, w: 36, h: 36, shape: "circle"}
+      - {id: "n30", label: "30", x: 82, y: 62, w: 36, h: 36, shape: "circle"}
+      - {id: "n70", label: "70", x: 222, y: 62, w: 36, h: 36, shape: "circle"}
+      - {id: "n20", label: "20", x: 40, y: 116, w: 36, h: 36, shape: "circle"}
+      - {id: "n40", label: "40", x: 124, y: 116, w: 36, h: 36, shape: "circle"}
+      - {id: "n60", label: "60", x: 180, y: 116, w: 36, h: 36, shape: "circle"}
+      - {id: "n80", label: "80", x: 264, y: 116, w: 36, h: 36, shape: "circle"}
+      - {id: "n50h", label: "50", x: 152, y: 8, w: 36, h: 36, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {id: "n70h", label: "70", x: 222, y: 62, w: 36, h: 36, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.35}}
+      - {id: "n60h", label: "60", x: 180, y: 116, w: 36, h: 36, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.6}}
+    edges:
+      - {from: "n50", to: "n30", nohead: true}
+      - {from: "n50", to: "n70", dots: 1, tone: "accent", dur: 5}
+      - {from: "n30", to: "n20", nohead: true}
+      - {from: "n30", to: "n40", nohead: true}
+      - {from: "n70", to: "n60", dots: 1, tone: "accent", dur: 5}
+      - {from: "n70", to: "n80", nohead: true}
+    notes:
+      - {x: 8, y: 20, text: "find 60", tone: "ink", weight: 700, size: 11}
+      - {x: 170, y: 180, text: "smaller → left · bigger → right", anchor: "middle", size: 10}
+
+- id: balanced-tree
+  term: self-balancing tree
+  def: A search tree that reshapes itself on insert and delete so no branch gets much deeper than another, keeping lookups fast.
+  scenario: Inserting already-sorted IDs into a plain search tree builds one long chain. A balanced tree rotates as it goes and stays a few levels deep.
+  long: Keep the tree evenly shaped as items go in, so it never degrades into a long list where searches get slow.
+  prompt: '"Inserts arrive sorted, so use a self-balancing tree or the lookups degrade to linear."'
+  contrast: <b>vs plain binary search tree:</b> a plain tree's shape depends on insert order and can become a chain. A balanced tree guarantees about log n depth.
+  related: [binary-search-tree, database-index, big-o-notation]
+  source: AVL tree (Adelson-Velsky and Landis, 1962); red-black and B-trees are other common kinds.
+  art:
+    kind: "split"
+    title_tones: ["red", "accent"]
+    panels:
+      - kind: "flow"
+        title: "sorted inserts, plain tree"
+        h: 230
+        L: 4
+        nodes:
+          - {id: "c0", label: "10", x: 30, y: 10, w: 50, h: 50, shape: "circle", size: 20}
+          - {id: "c1", label: "20", x: 96, y: 62, w: 50, h: 50, shape: "circle", size: 20, anim: {preset: "fadein", at: 0.3}}
+          - {id: "c2", label: "30", x: 162, y: 114, w: 50, h: 50, shape: "circle", size: 20, anim: {preset: "fadein", at: 0.5}}
+          - {id: "c3", label: "40", x: 228, y: 166, w: 50, h: 50, shape: "circle", size: 20, anim: {preset: "fadein", at: 0.7}}
+        edges:
+          - {from: "c0", to: "c1", nohead: true}
+          - {from: "c1", to: "c2", nohead: true}
+          - {from: "c2", to: "c3", nohead: true}
+        notes:
+          - {x: 330, y: 60, text: "4 deep", anchor: "end", size: 22, tone: "red", weight: 700}
+      - kind: "flow"
+        title: "balanced"
+        h: 230
+        L: 4
+        nodes:
+          - {id: "r", label: "20", x: 140, y: 30, w: 56, h: 56, shape: "circle", size: 20, tone: "accent", stroke: "accent", anim: {preset: "pop", L: 4}}
+          - {id: "a", label: "10", x: 50, y: 130, w: 56, h: 56, shape: "circle", size: 20}
+          - {id: "b", label: "30", x: 230, y: 130, w: 56, h: 56, shape: "circle", size: 20}
+          - {id: "c", label: "40", x: 290, y: 210, w: 40, h: 40, shape: "circle", size: 18, anim: {preset: "fadein", at: 0.5}}
+        edges:
+          - {from: "r", to: "a", nohead: true}
+          - {from: "r", to: "b", nohead: true}
+          - {from: "b", to: "c", nohead: true}
+        notes:
+          - {x: 4, y: 220, text: "stays shallow", size: 22, tone: "accent", weight: 700}
+
+- id: trie
+  term: trie (prefix tree)
+  def: A tree that stores words letter by letter, so all words sharing a prefix share a path; ideal for autocomplete.
+  scenario: 'As the user types "ca", you walk c → a and instantly list everything below it: car, cart, cat.'
+  long: Store the words as a tree of letters so I can find every word that starts with what's been typed without scanning the whole list.
+  prompt: '"Load the command names into a trie so autocomplete on each keystroke is instant."'
+  related: [binary-search-tree, hash-map, breadth-first-search]
+  source: Named by Edward Fredkin (1960), from "retrieval".
+  art:
+    kind: "flow"
+    h: 230
+    L: 5
+    nodes:
+      - {id: "root", label: "", x: 150, y: 4, w: 34, h: 34, shape: "circle", size: 13}
+      - {id: "c", label: "c", x: 150, y: 48, w: 34, h: 34, shape: "circle", size: 13}
+      - {id: "a", label: "a", x: 150, y: 92, w: 34, h: 34, shape: "circle", size: 13}
+      - {id: "r", label: "r", x: 96, y: 136, w: 34, h: 34, shape: "circle", size: 13, stroke: "accent"}
+      - {id: "t", label: "t", x: 204, y: 136, w: 34, h: 34, shape: "circle", size: 13, stroke: "accent"}
+      - {id: "t2", label: "t", x: 96, y: 180, w: 34, h: 34, shape: "circle", size: 13, stroke: "accent"}
+      - {id: "ch", label: "c", x: 150, y: 48, w: 34, h: 34, shape: "circle", size: 13, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.15}}
+      - {id: "ah", label: "a", x: 150, y: 92, w: 34, h: 34, shape: "circle", size: 13, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.3}}
+      - {id: "rh", label: "r", x: 96, y: 136, w: 34, h: 34, shape: "circle", size: 13, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+      - {id: "th", label: "t", x: 204, y: 136, w: 34, h: 34, shape: "circle", size: 13, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+      - {id: "t2h", label: "t", x: 96, y: 180, w: 34, h: 34, shape: "circle", size: 13, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+    edges:
+      - {from: "root", to: "c", nohead: true}
+      - {from: "c", to: "a", nohead: true}
+      - {from: "a", to: "r", nohead: true}
+      - {from: "a", to: "t", nohead: true}
+      - {from: "r", to: "t2", nohead: true}
+    notes:
+      - {x: 8, y: 30, text: "typed \"ca\"", tone: "ink", weight: 700, size: 11}
+      - {x: 60, y: 155, text: "car", anchor: "end", tone: "accent", weight: 700, size: 11}
+      - {x: 246, y: 155, text: "cat", tone: "accent", weight: 700, size: 11}
+      - {x: 60, y: 200, text: "cart", anchor: "end", tone: "accent", weight: 700, size: 11}
+      - {x: 330, y: 222, text: "every word under the path", anchor: "end", size: 10}
+
+- id: graph
+  term: graph (nodes and edges)
+  def: A set of things (nodes) and the connections between them (edges), possibly one-way or weighted.
+  scenario: Modules import other modules; cities connect by roads; users follow users. Each is a set of dots and lines between them.
+  long: Model it as a bunch of items with links between them, and then answer questions by following the links.
+  prompt: '"Model the service dependencies as a directed graph and flag any cycles."'
+  contrast: <b>vs tree:</b> a tree is a graph with one root and no loops. A general graph can have cycles and many paths between two nodes.
+  related: [breadth-first-search, depth-first-search, topological-sort]
+  art:
+    kind: "flow"
+    h: 180
+    L: 2.6
+    nodes:
+      - {id: "a", label: "A", x: 30, y: 20, w: 40, h: 40, shape: "circle"}
+      - {id: "b", label: "B", x: 150, y: 8, w: 40, h: 40, shape: "circle"}
+      - {id: "c", label: "C", x: 270, y: 40, w: 40, h: 40, shape: "circle"}
+      - {id: "d", label: "D", x: 60, y: 120, w: 40, h: 40, shape: "circle"}
+      - {id: "e", label: "E", x: 190, y: 110, w: 40, h: 40, shape: "circle", tone: "accent", stroke: "accent"}
+    edges:
+      - {from: "a", to: "b", dots: 1, nohead: true}
+      - {from: "b", to: "c", dots: 1}
+      - {from: "a", to: "d", nohead: true}
+      - {from: "d", to: "e", dots: 1}
+      - {from: "b", to: "e", nohead: true}
+      - {from: "e", to: "c", dots: 1, label: "3", lx: 8, ly: 10}
+      - {from: "a", to: "e", nohead: true}
+    notes:
+      - {x: 330, y: 172, text: "nodes + edges", anchor: "end", size: 11, tone: "ink", weight: 700}
+
+- id: breadth-first-search
+  term: breadth-first search (BFS)
+  def: 'Exploring a graph level by level: first all neighbours, then their neighbours, so the first time you reach a node is by the fewest steps.'
+  scenario: 'Finding the fewest clicks between two pages on a site: check every page one click away, then every page two clicks away, and so on.'
+  long: 'Search outward in rings: everything one step away, then everything two steps away, so the first match is the closest one.'
+  prompt: '"Use BFS to find the fewest hops between the two users in the follow graph."'
+  contrast: <b>vs depth-first search:</b> BFS spreads out ring by ring and finds the shortest path in steps. DFS dives down one branch to the end before backing up.
+  related: [depth-first-search, graph, shortest-path]
+  art:
+    kind: "flow"
+    h: 190
+    L: 5
+    nodes:
+      - {id: "A", label: "A", x: 150, y: 6, w: 38, h: 38, shape: "circle"}
+      - {id: "B", label: "B", x: 70, y: 66, w: 38, h: 38, shape: "circle"}
+      - {id: "C", label: "C", x: 230, y: 66, w: 38, h: 38, shape: "circle"}
+      - {id: "D", label: "D", x: 30, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "E", label: "E", x: 110, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "F", label: "F", x: 190, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "G", label: "G", x: 270, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "Ah", label: "A", x: 150, y: 6, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.05}, sub: ""}
+      - {id: "Bh", label: "B", x: 70, y: 66, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.3}, sub: ""}
+      - {id: "Ch", label: "C", x: 230, y: 66, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.3}, sub: ""}
+      - {id: "Dh", label: "D", x: 30, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}, sub: ""}
+      - {id: "Eh", label: "E", x: 110, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}, sub: ""}
+      - {id: "Fh", label: "F", x: 190, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}, sub: ""}
+      - {id: "Gh", label: "G", x: 270, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}, sub: ""}
+    edges:
+      - {from: "A", to: "B", nohead: true}
+      - {from: "A", to: "C", nohead: true}
+      - {from: "B", to: "D", nohead: true}
+      - {from: "B", to: "E", nohead: true}
+      - {from: "C", to: "F", nohead: true}
+      - {from: "C", to: "G", nohead: true}
+    notes:
+      - {x: 170, y: 186, text: "level by level: nearest first", anchor: "middle", size: 10, tone: "ink"}
+
+- id: depth-first-search
+  term: depth-first search (DFS)
+  def: Exploring a graph by following one path as deep as it goes, then backing up to try the next branch.
+  scenario: Solving a maze by always taking the first unexplored turn, and backtracking only when you hit a dead end.
+  long: Go all the way down one branch before trying the next, backtracking when you get stuck.
+  prompt: '"Walk the folder tree depth-first and stop at the first match."'
+  contrast: <b>vs breadth-first search:</b> DFS dives deep and uses little memory; BFS spreads out and finds the closest match first.
+  related: [breadth-first-search, recursion, topological-sort]
+  art:
+    kind: "flow"
+    h: 190
+    L: 7
+    nodes:
+      - {id: "A", label: "A", x: 150, y: 6, w: 38, h: 38, shape: "circle"}
+      - {id: "B", label: "B", x: 70, y: 66, w: 38, h: 38, shape: "circle"}
+      - {id: "C", label: "C", x: 230, y: 66, w: 38, h: 38, shape: "circle"}
+      - {id: "D", label: "D", x: 30, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "E", label: "E", x: 110, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "F", label: "F", x: 190, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "G", label: "G", x: 270, y: 126, w: 38, h: 38, shape: "circle"}
+      - {id: "Ah", label: "A", x: 150, y: 6, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.05}, sub: "1"}
+      - {id: "Bh", label: "B", x: 70, y: 66, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.16}, sub: "2"}
+      - {id: "Dh", label: "D", x: 30, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.27}, sub: "3"}
+      - {id: "Eh", label: "E", x: 110, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.38}, sub: "4"}
+      - {id: "Ch", label: "C", x: 230, y: 66, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.49}, sub: "5"}
+      - {id: "Fh", label: "F", x: 190, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.6}, sub: "6"}
+      - {id: "Gh", label: "G", x: 270, y: 126, w: 38, h: 38, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.71}, sub: "7"}
+    edges:
+      - {from: "A", to: "B", nohead: true}
+      - {from: "A", to: "C", nohead: true}
+      - {from: "B", to: "D", nohead: true}
+      - {from: "B", to: "E", nohead: true}
+      - {from: "C", to: "F", nohead: true}
+      - {from: "C", to: "G", nohead: true}
+    notes:
+      - {x: 170, y: 186, text: "one branch to the bottom, then back up", anchor: "middle", size: 10, tone: "ink"}
+
+- id: topological-sort
+  term: topological sort
+  def: Ordering tasks so every task comes after everything it depends on.
+  scenario: 'Build steps depend on each other: build needs fetch and config, deploy needs build and test. You need a run order that never starts a step too early.'
+  long: Put these in an order where nothing runs before the things it needs, based on the dependency arrows.
+  prompt: '"Topologically sort the migrations by their dependencies and fail loudly if there''s a cycle."'
+  related: [graph, depth-first-search, breadth-first-search]
+  source: Kahn's algorithm (1962); Tarjan's DFS-based version (1976).
+  art:
+    kind: "flow"
+    h: 200
+    L: 6
+    nodes:
+      - {id: "f", label: "fetch", x: 6, y: 10, w: 70, h: 34}
+      - {id: "g", label: "config", x: 6, y: 70, w: 70, h: 34}
+      - {id: "b", label: "build", x: 130, y: 40, w: 70, h: 34}
+      - {id: "t", label: "test", x: 258, y: 6, w: 70, h: 34}
+      - {id: "d", label: "deploy", x: 258, y: 74, w: 70, h: 34}
+      - {id: "o0", label: "fetch", x: 6, y: 140, w: 60, h: 28, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.1}}
+      - {id: "o1", label: "config", x: 72, y: 140, w: 60, h: 28, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
+      - {id: "o2", label: "build", x: 138, y: 140, w: 60, h: 28, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.4}}
+      - {id: "o3", label: "test", x: 204, y: 140, w: 60, h: 28, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.55}}
+      - {id: "o4", label: "deploy", x: 270, y: 140, w: 60, h: 28, size: 10, tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.7}}
+    edges:
+      - {from: "f", to: "b", dots: 1}
+      - {from: "g", to: "b", dots: 1}
+      - {from: "b", to: "t", dots: 1}
+      - {from: "b", to: "d", dots: 1}
+      - {from: "t", to: "d", dots: 1}
+    notes:
+      - {x: 170, y: 194, text: "every arrow points forward in the order", anchor: "middle", size: 10, tone: "ink"}
+
+- id: shortest-path
+  term: shortest path (Dijkstra)
+  def: Finding the cheapest route between two nodes when edges have costs, by always extending the cheapest route found so far.
+  scenario: The direct road A→B costs 4, but A→C→B costs 1+2 = 3. The algorithm settles C first, discovers the cheaper way to B, then reaches D for 4.
+  long: Find the route with the lowest total cost, not the fewest hops, by always expanding the closest unfinished place next.
+  prompt: '"Compute the cheapest route with Dijkstra using latency as the edge weight."'
+  contrast: <b>vs breadth-first search:</b> BFS finds fewest hops when every edge counts the same. Dijkstra finds the lowest total cost when edges differ.
+  related: [breadth-first-search, graph, priority-queue]
+  source: Edsger W. Dijkstra, 1959.
+  art:
+    kind: "flow"
+    h: 200
+    L: 6
+    nodes:
+      - {id: "A", label: "A", x: 10, y: 80, w: 40, h: 40, shape: "circle"}
+      - {id: "B", label: "B", x: 150, y: 10, w: 40, h: 40, shape: "circle"}
+      - {id: "C", label: "C", x: 150, y: 140, w: 40, h: 40, shape: "circle"}
+      - {id: "D", label: "D", x: 290, y: 80, w: 40, h: 40, shape: "circle"}
+      - {id: "Ah", label: "A", x: 10, y: 80, w: 40, h: 40, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.05}, sub: "0"}
+      - {id: "Ch", label: "C", x: 150, y: 140, w: 40, h: 40, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.25}, sub: "1"}
+      - {id: "Bh", label: "B", x: 150, y: 10, w: 40, h: 40, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.45}, sub: "3"}
+      - {id: "Dh", label: "D", x: 290, y: 80, w: 40, h: 40, shape: "circle", tone: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.65}, sub: "4"}
+    edges:
+      - {from: "A", to: "B", label: "4", lx: -8, ly: -4}
+      - {from: "A", to: "C", label: "1", lx: -8, ly: 10, dots: 1, tone: "accent", dur: 6}
+      - {from: "C", to: "B", label: "2", lx: 10, ly: 4, dots: 1, tone: "accent", dur: 6}
+      - {from: "B", to: "D", label: "1", lx: 8, ly: -4, dots: 1, tone: "accent", dur: 6}
+      - {from: "C", to: "D", label: "5", lx: 8, ly: 12}
+    notes:
+      - {x: 330, y: 194, text: "A → C → B → D = 4", anchor: "end", size: 11, tone: "accent", weight: 700}
+
+- id: recursion
+  term: recursion
+  def: A function that solves a problem by calling itself on a smaller version of the same problem.
+  scenario: To total a folder's size, add up its files, then call the same function on each subfolder, which does the same for its own subfolders.
+  long: Have the function handle one level and call itself on the smaller remaining part, until the part is small enough to answer directly.
+  prompt: '"Write it recursively over the comment tree; replies can nest to any depth."'
+  related: [base-case, tail-recursion, divide-and-conquer]
+  art:
+    kind: "scene"
+    h: 186
+    L: 5
+    els:
+      - {p: "box", x: 10, y: 10, w: 320, h: 150, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.05}}
+      - {p: "text", x: 18, y: 26, label: "count(3)", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.05}}
+      - {p: "box", x: 30, y: 38, w: 280, h: 114, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.2}}
+      - {p: "text", x: 38, y: 54, label: "count(2)", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 50, y: 66, w: 240, h: 78, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.35}}
+      - {p: "text", x: 58, y: 82, label: "count(1)", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.35}}
+      - {p: "box", x: 70, y: 94, w: 200, h: 42, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+      - {p: "text", x: 78, y: 110, label: "count(0)", size: 11, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.5}}
+      - {p: "text", x: 150, y: 122, label: "stop here", size: 10, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.5}}
+      - {p: "text", x: 170, y: 178, label: "calls itself on a smaller piece", size: 10, tone: "ink", anchor: "middle"}
+
+- id: base-case
+  term: base case
+  def: The simplest input a recursive function answers directly, without calling itself, so the recursion stops.
+  scenario: factorial(0) returns 1 straight away. Without that line, factorial keeps calling itself with -1, -2, ... until the program crashes.
+  long: The stopping condition where the function returns an answer directly instead of recursing again.
+  prompt: '"Add a base case for empty input; right now the recursion never stops on an empty list."'
+  related: [recursion, tail-recursion, invariant]
+  art:
+    kind: "split"
+    title_tones: ["accent", "red"]
+    panels:
+      - kind: "scene"
+        title: "with a base case"
+        h: 250
+        L: 5
+        els:
+          - {p: "box", x: 40, y: 10, w: 260, h: 40, label: "f(2)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.05}}
+          - {p: "box", x: 40, y: 56, w: 260, h: 40, label: "f(1)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+          - {p: "box", x: 40, y: 102, w: 260, h: 40, label: "f(0) → return 1", size: 20, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.45}}
+          - {p: "check", x: 170, y: 180, r: 22, anim: {preset: "fadein", at: 0.6}}
+          - {p: "text", x: 170, y: 236, label: "stops", size: 24, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.6}}
+      - kind: "scene"
+        title: "without one"
+        h: 250
+        L: 5
+        els:
+          - {p: "box", x: 40, y: 10, w: 260, h: 40, label: "f(2)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.05}}
+          - {p: "box", x: 40, y: 56, w: 260, h: 40, label: "f(1)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.2}}
+          - {p: "box", x: 40, y: 102, w: 260, h: 40, label: "f(0)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.35}}
+          - {p: "box", x: 40, y: 148, w: 260, h: 40, label: "f(-1) …", size: 20, fill: "red", stroke: "red", anim: {preset: "fadein", at: 0.5}}
+          - {p: "text", x: 170, y: 236, label: "stack overflow", size: 24, tone: "red", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.65}}
+
+- id: tail-recursion
+  term: tail recursion
+  def: Recursion where the recursive call is the very last thing the function does, so it can reuse the same stack frame instead of piling up new ones.
+  scenario: sum(list, total) passes the running total forward and just returns the next call's result, so a million items don't need a million stack frames.
+  long: Write the recursion so nothing is left to do after the recursive call, by carrying the partial result along as an argument.
+  prompt: '"Rewrite this as tail recursion with an accumulator, or as a loop; it blows the stack on long lists."'
+  contrast: <b>vs plain recursion:</b> plain recursion has work left after each call, so every frame must wait on the stack. Tail recursion has none, so the frame can be reused (where the language supports it).
+  related: [recursion, base-case, in-place-algorithm]
+  art:
+    kind: "split"
+    title_tones: ["muted", "accent"]
+    panels:
+      - kind: "scene"
+        title: "plain: frames pile up"
+        h: 230
+        L: 6
+        els:
+          - {p: "box", x: 40, y: 10, w: 260, h: 40, label: "3 + sum(2)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.05}}
+          - {p: "box", x: 40, y: 56, w: 260, h: 40, label: "2 + sum(1)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.2}}
+          - {p: "box", x: 40, y: 102, w: 260, h: 40, label: "1 + sum(0)", size: 20, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.35}}
+          - {p: "box", x: 40, y: 148, w: 260, h: 40, label: "sum(0) = 0", size: 20, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+      - kind: "scene"
+        title: "tail call: one frame"
+        h: 230
+        L: 6
+        els:
+          - {p: "box", x: 40, y: 60, w: 260, h: 56, label: "sum(3, 0)", size: 22, fill: "white", stroke: "ink"}
+          - {p: "box", x: 40, y: 60, w: 260, h: 56, label: "sum(2, 3)", size: 22, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.2}}
+          - {p: "box", x: 40, y: 60, w: 260, h: 56, label: "sum(1, 5)", size: 22, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.35}}
+          - {p: "box", x: 40, y: 60, w: 260, h: 56, label: "sum(0, 6) → 6", size: 22, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.5}}
+          - {p: "path", d: "M300 88 C340 88 340 30 270 30 L80 30 C40 30 40 50 60 58", tone: "accent", sw: 3, anim: {preset: "pulse", L: 1.2}}
+          - {p: "text", x: 170, y: 170, label: "same frame reused", size: 24, tone: "accent", weight: 700, anchor: "middle"}
+
+- id: divide-and-conquer
+  term: divide and conquer
+  def: Splitting a problem into smaller independent pieces, solving each, and combining the results.
+  scenario: 'Merge sort: split the list in half until each piece has one item, then merge the sorted halves back together.'
+  long: Break the big problem into halves, solve the halves the same way, and stitch the answers back together.
+  prompt: '"Split the import into chunks, process each independently, and merge the results; divide and conquer."'
+  contrast: <b>vs dynamic programming:</b> divide and conquer splits into pieces that don't overlap. DP is for subproblems that repeat and are worth caching.
+  related: [recursion, dynamic-programming, binary-search]
+  art:
+    kind: "scene"
+    h: 188
+    L: 6
+    els:
+      - {p: "box", x: 140.0, y: 8, w: 28, h: 26, label: "8", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 170.0, y: 8, w: 28, h: 26, label: "3", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 200.0, y: 8, w: 28, h: 26, label: "5", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 230.0, y: 8, w: 28, h: 26, label: "1", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 133.0, y: 44, w: 28, h: 26, label: "8", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.15}}
+      - {p: "box", x: 163.0, y: 44, w: 28, h: 26, label: "3", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.15}}
+      - {p: "box", x: 207.0, y: 44, w: 28, h: 26, label: "5", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.15}}
+      - {p: "box", x: 237.0, y: 44, w: 28, h: 26, label: "1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.15}}
+      - {p: "box", x: 119.0, y: 80, w: 28, h: 26, label: "8", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.3}}
+      - {p: "box", x: 163.0, y: 80, w: 28, h: 26, label: "3", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.3}}
+      - {p: "box", x: 207.0, y: 80, w: 28, h: 26, label: "5", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.3}}
+      - {p: "box", x: 251.0, y: 80, w: 28, h: 26, label: "1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.3}}
+      - {p: "box", x: 133.0, y: 116, w: 28, h: 26, label: "3", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.5}}
+      - {p: "box", x: 163.0, y: 116, w: 28, h: 26, label: "8", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.5}}
+      - {p: "box", x: 207.0, y: 116, w: 28, h: 26, label: "1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.5}}
+      - {p: "box", x: 237.0, y: 116, w: 28, h: 26, label: "5", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.5}}
+      - {p: "box", x: 140.0, y: 152, w: 28, h: 26, label: "1", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.7}}
+      - {p: "box", x: 170.0, y: 152, w: 28, h: 26, label: "3", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.7}}
+      - {p: "box", x: 200.0, y: 152, w: 28, h: 26, label: "5", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.7}}
+      - {p: "box", x: 230.0, y: 152, w: 28, h: 26, label: "8", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.7}}
+      - {p: "text", x: 10, y: 62, label: "split", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.15}}
+      - {p: "text", x: 10, y: 98, label: "tiny = easy", size: 11, tone: "ink", weight: 700, anim: {preset: "fadein", at: 0.3}}
+      - {p: "text", x: 10, y: 134, label: "combine", size: 11, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.5}}
+      - {p: "text", x: 10, y: 170, label: "solved", size: 11, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.7}}
+
+- id: dynamic-programming
+  term: dynamic programming
+  def: Solving a problem by solving its smaller overlapping subproblems once each and building the answer up from them.
+  scenario: 'Counting paths across a grid: the count for each cell is the count above plus the count to the left, so you fill the table once instead of exploring every path.'
+  long: Break the problem into smaller versions that repeat, solve each one once, store the results, and combine them for the full answer.
+  prompt: '"This recursive diff is exponential; rewrite it as dynamic programming with a table."'
+  contrast: <b>vs memoization:</b> both reuse subproblem answers. Dynamic programming usually fills a table bottom-up; memoization caches a recursive function top-down.
+  related: [memoization, divide-and-conquer, greedy-algorithm]
+  source: Richard Bellman, 1950s.
+  art:
+    kind: "scene"
+    h: 168
+    L: 7
+    els:
+      - {p: "text", x: 10, y: 16, label: "ways to reach each cell", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 10, y: 26, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 57, y: 26, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 104, y: 26, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 151, y: 26, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 198, y: 26, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 10, y: 59, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 57, y: 59, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 104, y: 59, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 151, y: 59, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 198, y: 59, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 10, y: 92, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 57, y: 92, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 104, y: 92, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 151, y: 92, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 198, y: 92, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 10, y: 125, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 57, y: 125, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 104, y: 125, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 151, y: 125, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 198, y: 125, w: 44, h: 30, stroke: "line"}
+      - {p: "box", x: 10, y: 26, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.04}}
+      - {p: "box", x: 57, y: 26, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.08}}
+      - {p: "box", x: 104, y: 26, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.12}}
+      - {p: "box", x: 151, y: 26, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.16}}
+      - {p: "box", x: 198, y: 26, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 10, y: 59, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.24}}
+      - {p: "box", x: 57, y: 59, w: 44, h: 30, label: "2", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.28}}
+      - {p: "box", x: 104, y: 59, w: 44, h: 30, label: "3", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.32}}
+      - {p: "box", x: 151, y: 59, w: 44, h: 30, label: "4", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.36}}
+      - {p: "box", x: 198, y: 59, w: 44, h: 30, label: "5", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.4}}
+      - {p: "box", x: 10, y: 92, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.44}}
+      - {p: "box", x: 57, y: 92, w: 44, h: 30, label: "3", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.48}}
+      - {p: "box", x: 104, y: 92, w: 44, h: 30, label: "6", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.52}}
+      - {p: "box", x: 151, y: 92, w: 44, h: 30, label: "10", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.56}}
+      - {p: "box", x: 198, y: 92, w: 44, h: 30, label: "15", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.6}}
+      - {p: "box", x: 10, y: 125, w: 44, h: 30, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.64}}
+      - {p: "box", x: 57, y: 125, w: 44, h: 30, label: "4", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.68}}
+      - {p: "box", x: 104, y: 125, w: 44, h: 30, label: "10", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.72}}
+      - {p: "box", x: 151, y: 125, w: 44, h: 30, label: "20", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.76}}
+      - {p: "box", x: 198, y: 125, w: 44, h: 30, label: "35", size: 12, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.8}}
+      - {p: "text", x: 258, y: 60, label: "cell =", size: 11, tone: "ink"}
+      - {p: "text", x: 258, y: 76, label: "above + left", size: 11, tone: "accent", weight: 700}
+      - {p: "text", x: 258, y: 108, label: "each answer", size: 10, tone: "muted"}
+      - {p: "text", x: 258, y: 122, label: "built from", size: 10, tone: "muted"}
+      - {p: "text", x: 258, y: 136, label: "smaller ones", size: 10, tone: "muted"}
+
+- id: greedy-algorithm
+  term: greedy algorithm
+  def: An approach that makes the best-looking choice at each step and never reconsiders it.
+  scenario: 'Making 63¢ in change: take a 25, another 25, a 10, then 1, 1, 1. Each step grabs the biggest coin that still fits.'
+  long: At every step just take the option that looks best right now, without planning ahead or undoing earlier choices.
+  prompt: '"A greedy pass is fine for packing these batches; we don''t need the optimal answer, just a good one fast."'
+  contrast: <b>vs dynamic programming:</b> greedy commits to one choice per step and can miss the best overall answer. Dynamic programming weighs all subproblems and finds the optimum.
+  related: [dynamic-programming, brute-force, priority-queue]
+  art:
+    kind: "scene"
+    h: 170
+    L: 6
+    els:
+      - {p: "text", x: 10, y: 22, label: "make 63¢", size: 13, tone: "ink", weight: 700}
+      - {p: "text", x: 10, y: 40, label: "always grab the biggest coin that fits", size: 10, tone: "muted"}
+      - {p: "chip", x: 14, y: 57.0, w: 46, h: 46, label: "25", size: 12, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.06}}
+      - {p: "text", x: 37.0, y: 124, label: "38 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.06}}
+      - {p: "chip", x: 68, y: 57.0, w: 46, h: 46, label: "25", size: 12, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.18}}
+      - {p: "text", x: 91.0, y: 124, label: "13 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.18}}
+      - {p: "chip", x: 122, y: 61.0, w: 38, h: 38, label: "10", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.3}}
+      - {p: "text", x: 141.0, y: 124, label: "3 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.3}}
+      - {p: "chip", x: 168, y: 66.0, w: 28, h: 28, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.42}}
+      - {p: "text", x: 182.0, y: 124, label: "2 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.42}}
+      - {p: "chip", x: 204, y: 66.0, w: 28, h: 28, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.54}}
+      - {p: "text", x: 218.0, y: 124, label: "1 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.54}}
+      - {p: "chip", x: 240, y: 66.0, w: 28, h: 28, label: "1", size: 12, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.66}}
+      - {p: "text", x: 254.0, y: 124, label: "0 left", size: 9, tone: "ink", anchor: "middle", anim: {preset: "fadein", at: 0.66}}
+      - {p: "text", x: 330, y: 160, label: "6 coins, no looking back", size: 11, tone: "accent", weight: 700, anchor: "end", anim: {preset: "fadein", at: 0.8}}
+
+- id: two-pointers
+  term: two pointers
+  def: A technique that walks two positions through a sequence, usually from both ends inward, to solve pair problems in one pass.
+  scenario: 'In a sorted list, find two numbers that sum to 10: start at both ends; if the sum is too big move the right one left, if too small move the left one right.'
+  long: Keep one index at the start and one at the end and move them toward each other based on what you see, instead of checking every pair.
+  prompt: '"The input is sorted, so use two pointers instead of the nested loop over all pairs."'
+  related: [sliding-window, binary-search, in-place-algorithm]
+  art:
+    kind: "scene"
+    h: 170
+    L: 7.5
+    els:
+      - {p: "text", x: 10, y: 18, label: "pair that sums to 10?", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 12, y: 30, w: 36, h: 34, label: "1", size: 13}
+      - {p: "box", x: 52, y: 30, w: 36, h: 34, label: "3", size: 13}
+      - {p: "box", x: 92, y: 30, w: 36, h: 34, label: "4", size: 13}
+      - {p: "box", x: 132, y: 30, w: 36, h: 34, label: "6", size: 13}
+      - {p: "box", x: 172, y: 30, w: 36, h: 34, label: "8", size: 13}
+      - {p: "box", x: 212, y: 30, w: 36, h: 34, label: "11", size: 13}
+      - {p: "text", x: 30, y: 84, label: "L", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.03}}
+      - {p: "text", x: 230, y: 84, label: "R", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.03}}
+      - {p: "box", x: 252, y: 30, w: 84, h: 34, label: "1 + 11 = 12  >", size: 10, fill: "white", stroke: "ink"}
+      - {p: "text", x: 190, y: 84, label: "R", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 212, y: 30, w: 36, h: 34, label: "11", size: 13, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 211, y: 70, w: 38, h: 20, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.2}}
+      - {p: "box", x: 252, y: 30, w: 84, h: 34, label: "1 + 8 = 9  <", size: 10, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.2}}
+      - {p: "text", x: 70, y: 84, label: "L", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.37}}
+      - {p: "box", x: 12, y: 30, w: 36, h: 34, label: "1", size: 13, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.37}}
+      - {p: "box", x: 11, y: 70, w: 38, h: 20, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.37}}
+      - {p: "box", x: 252, y: 30, w: 84, h: 34, label: "3 + 8 = 11  >", size: 10, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.37}}
+      - {p: "text", x: 150, y: 84, label: "R", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.54}}
+      - {p: "box", x: 172, y: 30, w: 36, h: 34, label: "8", size: 13, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.54}}
+      - {p: "box", x: 171, y: 70, w: 38, h: 20, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.54}}
+      - {p: "box", x: 252, y: 30, w: 84, h: 34, label: "3 + 6 = 9  <", size: 10, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.54}}
+      - {p: "text", x: 110, y: 84, label: "L", size: 13, tone: "accent", weight: 700, anchor: "middle", anim: {preset: "fadein", at: 0.71}}
+      - {p: "box", x: 52, y: 30, w: 36, h: 34, label: "3", size: 13, fill: "muted", stroke: "line", text_tone: "line", anim: {preset: "fadein", at: 0.71}}
+      - {p: "box", x: 51, y: 70, w: 38, h: 20, fill: "bg", stroke: "#f5f1ea", anim: {preset: "fadein", at: 0.71}}
+      - {p: "box", x: 252, y: 30, w: 84, h: 34, label: "4 + 6 = 10 ✓", size: 10, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.71}}
+      - {p: "text", x: 12, y: 118, label: "too big → move R left", size: 10, tone: "ink"}
+      - {p: "text", x: 12, y: 134, label: "too small → move L right", size: 10, tone: "ink"}
+      - {p: "text", x: 330, y: 160, label: "one pass, no nested loop", size: 11, tone: "accent", weight: 700, anchor: "end", anim: {preset: "fadein", at: 0.75}}
+
+- id: sliding-window
+  term: sliding window
+  def: A technique that keeps a running result over a fixed or growing span of a sequence, updating it as the span slides instead of recomputing.
+  scenario: To find the busiest 5-minute stretch in a day of per-minute counts, add the minute entering the window and subtract the one leaving, one step at a time.
+  long: Keep a window over a stretch of the data and move it along, updating the total with what comes in and what drops out, rather than recounting each stretch.
+  prompt: '"Use a sliding window for the rolling 60-second error count instead of re-summing every bucket."'
+  related: [two-pointers, deque, ring-buffer]
+  art:
+    kind: "scene"
+    h: 170
+    L: 6
+    els:
+      - {p: "text", x: 10, y: 18, label: "sum of every 3 in a row", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 12, y: 42, w: 36, h: 34, label: "2", size: 13}
+      - {p: "box", x: 52, y: 42, w: 36, h: 34, label: "7", size: 13}
+      - {p: "box", x: 92, y: 42, w: 36, h: 34, label: "1", size: 13}
+      - {p: "box", x: 132, y: 42, w: 36, h: 34, label: "8", size: 13}
+      - {p: "box", x: 172, y: 42, w: 36, h: 34, label: "2", size: 13}
+      - {p: "box", x: 212, y: 42, w: 36, h: 34, label: "8", size: 13}
+      - {p: "box", x: 252, y: 42, w: 36, h: 34, label: "1", size: 13}
+      - {p: "box", x: 292, y: 42, w: 36, h: 34, label: "8", size: 13}
+      - {p: "box", x: 8, y: 36, w: 124, h: 46, fill: "none", stroke: "accent", anim: {preset: "move", dx: 200, hold: 12, ease: "steps(5, end)", L: 6}}
+      - {p: "box", x: 8, y: 36, w: 124, h: 46, fill: "accent", stroke: "accent", anim: {preset: "move", dx: 200, hold: 12, ease: "steps(5, end)", L: 6}}
+      - {p: "text", x: 30, y: 63, label: "2", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 70, y: 63, label: "7", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 110, y: 63, label: "1", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 150, y: 63, label: "8", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 190, y: 63, label: "2", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 230, y: 63, label: "8", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 270, y: 63, label: "1", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 310, y: 63, label: "8", size: 13, tone: "ink", weight: 600, anchor: "middle"}
+      - {p: "text", x: 10, y: 112, label: "slide one step:", size: 11, tone: "ink", weight: 700}
+      - {p: "text", x: 110, y: 112, label: "+ the new item", size: 11, tone: "accent", weight: 700}
+      - {p: "text", x: 110, y: 130, label: "− the one that left", size: 11, tone: "red", weight: 700}
+      - {p: "text", x: 330, y: 160, label: "no re-adding the whole window", size: 10, tone: "ink", anchor: "end"}
+
+- id: stable-sort
+  term: stable sort
+  def: A sort that keeps items with equal keys in the same order they started in.
+  scenario: The table is already sorted by name. Sorting by score with a stable sort keeps same-score rows alphabetical; an unstable sort may shuffle them.
+  long: When two rows tie on the sort key, keep them in the order they were in before, don't swap them around.
+  prompt: '"Use a stable sort by date so rows with the same date keep the name order the user already chose."'
+  related: [in-place-algorithm, divide-and-conquer, determinism]
+  art:
+    kind: "scene"
+    h: 176
+    L: 5
+    els:
+      - {p: "text", x: 8, y: 33, label: "input", size: 10, tone: "muted", weight: 700}
+      - {p: "box", x: 84, y: 14, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 146, y: 14, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "accent"}
+      - {p: "box", x: 208, y: 14, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink"}
+      - {p: "box", x: 270, y: 14, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "accent"}
+      - {p: "text", x: 8, y: 83, label: "stable", size: 10, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 84, y: 64, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 146, y: 64, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 208, y: 64, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
+      - {p: "box", x: 270, y: 64, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
+      - {p: "check", x: 330, y: 78, r: 8, anim: {preset: "fadein", at: 0.25}}
+      - {p: "text", x: 8, y: 133, label: "unstable", size: 10, tone: "red", weight: 700, anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 84, y: 114, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 146, y: 114, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 208, y: 114, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "red", anim: {preset: "fadein", at: 0.55}}
+      - {p: "box", x: 270, y: 114, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "red", anim: {preset: "fadein", at: 0.55}}
+      - {p: "cross", x: 330, y: 128, r: 8, anim: {preset: "fadein", at: 0.55}}
+      - {p: "text", x: 170, y: 166, label: "sort by score: do Ann and Di keep their order?", size: 10, tone: "ink", anchor: "middle"}
+
+- id: in-place-algorithm
+  term: in-place algorithm
+  def: An algorithm that rearranges data within the memory it already occupies, using only a small fixed amount of extra space.
+  scenario: Reversing a 2 GB array by swapping the first and last items, then the second and second-to-last, instead of allocating another 2 GB copy.
+  long: Change the data where it sits, swapping items around inside the same array, rather than building a new copy.
+  prompt: '"Do the shuffle in place; we can''t afford a second copy of the buffer."'
+  contrast: <b>vs pure/immutable transform:</b> in-place saves memory but changes the original, so anyone else holding it sees the change. A copy is safer to share.
+  related: [immutability, two-pointers, time-space-tradeoff]
+  art:
+    kind: "scene"
+    h: 170
+    L: 3.2
+    els:
+      - {p: "text", x: 10, y: 20, label: "reverse it in place", size: 11, tone: "ink", weight: 700}
+      - {p: "box", x: 40, y: 40, w: 40, h: 36, label: "1", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 84, y: 40, w: 40, h: 36, label: "2", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 128, y: 40, w: 40, h: 36, label: "3", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 172, y: 40, w: 40, h: 36, label: "4", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 216, y: 40, w: 40, h: 36, label: "5", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 260, y: 40, w: 40, h: 36, label: "6", size: 13, stroke: "line", fill: "muted", text_tone: "muted"}
+      - {p: "box", x: 40, y: 40, w: 40, h: 36, label: "1", size: 13, fill: "accent", stroke: "accent", anim: {preset: "move", dx: 220, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "box", x: 84, y: 40, w: 40, h: 36, label: "2", size: 13, fill: "white", stroke: "ink", anim: {preset: "move", dx: 132, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "box", x: 128, y: 40, w: 40, h: 36, label: "3", size: 13, fill: "white", stroke: "ink", anim: {preset: "move", dx: 44, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "box", x: 172, y: 40, w: 40, h: 36, label: "4", size: 13, fill: "white", stroke: "ink", anim: {preset: "move", dx: -44, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "box", x: 216, y: 40, w: 40, h: 36, label: "5", size: 13, fill: "white", stroke: "ink", anim: {preset: "move", dx: -132, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "box", x: 260, y: 40, w: 40, h: 36, label: "6", size: 13, fill: "accent", stroke: "accent", anim: {preset: "move", dx: -220, dy: 0, hold: 30, ease: "ease-in-out"}}
+      - {p: "path", d: "M60 88 Q170 128 280 88", tone: "accent", sw: 2, dashed: true}
+      - {p: "path", d: "M104 88 Q170 112 236 88", tone: "muted", sw: 2, dashed: true}
+      - {p: "path", d: "M148 88 Q170 98 192 88", tone: "muted", sw: 2, dashed: true}
+      - {p: "text", x: 170, y: 140, label: "swap ends toward the middle", size: 11, tone: "ink", anchor: "middle"}
+      - {p: "text", x: 170, y: 158, label: "no second array · O(1) extra memory", size: 10, tone: "accent", weight: 700, anchor: "middle"}

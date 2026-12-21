@@ -1,0 +1,776 @@
+category: "APIs & networking"
+words:
+
+- id: rest
+  term: REST
+  def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods.
+  scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT or DELETE it.
+  long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change and DELETE to remove, and let status codes say what happened.
+  prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
+  related: [safe-method, status-code-classes, rpc]
+  source: Roy Fielding's PhD dissertation (2000).
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: g, label: GET, x: 10, y: 10, w: 90, h: 32}
+      - {id: p, label: PUT, x: 10, y: 64, w: 90, h: 32}
+      - {id: d, label: DELETE, x: 10, y: 118, w: 90, h: 32}
+      - {id: r, label: /orders/42, x: 210, y: 58, w: 120, h: 44, tone: accent, sub: one resource}
+    edges:
+      - {from: g, to: r, dots: 1}
+      - {from: p, to: r, dots: 1, dur: 2.8}
+      - {from: d, to: r, dots: 1, dur: 3.2}
+
+- id: safe-method
+  term: safe method
+  def: An HTTP method that only reads and never changes anything on the server, like GET and HEAD.
+  scenario: A link prefetcher follows every GET link on a page. One of them was GET /delete?id=7, and records vanish.
+  long: Requests of this kind must not change data, so browsers, crawlers and caches can send them freely; anything that changes state has to use POST, PUT, PATCH or DELETE.
+  prompt: '"That GET endpoint deletes things. Make it a POST; GETs must be safe methods."'
+  contrast: "<b>vs idempotent:</b> safe means no change at all (GET). Idempotent means repeating it changes nothing more than doing it once (PUT, DELETE). Every safe method is idempotent, not the other way round."
+  related: [idempotence, rest]
+  source: RFC 9110, HTTP Semantics.
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: chip, x: 14, y: 26, w: 70, h: 28, label: GET, fill: accent, stroke: accent}
+      - {p: line, x: 90, y: 40, x2: 160, y2: 40, tone: line}
+      - {p: dot, x: 92, y: 40, tone: accent, anim: {preset: move, dx: 62}}
+      - {p: server, x: 166, y: 20, w: 50, h: 40}
+      - {p: check, x: 244, y: 40, tone: green}
+      - {p: text, x: 260, y: 44, label: no change, tone: green, size: 12}
+      - {p: chip, x: 14, y: 92, w: 70, h: 28, label: POST, fill: white, stroke: ink}
+      - {p: line, x: 90, y: 106, x2: 160, y2: 106, tone: line}
+      - {p: dot, x: 92, y: 106, tone: ink, anim: {preset: move, dx: 62}}
+      - {p: server, x: 166, y: 86, w: 50, h: 40}
+      - {p: text, x: 236, y: 110, label: "+1 order", tone: red, size: 13, anim: {preset: fadein, at: 0.75}}
+
+- id: status-code-classes
+  term: 4xx vs 5xx
+  def: HTTP status codes come in classes; 4xx means the request was wrong, 5xx means the server failed.
+  scenario: A form with a missing field gets a 500 and the on-call engineer is paged at 3 a.m. for a typo the user made.
+  long: Answer with the right family of status code, so the caller knows whether to fix their request or to retry later, and so alerts fire only for our own failures.
+  prompt: '"Return 400 with field errors for bad input; only real server failures should be 5xx."'
+  related: [rest, retry-after-header, actionable-alert]
+  source: RFC 9110, HTTP Semantics.
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: chip, x: 20, y: 10, w: 64, h: 26, label: 2xx, fill: green, stroke: green}
+      - {p: text, x: 100, y: 28, label: it worked, tone: ink, size: 12}
+      - {p: chip, x: 20, y: 46, w: 64, h: 26, label: 3xx, fill: white, stroke: line}
+      - {p: text, x: 100, y: 64, label: look somewhere else, tone: muted, size: 12}
+      - {p: chip, x: 20, y: 82, w: 64, h: 26, label: 4xx, fill: red, stroke: red, anim: {preset: pulse}}
+      - {p: text, x: 100, y: 100, label: "caller's mistake, fix the request", tone: red, size: 12}
+      - {p: chip, x: 20, y: 118, w: 64, h: 26, label: 5xx, fill: red, stroke: red, anim: {preset: pulse, delay: 1.2}}
+      - {p: text, x: 100, y: 136, label: "server's fault, retry later", tone: red, size: 12}
+
+- id: content-negotiation
+  term: content negotiation
+  def: The client says which formats or languages it accepts, and the server picks the best one it can serve from the same URL.
+  scenario: The same /report URL returns JSON to the app and CSV to the spreadsheet tool, depending on the Accept header each sends.
+  long: Look at what the caller says it can take (format, language, compression) and return that version of the resource, instead of making a separate URL for each.
+  prompt: '"Use content negotiation on /report: JSON by default, CSV when Accept is text/csv."'
+  related: [rest, cache-control]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: box, x: 10, y: 46, w: 70, h: 64, label: Client}
+      - {p: server, x: 270, y: 38, w: 60, h: 80}
+      - {p: arrow, x: 86, y: 62, x2: 262, y2: 62, tone: accent}
+      - {p: text, x: 174, y: 54, label: "Accept: application/json", tone: accent, size: 10.5, anchor: middle}
+      - {p: dot, x: 92, y: 62, tone: accent, anim: {preset: move, dx: 160}}
+      - {p: arrow, x: 262, y: 96, x2: 86, y2: 96, tone: ink}
+      - {p: text, x: 174, y: 114, label: 200 with a JSON body, tone: ink, size: 10.5, anchor: middle}
+      - {p: chip, x: 120, y: 132, w: 52, h: 24, label: JSON, fill: accent, stroke: accent, size: 10}
+      - {p: chip, x: 178, y: 132, w: 46, h: 24, label: CSV, fill: white, stroke: line, size: 10}
+      - {p: chip, x: 230, y: 132, w: 46, h: 24, label: XML, fill: white, stroke: line, size: 10}
+      - {p: text, x: 114, y: 148, label: "server has:", tone: muted, size: 10, anchor: end}
+
+- id: api-versioning
+  term: API versioning
+  def: Giving an API explicit versions so you can change it without breaking callers that rely on the old shape.
+  scenario: The new app wants orders with nested line items, but a thousand old installs still expect the flat list, so both shapes must keep working side by side.
+  long: Put a version in the URL or a header, keep the old version running for existing callers, and ship the changed shape as a new version.
+  prompt: '"Add /v2/orders with the nested shape; leave /v1 untouched for old clients."'
+  contrast: "<b>vs backward compatibility:</b> a backward-compatible change needs no new version at all. Versioning is for changes you can't make compatible."
+  related: [breaking-change, backward-compatibility, deprecation-and-sunset]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: o, label: Old app, x: 8, y: 16, w: 80}
+      - {id: n, label: New app, x: 8, y: 94, w: 80}
+      - {id: v1, label: /v1/orders, x: 118, y: 16, w: 96}
+      - {id: v2, label: /v2/orders, x: 118, y: 94, w: 96, tone: accent}
+      - {id: s, label: Service, x: 254, y: 55, w: 78}
+    edges:
+      - {from: o, to: v1, dots: 1}
+      - {from: n, to: v2, dots: 1}
+      - {from: v1, to: s}
+      - {from: v2, to: s}
+
+- id: breaking-change
+  term: breaking change
+  def: A change to an API that makes existing, correct callers fail.
+  scenario: A field is renamed from name to full_name in a tidy-up, and every older mobile app shows blank profiles the next morning.
+  long: Removing or renaming fields, changing types, tightening validation or changing meanings will break people already using it, so it needs a new version or a migration plan.
+  prompt: '"Check this diff for breaking changes to the public API before we merge."'
+  contrast: "<b>Breaking:</b> remove, rename, retype or make something required. <b>Non-breaking:</b> add an optional field, a new endpoint or a new enum value callers are told to expect."
+  related: [api-versioning, backward-compatibility, deprecation-and-sunset]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: c, label: "Old client\nreads name", x: 10, y: 40, w: 100, h: 48}
+      - {id: a, label: "API now sends\nfull_name", x: 222, y: 40, w: 110, h: 48, tone: red, anim: {preset: shake}}
+    edges:
+      - {from: c, to: a, dots: 1, blocked: true}
+    notes:
+      - {x: 170, y: 130, text: "renamed field, every old client breaks", anchor: middle, tone: red, size: 11, weight: 600}
+
+- id: deprecation-and-sunset
+  term: deprecation and sunset
+  def: Announcing that an API will go away (deprecation) and the date after which it stops working (sunset).
+  scenario: The v1 endpoint keeps working for six months, but every response warns that it's going away and names the shutdown date.
+  long: Mark the old thing as on its way out, tell callers in docs and response headers what to use instead and by when, and only switch it off after that date.
+  prompt: '"Deprecate /v1/search: add Deprecation and Sunset headers with a date 6 months out and a link to v2."'
+  related: [api-versioning, breaking-change]
+  source: "RFC 8594 (Sunset header) and RFC 9745 (Deprecation header)."
+  art:
+    kind: timeline
+    L: 6
+    axis: time
+    tracks:
+      - label: v1 calls
+        kind: check
+        tone: green
+        dots: [0.6, 1.8, 3.0]
+        windows:
+          - {from: 0, to: 4.0, tone: accent, label: "deprecated, still works"}
+      - label: warnings
+        kind: tick
+        tone: accent
+        dots: [0.6, 1.8, 3.0]
+        labels:
+          - {t: 1.8, text: Sunset header on each reply}
+      - label: after sunset
+        kind: cross
+        dots: [4.6, 5.4]
+        labels:
+          - {t: 4.2, text: sunset date}
+
+- id: cursor-pagination
+  term: cursor pagination
+  def: Paging where each response hands back an opaque token, the cursor, that you send to get the next page.
+  scenario: With ?page=3, new posts arriving push items down and users see duplicates. The fix returns next "c8f2" with each page instead.
+  long: Instead of page numbers or offsets, give the caller a token that marks where they stopped, and continue exactly from there on the next request.
+  prompt: '"Switch /feed to cursor pagination: return next_cursor and accept ?cursor=."'
+  contrast: "<b>vs offset pagination:</b> ?page=3 shifts when rows are inserted and gets slow deep in. <b>vs keyset pagination:</b> keyset is the database technique; a cursor is the API token, often an encoded keyset."
+  related: [pagination, keyset-pagination]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, label: Page 1, x: 6, y: 46, w: 64}
+      - {id: b, label: Page 2, x: 138, y: 46, w: 64}
+      - {id: c, label: Page 3, x: 270, y: 46, w: 64, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 1, label: 'next "c8f2"', label_tone: accent, ly: -12}
+      - {from: b, to: c, dots: 1, label: 'next "d91a"', label_tone: accent, ly: -12}
+    notes:
+      - {x: 170, y: 126, text: "an opaque token, not ?page=3", anchor: middle, size: 11, weight: 600}
+
+- id: rate-limiting
+  term: rate limiting
+  def: Capping how many requests a caller may make in a period of time, and rejecting the rest.
+  scenario: One customer's buggy script sends 5,000 requests a second and slows the API for everyone else.
+  long: Count requests per caller per time window, let up to a set number through, and turn away the extra ones so no single caller can swamp the service.
+  prompt: '"Add rate limiting per API key, 100 requests a minute, and return 429 when exceeded."'
+  contrast: "<b>vs load shedding:</b> rate limiting is per caller and planned. Load shedding drops work when the whole service is overloaded, whoever sent it."
+  related: [retry-after-header, load-shedding, api-gateway]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: c, label: Caller, x: 6, y: 58, w: 70}
+      - {id: l, label: "Limiter\n100 / min", x: 116, y: 54, w: 96, h: 48, tone: accent}
+      - {id: s, label: API, x: 258, y: 14, w: 74}
+      - {id: x, label: "429", x: 258, y: 104, w: 74, tone: red}
+    edges:
+      - {from: c, to: l, dots: 4, dur: 1.6}
+      - {from: l, to: s, dots: 1}
+      - {from: l, to: x, dots: 2, tone: red, dot_tone: red}
+
+- id: retry-after-header
+  term: 429 and Retry-After
+  def: The "too many requests" status, with a header telling the caller how long to wait before trying again.
+  scenario: The client gets rate-limited and immediately hammers the server again, ten times a second, making things worse.
+  long: When you're told you've sent too much, read how many seconds the server asked you to wait, and don't retry before then.
+  prompt: '"On 429, honour Retry-After before retrying; fall back to exponential backoff if it is missing."'
+  related: [rate-limiting, exponential-backoff, retry]
+  source: RFC 6585 (429) and RFC 9110 (Retry-After).
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: client
+        dots: [0.3, 4.3]
+        tone: ink
+        windows:
+          - {from: 0.8, to: 4.0, tone: muted, label: waits as asked}
+      - label: "429"
+        kind: cross
+        dots: [0.6]
+        labels:
+          - {t: 1.9, text: "Retry-After: 30"}
+      - label: "200"
+        kind: check
+        tone: green
+        dots: [4.6]
+
+- id: webhook
+  term: webhook
+  def: An HTTP request another system sends to your URL when something happens, so you don't have to keep asking.
+  scenario: Rather than checking every minute whether a payment cleared, you give the payment provider a URL and it calls you the moment it does.
+  long: Register a URL with the other service; when the event happens it POSTs the details to you, and you answer quickly and process it.
+  prompt: '"Add a webhook endpoint for payment events; verify the signature and make the handler idempotent."'
+  contrast: "<b>vs polling:</b> polling means you ask again and again. A webhook means they tell you once, when it happens."
+  related: [long-polling, idempotency-key, at-least-once-delivery]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: p, label: "Payment\nprovider", x: 10, y: 44, w: 96, h: 48, anim: {preset: pulse}}
+      - {id: y, label: "Your server\n/hooks/payment", x: 214, y: 44, w: 118, h: 48, tone: accent}
+    edges:
+      - {from: p, to: y, dots: 1, label: POST on event, ly: -9}
+    notes:
+      - {x: 170, y: 128, text: "you don't ask; they call you", anchor: middle, size: 11, weight: 600}
+
+- id: long-polling
+  term: long polling
+  def: The client asks for news and the server holds the request open until there is some, then the client asks again.
+  scenario: A chat client checks every 2 seconds and nearly every check comes back empty. Holding each request open until a message arrives cuts that to one request per message.
+  long: Instead of asking over and over on a timer, send a request that the server only answers when it has something new (or after a timeout), and then immediately send the next one.
+  prompt: '"Replace the 2 s polling loop with long polling, 30 s server-side hold."'
+  contrast: "<b>vs polling:</b> plain polling asks on a timer and usually gets nothing. <b>vs server-sent events:</b> SSE keeps one stream open instead of a new request per message."
+  related: [server-sent-events, websocket, webhook]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: polling
+        kind: tick
+        tone: muted
+        dots: [0.4, 1.2, 2.0, 2.8, 3.6, 4.4, 5.2]
+      - label: long poll
+        windows:
+          - {from: 0.3, to: 3.6, tone: accent, label: held open until news}
+          - {from: 3.8, to: 5.8, tone: accent}
+      - label: news
+        kind: check
+        tone: green
+        dots: [3.6]
+
+- id: server-sent-events
+  term: server-sent events (SSE)
+  def: A long-lived HTTP response through which the server keeps pushing text events to the browser, one way.
+  scenario: A build log should appear line by line as it runs, and the browser never needs to send anything back on that channel.
+  long: Open one ordinary HTTP connection and let the server write events down it whenever it has them; the browser reconnects automatically if it drops.
+  prompt: '"Stream the job progress to the page with server-sent events, with an event id so reconnects resume."'
+  contrast: "<b>vs WebSocket:</b> SSE is server to client only, over plain HTTP, with auto-reconnect. WebSocket is two-way and its own protocol."
+  related: [websocket, long-polling, streaming-response]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: b, label: Browser, x: 10, y: 40, w: 84}
+      - {id: s, label: Server, x: 246, y: 40, w: 84, tone: accent}
+    edges:
+      - {from: s, to: b, dots: 4, dur: 2.4, label: one-way stream of events}
+    notes:
+      - {x: 170, y: 118, text: "plain HTTP, reconnects by itself", anchor: middle, size: 11, weight: 600}
+
+- id: websocket
+  term: WebSocket
+  def: A single long-lived connection over which client and server can both send messages at any time.
+  scenario: In a multiplayer drawing board, every stroke from any player must reach all others within milliseconds, in both directions.
+  long: Upgrade one HTTP connection into a two-way channel that stays open, so either side can send small messages whenever they like without new requests.
+  prompt: '"Use a WebSocket for the live cursor positions, with heartbeat pings and reconnect with backoff."'
+  related: [server-sent-events, long-polling, heartbeat]
+  source: RFC 6455.
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: c, label: Client, x: 10, y: 36, w: 84, h: 48}
+      - {id: s, label: Server, x: 246, y: 36, w: 84, h: 48}
+    edges:
+      - {from: c, to: s, dots: 2, offset: 9, dur: 1.8}
+      - {from: s, to: c, dots: 2, offset: 9, dur: 2.2, dot_tone: ink}
+    notes:
+      - {x: 170, y: 118, text: "one open connection, both ways", anchor: middle, size: 11, weight: 600}
+
+- id: rpc
+  term: RPC (remote procedure call)
+  def: Calling a function that runs on another machine as if it were a local function call.
+  scenario: The code says user = getUser(42) and looks instant, but each call crosses the network and can be slow, fail halfway, or time out.
+  long: An API style built around actions you call with arguments, where the call is sent over the network and the result comes back, instead of resources and verbs.
+  prompt: '"These are actions, not resources; expose them as RPC methods instead of forcing REST."'
+  contrast: "<b>vs REST:</b> REST is nouns acted on with standard verbs. RPC is verbs: named procedures with arguments."
+  related: [grpc, rest, timeout]
+  source: Birrell and Nelson, Implementing Remote Procedure Calls (1984).
+  art:
+    kind: flow
+    h: 150
+    L: 2.6
+    nodes:
+      - {id: a, label: getUser(42), x: 8, y: 44, w: 104, h: 44}
+      - {id: b, label: "runs on\nanother machine", x: 222, y: 44, w: 110, h: 44, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 2, dashed: true, label: over the network, ly: -9}
+    notes:
+      - {x: 170, y: 128, text: "looks like a local call; it isn't", anchor: middle, size: 11, weight: 600}
+
+- id: grpc
+  term: gRPC
+  def: An RPC framework where the API is defined in a schema file and calls go as compact binary over HTTP/2.
+  scenario: Two internal services call each other thousands of times a second, and both teams want typed client code generated from one shared definition.
+  long: Describe the services and messages in a .proto file, generate typed clients and servers in each language, and send binary messages over HTTP/2, including streams.
+  prompt: '"Define the inventory service in a .proto and expose it over gRPC with a server-streaming Watch method."'
+  related: [rpc, schema-first, openapi-spec]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: p, label: inventory.proto, x: 110, y: 8, w: 120, h: 30, tone: accent}
+      - {id: a, label: Service A, x: 8, y: 74, w: 88}
+      - {id: b, label: Service B, x: 244, y: 74, w: 88}
+    edges:
+      - {from: p, to: a, dashed: true, tone: muted}
+      - {from: p, to: b, dashed: true, tone: muted}
+      - {from: a, to: b, dots: 3, dur: 1.6, label: GetStock(id), ly: -9}
+    notes:
+      - {x: 170, y: 148, text: "typed stubs, binary over HTTP/2", anchor: middle, size: 11, weight: 600}
+
+- id: over-fetching
+  term: over-fetching
+  def: An endpoint returning far more data than the caller needs.
+  scenario: The list screen shows names and avatars, but each item comes with forty fields, including the full order history.
+  long: The response sends lots of fields the screen never uses, wasting bandwidth and time; we need a slimmer shape or a way to pick fields.
+  prompt: '"The list endpoint is over-fetching; add a summary shape with just id, name and avatar."'
+  contrast: "<b>vs under-fetching:</b> over-fetching gets too much in one call. Under-fetching gets too little, so you need several calls (often an N+1) to fill one screen."
+  related: [n-plus-one-query, rest]
+  art:
+    kind: code
+    panels:
+      - title: over-fetching
+        title_tone: red
+        lines:
+          - {w: .4, tone: accent, label: used}
+          - .7
+          - .5
+          - {w: .35, tone: accent, label: used}
+          - .8
+          - .6
+          - .7
+          - .5
+      - title: under-fetching
+        title_tone: red
+        lines:
+          - {w: .45, tone: ink, label: call 1}
+          - {gap: true}
+          - {w: .45, tone: ink, label: call 2, anim: {preset: fadein, at: 0.3}}
+          - {gap: true}
+          - {w: .45, tone: ink, label: call 3, anim: {preset: fadein, at: 0.55}}
+          - {gap: true}
+          - {w: .45, tone: ink, label: call 4, anim: {preset: fadein, at: 0.75}}
+
+- id: streaming-response
+  term: streaming response
+  def: Sending a response in pieces as they're ready, instead of waiting to send it all at once.
+  scenario: A report takes 20 seconds to generate, and the screen stays blank the whole time even though the first rows were ready after one second.
+  long: Start sending data as soon as the first part is ready and keep sending until done, so the caller can show or process it while the rest is still being made.
+  prompt: '"Stream the export response row by row instead of building the whole file in memory."'
+  contrast: "<b>vs request/response:</b> a plain response arrives whole at the end. A streamed one arrives in chunks along the way."
+  related: [server-sent-events, streaming-rendering, time-to-first-byte]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - label: all at once
+        kind: check
+        tone: ink
+        dots: [4.4]
+        windows:
+          - {from: 0.1, to: 4.2, tone: muted, label: nothing yet...}
+      - label: streamed
+        kind: tick
+        tone: accent
+        dots: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6, 4.2]
+        labels:
+          - {t: 0.6, text: first rows}
+
+- id: round-trip-time
+  term: round-trip time (RTT)
+  def: How long it takes a message to go to the other side and a reply to come back.
+  scenario: Each call to the server takes 80 ms regardless of size, and the page makes six of them one after another.
+  long: The fixed travel time there and back for one exchange; it's set by distance and network hops, so the fix is fewer exchanges, not smaller ones.
+  prompt: '"This screen needs 6 sequential round trips; batch them into one request."'
+  contrast: "<b>vs bandwidth:</b> RTT is how long one trip takes. Bandwidth is how much fits through per second. More bandwidth doesn't shorten a round trip."
+  related: [tcp-handshake, cdn, keep-alive]
+  art:
+    kind: motion
+    L: 6
+    rowh: 56
+    rows:
+      - label: 1 round trip
+        frames: [[0, 0], [16, 1], [33, 0], [100, 0]]
+        marks: [{at: 0, label: you}, {at: 1, label: server}]
+        note: 80 ms
+      - label: 3 round trips
+        tone: red
+        frames: [[0, 0], [16, 1], [33, 0], [50, 1], [66, 0], [83, 1], [100, 0]]
+        note: 240 ms
+
+- id: dns-lookup
+  term: DNS lookup
+  def: Asking the domain name system to turn a host name into an IP address before connecting.
+  scenario: The first call to a new host takes 200 ms longer than the rest, and nothing in the app's code explains why.
+  long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its TTL).
+  prompt: '"Add DNS lookup time to the request timing breakdown and check the TTL on the API record."'
+  related: [time-to-live, tcp-handshake, round-trip-time]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: b, label: Browser, x: 8, y: 20, w: 84}
+      - {id: d, label: DNS resolver, x: 226, y: 20, w: 106, tone: accent}
+      - {id: s, label: 203.0.113.7, x: 226, y: 112, w: 106}
+    edges:
+      - {from: b, to: d, dots: 1, both: true, label: "api.example.com = ?", ly: -10}
+      - {from: b, to: s, dots: 1, dashed: true, dur: 3, label: then connect, lx: -44, ly: 4}
+
+- id: tcp-handshake
+  term: TCP handshake
+  def: The three-message exchange that opens a TCP connection before any data can be sent.
+  scenario: Every request opens a fresh connection, and on a far-away mobile network the setup alone costs more than the request.
+  long: To start a connection the client and server trade three setup messages (SYN, SYN-ACK, ACK), which costs a full round trip, plus more for TLS, before the first byte of data.
+  prompt: '"We pay a TCP and TLS handshake per request; reuse connections with keep-alive."'
+  related: [keep-alive, round-trip-time, tls]
+  art:
+    kind: scene
+    h: 182
+    L: 3.6
+    els:
+      - {p: text, x: 60, y: 16, label: Client, tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 280, y: 16, label: Server, tone: ink, size: 12, anchor: middle}
+      - {p: line, x: 60, y: 24, x2: 60, y2: 154, tone: line}
+      - {p: line, x: 280, y: 24, x2: 280, y2: 154, tone: line}
+      - {p: arrow, x: 62, y: 34, x2: 276, y2: 64, tone: accent, anim: {preset: fadein, at: 0.08}}
+      - {p: text, x: 170, y: 40, label: SYN, tone: accent, size: 11, anchor: middle}
+      - {p: arrow, x: 278, y: 74, x2: 64, y2: 104, tone: accent, anim: {preset: fadein, at: 0.32}}
+      - {p: text, x: 170, y: 80, label: SYN-ACK, tone: accent, size: 11, anchor: middle}
+      - {p: arrow, x: 62, y: 114, x2: 276, y2: 144, tone: accent, anim: {preset: fadein, at: 0.56}}
+      - {p: text, x: 170, y: 120, label: ACK, tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 174, label: a full round trip before any data, tone: muted, size: 11, anchor: middle}
+
+- id: keep-alive
+  term: keep-alive (connection reuse)
+  def: Keeping a network connection open after a request so the next requests can reuse it instead of connecting again.
+  scenario: A service calls the same API 50 times a second and opens a brand-new connection, with handshakes, for every single call.
+  long: Don't close the connection when the response arrives; hold it open and send the following requests down it, so setup is paid once.
+  prompt: '"Enable keep-alive on the HTTP client and share one client instance so connections get reused."'
+  related: [tcp-handshake, connection-pool, round-trip-time]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: new each time
+        tone: ink
+        dots: [1.1, 3.1, 5.1]
+        windows:
+          - {from: 0.1, to: 0.9, tone: muted, label: connect}
+          - {from: 2.1, to: 2.9, tone: muted, label: connect}
+          - {from: 4.1, to: 4.9, tone: muted, label: connect}
+      - label: keep-alive
+        tone: accent
+        dots: [1.1, 1.7, 2.3, 2.9, 3.5, 4.1, 4.7, 5.3]
+        windows:
+          - {from: 0.1, to: 0.9, tone: muted, label: connect}
+
+- id: head-of-line-blocking
+  term: head-of-line blocking
+  def: When one slow item at the front of a queue or connection holds up everything behind it.
+  scenario: One huge image response is going down the connection, and three tiny API replies that were ready long ago wait behind it.
+  long: Things are processed strictly in order through one channel, so a single slow one stalls the quick ones queued after it even though they could have finished.
+  prompt: '"Big uploads are causing head-of-line blocking; move them to their own queue."'
+  related: [backpressure, bulkhead, keep-alive]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - label: big reply
+        windows:
+          - {from: 0.2, to: 4.2, tone: red, label: slow}
+      - label: small A
+        kind: check
+        tone: green
+        dots: [4.7]
+        windows:
+          - {from: 0.4, to: 4.2, tone: muted, label: stuck behind it}
+          - {from: 4.2, to: 4.6, tone: accent}
+      - label: small B
+        kind: check
+        tone: green
+        dots: [5.2]
+        windows:
+          - {from: 0.6, to: 4.6, tone: muted, label: stuck}
+          - {from: 4.6, to: 5.1, tone: accent}
+
+- id: cdn
+  term: CDN (content delivery network)
+  def: A network of servers around the world that cache and serve your content from a location near each user.
+  scenario: Images load in 50 ms for users near the data centre and in 900 ms for users on the other side of the planet.
+  long: Put copies of the static files on servers close to where people are, so most requests are answered nearby and only misses travel to the main server.
+  prompt: '"Serve the static assets through the CDN with long cache lifetimes and hashed file names."'
+  related: [cache-control, edge-computing, round-trip-time]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: u1, label: User A, x: 6, y: 12, w: 72}
+      - {id: u2, label: User B, x: 6, y: 106, w: 72}
+      - {id: e1, label: Edge cache, x: 118, y: 12, w: 96, tone: accent}
+      - {id: e2, label: Edge cache, x: 118, y: 106, w: 96, tone: accent}
+      - {id: o, label: Origin, x: 260, y: 59, w: 72}
+    edges:
+      - {from: u1, to: e1, dots: 2, dur: 1.2}
+      - {from: u2, to: e2, dots: 2, dur: 1.2}
+      - {from: e1, to: o, dashed: true, tone: muted}
+      - {from: e2, to: o, dashed: true, tone: muted, label: misses only, lx: 24, ly: 18}
+
+- id: edge-computing
+  term: edge computing
+  def: Running code on servers close to the user, at the network's edge, instead of in one central region.
+  scenario: A redirect based on the user's language takes a 300 ms round trip to a distant region, when a server a few kilometres away could answer it.
+  long: Move small, latency-sensitive pieces of logic out to the many locations near users, so they answer without travelling to the main servers.
+  prompt: '"Move the auth-cookie check and redirects to an edge function; keep the rest in the region."'
+  related: [cdn, round-trip-time]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: u, label: User, x: 6, y: 60, w: 70}
+      - {id: e, label: "Edge code\n20 ms", x: 140, y: 8, w: 100, h: 46, tone: accent}
+      - {id: r, label: "Far region\n180 ms", x: 232, y: 106, w: 100, h: 46}
+    edges:
+      - {from: u, to: e, dots: 3, dur: 0.9, both: true}
+      - {from: u, to: r, dots: 1, dur: 3.6, dashed: true, tone: muted}
+
+- id: cache-control
+  term: Cache-Control
+  def: The HTTP header that tells browsers and caches whether, where and for how long they may reuse a response.
+  scenario: After every deploy some users still see the old JavaScript for hours, while the API responses get cached when they never should be.
+  long: On each response, say how long it can be kept (max-age), whether shared caches may store it (public or private), and whether it must be checked first (no-cache) or never stored (no-store).
+  prompt: '"Set Cache-Control: hashed assets public, max-age=31536000, immutable; HTML no-cache; API private, no-store."'
+  related: [etag, cdn, time-to-live]
+  source: RFC 9111, HTTP Caching.
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - label: page asks
+        kind: tick
+        tone: ink
+        dots: [0.2, 0.9, 1.6, 2.3, 3.0, 3.7, 4.4]
+      - label: cache
+        windows:
+          - {from: 0.2, to: 3.4, tone: accent, label: "max-age=300, fresh"}
+          - {from: 3.7, to: 5.0, tone: accent}
+      - label: server
+        kind: dot
+        tone: accent
+        dots: [0.2, 3.7]
+        labels:
+          - {t: 3.7, text: only when stale}
+
+- id: etag
+  term: ETag
+  def: A version tag the server attaches to a response, which changes whenever the content changes.
+  scenario: The client wants to know whether its saved copy of a big settings file is still current without downloading it again.
+  long: Give each version of a resource a short fingerprint in a header, so clients can later ask "has it changed since this one?" or "only save if it's still this one".
+  prompt: '"Return an ETag on GET /settings and require If-Match on PUT to stop lost updates."'
+  related: [conditional-request, cache-control, optimistic-locking]
+  source: RFC 9110, HTTP Semantics.
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: doc, x: 40, y: 20, w: 64, h: 80, tone: ink}
+      - {p: chip, x: 28, y: 112, w: 88, h: 26, label: 'ETag "v7"', fill: white, stroke: ink, size: 11}
+      - {p: arrow, x: 128, y: 60, x2: 206, y2: 60, tone: muted}
+      - {p: text, x: 167, y: 50, label: edited, tone: muted, size: 10, anchor: middle}
+      - {p: doc, x: 230, y: 20, w: 64, h: 80, tone: accent}
+      - {p: chip, x: 218, y: 112, w: 88, h: 26, label: 'ETag "v8"', fill: accent, stroke: accent, size: 11, anim: {preset: pop}}
+
+- id: conditional-request
+  term: conditional request
+  def: A request that only does its work if a condition on the resource's version holds, using headers like If-None-Match or If-Match.
+  scenario: The app re-downloads a 2 MB catalogue every launch even though it changes once a week.
+  long: Send the version you already have; the server replies "not modified" with no body if it's unchanged, or (for writes) refuses if someone else changed it first.
+  prompt: '"Make the catalogue fetch a conditional request with If-None-Match and handle 304."'
+  contrast: "<b>If-None-Match</b> on reads: skip the download if unchanged (304). <b>If-Match</b> on writes: only save if nobody changed it (else 412)."
+  related: [etag, cache-control, lost-update]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: box, x: 10, y: 40, w: 70, h: 70, label: Client}
+      - {p: server, x: 270, y: 34, w: 60, h: 80}
+      - {p: arrow, x: 86, y: 58, x2: 262, y2: 58, tone: ink}
+      - {p: text, x: 174, y: 50, label: 'If-None-Match: "v7"', tone: ink, size: 10.5, anchor: middle}
+      - {p: dot, x: 92, y: 58, tone: ink, anim: {preset: move, dx: 160}}
+      - {p: arrow, x: 262, y: 94, x2: 86, y2: 94, tone: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 174, y: 112, label: "304 Not Modified, no body", tone: accent, size: 11, anchor: middle, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 174, y: 140, label: keep using your copy, tone: muted, size: 10, anchor: middle}
+
+- id: reverse-proxy
+  term: reverse proxy
+  def: A server that sits in front of your app servers, receives client requests and forwards them on.
+  scenario: TLS, compression, request size limits and static files are each handled differently inside every app, and the apps are exposed directly to the internet.
+  long: Put one server at the front door that clients talk to; it handles shared jobs like TLS, compression, caching and routing, and passes requests to the apps behind it.
+  prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses and route /api to the app."'
+  contrast: "<b>vs forward proxy:</b> a forward proxy acts for clients going out. A reverse proxy acts for servers taking requests in. <b>vs load balancer:</b> a load balancer is a reverse proxy whose main job is spreading traffic."
+  related: [load-balancer, api-gateway, tls]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: a, label: Client, x: 6, y: 14, w: 68}
+      - {id: b, label: Client, x: 6, y: 96, w: 68}
+      - {id: p, label: "Reverse\nproxy", x: 120, y: 52, w: 96, h: 48, tone: accent, sub: "TLS, gzip, cache"}
+      - {id: s, label: App, x: 262, y: 56, w: 70}
+    edges:
+      - {from: a, to: p, dots: 1}
+      - {from: b, to: p, dots: 1, dur: 2.8}
+      - {from: p, to: s, dots: 2}
+
+- id: load-balancer
+  term: load balancer
+  def: A component that spreads incoming requests across several servers and stops sending to ones that are down.
+  scenario: One server is at 95% CPU while its two siblings sit idle, and when it crashes all its users get errors.
+  long: Put something in front of the copies of the service that hands each request to one of them (round robin, least busy...) and skips any that fail health checks.
+  prompt: '"Put the three API instances behind a load balancer with least-connections and a /healthz check."'
+  related: [health-check, reverse-proxy, single-point-of-failure]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: c, label: Clients, x: 6, y: 68, w: 70}
+      - {id: l, label: "Load\nbalancer", x: 112, y: 64, w: 96, h: 48, tone: accent}
+      - {id: s1, label: Server 1, x: 252, y: 8, w: 80}
+      - {id: s2, label: Server 2, x: 252, y: 68, w: 80}
+      - {id: s3, label: Server 3, x: 252, y: 128, w: 80}
+    edges:
+      - {from: c, to: l, dots: 3, dur: 1.2}
+      - {from: l, to: s1, dots: 1, dur: 3.6}
+      - {from: l, to: s2, dots: 1, dur: 3.6}
+      - {from: l, to: s3, dots: 1, dur: 3.6}
+
+- id: api-gateway
+  term: API gateway
+  def: A single entry point in front of many backend services that handles shared concerns like auth, rate limits and routing.
+  scenario: Every one of twelve services implements its own login check, rate limits and logging, each slightly differently.
+  long: Put one front door in front of all the services that checks who you are, applies limits, logs, and routes each request to the right service.
+  prompt: '"Move token checking and rate limiting into the API gateway and route /orders to the orders service."'
+  contrast: "<b>vs reverse proxy:</b> a gateway is a reverse proxy with API-aware jobs: auth, quotas, per-route policies, sometimes request reshaping."
+  related: [reverse-proxy, rate-limiting, load-balancer]
+  art:
+    kind: flow
+    h: 186
+    L: 2.4
+    nodes:
+      - {id: w, label: Web, x: 6, y: 20, w: 64}
+      - {id: m, label: Mobile, x: 6, y: 104, w: 64}
+      - {id: g, label: "API\ngateway", x: 106, y: 56, w: 96, h: 52, tone: accent}
+      - {id: u, label: Users, x: 252, y: 4, w: 80}
+      - {id: o, label: Orders, x: 252, y: 62, w: 80}
+      - {id: b, label: Billing, x: 252, y: 120, w: 80}
+    edges:
+      - {from: w, to: g, dots: 1}
+      - {from: m, to: g, dots: 1, dur: 2.8}
+      - {from: g, to: u, dots: 1, dur: 3}
+      - {from: g, to: o, dots: 1}
+      - {from: g, to: b, dots: 1, dur: 3.4}
+    notes:
+      - {x: 170, y: 180, text: "auth, rate limits and routing in one place", anchor: middle, size: 11, weight: 600}
+
+- id: openapi-spec
+  term: OpenAPI spec
+  def: 'A machine-readable file describing every endpoint, parameter and response of an HTTP API: its contract.'
+  scenario: The docs say one thing, the server does another and the mobile team's hand-written client a third.
+  long: Write down the API's paths, inputs, outputs and errors in one standard file, and generate docs, client code, mocks and tests from it so they all agree.
+  prompt: '"Write an OpenAPI spec for these endpoints and generate the TypeScript client from it."'
+  related: [schema-first, api-versioning, breaking-change]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: s, label: openapi.yaml, x: 116, y: 58, w: 108, h: 44, tone: accent}
+      - {id: d, label: Docs, x: 6, y: 6, w: 84}
+      - {id: c, label: Client code, x: 250, y: 6, w: 84}
+      - {id: m, label: Mock server, x: 6, y: 114, w: 84}
+      - {id: t, label: Tests, x: 250, y: 114, w: 84}
+    edges:
+      - {from: s, to: d, dots: 1}
+      - {from: s, to: c, dots: 1}
+      - {from: s, to: m, dots: 1}
+      - {from: s, to: t, dots: 1}
+
+- id: schema-first
+  term: schema-first (contract-first)
+  def: Agreeing on the API's schema before writing the code, then building both sides to match it.
+  scenario: The frontend team waits two weeks for the backend to exist before they can find out what the responses look like.
+  long: Write and review the API description first, generate types and mocks from it, and let client and server teams build against that agreed contract in parallel.
+  prompt: '"Go schema-first: draft the spec for the new endpoints, I review it, then generate types and implement."'
+  contrast: "<b>vs code-first:</b> code-first writes the server and generates the spec from it afterwards, so the contract is whatever the code happened to do."
+  related: [openapi-spec, grpc]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: a, label: "1. Schema", x: 6, y: 40, w: 92, h: 44, tone: accent}
+      - {id: b, label: "2. Generate\ntypes, mocks", x: 124, y: 40, w: 92, h: 44}
+      - {id: c, label: "3. Build\nboth sides", x: 242, y: 40, w: 92, h: 44}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+    notes:
+      - {x: 170, y: 122, text: agree on the contract before the code, anchor: middle, size: 11, weight: 600}

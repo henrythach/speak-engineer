@@ -1,0 +1,698 @@
+category: "Performance engineering"
+words:
+
+- id: latency
+  term: latency
+  def: How long one operation takes from start to finish.
+  scenario: You click Save and the server answers 180 ms later. That wait, for that single request, is the number you care about.
+  long: How long a single request takes, from the moment it's sent until the answer comes back.
+  prompt: '"Measure the latency of the checkout call and tell me where the time goes."'
+  contrast: "<b>vs throughput:</b> latency is how long one request takes. Throughput is how many requests finish per second. A system can have good throughput and bad latency."
+  related: [throughput, tail-latency, percentile]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: request sent, dots: [0.5]}
+      - {label: in flight, windows: [{from: 0.5, to: 2.8, label: latency 180 ms}]}
+      - {label: answer back, kind: check, tone: accent, dots: [2.8]}
+
+- id: throughput
+  term: throughput
+  def: How much work a system finishes per unit of time.
+  scenario: The upload service handles 800 files a minute. Each file still takes two seconds, but many are processed at once.
+  long: How many requests or jobs the system gets through per second overall, not how long any one of them takes.
+  prompt: '"Raise the import job''s throughput; it only does 200 rows a second."'
+  contrast: "<b>vs latency:</b> throughput counts finished work per second. Latency is the wait for one item. Adding parallel workers raises throughput without making any single item faster."
+  related: [latency, bottleneck, batching]
+  art:
+    kind: timeline
+    L: 4
+    axis: "1 second"
+    tracks:
+      - {label: finished, kind: tick, tone: accent, dots: [0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.25, 2.5, 2.75, 3.0, 3.25, 3.5, 3.75]}
+      - {label: count, windows: [{from: 0.15, to: 3.9, label: 15 jobs per second}]}
+
+- id: bottleneck
+  term: bottleneck
+  def: The one slowest step that limits how fast the whole process can go.
+  scenario: Parsing takes 5 ms, saving 8 ms, but resizing the image takes 400 ms. Speeding up parsing changes nothing.
+  long: The single slow part that everything else is waiting on, so making any other part faster doesn't help.
+  prompt: '"Find the bottleneck in the image pipeline before changing anything."'
+  related: [profiling, amdahls-law, throughput]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, label: "parse\n5 ms", x: 10, y: 40, w: 84, h: 48}
+      - {id: b, label: "resize\n400 ms", x: 128, y: 40, w: 84, h: 48, tone: red}
+      - {id: c, label: "save\n8 ms", x: 246, y: 40, w: 84, h: 48}
+    edges:
+      - {from: a, to: b, dots: 4, dur: 1.2}
+      - {from: b, to: c, dots: 1, dur: 3}
+    notes:
+      - {x: 170, y: 130, text: everything waits on the slowest step, anchor: middle, tone: red, weight: 600}
+
+- id: profiling
+  term: profiling
+  def: Measuring where a program actually spends its time or memory while it runs.
+  scenario: Instead of guessing, you run the page under a tool that reports 62% of the time is spent in one render function.
+  long: Run the program with a tool that records which functions take the most time, so we fix the slow part instead of guessing.
+  prompt: '"Profile the export endpoint and show me the top five functions by time."'
+  contrast: "<b>vs benchmark:</b> a profiler tells you where time goes inside a run. A benchmark tells you how long the whole thing takes, so you can compare versions."
+  related: [flame-graph, hot-path, continuous-profiling]
+  art:
+    kind: chart
+    values: [6, 62, 8, 12, 12]
+    max: 68
+    highlight: [1]
+    stagger: 0.2
+    labels: [{i: 0, text: parse}, {i: 1, text: "render 62%"}, {i: 2, text: sort}, {i: 3, text: network}, {i: 4, text: other}]
+
+- id: flame-graph
+  term: flame graph
+  def: A chart of stacked boxes where each box is a function and its width is the share of time spent in it.
+  scenario: A wide box sits near the top of the stack. You hover it and see that a date formatter, called deep inside a loop, eats a third of the time.
+  long: A picture of the call stack where each function is a bar on top of its caller, and wider bars mean more time, so the expensive parts stand out.
+  prompt: '"Capture a CPU flame graph of the slow request and point out the widest frames."'
+  source: Brendan Gregg, 2011
+  related: [profiling, hot-path, continuous-profiling]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 20, y: 120, w: 300, h: 24, fill: muted, stroke: line, label: main, size: 10}
+      - {p: box, x: 20, y: 94, w: 240, h: 24, fill: muted, stroke: line, label: handle request, size: 10}
+      - {p: box, x: 262, y: 94, w: 58, h: 24, fill: muted, stroke: line, label: log, size: 10}
+      - {p: box, x: 20, y: 68, w: 70, h: 24, fill: muted, stroke: line, label: query, size: 10}
+      - {p: box, x: 92, y: 68, w: 168, h: 24, fill: muted, stroke: line, label: render, size: 10}
+      - {p: box, x: 92, y: 42, w: 140, h: 24, fill: accent, stroke: accent, label: format date, size: 10, anim: {preset: pulse}}
+      - {p: text, x: 20, y: 24, label: "width = time spent", tone: muted, size: 10}
+      - {p: text, x: 162, y: 162, label: "stack grows upward", tone: muted, size: 9, anchor: middle}
+
+- id: hot-path
+  term: hot path
+  def: The code that runs most often or matters most for speed, where small costs add up.
+  scenario: Setup code runs once at startup. The inner loop that scores each item runs a million times per request.
+  long: The part of the code that runs over and over on every request, so it's worth keeping lean, unlike code that runs once.
+  prompt: '"Don''t allocate inside the hot path; move the regex compile out of the loop."'
+  related: [profiling, flame-graph, constant-factors]
+  art:
+    kind: code
+    L: 2
+    panels:
+      - lines:
+          - {w: 0.4, label: "setup: runs once"}
+          - {w: 0.5}
+          - {w: 0.3, label: "for each item:"}
+          - {i: 1, w: 0.45, hl: accent, tone: accent, label: "runs 1,000,000x", label_tone: accent, anim: {preset: pulse}}
+          - {i: 1, w: 0.35, hl: accent, tone: accent}
+          - {w: 0.3}
+
+- id: premature-optimization
+  term: premature optimization
+  def: Making code faster before you know it is slow or that it matters.
+  scenario: Someone spends two days hand-tuning a config parser that runs once at startup, while the real slowdown is an unindexed query.
+  long: Don't spend effort making this faster or more complicated until we've measured that it's actually a problem.
+  prompt: '"Keep it simple; no caching yet, that would be premature optimization until we profile."'
+  source: 'Donald Knuth, 1974: "premature optimization is the root of all evil"'
+  related: [profiling, bottleneck, benchmark]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: text, x: 20, y: 30, label: "where the time goes", tone: muted, size: 10}
+      - {p: box, x: 20, y: 44, w: 10, h: 34, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: box, x: 32, y: 44, w: 250, h: 34, fill: red, stroke: red, label: slow query, size: 11}
+      - {p: box, x: 284, y: 44, w: 36, h: 34, fill: muted, stroke: line}
+      - {p: arrow, x: 25, y: 112, x2: 25, y2: 84, tone: accent}
+      - {p: text, x: 34, y: 120, label: "2 days tuned here (1%)", tone: accent, size: 10}
+      - {p: text, x: 157, y: 100, label: "untouched (90%)", tone: red, size: 10, anchor: middle}
+
+- id: benchmark
+  term: benchmark
+  def: A repeatable measurement of how fast something runs, used to compare versions or options.
+  scenario: You run the sort ten times on the same 1 million rows before and after the change, and compare the timings.
+  long: Run the same workload several times under the same conditions and record the timings, so we can prove whether the change made it faster.
+  prompt: '"Write a benchmark for the parser with warm-up runs and report median and p95 before and after."'
+  related: [microbenchmark, profiling, percentile]
+  art:
+    kind: chart
+    values: [121, 118, 124, 120, 122, 46, 44, 45, 47, 45]
+    max: 135
+    highlight: [5, 6, 7, 8, 9]
+    stagger: 0.1
+    labels: [{i: 2, text: "before: ~120 ms"}, {i: 7, text: "after: ~45 ms"}]
+
+- id: microbenchmark
+  term: microbenchmark
+  def: A benchmark of one tiny piece of code, easy to get misleading numbers from.
+  scenario: The loop "costs 0 ns" because the compiler saw its result was never used and deleted it.
+  long: A timing test of just one small function in a loop; we have to be careful the compiler or caches aren't making the numbers lie.
+  prompt: '"Microbenchmark both hash functions; consume the results so the compiler can''t remove the loop."'
+  contrast: "<b>vs benchmark:</b> a microbenchmark times a tiny snippet in isolation. A (macro) benchmark times a realistic workload. Micro results often don't carry over."
+  related: [benchmark, cold-start, profiling]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: "0 ns?"
+        title_tone: red
+        lines:
+          - {w: 0.5, label: loop 1e9x}
+          - {i: 1, w: 0.6, hl: red, tone: red, label: unused}
+          - {w: 0.2}
+          - {w: 0.4, tone: red, label: removed}
+      - title: "3 ns each"
+        title_tone: accent
+        lines:
+          - {w: 0.5, label: loop 1e9x}
+          - {i: 1, w: 0.6, hl: accent, tone: accent}
+          - {w: 0.2}
+          - {w: 0.4, tone: accent, label: result used}
+
+- id: cold-start
+  term: cold start
+  def: The extra delay the first time something runs, before caches, connections or compiled code are ready.
+  scenario: The first request after a deploy takes 3 seconds; the next one takes 40 ms on the same server.
+  long: The first call is slow because the process has to boot, load things and warm up; later calls are fast.
+  prompt: '"Measure the cold start separately and add a warm-up step before routing traffic."'
+  contrast: "<b>vs warm:</b> a cold run pays one-time setup costs. A warm run reuses what's already loaded. Benchmarks should usually discard cold runs."
+  related: [latency, benchmark, connection-pool]
+  art:
+    kind: timeline
+    L: 4.5
+    tracks:
+      - {label: 1st request, kind: check, tone: accent, dots: [3.4], windows: [{from: 0.3, to: 3.0, label: "boot, load, warm up", tone: red}, {from: 3.0, to: 3.4}]}
+      - {label: 2nd request, kind: check, tone: accent, dots: [0.8], windows: [{from: 0.3, to: 0.8, label: 40 ms}]}
+
+- id: constant-factors
+  term: constant factors
+  def: The fixed multipliers that big-O hides, which often decide real-world speed.
+  scenario: Both loops are O(n), yet scanning a plain array is four times faster than walking a linked list of the same items.
+  long: Both are the same complexity on paper, but one does much more work per step, so in practice it's several times slower.
+  prompt: '"Both are O(n); measure them, the constant factors probably decide it."'
+  related: [cache-locality, hot-path, benchmark]
+  art:
+    kind: chart
+    values: [10, 40]
+    max: 46
+    highlight: [0]
+    stagger: 0.3
+    labels: [{i: 0, text: "O(n) array: 10 ms"}, {i: 1, text: "O(n) list: 40 ms"}]
+
+- id: memoization
+  term: memoization
+  def: Remembering a function's result for given inputs so the same call returns instantly next time.
+  scenario: The first call to price(order 7) takes 800 ms. Every later call with order 7 returns the saved answer immediately.
+  long: Save what this function returned for these arguments and give back the saved answer when it's called with the same arguments again.
+  prompt: '"Memoize shippingQuote by (zip, weight) with a small LRU."'
+  contrast: "<b>vs caching in general:</b> memoization caches a pure function's output keyed by its arguments, inside the program. A cache can hold anything (pages, query results), often shared and with expiry."
+  related: [cache-hit-and-miss, render-memoization, lazy-evaluation]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: "call f(7)", dots: [0.4, 2.6, 3.8]}
+      - {label: computed, windows: [{from: 0.4, to: 2.1, label: 800 ms work}]}
+      - {label: from memo, kind: check, tone: accent, dots: [2.6, 3.8]}
+
+- id: lazy-evaluation
+  term: lazy evaluation
+  def: Computing a value only when it is first needed, not when it is defined.
+  scenario: The report object is created at startup, but its expensive totals are only calculated the first time someone opens the summary.
+  long: Don't calculate this up front; wait until something actually reads it, and compute it then.
+  prompt: '"Make the stats property lazy: compute on first access and keep the result."'
+  contrast: "<b>vs lazy loading:</b> lazy evaluation delays computing a value in code. Lazy loading delays fetching a resource (an image, a module) over the network."
+  related: [memoization, lazy-loading]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: defined, kind: tick, dots: [0.4], labels: [{t: 0.9, text: nothing computed}]}
+      - {label: first read, dots: [3.2]}
+      - {label: computed, kind: check, tone: accent, dots: [3.6], windows: [{from: 3.2, to: 3.6}]}
+
+- id: batching
+  term: batching
+  def: Grouping many small operations into one bigger one to cut per-call overhead.
+  scenario: Saving 500 rows with one insert takes 40 ms; saving them one at a time takes 9 seconds of round trips.
+  long: Instead of sending each item on its own, collect them and send them together in one call.
+  prompt: '"Batch the analytics events: flush every 50 events or every 2 seconds."'
+  related: [n-plus-one-query, throughput, amortized-cost]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: one at a time
+        h: 200
+        L: 2.4
+        nodes:
+          - {id: a, label: app, x: 10, y: 70, w: 110, h: 60, size: 22}
+          - {id: b, label: db, x: 220, y: 70, w: 110, h: 60, size: 22, shape: db}
+        edges:
+          - {from: a, to: b, dots: 6, tone: red, dot_tone: red}
+        notes:
+          - {x: 170, y: 180, text: 6 round trips, size: 22, anchor: middle, tone: red, weight: 700}
+      - kind: flow
+        title: batched
+        h: 200
+        L: 2.4
+        nodes:
+          - {id: a, label: app, x: 10, y: 70, w: 110, h: 60, size: 22}
+          - {id: b, label: db, x: 220, y: 70, w: 110, h: 60, size: 22, shape: db}
+        edges:
+          - {from: a, to: b, dots: 1}
+        notes:
+          - {x: 170, y: 180, text: "1 trip, 6 rows", size: 22, anchor: middle, tone: accent, weight: 700}
+
+- id: amortized-cost
+  term: amortized cost
+  def: The average cost per operation over a long run, when rare expensive steps are spread across many cheap ones.
+  scenario: Appending to a growable array is usually instant, but every so often it doubles and copies everything. Averaged out, each append is still cheap.
+  long: Most calls are cheap and a few are expensive, but if you spread the expensive ones over all the calls, the average per call stays small and constant.
+  prompt: '"Amortized O(1) is fine here, but the occasional resize spike matters for p99; preallocate capacity."'
+  related: [constant-factors, batching, tail-latency]
+  art:
+    kind: chart
+    values: [1, 2, 1, 4, 1, 1, 1, 8, 1, 1, 1, 1, 1, 1, 1, 16]
+    max: 18
+    highlight: [1, 3, 7, 15]
+    limit: 2.6
+    limit_label: average
+    limit_at: start
+    stagger: 0.08
+    labels: [{i: 7, text: resize}, {i: 15, text: resize}]
+
+- id: garbage-collection-pause
+  term: garbage collection pause
+  def: A moment when the runtime stops your code to reclaim unused memory.
+  scenario: Every few minutes, requests stall for 300 ms at once, exactly when the runtime cleans up memory.
+  long: The language runtime freezes the program for a moment to clean up memory, and nothing gets served during that time.
+  prompt: '"Cut allocations in the request handler; the GC pauses are showing up in p99."'
+  related: [object-pooling, memory-leak, tail-latency]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: requests, kind: check, tone: accent, dots: [0.3, 0.7, 1.1, 1.5, 3.3, 3.7, 4.1, 4.5]}
+      - {label: garbage coll., windows: [{from: 1.8, to: 3.0, label: everything paused, tone: red}]}
+
+- id: memory-leak
+  term: memory leak
+  def: Memory that keeps being held after it is no longer needed, so usage grows until something breaks.
+  scenario: The server's memory climbs a little every hour and never comes down, until it crashes overnight.
+  long: Something keeps holding on to memory it doesn't need anymore, so usage creeps up over time and never gets released.
+  prompt: '"There''s a memory leak in the websocket handler; check for listeners that are never removed."'
+  related: [garbage-collection-pause, soak-test, effect-cleanup]
+  art:
+    kind: chart
+    values: [10, 14, 18, 22, 27, 31, 36, 40, 45, 50]
+    max: 58
+    limit: 52
+    limit_label: out of memory
+    tone: accent
+    stagger: 0.15
+    labels: [{i: 0, text: hour 1}, {i: 9, text: hour 10}]
+
+- id: object-pooling
+  term: object pooling
+  def: Reusing a set of pre-made objects instead of creating and throwing away new ones each time.
+  scenario: The game keeps 50 bullet objects ready. Firing takes one from the pool; when it leaves the screen it goes back.
+  long: Make a bunch of these once, hand one out when needed, and put it back when done, instead of allocating new ones all the time.
+  prompt: '"Pool the byte buffers instead of allocating one per request."'
+  contrast: "<b>vs connection pool:</b> a connection pool is one kind of object pool, for expensive network connections. Object pooling is the general idea, often used to avoid allocation and GC."
+  related: [connection-pool, garbage-collection-pause]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: p, label: "pool\n4 ready", x: 125, y: 10, w: 90, h: 50, tone: accent}
+      - {id: a, label: worker A, x: 10, y: 100, w: 90, h: 40}
+      - {id: b, label: worker B, x: 240, y: 100, w: 90, h: 40}
+    edges:
+      - {from: p, to: a, dots: 1, label: borrow, lx: -26, ly: 0}
+      - {from: b, to: p, dots: 1, label: give back, lx: 34, ly: 0}
+
+- id: cache-locality
+  term: cache locality
+  def: Keeping data that is used together close together in memory, so the CPU cache can serve it quickly.
+  scenario: Looping over a packed array flies, because each memory fetch brings in the next items too. Following pointers to scattered objects stalls on every hop.
+  long: Lay the data out next to each other in memory so the processor isn't constantly waiting to fetch it from main memory.
+  prompt: '"Store positions in a flat array instead of an array of objects, for cache locality."'
+  related: [constant-factors, false-sharing, vectorization]
+  art:
+    kind: scene
+    h: 190
+    L: 2.4
+    els:
+      - {p: text, x: 20, y: 22, label: "packed array: next items already in cache", tone: accent, size: 10}
+      - {p: box, x: 20, y: 32, w: 300, h: 30, fill: accent, stroke: accent, dashed: true}
+      - {p: box, x: 28, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 64, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 100, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 136, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 172, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 208, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 244, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: box, x: 280, y: 38, w: 30, h: 18, fill: white, stroke: accent}
+      - {p: dot, x: 43, y: 47, r: 5, tone: accent, anim: {preset: move, dx: 252, L: 2}}
+      - {p: text, x: 20, y: 96, label: "scattered objects: a cache miss each hop", tone: red, size: 10}
+      - {p: box, x: 22, y: 112, w: 30, h: 18, stroke: red}
+      - {p: box, x: 150, y: 160, w: 30, h: 18, stroke: red}
+      - {p: box, x: 92, y: 132, w: 30, h: 18, stroke: red}
+      - {p: box, x: 268, y: 118, w: 30, h: 18, stroke: red}
+      - {p: path, d: "M52 121 Q110 170 150 168", tone: red, dashed: true}
+      - {p: path, d: "M180 166 Q160 120 122 140", tone: red, dashed: true}
+      - {p: path, d: "M122 136 Q200 100 268 126", tone: red, dashed: true}
+
+- id: false-sharing
+  term: false sharing
+  def: Two threads slowing each other down because their separate variables sit on the same CPU cache line.
+  scenario: Two threads each update their own counter, yet adding the second thread makes it slower. The counters are 8 bytes apart in memory.
+  long: These two variables are independent, but they're so close in memory that the cores keep fighting over the same cache block; pad them apart.
+  prompt: '"Pad the per-thread counters to 64 bytes to avoid false sharing."'
+  related: [cache-locality, lock-contention]
+  art:
+    kind: scene
+    h: 175
+    L: 1.2
+    els:
+      - {p: text, x: 170, y: 22, label: one 64-byte cache line, tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 70, y: 32, w: 200, h: 36, fill: red, stroke: red}
+      - {p: box, x: 80, y: 38, w: 80, h: 24, label: counter A, size: 10}
+      - {p: box, x: 180, y: 38, w: 80, h: 24, label: counter B, size: 10}
+      - {p: box, x: 20, y: 122, w: 90, h: 36, label: core 1, size: 11, fill: accent, stroke: accent}
+      - {p: box, x: 230, y: 122, w: 90, h: 36, label: core 2, size: 11, fill: accent, stroke: accent}
+      - {p: arrow, x: 70, y: 118, x2: 110, y2: 74, tone: red, anim: {preset: blink}}
+      - {p: arrow, x: 270, y: 118, x2: 230, y2: 74, tone: red, anim: {preset: blink, delay: 0.6}}
+      - {p: text, x: 170, y: 105, label: line bounces between cores, tone: red, size: 10, anchor: middle}
+
+- id: vectorization
+  term: vectorization (SIMD)
+  def: Doing the same operation on several values with one CPU instruction.
+  scenario: Instead of adding two arrays one number at a time, the CPU adds eight pairs per instruction.
+  long: Process several numbers at once with the CPU's wide instructions instead of one element per step.
+  prompt: '"Restructure the loop so the compiler can vectorize it: no branches, contiguous floats."'
+  source: SIMD = single instruction, multiple data (Flynn's taxonomy, 1966)
+  related: [cache-locality, parallelism, hot-path]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: one at a time
+        h: 220
+        L: 2.4
+        els:
+          - {p: box, x: 90, y: 10, w: 160, h: 40, label: a1 + b1, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+          - {p: box, x: 90, y: 60, w: 160, h: 40, label: a2 + b2, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25}}
+          - {p: box, x: 90, y: 110, w: 160, h: 40, label: a3 + b3, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.45}}
+          - {p: box, x: 90, y: 160, w: 160, h: 40, label: a4 + b4, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.65}}
+      - kind: scene
+        title: one instruction
+        h: 220
+        L: 2.4
+        els:
+          - {p: box, x: 70, y: 4, w: 200, h: 202, fill: none, stroke: accent, dashed: true}
+          - {p: box, x: 90, y: 10, w: 160, h: 40, label: a1 + b1, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+          - {p: box, x: 90, y: 60, w: 160, h: 40, label: a2 + b2, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+          - {p: box, x: 90, y: 110, w: 160, h: 40, label: a3 + b3, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+          - {p: box, x: 90, y: 160, w: 160, h: 40, label: a4 + b4, size: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+
+- id: parallelism
+  term: parallelism
+  def: Doing several pieces of work at literally the same moment, on separate cores or machines.
+  scenario: Four thumbnails are resized at once on four CPU cores, so the batch finishes in a quarter of the time.
+  long: Actually run these at the same time on different cores, not just interleave them on one.
+  prompt: '"Parallelize the thumbnail generation across all cores with a worker pool."'
+  contrast: "<b>vs concurrency:</b> concurrency is structuring work so several tasks are in progress and take turns (possible on one core). Parallelism is several tasks executing at the same instant."
+  source: 'Rob Pike, "Concurrency is not parallelism", 2012'
+  related: [amdahls-law, vectorization, structured-concurrency]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: "1 core, turns", windows: [{from: 0.2, to: 1.0, label: A}, {from: 1.05, to: 1.85, label: B, tone: muted}, {from: 1.9, to: 2.7, label: A}, {from: 2.75, to: 3.55, label: B, tone: muted}]}
+      - {label: core 1, windows: [{from: 0.2, to: 1.8, label: A}]}
+      - {label: core 2, windows: [{from: 0.2, to: 1.8, label: B, tone: muted}]}
+
+- id: amdahls-law
+  term: Amdahl's law
+  def: The speedup from adding more processors is capped by the part of the work that can't run in parallel.
+  scenario: 10% of the job must run on one thread. Going from 8 to 64 cores barely helps; the speedup can never pass 10x.
+  long: However many cores we add, the part that has to run one-step-at-a-time sets a hard limit on how much faster the whole job can get.
+  prompt: '"Before adding workers, measure the serial part; Amdahl''s law says it caps the speedup."'
+  source: Gene Amdahl, 1967
+  related: [parallelism, bottleneck, horizontal-scaling]
+  art:
+    kind: chart
+    values: [1, 1.8, 3.1, 4.7, 6.4, 7.8, 8.8]
+    max: 11
+    limit: 10
+    limit_label: "max 10x (10% serial)"
+    tone: accent
+    stagger: 0.15
+    labels: [{i: 0, text: 1 core}, {i: 3, text: "8"}, {i: 6, text: 64 cores}]
+
+- id: littles-law
+  term: Little's law
+  def: The average number of items in a system equals arrival rate times how long each one stays (L = λW).
+  scenario: Requests arrive at 100 per second and each takes 0.2 seconds, so about 20 are in progress at any moment; you need at least 20 workers.
+  long: Multiply how fast requests come in by how long each one takes, and you get how many are in flight at once.
+  prompt: '"Use Little''s law to size the worker pool: 300 req/s at 50 ms each."'
+  source: John Little, 1961
+  related: [utilization-knee, connection-pool, throughput]
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: i, label: "arrive\n100 / s", x: 8, y: 40, w: 80, h: 48}
+      - {id: s, label: "in progress\n100 × 0.2 = 20", x: 118, y: 34, w: 110, h: 60, tone: accent}
+      - {id: o, label: "each stays\n0.2 s", x: 258, y: 40, w: 76, h: 48}
+    edges:
+      - {from: i, to: s, dots: 3}
+      - {from: s, to: o, dots: 3}
+    notes:
+      - {x: 170, y: 132, text: "L = λ × W", anchor: middle, tone: ink, weight: 700, size: 14}
+
+- id: utilization-knee
+  term: utilization knee
+  def: The point where a busy resource's waiting time shoots up as it nears full use.
+  scenario: At 50% CPU, requests wait 2 ms in the queue. At 90% they wait 10 ms, and at 95% 20 ms, though load rose only a little.
+  long: Once the server is mostly busy, queues grow much faster than the load does, so running near 100% makes everything wait a lot.
+  prompt: '"Keep the workers below 70% utilization; past the knee the queue wait explodes."'
+  source: Queueing theory (M/M/1 wait grows like 1 / (1 − utilization))
+  related: [littles-law, load-shedding, load-test]
+  art:
+    kind: chart
+    values: [1.1, 1.4, 2, 3.3, 5, 10, 20]
+    max: 22
+    highlight: [5, 6]
+    stagger: 0.15
+    labels: [{i: 0, text: "10% busy"}, {i: 2, text: "50%"}, {i: 4, text: "80%"}, {i: 6, text: "95%"}]
+
+- id: load-test
+  term: load test
+  def: Running the system at its expected peak traffic to check it stays fast and correct.
+  scenario: Before launch, you simulate 2,000 users browsing for 30 minutes and check that p95 stays under 300 ms.
+  long: Simulate the amount of traffic we expect at our busiest and confirm response times stay acceptable.
+  prompt: '"Write a load test at 1.5x last Black-Friday-style peak and fail if p95 goes over 300 ms."'
+  contrast: "<b>vs stress test and soak test:</b> a load test checks expected peak. A stress test pushes past it to find the breaking point. A soak test holds normal load for hours to find slow problems."
+  related: [stress-test, soak-test, percentile]
+  art:
+    kind: chart
+    values: [2, 4, 6, 8, 8, 8, 8, 8]
+    max: 12
+    limit: 8
+    limit_label: expected peak
+    tone: accent
+    stagger: 0.12
+    labels: [{i: 0, text: ramp up}, {i: 5, text: "hold, watch p95"}]
+
+- id: stress-test
+  term: stress test
+  def: Pushing load beyond what you expect until the system breaks, to learn where and how it fails.
+  scenario: You keep doubling traffic past the expected peak. At 5x the database runs out of connections and errors start.
+  long: Keep increasing traffic past what we expect until something gives, so we know the limit and what fails first.
+  prompt: '"Stress test the API until it fails and tell me which component breaks first."'
+  contrast: "<b>vs load test:</b> a load test confirms you're fine at expected peak. A stress test finds the limit and the failure mode beyond it."
+  related: [load-test, soak-test, graceful-degradation]
+  art:
+    kind: chart
+    values: [2, 4, 6, 8, 10, 12, 14, 16]
+    max: 18
+    limit: 8
+    limit_label: expected peak
+    limit_at: start
+    highlight: [4, 5, 6, 7]
+    stagger: 0.12
+    labels: [{i: 6, text: "where does it break?"}]
+
+- id: soak-test
+  term: soak test
+  def: Running normal load for many hours to surface problems that only appear over time.
+  scenario: The service is fine for an hour, but after 18 hours of steady traffic memory runs out and the disk fills with logs.
+  long: Leave it running under normal traffic for a long time to catch leaks and slow build-ups that a short test misses.
+  prompt: '"Add a 24-hour soak test and chart memory, file handles and latency over time."'
+  contrast: "<b>vs load test:</b> both use realistic traffic. A load test lasts minutes; a soak test lasts hours or days to catch leaks and drift."
+  related: [memory-leak, load-test, stress-test]
+  art:
+    kind: chart
+    values: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
+    max: 10
+    tone: accent
+    stagger: 0.08
+    labels: [{i: 1, text: hour 0}, {i: 7, text: "same load, for hours"}, {i: 14, text: hour 24}]
+
+- id: horizontal-scaling
+  term: horizontal scaling (scale out)
+  def: Handling more load by adding more machines that share the work.
+  scenario: Traffic triples, so instead of buying one huge server you run six ordinary ones behind a load balancer.
+  long: Add more copies of the server and spread the traffic across them, rather than making one server bigger.
+  prompt: '"Make the service stateless so we can scale it horizontally."'
+  contrast: "<b>vs vertical scaling (scale up):</b> vertical means a bigger machine (more CPU, RAM). It's simpler but has a ceiling and one point of failure. Horizontal adds machines but needs shared-nothing design."
+  related: [autoscaling, sharding, single-point-of-failure]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "vertical: bigger"
+        h: 220
+        els:
+          - {p: server, x: 30, y: 120, w: 70, h: 70}
+          - {p: arrow, x: 110, y: 155, x2: 160, y2: 155, tone: muted}
+          - {p: server, x: 180, y: 20, w: 130, h: 170}
+      - kind: scene
+        title: "horizontal: more"
+        h: 220
+        L: 2.4
+        els:
+          - {p: server, x: 20, y: 20, w: 80, h: 80}
+          - {p: server, x: 130, y: 20, w: 80, h: 80, anim: {preset: pop}}
+          - {p: server, x: 240, y: 20, w: 80, h: 80, anim: {preset: pop, delay: 0.3}}
+          - {p: server, x: 20, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 0.6}}
+          - {p: server, x: 130, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 0.9}}
+          - {p: server, x: 240, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 1.2}}
+
+- id: autoscaling
+  term: autoscaling
+  def: Automatically adding or removing machines as load changes.
+  scenario: At 9 a.m. traffic spikes and two more servers start on their own; at night they shut down to save money.
+  long: Watch the load and start more servers when it's busy, then remove them when it quiets down, without anyone doing it by hand.
+  prompt: '"Autoscale the workers on queue depth, 2 to 20 instances, with a 5-minute cooldown."'
+  related: [horizontal-scaling, cold-start, cooldown]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: traffic, dots: [0.4, 1.2, 1.7, 1.9, 2.1, 2.3, 2.5, 2.7, 2.9, 3.1, 3.3, 3.5, 4.6, 5.5], windows: [{from: 1.6, to: 3.6, label: spike}]}
+      - {label: server added, kind: check, tone: accent, dots: [1.9, 2.3]}
+      - {label: server removed, kind: tick, tone: muted, dots: [4.4, 4.9]}
+
+- id: performance-budget
+  term: performance budget
+  def: Agreed limits on speed or size metrics that a change is not allowed to exceed.
+  scenario: The team agreed the main bundle stays under 170 KB. A pull request that pushes it to 182 KB fails the build.
+  long: Set a hard limit for load time or file size, and have the build fail whenever a change goes over it.
+  prompt: '"Add a performance budget to CI: JS under 170 KB gzipped, LCP under 2.5 s on the test profile."'
+  related: [frame-budget, largest-contentful-paint, benchmark]
+  art:
+    kind: chart
+    values: [140, 150, 155, 165, 182]
+    max: 200
+    limit: 170
+    limit_label: budget 170 KB
+    limit_at: start
+    highlight: [4]
+    stagger: 0.2
+    labels: [{i: 0, text: v1}, {i: 3, text: v4}, {i: 4, text: "v5: build fails"}]
+
+- id: layout-thrashing
+  term: layout thrashing
+  def: Alternating DOM reads and writes so the browser has to recalculate layout again and again in one frame.
+  scenario: A loop reads each card's height, then sets its style, then reads the next height. 100 cards cause 100 layout passes.
+  long: Don't mix measuring the page and changing it in the same loop; do all the reads first, then all the writes, so layout only happens once.
+  prompt: '"Fix the layout thrashing in resizeCards: read all heights first, then write styles."'
+  related: [jank, frame-budget, long-task]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: thrashing
+        title_tone: red
+        lines:
+          - {w: 0.4, label: read, label_tone: red}
+          - {w: 0.5, tone: red, label: write}
+          - {w: 0.4, label: read, label_tone: red}
+          - {w: 0.5, tone: red, label: write}
+          - {w: 0.4, label: read, label_tone: red}
+          - {w: 0.5, tone: red, label: write}
+      - title: batched
+        title_tone: accent
+        lines:
+          - {w: 0.4, label: read}
+          - {w: 0.4, label: read}
+          - {w: 0.4, label: read}
+          - {w: 0.5, tone: accent, label: write}
+          - {w: 0.5, tone: accent, label: write}
+          - {w: 0.5, tone: accent, label: write}
+
+- id: compression
+  term: compression
+  def: Encoding data in fewer bytes so it is faster to send or cheaper to store.
+  scenario: The 800 KB JSON response shrinks to 90 KB before it goes over the network and expands again in the browser.
+  long: Shrink the data before sending it, and unpack it on the other side, trading a little CPU for much less transfer.
+  prompt: '"Enable compression on the API responses over 1 KB, prefer brotli, fall back to gzip."'
+  related: [batching, zero-copy, time-to-first-byte]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: doc, x: 40, y: 20, w: 80, h: 106}
+      - {p: text, x: 80, y: 146, label: 800 KB, tone: muted, size: 11, anchor: middle}
+      - {p: arrow, x: 136, y: 73, x2: 196, y2: 73, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 166, y: 62, label: compress, tone: accent, size: 10, anchor: middle}
+      - {p: doc, x: 226, y: 56, w: 40, h: 40, tone: accent, anim: {preset: pop}}
+      - {p: text, x: 246, y: 116, label: 90 KB, tone: accent, size: 11, anchor: middle}
+
+- id: zero-copy
+  term: zero-copy
+  def: Moving data from one place to another without the CPU copying it through intermediate buffers.
+  scenario: Serving a big file, the bytes go straight from the disk cache to the network card instead of being copied into the app and back out.
+  long: Hand the data directly from the source to the destination without reading it into our own memory and writing it out again.
+  prompt: '"Use a zero-copy send for static files instead of reading them into a buffer."'
+  related: [compression, throughput, hot-path]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: copied twice
+        h: 220
+        L: 2.4
+        nodes:
+          - {id: d, label: file, x: 10, y: 20, w: 120, h: 56, size: 22}
+          - {id: a, label: app, x: 110, y: 150, w: 120, h: 56, size: 22, tone: red}
+          - {id: n, label: network, x: 210, y: 20, w: 120, h: 56, size: 22}
+        edges:
+          - {from: d, to: a, dots: 1, tone: red, dot_tone: red}
+          - {from: a, to: n, dots: 1, tone: red, dot_tone: red}
+      - kind: flow
+        title: zero-copy
+        h: 220
+        L: 2.4
+        nodes:
+          - {id: d, label: file, x: 10, y: 20, w: 120, h: 56, size: 22}
+          - {id: a, label: app, x: 110, y: 150, w: 120, h: 56, size: 22, dashed: true, stroke: muted}
+          - {id: n, label: network, x: 210, y: 20, w: 120, h: 56, size: 22}
+        edges:
+          - {from: d, to: n, dots: 2}

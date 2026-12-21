@@ -1,0 +1,809 @@
+category: "Logic & precise language"
+words:
+
+- id: vacuous-truth
+  term: vacuous truth
+  def: A statement like "every item is valid" counts as true when there are no items at all.
+  scenario: The CI check says "all tests passed" and shows a green tick. It ran zero tests, because the test folder was renamed.
+  long: It says everything passed, but that's only because there was nothing to check, so the "pass" tells us nothing.
+  prompt: '"Fail the job if zero tests ran, so ‘all passed’ can''t be vacuously true."'
+  contrast: "<b>vs tautology:</b> a vacuous truth is true because the set is empty. A tautology is true for every possible input, whatever the data."
+  related: [quantifiers, tautology, edge-case]
+  alt: An empty set and the claim "every item is valid" marked true
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: ring, x: 80, y: 80, r: 52, tone: muted, dashed: true}
+      - {p: text, x: 80, y: 78, label: 0 tests, tone: muted, anchor: middle, size: 13, weight: 700}
+      - {p: text, x: 80, y: 94, label: (empty), anchor: middle, size: 10}
+      - {p: arrow, x: 142, y: 80, x2: 180, y2: 80, tone: muted}
+      - {p: text, x: 192, y: 60, label: all tests passed, tone: ink, size: 12, weight: 700}
+      - {p: check, x: 300, y: 56, tone: green, anim: {preset: pop}}
+      - {p: text, x: 192, y: 92, label: true... because, tone: red, size: 11}
+      - {p: text, x: 192, y: 108, label: nothing could fail, tone: red, size: 11, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 156, label: an empty set satisfies every rule, anchor: middle, size: 10}
+
+- id: necessary-vs-sufficient-condition
+  term: necessary vs sufficient condition
+  def: A necessary condition must hold for something to happen; a sufficient condition alone is enough to make it happen.
+  scenario: Being logged in is required to edit a page, but not enough. Being an admin is enough to edit, but not required, since owners can edit too.
+  long: This has to be true for it to work, but it isn't enough on its own; that other thing, on the other hand, guarantees it by itself.
+  prompt: '"Is a valid session necessary or sufficient for access? Write the check to match."'
+  contrast: "<b>Necessary:</b> without it, no. <b>Sufficient:</b> with it, yes. A condition can be one, both (if and only if), or neither."
+  related: [if-and-only-if, precondition]
+  alt: A large circle "logged in (necessary)" containing a small circle "admin (sufficient)"
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: ring, x: 120, y: 92, r: 76, tone: ink}
+      - {p: text, x: 120, y: 34, label: logged in, tone: ink, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 120, y: 48, label: necessary, anchor: middle, size: 10}
+      - {p: ring, x: 120, y: 108, r: 34, tone: accent, sw: 2.5}
+      - {p: text, x: 120, y: 106, label: admin, tone: accent, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 120, y: 120, label: sufficient, tone: accent, anchor: middle, size: 10}
+      - {p: text, x: 208, y: 64, label: outside big circle, tone: ink, size: 10.5}
+      - {p: text, x: 208, y: 79, label: "→ can't edit", tone: red, size: 10.5}
+      - {p: text, x: 208, y: 112, label: inside small circle, tone: ink, size: 10.5}
+      - {p: text, x: 208, y: 127, label: "→ can always edit", tone: green, size: 10.5}
+      - {p: dot, x: 112, y: 140, r: 5, tone: accent, anim: {preset: pulse}}
+
+- id: if-and-only-if
+  term: if and only if (iff)
+  def: Two statements that always go together; each one implies the other.
+  scenario: The spec says the Save button is enabled when the form is valid. It also needs to say the button is disabled whenever the form is invalid.
+  long: This happens when that's true, and also only when that's true; the two always match, in both directions.
+  prompt: '"The Save button is enabled if and only if the form is valid and has unsaved changes."'
+  related: [necessary-vs-sufficient-condition, affirming-the-consequent]
+  alt: Two boxes, form valid and button enabled, linked by arrows in both directions
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 40, w: 100, h: 56, fill: white, stroke: ink, label: form valid, size: 12}
+      - {p: box, x: 226, y: 40, w: 100, h: 56, fill: accent, stroke: accent, label: Save enabled, size: 12}
+      - {p: arrow, x: 122, y: 56, x2: 218, y2: 56, tone: ink, anim: {preset: pulse}}
+      - {p: arrow, x: 218, y: 80, x2: 122, y2: 80, tone: accent, anim: {preset: pulse, delay: 1.2}}
+      - {p: text, x: 170, y: 48, label: if, tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 170, y: 98, label: only if, tone: accent, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 170, y: 134, label: "one implies the other, both ways", anchor: middle, size: 10.5}
+
+- id: contrapositive
+  term: contrapositive
+  def: "\"If A then B\" flipped and negated into \"if not B then not A\"; it always means the same thing."
+  scenario: '"If a request is cached, it returns in under 10 ms." So a request that took 200 ms definitely wasn''t served from cache.'
+  long: If the first thing always leads to the second, then whenever the second didn't happen, the first can't have happened either.
+  prompt: '"Use the contrapositive: if the checksum doesn''t match, the file was not the one we wrote, so reject it."'
+  contrast: "<b>vs converse:</b> the contrapositive (not B → not A) is always as true as the original. The converse (B → A) may be false."
+  related: [affirming-the-consequent, proof-by-contradiction]
+  alt: "A → B and not B → not A shown as equal"
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 22, w: 300, h: 40, fill: white, stroke: ink}
+      - {p: text, x: 170, y: 47, label: "cached  →  fast", tone: ink, anchor: middle, size: 14, weight: 700}
+      - {p: text, x: 170, y: 86, label: "= same meaning", tone: green, anchor: middle, size: 12, weight: 700}
+      - {p: box, x: 20, y: 100, w: 300, h: 40, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 125, label: "not fast  →  not cached", tone: accent, anchor: middle, size: 14, weight: 700}
+      - {p: text, x: 170, y: 162, label: flip both sides and negate them, anchor: middle, size: 10}
+
+- id: affirming-the-consequent
+  term: affirming the consequent (the converse error)
+  def: Concluding "A happened" from "B happened" just because A causes B, when something else could have caused B.
+  scenario: '"A bad deploy makes errors spike. Errors spiked, so the deploy is bad." Then you find a traffic surge caused the spike.'
+  long: You're reasoning backwards; that cause does produce this effect, but other causes produce it too, so seeing the effect doesn't prove that cause.
+  prompt: '"Errors spiking doesn''t prove the deploy broke it; list the other things that could cause this before rolling back."'
+  contrast: "<b>vs contrapositive:</b> from A → B you may conclude not B → not A. You may not conclude B → A (the converse)."
+  related: [contrapositive, counterexample]
+  alt: Both a bad deploy and a traffic surge lead to an error spike; the backward arrow is crossed out
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: d, label: bad deploy, x: 10, y: 14, w: 100}
+      - {id: t, label: traffic surge, x: 10, y: 112, w: 100}
+      - {id: e, label: errors spike, x: 220, y: 63, w: 110, tone: red}
+    edges:
+      - {from: d, to: e, dots: 1}
+      - {from: t, to: e, dots: 1, dot_tone: muted}
+    notes:
+      - {x: 210, y: 140, text: "errors ⇏ bad deploy", tone: red, weight: 700}
+      - {x: 210, y: 155, text: another cause fits too, size: 9}
+
+- id: short-circuit-evaluation
+  term: short-circuit evaluation
+  def: "With and/or, the right side is only evaluated if the left side hasn't already decided the answer."
+  scenario: In "user && user.isAdmin()", when user is null the second part never runs, so there's no null crash.
+  long: Put the cheap or safe check first, because if it already fails, the language won't even run the second check.
+  prompt: '"Reorder the condition so the null check short-circuits before we call user.isAdmin()."'
+  related: [truthy-and-falsy, de-morgans-laws]
+  alt: First check is false, so the second is skipped
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 14, y: 40, w: 110, h: 34, label: user exists, size: 12}
+      - {p: text, x: 140, y: 62, label: "&&", tone: ink, anchor: middle, size: 16, weight: 800}
+      - {p: chip, x: 160, y: 40, w: 166, h: 34, label: user.isAdmin(), size: 12, dashed: true, anim: {preset: fadeout, at: 0.3}}
+      - {p: cross, x: 69, y: 98, anim: {preset: pop}}
+      - {p: text, x: 69, y: 128, label: "false → stop", tone: red, anchor: middle, size: 11}
+      - {p: text, x: 243, y: 104, label: never runs, tone: muted, anchor: middle, size: 12}
+      - {p: text, x: 243, y: 120, label: (no null crash), anchor: middle, size: 10}
+
+- id: truthy-and-falsy
+  term: truthy and falsy
+  def: Values that a language treats as true or false in a condition, even though they aren't booleans.
+  scenario: '"if (count)" skips the block when count is 0, which is a valid count. Meanwhile the string "false" counts as true.'
+  long: The if-statement is checking whether the value "looks true", not whether it's actually true, so zero and empty strings slip through as false.
+  prompt: '"Don''t rely on truthiness here; check count !== undefined explicitly, because 0 is valid."'
+  related: [null-vs-empty, short-circuit-evaluation]
+  alt: Falsy values 0, empty string, null, false; truthy surprises "0", [], "false"
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: text, x: 12, y: 22, label: falsy, tone: red, size: 12, weight: 800}
+      - {p: chip, x: 12, y: 32, w: 48, h: 26, label: "0", size: 12}
+      - {p: chip, x: 66, y: 32, w: 48, h: 26, label: '""', size: 12}
+      - {p: chip, x: 120, y: 32, w: 62, h: 26, label: "null", size: 12}
+      - {p: chip, x: 188, y: 32, w: 62, h: 26, label: "false", size: 12}
+      - {p: chip, x: 256, y: 32, w: 62, h: 26, label: NaN, size: 12}
+      - {p: text, x: 12, y: 90, label: "truthy (surprise!)", tone: green, size: 12, weight: 800}
+      - {p: chip, x: 12, y: 100, w: 54, h: 26, label: '"0"', size: 12, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: chip, x: 72, y: 100, w: 48, h: 26, label: "[ ]", size: 12, fill: accent, stroke: accent, anim: {preset: pulse, delay: 0.3}}
+      - {p: chip, x: 126, y: 100, w: 48, h: 26, label: "{ }", size: 12, fill: accent, stroke: accent, anim: {preset: pulse, delay: 0.6}}
+      - {p: chip, x: 180, y: 100, w: 74, h: 26, label: '"false"', size: 12, fill: accent, stroke: accent, anim: {preset: pulse, delay: 0.9}}
+      - {p: text, x: 12, y: 150, label: "if (count) skips 0, a real count", size: 10}
+
+- id: de-morgans-laws
+  term: De Morgan's laws
+  def: "\"Not (A and B)\" equals \"not A or not B\", and \"not (A or B)\" equals \"not A and not B\"."
+  scenario: '"!(isLoggedIn && isAdmin)" is hard to read. It becomes "!isLoggedIn || !isAdmin": block anyone who is either not logged in or not an admin.'
+  long: When you push the "not" inside the brackets, flip every "and" to "or" and every "or" to "and".
+  prompt: '"Apply De Morgan''s laws to simplify this negated condition so it reads without the outer not."'
+  source: Augustus De Morgan (1847).
+  related: [short-circuit-evaluation, inclusive-vs-exclusive-or]
+  alt: "not (A and B) = not A or not B; not (A or B) = not A and not B"
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: text, x: 20, y: 42, label: "not (A and B)", tone: ink, size: 14, weight: 700}
+      - {p: text, x: 162, y: 42, label: "=", tone: muted, size: 14, weight: 700}
+      - {p: text, x: 184, y: 42, label: "not A ", tone: ink, size: 14, weight: 700}
+      - {p: text, x: 230, y: 42, label: "or", tone: accent, size: 14, weight: 800, anim: {preset: pulse}}
+      - {p: text, x: 252, y: 42, label: " not B", tone: ink, size: 14, weight: 700}
+      - {p: text, x: 20, y: 92, label: "not (A or B)", tone: ink, size: 14, weight: 700}
+      - {p: text, x: 162, y: 92, label: "=", tone: muted, size: 14, weight: 700}
+      - {p: text, x: 184, y: 92, label: "not A ", tone: ink, size: 14, weight: 700}
+      - {p: text, x: 230, y: 92, label: "and", tone: accent, size: 14, weight: 800, anim: {preset: pulse, delay: 0.5}}
+      - {p: text, x: 262, y: 92, label: " not B", tone: ink, size: 14, weight: 700}
+      - {p: line, x: 20, y: 116, x2: 320, y2: 116, tone: line, sw: 1.5}
+      - {p: text, x: 170, y: 140, label: "push the not inside, flip and ⇄ or", anchor: middle, size: 11}
+
+- id: exhaustive-match
+  term: exhaustive match
+  def: A switch or match that handles every possible case, ideally checked by the compiler so a new case can't be forgotten.
+  scenario: Someone adds a "disputed" payment status. The build fails and points at the one switch that doesn't handle it yet.
+  long: Make sure every possible value of this type is handled, and have the compiler complain if someone adds a new one and forgets a branch.
+  prompt: '"Make the switch on PaymentStatus exhaustive, with no default branch, so new statuses fail the build."'
+  related: [mece, make-illegal-states-unrepresentable, state-machine]
+  alt: Four statuses; three have handlers, the new one is flagged by the compiler
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: chip, x: 20, y: 14, w: 110, h: 28, label: pending, size: 12}
+      - {p: chip, x: 20, y: 52, w: 110, h: 28, label: paid, size: 12}
+      - {p: chip, x: 20, y: 90, w: 110, h: 28, label: refunded, size: 12}
+      - {p: chip, x: 20, y: 128, w: 110, h: 28, label: disputed (new), size: 12, stroke: red, fill: red, anim: {preset: fadein, at: 0.3}}
+      - {p: arrow, x: 140, y: 28, x2: 180, y2: 28, tone: muted}
+      - {p: arrow, x: 140, y: 66, x2: 180, y2: 66, tone: muted}
+      - {p: arrow, x: 140, y: 104, x2: 180, y2: 104, tone: muted}
+      - {p: check, x: 196, y: 28, tone: green}
+      - {p: check, x: 196, y: 66, tone: green}
+      - {p: check, x: 196, y: 104, tone: green}
+      - {p: cross, x: 196, y: 142, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 214, y: 139, label: build fails, tone: red, size: 11, weight: 700, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 214, y: 153, label: not handled, tone: red, size: 10, anim: {preset: fadein, at: 0.45}}
+
+- id: mutually-exclusive
+  term: mutually exclusive
+  def: Two conditions that can never both be true at the same time.
+  scenario: A request is either loading or has failed, never both. Yet the screen shows a spinner and an error message at once.
+  long: These two states should never be on together; if one is true, the other must be false.
+  prompt: '"isLoading and error are mutually exclusive; replace them with a single status field."'
+  contrast: "<b>vs MECE:</b> mutually exclusive only means no overlap. MECE also requires the options to cover every case with no gaps."
+  related: [mece, make-illegal-states-unrepresentable, inclusive-vs-exclusive-or]
+  alt: Two separate circles, loading and error, that never overlap
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: ring, x: 95, y: 72, r: 52, tone: accent, sw: 2.5}
+      - {p: spinner, x: 95, y: 62, r: 11}
+      - {p: text, x: 95, y: 98, label: loading, tone: accent, anchor: middle, size: 12, weight: 700}
+      - {p: ring, x: 245, y: 72, r: 52, tone: red, sw: 2.5}
+      - {p: cross, x: 245, y: 62}
+      - {p: text, x: 245, y: 98, label: error, tone: red, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 170, y: 148, label: never both at once, tone: ink, anchor: middle, size: 11}
+
+- id: mece
+  term: MECE (mutually exclusive, collectively exhaustive)
+  def: A way of splitting things into groups so that every item fits exactly one group, with no overlaps and no gaps.
+  scenario: Users are split into free, trial, paid and churned. A user on a paused plan fits none of them, and one on trial with a coupon fits two.
+  long: Make the categories so that each case lands in exactly one bucket; nothing falls between them and nothing counts twice.
+  prompt: '"Make these plan states MECE: every account in exactly one state, and add a test that checks the counts sum to the total."'
+  source: Popularized by Barbara Minto at McKinsey (1960s), in "The Pyramid Principle".
+  contrast: "<b>vs mutually exclusive:</b> that alone allows gaps. MECE also demands the groups cover everything."
+  related: [mutually-exclusive, exhaustive-match]
+  alt: A bar split into four parts with no gaps and no overlaps
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 20, y: 40, w: 300, h: 50, fill: none, stroke: ink}
+      - {p: box, x: 20, y: 40, w: 75, h: 50, fill: accent, stroke: ink, label: free, anim: {preset: fadein, at: 0.0}}
+      - {p: box, x: 95, y: 40, w: 75, h: 50, fill: white, stroke: ink, label: trial, anim: {preset: fadein, at: 0.15}}
+      - {p: box, x: 170, y: 40, w: 75, h: 50, fill: accent, stroke: ink, label: paid, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 245, y: 40, w: 75, h: 50, fill: white, stroke: ink, label: churned, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 20, y: 26, label: all users, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 20, y: 118, label: "no overlaps", tone: green, size: 11, weight: 700}
+      - {p: check, x: 104, y: 114, r: 8, tone: green}
+      - {p: text, x: 180, y: 118, label: "no gaps", tone: green, size: 11, weight: 700}
+      - {p: check, x: 240, y: 114, r: 8, tone: green}
+
+- id: edge-case
+  term: edge case
+  def: An input at the extreme end of what's allowed, where code most often breaks.
+  scenario: The list view works fine with 20 items, but crashes with 0 items and slows to a crawl with 50,000.
+  long: Check what happens at the extremes, like an empty list, a single item, the maximum length, or a very long name, not just the normal case.
+  prompt: '"Handle the edge cases: empty cart, one item, and the 100-item maximum."'
+  contrast: "<b>vs corner case:</b> an edge case is one input at an extreme. A corner case is several inputs at their extremes at the same time."
+  related: [corner-case, boundary-value, happy-path]
+  alt: A number line from empty to max; the middle is fine, both ends are red
+  art:
+    kind: scene
+    h: 140
+    L: 2.4
+    els:
+      - {p: line, x: 30, y: 64, x2: 310, y2: 64, tone: line, sw: 3}
+      - {p: dot, x: 30, y: 64, r: 9, tone: red, anim: {preset: pulse}}
+      - {p: dot, x: 310, y: 64, r: 9, tone: red, anim: {preset: pulse, delay: 0.6}}
+      - {p: dot, x: 140, y: 64, r: 6, tone: green}
+      - {p: dot, x: 170, y: 64, r: 6, tone: green}
+      - {p: dot, x: 200, y: 64, r: 6, tone: green}
+      - {p: text, x: 30, y: 40, label: "0 items", tone: red, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 302, y: 40, label: "50,000", tone: red, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 170, y: 92, label: typical, tone: green, anchor: middle, size: 11}
+      - {p: text, x: 170, y: 124, label: bugs live at the edges, tone: ink, anchor: middle, size: 11}
+
+- id: corner-case
+  term: corner case
+  def: A situation where several inputs are at their extremes at the same time, often missed because each edge was only tested alone.
+  scenario: Empty names work and very long lists work, but a very long list where every name is empty breaks the layout.
+  long: What happens when two or more of these unusual conditions hit together, not just one at a time?
+  prompt: '"Add a test for the corner case: zero balance and a refund on the same day."'
+  contrast: "<b>vs edge case:</b> an edge case pushes one input to the limit. A corner case pushes several at once, like the corner of a square."
+  related: [edge-case, boundary-value]
+  alt: A square of two inputs; the four corners are red where both are extreme
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 90, y: 20, w: 160, h: 120, fill: white, stroke: ink}
+      - {p: text, x: 170, y: 162, label: "list length →", anchor: middle, size: 10}
+      - {p: text, x: 80, y: 84, label: "name length", anchor: end, size: 10}
+      - {p: dot, x: 170, y: 80, r: 6, tone: green}
+      - {p: dot, x: 145, y: 60, r: 6, tone: green}
+      - {p: dot, x: 200, y: 100, r: 6, tone: green}
+      - {p: dot, x: 90, y: 20, r: 9, tone: red, anim: {preset: pulse}}
+      - {p: dot, x: 250, y: 20, r: 9, tone: red, anim: {preset: pulse, delay: 0.4}}
+      - {p: dot, x: 90, y: 140, r: 9, tone: red, anim: {preset: pulse, delay: 0.8}}
+      - {p: dot, x: 250, y: 140, r: 9, tone: red, anim: {preset: pulse, delay: 1.2}}
+      - {p: text, x: 262, y: 84, label: both, tone: red, size: 10, weight: 700}
+      - {p: text, x: 262, y: 97, label: extreme, tone: red, size: 10, weight: 700}
+
+- id: boundary-value
+  term: boundary value
+  def: The exact value where behaviour changes, plus the values just below and above it; the most common place for bugs.
+  scenario: The rule is "18 and over". The test suite checks 30 and 5, but nobody checked 17, 18 and 19.
+  long: Test right at the cutoff and one step on either side of it, because that's where a wrong comparison sign shows up.
+  prompt: '"Add boundary-value tests at 17, 18 and 19 for the age check."'
+  related: [edge-case, off-by-one-error, half-open-interval]
+  alt: A number line with the cutoff at 18; 17 is rejected, 18 and 19 accepted
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 170, y: 22, label: "rule: age ≥ 18", tone: ink, anchor: middle, size: 12, weight: 700}
+      - {p: line, x: 20, y: 70, x2: 320, y2: 70, tone: line, sw: 3}
+      - {p: line, x: 170, y: 42, x2: 170, y2: 98, tone: accent, sw: 2, dashed: true}
+      - {p: cross, x: 110, y: 70, anim: {preset: pop}}
+      - {p: check, x: 170, y: 70, tone: green, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 230, y: 70, tone: green, anim: {preset: pop, delay: 0.8}}
+      - {p: text, x: 110, y: 100, label: "17", tone: ink, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 170, y: 114, label: "18", tone: accent, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 230, y: 100, label: "19", tone: ink, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 170, y: 140, label: "test at, just below, just above", anchor: middle, size: 10}
+
+- id: off-by-one-error
+  term: off-by-one error
+  def: A bug where a loop or range runs one time too many or one too few, usually from mixing up < and <= or counting from 0 vs 1.
+  scenario: A loop over 5 items uses "i <= length" and tries to read item 5, which doesn't exist. Or the last page of results is never shown.
+  long: The count is wrong by exactly one; we're either skipping the last item or going one past the end.
+  prompt: '"There''s an off-by-one in the pagination: the last page is never fetched. Fix the bound and add a test."'
+  source: Closely related to the "fencepost error" (10 m of fence with posts every metre needs 11 posts, not 10).
+  related: [boundary-value, half-open-interval]
+  alt: A cursor walks over items 0 to 4 and steps into a missing slot 5
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 20, y: 40, w: 44, h: 44, fill: white, stroke: ink, label: "0", size: 13}
+      - {p: box, x: 70, y: 40, w: 44, h: 44, fill: white, stroke: ink, label: "1", size: 13}
+      - {p: box, x: 120, y: 40, w: 44, h: 44, fill: white, stroke: ink, label: "2", size: 13}
+      - {p: box, x: 170, y: 40, w: 44, h: 44, fill: white, stroke: ink, label: "3", size: 13}
+      - {p: box, x: 220, y: 40, w: 44, h: 44, fill: white, stroke: ink, label: "4", size: 13}
+      - {p: box, x: 270, y: 40, w: 44, h: 44, fill: red, stroke: red, dashed: true, label: "5?", size: 13, anim: {preset: fadein, at: 0.8}}
+      - {p: box, x: 16, y: 36, w: 52, h: 52, fill: none, stroke: accent, anim: {preset: move, dx: 250, hold: 15, ease: linear}}
+      - {p: text, x: 20, y: 24, label: "items.length = 5", tone: ink, size: 11, weight: 700}
+      - {p: text, x: 20, y: 118, label: "for (i = 0; i <= 5; i++)", tone: ink, size: 12}
+      - {p: text, x: 292, y: 118, label: one too far, tone: red, anchor: middle, size: 10, weight: 700}
+
+- id: half-open-interval
+  term: half-open interval (inclusive vs exclusive range)
+  def: A range that includes its start but excludes its end, written [start, end), so adjacent ranges meet without overlap.
+  scenario: '"Events from Monday to Tuesday": does an event at exactly midnight Tuesday count? With [Mon, Tue) the answer is clearly no, and it belongs to the next day.'
+  long: The start is included and the end is not, so you can chain ranges back to back without anything being counted twice or missed.
+  prompt: '"Make the date filter a half-open interval: start inclusive, end exclusive."'
+  source: Argued for by Edsger Dijkstra in "Why numbering should start at zero" (EWD831, 1982).
+  related: [off-by-one-error, boundary-value]
+  alt: "Ranges [0, 5) and [5, 10) touching with a filled start dot and an open end circle"
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: line, x: 20, y: 70, x2: 320, y2: 70, tone: line, sw: 2}
+      - {p: line, x: 40, y: 70, x2: 170, y2: 70, tone: accent, sw: 6}
+      - {p: line, x: 170, y: 70, x2: 300, y2: 70, tone: ink, sw: 6, anim: {preset: pulse}}
+      - {p: dot, x: 40, y: 70, r: 7, tone: accent}
+      - {p: dot, x: 170, y: 70, r: 7, tone: ink}
+      - {p: ring, x: 300, y: 70, r: 7, tone: ink, sw: 2.5}
+      - {p: text, x: 105, y: 46, label: "[0, 5)", tone: accent, anchor: middle, size: 14, weight: 800}
+      - {p: text, x: 235, y: 46, label: "[5, 10)", tone: ink, anchor: middle, size: 14, weight: 800}
+      - {p: text, x: 40, y: 96, label: "0", anchor: middle, size: 11}
+      - {p: text, x: 170, y: 96, label: "5", anchor: middle, size: 11}
+      - {p: text, x: 300, y: 96, label: "10", anchor: middle, size: 11}
+      - {p: text, x: 170, y: 130, label: "start included, end excluded: no overlap", tone: ink, anchor: middle, size: 10.5}
+
+- id: sentinel-value
+  term: sentinel value
+  def: A special value, like -1 or an empty string, used to mean "nothing" or "stop" instead of real data.
+  scenario: indexOf returns -1 when the item isn't found. Someone uses the result as an index without checking and reads the last element.
+  long: That magic number isn't real data, it's a stand-in that means "not found"; every caller has to remember to check for it.
+  prompt: '"Replace the -1 sentinel with an Option return type so callers must handle the not-found case."'
+  related: [null-vs-empty, make-illegal-states-unrepresentable]
+  alt: A row of numbers ending with -1, labelled "means stop", with a warning that -1 could be real data
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 20, y: 40, w: 54, h: 40, fill: white, stroke: ink, label: "42", size: 13}
+      - {p: box, x: 80, y: 40, w: 54, h: 40, fill: white, stroke: ink, label: "17", size: 13}
+      - {p: box, x: 140, y: 40, w: 54, h: 40, fill: white, stroke: ink, label: "8", size: 13}
+      - {p: box, x: 200, y: 40, w: 54, h: 40, fill: accent, stroke: accent, label: "-1", size: 13, anim: {preset: pulse}}
+      - {p: text, x: 227, y: 28, label: "means: stop", tone: accent, anchor: middle, size: 10.5, weight: 700}
+      - {p: text, x: 20, y: 28, label: data, anchor: start, size: 10.5}
+      - {p: text, x: 20, y: 112, label: "...but what if -1 is a real reading?", tone: red, size: 11, weight: 600}
+      - {p: text, x: 20, y: 132, label: every caller must know to check, size: 10}
+
+- id: null-vs-empty
+  term: null vs undefined vs empty
+  def: Different kinds of "nothing" - no value set, never set at all, or a value that is present but empty - which code should treat deliberately.
+  scenario: The API returns tags as null for some users and [] for others. The UI shows "No tags" for one and crashes on the other.
+  long: Be clear about whether it's missing, deliberately set to nothing, or there but empty, because they mean different things and break different code.
+  prompt: '"Normalize tags: empty list when the user has none, never null. Document what null means if we keep it."'
+  contrast: "<b>Empty</b> (\"\", []) is a real value with nothing in it. <b>Null</b> means deliberately no value. <b>Undefined</b> (or a missing key) means it was never set."
+  related: [sentinel-value, truthy-and-falsy, three-valued-logic]
+  alt: A box with items, an empty box, a crossed-out box, and no box at all
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 12, y: 40, w: 66, h: 60, fill: white, stroke: ink}
+      - {p: dot, x: 32, y: 62, r: 6, tone: accent}
+      - {p: dot, x: 56, y: 62, r: 6, tone: accent}
+      - {p: dot, x: 44, y: 82, r: 6, tone: accent}
+      - {p: box, x: 96, y: 40, w: 66, h: 60, fill: white, stroke: ink}
+      - {p: box, x: 180, y: 40, w: 66, h: 60, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 213, y: 76, label: "∅", tone: muted, anchor: middle, size: 20, weight: 700}
+      - {p: text, x: 297, y: 78, label: "?", tone: muted, anchor: middle, size: 26, weight: 800, anim: {preset: blink}}
+      - {p: text, x: 45, y: 124, label: "[a, b, c]", tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 129, y: 124, label: "[ ] empty", tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 213, y: 124, label: "null", tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 297, y: 124, label: undefined, tone: ink, anchor: middle, size: 11, weight: 700}
+      - {p: text, x: 129, y: 142, label: there but empty, anchor: middle, size: 9}
+      - {p: text, x: 213, y: 142, label: set to nothing, anchor: middle, size: 9}
+      - {p: text, x: 297, y: 142, label: never set, anchor: middle, size: 9}
+
+- id: three-valued-logic
+  term: three-valued logic (SQL NULL)
+  def: Logic with true, false and unknown, as in SQL, where any comparison with NULL is unknown and the row is silently dropped.
+  scenario: '"WHERE age <> 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
+  long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
+  prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
+  related: [null-vs-empty, outer-join, check-constraint]
+  alt: "WHERE age > 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears"
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 20, y: 24, label: "WHERE age > 30", tone: ink, size: 13, weight: 700}
+      - {p: box, x: 20, y: 38, w: 90, h: 30, fill: white, stroke: ink, label: "45", size: 12}
+      - {p: box, x: 20, y: 78, w: 90, h: 30, fill: white, stroke: ink, label: "20", size: 12}
+      - {p: box, x: 20, y: 118, w: 90, h: 30, fill: muted, stroke: muted, label: "NULL", size: 12, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 130, y: 58, label: "true", tone: green, size: 12, weight: 700}
+      - {p: text, x: 130, y: 98, label: "false", tone: red, size: 12, weight: 700}
+      - {p: text, x: 130, y: 138, label: "unknown", tone: muted, size: 12, weight: 700}
+      - {p: check, x: 220, y: 53, tone: green}
+      - {p: text, x: 236, y: 57, label: kept, tone: ink, size: 11}
+      - {p: text, x: 210, y: 98, label: dropped, tone: ink, size: 11}
+      - {p: text, x: 210, y: 138, label: silently dropped, tone: red, size: 11, weight: 700, anim: {preset: pulse}}
+
+- id: monotonic
+  term: monotonic
+  def: Only ever moves in one direction; a monotonic value never goes back down (or never back up).
+  scenario: The order ID counter jumps backwards after a server restart, and two orders get the same number.
+  long: This number should only ever go up (or stay the same), never down, even after restarts or clock changes.
+  prompt: '"Use a monotonic clock for measuring durations, not wall-clock time, which can jump backwards."'
+  related: [monotonic-reads, clock-skew, invariant]
+  alt: Bars that only stay the same or rise
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [2, 3, 3, 5, 6, 6, 8, 9, 11]
+    tone: accent
+    stagger: 0.1
+    xlabel: never goes down
+
+- id: commutative
+  term: commutative
+  def: An operation where the order of the two inputs doesn't change the result, like a + b = b + a.
+  scenario: Two replicas apply the same two updates in different orders and still end up with identical data, because each update only adds to a set.
+  long: It doesn't matter which one you apply first; swapping the order gives the same answer, so we don't need to coordinate the order.
+  prompt: '"Make the merge commutative so replicas can apply updates in any order and still agree."'
+  contrast: "<b>vs associative:</b> commutative is about swapping the order (a+b = b+a). Associative is about regrouping (a+b)+c = a+(b+c)."
+  related: [associative, crdt, idempotence]
+  alt: A and B swap places and the result stays the same
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 40, y: 40, w: 60, h: 34, label: A, size: 14, fill: accent, stroke: accent, anim: {preset: move, dx: 100, hold: 30}}
+      - {p: text, x: 120, y: 63, label: "+", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: chip, x: 140, y: 40, w: 60, h: 34, label: B, size: 14, anim: {preset: move, dx: -100, hold: 30}}
+      - {p: text, x: 225, y: 63, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: box, x: 250, y: 36, w: 70, h: 42, fill: white, stroke: green, label: same, size: 13}
+      - {p: text, x: 170, y: 120, label: swap the order and nothing changes, tone: ink, anchor: middle, size: 11}
+
+- id: associative
+  term: associative
+  def: An operation where the grouping doesn't change the result, like (a + b) + c = a + (b + c).
+  scenario: Summing a billion numbers is split across 8 workers, each sums its own chunk, and the partial sums are combined. It works because addition doesn't care how you group.
+  long: You can combine these in any grouping, in chunks or as a tree, and get the same answer, so the work can be split up and done in parallel.
+  prompt: '"The combine step must be associative so we can reduce the chunks in parallel."'
+  contrast: "<b>vs commutative:</b> associative lets you regroup but keeps the order. String concatenation is associative but not commutative."
+  related: [commutative, monotonic]
+  alt: "(A + B) + C and A + (B + C) give the same result"
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 26, y: 22, w: 104, h: 40, fill: accent, stroke: accent, anim: {preset: pulse}}
+      - {p: text, x: 40, y: 48, label: "A + B", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 140, y: 48, label: "+  C", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 40, y: 106, label: "A  +", tone: ink, size: 15, weight: 700}
+      - {p: box, x: 74, y: 80, w: 104, h: 40, fill: accent, stroke: accent, anim: {preset: pulse, delay: 1.5}}
+      - {p: text, x: 90, y: 106, label: "B + C", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 226, y: 78, label: "=", tone: ink, anchor: middle, size: 20, weight: 800}
+      - {p: box, x: 250, y: 56, w: 76, h: 40, fill: white, stroke: green, label: same, size: 13}
+      - {p: text, x: 170, y: 144, label: regroup freely (order stays), anchor: middle, size: 10.5}
+
+- id: total-vs-partial-function
+  term: total vs partial function
+  def: A total function gives a valid result for every possible input; a partial function has inputs where it throws, crashes or returns nothing.
+  scenario: parseAge takes any string, but throws on "abc" and on "". Every caller has to know about those cases, and two of them don't.
+  long: This function doesn't actually work for all inputs its type allows; either make it handle all of them, or narrow what it accepts.
+  prompt: '"Make parseAge total: return an error result for bad input instead of throwing."'
+  related: [domain-and-codomain, precondition, exhaustive-match]
+  alt: Inputs 4 and 2 flow through divide-by-x; input 0 is blocked
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: a, label: x = 4, x: 10, y: 10, w: 70, h: 34}
+      - {id: b, label: x = 2, x: 10, y: 66, w: 70, h: 34}
+      - {id: c, label: x = 0, x: 10, y: 122, w: 70, h: 34, tone: red}
+      - {id: f, label: 10 / x, x: 140, y: 56, w: 80, h: 54, tone: accent}
+      - {id: o, label: answer, x: 270, y: 63, w: 64, h: 40}
+    edges:
+      - {from: a, to: f, dots: 1}
+      - {from: b, to: f, dots: 1}
+      - {from: c, to: f, blocked: true, dots: 1, dot_tone: red}
+      - {from: f, to: o, dots: 1}
+    notes:
+      - {x: 230, y: 150, text: "partial: no answer for 0", tone: red, weight: 700, anchor: middle}
+
+- id: domain-and-codomain
+  term: domain and codomain
+  def: The domain is the set of inputs a function accepts; the codomain is the set its outputs can come from.
+  scenario: A discount function is meant for prices from 0 up, and should return a price that is never negative. Neither is written down, so someone passes -5.
+  long: Say exactly which inputs are allowed and what range of outputs can come back, so callers know what to pass and what to expect.
+  prompt: '"Document the domain (non-negative cents) and codomain (0 to the original price) of applyDiscount, and enforce both in types."'
+  related: [total-vs-partial-function, precondition, postcondition]
+  alt: A set of inputs on the left mapped by arrows to a set of outputs on the right
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: ring, x: 80, y: 88, r: 56, tone: ink}
+      - {p: ring, x: 260, y: 88, r: 56, tone: accent, sw: 2.5}
+      - {p: text, x: 80, y: 22, label: domain, tone: ink, anchor: middle, size: 12, weight: 700}
+      - {p: text, x: 260, y: 22, label: codomain, tone: accent, anchor: middle, size: 12, weight: 700}
+      - {p: dot, x: 70, y: 60, r: 5, tone: ink}
+      - {p: dot, x: 92, y: 90, r: 5, tone: ink}
+      - {p: dot, x: 66, y: 118, r: 5, tone: ink}
+      - {p: dot, x: 252, y: 68, r: 5, tone: accent}
+      - {p: dot, x: 270, y: 108, r: 5, tone: accent}
+      - {p: arrow, x: 78, y: 60, x2: 244, y2: 67, tone: muted, anim: {preset: fadein, at: 0.1}}
+      - {p: arrow, x: 100, y: 91, x2: 262, y2: 106, tone: muted, anim: {preset: fadein, at: 0.3}}
+      - {p: arrow, x: 74, y: 118, x2: 262, y2: 110, tone: muted, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 80, y: 164, label: allowed inputs, anchor: middle, size: 10}
+      - {p: text, x: 260, y: 164, label: possible outputs, anchor: middle, size: 10}
+
+- id: quantifiers
+  term: for all vs there exists
+  def: '"For all" claims something about every item; "there exists" claims it about at least one. Mixing them up changes the meaning completely.'
+  scenario: '"Check that the user has a verified email" - does that mean every email on the account is verified, or at least one is?'
+  long: Say whether this has to hold for every single one of them, or just for at least one, because the checks are very different.
+  prompt: '"Return true if there exists at least one verified email, not only if all emails are verified."'
+  source: The universal (∀) and existential (∃) quantifiers of predicate logic, formalized by Gottlob Frege (1879).
+  related: [counterexample, vacuous-truth, scope-ambiguity]
+  alt: '"For all": every dot checked. "There exists": one dot checked is enough'
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 14, y: 46, label: "for all  ∀", tone: ink, size: 13, weight: 800}
+      - {p: check, x: 150, y: 42, tone: green, anim: {preset: pop}}
+      - {p: check, x: 186, y: 42, tone: green, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 222, y: 42, tone: green, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 258, y: 42, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 294, y: 42, tone: green, anim: {preset: pop, delay: 0.8}}
+      - {p: text, x: 14, y: 106, label: "there exists  ∃", tone: accent, size: 13, weight: 800}
+      - {p: dot, x: 150, y: 102, r: 10, tone: line}
+      - {p: dot, x: 186, y: 102, r: 10, tone: line}
+      - {p: check, x: 222, y: 102, tone: accent, anim: {preset: pop, delay: 1.0}}
+      - {p: dot, x: 258, y: 102, r: 10, tone: line}
+      - {p: dot, x: 294, y: 102, r: 10, tone: line}
+      - {p: text, x: 222, y: 138, label: one is enough, tone: accent, anchor: middle, size: 10}
+
+- id: counterexample
+  term: counterexample
+  def: A single case that breaks a general claim; one is enough to prove the claim false.
+  scenario: '"Every user has an email address" holds for 9,999 rows. Row 10,000 is an old account with no email, and the migration crashes on it.'
+  long: Here's one specific case where your rule doesn't hold, which means the rule as stated is wrong.
+  prompt: '"Before relying on ‘every order has a customer’, query for a counterexample."'
+  related: [quantifiers, proof-by-contradiction, edge-case]
+  alt: A grid of green dots with one red dot that breaks the rule
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: dot, x: 40, y: 34, r: 7, tone: green}
+      - {p: dot, x: 70, y: 34, r: 7, tone: green}
+      - {p: dot, x: 100, y: 34, r: 7, tone: green}
+      - {p: dot, x: 130, y: 34, r: 7, tone: green}
+      - {p: dot, x: 160, y: 34, r: 7, tone: green}
+      - {p: dot, x: 40, y: 64, r: 7, tone: green}
+      - {p: dot, x: 70, y: 64, r: 7, tone: green}
+      - {p: dot, x: 100, y: 64, r: 7, tone: green}
+      - {p: dot, x: 130, y: 64, r: 7, tone: red, anim: {preset: shake}}
+      - {p: dot, x: 160, y: 64, r: 7, tone: green}
+      - {p: dot, x: 40, y: 94, r: 7, tone: green}
+      - {p: dot, x: 70, y: 94, r: 7, tone: green}
+      - {p: dot, x: 100, y: 94, r: 7, tone: green}
+      - {p: dot, x: 130, y: 94, r: 7, tone: green}
+      - {p: dot, x: 160, y: 94, r: 7, tone: green}
+      - {p: ring, x: 130, y: 64, r: 13, tone: red, anim: {preset: ripple}}
+      - {p: text, x: 196, y: 50, label: '"every user', tone: ink, size: 11, weight: 700}
+      - {p: text, x: 196, y: 65, label: 'has an email"', tone: ink, size: 11, weight: 700}
+      - {p: text, x: 196, y: 90, label: "false", tone: red, size: 13, weight: 800}
+      - {p: text, x: 170, y: 136, label: one failing case disproves the rule, anchor: middle, size: 10.5}
+
+- id: proof-by-contradiction
+  term: proof by contradiction
+  def: Show something must be true by assuming it's false and showing that leads to something impossible.
+  scenario: '"Suppose two users could get the same invoice number. Then the unique index would have rejected the second insert. It didn''t, so they can''t."'
+  long: Assume the opposite of what we want to show, follow it through, and if it leads to something that can't happen, then the opposite was wrong.
+  prompt: '"Argue by contradiction why this loop always terminates: what would have to be true if it didn''t?"'
+  related: [counterexample, contrapositive, invariant]
+  alt: Assume not X, follow the steps, reach an impossibility, conclude X
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, label: "assume\nnot X", x: 6, y: 40, w: 74, h: 50}
+      - {id: s, label: "follow\nsteps", x: 92, y: 40, w: 70, h: 50}
+      - {id: c, label: "impossible!", x: 174, y: 40, w: 80, h: 50, tone: red, anim: {preset: shake}}
+      - {id: x, label: "so X", x: 266, y: 40, w: 68, h: 50, tone: accent}
+    edges:
+      - {from: a, to: s, dots: 1}
+      - {from: s, to: c, dots: 1}
+      - {from: c, to: x, dots: 1}
+    notes:
+      - {x: 170, y: 128, text: the assumption must have been wrong, anchor: middle}
+
+- id: tautology
+  term: tautology
+  def: A statement that is true no matter what, so checking it tells you nothing.
+  scenario: A test asserts "result == result", and a guard checks "if (x || !x)". Both always pass, whatever the code does.
+  long: This condition can never be false, so it isn't actually checking anything; it'll pass even if the code is broken.
+  prompt: '"This assertion is a tautology; compare against the expected value, not the result itself."'
+  contrast: "<b>vs vacuous truth:</b> a tautology is true for every input. A vacuous truth is true only because there was nothing to check."
+  related: [vacuous-truth, counterexample]
+  alt: Whether x is on or off, "x or not x" is always true
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 170, y: 24, label: "x  ||  !x", tone: ink, anchor: middle, size: 15, weight: 800}
+      - {p: text, x: 40, y: 70, label: "x =", tone: ink, size: 12, weight: 700}
+      - {p: toggle, x: 72, y: 56, "on": true}
+      - {p: arrow, x: 122, y: 66, x2: 200, y2: 66, tone: muted}
+      - {p: check, x: 222, y: 66, tone: green}
+      - {p: text, x: 244, y: 70, label: "true", tone: green, size: 12, weight: 700}
+      - {p: text, x: 40, y: 114, label: "x =", tone: ink, size: 12, weight: 700}
+      - {p: toggle, x: 72, y: 100, "on": false}
+      - {p: arrow, x: 122, y: 110, x2: 200, y2: 110, tone: muted}
+      - {p: check, x: 222, y: 110, tone: green, anim: {preset: pulse}}
+      - {p: text, x: 244, y: 114, label: "true", tone: green, size: 12, weight: 700}
+      - {p: text, x: 170, y: 144, label: can never fail, anchor: middle, size: 10}
+
+- id: rfc-2119-keywords
+  term: MUST / SHOULD / MAY (RFC 2119 keywords)
+  def: 'Standard strength words for requirements: MUST is mandatory, SHOULD is expected unless there''s a good reason, MAY is optional.'
+  scenario: A spec says the client "should retry" failed calls. One team retries always, another never does, and both say they follow the spec.
+  long: Be explicit about which rules are hard requirements, which are strong recommendations you can break with a reason, and which are just allowed.
+  prompt: '"Rewrite the API spec using MUST, SHOULD and MAY so every rule''s strength is clear."'
+  source: RFC 2119 (Scott Bradner, 1997); RFC 8174 says the words count only when in capitals.
+  related: [scope-ambiguity, inclusive-vs-exclusive-or]
+  alt: Three bars of decreasing strength labelled MUST, SHOULD and MAY
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 20, y: 38, label: MUST, tone: ink, size: 13, weight: 800}
+      - {p: box, x: 100, y: 24, w: 200, h: 20, fill: ink, stroke: ink, anim: {preset: fill}}
+      - {p: text, x: 20, y: 78, label: SHOULD, tone: accent, size: 13, weight: 800}
+      - {p: box, x: 100, y: 64, w: 130, h: 20, fill: "#2563eb", stroke: accent, anim: {preset: fill, delay: 0.3}}
+      - {p: text, x: 20, y: 118, label: MAY, tone: muted, size: 13, weight: 800}
+      - {p: box, x: 100, y: 104, w: 70, h: 20, fill: muted, stroke: line, anim: {preset: fill, delay: 0.6}}
+      - {p: text, x: 238, y: 78, label: unless justified, size: 10}
+      - {p: text, x: 178, y: 118, label: optional, size: 10}
+
+- id: inclusive-vs-exclusive-or
+  term: inclusive vs exclusive or
+  def: '"A or B" can mean either one or both (inclusive), or exactly one but not both (exclusive, XOR); everyday speech leaves it unclear.'
+  scenario: '"Users can log in with a password or a passkey." Can they have both set up? Product meant yes, the engineer built "exactly one".'
+  long: When you say "or", do you mean one or the other or both, or strictly one of them but not both?
+  prompt: '"Require an email or a phone number, inclusive: either one or both is fine."'
+  related: [mutually-exclusive, de-morgans-laws, scope-ambiguity]
+  alt: Two overlapping circles; inclusive or fills the middle, exclusive or leaves it empty
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: inclusive or
+        h: 200
+        els:
+          - {p: dot, x: 125, y: 100, r: 70, tone: "#dbe6fd"}
+          - {p: dot, x: 215, y: 100, r: 70, tone: "#dbe6fd"}
+          - {p: ring, x: 125, y: 100, r: 70, tone: ink, sw: 3}
+          - {p: ring, x: 215, y: 100, r: 70, tone: ink, sw: 3}
+          - {p: text, x: 95, y: 108, label: A, tone: ink, anchor: middle, size: 24, weight: 800}
+          - {p: text, x: 245, y: 108, label: B, tone: ink, anchor: middle, size: 24, weight: 800}
+          - {p: text, x: 170, y: 196, label: one or both, tone: ink, anchor: middle, size: 22}
+      - kind: scene
+        title: exclusive or (XOR)
+        h: 200
+        L: 3
+        els:
+          - {p: dot, x: 125, y: 100, r: 70, tone: "#dbe6fd"}
+          - {p: dot, x: 215, y: 100, r: 70, tone: "#dbe6fd"}
+          - {p: path, d: "M170 47 A70 70 0 0 1 170 153 A70 70 0 0 1 170 47 Z", fill: bg, tone: red, sw: 3}
+          - {p: ring, x: 125, y: 100, r: 70, tone: accent, sw: 3}
+          - {p: ring, x: 215, y: 100, r: 70, tone: accent, sw: 3}
+          - {p: text, x: 95, y: 108, label: A, tone: ink, anchor: middle, size: 24, weight: 800}
+          - {p: text, x: 245, y: 108, label: B, tone: ink, anchor: middle, size: 24, weight: 800}
+          - {p: cross, x: 170, y: 100, r: 16, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 196, label: exactly one, tone: accent, anchor: middle, size: 22}
+
+- id: scope-ambiguity
+  term: scope ambiguity
+  def: A sentence that can be read two ways depending on what a word like "not", "all" or "only" applies to.
+  scenario: '"All requests didn''t time out." Did none of them time out, or did only some? The on-call engineer and the manager read it differently.'
+  long: That sentence can mean two different things depending on what the "not" covers, so say it in a way that only has one reading.
+  prompt: '"Rephrase the requirement without scope ambiguity: say ‘none’ or ‘not all’, not ‘all ... didn''t’."'
+  related: [quantifiers, inclusive-vs-exclusive-or, rfc-2119-keywords]
+  alt: '"All requests didn''t time out" splits into two readings: none timed out, or not all did'
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: "\"All requests\ndidn't time out\"", x: 90, y: 6, w: 160, h: 46, tone: muted}
+      - {id: a, label: "none timed out", x: 6, y: 104, w: 150, h: 40, tone: accent}
+      - {id: b, label: "some timed out", x: 184, y: 104, w: 150, h: 40, tone: red}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: s, to: b, dots: 1, dot_tone: red}
+    notes:
+      - {x: 170, y: 164, text: "one sentence, two meanings", anchor: middle}
+
+- id: transitivity
+  term: transitivity
+  def: A relation where A relates to B and B relates to C always means A relates to C, like "less than".
+  scenario: A custom sort comparator says rock beats scissors, scissors beats paper and paper beats rock. The sort returns a different order every run, or throws.
+  long: If this one comes before that one, and that one before a third, then the first has to come before the third too, or sorting falls apart.
+  prompt: '"The comparator isn''t transitive when scores tie; fall back to comparing ids so the sort is consistent."'
+  related: [commutative, associative, determinism]
+  alt: A before B and B before C, so A before C; the derived arrow appears dashed
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: a, label: A, x: 20, y: 96, w: 60, h: 40, shape: circle}
+      - {id: b, label: B, x: 140, y: 8, w: 60, h: 40, shape: circle}
+      - {id: c, label: C, x: 260, y: 96, w: 60, h: 40, shape: circle}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: a, to: c, dashed: true, tone: accent}
+    notes:
+      - {x: 82, y: 52, text: "A < B", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {x: 258, y: 52, text: "B < C", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {x: 170, y: 140, text: "so A < C", tone: accent, size: 13, weight: 800, anchor: middle}
