@@ -27,6 +27,12 @@ def write(path, text):
         f.write(text)
 
 
+def gives_away(w):
+    """True when the picture or the situation already says the word, so it makes a poor "What's the word?" card."""
+    shown = " ".join(re.findall(r">([^<>]+)</text>", w["svg"]) + [w["scen"]]).lower()
+    return re.search(rf"\b{re.escape(re.sub(r' *[(].*', '', w['term']).lower())}\b", shown) is not None
+
+
 def main():
     cats, words = make_site.load()
     shutil.rmtree(OUT, ignore_errors=True)
@@ -34,7 +40,8 @@ def main():
     for w in words:
         vw, vh = re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', w["svg"]).groups()
         text.append({"id": w["id"], "term": w["term"], "c": w["c"], "def": w["def"], "scen": w["scen"], "long": w["long"],
-                     "prompt": w["prompt"], "contrast": w["contrast"], "rel": [r[0] for r in w["rel"]], "ar": f"{vw}/{vh}"})
+                     "prompt": w["prompt"], "contrast": w["contrast"], "rel": [r[0] for r in w["rel"]], "ar": f"{vw}/{vh}",
+                     **({"leak": 1} if gives_away(w) else {})})
     write(f"{OUT}/words.json", lines(text))
     write(f"{OUT}/topics.json", lines(cats))
     for c in cats:

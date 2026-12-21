@@ -13,9 +13,7 @@
     next.open(SE.byId[sub] || !sub || /^(topic|quiz)-/.test(sub) && SE.topicBy[sub.replace(/^(topic|quiz)-/, "")] || sub === "quiz" || sub === "browse" ? sub : "");
     $$("a", bar).forEach(a => a.toggleAttribute("aria-current", a.dataset.k === next.key));
   };
-  const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
-  Promise.all([get("words.json"), get("topics.json")]).then(([w, t]) => {
-    SE.words = w; SE.topics = t; w.forEach(x => SE.byId[x.id] = x); t.forEach(x => SE.topicBy[x.slug] = x); SE.buildIndex();
+  SE.load().then(() => {
     bar.innerHTML = `<a href="#all" data-k="all" aria-label="All five">All</a>` + SE.protos.map((p, i) => `<a href="#${p.key}" data-k="${p.key}" aria-label="${i + 1}, ${p.name}"><i>${i + 1}</i><span>${p.name}</span></a>`).join("");
     addEventListener("hashchange", route); route();
   }).catch(() => { app.innerHTML = `<p class="wait">The words did not load. Check your connection and reload the page.</p>`; });

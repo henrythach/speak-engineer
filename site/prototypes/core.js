@@ -26,6 +26,13 @@ SE.route = () => { const [p, ...r] = location.hash.slice(1).split("--"); return 
 SE.link = sub => "#" + SE.route().p + (sub ? "--" + sub : "");
 SE.go = sub => { location.hash = SE.link(sub); };
 
+SE.load = () => {
+  const get = f => fetch(f).then(r => { if (!r.ok) throw Error(f); return r.json(); });
+  return Promise.all([get("words.json"), get("topics.json")]).then(([w, t]) => {
+    SE.words = w; SE.topics = t; w.forEach(x => SE.byId[x.id] = x); t.forEach(x => SE.topicBy[x.slug] = x); SE.buildIndex();
+  });
+};
+
 /* ---------- illustrations, loaded one topic at a time ---------- */
 const artCache = {};
 SE.loadArt = c => artCache[c] ||= fetch(`art/${c}.json`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); })

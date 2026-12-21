@@ -2,7 +2,7 @@
 {
   let root, topic = "", hand = [], known = {}, guess = true, at = 0;
   const deal = first => {
-    const pool = topic ? inTopic(topic) : SE.words;
+    const pool = (topic ? inTopic(topic) : SE.words).filter(w => !w.leak);
     hand = shuffle(pool).filter(w => w !== first).slice(0, first ? 9 : 10); if (first) hand.unshift(first);
     known = {}; at = 0; draw();
   };
@@ -24,15 +24,16 @@
   const to = i => { const c = $$(".card", root)[Math.max(0, Math.min(hand.length, i))], r = $("#c-row"); r.scrollTo({ left: c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2, behavior: calm() ? "auto" : "smooth" }); };
   const flip = c => { c.classList.add("flipped"); $(".rear h2", c)?.focus({ preventScroll: true }); };
   const key = e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if (e.key === "ArrowRight") { e.preventDefault(); to(at + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); to(at - 1); } };
-  SE.protos.push({
+  /* opt.close: shown as the self-test inside another design, starting on opt.topic. */
+  SE.protos.push(SE.cards = {
     key: "cards", name: "One at a time", pitch: "Ten words, two minutes.",
     how: "No list at all. Swipe through a hand of ten, by topic or a mix of everything.", test: "Browsing is the test: guess, reveal, say if you knew it, and see a recap.",
     best: "Best on a phone, and for people with a spare minute and no question in mind.", cost: "Weak as a library. You can't look something up without search.",
-    mount(el) {
-      root = el; topic = ""; guess = true;
-      el.innerHTML = `<header>${SE.logo()}<label class="pick"><span class="sr">Topic</span><select id="c-topic"><option value="">A mix of everything</option>${SE.GROUPS.map(([g, cs]) => `<optgroup label="${g}">${cs.map(c => `<option value="${c}">${esc(SE.topicBy[c].name)}</option>`).join("")}</optgroup>`).join("")}</select></label></header>
+    mount(el, opt = {}) {
+      root = el; topic = opt.topic || ""; guess = true;
+      el.innerHTML = `<header>${SE.logo()}<label class="pick"><span class="sr">Topic</span><select id="c-topic"><option value="">A mix of everything</option>${SE.GROUPS.map(([g, cs]) => `<optgroup label="${g}">${cs.map(c => `<option value="${c}">${esc(SE.topicBy[c].name)}</option>`).join("")}</optgroup>`).join("")}</select></label>${opt.close ? `<a class="shut" href="${opt.close}" aria-label="Close the test">×</a>` : ""}</header>
         <main><h1 class="sr">Ten words at a time</h1><div class="meta"><div id="c-pips" aria-hidden="true"></div><label class="mode"><input type="checkbox" id="c-guess" checked> Guess first</label></div><div id="c-row"></div>
-        <div class="nav"><button type="button" id="c-prev" aria-label="Previous card">←</button><span id="c-at" aria-live="polite"></span><button type="button" id="c-next" aria-label="Next card">→</button></div></main>${SE.foot()}`;
+        <div class="nav"><button type="button" id="c-prev" aria-label="Previous card">←</button><span id="c-at" aria-live="polite"></span><button type="button" id="c-next" aria-label="Next card">→</button></div></main>${opt.close ? "" : SE.foot()}`;
       const r = $("#c-row"); let t;
       r.addEventListener("scroll", () => { clearTimeout(t); t = setTimeout(() => { const mid = r.scrollLeft + r.clientWidth / 2, cs = $$(".card", r); let b = 0, d = 1e9; cs.forEach((c, i) => { const x = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid); if (x < d) { d = x; b = i; } }); if (b !== at) { at = b; near(); pips(); } }, 60); }, { passive: true });
       r.addEventListener("click", e => {
@@ -42,7 +43,7 @@
       $("#c-prev").addEventListener("click", () => to(at - 1)); $("#c-next").addEventListener("click", () => to(at + 1));
       $("#c-topic").addEventListener("change", e => { topic = e.target.value; deal(); });
       $("#c-guess").addEventListener("change", e => { guess = e.target.checked; r.classList.toggle("guess", guess); });
-      addEventListener("keydown", key); deal(SE.byId.debounce);
+      $("#c-topic").value = topic; addEventListener("keydown", key); deal(opt.close ? null : SE.byId.debounce);
     },
     unmount() { removeEventListener("keydown", key); },
     open(sub) { if (SE.byId[sub]) { topic = SE.byId[sub].c; $("#c-topic").value = topic; deal(SE.byId[sub]); } }
