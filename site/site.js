@@ -48,11 +48,20 @@
   // Hero: a real card that cycles through a few words.
   var heroIds = ["debounce", "optimistic-ui", "skeleton-screen", "circuit-breaker", "idempotency-key", "n-plus-one-query", "exponential-backoff", "feature-flag"];
   var heroI = 0, heroTimer = null;
+  var heroCards = heroIds.map(function (id) {
+    var c = document.createElement("div");
+    c.className = "se-card"; c.innerHTML = cardHero(byId[id]);
+    $("hero-card").appendChild(c);
+    return c;
+  });
   function showHero(i) {
     heroI = i;
-    var el = $("hero-card");
-    el.innerHTML = cardHero(byId[heroIds[i]]);
-    el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in");
+    heroCards.forEach(function (c, k) {
+      var on = k === i;
+      c.classList.toggle("on", on);
+      c.setAttribute("aria-hidden", on ? "false" : "true");
+      if (on) { c.classList.remove("fade-in"); void c.offsetWidth; c.classList.add("fade-in"); }
+    });
     Array.prototype.forEach.call($("hero-dots").children, function (d, k) { d.setAttribute("aria-selected", k === i ? "true" : "false"); });
   }
   heroIds.forEach(function (id, k) {
