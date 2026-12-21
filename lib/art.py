@@ -454,7 +454,10 @@ def chart(r, cx):
     if r.get("limit") is not None:
         ly = base - (base - top) * r["limit"] / vmax
         s.append(f'<line x1="{x0}" y1="{ly:.1f}" x2="{x1}" y2="{ly:.1f}" stroke="{RED}" stroke-width="1.5" stroke-dasharray="4 4"/>')
-        s.append(text(x1, ly - 5, r.get("limit_label", "limit"), 9, RED, 600, "end"))
+        if r.get("limit_at") == "start":
+            s.append(text(x0, ly - 5, r.get("limit_label", "limit"), 9, RED, 600))
+        else:
+            s.append(text(x1, ly - 5, r.get("limit_label", "limit"), 9, RED, 600, "end"))
     hl = set(r.get("highlight", []))
     for i, v in enumerate(vals):
         hgt = (base - top) * v / vmax

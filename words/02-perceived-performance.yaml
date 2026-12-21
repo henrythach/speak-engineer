@@ -1,0 +1,611 @@
+category: "Perceived performance"
+words:
+
+- id: perceived-latency
+  term: perceived latency
+  def: How slow something feels to the user, which can differ from how slow it actually is.
+  scenario: Two apps both take 2 seconds to load. One shows content filling in right away and feels fast; the other shows a blank screen and feels broken.
+  long: Even if we can't make it faster, make it feel faster, by showing something useful right away and keeping the user oriented while they wait.
+  prompt: '"Focus on perceived latency: show the page shell instantly, even if data takes the same time."'
+  related: [optimistic-ui, skeleton-screen, immediate-feedback]
+  art:
+    kind: split
+    panels:
+      - kind: scene
+        title: "2 s, blank"
+        h: 180
+        L: 3
+        els:
+          - {p: phone, x: 110, y: 8, w: 120, h: 164}
+          - {p: spinner, x: 170, y: 90, r: 14, anim: {preset: fadeout, at: 0.66}}
+          - {p: bars, x: 124, y: 40, w: 92, h: 110, n: 6, anim: {preset: fadein, at: 0.66}}
+      - kind: scene
+        title: "2 s, filling in"
+        h: 180
+        L: 3
+        els:
+          - {p: phone, x: 110, y: 8, w: 120, h: 164}
+          - {p: box, x: 122, y: 30, w: 96, h: 16, fill: accent, stroke: accent}
+          - {p: bars, x: 124, y: 56, w: 92, h: 40, n: 3, anim: {preset: fadein, at: 0.25}}
+          - {p: bars, x: 124, y: 104, w: 92, h: 46, n: 3, anim: {preset: fadein, at: 0.55}}
+
+- id: optimistic-ui
+  term: optimistic UI
+  def: Show an action's result right away, assuming the server will agree, and undo it if it fails.
+  scenario: You tap the heart. It turns red instantly. The save request finishes in the background a moment later.
+  long: Update the screen as if the action already worked, send the request in the background, and only roll back if it comes back with an error.
+  prompt: '"Make the like button optimistic: fill the heart immediately, revert on error."'
+  contrast: "<b>vs immediate feedback:</b> immediate feedback just acknowledges the tap (a press state, a spinner). Optimistic UI shows the final result before it's confirmed."
+  related: [immediate-feedback, stale-while-revalidate, perceived-latency]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: tap, dots: [0.5]}
+      - {label: heart turns red, kind: check, tone: accent, dots: [0.55]}
+      - {label: server, windows: [{from: 0.55, to: 2.8, label: request in background, tone: muted}]}
+      - {label: confirmed, kind: tick, tone: muted, dots: [2.8]}
+
+- id: skeleton-screen
+  term: skeleton screen
+  def: A grey outline of the page's layout shown while the real content loads.
+  scenario: The feed opens with grey bars and circles where posts will go. A moment later, real posts fill exactly those shapes.
+  long: While loading, show grey placeholder shapes in the same layout as the real content, instead of a spinner on a blank page.
+  prompt: '"Replace the loading spinner with a skeleton screen that matches the card layout."'
+  related: [reserved-space, perceived-latency, progressive-image-loading]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 178}
+      - {p: row, x: 118, y: 30, w: 104, h: 34, anim: {preset: shimmer, L: 1.2}}
+      - {p: row, x: 118, y: 70, w: 104, h: 34, anim: {preset: shimmer, L: 1.2}}
+      - {p: row, x: 118, y: 110, w: 104, h: 34, anim: {preset: shimmer, L: 1.2}}
+      - {p: row, x: 118, y: 30, w: 104, h: 34, avatar: accent, fill: "#ffffff", anim: {preset: fadein, at: 0.55}}
+      - {p: row, x: 118, y: 70, w: 104, h: 34, avatar: accent, fill: "#ffffff", anim: {preset: fadein, at: 0.6}}
+      - {p: row, x: 118, y: 110, w: 104, h: 34, avatar: accent, fill: "#ffffff", anim: {preset: fadein, at: 0.65}}
+      - {p: text, x: 250, y: 60, label: "shapes first,", tone: muted}
+      - {p: text, x: 250, y: 74, label: "content after", tone: muted}
+
+- id: immediate-feedback
+  term: immediate feedback
+  def: Acknowledge every user action within about 100 ms, even if the work takes longer.
+  scenario: You click "Export". The button instantly changes to "Exporting..." with a small spinner, even though the file takes 5 seconds.
+  long: The moment the user clicks, change something on screen so they know it registered, even before the real work is done.
+  prompt: '"Give the export button immediate feedback: switch to a busy state on click."'
+  related: [optimistic-ui, response-time-limits, active-state]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: button, x: 100, y: 46, w: 140, h: 44, label: Export, anim: {preset: fadeout, at: 0.2}}
+      - {p: button, x: 100, y: 46, w: 140, h: 44, fill: "#1d4ed8", stroke: "#1d4ed8", anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 178, y: 72, label: "Exporting...", tone: white, anchor: middle, size: 12, anim: {preset: fadein, at: 0.2}}
+      - {p: cursor, x: 200, y: 70, anim: {preset: press}}
+      - {p: text, x: 170, y: 122, label: "changes the instant you click", tone: muted, anchor: middle}
+
+- id: response-time-limits
+  term: response time limits (0.1 / 1 / 10 s)
+  def: Rough thresholds for how a delay feels; under 0.1 s feels instant, under 1 s keeps flow, over 10 s loses attention.
+  scenario: Filtering a table takes 0.05 s, so no indicator is needed. A report takes 4 s, so it shows progress. An export takes 30 s, so it runs in the background and notifies you.
+  long: Pick the kind of loading feedback based on how long it takes; nothing for instant, a spinner for a second or so, real progress and a way to keep working for long waits.
+  prompt: '"Apply the 0.1/1/10 second limits: no spinner under 100 ms, progress bar over 1 s."'
+  source: Jakob Nielsen, Response Times (1993)
+  related: [doherty-threshold, immediate-feedback, determinate-progress]
+  art:
+    kind: chart
+    values: [0.1, 1, 10]
+    max: 11
+    tone: accent
+    labels: [{i: 0, text: "0.1 s: instant"}, {i: 1, text: "1 s: still in flow"}, {i: 2, text: "10 s: attention lost"}]
+    stagger: 0.4
+
+- id: doherty-threshold
+  term: Doherty threshold
+  def: The idea that productivity soars when a system responds in under about 400 ms.
+  scenario: Once search results came back in 300 ms instead of 2 seconds, people started trying many more searches.
+  long: Keep responses under roughly 400 ms so people stay in a rapid back-and-forth with the tool instead of waiting on it.
+  prompt: '"Keep autocomplete under the Doherty threshold: results within 400 ms."'
+  source: Doherty and Thadani, IBM (1982)
+  related: [response-time-limits, perceived-latency]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: "2 s replies", kind: check, tone: muted, dots: [2.2, 4.4], labels: [{t: 3.3, text: 2 tries}]}
+      - {label: "300 ms replies", kind: check, tone: accent, dots: [0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5], labels: [{t: 3.0, text: 11 tries in the same time}]}
+
+- id: delayed-spinner
+  term: delayed spinner
+  def: Only show a loading indicator if the wait passes a short delay, so fast loads don't flash it.
+  scenario: Most saves finish in 150 ms, so nothing flickers. If one takes longer than 300 ms, a spinner appears and stays at least half a second.
+  long: Don't flash a spinner for quick loads; wait a few hundred milliseconds before showing it, and once shown keep it up long enough to read.
+  prompt: '"Delay the spinner by 300 ms and keep it visible for at least 500 ms."'
+  related: [immediate-feedback, skeleton-screen]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: fast load, windows: [{from: 0.3, to: 0.6, tone: muted}], labels: [{t: 1.4, text: no spinner}]}
+      - {label: slow load, windows: [{from: 0.3, to: 3.6, tone: muted}]}
+      - {label: spinner, windows: [{from: 1.0, to: 3.6, label: shows after delay}]}
+
+- id: determinate-progress
+  term: determinate progress
+  def: A progress indicator that shows how much is done and how much is left.
+  scenario: Uploading 10 photos, the bar reads "4 of 10" and fills partway across.
+  long: Show a bar that fills based on real progress, so the user can tell how far along it is and roughly how long is left.
+  prompt: '"Use a determinate progress bar for the upload, based on bytes sent."'
+  contrast: "<b>vs indeterminate:</b> determinate shows how far along it is. Indeterminate only says \"working\" when the total is unknown."
+  related: [indeterminate-progress, response-time-limits]
+  art:
+    kind: scene
+    h: 130
+    L: 4
+    els:
+      - {p: box, x: 40, y: 54, w: 260, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 40, y: 54, w: 260, h: 16, fill: accent, stroke: accent, anim: {preset: grow}}
+      - {p: text, x: 40, y: 44, label: Uploading photos, tone: ink}
+      - {p: text, x: 300, y: 92, label: "fills with real progress", tone: muted, anchor: end}
+
+- id: indeterminate-progress
+  term: indeterminate progress
+  def: A "working on it" indicator used when the total amount of work is unknown.
+  scenario: While connecting to the printer, a stripe slides back and forth along the bar because nobody knows how long it'll take.
+  long: When we can't tell how far along it is, show a looping animation that says "still working" rather than a fake percentage.
+  prompt: '"Use an indeterminate bar while connecting, then switch to determinate once we know the size."'
+  contrast: "<b>vs determinate:</b> indeterminate never says how much is left. Switch to determinate as soon as you know the total."
+  related: [determinate-progress, delayed-spinner]
+  art:
+    kind: scene
+    h: 130
+    L: 1.6
+    els:
+      - {p: box, x: 40, y: 54, w: 260, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 40, y: 54, w: 70, h: 16, fill: accent, stroke: accent, anim: {preset: move, dx: 190, dy: 0, hold: 0}}
+      - {p: text, x: 40, y: 44, label: Connecting, tone: ink}
+      - {p: text, x: 300, y: 92, label: "how long? unknown", tone: muted, anchor: end}
+
+- id: lazy-loading
+  term: lazy loading
+  def: Load something only when it's about to be needed, instead of up front.
+  scenario: A long article has 40 images. Only the first three load at first; the rest load as you scroll toward them.
+  long: Don't download everything when the page opens; wait to load each piece until the user is close to seeing it.
+  prompt: '"Lazy load images below the fold."'
+  contrast: "<b>vs prefetching:</b> lazy loading waits until something is needed. Prefetching fetches it early because it will probably be needed."
+  related: [prefetching, above-the-fold, virtualization]
+  art:
+    kind: scene
+    h: 200
+    L: 3.2
+    els:
+      - {p: box, x: 100, y: 10, w: 140, h: 100, fill: white, stroke: ink}
+      - {p: text, x: 248, y: 24, label: screen, tone: ink}
+      - {p: box, x: 112, y: 20, w: 116, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 112, y: 62, w: 116, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 112, y: 116, w: 116, h: 32, fill: bg, stroke: line, dashed: true}
+      - {p: box, x: 112, y: 116, w: 116, h: 32, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 112, y: 156, w: 116, h: 32, fill: bg, stroke: line, dashed: true}
+      - {p: box, x: 112, y: 156, w: 116, h: 32, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.7}}
+      - {p: text, x: 248, y: 136, label: "loads when", tone: muted}
+      - {p: text, x: 248, y: 150, label: "you get close", tone: muted}
+
+- id: prefetching
+  term: prefetching
+  def: Fetching something early because the user will probably need it soon.
+  scenario: When you hover over a link, the app quietly fetches that page, so clicking it opens instantly.
+  long: Guess what the user will open next and start loading it in the background before they ask, so it's ready when they do.
+  prompt: '"Prefetch the next page of results when the user is near the bottom."'
+  contrast: "<b>vs preloading:</b> prefetching is a low-priority guess about the next page or action. Preloading is a high-priority fetch of something the current page definitely needs."
+  related: [lazy-loading, preloading, prerendering]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: hover link, dots: [0.6]}
+      - {label: fetch, windows: [{from: 0.6, to: 1.8, label: in background}]}
+      - {label: click, dots: [2.4]}
+      - {label: page shows, kind: check, tone: accent, dots: [2.45], labels: [{t: 2.45, text: instantly}]}
+
+- id: preloading
+  term: preloading
+  def: Telling the browser to fetch a resource the current page needs early and at high priority.
+  scenario: The hero font is only discovered late in the CSS. A preload hint starts downloading it immediately, so the headline doesn't flash.
+  long: For files this page definitely needs, like the main font or hero image, tell the browser to start fetching them right away instead of waiting to discover them.
+  prompt: '"Preload the hero image and the heading font."'
+  contrast: "<b>vs prefetching:</b> preloading is for the current page, now. Prefetching is a guess about what comes next."
+  related: [prefetching, critical-rendering-path, request-waterfall]
+  art:
+    kind: timeline
+    L: 4
+    rowh: 40
+    tracks:
+      - {label: html, windows: [{from: 0.1, to: 0.8, tone: muted}]}
+      - {label: "font (normal)", windows: [{from: 1.8, to: 3.0, tone: muted}]}
+      - {label: "font (preload)", windows: [{from: 0.3, to: 1.5, label: starts early}]}
+
+- id: prerendering
+  term: prerendering
+  def: Building a page or view ahead of time so it can be shown instantly.
+  scenario: The app renders the checkout screen in the background while you review your cart, so tapping "Checkout" switches with no wait.
+  long: Not just fetching the data early, but fully building the next screen in the background so showing it is just a swap.
+  prompt: '"Prerender the most likely next route."'
+  related: [prefetching, perceived-latency]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: window, x: 30, y: 30, w: 130, h: 110, label: cart}
+      - {p: bars, x: 42, y: 56, w: 100, h: 50, n: 4}
+      - {p: window, x: 184, y: 30, w: 130, h: 110, label: checkout (hidden), anim: {preset: blink, L: 1.5}}
+      - {p: bars, x: 196, y: 56, w: 100, h: 50, n: 4, fill: accent}
+      - {p: text, x: 249, y: 160, label: "built in the background", tone: accent, anchor: middle}
+
+- id: progressive-image-loading
+  term: progressive image loading (blur-up)
+  def: Show a tiny blurry version of an image first, then swap in the sharp one.
+  scenario: A photo appears instantly as a soft colored blur, then sharpens a second later when the full image arrives.
+  long: Show a very small, blurry preview immediately so the space isn't empty, then fade in the full-quality image once it downloads.
+  prompt: '"Use blur-up placeholders for the gallery images."'
+  related: [skeleton-screen, reserved-space, lazy-loading]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 90, y: 20, w: 160, h: 120, fill: "#c7d7fb", stroke: line}
+      - {p: dot, x: 140, y: 70, r: 30, tone: "#a5bff7"}
+      - {p: dot, x: 200, y: 100, r: 36, tone: "#93b4f8"}
+      - {p: path, d: "M90 140 L140 80 L180 115 L210 90 L250 140 Z", fill: accent, tone: ink, anim: {preset: fadein, at: 0.45}}
+      - {p: dot, x: 215, y: 48, r: 12, tone: ink, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 170, y: 160, label: "blurry first, sharp after", tone: muted, anchor: middle}
+
+- id: stale-while-revalidate
+  term: stale-while-revalidate
+  def: Show cached (possibly old) data immediately, then refresh it in the background and update.
+  scenario: Your inbox shows the messages from last time instantly, then two new ones slide in a second later after the refresh.
+  long: Show what we already have right away even if it might be a bit out of date, fetch the latest behind the scenes, and update the screen when it arrives.
+  prompt: '"Use stale-while-revalidate for the dashboard: render cached data, then refresh."'
+  related: [optimistic-ui, prefetching]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: open app, dots: [0.4]}
+      - {label: cached data, kind: check, tone: muted, dots: [0.45], labels: [{t: 0.45, text: shown instantly}]}
+      - {label: refresh, windows: [{from: 0.45, to: 2.2, tone: muted}]}
+      - {label: fresh data, kind: check, tone: accent, dots: [2.2]}
+
+- id: streaming-rendering
+  term: streaming rendering
+  def: Send and show a page in pieces as each piece is ready, instead of waiting for all of it.
+  scenario: The header and menu appear right away, then the product list, and the slow reviews section pops in last.
+  long: Don't hold back the whole page for the slowest part; send what's ready first and fill in the rest as it finishes.
+  prompt: '"Stream the page: send the shell first and stream in the reviews when they resolve."'
+  related: [skeleton-screen, critical-rendering-path]
+  art:
+    kind: scene
+    h: 190
+    L: 3.2
+    els:
+      - {p: window, x: 90, y: 10, w: 160, h: 170}
+      - {p: box, x: 100, y: 34, w: 140, h: 22, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.05}}
+      - {p: bars, x: 104, y: 66, w: 130, h: 40, n: 3, anim: {preset: fadein, at: 0.3}}
+      - {p: bars, x: 104, y: 116, w: 130, h: 26, n: 2, anim: {preset: fadein, at: 0.5}}
+      - {p: box, x: 100, y: 148, w: 140, h: 24, fill: muted, stroke: line, anim: {preset: fadein, at: 0.75}}
+      - {p: text, x: 258, y: 46, label: "1st", tone: accent}
+      - {p: text, x: 258, y: 90, label: "2nd", tone: muted}
+      - {p: text, x: 258, y: 164, label: "last", tone: muted}
+
+- id: above-the-fold
+  term: above the fold
+  def: The part of a page visible without scrolling.
+  scenario: On a laptop, the headline, hero image and sign-up button are visible as soon as the page opens; the pricing table is below.
+  long: The content the user sees before they scroll, which should load first and carry the most important message.
+  prompt: '"Load only above-the-fold content first; defer the rest."'
+  related: [lazy-loading, critical-rendering-path]
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: box, x: 100, y: 10, w: 140, h: 180, fill: white, stroke: line}
+      - {p: box, x: 100, y: 10, w: 140, h: 90, fill: accent, stroke: accent}
+      - {p: bars, x: 112, y: 24, w: 110, h: 30, n: 2, fill: "#93b4f8"}
+      - {p: button, x: 130, y: 66, w: 80, h: 22, label: Sign up, size: 10}
+      - {p: line, x: 70, y: 100, x2: 270, y2: 100, tone: red, dashed: true}
+      - {p: text, x: 270, y: 94, label: fold, tone: red, anchor: end}
+      - {p: bars, x: 112, y: 116, w: 110, h: 60, n: 4}
+
+- id: critical-rendering-path
+  term: critical rendering path
+  def: The steps and files the browser must get through before it can draw the first pixels.
+  scenario: The page can't show anything until the HTML, the main CSS file and a blocking script are all downloaded and processed.
+  long: The minimum chain of downloads and work that has to finish before anything appears; shorten it to get the first paint sooner.
+  prompt: '"Shorten the critical rendering path: inline critical CSS and defer non-essential scripts."'
+  related: [request-waterfall, preloading, first-contentful-paint]
+  art:
+    kind: flow
+    h: 120
+    L: 2.4
+    nodes:
+      - {id: h, label: HTML, x: 14, y: 40}
+      - {id: c, label: CSS, x: 100, y: 40}
+      - {id: j, label: "blocking\nJS", x: 186, y: 40, tone: red}
+      - {id: p, label: paint, x: 272, y: 40, w: 56, tone: accent}
+    edges:
+      - {from: h, to: c, dots: 1}
+      - {from: c, to: j, dots: 1}
+      - {from: j, to: p, dots: 1}
+
+- id: request-waterfall
+  term: request waterfall
+  def: Requests that run one after another because each needs the previous result, adding up the delays.
+  scenario: The page loads the user, then their team, then the team's projects. Three round trips in a row make it take 1.5 seconds.
+  long: Each request waits for the one before it to finish, so the waits stack up; start them in parallel or combine them where you can.
+  prompt: '"Fix the request waterfall on the dashboard: fetch user, team and projects in parallel."'
+  related: [critical-rendering-path, preloading]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: "1. user", windows: [{from: 0, to: 1.4, tone: muted}]}
+      - {label: "2. team", windows: [{from: 1.5, to: 2.9, tone: muted}]}
+      - {label: "3. projects", windows: [{from: 3.0, to: 4.4, tone: red, label: "done at 4.4"}]}
+      - {label: parallel, windows: [{from: 0, to: 1.4, label: "all 3 at once"}]}
+
+- id: layout-shift
+  term: layout shift
+  def: Content on screen jumping to a new position after it has already appeared.
+  scenario: You go to tap "Buy", but an ad loads above it, pushes everything down, and you tap the ad instead.
+  long: Things moving around while the page is still loading, usually because something above them loaded late and took up space.
+  prompt: '"Find and fix the layout shift when the banner loads."'
+  related: [reserved-space, cumulative-layout-shift]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 178}
+      - {p: box, x: 120, y: 26, w: 100, h: 44, fill: red, stroke: red, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 52, label: late ad, tone: red, anchor: middle, anim: {preset: fadein, at: 0.4}}
+      - {p: button, x: 130, y: 30, w: 80, h: 30, label: Buy, anim: {preset: move, dy: 54, dx: 0, hold: 55, ease: ease-out, delay: 0}}
+      - {p: finger, x: 200, y: 45}
+
+- id: reserved-space
+  term: reserved space
+  def: Holding exactly the room content will need before it loads, so nothing jumps.
+  scenario: The image slot is already the right size, a grey box at 16 by 9, before the photo arrives. When it loads, the text below doesn't move.
+  long: Give images, ads and embeds a fixed size up front, so the page doesn't shift when they finish loading.
+  prompt: '"Reserve space for images with width, height and aspect-ratio."'
+  related: [layout-shift, skeleton-screen, cumulative-layout-shift]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 100, y: 20, w: 140, h: 80, fill: muted, stroke: line, dashed: true}
+      - {p: text, x: 170, y: 64, label: "16 : 9 reserved", tone: muted, anchor: middle}
+      - {p: box, x: 100, y: 20, w: 140, h: 80, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: bars, x: 100, y: 116, w: 140, h: 46, n: 3}
+      - {p: text, x: 170, y: 176, label: "text below never moves", tone: accent, anchor: middle}
+
+- id: jank
+  term: jank
+  def: Visible stutter when the screen misses frames during scrolling or animation.
+  scenario: Scrolling the feed is smooth, but every time a new image decodes the scroll freezes for a split second, then jumps.
+  long: Choppy, stuttering motion caused by the browser not keeping up with drawing new frames in time.
+  prompt: '"There''s jank when scrolling the table; profile it and find the long frames."'
+  related: [frame-budget, long-task]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: smooth, timing: linear, frames: [[0, 0], [100, 1]]}
+      - {label: janky, tone: red, timing: linear, frames: [[0, 0], [25, 0.25], [45, 0.25], [50, 0.5], [70, 0.7], [85, 0.7], [90, 0.9], [100, 1]], note: "freezes, then jumps"}
+
+- id: frame-budget
+  term: frame budget
+  def: The time available to prepare each frame; about 16.7 ms at 60 frames per second.
+  scenario: Your scroll handler takes 25 ms. The screen can't draw a new frame in time, so that frame is skipped.
+  long: To stay smooth, all the work for one frame has to fit inside about 16 ms; anything longer means dropped frames.
+  prompt: '"Keep the drag handler well inside the 16 ms frame budget."'
+  related: [jank, long-task]
+  art:
+    kind: chart
+    values: [9, 11, 8, 25, 10, 30, 9, 12]
+    max: 32
+    limit: 16.7
+    limit_label: "16.7 ms budget"
+    highlight: []
+    stagger: 0.12
+
+- id: long-task
+  term: long task
+  def: A piece of work that holds the browser's main thread for more than 50 ms, blocking clicks and drawing.
+  scenario: Clicking a tab does nothing for half a second because a big JSON parse is hogging the main thread.
+  long: One big chunk of JavaScript that keeps the page busy so long it can't respond to the user; split it up or move it off the main thread.
+  prompt: '"Break up the long task in the import code by yielding every 50 ms."'
+  related: [frame-budget, jank, interaction-to-next-paint]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: main thread, windows: [{from: 0.2, to: 0.5, tone: muted}, {from: 0.7, to: 3.4, label: long task, tone: red}, {from: 3.6, to: 3.9, tone: muted}]}
+      - {label: click, dots: [1.2]}
+      - {label: response, kind: check, tone: accent, dots: [3.5], labels: [{t: 2.3, text: waiting...}]}
+
+- id: time-to-first-byte
+  term: time to first byte (TTFB)
+  def: How long until the first byte of the server's response arrives.
+  scenario: The browser asks for the page and waits 800 ms before anything comes back, because the server is querying the database first.
+  long: The time from making the request to getting the very start of the reply, which covers the network and the server's thinking time.
+  prompt: '"TTFB is 900 ms on the home page; cache the rendered HTML."'
+  related: [first-contentful-paint, streaming-rendering]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: request, dots: [0.3]}
+      - {label: waiting, windows: [{from: 0.3, to: 1.8, label: TTFB}]}
+      - {label: first byte, kind: check, tone: accent, dots: [1.8]}
+
+- id: first-contentful-paint
+  term: first contentful paint (FCP)
+  def: When the first text or image appears on screen.
+  scenario: After 1.2 seconds of a white screen, the logo and heading show up. That moment is the first contentful paint.
+  long: The point when the user first sees any real content, which tells them the page is actually loading.
+  prompt: '"Get FCP under 1.8 seconds on mobile."'
+  related: [largest-contentful-paint, time-to-first-byte]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: window, x: 90, y: 14, w: 160, h: 130}
+      - {p: box, x: 104, y: 40, w: 60, h: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 162, label: "first thing appears = FCP", tone: accent, anchor: middle}
+
+- id: largest-contentful-paint
+  term: largest contentful paint (LCP)
+  def: When the biggest piece of content in view, often the main image or heading, finishes appearing.
+  scenario: The header shows at 1 second, but the large product photo, the main thing on the page, finishes at 3.1 seconds. LCP is 3.1 s.
+  long: The time until the main, biggest thing on the screen has loaded, which is roughly when the page feels ready to look at.
+  prompt: '"LCP is the hero image; preload it to get LCP under 2.5 s."'
+  source: web.dev Core Web Vitals
+  related: [first-contentful-paint, preloading]
+  art:
+    kind: scene
+    h: 170
+    L: 3.4
+    els:
+      - {p: window, x: 90, y: 14, w: 160, h: 130}
+      - {p: box, x: 104, y: 36, w: 60, h: 12, fill: muted, stroke: line, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 104, y: 56, w: 132, h: 76, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 170, y: 162, label: "biggest thing done = LCP", tone: accent, anchor: middle}
+
+- id: interaction-to-next-paint
+  term: interaction to next paint (INP)
+  def: How long it takes, after a click or key press, until the screen visibly updates.
+  scenario: You click "Add to cart" and the button doesn't change for 600 ms because a script is busy. That delay is what INP measures.
+  long: The time between any user input and the next time the screen redraws in response; it captures how laggy the page feels to interact with.
+  prompt: '"INP is 450 ms on the filters; find what''s blocking the next paint."'
+  source: web.dev Core Web Vitals
+  related: [long-task, input-latency, immediate-feedback]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: click, dots: [0.4]}
+      - {label: busy, windows: [{from: 0.4, to: 2.4, label: INP, tone: red}]}
+      - {label: screen updates, kind: check, tone: accent, dots: [2.4]}
+
+- id: cumulative-layout-shift
+  term: cumulative layout shift (CLS)
+  def: A score for how much visible content unexpectedly moves around while the page is open.
+  scenario: Three late-loading banners each push the article down. The page's CLS score climbs to 0.3, well past the 0.1 target.
+  long: A number that adds up all the unexpected jumps on the page; lower is better, and under 0.1 is considered good.
+  prompt: '"CLS is 0.28 on article pages; reserve space for embeds."'
+  source: web.dev Core Web Vitals
+  related: [layout-shift, reserved-space]
+  art:
+    kind: chart
+    values: [0.05, 0.12, 0.2, 0.28]
+    max: 0.32
+    limit: 0.1
+    limit_label: "0.1 good"
+    limit_at: start
+    labels: [{i: 0, text: shift 1}, {i: 1, text: "+ shift 2"}, {i: 2, text: "+ shift 3"}, {i: 3, text: total}]
+    highlight: [3]
+    stagger: 0.3
+
+- id: virtualization
+  term: virtualization (windowing)
+  def: Only render the list items currently on screen, reusing them as you scroll.
+  scenario: A list has 50,000 rows, but only the 20 you can see exist on the page. As you scroll, rows leaving the top are recycled at the bottom.
+  long: Don't create every row of a huge list; only build the ones in view (plus a few extra) and swap their contents as the user scrolls.
+  prompt: '"Virtualize the transactions table; it has 50k rows."'
+  related: [lazy-loading, pagination]
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: box, x: 120, y: 6, w: 100, h: 188, fill: bg, stroke: line, dashed: true}
+      - {p: text, x: 228, y: 20, label: "50,000 rows", tone: muted}
+      - {p: box, x: 112, y: 60, w: 116, h: 80, fill: white, stroke: accent}
+      - {p: row, x: 116, y: 64, w: 108, h: 22, avatar: accent}
+      - {p: row, x: 116, y: 89, w: 108, h: 22, avatar: accent}
+      - {p: row, x: 116, y: 114, w: 108, h: 22, avatar: accent}
+      - {p: text, x: 236, y: 104, label: "only these", tone: accent}
+      - {p: text, x: 236, y: 118, label: "exist", tone: accent}
+
+- id: pagination
+  term: pagination
+  def: Splitting a long list into pages that load one at a time.
+  scenario: Search returns 2,000 results, shown 20 at a time with "Next" and page numbers at the bottom.
+  long: Show results in fixed-size chunks with controls to move between them, rather than loading everything at once.
+  prompt: '"Paginate the orders API: 50 per page, cursor-based."'
+  contrast: "<b>vs infinite scroll:</b> pagination gives clear stopping points and stable positions. Infinite scroll loads more automatically as you reach the bottom."
+  related: [infinite-scroll, virtualization]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: bars, x: 100, y: 20, w: 140, h: 100, n: 6}
+      - {p: chip, x: 96, y: 138, w: 28, h: 24, fill: accent, stroke: accent, label: "1", size: 11}
+      - {p: chip, x: 130, y: 138, w: 28, h: 24, fill: white, stroke: line, label: "2", size: 11}
+      - {p: chip, x: 164, y: 138, w: 28, h: 24, fill: white, stroke: line, label: "3", size: 11}
+      - {p: chip, x: 198, y: 138, w: 50, h: 24, fill: white, stroke: line, label: "Next", size: 11, anim: {preset: press}}
+
+- id: infinite-scroll
+  term: infinite scroll
+  def: Automatically load more items as the user nears the bottom of a list.
+  scenario: In a social feed, new posts keep appearing as you scroll, and you never reach an end.
+  long: When the user gets close to the bottom, fetch and append the next batch automatically, so they never have to click "Next".
+  prompt: '"Add infinite scroll to the gallery, loading 30 more when within 1 screen of the bottom."'
+  contrast: "<b>vs pagination:</b> infinite scroll is seamless but hard to bookmark or reach the footer. Pagination gives fixed pages you can return to."
+  related: [pagination, prefetching, virtualization]
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 188}
+      - {p: row, x: 118, y: 30, w: 104, h: 30, anim: {preset: move, dy: -60, dx: 0, hold: 10}}
+      - {p: row, x: 118, y: 64, w: 104, h: 30, anim: {preset: move, dy: -60, dx: 0, hold: 10}}
+      - {p: row, x: 118, y: 98, w: 104, h: 30, anim: {preset: move, dy: -60, dx: 0, hold: 10}}
+      - {p: row, x: 118, y: 132, w: 104, h: 30, anim: {preset: move, dy: -60, dx: 0, hold: 10}}
+      - {p: row, x: 118, y: 166, w: 104, h: 30, avatar: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 244, y: 170, label: "more loads in", tone: accent}
+
+- id: flash-of-unstyled-content
+  term: flash of unstyled content (FOUC)
+  def: A page briefly showing as plain, unstyled HTML before its styles load.
+  scenario: For a split second, the site appears as plain black Times New Roman text with blue links, then snaps into its real design.
+  long: The page shows up before its CSS has arrived, so the user sees an ugly raw version for a moment before the real styling kicks in.
+  prompt: '"There''s a FOUC on first load; make sure the main stylesheet blocks render."'
+  related: [critical-rendering-path, layout-shift]
+  art:
+    kind: split
+    panels:
+      - kind: scene
+        title: "for a moment"
+        h: 170
+        els:
+          - {p: window, x: 60, y: 20, w: 220, h: 130}
+          - {p: text, x: 76, y: 64, label: "Welcome", tone: ink, size: 28, weight: 400}
+          - {p: text, x: 76, y: 94, label: "Sign up · Pricing", tone: "#1d4ed8", size: 22, weight: 400}
+      - kind: scene
+        title: "then styled"
+        h: 170
+        els:
+          - {p: window, x: 60, y: 20, w: 220, h: 130}
+          - {p: box, x: 72, y: 44, w: 196, h: 60, fill: accent, stroke: accent}
+          - {p: text, x: 170, y: 82, label: "Welcome", tone: ink, size: 28, weight: 800, anchor: middle}
+          - {p: button, x: 120, y: 112, w: 100, h: 28, label: Sign up, size: 16}
+    title_tones: [red, accent]
