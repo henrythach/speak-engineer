@@ -38,12 +38,6 @@ python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrati
 
 ## Releasing
 
-Packages are built by GitHub Actions, not committed. To publish one:
-
-```bash
-git tag v1.5 && git push origin v1.5
-```
-
-The workflow builds `speak-engineer-v1.5.apkg` and attaches it to a new GitHub Release. Creating a Release named `v1.5` on GitHub works too: the workflow uploads the package to it.
+Packages are built by GitHub Actions, never committed. To publish a new release, change the number in `VERSION` (for example `1.0` to `1.1`) and push to `main`. The workflow builds `speak-engineer-v1.1.apkg`, tags the commit `v1.1`, and publishes a GitHub Release with the package attached. Pushes that don't change `VERSION` only check that the deck still builds.
 
 License: to be decided.

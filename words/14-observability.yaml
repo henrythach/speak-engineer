@@ -1,0 +1,736 @@
+category: "Observability"
+words:
+
+- id: observability
+  term: observability
+  def: How well you can understand what a running system is doing, from the outside, by asking questions of its data.
+  scenario: Checkout is slow only for some users. Without shipping new code, you slice the existing traces by region, app version and card type and find it in ten minutes.
+  long: Make the system emit enough rich data that we can answer new questions about its behavior later, without adding code and redeploying each time.
+  prompt: '"Improve observability of the payment flow so we can debug slow checkouts without a redeploy."'
+  contrast: "<b>vs monitoring:</b> monitoring watches for failures you predicted (known dashboards, fixed alerts). Observability lets you ask questions you didn't think of in advance."
+  related: [three-pillars-of-observability, monitoring, instrumentation]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: app, label: System, x: 10, y: 65, w: 76, tone: accent}
+      - {id: l, label: logs, x: 120, y: 12, w: 70, h: 32, shape: pill}
+      - {id: m, label: metrics, x: 120, y: 69, w: 70, h: 32, shape: pill}
+      - {id: t, label: traces, x: 120, y: 126, w: 70, h: 32, shape: pill}
+      - {id: q, label: "why slow\non old phones?", x: 226, y: 60, w: 104, h: 50, tone: accent, stroke: accent, anim: {preset: pulse}}
+    edges:
+      - {from: app, to: l, dots: 1}
+      - {from: app, to: m, dots: 1}
+      - {from: app, to: t, dots: 1}
+      - {from: l, to: q}
+      - {from: m, to: q}
+      - {from: t, to: q}
+
+- id: monitoring
+  term: monitoring
+  def: Continuously checking known health measures of a system and alerting when they cross a threshold.
+  scenario: A dashboard shows CPU, error rate and request count for every service, and a page fires when the error rate goes over 2% for five minutes.
+  long: Keep an eye on the usual numbers all the time and tell us when one of them goes outside its normal range.
+  prompt: '"Add monitoring on queue depth with an alert above 10,000 messages."'
+  related: [observability, golden-signals, actionable-alert]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [3, 4, 3, 5, 4, 4, 6, 9, 12, 5, 4, 3]
+    highlight: [7, 8]
+    limit: 7
+    limit_label: alert threshold
+    stagger: 0.12
+    xlabel: error rate, per minute
+
+- id: instrumentation
+  term: instrumentation
+  def: Code added to a program so it emits logs, metrics or traces about what it's doing.
+  scenario: Before you can see how long the image resize step takes, someone has to wrap it in a timer and record the result.
+  long: Add the code that records what happens inside this function (timings, counts, errors) so we can see it from outside.
+  prompt: '"Instrument the import job: a span per batch and a counter for rows skipped."'
+  related: [observability, span, counter-metric]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: resize_image()
+        lines:
+          - {w: .5, tone: accent, hl: accent, label: start span, label_tone: accent, anim: {preset: fadein, at: 0.1}}
+          - {w: .6, i: 1}
+          - {w: .45, i: 1}
+          - {w: .4, i: 1, tone: accent, hl: accent, label: "counter++", label_tone: accent, anim: {preset: fadein, at: 0.3}}
+          - {w: .55, i: 1}
+          - {w: .5, i: 1, tone: accent, hl: accent, label: "log: resized", label_tone: accent, anim: {preset: fadein, at: 0.5}}
+          - {w: .5, tone: accent, hl: accent, label: end span (412 ms), label_tone: accent, anim: {preset: fadein, at: 0.7}}
+
+- id: three-pillars-of-observability
+  term: three pillars of observability
+  def: Logs, metrics and traces, the three main kinds of telemetry a system emits.
+  scenario: Metrics show errors spiked at 14:02, a trace shows which service failed, and the logs for that trace show the exact exception.
+  long: Events written as text records, numbers aggregated over time, and the path of each request across services, used together to debug.
+  prompt: '"Make sure the new service emits all three pillars: logs, metrics and traces, linked by trace id."'
+  contrast: "<b>Logs</b> say what happened in detail. <b>Metrics</b> say how much and how often, cheaply. <b>Traces</b> say where time went across services."
+  related: [structured-logging, distributed-tracing, counter-metric]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 12, y: 20, w: 100, h: 120, fill: white, stroke: ink}
+      - {p: text, x: 62, y: 38, label: Logs, tone: ink, size: 13, anchor: middle}
+      - {p: bars, x: 22, y: 52, w: 80, h: 72, n: 6, anim: {preset: fadein, at: 0.1}}
+      - {p: box, x: 120, y: 20, w: 100, h: 120, fill: white, stroke: ink}
+      - {p: text, x: 170, y: 38, label: Metrics, tone: ink, size: 13, anchor: middle}
+      - {p: path, d: "M130 120 L148 100 L164 108 L182 74 L200 84 L210 60", tone: accent, sw: 3, anim: {preset: fadein, at: 0.35}}
+      - {p: box, x: 228, y: 20, w: 100, h: 120, fill: white, stroke: ink}
+      - {p: text, x: 278, y: 38, label: Traces, tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 238, y: 56, w: 80, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: box, x: 248, y: 76, w: 40, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.65}}
+      - {p: box, x: 288, y: 96, w: 26, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.7}}
+      - {p: text, x: 62, y: 160, label: what happened, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 160, label: how much, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 278, y: 160, label: where time went, tone: muted, size: 10, anchor: middle}
+
+- id: structured-logging
+  term: structured logging
+  def: Writing log entries as key-value data (usually JSON) instead of free-form sentences.
+  scenario: Instead of "User 42 failed to pay 19.99", each log line has user_id, amount and error fields, so you can filter every failed payment over 100 in one query.
+  long: Log machine-readable fields rather than sentences, so logs can be searched, filtered and counted by field.
+  prompt: '"Switch the order service to structured logging with order_id and user_id on every line."'
+  related: [log-level, correlation-id, high-cardinality]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: free text
+        h: 170
+        els:
+          - {p: box, x: 20, y: 30, w: 300, h: 100, fill: white, stroke: line}
+          - {p: text, x: 36, y: 72, label: '"User 42 failed', tone: red, size: 22}
+          - {p: text, x: 36, y: 104, label: ' to pay 19.99"', tone: red, size: 22}
+          - {p: text, x: 170, y: 160, label: grep and hope, tone: red, size: 18, anchor: middle}
+      - kind: scene
+        title: structured
+        h: 170
+        els:
+          - {p: chip, x: 20, y: 22, w: 200, h: 34, fill: accent, stroke: accent, label: "user_id: 42", size: 18, anim: {preset: pop, delay: 0}}
+          - {p: chip, x: 20, y: 64, w: 210, h: 34, fill: accent, stroke: accent, label: "amount: 19.99", size: 18, anim: {preset: pop, delay: 0.2}}
+          - {p: chip, x: 20, y: 106, w: 270, h: 34, fill: accent, stroke: accent, label: "error: card_declined", size: 18, anim: {preset: pop, delay: 0.4}}
+          - {p: text, x: 170, y: 164, label: filter by any field, tone: accent, size: 18, anchor: middle}
+
+- id: log-level
+  term: log level
+  def: The severity tag on a log entry (debug, info, warn, error) used to filter what gets recorded or shown.
+  scenario: Production keeps only warnings and errors, but while chasing a bug you flip one service to debug for an hour.
+  long: Mark each log message with how important it is, so we can hide the chatty ones normally and turn them on when debugging.
+  prompt: '"Downgrade the per-request cache logs from info to debug."'
+  related: [structured-logging, alert-fatigue]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: chip, x: 40, y: 14, w: 120, h: 28, fill: muted, stroke: line, label: DEBUG, size: 11}
+      - {p: chip, x: 40, y: 50, w: 120, h: 28, fill: muted, stroke: line, label: INFO, size: 11}
+      - {p: line, x: 20, y: 88, x2: 320, y2: 88, tone: accent, dashed: true}
+      - {p: text, x: 320, y: 82, label: "threshold: WARN", tone: accent, size: 10, anchor: end}
+      - {p: chip, x: 40, y: 98, w: 120, h: 28, fill: white, stroke: ink, label: WARN, size: 11}
+      - {p: chip, x: 40, y: 134, w: 120, h: 28, fill: red, stroke: red, label: ERROR, size: 11}
+      - {p: text, x: 190, y: 36, label: dropped, tone: muted, size: 11}
+      - {p: text, x: 190, y: 134, label: recorded, tone: ink, size: 11}
+      - {p: check, x: 270, y: 130, anim: {preset: pop}}
+
+- id: correlation-id
+  term: correlation ID
+  def: A unique ID attached to a request and passed along to everything it touches, so all related logs can be found together.
+  scenario: A customer reports error "ref 7f3a". You search for 7f3a and get the matching lines from the gateway, the order service and the payment service.
+  long: Give each request an ID at the edge, pass it on every call and include it in every log line, so we can pull up everything about one request.
+  prompt: '"Generate a request ID at the gateway, forward it in a header and add it to all logs."'
+  contrast: "<b>vs trace ID:</b> a trace ID is a correlation ID that tracing tools also use to stitch spans into a tree with timings."
+  related: [distributed-tracing, trace-context-propagation, structured-logging]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: a, label: Gateway, x: 6, y: 40, w: 72, sub: "id=7f3a"}
+      - {id: b, label: Orders, x: 92, y: 40, w: 72, sub: "id=7f3a"}
+      - {id: c, label: Payments, x: 178, y: 40, w: 72, sub: "id=7f3a"}
+      - {id: d, label: Email, x: 264, y: 40, w: 70, sub: "id=7f3a"}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+    notes:
+      - {x: 170, y: 124, text: "search 7f3a: every line from every service", tone: accent, anchor: middle, weight: 600}
+
+- id: distributed-tracing
+  term: distributed tracing
+  def: Recording the path and timing of one request as it moves through many services, shown as a tree of spans.
+  scenario: A page takes 3 seconds. The trace shows the API spent 2.4 of them waiting on a recommendations service that called the database 40 times.
+  long: Follow a single request across every service it calls and draw a timeline of where its time was spent.
+  prompt: '"Add distributed tracing between the API and the worker so we can see where the 3 s goes."'
+  source: Popularized by Google's Dapper paper (Sigelman et al., 2010).
+  related: [span, trace-context-propagation, correlation-id]
+  art:
+    kind: timeline
+    L: 4
+    rowh: 34
+    playhead: true
+    tracks:
+      - {label: API, windows: [{from: 0.1, to: 3.8}]}
+      - {label: auth, windows: [{from: 0.2, to: 0.6}]}
+      - {label: recommend, windows: [{from: 0.7, to: 3.4, tone: red, label: slow}]}
+      - {label: database, dots: [0.9, 1.3, 1.7, 2.1, 2.5, 2.9, 3.2], tone: red, kind: tick}
+
+- id: span
+  term: span
+  def: One timed operation inside a trace, with a name, start, duration, attributes and a parent span.
+  scenario: Inside the "place order" trace there's a "charge card" piece that started at 12.200 s, took 180 ms and carries the attribute card_type=visa.
+  long: One named step of a request, with when it started, how long it took and some details, nested under the step that called it.
+  prompt: '"Wrap the PDF render in its own span and record the page count as an attribute."'
+  related: [distributed-tracing, instrumentation]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 20, y: 18, w: 300, h: 26, fill: muted, stroke: line, label: place order (parent), size: 10}
+      - {p: box, x: 90, y: 56, w: 150, h: 30, fill: accent, stroke: accent, label: charge card, size: 12, anim: {preset: grow}}
+      - {p: line, x: 90, y: 96, x2: 90, y2: 104, tone: ink}
+      - {p: line, x: 240, y: 96, x2: 240, y2: 104, tone: ink}
+      - {p: line, x: 90, y: 100, x2: 240, y2: 100, tone: ink}
+      - {p: text, x: 165, y: 118, label: 180 ms, tone: ink, size: 11, anchor: middle}
+      - {p: chip, x: 40, y: 132, w: 130, h: 24, fill: white, stroke: line, label: "card_type=visa", size: 10}
+      - {p: chip, x: 180, y: 132, w: 110, h: 24, fill: white, stroke: line, label: "status=ok", size: 10}
+
+- id: trace-context-propagation
+  term: trace context propagation
+  def: Passing the trace ID and parent span ID along with each outgoing call (usually in headers) so the next service joins the same trace.
+  scenario: The trace stops at the message queue. The consumer starts a brand-new trace because the producer never put the trace headers on the message.
+  long: Forward the tracing IDs on every HTTP call and queued message, so downstream work shows up in the same trace instead of a separate one.
+  prompt: '"Propagate trace context through the job queue so worker spans attach to the request trace."'
+  source: W3C Trace Context standard (traceparent header).
+  related: [distributed-tracing, correlation-id, span]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, label: API, x: 6, y: 40, w: 64}
+      - {id: q, label: Queue, x: 138, y: 40, w: 64}
+      - {id: w, label: Worker, x: 270, y: 40, w: 64, tone: accent}
+    edges:
+      - {from: a, to: q, dots: 1, label: traceparent, label_tone: accent, ly: -10}
+      - {from: q, to: w, dots: 1, label: traceparent, label_tone: accent, ly: -10}
+    notes:
+      - {x: 170, y: 104, text: "same trace id: 4bf9...", tone: accent, anchor: middle, size: 12, weight: 700}
+      - {x: 170, y: 126, text: one trace, not three, tone: muted, anchor: middle}
+
+- id: trace-sampling
+  term: trace sampling
+  def: Keeping only some traces to control cost; head sampling decides at the start, tail sampling decides after seeing how the request went.
+  scenario: Keeping 1% of traces at random throws away most of the rare errors. Deciding at the end lets you keep every error and every slow request, plus 1% of the rest.
+  long: Don't store a trace for every request; pick which ones to keep, ideally the interesting ones like failures and slow ones.
+  prompt: '"Use tail sampling: keep all errored or >1 s traces and 5% of the rest."'
+  contrast: "<b>Head sampling:</b> decide at the first span, cheap, but blind to the outcome. <b>Tail sampling:</b> decide when the trace is complete, keeps the interesting ones, needs buffering."
+  related: [distributed-tracing, tail-latency]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 40
+    tracks:
+      - {label: all requests, dots: [0.3, 0.7, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1, 3.5, 3.9, 4.3, 4.7], tone: muted}
+      - {label: "head 25%", dots: [0.3, 1.9, 3.5], tone: ink}
+      - {label: tail, kind: cross, dots: [1.1, 4.3]}
+    axis: tail keeps the errors; head missed them
+
+- id: high-cardinality
+  term: high cardinality
+  def: A field or label that has a huge number of distinct values, like user ID or request ID.
+  scenario: Someone adds user_id as a metric label and the metrics bill grows 1000x, because every user now makes a separate time series.
+  long: That field has so many different values that using it as a metric label explodes the number of series; keep it in logs or traces instead.
+  prompt: '"Remove the user_id label from the latency metric; it is high cardinality. Put it on the span instead."'
+  related: [counter-metric, structured-logging]
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: chart
+        title: "label status: 4 series"
+        h: 170
+        tone: accent
+        values: [6, 4, 3, 2]
+        max: 7
+      - kind: chart
+        title: "label user_id: 1M series"
+        h: 170
+        values: [5, 3, 6, 2, 4, 5, 3, 6, 2, 4, 5, 3, 6, 2, 4, 5, 3, 6, 2, 4, 5, 3, 6, 2, 4, 5, 3, 6, 2, 4]
+        max: 7
+        stagger: 0.05
+
+- id: counter-metric
+  term: counter
+  def: A metric that only goes up (it resets to zero on restart), like total requests served; you graph its rate.
+  scenario: requests_total climbs from 10,000 to 10,600 in one minute, so the graph shows 10 requests per second.
+  long: A running total that only increases; to see what's happening now, look at how fast it's going up.
+  prompt: '"Add a counter for failed logins and alert on its rate."'
+  contrast: "<b>vs gauge:</b> a counter only goes up (requests served); a gauge goes up and down (items in the queue right now)."
+  related: [gauge-metric, histogram-metric]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    tone: accent
+    values: [2, 3, 4, 5, 7, 8, 9, 11, 12, 14]
+    stagger: 0.1
+    xlabel: requests_total, always rising
+
+- id: gauge-metric
+  term: gauge
+  def: A metric that is a current value which can go up or down, like memory in use or queue length.
+  scenario: queue_depth reads 40, then 900 during the batch import, then back to 15.
+  long: A reading of how much there is right now, sampled over time, like a fuel gauge.
+  prompt: '"Expose a gauge for the number of active websocket connections."'
+  contrast: "<b>vs counter:</b> never take the rate of a gauge or the raw value of a counter; graph a gauge as is, a counter as a rate."
+  related: [counter-metric, histogram-metric]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    tone: accent
+    values: [3, 5, 4, 9, 12, 8, 4, 2, 6, 3]
+    stagger: 0.1
+    xlabel: queue_depth, up and down
+
+- id: histogram-metric
+  term: histogram
+  def: A metric that counts observations into value buckets, so you can compute percentiles and see the distribution.
+  scenario: Instead of only an average response time, you record how many requests took under 50 ms, under 100 ms, under 250 ms and so on.
+  long: Record how many requests fell into each time range, so we can see the spread and work out p95 and p99, not just the average.
+  prompt: '"Record request duration as a histogram with buckets from 10 ms to 5 s."'
+  related: [percentile, counter-metric, tail-latency]
+  art:
+    kind: chart
+    h: 160
+    L: 3
+    values: [3, 9, 12, 7, 3, 1.5, 1]
+    highlight: [5, 6]
+    stagger: 0.12
+    labels:
+      - {i: 0, text: "<25"}
+      - {i: 1, text: "<50"}
+      - {i: 2, text: "<100"}
+      - {i: 3, text: "<250"}
+      - {i: 4, text: "<500"}
+      - {i: 5, text: "<1s"}
+      - {i: 6, text: "<5s"}
+
+- id: percentile
+  term: percentile (p50, p95, p99)
+  def: The value below which a given percent of measurements fall; p99 latency means 99% of requests were at least that fast.
+  scenario: The average response time is 120 ms and looks fine, but p99 is 2.8 s, so one request in a hundred is painfully slow.
+  long: Sort all the measurements and read the value at the 50%, 95% or 99% mark, instead of averaging away the slow ones.
+  prompt: '"Report p50, p95 and p99 latency for the search endpoint, not the mean."'
+  contrast: "<b>vs average:</b> an average hides outliers; percentiles tell you how bad it gets for the slowest users."
+  related: [tail-latency, histogram-metric, slo]
+  art:
+    kind: chart
+    h: 160
+    L: 3
+    values: [1, 1.2, 1.3, 1.5, 1.6, 1.8, 2, 2.2, 2.5, 3, 4, 6, 11]
+    highlight: [6, 11, 12]
+    stagger: 0.06
+    labels:
+      - {i: 6, text: p50}
+      - {i: 11, text: p95}
+      - {i: 12, text: p99}
+    xlabel: sorted
+
+- id: tail-latency
+  term: tail latency
+  def: The response times of the slowest few percent of requests (p99 and above).
+  scenario: A page makes 50 backend calls. Each call is slow only 1% of the time, yet more than a third of page loads hit at least one slow call.
+  long: The slowest requests at the far end of the distribution, which matter a lot when one user action fans out into many calls.
+  prompt: '"Find what causes the tail latency on /feed; p99 is 10x the median."'
+  source: '"The Tail at Scale", Dean and Barroso, 2013.'
+  related: [percentile, histogram-metric, trace-sampling]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [2, 2.2, 2, 2.4, 2.1, 2.3, 2, 2.2, 9, 2.1, 2.3, 2, 12, 2.2]
+    highlight: [8, 12]
+    limit: 6
+    limit_label: p99
+    stagger: 0.05
+    xlabel: most fast, a few very slow
+
+- id: sli
+  term: SLI (service level indicator)
+  def: A measured number that reflects how users experience the service, like the share of requests that succeed fast enough.
+  scenario: Of 1,000,000 checkout requests this month, 997,000 returned success in under 500 ms, so the indicator is 99.7%.
+  long: Pick the one measurement that best matches "is it working for users", usually good events divided by all events.
+  prompt: '"Define an SLI for search: share of queries answered successfully under 300 ms."'
+  related: [slo, sla, golden-signals]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: check, x: 40, y: 34}
+      - {p: check, x: 70, y: 34}
+      - {p: check, x: 100, y: 34}
+      - {p: check, x: 130, y: 34}
+      - {p: cross, x: 160, y: 34, anim: {preset: pop}}
+      - {p: check, x: 190, y: 34}
+      - {p: check, x: 220, y: 34}
+      - {p: check, x: 250, y: 34}
+      - {p: check, x: 280, y: 34}
+      - {p: text, x: 170, y: 82, label: good requests / all requests, tone: muted, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 126, label: "= 99.7%", tone: accent, size: 28, weight: 800, anchor: middle, anim: {preset: pop}}
+
+- id: slo
+  term: SLO (service level objective)
+  def: An internal target for an SLI over a time window, like 99.9% of requests succeed each 30 days.
+  scenario: The team agrees that 99.9% of uploads must succeed over any 30-day window; below that, reliability work beats new features.
+  long: Set a goal for how reliable the service should be, measured over a period, that the team commits to and plans around.
+  prompt: '"Propose an SLO for the notifications API based on the last 90 days of data."'
+  contrast: "<b>SLI</b> is the measurement, <b>SLO</b> the internal target for it, <b>SLA</b> the promise to customers with penalties (set looser than the SLO)."
+  related: [sli, sla, error-budget]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [3, 2, 4, 2, 3, 9, 3, 2, 4, 3, 2, 3]
+    highlight: [5]
+    limit: 6
+    limit_label: "SLO: 0.1% errors"
+    stagger: 0.06
+    xlabel: daily error rate
+
+- id: sla
+  term: SLA (service level agreement)
+  def: A contract with customers that promises a level of service and states the penalty, like refunds, if it's missed.
+  scenario: The contract promises 99.5% monthly uptime; if it's 99.2% this month, customers get 10% of their bill back.
+  long: The written promise to paying customers about uptime or response time, with money back when we fail it.
+  prompt: '"Check whether last month''s outage breached the SLA and how many credits are owed."'
+  related: [slo, sli]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: doc, x: 30, y: 20, w: 90, h: 120, tone: ink}
+      - {p: chip, x: 140, y: 30, w: 170, h: 30, fill: white, stroke: ink, label: "promise: 99.5% uptime", size: 11}
+      - {p: chip, x: 140, y: 72, w: 170, h: 30, fill: red, stroke: red, label: "actual: 99.2%", size: 11, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 140, y: 114, w: 170, h: 30, fill: accent, stroke: accent, label: "10% credit to customer", size: 11, anim: {preset: fadein, at: 0.5}}
+
+- id: error-budget
+  term: error budget
+  def: The amount of failure an SLO allows (100% minus the target), which the team can spend on risk like releases and experiments.
+  scenario: A 99.9% monthly SLO allows about 43 minutes of failure. One bad deploy used 30 of them, so the team slows releases until the budget recovers.
+  long: Treat the allowed unreliability as a budget; while there's some left we ship freely, when it runs out we focus on stability.
+  prompt: '"Add an error budget panel showing how much of this month''s 99.9% budget is left."'
+  related: [slo, burn-rate-alert]
+  art:
+    kind: scene
+    h: 150
+    L: 4
+    els:
+      - {p: text, x: 20, y: 30, label: "error budget: 43 min / month", tone: ink, size: 12}
+      - {p: box, x: 20, y: 46, w: 300, h: 34, fill: white, stroke: ink}
+      - {p: box, x: 22, y: 48, w: 296, h: 30, fill: accent, stroke: accent, anim: {preset: shrink}}
+      - {p: text, x: 20, y: 110, label: spent by deploys and incidents, tone: muted, size: 11}
+      - {p: text, x: 20, y: 130, label: "empty: freeze risky changes", tone: red, size: 11}
+
+- id: burn-rate-alert
+  term: burn rate alert
+  def: An alert based on how fast the error budget is being used up, rather than on a raw error threshold.
+  scenario: Errors are at 1.4%, which would spend the whole month's budget in two days, so someone is paged now; a slow 0.15% drip only opens a ticket.
+  long: Alert when we're consuming the allowed failures much faster than normal, with a fast window for big spikes and a slow one for steady leaks.
+  prompt: '"Replace the 1% error alert with multi-window burn rate alerts on the checkout SLO."'
+  source: Google SRE Workbook, "Alerting on SLOs".
+  related: [error-budget, slo, actionable-alert]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [1, 1, 1.2, 1, 1.1, 1, 4, 9, 14, 14]
+    highlight: [7, 8, 9]
+    limit: 10
+    limit_label: "14x burn: page"
+    limit_at: start
+    stagger: 0.08
+    xlabel: budget burn rate
+
+- id: golden-signals
+  term: four golden signals
+  def: Latency, traffic, errors and saturation, the four things to measure first for any user-facing service.
+  scenario: A new service has no dashboards yet. You start with how long requests take, how many there are, how many fail and how full it is.
+  long: The basic four measurements every service should have before anything fancier.
+  prompt: '"Add a dashboard for the four golden signals of the upload service."'
+  source: Google, "Site Reliability Engineering" (2016), chapter 6.
+  related: [red-method, use-method, sli]
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: s, label: Service, x: 125, y: 65, w: 90, tone: accent}
+      - {id: l, label: Latency, x: 10, y: 14, w: 90, shape: pill, h: 32}
+      - {id: t, label: Traffic, x: 240, y: 14, w: 90, shape: pill, h: 32}
+      - {id: e, label: Errors, x: 10, y: 124, w: 90, shape: pill, h: 32}
+      - {id: sa, label: Saturation, x: 240, y: 124, w: 90, shape: pill, h: 32}
+    edges:
+      - {from: s, to: l, dots: 1}
+      - {from: s, to: t, dots: 1}
+      - {from: s, to: e, dots: 1}
+      - {from: s, to: sa, dots: 1}
+
+- id: red-method
+  term: RED method
+  def: For every service, measure Rate (requests per second), Errors and Duration.
+  scenario: Every microservice gets the same three graphs at the top of its dashboard, so anyone on call can read any service at a glance.
+  long: Track how many requests each service handles, how many fail, and how long they take, the same way for every service.
+  prompt: '"Give each service a RED dashboard: rate, errors, duration p50/p99."'
+  contrast: "<b>vs USE:</b> RED looks at requests a service handles; USE looks at resources (CPU, disk, pools) a service uses."
+  source: Tom Wilkie, 2015.
+  related: [use-method, golden-signals]
+  art:
+    kind: flow
+    h: 160
+    L: 2.2
+    nodes:
+      - {id: in, label: requests, x: 6, y: 60, w: 76, shape: pill, h: 32}
+      - {id: s, label: Service, x: 120, y: 56, w: 90, tone: accent}
+      - {id: r, label: Rate, x: 250, y: 8, w: 82, h: 32}
+      - {id: e, label: Errors, x: 250, y: 60, w: 82, h: 32, tone: red}
+      - {id: d, label: Duration, x: 250, y: 112, w: 82, h: 32}
+    edges:
+      - {from: in, to: s, dots: 3}
+      - {from: s, to: r}
+      - {from: s, to: e}
+      - {from: s, to: d}
+
+- id: use-method
+  term: USE method
+  def: For every resource, check Utilization, Saturation (queued work) and Errors.
+  scenario: The service is slow but its CPU is at 30%. Checking each resource in turn shows the database connection pool is 100% used with 200 requests waiting.
+  long: Go through each resource (CPU, memory, disk, network, pools) and ask how busy it is, how much work is waiting for it, and whether it's erroring.
+  prompt: '"Do a USE pass on the worker hosts: CPU, memory, disk, network and the DB pool."'
+  source: Brendan Gregg, 2012.
+  related: [red-method, golden-signals]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 20, y: 24, label: Resource, tone: muted, size: 10}
+      - {p: text, x: 120, y: 24, label: Utilization, tone: muted, size: 10}
+      - {p: text, x: 220, y: 24, label: Saturation, tone: muted, size: 10}
+      - {p: text, x: 300, y: 24, label: Errors, tone: muted, size: 10}
+      - {p: text, x: 20, y: 56, label: CPU, tone: ink, size: 12}
+      - {p: box, x: 120, y: 44, w: 80, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 120, y: 44, w: 24, h: 16, fill: accent, stroke: accent, anim: {preset: fill}}
+      - {p: text, x: 220, y: 56, label: "0", tone: ink, size: 12}
+      - {p: check, x: 310, y: 52, r: 8}
+      - {p: text, x: 20, y: 96, label: DB pool, tone: ink, size: 12}
+      - {p: box, x: 120, y: 84, w: 80, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 120, y: 84, w: 80, h: 16, fill: red, stroke: red, anim: {preset: fill}}
+      - {p: text, x: 220, y: 96, label: 200 waiting, tone: red, size: 12, anim: {preset: pulse}}
+      - {p: check, x: 310, y: 92, r: 8}
+      - {p: text, x: 20, y: 136, label: Disk, tone: ink, size: 12}
+      - {p: box, x: 120, y: 124, w: 80, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 120, y: 124, w: 40, h: 16, fill: accent, stroke: accent, anim: {preset: fill}}
+      - {p: text, x: 220, y: 136, label: "0", tone: ink, size: 12}
+      - {p: check, x: 310, y: 132, r: 8}
+
+- id: alert-fatigue
+  term: alert fatigue
+  def: When so many alerts fire, most of them unimportant, that people start ignoring them, including the real ones.
+  scenario: The on-call channel gets 200 alerts a day, almost all "CPU above 80%" that fix themselves. The one about the database filling up is missed.
+  long: We alert on too much noise, so people have stopped paying attention; cut the alerts down to ones that really need a human.
+  prompt: '"Audit our alerts for alert fatigue: list the ones that fired 10+ times last month with no action taken."'
+  related: [actionable-alert, on-call, log-level]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: phone, x: 30, y: 10, w: 140, h: 165}
+      - {p: toast, x: 40, y: 30, w: 120, h: 24, label: "CPU 81%", anim: {preset: pop, delay: 0}}
+      - {p: toast, x: 40, y: 60, w: 120, h: 24, label: "CPU 83%", anim: {preset: pop, delay: 0.3}}
+      - {p: toast, x: 40, y: 90, w: 120, h: 24, label: "disk 71%", anim: {preset: pop, delay: 0.6}}
+      - {p: toast, x: 40, y: 120, w: 120, h: 24, label: "CPU 80%", anim: {preset: pop, delay: 0.9}}
+      - {p: toast, x: 40, y: 150, w: 120, h: 20, label: DB almost full, anim: {preset: pop, delay: 1.2}}
+      - {p: person, x: 250, y: 60}
+      - {p: text, x: 250, y: 130, label: ignored..., tone: red, size: 12, anchor: middle}
+
+- id: actionable-alert
+  term: actionable alert
+  def: An alert that signals real user impact and comes with a clear next step for the person who receives it.
+  scenario: Instead of "CPU 81% on host 12", the page says "Checkout errors at 5% for 10 min, users affected", with a link to the runbook.
+  long: Only page someone when there's something they need to do now, and tell them what's wrong for users and where to start.
+  prompt: '"Make the disk alert actionable: page only on predicted full within 4 hours, link the runbook."'
+  related: [alert-fatigue, runbook, burn-rate-alert]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: noise
+        h: 160
+        els:
+          - {p: box, x: 20, y: 40, w: 300, h: 60, fill: white, stroke: line, label: "CPU 81% on host-12", size: 20}
+          - {p: text, x: 170, y: 140, label: "so what? now what?", tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: actionable
+        h: 160
+        els:
+          - {p: box, x: 10, y: 20, w: 320, h: 56, fill: white, stroke: accent, label: "Checkout errors 5% (10 min)", size: 20}
+          - {p: button, x: 70, y: 92, w: 200, h: 44, label: Open runbook, size: 20, anim: {preset: pulse}}
+
+- id: runbook
+  term: runbook
+  def: A written step-by-step guide for handling a specific alert or operational task.
+  scenario: At 3 a.m. the "replication lag" alert fires. The linked page says what it means, which graph to check, and the three commands that usually fix it.
+  long: Write down how to diagnose and fix this problem, step by step, so whoever is on call can do it without the expert.
+  prompt: '"Write a runbook for the queue backlog alert: symptoms, checks, fixes, escalation."'
+  contrast: "<b>vs playbook:</b> often used loosely as synonyms; a runbook tends to be the concrete steps for one task, a playbook the broader strategy for a kind of incident."
+  related: [actionable-alert, on-call, mean-time-to-recovery]
+  art:
+    kind: scene
+    h: 170
+    L: 3.6
+    els:
+      - {p: doc, x: 24, y: 16, w: 100, h: 140, tone: ink}
+      - {p: chip, x: 144, y: 22, w: 140, h: 28, fill: white, stroke: ink, label: 1 check lag graph, size: 10}
+      - {p: check, x: 304, y: 36, r: 9, anim: {preset: fadein, at: 0.2}}
+      - {p: chip, x: 144, y: 62, w: 140, h: 28, fill: white, stroke: ink, label: 2 restart replica, size: 10}
+      - {p: check, x: 304, y: 76, r: 9, anim: {preset: fadein, at: 0.4}}
+      - {p: chip, x: 144, y: 102, w: 140, h: 28, fill: white, stroke: ink, label: 3 verify recovery, size: 10}
+      - {p: check, x: 304, y: 116, r: 9, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
+
+- id: on-call
+  term: on-call
+  def: A rotation where one engineer at a time is responsible for responding to alerts and incidents, including outside work hours.
+  scenario: This week you carry the pager for the payments service; next week a teammate takes it, with a secondary as backup.
+  long: Take turns being the person who gets woken up and handles production problems for a set period.
+  prompt: '"Add the new service to the payments on-call rotation and route its pages there."'
+  related: [runbook, alert-fatigue, actionable-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: primary, windows: [{from: 0, to: 2.4, label: you}, {from: 2.6, to: 5, tone: muted, label: teammate}], dots: [1.3], kind: cross}
+      - {label: secondary, windows: [{from: 0, to: 2.4, tone: muted, label: teammate}, {from: 2.6, to: 5, label: you}]}
+    axis: week 1 / week 2
+
+- id: mean-time-to-recovery
+  term: MTTR (mean time to recovery)
+  def: The average time from when something breaks to when service is restored.
+  scenario: Outages used to last 2 hours on average. After better alerts, runbooks and one-click rollback, they last 15 minutes.
+  long: On average, how long users suffer once something breaks, from detection through fix.
+  prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
+  contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
+  related: [runbook, on-call, burn-rate-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 50
+    tracks:
+      - {label: incident, windows: [{from: 0.5, to: 1.6, tone: red, label: MTTD}, {from: 1.6, to: 4.3, label: fixing}], dots: [0.5], kind: cross}
+      - {label: "", dots: [1.6, 4.3], kind: check, labels: [{t: 0.5, text: breaks}, {t: 1.6, text: detected}, {t: 4.3, text: recovered}]}
+    axis: "MTTR: breaks to recovered"
+
+- id: synthetic-monitoring
+  term: synthetic monitoring
+  def: Running scripted, fake user actions against the live system on a schedule to catch failures before real users do.
+  scenario: At 4 a.m., with no real traffic, a script that logs in and adds an item to the cart every minute fails, and someone is paged before the morning rush.
+  long: Have a robot pretend to be a user and walk through the important flows every few minutes, alerting us when a step fails.
+  prompt: '"Add a synthetic check that runs sign-up end to end every 5 minutes from three regions."'
+  contrast: "<b>vs real user monitoring:</b> synthetic tests the same scripted path constantly, even with no traffic; RUM measures what real users actually experienced."
+  related: [real-user-monitoring, health-check, golden-signals]
+  art:
+    kind: flow
+    h: 140
+    L: 3
+    nodes:
+      - {id: bot, label: "script\nevery 1 min", x: 6, y: 46, w: 84, h: 46, dashed: true}
+      - {id: a, label: log in, x: 112, y: 50, w: 64, h: 36}
+      - {id: b, label: add to cart, x: 190, y: 50, w: 70, h: 36}
+      - {id: c, label: pay, x: 274, y: 50, w: 60, h: 36, tone: red, anim: {preset: shake}}
+    edges:
+      - {from: bot, to: a, dots: 1}
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+    notes:
+      - {x: 170, y: 122, text: fails at 4 a.m. with zero real users, tone: red, anchor: middle, weight: 600}
+
+- id: real-user-monitoring
+  term: real user monitoring (RUM)
+  def: Collecting performance and error data from actual users' browsers or apps as they use the product.
+  scenario: Lab tests load the page in 1.2 s, but data from real visitors shows users on older phones wait 6 s.
+  long: Measure what real people actually experience on their own devices and networks, not just our test machines.
+  prompt: '"Add real user monitoring for page load and JS errors, broken down by device class."'
+  related: [synthetic-monitoring, percentile]
+  art:
+    kind: flow
+    h: 182
+    L: 2.4
+    nodes:
+      - {id: a, label: old phone, x: 6, y: 8, w: 92, h: 34, sub: 6.1 s}
+      - {id: b, label: laptop, x: 6, y: 66, w: 92, h: 34, sub: 1.3 s}
+      - {id: c, label: tablet, x: 6, y: 124, w: 92, h: 34, sub: 2.4 s}
+      - {id: col, label: "RUM\ncollector", x: 220, y: 58, w: 110, h: 50, tone: accent}
+    edges:
+      - {from: a, to: col, dots: 2}
+      - {from: b, to: col, dots: 2}
+      - {from: c, to: col, dots: 2}
+
+- id: continuous-profiling
+  term: continuous profiling
+  def: Sampling where CPU time and memory go in production, all the time, at low overhead, so you can see which functions are expensive.
+  scenario: CPU doubled after last week's release. The always-on profiler's flame graph shows 38% of time now goes to JSON parsing in one new function.
+  long: Keep a lightweight profiler running in production so we can see which code paths use the most CPU or memory at any point in time.
+  prompt: '"Use the continuous profiling data to find what made CPU jump after Tuesday''s deploy."'
+  related: [instrumentation, observability]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 20, y: 20, label: flame graph (width = CPU time), tone: muted, size: 10}
+      - {p: box, x: 20, y: 130, w: 300, h: 22, fill: muted, stroke: line, label: main, size: 10}
+      - {p: box, x: 20, y: 104, w: 180, h: 22, fill: muted, stroke: line, label: handle_request, size: 10}
+      - {p: box, x: 204, y: 104, w: 116, h: 22, fill: muted, stroke: line, label: gc, size: 10}
+      - {p: box, x: 20, y: 78, w: 60, h: 22, fill: muted, stroke: line, label: auth, size: 10}
+      - {p: box, x: 84, y: 78, w: 116, h: 22, fill: red, stroke: red, label: "parse_json 38%", size: 10, anim: {preset: pulse}}
+      - {p: box, x: 84, y: 52, w: 70, h: 22, fill: muted, stroke: line, label: decode, size: 10}
+
+- id: audit-log
+  term: audit log
+  def: A tamper-resistant, append-only record of who did what to which resource and when, kept for security and accountability.
+  scenario: A customer's permissions changed overnight. The audit log shows an admin account changed them at 02:14 from an unfamiliar IP.
+  long: Keep a permanent record of important actions (who, what, when, from where) that can't be edited, so we can investigate later.
+  prompt: '"Write an audit log entry for every role change: actor, target, old and new role, timestamp."'
+  contrast: "<b>vs application logs:</b> app logs are for debugging and get rotated away; an audit log is a durable record of user and admin actions, kept for compliance."
+  related: [append-only-log, structured-logging]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 20, y: 14, w: 270, h: 28, fill: white, stroke: line, label: "09:02  user 12  viewed  invoice 81", size: 10}
+      - {p: box, x: 20, y: 48, w: 270, h: 28, fill: white, stroke: line, label: "11:40  user 7  exported  report", size: 10}
+      - {p: box, x: 20, y: 82, w: 270, h: 28, fill: red, stroke: red, label: "02:14  admin  role -> owner", size: 10, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 20, y: 116, w: 270, h: 28, fill: white, stroke: line, dashed: true, label: next entry appended..., size: 10, anim: {preset: blink}}
+      - {p: lock, x: 312, y: 70, tone: accent}
+      - {p: text, x: 20, y: 162, label: "who, what, when; never edited", tone: muted, size: 10}

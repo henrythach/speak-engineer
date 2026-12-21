@@ -1,0 +1,707 @@
+category: "Databases & queries"
+words:
+
+- id: transaction
+  term: transaction
+  def: A group of database changes that succeed together or not at all.
+  scenario: Moving money means taking 50 from Ana and giving 50 to Bo. If the server dies between the two steps, neither change may stick.
+  long: Wrap these writes so they either all happen or none of them happen, and nobody ever sees the halfway state.
+  prompt: '"Do the debit, the credit and the ledger insert in one transaction."'
+  contrast: "<b>vs batch:</b> a batch just sends many statements together to save round trips. A transaction promises all-or-nothing; a batch can half-succeed."
+  related: [acid, rollback, atomic-operation]
+  alt: Three steps inside a BEGIN to COMMIT box, all applied together
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: box, x: 20, y: 30, w: 300, h: 80, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 30, y: 22, label: BEGIN, tone: accent, weight: 700}
+      - {p: text, x: 310, y: 22, label: COMMIT, tone: accent, weight: 700, anchor: end}
+      - {p: chip, x: 34, y: 56, w: 80, h: 28, label: debit Ana, anim: {preset: pop, L: 3}}
+      - {p: chip, x: 130, y: 56, w: 80, h: 28, label: credit Bo, anim: {preset: pop, L: 3, delay: 0.4}}
+      - {p: chip, x: 226, y: 56, w: 80, h: 28, label: write log, anim: {preset: pop, L: 3, delay: 0.8}}
+      - {p: check, x: 150, y: 136, tone: green, anim: {preset: fadein, L: 3, at: 0.5}}
+      - {p: text, x: 168, y: 140, label: all or nothing, tone: ink}
+
+- id: acid
+  term: ACID
+  def: The four promises of a database transaction - Atomicity, Consistency, Isolation, Durability.
+  scenario: You are choosing a datastore for payments and need to know that a half-finished transfer can never be saved and a confirmed one survives a power cut.
+  long: I need the database to apply each change completely or not at all, keep the rules valid, stop concurrent changes from tripping over each other, and never lose what it said was saved.
+  prompt: '"We need ACID guarantees for the ledger, so keep it in the relational database, not the cache."'
+  source: Coined by Theo Härder and Andreas Reuter (1983), building on Jim Gray's transaction work.
+  related: [transaction, isolation-level, serializability]
+  art:
+    kind: scene
+    h: 130
+    L: 3.2
+    els:
+      - {p: chip, x: 14, y: 30, w: 70, h: 40, label: A, size: 20, fill: accent, stroke: accent, anim: {preset: pop, L: 3.2}}
+      - {p: chip, x: 96, y: 30, w: 70, h: 40, label: C, size: 20, fill: accent, stroke: accent, anim: {preset: pop, L: 3.2, delay: 0.3}}
+      - {p: chip, x: 178, y: 30, w: 70, h: 40, label: I, size: 20, fill: accent, stroke: accent, anim: {preset: pop, L: 3.2, delay: 0.6}}
+      - {p: chip, x: 260, y: 30, w: 70, h: 40, label: D, size: 20, fill: accent, stroke: accent, anim: {preset: pop, L: 3.2, delay: 0.9}}
+      - {p: text, x: 49, y: 90, label: all or, anchor: middle}
+      - {p: text, x: 49, y: 104, label: nothing, anchor: middle}
+      - {p: text, x: 131, y: 90, label: rules, anchor: middle}
+      - {p: text, x: 131, y: 104, label: still hold, anchor: middle}
+      - {p: text, x: 213, y: 90, label: no stepping, anchor: middle}
+      - {p: text, x: 213, y: 104, label: on others, anchor: middle}
+      - {p: text, x: 295, y: 90, label: survives, anchor: middle}
+      - {p: text, x: 295, y: 104, label: a crash, anchor: middle}
+
+- id: rollback
+  term: rollback
+  def: Undoing every change a transaction made so far, as if it never started.
+  scenario: Halfway through creating an order, the stock check fails. The order row and its line items that were already inserted must disappear.
+  long: Something failed partway, so throw away everything this unit of work did and put the data back exactly how it was before.
+  prompt: '"If the payment call fails, roll back the transaction so no order rows are left behind."'
+  contrast: "<b>vs compensating action:</b> a rollback undoes uncommitted work inside the database. A compensating action is a new, forward step that reverses something already committed or done elsewhere."
+  related: [transaction, compensating-action, orphaned-record]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: writes, dots: [0.8, 1.8, 2.8], labels: [{t: 0.8, text: order}, {t: 1.8, text: item 1}, {t: 2.8, text: item 2}]}
+      - {label: stock check, kind: cross, dots: [3.7], labels: [{t: 3.7, text: fails}]}
+      - {label: result, kind: check, tone: green, dots: [4.8], windows: [{from: 4.2, to: 5.6, tone: green}], labels: [{t: 4.9, text: back to before}]}
+
+- id: isolation-level
+  term: isolation level
+  def: A setting that decides how much one running transaction can see of others' unfinished or recent changes.
+  scenario: A report reads the same table twice within one transaction and gets different totals because other writes landed in between. You can ask the database for a stricter mode.
+  long: How strictly should the database keep simultaneous transactions from seeing each other's changes, trading safety against speed.
+  prompt: '"Run the transfer at the serializable isolation level and retry on serialization failures."'
+  source: Defined in the ANSI SQL-92 standard; critiqued by Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
+  related: [dirty-read, snapshot-isolation, serializability]
+  alt: A ladder of four isolation levels from read uncommitted to serializable
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: chip, x: 30, y: 128, w: 170, h: 26, label: read uncommitted, fill: white}
+      - {p: chip, x: 30, y: 92, w: 170, h: 26, label: read committed, fill: white}
+      - {p: chip, x: 30, y: 56, w: 170, h: 26, label: repeatable read, fill: accent, stroke: accent}
+      - {p: chip, x: 30, y: 20, w: 170, h: 26, label: serializable, fill: accent, stroke: accent}
+      - {p: arrow, x: 228, y: 150, x2: 228, y2: 24, tone: accent}
+      - {p: text, x: 240, y: 40, label: safer, tone: accent, weight: 700}
+      - {p: text, x: 240, y: 144, label: faster, tone: muted, weight: 700}
+      - {p: dot, x: 20, y: 141, r: 5, tone: accent, anim: {preset: move, dy: -108, L: 3.2}}
+
+- id: dirty-read
+  term: dirty read
+  def: Reading another transaction's change before it commits, which may later be rolled back.
+  scenario: One transaction sets a price to 0 by mistake and then rolls back. In that moment a checkout read the 0 and sold the item for free.
+  long: We read a value someone else was still in the middle of writing, and then they cancelled, so we acted on data that never officially existed.
+  prompt: '"Make sure nothing runs at read uncommitted; the dashboard showed a dirty read of a rolled-back price."'
+  related: [isolation-level, rollback, non-repeatable-read]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: tx A writes, dots: [1.0], labels: [{t: 1.0, text: price 0}]}
+      - {label: tx B reads, tone: accent, dots: [2.4], labels: [{t: 2.4, text: sees 0}]}
+      - {label: tx A, kind: cross, dots: [3.9], labels: [{t: 3.9, text: rolls back}]}
+
+- id: non-repeatable-read
+  term: non-repeatable read
+  def: Reading the same row twice in one transaction and getting different values because someone committed a change in between.
+  scenario: An invoice job reads a customer's discount at the start and again at the end. The two reads disagree, so the totals don't add up.
+  long: Within the same unit of work I read this row twice and it changed under me, because another update was committed between my two reads.
+  prompt: '"The invoice job has a non-repeatable read on discount; read it once or use repeatable read."'
+  contrast: "<b>vs phantom read:</b> a non-repeatable read is an existing row whose values change. A phantom read is the set of rows changing: new rows appear or vanish."
+  related: [phantom-read, isolation-level, snapshot-isolation]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: tx A, dots: [1.0, 4.2], labels: [{t: 1.0, text: "reads 10%"}, {t: 4.2, text: "reads 15%"}]}
+      - {label: tx B, tone: accent, dots: [2.6], labels: [{t: 2.6, text: "set 15%, commit"}]}
+      - {label: same row, kind: cross, dots: [4.8], labels: [{t: 4.8, text: changed}]}
+
+- id: phantom-read
+  term: phantom read
+  def: Running the same query twice in one transaction and getting extra or missing rows because someone inserted or deleted in between.
+  scenario: A job counts pending orders, then loads them. The count said 3 but 4 rows come back, because a new order landed between the two queries.
+  long: I ran the same search twice inside one unit of work and a new row showed up the second time, because another insert got committed in between.
+  prompt: '"Protect the count-then-load from phantom reads; do it in one query or at serializable."'
+  contrast: "<b>vs non-repeatable read:</b> a phantom is a row that appears or vanishes in a range query. A non-repeatable read is a row you already saw whose values change."
+  related: [non-repeatable-read, isolation-level, serializability]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: tx A, dots: [1.0, 4.2], labels: [{t: 1.0, text: 3 rows}, {t: 4.2, text: 4 rows}]}
+      - {label: tx B, tone: accent, dots: [2.6], labels: [{t: 2.6, text: inserts one}]}
+      - {label: query, kind: cross, dots: [4.8], labels: [{t: 4.8, text: a phantom}]}
+
+- id: lost-update
+  term: lost update
+  def: Two transactions read the same value, both change it, and the second save silently wipes out the first.
+  scenario: Two support agents open the same ticket. One adds a tag, the other edits the title, and whoever saves last erases the other's change.
+  long: Both of them loaded the record, both saved, and the second save overwrote the first without anyone noticing that a change disappeared.
+  prompt: '"Prevent lost updates on ticket edits with a version column and reject stale saves."'
+  contrast: "<b>vs write skew:</b> in a lost update both write the same row and one write vanishes. In write skew they write different rows, each looks fine alone, but together they break a rule."
+  related: [optimistic-locking, write-skew, race-condition]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: tx A, dots: [0.8, 2.8], labels: [{t: 0.8, text: read 10}, {t: 2.8, text: "save 15"}]}
+      - {label: tx B, tone: accent, dots: [1.4, 4.0], labels: [{t: 1.4, text: read 10}, {t: 4.0, text: save 12}]}
+      - {label: stored, kind: cross, dots: [4.8], labels: [{t: 4.8, text: "A's +5 gone"}]}
+
+- id: write-skew
+  term: write skew
+  def: Two transactions each check a rule, then change different rows, and together they break the rule neither broke alone.
+  scenario: The rule is that at least one doctor stays on call. Two doctors on call both check, see two, and both sign off at the same time. Now nobody is on call.
+  long: Each one looked at the data, saw it was safe to make their change, and changed a different row, but the two changes together made the data invalid.
+  prompt: '"Signing off on call has a write skew; lock both shift rows with SELECT FOR UPDATE or use serializable."'
+  contrast: "<b>vs lost update:</b> write skew touches different rows, so row locks on what you write don't catch it. A lost update overwrites the same row."
+  related: [lost-update, serializability, check-then-act]
+  source: Described in Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
+  art:
+    kind: scene
+    h: 170
+    L: 3.6
+    els:
+      - {p: text, x: 170, y: 18, label: "rule: at least 1 on call", tone: ink, anchor: middle, weight: 700}
+      - {p: person, x: 90, y: 34}
+      - {p: person, x: 250, y: 34}
+      - {p: chip, x: 55, y: 84, w: 70, h: 24, label: on call, fill: accent, stroke: accent, anim: {preset: fadeout, L: 3.6, at: 0.4}}
+      - {p: chip, x: 215, y: 84, w: 70, h: 24, label: on call, fill: accent, stroke: accent, anim: {preset: fadeout, L: 3.6, at: 0.4}}
+      - {p: text, x: 90, y: 126, label: "sees 2, leaves", anchor: middle}
+      - {p: text, x: 250, y: 126, label: "sees 2, leaves", anchor: middle}
+      - {p: cross, x: 110, y: 150, anim: {preset: fadein, L: 3.6, at: 0.55}}
+      - {p: text, x: 128, y: 154, label: nobody on call, tone: red, weight: 700}
+
+- id: snapshot-isolation
+  term: snapshot isolation
+  def: Each transaction reads from a frozen picture of the data as of its start, while writers make new versions alongside.
+  scenario: A long export reads the orders table for ten minutes while new orders keep arriving. The export sees exactly the data as it was when it began, and nobody waits.
+  long: Let each reader see a consistent copy of the data from the moment it started, keeping old versions around so writers don't have to block readers.
+  prompt: '"Run the export under snapshot isolation so it gets a consistent view without blocking writes."'
+  source: Multi-version concurrency control (MVCC) is how most databases implement it; named in Berenson et al. (1995).
+  contrast: "<b>vs serializable:</b> snapshot isolation stops dirty and non-repeatable reads but still allows write skew. Serializable also forbids that."
+  related: [isolation-level, write-skew, snapshot]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: r, label: reader, x: 12, y: 20, w: 76, h: 34, shape: pill}
+      - {id: w, label: writer, x: 12, y: 104, w: 76, h: 34, shape: pill, tone: accent, stroke: accent}
+      - {id: v1, label: "row v1\n(snapshot)", x: 196, y: 14, w: 120, h: 46}
+      - {id: v2, label: "row v2\n(new)", x: 196, y: 98, w: 120, h: 46, tone: accent, stroke: accent, anim: {preset: pop}}
+    edges:
+      - {from: r, to: v1, dots: 2, label: reads old, ly: -8}
+      - {from: w, to: v2, dots: 2, label: writes new, ly: 16, label_tone: accent}
+    notes:
+      - {x: 256, y: 80, text: nobody waits, anchor: middle, tone: green, weight: 700}
+
+- id: row-level-lock
+  term: row-level lock
+  def: A lock on just the rows being changed, so other rows in the same table stay free for others.
+  scenario: Updating one customer's balance shouldn't freeze the whole accounts table. Other customers' payments should go through while that one row is busy.
+  long: Lock only the specific record I'm changing, not the whole table, so work on other records can carry on.
+  prompt: '"Use SELECT ... FOR UPDATE to take a row-level lock on just this account."'
+  contrast: "<b>vs table lock:</b> a table lock blocks everyone working on that table. A row-level lock only blocks people who want the same rows."
+  related: [pessimistic-locking, lock-contention, deadlock]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: row, x: 40, y: 16, w: 220, h: 26, fill: white}
+      - {p: row, x: 40, y: 48, w: 220, h: 26, fill: accent}
+      - {p: row, x: 40, y: 80, w: 220, h: 26, fill: white}
+      - {p: row, x: 40, y: 112, w: 220, h: 26, fill: white}
+      - {p: lock, x: 280, y: 54, tone: accent}
+      - {p: check, x: 285, y: 29, r: 8, tone: green, anim: {preset: pop}}
+      - {p: check, x: 285, y: 93, r: 8, tone: green, anim: {preset: pop, delay: 0.3}}
+      - {p: check, x: 285, y: 125, r: 8, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 170, y: 160, label: one row locked; the rest stay free, anchor: middle, tone: ink}
+
+- id: lock-contention
+  term: lock contention
+  def: Many transactions waiting on the same lock, so work queues up and throughput drops.
+  scenario: Every request updates one shared counter row. At low traffic it's fine; under load most requests spend their time waiting for that row.
+  long: Too many things are trying to grab the same lock at once, so they mostly sit in line instead of doing work.
+  prompt: '"Profile the lock contention on the stats row; shard the counter or batch the increments."'
+  related: [row-level-lock, starvation, long-running-transaction]
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: a, label: tx 1, x: 12, y: 8, w: 60, h: 28}
+      - {id: b, label: tx 2, x: 12, y: 50, w: 60, h: 28}
+      - {id: c, label: tx 3, x: 12, y: 92, w: 60, h: 28}
+      - {id: d, label: tx 4, x: 12, y: 134, w: 60, h: 28}
+      - {id: k, label: "one hot\nrow lock", x: 210, y: 60, w: 110, h: 48, tone: red, anim: {preset: pulse}}
+    edges:
+      - {from: a, to: k, dots: 2}
+      - {from: b, to: k, blocked: true, dots: 1, dot_tone: muted}
+      - {from: c, to: k, blocked: true, dots: 1, dot_tone: muted}
+      - {from: d, to: k, blocked: true, dots: 1, dot_tone: muted}
+    notes:
+      - {x: 265, y: 132, text: 3 of 4 waiting, tone: red, anchor: middle, weight: 700}
+
+- id: long-running-transaction
+  term: long-running transaction
+  def: A transaction left open for a long time, holding locks and old versions that block or slow everyone else.
+  scenario: A script opens a transaction, then spends twenty minutes calling an external API in a loop before committing. Meanwhile updates to those rows hang.
+  long: This transaction stays open way too long, doing slow work in the middle, so it keeps rows locked and the database can't clean up.
+  prompt: '"Move the API calls out of the transaction; it''s a long-running transaction holding row locks for minutes."'
+  related: [lock-contention, transaction, table-bloat]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: script tx, windows: [{from: 0.4, to: 5.6, label: open 20 min}]}
+      - {label: locks held, windows: [{from: 0.4, to: 5.6, tone: red}]}
+      - {label: other writes, kind: cross, dots: [1.8, 3.0, 4.2], labels: [{t: 3.0, text: stuck waiting}]}
+
+- id: database-index
+  term: index
+  def: A sorted lookup structure on one or more columns that lets the database find rows without reading the whole table.
+  scenario: Looking up a user by email takes two seconds on ten million rows. With a sorted list of emails pointing to rows, it takes a millisecond.
+  long: Keep a sorted copy of this column with pointers to the rows, so searching by it is a quick lookup instead of checking every row.
+  prompt: '"Add an index on orders(customer_id); the lookup is doing a full table scan."'
+  contrast: "<b>vs full table scan:</b> an index jumps to the matching rows. A full table scan reads every row and checks each one."
+  related: [full-table-scan, composite-index, index-selectivity]
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: q, label: "email = ana", x: 8, y: 54, w: 88, h: 36, shape: pill, size: 10}
+      - {id: i, label: "index\n(sorted)", x: 122, y: 50, w: 80, h: 44, tone: accent, stroke: accent}
+      - {id: t, label: row 48213, x: 236, y: 50, w: 94, h: 44, shape: db}
+    edges:
+      - {from: q, to: i, dots: 1}
+      - {from: i, to: t, dots: 1, label: jump, label_tone: accent}
+    notes:
+      - {x: 170, y: 132, text: no reading every row, anchor: middle, tone: green, weight: 700}
+
+- id: composite-index
+  term: composite index
+  def: One index over several columns in a fixed order; it helps queries that filter on its leftmost columns.
+  scenario: Most queries filter by country and then city. One index on both, country first, serves them, but a query on city alone can't use it well.
+  long: Make one index that sorts by this column first and then by that one, so queries that filter on both, or just the first, are fast.
+  prompt: '"Replace the two single-column indexes with a composite index on (tenant_id, created_at)."'
+  source: The leftmost-prefix rule follows from how B-tree indexes sort multi-column keys.
+  related: [database-index, covering-index, index-selectivity]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: chip, x: 60, y: 14, w: 100, h: 30, label: 1. country, fill: accent, stroke: accent}
+      - {p: arrow, x: 166, y: 29, x2: 186, y2: 29, tone: accent}
+      - {p: chip, x: 192, y: 14, w: 90, h: 30, label: 2. city, fill: accent, stroke: accent}
+      - {p: field, x: 30, y: 64, w: 230, h: 28, label: "WHERE country AND city"}
+      - {p: check, x: 285, y: 78, tone: green, anim: {preset: pop}}
+      - {p: field, x: 30, y: 104, w: 230, h: 28, label: "WHERE city only"}
+      - {p: cross, x: 285, y: 118, anim: {preset: pop, delay: 0.3}}
+      - {p: text, x: 170, y: 152, label: leftmost columns first, anchor: middle, tone: ink}
+
+- id: covering-index
+  term: covering index
+  def: An index that contains every column a query needs, so the database answers from the index without touching the table.
+  scenario: A list page only shows order id, status and date. Putting all three in the index lets the query skip the big table entirely.
+  long: Include the extra columns this query reads in the index itself, so it never has to go back to the main table to fetch them.
+  prompt: '"Make it a covering index by including status and total so the list query is index-only."'
+  related: [database-index, composite-index, query-plan]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: q, label: query, x: 10, y: 58, w: 70, h: 36, shape: pill}
+      - {id: i, label: "index\nid, status, date", x: 120, y: 52, w: 116, h: 48, tone: accent, stroke: accent}
+      - {id: t, label: table, x: 262, y: 54, w: 66, h: 44, shape: db, stroke: muted}
+    edges:
+      - {from: q, to: i, dots: 1, both: true}
+      - {from: i, to: t, blocked: true, dashed: true, tone: muted}
+    notes:
+      - {x: 178, y: 128, text: answered from the index alone, anchor: middle, tone: green, weight: 700}
+
+- id: partial-index
+  term: partial index
+  def: An index on only the rows that match a condition, so it stays small and fast.
+  scenario: Out of fifty million jobs only a few hundred are pending, and the worker only ever queries pending ones. Indexing all fifty million rows wastes space.
+  long: Only index the rows where this condition is true, since those are the only ones we ever search, and skip the rest.
+  prompt: '"Add a partial index on jobs(created_at) WHERE status = ''pending''."'
+  related: [database-index, index-selectivity, covering-index]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: row, x: 30, y: 12, w: 200, h: 22, fill: white}
+      - {p: row, x: 30, y: 38, w: 200, h: 22, fill: accent, avatar: accent, anim: {preset: shimmer}}
+      - {p: row, x: 30, y: 64, w: 200, h: 22, fill: white}
+      - {p: row, x: 30, y: 90, w: 200, h: 22, fill: white}
+      - {p: row, x: 30, y: 116, w: 200, h: 22, fill: accent, avatar: accent, anim: {preset: shimmer, delay: 0.4}}
+      - {p: text, x: 244, y: 53, label: pending, tone: accent, weight: 700}
+      - {p: text, x: 244, y: 131, label: pending, tone: accent, weight: 700}
+      - {p: text, x: 244, y: 79, label: done, tone: muted}
+      - {p: text, x: 170, y: 160, label: only pending rows are indexed, anchor: middle, tone: ink}
+
+- id: index-selectivity
+  term: index selectivity
+  def: How well a column's values narrow down the rows; many distinct values means an index on it is useful.
+  scenario: An index on is_active barely helps because half the rows are true. An index on email finds exactly one row.
+  long: How many rows does a typical value of this column match? If each value matches a big chunk of the table, indexing it won't help.
+  prompt: '"Check index selectivity before adding it; a boolean column alone won''t be worth an index."'
+  related: [database-index, query-plan, composite-index]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - {kind: chart, title: "low: is_active (2 values)", values: [50, 50], max: 55, h: 200}
+      - {kind: chart, title: "high: email (all unique)", tone: accent, values: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], max: 55, h: 200}
+    divider: true
+
+- id: full-table-scan
+  term: full table scan
+  def: The database reads every row of a table to find the matches, because no index helps.
+  scenario: A query for one order by reference number reads all eight million orders each time, because nothing on that column is indexed.
+  long: To answer this, the database is going through every single row in the table one by one instead of jumping to the right ones.
+  prompt: '"EXPLAIN shows a full table scan on orders; add an index on reference or rewrite the filter."'
+  contrast: "<b>vs index scan:</b> a full scan reads every row; an index scan reads only the matching entries. On small tables a full scan can actually be faster."
+  related: [database-index, query-plan, index-selectivity]
+  art:
+    kind: scene
+    h: 175
+    L: 2.4
+    els:
+      - {p: row, x: 40, y: 10, w: 220, h: 20, fill: white}
+      - {p: row, x: 40, y: 34, w: 220, h: 20, fill: white}
+      - {p: row, x: 40, y: 58, w: 220, h: 20, fill: white}
+      - {p: row, x: 40, y: 82, w: 220, h: 20, fill: white}
+      - {p: row, x: 40, y: 106, w: 220, h: 20, fill: white}
+      - {p: row, x: 40, y: 130, w: 220, h: 20, fill: white}
+      - {p: box, x: 36, y: 8, w: 228, h: 24, fill: none, stroke: red, anim: {preset: move, dy: 120, hold: 5}}
+      - {p: text, x: 272, y: 84, label: "every", tone: red, weight: 700}
+      - {p: text, x: 272, y: 98, label: "row", tone: red, weight: 700}
+      - {p: text, x: 150, y: 168, label: reading all 8 million rows, anchor: middle, tone: ink}
+
+- id: query-plan
+  term: query plan
+  def: The step-by-step strategy the database picks to run a query, shown with EXPLAIN.
+  scenario: A report is slow and you need to know whether the database used the index, which table it read first, and where the time went.
+  long: Show me how the database actually decided to run this query, which indexes and joins and in what order, and how long each step took.
+  prompt: '"Run EXPLAIN ANALYZE on the report query and tell me which step dominates the time."'
+  related: [full-table-scan, database-index, n-plus-one-query]
+  alt: A plan tree with a slow sequential scan in red and an index scan in green feeding a join
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: s, label: Sort, x: 130, y: 8, w: 80, h: 32}
+      - {id: j, label: Hash Join, x: 120, y: 66, w: 100, h: 32}
+      - {id: a, label: "Seq Scan\norders 900 ms", x: 10, y: 120, w: 120, h: 42, tone: red, anim: {preset: pulse}}
+      - {id: b, label: "Index Scan\nusers 2 ms", x: 210, y: 120, w: 120, h: 42, tone: green, stroke: green}
+    edges:
+      - {from: a, to: j, dots: 1, dot_tone: red}
+      - {from: b, to: j, dots: 1}
+      - {from: j, to: s, dots: 1}
+
+- id: n-plus-one-query
+  term: N+1 query
+  def: Running one query for a list, then one more query per item, instead of fetching everything in one or two queries.
+  scenario: The blog page loads 50 posts, then runs a separate query for each post's author. The page fires 51 queries to show one list.
+  long: We load the list, then loop over it and hit the database again for every single item, so the number of queries grows with the list.
+  prompt: '"Fix the N+1 query on the posts page by eager-loading authors in one query."'
+  related: [orm, query-plan, request-waterfall]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: 1 query, kind: check, tone: accent, dots: [0.5], labels: [{t: 0.9, text: 50 posts}]}
+      - {label: +N queries, kind: tick, tone: red, dots: [1.2, 1.5, 1.8, 2.1, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.2, 4.5, 4.8, 5.1, 5.4], labels: [{t: 3.3, text: one per author}]}
+      - {label: fix, kind: check, tone: green, dots: [0.5, 1.0], labels: [{t: 2.0, text: 2 queries total}]}
+
+- id: inner-join
+  term: inner join
+  def: Combining two tables and keeping only the rows that have a match on both sides.
+  scenario: You want orders together with their customer's name, and orders with no matching customer should simply not appear.
+  long: Put these two tables together on this key and only give me rows where both sides have a match.
+  prompt: '"Inner join orders to customers on customer_id and return name and total."'
+  contrast: "<b>vs outer join:</b> an inner join drops rows with no match. An outer join keeps them and fills the missing side with nulls."
+  related: [outer-join, foreign-key, n-plus-one-query]
+  alt: Two overlapping circles, only the overlap is shaded
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: path, d: "M170 35.3 A60 60 0 0 1 170 124.7 A60 60 0 0 1 170 35.3 Z", fill: accent, tone: accent, anim: {preset: pulse}}
+      - {p: ring, x: 130, y: 80, r: 60, tone: ink}
+      - {p: ring, x: 210, y: 80, r: 60, tone: ink}
+      - {p: text, x: 100, y: 84, label: orders, anchor: middle, tone: muted}
+      - {p: text, x: 240, y: 84, label: customers, anchor: middle, tone: muted}
+      - {p: text, x: 170, y: 162, label: only rows with a match, anchor: middle, tone: accent, weight: 700}
+
+- id: outer-join
+  term: outer join
+  def: Combining two tables but keeping rows from one side (left, right or both) even when there is no match, with nulls for the missing side.
+  scenario: You want every customer, including those who never ordered, with their order count showing zero instead of vanishing from the list.
+  long: Join these two tables but don't drop the rows that have nothing on the other side; keep them and leave those columns empty.
+  prompt: '"Use a left join from customers to orders so customers with no orders still show up with zero."'
+  contrast: "<b>vs inner join:</b> an outer join keeps unmatched rows from the chosen side. An inner join keeps only the matches."
+  related: [inner-join, foreign-key, orphaned-record]
+  alt: Two overlapping circles, the whole left circle is shaded
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: dot, x: 130, y: 80, r: 60, tone: tint, anim: {preset: pulse}}
+      - {p: ring, x: 130, y: 80, r: 60, tone: accent}
+      - {p: ring, x: 210, y: 80, r: 60, tone: ink}
+      - {p: text, x: 108, y: 84, label: customers, anchor: middle, tone: ink}
+      - {p: text, x: 240, y: 84, label: orders, anchor: middle, tone: muted}
+      - {p: text, x: 170, y: 162, label: "left join: every customer, matched or not", anchor: middle, tone: accent, weight: 700}
+
+- id: foreign-key
+  term: foreign key
+  def: A column that must hold a value that exists as a key in another table, enforced by the database.
+  scenario: An order points at customer 99, but customer 99 was deleted. The database should have refused either the order or the delete.
+  long: Make the database check that this column always points at a real row in that other table, and reject anything that doesn't.
+  prompt: '"Add a foreign key from orders.customer_id to customers.id with ON DELETE RESTRICT."'
+  related: [referential-integrity, orphaned-record, unique-constraint]
+  art:
+    kind: flow
+    h: 160
+    L: 2.2
+    nodes:
+      - {id: o, label: "order\ncustomer_id 7", x: 10, y: 14, w: 116, h: 44}
+      - {id: x, label: "order\ncustomer_id 99", x: 10, y: 100, w: 116, h: 44, tone: red, anim: {preset: shake}}
+      - {id: c, label: "customers\nid 7", x: 220, y: 54, w: 106, h: 50, shape: db}
+    edges:
+      - {from: o, to: c, dots: 1, label: references, ly: -10}
+      - {from: x, to: c, blocked: true, label: no id 99, label_tone: red, ly: 18}
+
+- id: unique-constraint
+  term: unique constraint
+  def: A database rule that no two rows may have the same value in a column or set of columns.
+  scenario: Two sign-up requests with the same email arrive at the same moment. The app checked for duplicates, but both passed, and now there are two accounts.
+  long: Make the database itself refuse a second row with the same value here, instead of only checking in code first.
+  prompt: '"Add a unique constraint on lower(email) and handle the duplicate-key error as already registered."'
+  contrast: "<b>vs app-side check:</b> checking for a duplicate in code first is a check-then-act race. The constraint is enforced atomically by the database."
+  related: [check-then-act, upsert, foreign-key]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: text, x: 40, y: 18, label: email (unique), tone: ink, weight: 700}
+      - {p: field, x: 40, y: 26, w: 200, h: 26, label: "ana@mail.com"}
+      - {p: field, x: 40, y: 58, w: 200, h: 26, label: "bo@mail.com"}
+      - {p: field, x: 40, y: 100, w: 200, h: 26, label: "ana@mail.com", stroke: red, fill: red, anim: {preset: shake}}
+      - {p: cross, x: 266, y: 113}
+      - {p: text, x: 140, y: 148, label: duplicate rejected, anchor: middle, tone: red, weight: 700}
+
+- id: check-constraint
+  term: check constraint
+  def: A rule attached to a table that every row must satisfy, such as quantity greater than zero.
+  scenario: A bug in an import script wrote orders with negative quantities. Nothing stopped it, and the bad rows broke the stock report a week later.
+  long: Put this rule in the database itself so any row that breaks it is rejected, no matter which code tries to write it.
+  prompt: '"Add a check constraint so quantity > 0 and end_date >= start_date."'
+  related: [unique-constraint, invariant, foreign-key]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: chip, x: 70, y: 12, w: 200, h: 28, label: "CHECK quantity > 0", fill: accent, stroke: accent}
+      - {p: field, x: 50, y: 58, w: 190, h: 28, label: "quantity = 3"}
+      - {p: check, x: 266, y: 72, tone: green}
+      - {p: field, x: 50, y: 96, w: 190, h: 28, label: "quantity = -3", stroke: red, fill: red, anim: {preset: shake}}
+      - {p: cross, x: 266, y: 110, anim: {preset: pop}}
+      - {p: text, x: 145, y: 142, label: bad row never gets in, anchor: middle, tone: ink}
+
+- id: materialized-view
+  term: materialized view
+  def: A saved query result stored like a table, refreshed on a schedule or trigger instead of recomputed on every read.
+  scenario: The sales dashboard runs a heavy join over millions of rows on every page load. The numbers only need to be an hour fresh.
+  long: Run this expensive query ahead of time, store the result as its own table, and refresh it every so often instead of computing it on each request.
+  prompt: '"Turn the sales summary into a materialized view refreshed every hour."'
+  contrast: "<b>vs view:</b> a plain view is a saved query that runs every time you read it. A materialized view stores the result, so reads are fast but can be stale."
+  related: [derived-data, denormalization, stale-data]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: t, label: "big\ntables", x: 8, y: 48, w: 70, h: 56, shape: db}
+      - {id: q, label: "heavy query\n(hourly)", x: 104, y: 54, w: 96, h: 44, dashed: true}
+      - {id: m, label: "saved\nresult", x: 228, y: 48, w: 96, h: 56, tone: accent, stroke: accent}
+    edges:
+      - {from: t, to: q, dots: 1, dur: 6, dot_tone: muted}
+      - {from: q, to: m, dots: 1, dur: 6, dot_tone: muted}
+    notes:
+      - {x: 276, y: 128, text: reads are instant, anchor: middle, tone: green, weight: 700}
+      - {x: 276, y: 142, text: but up to 1 hour old, anchor: middle, tone: muted}
+
+- id: connection-pool
+  term: connection pool
+  def: A set of open database connections kept ready and reused, instead of opening a new one for every request.
+  scenario: Each request opens a fresh database connection, which takes 30 ms and under load hits the server's connection limit.
+  long: Keep a handful of connections open and hand them out to requests as needed, then take them back, instead of connecting every time.
+  prompt: '"Use a connection pool capped at 20 and make requests wait at most 2 s for a free connection."'
+  related: [prepared-statement, bulkhead, backpressure]
+  art:
+    kind: flow
+    h: 160
+    L: 1.6
+    nodes:
+      - {id: a, label: request, x: 8, y: 14, w: 72, h: 30}
+      - {id: b, label: request, x: 8, y: 64, w: 72, h: 30}
+      - {id: c, label: request, x: 8, y: 114, w: 72, h: 30}
+      - {id: p, label: "pool\n5 open", x: 128, y: 52, w: 84, h: 54, tone: accent, stroke: accent}
+      - {id: d, label: database, x: 252, y: 52, w: 80, h: 54, shape: db}
+    edges:
+      - {from: a, to: p, dots: 1}
+      - {from: b, to: p, dots: 1}
+      - {from: c, to: p, dots: 1}
+      - {from: p, to: d, dots: 3, both: true}
+    notes:
+      - {x: 170, y: 132, text: reused, anchor: middle, tone: accent, weight: 700}
+
+- id: prepared-statement
+  term: prepared statement
+  def: A query sent once with placeholders and then run many times with different values, which is faster and safe from injection.
+  scenario: A loop builds SQL by pasting user input into a string. It's slow to parse each time, and a name like O'Brien breaks it.
+  long: Send the query shape once with blanks in it, then fill the blanks with values separately each time, never by gluing strings together.
+  prompt: '"Use a prepared statement with a parameter for the user id instead of string concatenation."'
+  related: [connection-pool, query-builder, orm]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: field, x: 20, y: 30, w: 230, h: 34, label: "SELECT * FROM users WHERE id =", size: 10}
+      - {p: box, x: 256, y: 30, w: 60, h: 34, fill: none, stroke: accent, dashed: true}
+      - {p: chip, x: 266, y: 96, w: 40, h: 26, label: "42", fill: accent, stroke: accent, anim: {preset: move, dy: -62, L: 2.6}}
+      - {p: text, x: 20, y: 110, label: "value is sent separately, never pasted in", tone: muted}
+      - {p: text, x: 20, y: 140, label: "parsed once, run many times", tone: ink}
+
+- id: keyset-pagination
+  term: keyset pagination
+  def: Fetching the next page by asking for rows after the last key you saw, instead of skipping a count of rows.
+  scenario: Page 1 loads instantly but page 2000 takes seconds, because the database still walks past the first 40,000 rows to throw them away.
+  long: Instead of saying skip this many rows, remember the last item's id or date and ask for the ones after it, so every page is equally fast.
+  prompt: '"Switch the feed to keyset pagination on (created_at, id) instead of OFFSET."'
+  contrast: "<b>vs offset pagination:</b> OFFSET skips N rows, so deep pages get slower and rows shift when new ones are inserted. Keyset continues after a key, so it stays fast and stable but can't jump to page 37."
+  related: [pagination, database-index, composite-index]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - {kind: chart, title: "OFFSET: deeper = slower", values: [1, 2, 3, 4, 5, 6, 7], max: 8, h: 200, stagger: 0.15}
+      - {kind: chart, title: "after last id: all fast", tone: accent, values: [1, 1, 1, 1, 1, 1, 1], max: 8, h: 200, stagger: 0.15}
+
+- id: read-replica
+  term: read replica
+  def: A copy of the database that follows the primary and serves read queries, so the primary can focus on writes.
+  scenario: Heavy reporting queries slow down checkout because both hit the same database. Reports could run on a copy that is a few seconds behind.
+  long: Keep a copy of the database that stays in sync with the main one and send the read-only traffic there to take load off the main.
+  prompt: '"Route the analytics queries to the read replica; keep anything that reads its own writes on the primary."'
+  contrast: "<b>vs backup:</b> a backup is a point-in-time copy for recovery. A replica is live, constantly updated, and serves traffic, but it can lag slightly."
+  related: [stale-data, redundancy, failover]
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: a, label: app, x: 8, y: 64, w: 60, h: 36}
+      - {id: p, label: primary, x: 120, y: 8, w: 90, h: 50, shape: db, tone: accent, stroke: accent}
+      - {id: r, label: replica, x: 120, y: 108, w: 90, h: 50, shape: db}
+      - {id: r2, label: replica, x: 246, y: 108, w: 86, h: 50, shape: db}
+    edges:
+      - {from: a, to: p, dots: 1, label: writes, ly: -6}
+      - {from: a, to: r, dots: 2, dot_tone: green, label: reads, ly: 16}
+      - {from: p, to: r, dashed: true, dots: 1, dot_tone: muted}
+      - {from: p, to: r2, dashed: true, dots: 1, dot_tone: muted, label: copies, lx: 14}
+
+- id: orm
+  term: ORM
+  def: Object-relational mapper - a library that maps database rows to objects in code and writes the SQL for you.
+  scenario: Instead of hand-writing SQL for every save and load, the code just changes user.name and calls save, and the library generates the update.
+  long: A library that lets me work with database records as normal objects in my language and turns that into SQL behind the scenes.
+  prompt: '"Do this through the ORM, but check the generated SQL; drop to raw SQL if it causes an N+1."'
+  contrast: "<b>vs query builder:</b> an ORM maps whole rows to objects and tracks changes. A query builder only helps you compose SQL in code; you still think in tables."
+  related: [query-builder, n-plus-one-query, prepared-statement]
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: o, label: "User object\nuser.save()", x: 8, y: 50, w: 104, h: 48}
+      - {id: m, label: ORM, x: 140, y: 56, w: 60, h: 36, tone: accent, stroke: accent}
+      - {id: t, label: "users\ntable", x: 230, y: 46, w: 100, h: 56, shape: db}
+    edges:
+      - {from: o, to: m, dots: 1, both: true}
+      - {from: m, to: t, dots: 1, both: true, label: SQL, label_tone: accent}
+
+- id: query-builder
+  term: query builder
+  def: A library for composing SQL from code with chained calls, so queries can be built up safely piece by piece.
+  scenario: A search screen has eight optional filters. Gluing SQL strings together with ifs is fragile, so each filter adds itself to a query object instead.
+  long: Build up the SQL in code step by step with function calls, adding clauses conditionally, rather than concatenating strings.
+  prompt: '"Build the search with the query builder: add each where clause only if that filter is set."'
+  contrast: "<b>vs ORM:</b> a query builder writes SQL for you but returns plain rows. An ORM also maps rows to objects and saves them back."
+  related: [orm, prepared-statement]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: chip, x: 14, y: 16, w: 110, h: 28, label: ".from(users)", anim: {preset: pop, L: 3}}
+      - {p: chip, x: 40, y: 52, w: 130, h: 28, label: ".where(active)", fill: accent, stroke: accent, anim: {preset: pop, L: 3, delay: 0.3}}
+      - {p: chip, x: 66, y: 88, w: 120, h: 28, label: ".orderBy(name)", anim: {preset: pop, L: 3, delay: 0.6}}
+      - {p: arrow, x: 196, y: 70, x2: 240, y2: 70, tone: accent}
+      - {p: doc, x: 252, y: 36, w: 64, h: 74, tone: ink}
+      - {p: text, x: 284, y: 128, label: SQL, anchor: middle, tone: ink, weight: 700}
+      - {p: text, x: 100, y: 146, label: built one piece at a time, anchor: middle}
+
+- id: online-schema-migration
+  term: online schema migration
+  def: Changing a table's structure while the app keeps running, in small backward-compatible steps instead of one locking change.
+  scenario: Renaming a column on a 200-million-row table would lock it for an hour. Instead you add the new column, copy data, switch code over, then drop the old one.
+  long: Change the database structure without taking the app down, by adding the new shape first, moving everything over gradually, and only then removing the old shape.
+  prompt: '"Do the rename as an online schema migration: add, backfill, dual-read, then drop in a later deploy."'
+  source: Often called the expand-and-contract (or parallel change) pattern.
+  related: [schema-evolution, backfill, backward-compatibility]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: schema, kind: tick, tone: accent, dots: [0.6, 3.6, 5.4], labels: [{t: 0.6, text: add col}, {t: 3.6, text: switch}, {t: 5.4, text: drop old}]}
+      - {label: backfill, windows: [{from: 1.0, to: 3.2, label: copy data}]}
+      - {label: traffic, kind: check, tone: green, dots: [0.4, 1.4, 2.4, 3.4, 4.4, 5.4], labels: [{t: 3.0, text: never down}]}
+
+- id: table-bloat
+  term: table bloat
+  def: Dead row versions and empty space piling up in a table or index, so it grows far beyond its live data and gets slower.
+  scenario: A queue table holds only a few thousand rows, yet it takes 40 GB on disk and scans are slow, because millions of updated and deleted versions were never cleaned up.
+  long: The table is much bigger on disk than the data actually in it, because old deleted and updated row copies are still taking up space.
+  prompt: '"Check the jobs table for bloat and tune autovacuum so dead rows get reclaimed."'
+  related: [long-running-transaction, snapshot-isolation, tombstone]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: box, x: 30, y: 16, w: 200, h: 120, fill: white, stroke: ink}
+      - {p: bars, x: 42, y: 26, w: 176, h: 24, n: 2, fill: accent}
+      - {p: bars, x: 42, y: 58, w: 176, h: 70, n: 5, fill: muted, anim: {preset: pulse}}
+      - {p: text, x: 244, y: 44, label: live rows, tone: accent, weight: 700}
+      - {p: text, x: 244, y: 96, label: dead versions, tone: muted, weight: 700}
+      - {p: text, x: 130, y: 154, label: "40 GB on disk, 2 MB alive", anchor: middle, tone: red, weight: 700}

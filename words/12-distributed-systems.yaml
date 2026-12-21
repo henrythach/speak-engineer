@@ -1,0 +1,783 @@
+category: "Distributed systems"
+words:
+
+- id: network-partition
+  term: network partition
+  def: A network failure that splits machines into groups that can still run but can't reach each other.
+  scenario: A switch fails between two racks. Every server is up and healthy, but the left rack and the right rack can no longer talk to each other.
+  long: The machines are fine but the link between them is broken, so each side thinks the other side is down.
+  prompt: '"Test what happens to the queue cluster during a network partition between the two zones."'
+  related: [cap-theorem, split-brain, quorum]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: a1, label: node 1, x: 14, y: 20, w: 90}
+      - {id: a2, label: node 2, x: 14, y: 110, w: 90}
+      - {id: b1, label: node 3, x: 236, y: 20, w: 90}
+      - {id: b2, label: node 4, x: 236, y: 110, w: 90}
+    edges:
+      - {from: a1, to: a2, dots: 1, both: true}
+      - {from: b1, to: b2, dots: 1, both: true}
+      - {from: a1, to: b1, blocked: true, tone: red, dashed: true}
+      - {from: a2, to: b2, blocked: true, tone: red, dashed: true}
+    notes:
+      - {x: 170, y: 172, text: "both sides up, can't reach each other", anchor: middle, tone: red, weight: 600}
+
+- id: cap-theorem
+  term: CAP theorem
+  def: During a network partition, a distributed system must choose between staying consistent and staying available.
+  scenario: The link between two data centers drops. One side gets a write. It can refuse the write until the link is back, or accept it and let the two sides disagree for a while.
+  long: When the network splits, you can't both answer every request and guarantee everyone sees the same latest data; you have to pick which one to give up.
+  prompt: '"For the cart service, under CAP we choose availability: accept writes during a partition and merge later."'
+  contrast: "<b>vs PACELC:</b> CAP only talks about the partition case. PACELC adds the normal case: even with no partition you trade latency against consistency."
+  related: [network-partition, pacelc, eventual-consistency]
+  source: Eric Brewer's conjecture (2000), proved by Gilbert and Lynch (2002).
+  art:
+    kind: split
+    title_tones: [ink, ink]
+    panels:
+      - kind: flow
+        title: choose consistency
+        h: 200
+        L: 2
+        nodes:
+          - {id: n1, label: node A, x: 10, y: 14, w: 120, h: 56, size: 20}
+          - {id: n2, label: node B, x: 210, y: 14, w: 120, h: 56, size: 20, tone: red}
+          - {id: c, label: write, x: 210, y: 116, w: 120, h: 50, size: 20, tone: accent}
+        edges:
+          - {from: n1, to: n2, blocked: true}
+          - {from: c, to: n2, dots: 1}
+        notes:
+          - {x: 90, y: 150, text: error, size: 26, anchor: middle, tone: red, weight: 700}
+      - kind: flow
+        title: choose availability
+        h: 200
+        L: 2
+        nodes:
+          - {id: n1, label: "A: old", x: 10, y: 14, w: 120, h: 56, size: 20}
+          - {id: n2, label: "B: new", x: 210, y: 14, w: 120, h: 56, size: 20, tone: accent}
+          - {id: c, label: write, x: 210, y: 116, w: 120, h: 50, size: 20, tone: accent}
+        edges:
+          - {from: n1, to: n2, blocked: true}
+          - {from: c, to: n2, dots: 1}
+        notes:
+          - {x: 90, y: 150, text: ok, size: 26, anchor: middle, tone: accent, weight: 700}
+
+- id: pacelc
+  term: PACELC
+  def: An extension of CAP that says if there's a Partition choose Availability or Consistency, Else choose Latency or Consistency.
+  scenario: Even on a perfectly healthy network, waiting for every replica to confirm a write makes it slower. You can answer fast from one copy or answer slower but surely up to date.
+  long: Besides the partition trade-off, there's an everyday trade-off between being fast and being consistent, because keeping copies in sync takes round trips.
+  prompt: '"Note the PACELC choice in the design doc: in normal operation we favour latency over consistency for reads."'
+  related: [cap-theorem, strong-consistency, replication-lag]
+  source: Daniel Abadi (2010, 2012).
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: q, label: "partition?", x: 10, y: 64, w: 96, h: 42, shape: pill, tone: accent}
+      - {id: y, label: "availability\nor consistency", x: 200, y: 10, w: 130, h: 48}
+      - {id: n, label: "latency\nor consistency", x: 200, y: 112, w: 130, h: 48}
+    edges:
+      - {from: q, to: y, dots: 1, label: "yes (P)", ly: -10}
+      - {from: q, to: n, dots: 1, label: "else (E)", ly: 18}
+
+- id: strong-consistency
+  term: strong consistency
+  def: Every read sees the latest successful write, as if there were only one copy of the data.
+  scenario: You change your password and log in from your phone a second later. Every server, wherever the request lands, already knows the new password.
+  long: Make it so that once a write is confirmed, nobody anywhere can read the old value any more, no matter which copy they hit.
+  prompt: '"Permissions need strong consistency: a revoked role must be gone on every read after the revoke returns."'
+  contrast: "<b>vs eventual consistency:</b> strong means no stale reads after a write is confirmed. Eventual allows stale reads for a while, then all copies agree."
+  related: [eventual-consistency, linearizability, quorum]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: "write x = 2", tone: accent, dots: [1.2], windows: [{from: 1.2, to: 2.2, label: sync all copies}], labels: [{t: 2.2, text: confirmed}]}
+      - {label: replica A, kind: check, tone: green, dots: [3], labels: [{t: 3, text: reads 2}]}
+      - {label: replica B, kind: check, tone: green, dots: [4], labels: [{t: 4, text: reads 2}]}
+
+- id: eventual-consistency
+  term: eventual consistency
+  def: Copies of the data may disagree for a while after a write, but if writes stop they all end up the same.
+  scenario: You like a post. Your friend refreshes and still sees the old like count for two seconds, then it catches up.
+  long: It's fine if some readers see slightly old data for a short time, as long as every copy gets the update in the end.
+  prompt: '"The like counter can be eventually consistent; don''t block the write on all replicas."'
+  contrast: "<b>vs strong consistency:</b> eventual allows a window of stale reads after a write. Strong never does, at the cost of speed or availability."
+  related: [strong-consistency, replication-lag, read-your-writes]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 54
+    tracks:
+      - {label: "write x = 2", tone: accent, dots: [1], labels: [{t: 1, text: confirmed}]}
+      - {label: replica A, kind: check, tone: green, dots: [1.8], labels: [{t: 1.8, text: reads 2}]}
+      - {label: replica B, kind: cross, dots: [2.4], windows: [{from: 1, to: 4, label: catching up, tone: red}], labels: [{t: 2.4, text: reads 1}]}
+      - {label: B later, kind: check, tone: green, dots: [4.8], labels: [{t: 4.8, text: reads 2}]}
+
+- id: read-your-writes
+  term: read-your-writes consistency
+  def: A guarantee that after you write something, your own reads always see it, even if others might not yet.
+  scenario: You rename your profile to "Kim" and the page reloads showing the old name, because the reload hit a replica that hadn't caught up.
+  long: After a user saves something, make sure that same user never sees the old version on the next page, even if other people briefly do.
+  prompt: '"Give profile edits read-your-writes: read from the leader for a few seconds after a user saves."'
+  related: [eventual-consistency, replication-lag, monotonic-reads]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: without
+        h: 170
+        els:
+          - {p: button, x: 14, y: 20, w: 140, h: 54, label: Save Kim, size: 22}
+          - {p: arrow, x: 166, y: 47, x2: 196, y2: 47, tone: muted}
+          - {p: box, x: 206, y: 20, w: 120, h: 54, fill: red, stroke: red, label: Jo, size: 24}
+          - {p: text, x: 170, y: 130, label: reload shows old, tone: red, size: 24, anchor: middle, weight: 700}
+      - kind: scene
+        title: read-your-writes
+        h: 170
+        els:
+          - {p: button, x: 14, y: 20, w: 140, h: 54, label: Save Kim, size: 22}
+          - {p: arrow, x: 166, y: 47, x2: 196, y2: 47, tone: muted}
+          - {p: box, x: 206, y: 20, w: 120, h: 54, fill: accent, stroke: accent, label: Kim, size: 24, anim: {preset: pop}}
+          - {p: text, x: 170, y: 130, label: you see your edit, tone: accent, size: 24, anchor: middle, weight: 700}
+
+- id: monotonic-reads
+  term: monotonic reads
+  def: A guarantee that once you've seen a value, later reads never show you an older one.
+  scenario: You refresh a thread and see 5 comments, refresh again and see 3, because the second request hit a replica further behind.
+  long: Don't let a user's view jump backwards in time between requests; keep them on copies at least as fresh as what they've already seen.
+  prompt: '"Pin each session to one replica so the feed has monotonic reads."'
+  related: [read-your-writes, replication-lag, causal-consistency]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: u, label: your reads, x: 6, y: 66, w: 86, tone: accent}
+      - {id: a, label: "replica A\n5 comments", x: 214, y: 12, w: 116, h: 48, tone: accent}
+      - {id: b, label: "replica B\n3 comments", x: 214, y: 112, w: 116, h: 48, dashed: true}
+    edges:
+      - {from: u, to: a, dots: 2, tone: accent, label: every refresh, ly: -10}
+      - {from: u, to: b, blocked: true}
+    notes:
+      - {x: 170, y: 176, text: never jump back to an older view, anchor: middle, tone: ink, weight: 600}
+
+- id: causal-consistency
+  term: causal consistency
+  def: A guarantee that if one event caused another, everyone sees them in that order.
+  scenario: In a group chat, someone sees the reply "Yes, sure!" before the question "Lunch at 12?" it was answering.
+  long: Things that depend on each other must show up in cause-then-effect order for everyone, even if unrelated things can arrive in any order.
+  prompt: '"Comments need causal consistency: a reply must never be visible before its parent."'
+  related: [happens-before, vector-clock, message-ordering]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: effect before cause
+        h: 170
+        els:
+          - {p: box, x: 20, y: 16, w: 300, h: 52, fill: white, stroke: red, label: "Yes, sure!", size: 24}
+          - {p: box, x: 20, y: 84, w: 300, h: 52, fill: white, stroke: ink, label: "Lunch at 12?", size: 24}
+          - {p: cross, x: 320, y: 16, r: 16, anim: {preset: pop}}
+      - kind: scene
+        title: causal order
+        h: 170
+        els:
+          - {p: box, x: 20, y: 16, w: 300, h: 52, fill: white, stroke: ink, label: "Lunch at 12?", size: 24}
+          - {p: box, x: 20, y: 84, w: 300, h: 52, fill: accent, stroke: accent, label: "Yes, sure!", size: 24, anim: {preset: fadein, at: 0.3}}
+          - {p: check, x: 320, y: 84, r: 16, anim: {preset: pop}}
+
+- id: consensus
+  term: consensus
+  def: Getting a group of machines to agree on one value, even if some of them crash or messages are delayed.
+  scenario: Five servers must decide which one holds the lock. Two of them proposed A, three proposed B, one is slow, and they still must all end up agreeing.
+  long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail mid-way.
+  prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
+  related: [leader-election, quorum, byzantine-fault]
+  source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
+  art:
+    kind: flow
+    h: 172
+    L: 2.4
+    nodes:
+      - {id: m, label: "agreed: B", x: 124, y: 66, w: 92, h: 40, shape: pill, tone: accent, anim: {preset: pop}}
+      - {id: n1, label: A, x: 20, y: 8, w: 44, h: 44, shape: circle}
+      - {id: n2, label: B, x: 20, y: 120, w: 44, h: 44, shape: circle}
+      - {id: n3, label: B, x: 276, y: 8, w: 44, h: 44, shape: circle}
+      - {id: n4, label: A, x: 276, y: 120, w: 44, h: 44, shape: circle}
+      - {id: n5, label: B, x: 148, y: 4, w: 44, h: 44, shape: circle}
+    edges:
+      - {from: n1, to: m, dots: 1}
+      - {from: n2, to: m, dots: 1}
+      - {from: n3, to: m, dots: 1}
+      - {from: n4, to: m, dots: 1}
+      - {from: n5, to: m, dots: 1}
+
+- id: leader-election
+  term: leader election
+  def: The process by which a group of nodes picks one of them to be in charge, and picks a new one when it fails.
+  scenario: The node that coordinates writes stops responding. After a few seconds the remaining nodes vote, and one of them takes over.
+  long: Have the nodes automatically choose a single node to coordinate, and choose another when that one dies, so there's never zero or two in charge.
+  prompt: '"Use leader election so only one worker runs the nightly job."'
+  related: [consensus, split-brain, heartbeat]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: o, label: old leader, x: 120, y: 10, w: 100, tone: red, dashed: true}
+      - {id: n, label: new leader, x: 14, y: 114, w: 104, tone: accent, anim: {preset: pop}}
+      - {id: f, label: follower, x: 222, y: 114, w: 104}
+    edges:
+      - {from: o, to: n, blocked: true, dashed: true}
+      - {from: o, to: f, blocked: true, dashed: true}
+      - {from: f, to: n, dots: 2, label: vote, ly: -8}
+
+- id: quorum
+  term: quorum
+  def: The minimum number of nodes that must agree before an operation counts, usually a majority.
+  scenario: A write goes to 5 replicas. It's confirmed as soon as 3 say "stored", so two slow or dead replicas don't block it.
+  long: Only treat a read or write as done once more than half the copies have acknowledged it, so any two majorities overlap.
+  prompt: '"Require a write quorum of 2 out of 3 replicas before acknowledging."'
+  related: [consensus, split-brain, strong-consistency]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: server, x: 20, y: 50, w: 44, h: 56}
+      - {p: server, x: 86, y: 50, w: 44, h: 56}
+      - {p: server, x: 152, y: 50, w: 44, h: 56}
+      - {p: server, x: 218, y: 50, w: 44, h: 56, tone: muted}
+      - {p: server, x: 284, y: 50, w: 44, h: 56, tone: muted}
+      - {p: check, x: 42, y: 30, anim: {preset: pop}}
+      - {p: check, x: 108, y: 30, anim: {preset: pop, delay: 0.3}}
+      - {p: check, x: 174, y: 30, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 240, y: 34, label: "…", tone: muted, size: 16, anchor: middle}
+      - {p: text, x: 306, y: 34, label: "…", tone: muted, size: 16, anchor: middle}
+      - {p: text, x: 170, y: 138, label: 3 of 5 agree, tone: accent, size: 15, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 158, label: "majority reached: commit", tone: muted, size: 11, anchor: middle}
+
+- id: split-brain
+  term: split brain
+  def: A failure where two parts of a cluster each believe they're in charge and accept conflicting writes.
+  scenario: A partition cuts a database pair in two. Each side thinks the other died, promotes itself to primary, and they both take orders for the same last item.
+  long: Both halves think they're the leader and keep working independently, so the data diverges and has to be reconciled by hand.
+  prompt: '"Add a quorum check so a partition can''t cause split brain between the two primaries."'
+  related: [network-partition, fencing-token, quorum]
+  art:
+    kind: flow
+    h: 180
+    L: 2
+    nodes:
+      - {id: l1, label: leader A, x: 14, y: 16, w: 104, tone: accent, anim: {preset: pulse}}
+      - {id: l2, label: leader B, x: 222, y: 16, w: 104, tone: accent, anim: {preset: pulse}}
+      - {id: c1, label: writes X, x: 14, y: 106, w: 104}
+      - {id: c2, label: writes Y, x: 222, y: 106, w: 104}
+    edges:
+      - {from: l1, to: l2, blocked: true, dashed: true}
+      - {from: c1, to: l1, dots: 1}
+      - {from: c2, to: l2, dots: 1}
+    notes:
+      - {x: 170, y: 174, text: "two leaders, data diverges", anchor: middle, tone: red, weight: 700}
+
+- id: fencing-token
+  term: fencing token
+  def: An increasing number handed out with a lock or leadership, so storage can reject requests from a holder that's been replaced.
+  scenario: A worker pauses for 30 seconds, its lock expires, another worker takes over, then the first one wakes and tries to write. The storage sees its older token and refuses.
+  long: Give each new lock holder a higher number, send it with every write, and have the storage reject any write with a number lower than one it has already seen.
+  prompt: '"Pass a fencing token with every write and reject stale tokens in the storage layer."'
+  related: [split-brain, leader-election, clock-skew]
+  source: Described by Martin Kleppmann, "How to do distributed locking" (2016).
+  art:
+    kind: flow
+    h: 176
+    L: 2.2
+    nodes:
+      - {id: o, label: "old holder\ntoken 33", x: 6, y: 10, w: 104, h: 46, tone: red}
+      - {id: n, label: "new holder\ntoken 34", x: 6, y: 112, w: 104, h: 46, tone: accent}
+      - {id: s, label: storage, x: 236, y: 54, w: 94, h: 64, shape: db}
+    edges:
+      - {from: o, to: s, blocked: true, label: "33 < 34: reject", ly: -18, label_tone: red}
+      - {from: n, to: s, dots: 2, tone: accent}
+
+- id: leader-follower-replication
+  term: leader-follower replication
+  def: One node (the leader) takes all writes and streams them to follower copies, which can serve reads.
+  scenario: The main database handles every insert and update, and two copies receive the changes a moment later to handle the reporting queries.
+  long: Send all writes to one primary node and have it copy every change to the secondary nodes, which we can read from.
+  prompt: '"Set up leader-follower replication and send the analytics queries to a follower."'
+  contrast: "<b>vs multi-leader:</b> leader-follower has one place that accepts writes, so no write conflicts. Multi-leader lets several nodes accept writes and must resolve conflicts."
+  related: [replication-lag, multi-leader-replication, failover]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: c, label: writes, x: 6, y: 64, w: 74}
+      - {id: l, label: leader, x: 116, y: 64, w: 90, tone: accent}
+      - {id: f1, label: follower, x: 246, y: 12, w: 88}
+      - {id: f2, label: follower, x: 246, y: 116, w: 88}
+    edges:
+      - {from: c, to: l, dots: 2}
+      - {from: l, to: f1, dots: 1, tone: accent}
+      - {from: l, to: f2, dots: 1, tone: accent}
+    notes:
+      - {x: 290, y: 90, text: serve reads, anchor: middle, size: 10}
+
+- id: multi-leader-replication
+  term: multi-leader replication
+  def: Several nodes accept writes independently and replicate to each other, which means conflicting writes must be resolved.
+  scenario: Users in two regions each write to their nearby database, and the two databases sync with each other. Two people edit the same record at once on different sides.
+  long: Let more than one database take writes and sync both ways, and decide what happens when the same row is changed in two places.
+  prompt: '"If we go multi-leader replication, define the conflict resolution rule per table first."'
+  related: [leader-follower-replication, crdt, eventual-consistency]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: u1, label: users A, x: 6, y: 14, w: 76}
+      - {id: l1, label: leader 1, x: 118, y: 14, w: 90, tone: accent}
+      - {id: u2, label: users B, x: 6, y: 116, w: 76}
+      - {id: l2, label: leader 2, x: 118, y: 116, w: 90, tone: accent}
+    edges:
+      - {from: u1, to: l1, dots: 1}
+      - {from: u2, to: l2, dots: 1}
+      - {from: l1, to: l2, dots: 2, both: true, label: sync, lx: 22, ly: 4}
+    notes:
+      - {x: 228, y: 74, text: both take writes, size: 10, tone: ink}
+      - {x: 228, y: 92, text: same row edited, size: 10, tone: red}
+      - {x: 228, y: 106, text: "twice = conflict", size: 10, tone: red}
+
+- id: replication-lag
+  term: replication lag
+  def: The delay between a write landing on the leader and showing up on a replica.
+  scenario: An order is saved, but the "My orders" page reads from a follower that's 4 seconds behind, so the new order isn't there yet.
+  long: The copies are a little behind the main database, so data read from them can be a few seconds (or more) out of date.
+  prompt: '"Alert when replication lag goes over 5 seconds, and read from the leader right after a write."'
+  related: [leader-follower-replication, read-your-writes, eventual-consistency]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 54
+    tracks:
+      - {label: leader, tone: accent, dots: [0.8, 2.2, 3.6], labels: [{t: 0.8, text: write}]}
+      - {label: follower, tone: muted, dots: [2.2, 3.6, 5], windows: [{from: 0.8, to: 2.2, label: lag}], labels: [{t: 2.2, text: applied}]}
+
+- id: sharding
+  term: sharding
+  def: Splitting one dataset across several machines by a key, so each machine (shard) holds only part of it.
+  scenario: The users table is too big for one database, so users A to H live on one server, I to P on another, and Q to Z on a third.
+  long: Divide the data into pieces by some key and put each piece on its own database, so no single machine has to hold or serve everything.
+  prompt: '"Shard the events table by tenant id; keep each tenant''s data on one shard."'
+  contrast: "<b>vs replication:</b> sharding splits the data so each node has a different part. Replication copies the same data to several nodes."
+  related: [consistent-hashing, hot-partition, leader-follower-replication]
+  alt: A router sends each user to one of three shards by the first letter of their name.
+  art:
+    kind: flow
+    h: 172
+    L: 2.2
+    nodes:
+      - {id: r, label: router, x: 6, y: 64, w: 82, tone: accent}
+      - {id: s1, label: A–H, x: 236, y: 6, w: 94, h: 44, shape: db}
+      - {id: s2, label: I–P, x: 236, y: 64, w: 94, h: 44, shape: db, tone: accent}
+      - {id: s3, label: Q–Z, x: 236, y: 122, w: 94, h: 44, shape: db}
+    edges:
+      - {from: r, to: s1}
+      - {from: r, to: s2, dots: 2, tone: accent, label: "\"Kim\"", ly: -8}
+      - {from: r, to: s3}
+
+- id: consistent-hashing
+  term: consistent hashing
+  def: A way to map keys to servers on a ring so that adding or removing a server moves only a small share of the keys.
+  scenario: With plain "hash mod 4", adding a fifth cache server reshuffles almost every key. You want adding one server to move only about a fifth of them.
+  long: Place servers and keys on a circle and give each key to the next server clockwise, so a new server only takes keys from its neighbour.
+  prompt: '"Use consistent hashing for the cache cluster so scaling out doesn''t invalidate everything."'
+  related: [sharding, hot-partition]
+  source: Karger et al., "Consistent Hashing and Random Trees" (1997).
+  art:
+    kind: scene
+    h: 176
+    L: 2.8
+    els:
+      - {p: ring, x: 100, y: 88, r: 62, tone: line, sw: 3}
+      - {p: path, d: "M150 52 A62 62 0 0 1 154 60", tone: muted}
+      - {p: dot, x: 100, y: 26, r: 8, tone: accent}
+      - {p: dot, x: 154, y: 119, r: 8, tone: accent}
+      - {p: dot, x: 46, y: 119, r: 8, tone: accent}
+      - {p: dot, x: 154, y: 57, r: 5, tone: ink}
+      - {p: text, x: 164, y: 52, label: key, tone: ink, size: 10}
+      - {p: arrow, x: 160, y: 72, x2: 166, y2: 98, tone: ink}
+      - {p: dot, x: 100, y: 150, r: 8, tone: green, anim: {preset: pop}}
+      - {p: text, x: 100, y: 172, label: new server, tone: green, size: 10, anchor: middle}
+      - {p: text, x: 206, y: 70, label: key goes to the next, tone: ink, size: 10.5}
+      - {p: text, x: 206, y: 85, label: server clockwise, tone: ink, size: 10.5}
+      - {p: text, x: 206, y: 112, label: a new server takes, tone: muted, size: 10.5}
+      - {p: text, x: 206, y: 127, label: keys from one neighbour, tone: muted, size: 10.5}
+
+- id: hot-partition
+  term: hot partition
+  def: A shard or partition that gets far more traffic than the others, often because of one very popular key (a hot key).
+  scenario: Data is spread over six shards, but a celebrity's account lives on shard 3, which is maxed out while the others sit idle.
+  long: One piece of the data is getting most of the requests, so that one machine is overloaded even though the cluster as a whole has spare capacity.
+  prompt: '"Find the hot partition behind the throttling and spread that key with a random suffix."'
+  related: [sharding, consistent-hashing, backpressure]
+  art:
+    kind: chart
+    h: 150
+    values: [2, 3, 14, 2, 3, 2]
+    highlight: [2]
+    limit: 10
+    limit_label: one shard's capacity
+    labels:
+      - {i: 0, text: s1}
+      - {i: 1, text: s2}
+      - {i: 2, text: s3}
+      - {i: 3, text: s4}
+      - {i: 4, text: s5}
+      - {i: 5, text: s6}
+
+- id: lamport-clock
+  term: Lamport clock
+  def: A counter each process increases and attaches to messages, giving events an order consistent with cause and effect.
+  scenario: Two servers have no shared clock. Each keeps a counter, and when one receives a message it jumps its counter past the sender's, so the reply always numbers after the request.
+  long: Instead of wall clock times, use a simple number that each machine bumps on every event and on every message it receives, taking the higher of its own and the sender's.
+  prompt: '"Order the log entries with a Lamport clock instead of server timestamps."'
+  contrast: "<b>vs vector clock:</b> a Lamport clock is one number, so it can order events but can't tell you two events were concurrent. A vector clock can."
+  related: [vector-clock, happens-before, clock-skew]
+  source: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (1978).
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 14, y: 54, label: P1, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 124, label: P2, tone: ink, size: 12, weight: 700}
+      - {p: line, x: 44, y: 50, x2: 326, y2: 50, tone: line}
+      - {p: line, x: 44, y: 120, x2: 326, y2: 120, tone: line}
+      - {p: arrow, x: 160, y: 56, x2: 226, y2: 112, tone: accent}
+      - {p: dot, x: 90, y: 50, tone: ink, anim: {preset: pop}}
+      - {p: dot, x: 160, y: 50, tone: accent, anim: {preset: pop, delay: 0.3}}
+      - {p: dot, x: 110, y: 120, tone: ink, anim: {preset: pop, delay: 0.2}}
+      - {p: dot, x: 232, y: 120, tone: accent, anim: {preset: pop, delay: 0.6}}
+      - {p: dot, x: 300, y: 120, tone: ink, anim: {preset: pop, delay: 0.9}}
+      - {p: text, x: 90, y: 36, label: "1", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 160, y: 36, label: "2", tone: accent, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 110, y: 146, label: "1", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 232, y: 146, label: "3", tone: accent, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 300, y: 146, label: "4", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 326, y: 166, label: "on receive: max(mine, msg) + 1", tone: muted, size: 10, anchor: end}
+
+- id: vector-clock
+  term: vector clock
+  def: A list of counters, one per process, attached to events so you can tell whether one event came before another or they were concurrent.
+  scenario: Two users edit the same document offline. When both edits sync, the system needs to know whether one edit saw the other, or they happened independently and conflict.
+  long: Track a counter for every node with each piece of data, so when two versions meet you can tell if one is newer or if they were made in parallel.
+  prompt: '"Store a vector clock with each version so we can detect concurrent edits instead of silently overwriting."'
+  contrast: "<b>vs Lamport clock:</b> a vector clock keeps a counter per process and can detect concurrent events. A Lamport clock is one number and can only give an order."
+  related: [lamport-clock, causal-consistency, crdt]
+  source: Fidge and Mattern (1988).
+  art:
+    kind: scene
+    h: 176
+    L: 3
+    els:
+      - {p: text, x: 14, y: 54, label: P1, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 124, label: P2, tone: ink, size: 12, weight: 700}
+      - {p: line, x: 44, y: 50, x2: 326, y2: 50, tone: line}
+      - {p: line, x: 44, y: 120, x2: 326, y2: 120, tone: line}
+      - {p: arrow, x: 170, y: 56, x2: 252, y2: 112, tone: muted}
+      - {p: dot, x: 90, y: 50, tone: accent, anim: {preset: pop}}
+      - {p: dot, x: 170, y: 50, tone: ink, anim: {preset: pop, delay: 0.3}}
+      - {p: dot, x: 110, y: 120, tone: accent, anim: {preset: pop, delay: 0.2}}
+      - {p: dot, x: 258, y: 120, tone: ink, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 90, y: 36, label: "[1,0]", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 36, label: "[2,0]", tone: ink, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 110, y: 146, label: "[0,1]", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 258, y: 146, label: "[2,2]", tone: ink, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 170, label: "[1,0] vs [0,1]: neither first = concurrent", tone: accent, size: 10.5, anchor: middle}
+
+- id: clock-skew
+  term: clock skew
+  def: The difference between the times that different machines' clocks report at the same moment.
+  scenario: Server B's clock runs 3 seconds ahead. Its "last write wins" timestamp beats a write that actually happened later on server A.
+  long: The machines' clocks don't agree exactly, so comparing timestamps from different servers can put events in the wrong order.
+  prompt: '"Don''t resolve conflicts by wall clock time; clock skew between nodes will drop newer writes."'
+  related: [lamport-clock, fencing-token, vector-clock]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: ring, x: 90, y: 70, r: 40, tone: ink, sw: 2.5}
+      - {p: ring, x: 250, y: 70, r: 40, tone: ink, sw: 2.5}
+      - {p: line, x: 90, y: 70, x2: 90, y2: 40, tone: ink, sw: 3}
+      - {p: line, x: 90, y: 70, x2: 112, y2: 70, tone: ink, sw: 2}
+      - {p: line, x: 250, y: 70, x2: 268, y2: 44, tone: red, sw: 3, anim: {preset: pulse}}
+      - {p: line, x: 250, y: 70, x2: 272, y2: 70, tone: ink, sw: 2}
+      - {p: text, x: 90, y: 130, label: "server A 12:00:00", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 250, y: 130, label: "server B 12:00:03", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 158, label: "same moment, different times", tone: muted, size: 11, anchor: middle}
+
+- id: two-phase-commit
+  term: two-phase commit
+  def: A protocol where a coordinator first asks every participant to prepare, and only tells them all to commit if every one said yes.
+  scenario: Moving money between two databases must either change both balances or neither. Each database first promises it can do its part, then they all commit together.
+  long: Ask every system "can you commit this?" and wait for all to promise; if everyone says yes, tell them to commit, otherwise tell them all to roll back.
+  prompt: '"Avoid two-phase commit across these services; it blocks if the coordinator dies. Use a saga instead."'
+  contrast: "<b>vs saga:</b> two-phase commit locks all participants until everyone agrees, giving one atomic transaction. A saga commits each step on its own and undoes earlier steps with compensations if a later one fails."
+  related: [saga, consensus, compensating-action]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: coordinator, kind: tick, tone: accent, dots: [0.8, 3.8], windows: [{from: 0.8, to: 3.4, label: "1: vote"}, {from: 3.8, to: 5.6, label: "2: commit", tone: green}], labels: [{t: 0.8, text: "prepare?"}, {t: 3.8, text: "commit!"}]}
+      - {label: database A, kind: check, tone: green, dots: [1.8, 4.4], labels: [{t: 1.8, text: "yes"}]}
+      - {label: database B, kind: check, tone: green, dots: [2.6, 4.6], labels: [{t: 2.6, text: "yes"}]}
+
+- id: saga
+  term: saga
+  def: A long business transaction split into local steps, where each step has a compensating step that undoes it if a later step fails.
+  scenario: Booking a trip reserves a flight, then a hotel, then charges the card. The charge fails, so the hotel and flight reservations are cancelled in reverse order.
+  long: Run the steps one by one, each committing on its own, and if one fails, run undo actions for the steps that already succeeded.
+  prompt: '"Implement checkout as a saga with a compensation for each step."'
+  contrast: "<b>vs two-phase commit:</b> a saga never holds locks across services and is only eventually consistent. Two-phase commit gives one atomic commit but blocks everyone while it waits."
+  related: [compensating-action, two-phase-commit, outbox-pattern]
+  source: Garcia-Molina and Salem, "Sagas" (1987).
+  art:
+    kind: flow
+    h: 170
+    L: 2.6
+    nodes:
+      - {id: t1, label: book flight, x: 6, y: 16, w: 100}
+      - {id: t2, label: book hotel, x: 120, y: 16, w: 100}
+      - {id: t3, label: charge card, x: 234, y: 16, w: 100, tone: red}
+      - {id: c2, label: cancel hotel, x: 120, y: 116, w: 100, dashed: true}
+      - {id: c1, label: cancel flight, x: 6, y: 116, w: 100, dashed: true}
+    edges:
+      - {from: t1, to: t2, dots: 1}
+      - {from: t2, to: t3, dots: 1}
+      - {from: t3, to: c2, dots: 1, tone: red, dot_tone: red, dashed: true, label: undo, lx: 30}
+      - {from: c2, to: c1, dots: 1, tone: red, dot_tone: red, dashed: true}
+
+- id: outbox-pattern
+  term: outbox pattern
+  def: Writing an outgoing event into an "outbox" table in the same database transaction as the data change, then publishing it from there.
+  scenario: An order is saved but the service crashes before telling the email service. With an outbox, the "order placed" event was saved in the same transaction and gets sent after restart.
+  long: Don't save to the database and send the message separately; save the message in the database in the same transaction, and have a separate process send it on.
+  prompt: '"Fix the dual write with the outbox pattern: insert the event in the same transaction and relay it to the queue."'
+  related: [dual-write, change-data-capture, at-least-once-delivery]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: service, x: 4, y: 58, w: 68}
+      - {id: d, label: "order\n+ outbox", x: 98, y: 36, w: 92, h: 88, shape: db, tone: accent}
+      - {id: r, label: relay, x: 214, y: 58, w: 52}
+      - {id: q, label: queue, x: 282, y: 58, w: 54}
+    edges:
+      - {from: s, to: d, dots: 1}
+      - {from: d, to: r, dots: 1, tone: accent}
+      - {from: r, to: q, dots: 1}
+    notes:
+      - {x: 144, y: 24, text: one transaction, anchor: middle, tone: accent, weight: 700}
+      - {x: 170, y: 160, text: "row and event saved together, sent after", anchor: middle}
+
+- id: at-most-once-delivery
+  term: at-most-once delivery
+  def: Each message is delivered once or not at all; nothing is retried, so messages can be lost but never duplicated.
+  scenario: Metrics samples are sent with no acknowledgement. If one gets dropped on the network it's simply gone, and nobody notices a missing point.
+  long: Send it once and don't retry; losing an occasional message is fine, but we must never process it twice.
+  prompt: '"Telemetry can be at-most-once delivery; drop on failure instead of retrying."'
+  contrast: "<b>vs at-least-once:</b> at-most-once may lose messages but never duplicates. At-least-once never loses them but may deliver duplicates."
+  related: [at-least-once-delivery, exactly-once-processing]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: sent, tone: accent, dots: [0.8, 2.2, 3.6, 5]}
+      - {label: received, kind: check, tone: green, dots: [1.2, 4, 5.4], labels: [{t: 2.6, text: "lost, not retried"}]}
+
+- id: at-least-once-delivery
+  term: at-least-once delivery
+  def: Messages are retried until acknowledged, so none are lost but some may arrive more than once.
+  scenario: The consumer processes a payment message, then crashes before acknowledging it. The queue redelivers it, and the payment would run twice unless the handler checks.
+  long: Keep resending until the receiver confirms, which means it might get the same message twice and has to cope with that.
+  prompt: '"The queue is at-least-once delivery, so make the handler idempotent."'
+  contrast: "<b>vs at-most-once:</b> at-least-once retries, so no loss but possible duplicates. At-most-once never retries, so no duplicates but possible loss."
+  related: [at-most-once-delivery, exactly-once-processing, idempotence]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: sent, tone: accent, dots: [0.8, 2.2, 3.8], labels: [{t: 3.8, text: retry}]}
+      - {label: received, kind: check, tone: green, dots: [1.2, 2.6, 4.2], labels: [{t: 4.2, text: duplicate}]}
+      - {label: ack, kind: cross, dots: [3], labels: [{t: 3, text: ack lost}]}
+
+- id: exactly-once-processing
+  term: exactly-once processing
+  def: The effect of each message happens exactly once, usually built from at-least-once delivery plus deduplication or idempotent handling.
+  scenario: A "charge customer" message is delivered twice after a retry, but the customer is charged only once because the handler remembers which message ids it already handled.
+  long: Messages may arrive more than once, but make sure their effect only happens once, for example by recording processed message ids.
+  prompt: '"Get exactly-once processing by storing processed message ids in the same transaction as the effect."'
+  contrast: "<b>vs exactly-once delivery:</b> networks can't guarantee a message arrives exactly once. What you can build is exactly-once effects: accept duplicates and ignore the repeats."
+  related: [at-least-once-delivery, idempotence, outbox-pattern]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: q, label: queue, x: 6, y: 62, w: 70}
+      - {id: c, label: "consumer\nskips seen ids", x: 108, y: 54, w: 116, h: 56, tone: accent}
+      - {id: e, label: charged once, x: 248, y: 62, w: 86, tone: green, size: 10}
+    edges:
+      - {from: q, to: c, dots: 2}
+      - {from: c, to: e, dots: 1, tone: green, dot_tone: green}
+    notes:
+      - {x: 42, y: 44, text: "msg 7, msg 7", anchor: middle, tone: ink, weight: 600}
+      - {x: 170, y: 150, text: "duplicate arrives, effect happens once", anchor: middle}
+
+- id: message-ordering
+  term: message ordering
+  def: Whether messages are processed in the order they were sent; often guaranteed only per key or per partition, not globally.
+  scenario: '"Created", "updated", "deleted" events for one order arrive as "created", "deleted", "updated", and the update brings back a deleted order.'
+  long: Make sure events about the same thing are handled in the order they happened, so a later change can't be applied before an earlier one.
+  prompt: '"Partition the topic by order id so message ordering holds per order."'
+  related: [causal-consistency, sharding, fan-out]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 12, y: 44, label: sent, tone: muted, size: 11}
+      - {p: text, x: 12, y: 104, label: received, tone: muted, size: 11}
+      - {p: chip, x: 80, y: 26, w: 76, h: 28, fill: white, stroke: ink, label: create, size: 11}
+      - {p: chip, x: 166, y: 26, w: 76, h: 28, fill: white, stroke: ink, label: update, size: 11}
+      - {p: chip, x: 252, y: 26, w: 76, h: 28, fill: white, stroke: ink, label: delete, size: 11}
+      - {p: chip, x: 80, y: 86, w: 76, h: 28, fill: white, stroke: ink, label: create, size: 11, anim: {preset: fadein, at: 0.1}}
+      - {p: chip, x: 166, y: 86, w: 76, h: 28, fill: white, stroke: ink, label: delete, size: 11, anim: {preset: fadein, at: 0.3}}
+      - {p: chip, x: 252, y: 86, w: 76, h: 28, fill: red, stroke: red, label: update, size: 11, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 204, y: 140, label: update after delete brings it back, tone: red, size: 10.5, anchor: middle}
+
+- id: fan-out
+  term: fan-out
+  def: One message or request being sent on to many receivers or downstream calls.
+  scenario: One "order placed" event goes to email, search indexing, the warehouse and analytics, each getting its own copy.
+  long: Take one incoming thing and send a copy to every interested consumer, instead of each consumer asking for it separately.
+  prompt: '"Fan out the order event to the four consumers through the topic, not with direct calls."'
+  contrast: "<b>vs fan-in:</b> fan-out spreads one input to many receivers. Fan-in collects many inputs into one place."
+  related: [message-ordering, backpressure, gossip-protocol]
+  art:
+    kind: flow
+    h: 176
+    L: 2
+    nodes:
+      - {id: s, label: 1 event, x: 6, y: 68, w: 80, tone: accent}
+      - {id: a, label: email, x: 236, y: 4, w: 96, h: 34}
+      - {id: b, label: search, x: 236, y: 48, w: 96, h: 34}
+      - {id: c, label: warehouse, x: 236, y: 92, w: 96, h: 34}
+      - {id: d, label: analytics, x: 236, y: 136, w: 96, h: 34}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: s, to: b, dots: 1}
+      - {from: s, to: c, dots: 1}
+      - {from: s, to: d, dots: 1}
+
+- id: gossip-protocol
+  term: gossip protocol
+  def: Nodes periodically share what they know with a few random peers, so information spreads through the whole cluster like a rumour.
+  scenario: In a cluster of 500 nodes, one notices a member died. It tells three random nodes, they each tell three more, and within a few rounds everyone knows.
+  long: Instead of a central server telling everyone, have each node pass news to a few random others, which spreads it quickly and with no single point of failure.
+  prompt: '"Use a gossip protocol for cluster membership instead of a central registry."'
+  related: [heartbeat, fan-out, eventual-consistency]
+  art:
+    kind: flow
+    h: 186
+    L: 2.4
+    nodes:
+      - {id: s, label: "1", x: 150, y: 70, w: 40, h: 40, shape: circle, tone: accent}
+      - {id: a, label: "2", x: 64, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {id: b, label: "2", x: 236, y: 22, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {id: c, label: "3", x: 10, y: 120, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {id: d, label: "3", x: 104, y: 136, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {id: e, label: "3", x: 196, y: 136, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {id: f, label: "3", x: 290, y: 120, w: 40, h: 40, shape: circle, tone: accent, anim: {preset: fadein, at: 0.6}}
+    edges:
+      - {from: s, to: a, dots: 1, nohead: true}
+      - {from: s, to: b, dots: 1, nohead: true}
+      - {from: a, to: c, dots: 1, nohead: true}
+      - {from: a, to: d, dots: 1, nohead: true}
+      - {from: b, to: e, dots: 1, nohead: true}
+      - {from: b, to: f, dots: 1, nohead: true}
+    notes:
+      - {x: 170, y: 16, text: rounds of passing it on, anchor: middle}
+
+- id: heartbeat
+  term: heartbeat
+  def: A small "I'm alive" message a node sends at regular intervals, so others can detect when it stops.
+  scenario: Each worker pings the coordinator every second. When the pings stop for 5 seconds, the coordinator marks the worker dead and reassigns its jobs.
+  long: Have every node regularly send a tiny signal that it's still running, and treat it as failed when the signals stop for longer than a set time.
+  prompt: '"Workers should send a heartbeat every 2 s; reassign their jobs after 3 missed beats."'
+  contrast: "<b>vs health check:</b> a heartbeat is pushed by the node on a schedule. A health check is a probe that something else calls to ask whether the node is healthy."
+  related: [health-check, leader-election, gossip-protocol]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 54
+    tracks:
+      - {label: heartbeats, kind: tick, tone: accent, dots: [0.4, 1.2, 2, 2.8]}
+      - {label: monitor, kind: cross, dots: [5.2], windows: [{from: 2.8, to: 5.2, label: "silence > timeout", tone: red}], labels: [{t: 5.2, text: dead}]}
+
+- id: byzantine-fault
+  term: Byzantine fault
+  def: A failure where a node doesn't just crash but behaves arbitrarily, for example sending different, wrong or malicious answers to different peers.
+  scenario: A buggy or compromised node tells half the cluster a transaction succeeded and the other half that it failed.
+  long: A node that keeps running but lies or sends inconsistent data, which is much harder to handle than one that simply stops.
+  prompt: '"We assume crash faults only, not Byzantine faults; write that in the threat model."'
+  contrast: "<b>vs crash fault:</b> a crashed node goes silent. A Byzantine node keeps talking but can't be trusted, so tolerating it needs more nodes and more checks."
+  related: [consensus, quorum]
+  source: Lamport, Shostak and Pease, "The Byzantine Generals Problem" (1982).
+  art:
+    kind: flow
+    h: 172
+    L: 2.2
+    nodes:
+      - {id: x, label: faulty node, x: 116, y: 10, w: 108, tone: red, anim: {preset: shake}}
+      - {id: a, label: peer A, x: 10, y: 116, w: 96}
+      - {id: b, label: peer B, x: 234, y: 116, w: 96}
+    edges:
+      - {from: x, to: a, dots: 1, dot_tone: red, label: "\"it worked\"", lx: -26, ly: 0, label_tone: ink}
+      - {from: x, to: b, dots: 1, dot_tone: red, label: "\"it failed\"", lx: 26, ly: 0, label_tone: ink}
+    notes:
+      - {x: 170, y: 166, text: "alive, but inconsistent or lying", anchor: middle, tone: red, weight: 600}
+
+- id: crdt
+  term: CRDT
+  def: A conflict-free replicated data type, a data structure whose copies can be changed independently and always merge to the same result.
+  scenario: Two people edit a shared to-do list offline. When they reconnect, both sets of changes merge automatically and both devices end up identical, whatever order the syncs happen in.
+  long: Use a data structure designed so that edits made separately on different copies can always be combined without conflicts and without a central server.
+  prompt: '"Model the shared counter as a CRDT so offline edits merge without conflicts."'
+  related: [eventual-consistency, multi-leader-replication, vector-clock]
+  source: Shapiro, Preguiça, Baquero and Zawirski (2011).
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: "copy A: +3", x: 6, y: 14, w: 104}
+      - {id: b, label: "copy B: +2", x: 6, y: 116, w: 104}
+      - {id: m, label: "both: 5", x: 226, y: 62, w: 104, h: 46, tone: accent, anim: {preset: pop}}
+    edges:
+      - {from: a, to: m, dots: 1, label: merge, ly: -10}
+      - {from: b, to: m, dots: 1, label: merge, ly: 18}
+    notes:
+      - {x: 170, y: 166, text: "any merge order, same result", anchor: middle, tone: ink, weight: 600}

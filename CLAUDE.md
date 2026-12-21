@@ -12,7 +12,8 @@ An Anki deck of general software engineering vocabulary, so the owner can ask pe
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
-| `.github/workflows/release.yml` | Builds on every push; a `v*` tag publishes a GitHub Release with the `.apkg`. |
+| `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
+| `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 
 ## Commands
 
@@ -22,7 +23,7 @@ python build.py 1.0                                   # -> dist/speak-engineer-v
 python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
 ```
 
-Release: `git tag vX.Y && git push origin vX.Y`, or create a GitHub Release named `vX.Y` (e.g. `gh api repos/henrythach/speak-engineer/releases -f tag_name=vX.Y -f target_commitish=main -f name="Speak Engineer vX.Y"`); the workflow attaches the `.apkg` either way. Never commit `.apkg` files; `dist/` is ignored.
+Release: bump the number in `VERSION` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
 
 ## Update-safety rules (do not break)
 
@@ -72,4 +73,5 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
+- In `{...}` maps, a plain value with a comma is silently cut at the comma, and a bare `on:` key becomes boolean true. Quote both.
 - Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.
