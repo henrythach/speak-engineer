@@ -1,0 +1,522 @@
+category: "Motion & animation"
+words:
+
+- id: keyframe
+  term: keyframe
+  def: A point in an animation where you define an exact state; the frames between are filled in automatically.
+  scenario: You set the box at the left at 0% and at the right, rotated, at 100%. The browser works out every frame in between.
+  long: Mark the important poses at specific moments, and let the computer fill in the motion between them.
+  prompt: '"Add a keyframe at 60% where the card is slightly past its final position."'
+  related: [tweening, easing-curve, hold-frame]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: animation, shape: box, timing: ease-in-out, frames: [[0, 0], [50, 0.5, 0, 1, 1, 90], [100, 1, 0, 1, 1, 180]], marks: [{at: 0, label: "0%", tone: accent}, {at: 0.5, label: "50%", tone: accent}, {at: 1, label: "100%", tone: accent}], note: "you set these 3; the rest is filled in"}
+
+- id: tweening
+  term: tweening (in-betweening)
+  def: Generating the in-between frames that move smoothly from one keyframe to the next.
+  scenario: You only draw the ball at the top and at the bottom; the software creates the 20 frames in between.
+  long: Let the computer calculate all the frames between two set states so the motion is smooth.
+  prompt: '"Tween the progress value from 0 to 100 over 400 ms."'
+  related: [keyframe, easing-curve, lerp]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: dot, x: 60, y: 70, r: 14, tone: ink}
+      - {p: dot, x: 100, y: 70, r: 14, tone: accent, anim: {preset: fadein, at: 0.1}}
+      - {p: dot, x: 140, y: 70, r: 14, tone: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: dot, x: 180, y: 70, r: 14, tone: accent, anim: {preset: fadein, at: 0.3}}
+      - {p: dot, x: 220, y: 70, r: 14, tone: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: dot, x: 260, y: 70, r: 14, tone: ink}
+      - {p: text, x: 60, y: 112, label: key, tone: ink, anchor: middle}
+      - {p: text, x: 160, y: 112, label: in-betweens, tone: accent, anchor: middle}
+      - {p: text, x: 260, y: 112, label: key, tone: ink, anchor: middle}
+
+- id: duration
+  term: duration
+  def: How long an animation takes from start to finish.
+  scenario: A toggle that takes 600 ms feels sluggish; at 150 ms it feels snappy. Big panel moves can take 300 ms.
+  long: How long the motion lasts; small UI changes should be quick (100–200 ms), bigger moves a little longer.
+  prompt: '"Cut the dropdown animation duration to 150 ms."'
+  related: [easing-curve, stagger]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: "150 ms", timing: ease-out, frames: [[0, 0], [15, 1], [100, 1]]}
+      - {label: "600 ms", tone: muted, timing: ease-out, frames: [[0, 0], [60, 1], [100, 1]], note: feels sluggish}
+
+- id: stagger
+  term: stagger
+  def: Starting the same animation on several items with a small delay between each.
+  scenario: When the list appears, each row fades in 40 ms after the one above, so it ripples down instead of popping in all at once.
+  long: Animate a group one after another with a tiny offset, so the eye can follow the order.
+  prompt: '"Stagger the list items'' entrance by 30 ms each."'
+  related: [choreography, duration]
+  art:
+    kind: motion
+    L: 2.4
+    rowh: 34
+    rows:
+      - {label: row 1, shape: bar, timing: ease-out, frames: [[0, 0], [20, 0.6], [100, 0.6]]}
+      - {label: row 2, shape: bar, timing: ease-out, frames: [[0, 0], [8, 0], [28, 0.6], [100, 0.6]]}
+      - {label: row 3, shape: bar, timing: ease-out, frames: [[0, 0], [16, 0], [36, 0.6], [100, 0.6]]}
+      - {label: row 4, shape: bar, timing: ease-out, frames: [[0, 0], [24, 0], [44, 0.6], [100, 0.6]]}
+
+- id: choreography
+  term: choreography
+  def: Coordinating several animations so they play in a clear, purposeful order.
+  scenario: When a card expands, first the card grows, then its content fades in, then the close button appears, instead of everything at once.
+  long: Plan which parts move first and which follow, so a complex transition reads as one clear story.
+  prompt: '"Choreograph the expand: card grows, then content fades, then actions appear."'
+  related: [stagger, shared-element-transition, staging]
+  art:
+    kind: timeline
+    L: 3
+    tracks:
+      - {label: card grows, windows: [{from: 0.1, to: 1.0, label: "1"}]}
+      - {label: content in, windows: [{from: 0.8, to: 1.6, label: "2"}]}
+      - {label: close button, windows: [{from: 1.4, to: 2.0, label: "3"}]}
+
+- id: ease-in
+  term: ease-in
+  def: Starting slowly and speeding up toward the end.
+  scenario: A notification sliding away off-screen starts slow and accelerates out, like it's being pulled away.
+  long: The motion begins gently and gets faster; good for things leaving the screen.
+  prompt: '"Use ease-in for the exit animation."'
+  contrast: "<b>vs ease-out:</b> ease-in starts slow and ends fast (for exits). Ease-out starts fast and ends slow (for entrances)."
+  related: [ease-out, easing-curve, cubic-bezier]
+  art:
+    kind: motion
+    L: 2.2
+    rows:
+      - {label: ease-in, timing: ease-in, frames: [[0, 0], [75, 1], [100, 1]], note: "slow start, fast finish"}
+      - {label: linear, tone: muted, timing: linear, frames: [[0, 0], [75, 1], [100, 1]]}
+
+- id: ease-out
+  term: ease-out
+  def: Starting fast and slowing down to a gentle stop.
+  scenario: A dropdown menu snaps open quickly, then settles softly into place.
+  long: The motion starts quickly and decelerates at the end; it feels responsive and is the usual choice for things entering.
+  prompt: '"Use ease-out for menus opening."'
+  contrast: "<b>vs ease-in:</b> ease-out responds immediately and lands softly. Ease-in feels delayed at the start, so save it for exits."
+  related: [ease-in, easing-curve, cubic-bezier]
+  art:
+    kind: motion
+    L: 2.2
+    rows:
+      - {label: ease-out, timing: ease-out, frames: [[0, 0], [75, 1], [100, 1]], note: "fast start, soft landing"}
+      - {label: linear, tone: muted, timing: linear, frames: [[0, 0], [75, 1], [100, 1]]}
+
+- id: cubic-bezier
+  term: cubic Bézier (timing curve)
+  def: A curve defined by two control points that sets exactly how an animation speeds up and slows down.
+  scenario: The design spec says cubic-bezier(0.2, 0.8, 0.2, 1), a curve that shoots out fast and settles very gently.
+  long: A precise, custom easing written as four numbers, used when the standard ease-in or ease-out isn't quite right.
+  prompt: '"Use cubic-bezier(0.2, 0.8, 0.2, 1) for the drawer."'
+  related: [easing-curve, ease-out, ease-in]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: line, x: 60, y: 150, x2: 280, y2: 150, tone: line}
+      - {p: line, x: 60, y: 150, x2: 60, y2: 20, tone: line}
+      - {p: line, x: 60, y: 150, x2: 104, y2: 46, tone: muted, dashed: true}
+      - {p: line, x: 280, y: 20, x2: 236, y2: 20, tone: muted, dashed: true}
+      - {p: dot, x: 104, y: 46, r: 6, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 236, y: 20, r: 6, tone: accent, anim: {preset: pulse}}
+      - {p: path, d: "M60 150 C104 46 236 20 280 20", tone: accent, sw: 3}
+      - {p: text, x: 284, y: 160, label: time, tone: muted, anchor: end, size: 9}
+      - {p: text, x: 54, y: 30, label: progress, tone: muted, anchor: end, size: 9}
+
+- id: follow-through
+  term: follow-through (overlapping action)
+  def: Parts of an object keep moving and settle a little after the main body stops.
+  scenario: A character stops running, but their scarf and hair keep swinging forward for a moment before settling.
+  long: When something stops, let the loose parts lag behind and catch up, so the motion looks natural and has weight.
+  prompt: '"Add follow-through: the badge on the card should wobble briefly after the card lands."'
+  related: [overshoot, secondary-action, spring-physics]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: body, shape: box, timing: ease-out, frames: [[0, 0], [40, 0.8], [100, 0.8]]}
+      - {label: scarf, timing: ease-out, frames: [[0, 0], [45, 0.78], [55, 0.9], [68, 0.76], [80, 0.82], [100, 0.8]], note: "keeps going, then settles"}
+
+- id: secondary-action
+  term: secondary action
+  def: A smaller motion that supports the main action and adds life to it.
+  scenario: As a button is pressed (main action), a small sparkle bursts from its corner (secondary action).
+  long: Add a little extra motion that goes along with the main one, without stealing attention from it.
+  prompt: '"Add a subtle secondary action: the icon tilts as the menu opens."'
+  related: [follow-through, juice]
+  art:
+    kind: scene
+    h: 150
+    L: 2
+    els:
+      - {p: button, x: 100, y: 50, w: 140, h: 44, label: Send, anim: {preset: press}}
+      - {p: path, d: "M248 46 L258 36 M252 60 L266 60 M248 74 L258 84", tone: accent, sw: 2.5, anim: {preset: flash}}
+      - {p: text, x: 170, y: 128, label: "main: press · secondary: sparkle", tone: muted, anchor: middle}
+
+- id: arcs
+  term: arcs
+  def: Natural movement follows curved paths, not straight lines.
+  scenario: A card tossed into a folder travels along a gentle curve instead of a straight diagonal, so it feels thrown.
+  long: Move things along curves, as real objects do, rather than in perfectly straight lines.
+  prompt: '"Animate the item flying into the cart along an arc, not a straight line."'
+  related: [motion-path, easing-curve]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: path, d: "M50 140 Q170 -10 290 130", tone: accent, dashed: true}
+      - {p: line, x: 50, y: 140, x2: 290, y2: 130, tone: muted, dashed: true}
+      - {p: dot, x: 50, y: 140, r: 9, tone: accent}
+      - {p: dot, x: 98, y: 91.6, r: 9, tone: accent, anim: {preset: fadein, at: 0.12}}
+      - {p: dot, x: 146, y: 66.4, r: 9, tone: accent, anim: {preset: fadein, at: 0.24}}
+      - {p: dot, x: 194, y: 64.4, r: 9, tone: accent, anim: {preset: fadein, at: 0.36}}
+      - {p: dot, x: 242, y: 85.6, r: 9, tone: accent, anim: {preset: fadein, at: 0.48}}
+      - {p: box, x: 270, y: 128, w: 40, h: 28, fill: white, stroke: ink}
+      - {p: text, x: 170, y: 40, label: arc, tone: accent, anchor: middle}
+      - {p: text, x: 170, y: 156, label: straight, tone: muted, anchor: middle}
+
+- id: exaggeration
+  term: exaggeration
+  def: Pushing a motion further than realistic so its meaning reads instantly.
+  scenario: A wrong password doesn't just turn red; the whole field shakes side to side, like a head saying "no".
+  long: Make the motion a bit bigger or stronger than real life so the message is impossible to miss.
+  prompt: '"Exaggerate the error: shake the field 3 times by 8 px."'
+  related: [screen-shake, juice]
+  art:
+    kind: scene
+    h: 140
+    L: 1.4
+    els:
+      - {p: field, x: 80, y: 46, w: 180, h: 34, stroke: red, label: "••••••", anim: {preset: shake}}
+      - {p: text, x: 170, y: 110, label: Wrong password, tone: red, anchor: middle}
+
+- id: staging
+  term: staging
+  def: Presenting an action so it's unmistakably clear, with nothing else competing for attention.
+  scenario: When the success message appears, everything else dims and stays still, so the message is the only thing moving.
+  long: Set up the scene so the important motion is the only thing happening and the eye knows exactly where to look.
+  prompt: '"Stage the achievement: dim the page and animate only the badge."'
+  related: [choreography, focal-point]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: bars, x: 30, y: 20, w: 280, h: 130, n: 7}
+      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: "#a8a29e", stroke: none, anim: {preset: fadein, at: 0.15}}
+      - {p: check, x: 170, y: 85, r: 26, anim: {preset: pop, delay: 0.5}}
+
+- id: shared-element-transition
+  term: shared element transition
+  def: An element visibly moves and resizes from one screen to its place on the next, linking the two.
+  scenario: Tapping a photo thumbnail makes it grow smoothly into the full-screen photo, instead of the screen just cutting.
+  long: Animate the same item from its spot on the old screen to its spot on the new one, so people see how the screens connect.
+  prompt: '"Use a shared element transition from the product card image to the detail header."'
+  related: [choreography, crossfade, flip-technique]
+  art:
+    kind: scene
+    h: 200
+    L: 2.8
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 188}
+      - {p: box, x: 124, y: 120, w: 40, h: 40, fill: accent, stroke: accent, anim: {preset: move, dx: -4, dy: -96, hold: 30}}
+      - {p: box, x: 120, y: 24, w: 100, h: 70, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.7}}
+      - {p: bars, x: 124, y: 104, w: 90, h: 50, n: 3, anim: {preset: fadein, at: 0.75}}
+
+- id: crossfade
+  term: crossfade
+  def: One thing fades out while the next fades in, in the same spot.
+  scenario: Switching tabs, the old content dissolves as the new content appears in its place.
+  long: Fade the old content out while fading the new content in, so the change is smooth instead of a hard cut.
+  prompt: '"Crossfade between the chart views over 200 ms."'
+  related: [shared-element-transition, enter-and-exit-transitions]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: muted, stroke: ink, anim: {preset: fadeout, at: 0.4}}
+      - {p: bars, x: 112, y: 46, w: 116, h: 50, n: 3, anim: {preset: fadeout, at: 0.4}}
+      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: dot, x: 170, y: 75, r: 22, tone: white, anim: {preset: fadein, at: 0.4}}
+
+- id: shape-morphing
+  term: shape morphing
+  def: Smoothly transforming one shape into another.
+  scenario: The play button's triangle reshapes into two pause bars when you tap it.
+  long: Animate a shape changing into a different shape, so it's clear the two states are the same control.
+  prompt: '"Morph the hamburger icon into a close X."'
+  related: [microinteraction, tweening]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: path, d: "M150 40 L150 110 L205 75 Z", fill: accent, tone: accent, anim: {preset: fadeout, at: 0.45}}
+      - {p: box, x: 148, y: 40, w: 16, h: 70, fill: accent, stroke: none, anim: {preset: fadein, at: 0.45}}
+      - {p: box, x: 178, y: 40, w: 16, h: 70, fill: accent, stroke: none, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 170, y: 136, label: "play → pause", tone: muted, anchor: middle}
+
+- id: parallax
+  term: parallax
+  def: Background layers move slower than foreground layers when scrolling, creating depth.
+  scenario: As you scroll the landing page, the mountains in the back drift slowly while the text in front scrolls at normal speed.
+  long: Move layers at different speeds as the page scrolls, so nearer things move more and it feels three-dimensional.
+  prompt: '"Add a subtle parallax to the hero background (0.3× scroll speed)."'
+  related: [scroll-driven-animation, reduced-motion]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: background, tone: muted, shape: box, timing: ease-in-out, frames: [[0, 0.1], [50, 0.35], [100, 0.1]], note: slow}
+      - {label: foreground, shape: box, timing: ease-in-out, frames: [[0, 0.1], [50, 0.9], [100, 0.1]], note: fast}
+
+- id: enter-and-exit-transitions
+  term: enter and exit transitions
+  def: Animations that play as an element appears on screen and as it leaves.
+  scenario: A toast slides up and fades in when it appears, then slides down and fades out when it goes, instead of popping.
+  long: Give things a short appear and disappear animation so they don't just blink into existence.
+  prompt: '"Add enter and exit transitions to the toast: slide up and fade."'
+  related: [ease-in, ease-out, crossfade]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 178}
+      - {p: toast, x: 118, y: 138, w: 104, h: 28, label: Saved, anim: {preset: pull, dy: -20}}
+      - {p: text, x: 250, y: 140, label: "slides in,", tone: accent}
+      - {p: text, x: 250, y: 154, label: "slides out", tone: accent}
+
+- id: motion-path
+  term: motion path
+  def: A drawn path that an animated element follows.
+  scenario: A paper plane icon follows a loop-de-loop path across the screen after you send a message.
+  long: Make the object travel along a specific curved route that you draw, not just from A to B.
+  prompt: '"Animate the plane along a motion path with offset-path."'
+  related: [arcs, keyframe]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: path, d: "M30 130 C90 130 90 40 150 40 S 200 140 250 90 S 300 30 320 40", tone: accent, dashed: true}
+      - {p: dot, x: 30, y: 130, r: 7, tone: ink}
+      - {p: dot, x: 150, y: 40, r: 9, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 150, label: "follows the drawn line", tone: muted, anchor: middle}
+
+- id: ping-pong-loop
+  term: ping-pong loop (alternate)
+  def: An animation that plays forward, then backward, repeating, so there's no jump at the loop point.
+  scenario: A breathing "listening" dot grows and shrinks forever, smoothly, because it plays forward then reverses.
+  long: Instead of snapping back to the start, play the animation in reverse each other time so the loop is seamless.
+  prompt: '"Use animation-direction: alternate so the pulse loops without a jump."'
+  related: [keyframe, duration]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: restart, tone: muted, timing: linear, frames: [[0, 0], [99, 1], [100, 0]], note: "jumps back"}
+      - {label: alternate, timing: ease-in-out, frames: [[0, 0], [50, 1], [100, 0]], note: "smoothly reverses"}
+
+- id: fill-mode
+  term: fill mode (forwards)
+  def: Whether an element keeps its final animated state after the animation ends.
+  scenario: A panel slides in and then jumps back out of sight the moment the animation ends, because it wasn't told to keep the end state.
+  long: Tell the animation to stay at its last frame when finished, instead of snapping back to how it was before.
+  prompt: '"Set animation-fill-mode: forwards so the panel stays open."'
+  related: [keyframe, enter-and-exit-transitions]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: none, tone: red, timing: ease-out, frames: [[0, 0], [60, 0.8], [61, 0], [100, 0]], note: "snaps back at the end"}
+      - {label: forwards, timing: ease-out, frames: [[0, 0], [60, 0.8], [100, 0.8]], note: "stays where it ended"}
+
+- id: frame-rate
+  term: frame rate (fps)
+  def: How many images per second an animation or screen shows.
+  scenario: At 60 fps, a scrolling list looks smooth. When it drops to 20 fps, you can see it step.
+  long: How many times per second the picture updates; higher looks smoother.
+  prompt: '"Keep the canvas animation at a steady 60 fps."'
+  related: [frame-budget, jank, delta-time]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: 60 fps, timing: steps(30), frames: [[0, 0], [100, 1]]}
+      - {label: 8 fps, tone: muted, timing: steps(4), frames: [[0, 0], [100, 1]], note: "visibly steps"}
+
+- id: reduced-motion
+  term: reduced motion
+  def: A user setting asking apps to minimize animation, which designs should respect.
+  scenario: Someone who gets dizzy from motion turns on "Reduce motion". The parallax and sliding transitions become simple fades.
+  long: When the user has asked for less motion, replace big movements with gentle fades or no animation at all.
+  prompt: '"Respect prefers-reduced-motion: swap slides for fades."'
+  related: [parallax, screen-shake]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: default
+        h: 90
+        L: 2.4
+        els:
+          - {p: dot, x: 60, y: 45, r: 20, tone: muted, anim: {preset: move, dx: 220, dy: 0, hold: 10}}
+      - kind: scene
+        title: reduce motion on
+        h: 90
+        L: 2.4
+        els:
+          - {p: dot, x: 170, y: 40, r: 20, tone: accent, anim: {preset: pulse}}
+
+- id: interruptible-animation
+  term: interruptible animation
+  def: An animation that can be reversed or redirected midway when the user changes their mind.
+  scenario: You start swiping a panel closed, change your mind halfway, and it smoothly follows your finger back open.
+  long: Let the user take over or reverse an animation at any point, instead of forcing it to finish first.
+  prompt: '"Make the drawer animation interruptible: tapping again mid-close reopens from the current spot."'
+  related: [spring-physics, direct-manipulation]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: drawer, timing: ease-in-out, frames: [[0, 0], [40, 0.6], [100, 0]], marks: [{at: 0.6, label: "changed mind", tone: accent}], note: "reverses from where it is"}
+
+- id: transform-origin
+  term: transform origin
+  def: The point an element scales or rotates around.
+  scenario: A dropdown should grow out of the button that opened it, top-left corner, not from its own center.
+  long: Set the anchor point so the element grows or spins from the right place, usually where it came from.
+  prompt: '"Set transform-origin to top left so the menu grows from the button."'
+  related: [keyframe, shared-element-transition]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: from center
+        h: 160
+        L: 2.4
+        els:
+          - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: ink, anim: {preset: pop}}
+      - kind: scene
+        title: from the button
+        h: 160
+        L: 2.4
+        els:
+          - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: grow}}
+
+- id: compositor-friendly-properties
+  term: compositor-friendly properties (transform, opacity)
+  def: Properties the browser can animate cheaply on the GPU without recalculating layout.
+  scenario: 'Animating "left" makes the browser redo the layout every frame and the motion stutters. Animating "transform: translateX" stays smooth.'
+  long: Animate only transform and opacity when you can, because changing size or position properties forces expensive layout work every frame.
+  prompt: '"Animate transform and opacity only; don''t animate top/left or height."'
+  related: [jank, frame-budget, flip-technique]
+  art:
+    kind: motion
+    L: 2.4
+    rows:
+      - {label: "top / left", tone: red, timing: "steps(6)", frames: [[0, 0], [100, 1]], note: "relayout every frame"}
+      - {label: transform, timing: linear, frames: [[0, 0], [100, 1]], note: "GPU, smooth"}
+
+- id: flip-technique
+  term: FLIP technique
+  def: Animate layout changes cheaply by measuring First and Last positions, Inverting the difference, then Playing to zero.
+  scenario: When a list re-sorts, each row jumps to its new spot, gets transformed back to where it was, then animates smoothly to its new place.
+  long: Let the layout change instantly, then use a transform to make it look like it started at the old position and slide it to the new one.
+  prompt: '"Use FLIP to animate the reordering of the grid."'
+  source: Paul Lewis (2015)
+  related: [compositor-friendly-properties, shared-element-transition]
+  art:
+    kind: timeline
+    L: 4
+    rowh: 48
+    tracks:
+      - {label: First, kind: tick, dots: [0.4], labels: [{t: 0.4, text: measure old}]}
+      - {label: Last, kind: tick, dots: [1.2], labels: [{t: 1.2, text: measure new}]}
+      - {label: Invert, kind: tick, tone: accent, dots: [1.8], labels: [{t: 1.8, text: transform back}]}
+      - {label: Play, windows: [{from: 2.2, to: 3.6, label: animate to 0}]}
+
+- id: scroll-driven-animation
+  term: scroll-driven animation
+  def: An animation whose progress is tied to scroll position instead of time.
+  scenario: A reading progress bar at the top fills from 0 to 100% as you scroll from the start to the end of the article.
+  long: Instead of playing over a set time, the animation moves forward and backward exactly as the user scrolls.
+  prompt: '"Make the header shrink as a scroll-driven animation over the first 200 px."'
+  related: [parallax, reduced-motion]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: phone, x: 110, y: 6, w: 120, h: 178}
+      - {p: box, x: 120, y: 22, w: 100, h: 6, fill: muted, stroke: none}
+      - {p: box, x: 120, y: 22, w: 100, h: 6, fill: accent, stroke: none, anim: {preset: grow}}
+      - {p: bars, x: 124, y: 50, w: 92, h: 116, n: 8, anim: {preset: move, dx: 0, dy: -12, hold: 15, ease: linear}}
+      - {p: text, x: 244, y: 30, label: "fills as", tone: accent}
+      - {p: text, x: 244, y: 44, label: "you scroll", tone: accent}
+
+- id: onion-skinning
+  term: onion skinning
+  def: Showing faint copies of the previous and next frames while editing an animation.
+  scenario: While drawing frame 5, animators see ghosted frames 4 and 6, so they can space the motion evenly.
+  long: Overlay see-through versions of nearby frames so you can judge how the motion flows between them.
+  prompt: '"Turn on onion skinning to check the spacing of the jump."'
+  related: [keyframe, tweening]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: dot, x: 90, y: 80, r: 18, tone: "#dbe6fd"}
+      - {p: dot, x: 130, y: 64, r: 18, tone: "#93b4f8"}
+      - {p: dot, x: 170, y: 56, r: 18, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 210, y: 64, r: 18, tone: "#93b4f8"}
+      - {p: dot, x: 250, y: 80, r: 18, tone: "#dbe6fd"}
+      - {p: text, x: 170, y: 120, label: "current frame + ghosts", tone: muted, anchor: middle}
+
+- id: damping
+  term: damping
+  def: How quickly a spring's bouncing dies down.
+  scenario: With low damping, a panel bounces five times before settling. With high damping, it glides in and stops with no bounce.
+  long: The setting that controls how much a spring animation wobbles; more damping means fewer, smaller bounces.
+  prompt: '"Increase the spring damping; the modal bounces too much."'
+  related: [spring-physics, overshoot]
+  art:
+    kind: motion
+    L: 2.6
+    rows:
+      - {label: low damping, tone: muted, timing: ease-out, frames: [[0, 0], [20, 1], [30, 0.6], [40, 0.9], [50, 0.7], [60, 0.85], [70, 0.77], [85, 0.8], [100, 0.8]], note: wobbly}
+      - {label: high damping, timing: ease-out, frames: [[0, 0], [35, 0.8], [100, 0.8]], note: settles at once}
+
+- id: hold-frame
+  term: hold (hold frame)
+  def: A deliberate pause where nothing moves, to let a moment register.
+  scenario: The checkmark draws in, holds still for 400 ms, then the dialog closes, so the user actually sees the success.
+  long: Pause on an important pose for a beat before moving on, so the viewer has time to notice it.
+  prompt: '"Hold the success state for 600 ms before closing."'
+  related: [hitstop, keyframe, choreography]
+  art:
+    kind: timeline
+    L: 3
+    tracks:
+      - {label: check draws, windows: [{from: 0.2, to: 0.8, tone: muted}]}
+      - {label: hold, windows: [{from: 0.8, to: 1.8, label: "nothing moves"}]}
+      - {label: close, windows: [{from: 1.8, to: 2.4, tone: muted}]}
