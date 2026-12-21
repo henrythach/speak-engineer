@@ -1,0 +1,726 @@
+category: "Resilience & failure handling"
+words:
+
+- id: graceful-degradation
+  term: graceful degradation
+  def: When a part of the system breaks, keep the core working with less, instead of failing completely.
+  scenario: The recommendations service is down, so the product page shows without the "You may also like" row, and checkout still works.
+  long: If one of the nice-to-have parts fails, hide or simplify that part and keep the main thing working rather than showing an error page.
+  prompt: '"Make the product page degrade gracefully when recommendations time out: hide the row, keep checkout."'
+  related: [fallback, kill-switch, load-shedding]
+  art:
+    kind: scene
+    h: 180
+    L: 4
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 160, label: product page}
+      - {p: box, x: 84, y: 36, w: 172, h: 34, fill: muted, stroke: line}
+      - {p: text, x: 94, y: 57, label: Product photo + price, tone: ink, size: 10}
+      - {p: box, x: 84, y: 78, w: 172, h: 38, fill: accent, stroke: accent, label: You may also like, size: 10, anim: {preset: fadeout, at: 0.4}}
+      - {p: box, x: 84, y: 78, w: 172, h: 38, fill: none, stroke: line, dashed: true, label: "(hidden, service down)", size: 9.5, anim: {preset: fadein, at: 0.45}}
+      - {p: button, x: 84, y: 126, w: 172, h: 30, label: Checkout still works, size: 11}
+
+- id: fail-fast
+  term: fail fast
+  def: Stop and report a problem the moment you detect it, instead of limping on or waiting.
+  scenario: The service checks its config at startup, sees the database URL is missing, and exits with a clear error before taking any traffic.
+  long: As soon as something is clearly wrong, error out immediately with a clear message, rather than carrying on and failing later in a confusing way.
+  prompt: '"Fail fast if API_KEY is missing: validate config at startup and exit with a clear message."'
+  related: [timeout, circuit-breaker, crash-only-software]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: limp along, windows: [{from: 0.3, to: 5.0, label: "running half-broken...", tone: muted}]}
+      - {label: fails late, kind: cross, dots: [5.3], labels: [{t: 5.0, text: confusing error}]}
+      - {label: fail fast, kind: cross, dots: [0.5], labels: [{t: 0.9, text: clear error}]}
+
+- id: fail-open-vs-fail-closed
+  term: fail open vs fail closed
+  def: Deciding, when a check itself breaks, whether to let everything through (open) or block everything (closed).
+  scenario: The permission service is unreachable. Should the door let everyone in so the app keeps working, or lock everyone out so nothing leaks?
+  long: If the thing that decides yes or no is down, do we default to yes and stay available, or default to no and stay safe?
+  prompt: '"If the rate limiter''s store is unreachable, fail open; if the auth service is unreachable, fail closed."'
+  contrast: "<b>Fail open</b> (fail-safe for availability) lets traffic through when the check is down. <b>Fail closed</b> (fail-secure) blocks it. Pick per check: auth usually fails closed."
+  related: [graceful-degradation, fallback]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: flow
+        title: fail open
+        h: 170
+        L: 2
+        nodes:
+          - {id: rq, label: request, x: 6, y: 55, w: 90, h: 60, size: 20}
+          - {id: ck, label: "check\ndown", x: 125, y: 55, w: 90, h: 60, size: 20, tone: red, dashed: true}
+          - {id: ap, label: app, x: 244, y: 55, w: 90, h: 60, size: 20, tone: accent}
+        edges:
+          - {from: rq, to: ck, dots: 1}
+          - {from: ck, to: ap, dots: 1}
+        notes:
+          - {x: 170, y: 155, text: let through, size: 22, anchor: middle, tone: ink}
+      - kind: flow
+        title: fail closed
+        h: 170
+        L: 2
+        nodes:
+          - {id: rq, label: request, x: 6, y: 55, w: 90, h: 60, size: 20}
+          - {id: ck, label: "check\ndown", x: 125, y: 55, w: 90, h: 60, size: 20, tone: red, dashed: true}
+          - {id: ap, label: app, x: 244, y: 55, w: 90, h: 60, size: 20}
+        edges:
+          - {from: rq, to: ck, dots: 1}
+          - {from: ck, to: ap, blocked: true}
+        notes:
+          - {x: 170, y: 155, text: blocked, size: 22, anchor: middle, tone: red}
+
+- id: retry
+  term: retry
+  def: Try a failed operation again, because many failures are brief and go away on their own.
+  scenario: The upload fails with a network blip. The app quietly tries again a moment later and it goes through.
+  long: If the call fails for a reason that's probably temporary, wait a little and send it again, a limited number of times.
+  prompt: '"Retry the upload up to 3 times on network errors and 503s, but not on 400s."'
+  related: [exponential-backoff, idempotency-key, retry-storm]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: attempt fails, kind: cross, dots: [0.5, 1.8]}
+      - {label: wait, windows: [{from: 0.6, to: 1.7, label: wait}, {from: 1.9, to: 3.0, label: wait}], tone: muted}
+      - {label: attempt ok, kind: check, tone: green, dots: [3.1], labels: [{t: 3.1, text: try 3 works}]}
+
+- id: exponential-backoff
+  term: exponential backoff
+  def: Wait longer after each failed retry, usually doubling the delay each time.
+  scenario: The first retry waits 1 second, the next 2, then 4, then 8, so a struggling server gets more and more room to recover.
+  long: Don't retry at a fixed fast pace; make each wait twice as long as the last so you back off from a service that's in trouble.
+  prompt: '"Use exponential backoff for retries: start at 200 ms, double each time, cap at 10 s."'
+  related: [retry, jitter, retry-budget]
+  source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularised the idea.
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: tries, kind: cross, dots: [0.2, 0.6, 1.4, 3.0], labels: [{t: 5.4, text: then success}]}
+      - {label: waits, windows: [{from: 0.25, to: 0.55, label: 1}, {from: 0.65, to: 1.35, label: 2}, {from: 1.45, to: 2.95, label: 4}, {from: 3.05, to: 5.9, label: 8 s}]}
+      - {label: ok, kind: check, tone: green, dots: [5.95]}
+
+- id: jitter
+  term: jitter
+  def: Random variation added to retry or schedule times so many clients don't all act at the same instant.
+  scenario: Instead of every client retrying exactly 2 seconds later, each waits somewhere between 1 and 3 seconds, so the retries spread out.
+  long: Add a bit of randomness to the delay so all the clients that failed together don't come back together in one big spike.
+  prompt: '"Add full jitter to the backoff: wait a random time between 0 and the current delay."'
+  related: [exponential-backoff, thundering-herd]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: chart
+        title: same delay, spikes
+        h: 170
+        values: [0, 10, 0, 0, 10, 0, 0, 10, 0]
+        max: 11
+        limit: 5
+        limit_label: ""
+      - kind: chart
+        title: with jitter, spread out
+        h: 170
+        tone: accent
+        values: [3, 3.5, 3, 3.6, 3.2, 3.4, 3, 3.5, 3.3]
+        max: 11
+        limit: 5
+        limit_label: ""
+
+- id: retry-budget
+  term: retry budget
+  def: A cap on how many retries a client may send, usually as a share of normal traffic.
+  scenario: Retries may add at most 10% on top of normal requests. When the backend falls over, clients stop piling on extra attempts.
+  long: Limit retries overall, not just per request, so that when things are broken we don't multiply the load with retries.
+  prompt: '"Add a retry budget: retries may not exceed 10% of requests over the last minute."'
+  contrast: "<b>vs max attempts:</b> max attempts limits one request. A retry budget limits retries across all requests, so a big outage can't triple the load."
+  related: [retry-storm, exponential-backoff, retry]
+  art:
+    kind: chart
+    h: 150
+    L: 3
+    values: [1, 2, 4, 6, 6, 6, 6, 6]
+    highlight: [3, 4, 5, 6, 7]
+    max: 10
+    limit: 6
+    limit_label: "retry budget: 10% of traffic"
+    limit_at: start
+    stagger: 0.15
+    xlabel: retries per second as the outage grows
+
+- id: timeout
+  term: timeout
+  def: A limit on how long to wait for something before giving up.
+  scenario: The payment call usually answers in 200 ms. After 2 seconds with no answer, the app stops waiting and shows an error.
+  long: Don't wait forever for the other side; if it hasn't answered within a set time, give up and handle it as a failure.
+  prompt: '"Put a 2-second timeout on the pricing API call and fall back to the cached price."'
+  related: [deadline-propagation, fail-fast, fallback]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 48
+    tracks:
+      - {label: waiting, windows: [{from: 0.3, to: 3.3, label: 2 s limit}]}
+      - {label: answer, kind: tick, tone: muted, dots: [], labels: [{t: 3.0, text: no answer yet}]}
+      - {label: give up, kind: cross, dots: [3.3]}
+
+- id: deadline-propagation
+  term: deadline propagation
+  def: Passing the remaining time budget along with a request, so every downstream call knows when to stop.
+  scenario: The user gave the request 1 second. Service A spends 300 ms, then tells B it has 700 ms left; B tells C it has 400 ms.
+  long: Send along how much time is left so services further down don't keep working on something the caller has already given up on.
+  prompt: '"Propagate the deadline through the context so downstream calls stop when the user''s request times out."'
+  contrast: "<b>vs timeout:</b> a timeout is one hop's own limit. Deadline propagation shares one end time across the whole chain of calls."
+  related: [timeout, cascading-failure]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: u, label: user, x: 6, y: 40, w: 60, tone: accent}
+      - {id: a, label: A, x: 96, y: 40, w: 60}
+      - {id: b, label: B, x: 186, y: 40, w: 60}
+      - {id: c, label: C, x: 276, y: 40, w: 60}
+    edges:
+      - {from: u, to: a, dots: 1}
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+    notes:
+      - {x: 81, y: 108, text: 1000 ms, anchor: middle, tone: accent, weight: 700}
+      - {x: 171, y: 108, text: 700 ms left, anchor: middle, tone: accent, weight: 700}
+      - {x: 261, y: 108, text: 400 ms left, anchor: middle, tone: accent, weight: 700}
+      - {x: 170, y: 130, text: every hop knows when to stop, anchor: middle}
+
+- id: circuit-breaker
+  term: circuit breaker
+  def: A switch in front of a failing dependency that stops calling it for a while after too many errors, then tests it again.
+  scenario: The shipping-rates API has failed 20 times in a row. For the next 30 seconds the app doesn't even try it, then lets one test call through.
+  long: If a service keeps failing, stop sending it requests for a bit and fail immediately instead; after a pause, try one request to see if it's back.
+  prompt: '"Wrap the shipping API in a circuit breaker: open after 5 failures in 10 s, half-open after 30 s."'
+  related: [fail-fast, fallback, retry-storm]
+  source: Popularised by Michael Nygard, Release It! (2007).
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: cl, label: "closed\ncalls flow", x: 10, y: 14, w: 96, h: 44}
+      - {id: op, label: "open\nfail fast", x: 234, y: 14, w: 96, h: 44, tone: red}
+      - {id: hf, label: "half-open\none test call", x: 112, y: 118, w: 116, h: 44, tone: accent}
+    edges:
+      - {from: cl, to: op, dots: 1, label: too many errors}
+      - {from: op, to: hf, dots: 1, label: after cooldown, lx: 46, ly: 0}
+      - {from: hf, to: cl, dots: 1, label: test ok, lx: -30, ly: 0}
+
+- id: bulkhead
+  term: bulkhead
+  def: Split resources into separate pools so one overloaded part can't use up everything and sink the rest.
+  scenario: The slow reports feature has its own 10 connections. When it jams, it uses up only those, and login and checkout keep theirs.
+  long: Give each feature its own limited share of threads or connections, so if one gets stuck it can't drain the capacity everything else needs.
+  prompt: '"Bulkhead the report exports: give them their own worker pool of 4 so they can''t starve the API."'
+  related: [blast-radius, cascading-failure, load-shedding]
+  source: Named after the watertight walls in a ship's hull; popularised by Michael Nygard, Release It! (2007).
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: path, d: "M20 40 L320 40 L300 120 L40 120 Z", tone: ink, sw: 2.5}
+      - {p: line, x: 95, y: 40, x2: 90, y2: 120, tone: ink, sw: 2.5}
+      - {p: line, x: 170, y: 40, x2: 170, y2: 120, tone: ink, sw: 2.5}
+      - {p: line, x: 245, y: 40, x2: 250, y2: 120, tone: ink, sw: 2.5}
+      - {p: path, d: "M97 70 L168 70 L168 118 L92 118 Z", tone: red, fill: red, sw: 0, anim: {preset: pulse}}
+      - {p: text, x: 58, y: 86, label: login, anchor: middle, tone: ink}
+      - {p: text, x: 132, y: 62, label: reports, anchor: middle, tone: red}
+      - {p: text, x: 208, y: 86, label: search, anchor: middle, tone: ink}
+      - {p: text, x: 280, y: 86, label: checkout, anchor: middle, tone: ink}
+      - {p: text, x: 170, y: 150, label: one compartment floods; the rest stay dry, anchor: middle, tone: muted}
+
+- id: fallback
+  term: fallback
+  def: A simpler backup answer used when the normal way of getting a result fails.
+  scenario: The live exchange-rate service doesn't answer, so the app shows yesterday's rate with a small "last updated" note.
+  long: If the main source fails, use a second-best answer instead, like a cached value or a sensible default, rather than an error.
+  prompt: '"If the avatar service fails, fall back to the user''s initials."'
+  contrast: "<b>vs failover:</b> failover switches to an equal copy and gives the same answer. A fallback gives a lesser answer (cached, default, simpler)."
+  related: [graceful-degradation, failover, timeout]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: ap, label: app, x: 14, y: 64, w: 80, tone: accent}
+      - {id: pr, label: live rates, x: 230, y: 16, w: 96, tone: red}
+      - {id: fb, label: "cached rate\n(yesterday)", x: 230, y: 112, w: 96, h: 44}
+    edges:
+      - {from: ap, to: pr, blocked: true}
+      - {from: ap, to: fb, dots: 2, tone: accent, label: fallback, ly: 16}
+
+- id: load-shedding
+  term: load shedding
+  def: Deliberately rejecting some requests when overloaded, so the ones you accept still get served well.
+  scenario: Traffic triples. The server quickly answers "try again later" to the extra requests instead of getting slow for everyone.
+  long: When there's more work than we can handle, turn some away early and fast, so we don't slow down and fail on all of it.
+  prompt: '"Shed load when the queue is over 500: return 503 with Retry-After, and drop low-priority traffic first."'
+  contrast: "<b>vs backpressure:</b> load shedding drops the extra work. Backpressure asks the sender to slow down."
+  related: [backpressure, graceful-degradation, bulkhead]
+  art:
+    kind: flow
+    h: 170
+    L: 1.6
+    nodes:
+      - {id: in, label: "3x traffic", x: 6, y: 64, w: 80, tone: accent}
+      - {id: gt, label: "at\ncapacity?", x: 126, y: 60, w: 80, h: 48}
+      - {id: ok, label: served fast, x: 246, y: 16, w: 88, tone: accent}
+      - {id: no, label: "503, later", x: 246, y: 112, w: 88, tone: red}
+    edges:
+      - {from: in, to: gt, dots: 4}
+      - {from: gt, to: ok, dots: 2, tone: accent}
+      - {from: gt, to: no, dots: 2, dot_tone: red, tone: red}
+
+- id: backpressure
+  term: backpressure
+  def: A signal from a slow consumer telling the producer to slow down, so work doesn't pile up without limit.
+  scenario: The image resizer can handle 50 jobs a second. When its queue is full, the uploader is told to wait instead of piling on more.
+  long: When the thing downstream can't keep up, make the thing upstream slow down or pause, instead of buffering forever until memory runs out.
+  prompt: '"Add backpressure: use a bounded queue of 100 and block the producer when it''s full."'
+  related: [load-shedding, cascading-failure]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 10, y: 40, w: 80, h: 44, label: producer}
+      - {p: box, x: 130, y: 34, w: 90, h: 56, stroke: ink}
+      - {p: box, x: 138, y: 44, w: 16, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 158, y: 44, w: 16, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 178, y: 44, w: 16, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 198, y: 44, w: 16, h: 36, fill: red, stroke: red, anim: {preset: pulse}}
+      - {p: text, x: 175, y: 28, label: queue full, anchor: middle, tone: red}
+      - {p: box, x: 254, y: 40, w: 80, h: 44, label: slow consumer, size: 10}
+      - {p: arrow, x: 92, y: 62, x2: 126, y2: 62}
+      - {p: arrow, x: 222, y: 62, x2: 250, y2: 62}
+      - {p: arrow, x: 175, y: 112, x2: 52, y2: 112, tone: accent, dashed: true, anim: {preset: blink}}
+      - {p: text, x: 112, y: 134, label: '"slow down"', anchor: middle, tone: accent, size: 13}
+
+- id: thundering-herd
+  term: thundering herd
+  def: Many clients waking up or retrying at the same moment and flooding one resource all at once.
+  scenario: A popular cache entry expires at noon, and a thousand requests all miss at once and hit the database together.
+  long: Lots of things that were waiting all go for the same resource at exactly the same instant and overwhelm it.
+  prompt: '"Prevent a thundering herd on cache expiry: let only one request recompute, others wait or serve stale."'
+  related: [jitter, retry-storm, cascading-failure]
+  art:
+    kind: flow
+    h: 180
+    L: 1.8
+    nodes:
+      - {id: c1, label: client, x: 8, y: 8, w: 60, h: 22, size: 9}
+      - {id: c2, label: client, x: 8, y: 36, w: 60, h: 22, size: 9}
+      - {id: c3, label: client, x: 8, y: 64, w: 60, h: 22, size: 9}
+      - {id: c4, label: client, x: 8, y: 92, w: 60, h: 22, size: 9}
+      - {id: c5, label: client, x: 8, y: 120, w: 60, h: 22, size: 9}
+      - {id: c6, label: client, x: 8, y: 148, w: 60, h: 22, size: 9}
+      - {id: db, label: database, x: 240, y: 60, w: 90, h: 60, shape: db, tone: red, anim: {preset: shake, L: 1.8}}
+    edges:
+      - {from: c1, to: db, dots: 1, nohead: true}
+      - {from: c2, to: db, dots: 1, nohead: true}
+      - {from: c3, to: db, dots: 1, nohead: true}
+      - {from: c4, to: db, dots: 1, nohead: true}
+      - {from: c5, to: db, dots: 1, nohead: true}
+      - {from: c6, to: db, dots: 1, nohead: true}
+    notes:
+      - {x: 285, y: 150, text: all at once, anchor: middle, tone: red, weight: 700}
+
+- id: retry-storm
+  term: retry storm
+  def: Retries at several layers multiplying into far more traffic than the original requests, making an outage worse.
+  scenario: Each of three services retries 3 times. One failing call at the bottom turns into 27 calls, and the database never gets a chance to recover.
+  long: Every layer retrying on its own multiplies the load on whatever is already failing, so the retries themselves keep it down.
+  prompt: '"Avoid a retry storm: retry only at the edge, and make inner services fail fast without retrying."'
+  related: [retry-budget, thundering-herd, circuit-breaker]
+  art:
+    kind: flow
+    h: 140
+    L: 1.6
+    nodes:
+      - {id: a, label: edge, x: 6, y: 40, w: 70}
+      - {id: b, label: service, x: 96, y: 40, w: 70}
+      - {id: c, label: service, x: 186, y: 40, w: 70}
+      - {id: d, label: db, x: 276, y: 34, w: 58, h: 52, shape: db, tone: red, anim: {preset: shake, L: 1.6}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 3}
+      - {from: c, to: d, dots: 6, dot_tone: red}
+    notes:
+      - {x: 86, y: 110, text: x3, anchor: middle, tone: muted, weight: 700}
+      - {x: 176, y: 110, text: "x3 = 9", anchor: middle, tone: muted, weight: 700}
+      - {x: 266, y: 110, text: "x3 = 27", anchor: middle, tone: red, weight: 700}
+      - {x: 170, y: 132, text: "1 user request, 27 database calls", anchor: middle}
+
+- id: cascading-failure
+  term: cascading failure
+  def: One component failing pushes its load or errors onto others, which then fail too, one after another.
+  scenario: The database slows down, the API's threads all get stuck waiting on it, then the web tier's calls to the API pile up, and the whole site goes down.
+  long: A problem in one piece spreads to the things that depend on it, and then to the things that depend on those, until everything is down.
+  prompt: '"Find where a slow database could cause a cascading failure, and add timeouts and bulkheads to stop it spreading."'
+  related: [bulkhead, circuit-breaker, blast-radius]
+  art:
+    kind: scene
+    h: 130
+    L: 4
+    els:
+      - {p: box, x: 14, y: 40, w: 62, h: 40, label: db}
+      - {p: box, x: 98, y: 40, w: 62, h: 40, label: api}
+      - {p: box, x: 182, y: 40, w: 62, h: 40, label: web}
+      - {p: box, x: 266, y: 40, w: 62, h: 40, label: app}
+      - {p: arrow, x: 96, y: 60, x2: 80, y2: 60}
+      - {p: arrow, x: 180, y: 60, x2: 164, y2: 60}
+      - {p: arrow, x: 264, y: 60, x2: 248, y2: 60}
+      - {p: box, x: 14, y: 40, w: 62, h: 40, fill: red, stroke: red, label: slow, text_tone: red, anim: {preset: fadein, at: 0.1}}
+      - {p: box, x: 98, y: 40, w: 62, h: 40, fill: red, stroke: red, label: stuck, text_tone: red, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 182, y: 40, w: 62, h: 40, fill: red, stroke: red, label: stuck, text_tone: red, anim: {preset: fadein, at: 0.5}}
+      - {p: box, x: 266, y: 40, w: 62, h: 40, fill: red, stroke: red, label: down, text_tone: red, anim: {preset: fadein, at: 0.7}}
+      - {p: text, x: 170, y: 112, label: each one waits on the one before it, anchor: middle}
+
+- id: blast-radius
+  term: blast radius
+  def: How much of the system or how many users a single failure or bad change can affect.
+  scenario: The bad config went to one cell of twelve, so only about 8% of users saw errors before the rollout was stopped.
+  long: If this goes wrong, how far does the damage spread? Set things up so a mistake can only hurt a small part.
+  prompt: '"Limit the blast radius: roll the migration out to one region first and stop on errors."'
+  related: [bulkhead, single-point-of-failure, cascading-failure]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 40, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 106, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 172, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 238, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 40, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 106, y: 60, w: 56, h: 36, fill: red, stroke: red}
+      - {p: box, x: 172, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 238, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 40, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 106, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 172, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: box, x: 238, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
+      - {p: ring, x: 134, y: 78, r: 30, tone: red, anim: {preset: ripple}}
+      - {p: cross, x: 134, y: 78, r: 9}
+      - {p: text, x: 170, y: 162, label: a bad change hits 1 cell of 12, anchor: middle, tone: ink}
+
+- id: single-point-of-failure
+  term: single point of failure
+  def: One component that, if it breaks, takes the whole system down because nothing else can do its job.
+  scenario: Three web servers share load nicely, but all of them talk to one database with no replica.
+  long: There's one piece everything depends on and no backup for it, so if that one piece dies, everything stops.
+  prompt: '"List the single points of failure in this architecture and propose a fix for each."'
+  related: [redundancy, failover, blast-radius]
+  art:
+    kind: flow
+    h: 170
+    L: 2.2
+    nodes:
+      - {id: w1, label: web, x: 14, y: 12, w: 70, h: 34}
+      - {id: w2, label: web, x: 14, y: 66, w: 70, h: 34}
+      - {id: w3, label: web, x: 14, y: 120, w: 70, h: 34}
+      - {id: db, label: "the only\ndb", x: 220, y: 50, w: 96, h: 64, shape: db, tone: red, anim: {preset: pulse}}
+    edges:
+      - {from: w1, to: db, dots: 1}
+      - {from: w2, to: db, dots: 1}
+      - {from: w3, to: db, dots: 1}
+    notes:
+      - {x: 268, y: 140, text: "if this dies, all stop", anchor: middle, tone: red, weight: 700}
+
+- id: redundancy
+  term: redundancy
+  def: Having extra copies of a component so the system keeps working when one of them fails.
+  scenario: The service runs on three machines. One crashes, and the other two keep serving every request.
+  long: Run more than one of each important piece, so losing any single one doesn't take us down.
+  prompt: '"Add redundancy: run at least 3 replicas across 2 zones."'
+  related: [single-point-of-failure, failover, health-check]
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: lb, label: traffic, x: 14, y: 64, w: 80, tone: accent}
+      - {id: s1, label: copy 1, x: 230, y: 12, w: 90, h: 36}
+      - {id: s2, label: copy 2, x: 230, y: 66, w: 90, h: 36, tone: red}
+      - {id: s3, label: copy 3, x: 230, y: 120, w: 90, h: 36}
+    edges:
+      - {from: lb, to: s1, dots: 2}
+      - {from: lb, to: s2, blocked: true}
+      - {from: lb, to: s3, dots: 2}
+
+- id: failover
+  term: failover
+  def: Automatically switching to a standby copy when the primary fails.
+  scenario: The primary database stops answering health checks, and within seconds the standby is promoted and takes the writes.
+  long: When the main one dies, have the backup take over its job, ideally automatically and quickly.
+  prompt: '"Set up automatic failover to the replica and test that writes resume within 30 s."'
+  related: [redundancy, health-check, fallback]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: primary, kind: check, dots: [0.4, 1.0, 1.6]}
+      - {label: crash, kind: cross, dots: [2.1]}
+      - {label: standby, kind: check, tone: accent, dots: [2.8, 3.4, 4.0, 4.6, 5.2], windows: [{from: 2.1, to: 2.7, label: promoted}]}
+
+- id: health-check
+  term: health check
+  def: A small, regular test (often an endpoint) that tells a load balancer or monitor whether a service is working.
+  scenario: Every 10 seconds the load balancer calls /health on each server; one that fails three times stops getting traffic.
+  long: Give the service a simple way to answer "are you OK?" and have something ask it regularly and act on the answer.
+  prompt: '"Add a /health endpoint that checks the DB connection and returns 503 if it''s down."'
+  related: [liveness-probe, readiness-probe, failover]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 44, w: 90, h: 48, label: monitor}
+      - {p: server, x: 240, y: 30, w: 80, h: 76}
+      - {p: line, x: 108, y: 68, x2: 234, y2: 68, tone: line}
+      - {p: dot, x: 110, y: 68, r: 6, tone: accent, anim: {preset: move, dx: 120, hold: 40}}
+      - {p: text, x: 170, y: 58, label: GET /health, anchor: middle, tone: ink}
+      - {p: check, x: 280, y: 124, r: 10, tone: green, anim: {preset: pop}}
+      - {p: text, x: 170, y: 130, label: 200 OK, anchor: middle, tone: green, size: 12}
+
+- id: liveness-probe
+  term: liveness probe
+  def: A check that asks "is this process still alive and not stuck?", and restarts it if the answer is no.
+  scenario: A worker deadlocks and stops responding. The orchestrator notices it's failing the check and restarts the container.
+  long: Regularly check whether the process is hung or dead, and if so, kill it and start a fresh one.
+  prompt: '"Add a liveness probe that only checks the process responds, not its dependencies, so a DB outage doesn''t restart every pod."'
+  contrast: "<b>vs readiness probe:</b> liveness failing means restart me. Readiness failing means don't send me traffic yet (but don't restart me)."
+  related: [readiness-probe, health-check, let-it-crash]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: server, x: 30, y: 30, w: 80, h: 76, tone: red, anim: {preset: shake, L: 1.5}}
+      - {p: text, x: 70, y: 128, label: stuck, anchor: middle, tone: red}
+      - {p: text, x: 170, y: 52, label: "alive?", anchor: middle, tone: ink, size: 13}
+      - {p: arrow, x: 130, y: 68, x2: 210, y2: 68, tone: accent}
+      - {p: spinner, x: 270, y: 68, r: 18}
+      - {p: text, x: 270, y: 116, label: restart, anchor: middle, tone: accent, size: 12}
+
+- id: readiness-probe
+  term: readiness probe
+  def: A check that asks "can this instance take traffic right now?", and keeps traffic away until the answer is yes.
+  scenario: A new instance is still loading its cache. The load balancer waits until it reports ready before sending it requests.
+  long: Don't route users to a copy that's still starting up or temporarily overloaded; wait until it says it's ready.
+  prompt: '"Add a readiness probe that fails until the cache is warm and migrations have run."'
+  contrast: "<b>vs liveness probe:</b> readiness failing removes the instance from rotation without restarting it. Liveness failing restarts it."
+  related: [liveness-probe, health-check]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: lb, label: load balancer, x: 10, y: 56, w: 96, tone: accent}
+      - {id: r, label: ready, x: 230, y: 12, w: 100, h: 40}
+      - {id: n, label: "warming up\nnot ready", x: 230, y: 100, w: 100, h: 44, dashed: true}
+    edges:
+      - {from: lb, to: r, dots: 2}
+      - {from: lb, to: n, dashed: true, tone: muted, nohead: true}
+    notes:
+      - {x: 280, y: 156, text: no traffic until ready, anchor: middle}
+
+- id: dead-letter-queue
+  term: dead letter queue
+  def: A separate queue where messages go after they fail processing too many times, so they can be inspected later.
+  scenario: An order message fails 5 times in a row. Instead of retrying forever, it's moved aside so the rest keep flowing and someone can look at it.
+  long: After a message fails a few times, park it somewhere separate rather than retrying forever or throwing it away.
+  prompt: '"Send messages to a dead letter queue after 5 failed attempts and alert when it''s not empty."'
+  related: [poison-message, retry]
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: q, label: queue, x: 10, y: 54, w: 80, h: 56, shape: db}
+      - {id: w, label: worker, x: 130, y: 62, w: 80}
+      - {id: ok, label: done, x: 250, y: 14, w: 80, tone: accent}
+      - {id: dl, label: "dead letters\n(5 fails)", x: 240, y: 104, w: 96, h: 60, shape: db, tone: red, size: 10}
+    edges:
+      - {from: q, to: w, dots: 3}
+      - {from: w, to: ok, dots: 2}
+      - {from: w, to: dl, dots: 1, dot_tone: red, tone: red}
+
+- id: poison-message
+  term: poison message
+  def: A message that makes its consumer fail every time it's processed, so retrying it can never succeed.
+  scenario: One malformed event makes the worker crash. The worker restarts, picks up the same event, crashes again, and nothing behind it gets processed.
+  long: A bad input that always breaks the processor, so it keeps getting retried and blocks everything queued behind it.
+  prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the DLQ and continue."'
+  related: [dead-letter-queue, let-it-crash]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: "msg #42", kind: cross, dots: [0.4, 1.4, 2.4, 3.4, 4.4]}
+      - {label: restarts, kind: tick, tone: muted, dots: [0.9, 1.9, 2.9, 3.9]}
+      - {label: others, windows: [{from: 0.3, to: 4.9, label: "stuck behind #42", tone: red}]}
+
+- id: idempotency-key
+  term: idempotency key
+  def: A unique id sent with a request so that if it's retried, the server recognises it and doesn't do the work twice.
+  scenario: The pay button's request times out and the app retries. The server sees the same key and returns the first result instead of charging again.
+  long: Attach a unique id to each operation so a repeat of the same request is detected and treated as the same, not a new one.
+  prompt: '"Require an Idempotency-Key header on POST /payments and return the stored response on repeats."'
+  related: [retry, compensating-action]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: c, label: client, x: 10, y: 56, w: 76, tone: accent}
+      - {id: s, label: server, x: 134, y: 56, w: 76}
+      - {id: p, label: charged once, x: 250, y: 56, w: 84, tone: accent}
+    edges:
+      - {from: c, to: s, dots: 2}
+      - {from: s, to: p, dots: 1}
+    notes:
+      - {x: 110, y: 40, text: "key=abc, sent twice", anchor: middle, tone: accent, weight: 700}
+      - {x: 172, y: 130, text: "same key, same result", anchor: middle, tone: ink, weight: 700}
+
+- id: compensating-action
+  term: compensating action
+  def: A step that undoes the effect of an earlier completed step when a later step in the same process fails.
+  scenario: The trip booking reserved a flight and a hotel, then the car rental failed, so the system cancels the hotel and refunds the flight.
+  long: Since we can't roll back things that already happened in other systems, run explicit undo steps for them when something later fails.
+  prompt: '"Add a compensating action for each step of the booking saga so a failure cancels what''s already done."'
+  related: [idempotency-key, retry]
+  source: Garcia-Molina and Salem, Sagas (1987).
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: done, kind: check, tone: green, dots: [0.5, 1.5], labels: [{t: 0.5, text: flight}, {t: 1.5, text: hotel}]}
+      - {label: fails, kind: cross, dots: [2.5], labels: [{t: 2.5, text: car}]}
+      - {label: undo, kind: check, tone: accent, dots: [3.4, 5.2], labels: [{t: 3.4, text: cancel hotel}, {t: 5.2, text: refund flight}]}
+
+- id: chaos-engineering
+  term: chaos engineering
+  def: Deliberately injecting failures into a system to check that it copes the way you expect.
+  scenario: In a controlled experiment, the team kills a random server every hour and watches whether users notice anything.
+  long: Break things on purpose, in a controlled way, so we find the weak spots before a real outage does.
+  prompt: '"Write a chaos experiment that kills one cache node and verifies the error rate stays under 0.1%."'
+  related: [game-day, redundancy, failover]
+  source: Principles of Chaos Engineering (principlesofchaos.org), early 2010s.
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: server, x: 20, y: 24, w: 60, h: 60}
+      - {p: server, x: 96, y: 24, w: 60, h: 60}
+      - {p: server, x: 172, y: 24, w: 60, h: 60}
+      - {p: cross, x: 126, y: 54, r: 14, anim: {preset: pop}}
+      - {p: text, x: 126, y: 106, label: killed on purpose, anchor: middle, tone: red}
+      - {p: check, x: 282, y: 54, r: 14, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 282, y: 90, label: users, anchor: middle, tone: ink}
+      - {p: text, x: 282, y: 104, label: "unaffected?", anchor: middle, tone: ink}
+      - {p: text, x: 170, y: 146, label: break it on purpose, then check, anchor: middle}
+
+- id: game-day
+  term: game day
+  def: A scheduled exercise where a team simulates an outage on purpose to practise their response.
+  scenario: Tuesday at 2 pm the team turns off the primary database in staging and practises the recovery steps while a facilitator times them.
+  long: Pick a time, break something on purpose together, and rehearse how we detect it and recover, so the real thing isn't the first time.
+  prompt: '"Draft a game day plan for losing the message broker: scenario, steps, roles and success criteria."'
+  contrast: "<b>vs chaos engineering:</b> chaos engineering is the ongoing practice (often automated). A game day is one planned, people-driven drill."
+  related: [chaos-engineering, failover]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: window, x: 150, y: 14, w: 176, h: 110, label: dashboard}
+      - {p: bars, x: 164, y: 40, w: 140, h: 40, n: 3}
+      - {p: chip, x: 164, y: 90, w: 140, h: 22, fill: red, stroke: red, label: db down (drill), size: 10, anim: {preset: blink}}
+      - {p: person, x: 30, y: 50}
+      - {p: person, x: 66, y: 50}
+      - {p: person, x: 102, y: 50}
+      - {p: text, x: 66, y: 112, label: team rehearses, anchor: middle, tone: ink}
+      - {p: text, x: 170, y: 150, label: a planned practice outage, anchor: middle}
+
+- id: kill-switch
+  term: kill switch
+  def: A flag or control that turns off a feature or integration instantly, without a deploy.
+  scenario: The new recommendations widget starts erroring after launch. Someone flips a toggle in the admin panel and it disappears within seconds.
+  long: Give us a way to switch this feature off right away in production if it misbehaves, without shipping new code.
+  prompt: '"Put the new checkout flow behind a kill switch we can flip from the config service."'
+  related: [graceful-degradation, fallback]
+  art:
+    kind: scene
+    h: 150
+    L: 4
+    els:
+      - {p: window, x: 150, y: 14, w: 176, h: 110, label: app}
+      - {p: box, x: 166, y: 40, w: 144, h: 66, fill: accent, stroke: accent, label: new feature, anim: {preset: fadeout, at: 0.5}}
+      - {p: box, x: 166, y: 40, w: 144, h: 66, fill: none, stroke: line, dashed: true, label: (off), anim: {preset: fadein, at: 0.52}}
+      - {p: toggle, x: 50, y: 58, on: true, anim: {preset: fadeout, at: 0.45}}
+      - {p: toggle, x: 50, y: 58, on: false, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 68, y: 104, label: no deploy, anchor: middle, tone: ink}
+      - {p: arrow, x: 96, y: 68, x2: 140, y2: 68, tone: accent}
+
+- id: crash-only-software
+  term: crash-only software
+  def: Software built so that crashing is the only way it stops and starting is always a recovery, with no separate clean-shutdown path.
+  scenario: The service never relies on a graceful shutdown. Kill it at any moment and on restart it replays its log and carries on safely.
+  long: Design it so pulling the plug at any time is safe and startup always knows how to recover, instead of trusting a special shutdown routine.
+  prompt: '"Make the worker crash-safe: write state atomically so killing it mid-job and restarting never corrupts data."'
+  related: [let-it-crash, fail-fast]
+  source: Candea and Fox, Crash-Only Software (2003).
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: run, label: running, x: 10, y: 14, w: 96, h: 40, tone: accent}
+      - {id: cr, label: "crash\n(= stop)", x: 234, y: 14, w: 96, h: 44, tone: red}
+      - {id: rc, label: "start\n(= recover)", x: 122, y: 116, w: 96, h: 44}
+    edges:
+      - {from: run, to: cr, dots: 1, label: any moment}
+      - {from: cr, to: rc, dots: 1}
+      - {from: rc, to: run, dots: 1}
+
+- id: let-it-crash
+  term: let it crash
+  def: Don't write defensive code for every error; let the failing process die and have a supervisor restart it in a clean state.
+  scenario: A worker hits an unexpected state. It doesn't try to patch things up; it dies, and its supervisor immediately starts a fresh one.
+  long: Instead of handling every possible weird error inside the worker, let it die and have something above it restart it from a known good state.
+  prompt: '"Use a supervisor that restarts crashed workers, up to 5 times a minute, instead of catching every exception inside them."'
+  related: [crash-only-software, liveness-probe, poison-message]
+  source: Erlang/OTP philosophy (Joe Armstrong).
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: s, label: supervisor, x: 120, y: 10, w: 100, tone: accent}
+      - {id: w1, label: worker, x: 16, y: 104, w: 80}
+      - {id: w2, label: "new worker", x: 130, y: 104, w: 80, tone: accent, anim: {preset: pop}}
+      - {id: w3, label: worker, x: 244, y: 104, w: 80}
+    edges:
+      - {from: s, to: w1}
+      - {from: s, to: w2, dots: 1, label: restart, lx: 26, ly: 0}
+      - {from: s, to: w3}

@@ -1,0 +1,726 @@
+category: "Frontend architecture"
+words:
+
+- id: component
+  term: component
+  def: A self-contained, reusable piece of UI that bundles its markup, style and behaviour behind a name.
+  scenario: The same product card appears on the home page, in search results and in the cart. It is written once and used in all three places.
+  long: Pull this chunk of the page out into its own reusable piece with its own name and inputs, instead of copy-pasting the markup everywhere.
+  prompt: '"Extract the price badge into its own component and use it in the card and the cart."'
+  related: [props, composition-over-configuration, headless-component]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: window, x: 20, y: 8, w: 300, h: 140}
+      - {p: box, x: 34, y: 32, w: 272, h: 22, fill: muted, stroke: line, label: Header, size: 10}
+      - {p: box, x: 34, y: 64, w: 84, h: 70, fill: accent, stroke: accent, label: Card, size: 12, anim: {preset: pop, delay: 0}}
+      - {p: box, x: 128, y: 64, w: 84, h: 70, fill: accent, stroke: accent, label: Card, size: 12, anim: {preset: pop, delay: 0.3}}
+      - {p: box, x: 222, y: 64, w: 84, h: 70, fill: accent, stroke: accent, label: Card, size: 12, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 170, y: 170, label: "written once, used three times", tone: accent, anchor: middle}
+
+- id: props
+  term: props (component inputs)
+  def: The values a parent passes into a component to configure what it shows, which the component reads but does not change.
+  scenario: The same Card shows "Mug" in one place and "Cap" in another, because the parent hands each one a different name and price.
+  long: The settings you hand to a reusable piece of UI from outside, like its title and price, so the same piece can show different things.
+  prompt: '"Make the card take title, price and onAdd as props instead of reading the store directly."'
+  contrast: "<b>vs state:</b> props come in from the parent and are read-only. State is owned and changed by the component itself."
+  related: [component, prop-drilling, unidirectional-data-flow]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: p, label: ProductList, x: 110, y: 12, w: 120, tone: accent}
+      - {id: a, label: Card, x: 20, y: 112, w: 110}
+      - {id: b, label: Card, x: 210, y: 112, w: 110}
+    edges:
+      - {from: p, to: a, dots: 1, label: 'name="Mug"', lx: -34, ly: 0}
+      - {from: p, to: b, dots: 1, label: 'name="Cap"', lx: 34, ly: 0}
+
+- id: lifting-state-up
+  term: lifting state up
+  def: Moving shared state to the nearest common parent so the siblings that need it read the same copy.
+  scenario: The search box and the results list each keep their own query, so they drift out of sync. You move the query into the page that contains both.
+  long: Take the value two sibling pieces both need out of each of them and keep it once in their shared parent, which passes it down to both.
+  prompt: '"Lift the selected tab state up into the page so the header and the panel agree."'
+  related: [single-source-of-truth, props, prop-drilling]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: flow
+        title: each keeps its own
+        h: 200
+        nodes:
+          - {id: s, label: "Search\nq = mug", x: 10, y: 70, w: 150, h: 70, size: 18}
+          - {id: r, label: "Results\nq = (none)", x: 180, y: 70, w: 150, h: 70, size: 18, tone: red}
+        edges: []
+      - kind: flow
+        title: lifted to parent
+        h: 200
+        L: 2
+        nodes:
+          - {id: p, label: "Page  q = mug", x: 60, y: 10, w: 220, h: 56, size: 18, tone: accent}
+          - {id: s, label: Search, x: 10, y: 130, w: 140, h: 56, size: 18}
+          - {id: r, label: Results, x: 190, y: 130, w: 140, h: 56, size: 18}
+        edges:
+          - {from: p, to: s, dots: 1, both: true}
+          - {from: p, to: r, dots: 1}
+
+- id: controlled-component
+  term: controlled component
+  def: An input whose current value lives in your state; it shows that state and reports every change back.
+  scenario: As the user types, each keystroke goes to an onChange handler, the state updates, and the field re-renders with the new value. You can also uppercase or reject input on the way.
+  long: Keep the field's value in our own state and have the field just display it, so code always knows and controls exactly what's in it.
+  prompt: '"Make the email field a controlled component so we can validate on every keystroke."'
+  contrast: "<b>vs uncontrolled component:</b> controlled means your state owns the value and the field mirrors it. Uncontrolled means the field keeps its own value and you read it when you need it."
+  related: [uncontrolled-component, single-source-of-truth, unidirectional-data-flow]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: i, label: "<input>", x: 20, y: 110, w: 100}
+      - {id: h, label: onChange, x: 120, y: 12, w: 100, shape: pill}
+      - {id: s, label: 'state "Mug"', x: 220, y: 110, w: 100, tone: accent}
+    edges:
+      - {from: i, to: h, dots: 1, label: keystroke, lx: -30}
+      - {from: h, to: s, dots: 1, label: setValue, lx: 30}
+      - {from: s, to: i, dots: 1, label: "value", ly: 16, tone: accent}
+
+- id: uncontrolled-component
+  term: uncontrolled component
+  def: An input that keeps its own value inside the DOM; your code reads it only when needed, for example on submit.
+  scenario: A simple contact form doesn't track each keystroke. When the user presses Send, the code reads the three field values once.
+  long: Let the browser field hold its own value and just grab it at the end, instead of mirroring every keystroke in our state.
+  prompt: '"Keep the file input uncontrolled and read it from a ref on submit."'
+  contrast: "<b>vs controlled component:</b> uncontrolled is simpler and lighter, but your code can't easily react to or reshape each change while the user types."
+  related: [controlled-component]
+  art:
+    kind: flow
+    h: 160
+    L: 2.6
+    nodes:
+      - {id: i, label: "<input>  mug", x: 20, y: 30, w: 130, h: 44}
+      - {id: b, label: Send, x: 220, y: 30, w: 100, h: 44, tone: accent}
+      - {id: c, label: "read value once", x: 120, y: 110, w: 120, h: 36, shape: pill}
+    edges:
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: i, dots: 1, tone: accent, dot_tone: accent}
+    notes:
+      - {x: 16, y: 96, text: field owns the value}
+
+- id: derived-state
+  term: derived state (computed value)
+  def: A value calculated from existing state whenever it's needed, instead of being stored and kept in sync by hand.
+  scenario: The cart stores its items. The item count and the total are computed from the items on every render, so they can't go stale.
+  long: Don't save the total as its own variable that we have to remember to update; work it out from the items every time.
+  prompt: '"Don''t store isEmpty and total in state; derive them from items."'
+  related: [single-source-of-truth, render-memoization]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: "items [4]", x: 20, y: 64, w: 100, tone: accent}
+      - {id: a, label: count = 4, x: 210, y: 14, w: 120, dashed: true}
+      - {id: b, label: total = $40, x: 210, y: 112, w: 120, dashed: true}
+    edges:
+      - {from: s, to: a, dots: 1, dashed: true}
+      - {from: s, to: b, dots: 1, dashed: true}
+    notes:
+      - {x: 270, y: 82, text: "computed, not stored", anchor: middle, tone: accent}
+
+- id: unidirectional-data-flow
+  term: unidirectional data flow
+  def: Data flows one way, from state down into the view; the view sends back events, never edits the state directly.
+  scenario: A button click doesn't touch the counter on screen. It sends an "increment" action, the state changes, and the view re-renders from the new state.
+  long: The screen only ever shows what's in the state, and the only way to change it is to send an event that updates the state, which then redraws the screen.
+  prompt: '"Keep data flow one-way: the child emits an event, the parent updates state."'
+  related: [single-source-of-truth, props, controlled-component]
+  art:
+    kind: flow
+    h: 180
+    L: 2.4
+    nodes:
+      - {id: s, label: State, x: 120, y: 10, w: 100, tone: accent}
+      - {id: v, label: View, x: 230, y: 120, w: 100}
+      - {id: a, label: Action, x: 10, y: 120, w: 100, shape: pill}
+    edges:
+      - {from: s, to: v, dots: 1, label: renders, lx: 28}
+      - {from: v, to: a, dots: 1, label: user clicks, ly: 16}
+      - {from: a, to: s, dots: 1, label: updates, lx: -28}
+
+- id: prop-drilling
+  term: prop drilling
+  def: Passing a value down through several layers of components that don't use it, just to reach the one that does.
+  scenario: The user object goes from App to Layout to Page to Sidebar, all untouched, only so the Avatar at the bottom can show a photo.
+  long: Threading the same value through a long chain of in-between components that only pass it along.
+  prompt: '"The theme is prop-drilled through five layers; move it into context."'
+  contrast: "<b>vs context:</b> prop drilling passes the value by hand through every layer. Context lets the deep component read it directly."
+  related: [component-context, props, lifting-state-up]
+  art:
+    kind: flow
+    h: 130
+    L: 3
+    nodes:
+      - {id: a, label: App, x: 4, y: 40, w: 56, tone: accent, size: 10}
+      - {id: b, label: Layout, x: 74, y: 40, w: 56, size: 10, sub: passes}
+      - {id: c, label: Page, x: 144, y: 40, w: 56, size: 10, sub: passes}
+      - {id: d, label: Sidebar, x: 214, y: 40, w: 56, size: 10, sub: passes}
+      - {id: e, label: Avatar, x: 280, y: 40, w: 56, tone: accent, size: 10, sub: uses it}
+    edges:
+      - {from: a, to: b, dots: 1, dur: 3}
+      - {from: b, to: c, dots: 1, dur: 3}
+      - {from: c, to: d, dots: 1, dur: 3}
+      - {from: d, to: e, dots: 1, dur: 3}
+    notes:
+      - {x: 170, y: 20, text: "user → user → user → user", anchor: middle, tone: accent}
+      - {x: 170, y: 120, text: three layers carry what they never use, anchor: middle, tone: red}
+
+- id: component-context
+  term: context (UI)
+  def: A way for a parent to provide a value that any component below it can read directly, without passing it through each layer.
+  scenario: The theme and the signed-in user are provided once at the top of the app; a deeply nested Avatar just asks for the user.
+  long: Make this value available to the whole subtree, so components deep down can grab it without every parent handing it along.
+  prompt: '"Provide the current locale through context instead of passing it as a prop everywhere."'
+  contrast: "<b>vs prop drilling:</b> context skips the middle layers. The cost is a hidden dependency, and often more re-renders when the value changes."
+  related: [prop-drilling, hooks, single-source-of-truth]
+  art:
+    kind: flow
+    h: 180
+    L: 2.2
+    nodes:
+      - {id: p, label: "Provider: user", x: 110, y: 8, w: 120, tone: accent}
+      - {id: l, label: Layout, x: 14, y: 72, w: 90, tone: muted, stroke: line}
+      - {id: s, label: Sidebar, x: 14, y: 132, w: 90, tone: muted, stroke: line}
+      - {id: v, label: Avatar, x: 236, y: 132, w: 90, tone: accent}
+    edges:
+      - {from: p, to: l, tone: line}
+      - {from: l, to: s, tone: line}
+      - {from: p, to: v, dots: 2, tone: accent, label: reads directly, lx: 34}
+
+- id: composition-over-configuration
+  term: composition over configuration
+  def: Building flexible UI by nesting small components inside each other, instead of one component with a growing list of flags.
+  scenario: The Card has twelve boolean props like showIcon and footerAlign. You replace them with Card.Header, Card.Body and Card.Footer that callers nest as they need.
+  long: Instead of adding yet another option to the big component, let callers put the pieces together themselves.
+  prompt: '"Stop adding flags to Modal; make it composable with Modal.Header, Modal.Body and Modal.Actions."'
+  related: [slots, component, headless-component]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: configuration
+        h: 220
+        els:
+          - {p: text, x: 30, y: 40, label: "<Card", tone: ink, size: 22, weight: 700}
+          - {p: text, x: 60, y: 74, label: showIcon, tone: red, size: 20}
+          - {p: text, x: 60, y: 104, label: iconPos="left", tone: red, size: 20}
+          - {p: text, x: 60, y: 134, label: hasFooter, tone: red, size: 20}
+          - {p: text, x: 60, y: 164, label: footerAlign="end", tone: red, size: 20}
+          - {p: text, x: 60, y: 194, label: "+ 8 more flags />", tone: red, size: 20, anim: {preset: blink}}
+      - kind: scene
+        title: composition
+        h: 220
+        els:
+          - {p: box, x: 30, y: 14, w: 280, h: 196, fill: white, stroke: ink}
+          - {p: box, x: 50, y: 30, w: 240, h: 44, fill: accent, stroke: accent, label: Card.Header, size: 18, anim: {preset: pop, delay: 0}}
+          - {p: box, x: 50, y: 86, w: 240, h: 58, fill: white, stroke: accent, label: Card.Body, size: 18, anim: {preset: pop, delay: 0.3}}
+          - {p: box, x: 50, y: 156, w: 240, h: 40, fill: accent, stroke: accent, label: Card.Footer, size: 18, anim: {preset: pop, delay: 0.6}}
+
+- id: slots
+  term: slots (render props)
+  def: Named openings in a component where the caller passes in their own content or render function.
+  scenario: The Dialog draws the frame, the close button and the focus handling. The caller fills its title, body and actions slots with whatever they need.
+  long: Let the component leave holes that the caller fills with their own markup, rather than the component deciding everything inside.
+  prompt: '"Give the table a slot for empty state and a render prop for each cell."'
+  related: [composition-over-configuration, headless-component]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 40, y: 10, w: 260, h: 160, fill: white, stroke: ink}
+      - {p: box, x: 56, y: 24, w: 228, h: 30, fill: none, stroke: muted, dashed: true}
+      - {p: box, x: 56, y: 66, w: 228, h: 54, fill: none, stroke: muted, dashed: true}
+      - {p: box, x: 156, y: 132, w: 128, h: 28, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 64, y: 44, label: title slot, tone: muted, size: 10}
+      - {p: text, x: 276, y: 98, label: body slot, tone: muted, size: 10, anchor: end}
+      - {p: text, x: 164, y: 150, label: actions slot, tone: muted, size: 10}
+      - {p: box, x: 56, y: 24, w: 228, h: 30, fill: accent, stroke: accent, label: "Delete project?", size: 11, anim: {preset: fadein, at: 0.2}}
+      - {p: bars, x: 64, y: 74, w: 150, h: 42, n: 3, fill: accent, anim: {preset: fadein, at: 0.4}}
+      - {p: button, x: 156, y: 132, w: 128, h: 28, label: Delete, size: 11, anim: {preset: fadein, at: 0.6}}
+
+- id: hooks
+  term: hook (composable)
+  def: A function that packages reusable stateful logic, like a subscription or a timer, so any component can use it in one line.
+  scenario: Three components each set up an online/offline listener with the same twenty lines. You move that into one useOnlineStatus function they all call.
+  long: Pull this bit of state-plus-behaviour out of the component into a reusable function that any component can plug in.
+  prompt: '"Extract the debounce-and-fetch logic into a useSearch hook."'
+  related: [effect-cleanup, component-context, component]
+  art:
+    kind: flow
+    h: 190
+    L: 2.4
+    nodes:
+      - {id: h, label: "useOnline()", x: 110, y: 10, w: 120, tone: accent, shape: pill}
+      - {id: a, label: Header, x: 6, y: 112, w: 96}
+      - {id: b, label: Chat, x: 122, y: 112, w: 96}
+      - {id: c, label: Uploader, x: 238, y: 112, w: 96}
+    edges:
+      - {from: h, to: a, dots: 1}
+      - {from: h, to: b, dots: 1}
+      - {from: h, to: c, dots: 1}
+    notes:
+      - {x: 170, y: 180, text: "same logic, one line each", anchor: middle, tone: accent}
+
+- id: effect-cleanup
+  term: effect cleanup
+  def: Undoing what a component set up (listeners, timers, subscriptions, requests) when it unmounts or before the effect runs again.
+  scenario: A chat panel subscribes to a socket. After you close it, messages still trigger updates on a component that is gone, and memory keeps growing.
+  long: When this piece of UI goes away, also unsubscribe, clear the timer and cancel the request it started, so nothing keeps running in the background.
+  prompt: '"Add effect cleanup: remove the resize listener and abort the fetch on unmount."'
+  related: [hooks]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: component, windows: [{from: 0.5, to: 3.5, label: mounted}]}
+      - {label: with cleanup, windows: [{from: 0.5, to: 3.5}], kind: check, tone: green, dots: [3.5]}
+      - {label: no cleanup, windows: [{from: 0.5, to: 6, tone: red, label: still listening}], kind: cross, dots: [4.6]}
+    axis: unmount at 3.5 s
+
+- id: render-memoization
+  term: memoization (rendering)
+  def: Remembering a component's output or a computed value and reusing it when its inputs haven't changed, to skip needless re-renders.
+  scenario: Typing in a search box re-renders the whole page, including an expensive chart whose data never changed. Memoizing the chart lets it skip the work.
+  long: If this part gets exactly the same inputs as last time, reuse the previous result instead of rendering or computing it again.
+  prompt: '"Memoize the chart so it only re-renders when its data changes."'
+  related: [derived-state, reconciliation]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: p, label: Page re-renders, x: 100, y: 10, w: 140, tone: accent, anim: {preset: pulse}}
+      - {id: a, label: SearchBox, x: 14, y: 112, w: 110}
+      - {id: b, label: "Chart (memo)", x: 216, y: 112, w: 110}
+    edges:
+      - {from: p, to: a, dots: 1, label: new props, lx: -36}
+      - {from: p, to: b, dots: 1, blocked: true, label: same props, lx: 40, label_tone: accent}
+    notes:
+      - {x: 271, y: 168, text: skipped, anchor: middle, tone: accent}
+
+- id: reconciliation
+  term: reconciliation (diffing)
+  def: How a UI framework compares the new description of the UI with the previous one and applies only the differences.
+  scenario: In a list of 200 rows, one row's text changes. The framework works out that only that one text node needs updating, and leaves the rest alone.
+  long: The framework figures out what actually changed between the old and new versions of the screen and only touches those parts.
+  prompt: '"Give list items stable keys so reconciliation doesn''t re-create every row."'
+  related: [virtual-dom, render-memoization]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: flow
+        title: before
+        h: 210
+        nodes:
+          - {id: r, label: List, x: 120, y: 10, w: 100, h: 50, size: 18}
+          - {id: a, label: A, x: 10, y: 140, w: 90, h: 50, size: 18}
+          - {id: b, label: B, x: 125, y: 140, w: 90, h: 50, size: 18}
+          - {id: c, label: C, x: 240, y: 140, w: 90, h: 50, size: 18}
+        edges:
+          - {from: r, to: a}
+          - {from: r, to: b}
+          - {from: r, to: c}
+      - kind: flow
+        title: after (1 change)
+        h: 210
+        nodes:
+          - {id: r, label: List, x: 120, y: 10, w: 100, h: 50, size: 18}
+          - {id: a, label: A, x: 10, y: 140, w: 90, h: 50, size: 18}
+          - {id: b, label: "B*", x: 125, y: 140, w: 90, h: 50, size: 18, tone: accent, stroke: accent, anim: {preset: pulse}}
+          - {id: c, label: C, x: 240, y: 140, w: 90, h: 50, size: 18}
+        edges:
+          - {from: r, to: a}
+          - {from: r, to: b, tone: accent}
+          - {from: r, to: c}
+
+- id: virtual-dom
+  term: virtual DOM
+  def: A lightweight in-memory copy of the page structure that a framework renders into first, then diffs to update the real DOM efficiently.
+  scenario: Your code describes the whole list again after every change. The framework compares that description with the last one and makes only two real DOM edits.
+  long: The framework builds a cheap model of the page in memory, compares it with the previous model, and then patches only what changed in the real page.
+  prompt: '"Explain whether this list update hits the virtual DOM diff or bypasses it with direct DOM writes."'
+  contrast: "<b>vs reconciliation:</b> the virtual DOM is the in-memory description. Reconciliation is the process of comparing two of them and applying the changes."
+  related: [reconciliation, render-memoization]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: v, label: "virtual DOM\n(objects)", x: 6, y: 40, w: 100, h: 50, tone: accent}
+      - {id: d, label: diff, x: 136, y: 45, w: 68, h: 40, shape: pill}
+      - {id: r, label: "real DOM\n2 edits", x: 234, y: 40, w: 100, h: 50}
+    edges:
+      - {from: v, to: d, dots: 2}
+      - {from: d, to: r, dots: 1}
+    notes:
+      - {x: 56, y: 116, text: cheap to rebuild, anchor: middle, tone: accent}
+      - {x: 284, y: 116, text: "slow, touch little", anchor: middle}
+
+- id: hydration
+  term: hydration
+  def: Attaching JavaScript behaviour to HTML that the server already rendered, so the static page becomes interactive.
+  scenario: The product page appears instantly from server HTML, but tapping "Add to cart" does nothing for two seconds, until the JavaScript loads and wires up the buttons.
+  long: The page arrives as ready-made HTML, then the scripts load and hook up all the click handlers and state to that existing markup.
+  prompt: '"Hydrate the header first so its menu works before the rest of the page."'
+  contrast: "<b>vs server-side rendering:</b> SSR produces the HTML so users see content fast. Hydration is the later step that makes that HTML respond to input."
+  related: [server-side-rendering, hydration-mismatch, islands-architecture]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: HTML shown, kind: check, tone: accent, dots: [0.4]}
+      - {label: JS loads, windows: [{from: 0.6, to: 3.2, label: download + run}]}
+      - {label: early click, kind: cross, dots: [1.8]}
+      - {label: later click, kind: check, tone: green, dots: [4.4]}
+      - {label: interactive, windows: [{from: 3.2, to: 6, tone: green}]}
+
+- id: hydration-mismatch
+  term: hydration mismatch
+  def: When the HTML the server rendered differs from what the client renders on first run, so the framework can't attach cleanly.
+  scenario: The server prints "Posted 2 min ago" and the browser, a minute later, renders "3 min ago". The console warns, and the text flickers or gets thrown away.
+  long: The page the server sent and the page the browser builds first don't match, usually because of time, random values or browser-only checks during render.
+  prompt: '"Fix the hydration mismatch: render the relative time only on the client."'
+  related: [hydration, server-side-rendering]
+  art:
+    kind: split
+    title_tones: [muted, red]
+    panels:
+      - kind: scene
+        title: server HTML
+        h: 170
+        els:
+          - {p: box, x: 30, y: 40, w: 280, h: 70, fill: white, stroke: ink}
+          - {p: text, x: 170, y: 84, label: Posted 2 min ago, tone: ink, size: 22, anchor: middle}
+      - kind: scene
+        title: first client render
+        h: 170
+        els:
+          - {p: box, x: 30, y: 40, w: 280, h: 70, fill: red, stroke: red}
+          - {p: text, x: 170, y: 84, label: Posted 3 min ago, tone: red, size: 22, anchor: middle}
+          - {p: cross, x: 170, y: 140, r: 14, anim: {preset: pop}}
+
+- id: server-side-rendering
+  term: server-side rendering (SSR)
+  def: Building a page's HTML on the server for each request, so the browser gets ready-to-show content.
+  scenario: A product page has to show the right stock and price on first paint and be readable by search engines, so the server renders the full HTML per request.
+  long: Have the server put together the full page with the data already in it and send that, instead of an empty shell that JavaScript fills later.
+  prompt: '"Server-side render the product page; only the reviews widget can load on the client."'
+  contrast: "<b>vs static site generation:</b> SSR builds the HTML on every request, so it can be personal and fresh. SSG builds it once at deploy time."
+  related: [hydration, static-site-generation, client-side-rendering]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: server, x: 24, y: 40, w: 64, h: 84, label: renders per request}
+      - {p: arrow, x: 100, y: 82, x2: 180, y2: 82, tone: accent}
+      - {p: text, x: 140, y: 72, label: full HTML, tone: accent, anchor: middle, size: 10}
+      - {p: window, x: 190, y: 16, w: 136, h: 136}
+      - {p: box, x: 202, y: 40, w: 112, h: 34, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.3}}
+      - {p: bars, x: 202, y: 86, w: 112, h: 54, n: 4, anim: {preset: fadein, at: 0.3}}
+
+- id: static-site-generation
+  term: static site generation (SSG)
+  def: Rendering pages to plain HTML files once at build time, then serving the same files to everyone.
+  scenario: The documentation has 400 pages that change only when someone merges an edit. They're built into HTML on deploy and served straight from a CDN.
+  long: Generate all the pages ahead of time during the build and host them as static files, so nothing is rendered when a visitor arrives.
+  prompt: '"Statically generate the blog posts at build time and rebuild on publish."'
+  contrast: "<b>vs server-side rendering:</b> SSG is fastest and cheapest but the same for everyone until the next build. SSR is fresh per request but costs server work each time."
+  related: [server-side-rendering, client-side-rendering, islands-architecture]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 14, y: 56, w: 70, h: 44, fill: accent, stroke: accent, label: build, size: 12}
+      - {p: arrow, x: 90, y: 78, x2: 118, y2: 78, tone: accent}
+      - {p: doc, x: 126, y: 24, w: 40, h: 46, anim: {preset: pop, delay: 0}}
+      - {p: doc, x: 126, y: 86, w: 40, h: 46, anim: {preset: pop, delay: 0.3}}
+      - {p: doc, x: 176, y: 55, w: 40, h: 46, anim: {preset: pop, delay: 0.6}}
+      - {p: arrow, x: 224, y: 78, x2: 252, y2: 78, tone: accent}
+      - {p: cloud, x: 260, y: 56}
+      - {p: text, x: 290, y: 116, label: CDN, tone: ink, anchor: middle}
+      - {p: text, x: 170, y: 160, label: "rendered once, served to everyone", tone: accent, anchor: middle}
+
+- id: client-side-rendering
+  term: client-side rendering (CSR)
+  def: Sending a mostly empty HTML page plus JavaScript, which then builds the whole UI in the browser.
+  scenario: An internal dashboard behind a login sends a blank page and a big script. Users see a spinner until the script fetches data and draws everything.
+  long: 'Let the browser do all the work: download the app code, fetch the data, and build the page there, instead of the server sending finished HTML.'
+  prompt: '"This admin tool can be client-side rendered; no SSR needed."'
+  related: [server-side-rendering, static-site-generation, code-splitting]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: doc, x: 20, y: 50, w: 50, h: 60, label: app.js}
+      - {p: arrow, x: 78, y: 80, x2: 110, y2: 80, tone: accent}
+      - {p: window, x: 120, y: 12, w: 200, h: 140}
+      - {p: spinner, x: 220, y: 84, r: 14, anim: {preset: fadeout, at: 0.45}}
+      - {p: box, x: 134, y: 36, w: 172, h: 30, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: bars, x: 134, y: 78, w: 172, h: 64, n: 4, anim: {preset: fadein, at: 0.55}}
+
+- id: islands-architecture
+  term: islands architecture
+  def: A mostly static HTML page with a few independent interactive widgets, each hydrated on its own.
+  scenario: A news article is plain HTML. Only the comment box and the image carousel load JavaScript, so the page stays fast.
+  long: Ship the page as static HTML and only add JavaScript to the few small parts that actually need to be interactive.
+  prompt: '"Use islands: keep the article static and hydrate only the search box and the cart button."'
+  related: [hydration, static-site-generation, progressive-enhancement]
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: window, x: 30, y: 8, w: 280, h: 150, label: static HTML}
+      - {p: bars, x: 46, y: 34, w: 150, h: 56, n: 4}
+      - {p: box, x: 210, y: 32, w: 86, h: 56, fill: accent, stroke: accent, label: carousel, size: 11, anim: {preset: pulse}}
+      - {p: bars, x: 46, y: 104, w: 130, h: 42, n: 3}
+      - {p: box, x: 190, y: 104, w: 106, h: 42, fill: accent, stroke: accent, label: comments, size: 11, anim: {preset: pulse, delay: 0.6}}
+      - {p: text, x: 170, y: 174, label: "only the blue islands load JS", tone: accent, anchor: middle}
+
+- id: code-splitting
+  term: code splitting
+  def: Breaking the JavaScript bundle into chunks that load only when the user needs them.
+  scenario: The settings page and the chart editor are rarely used but make up half the bundle. Splitting them out makes the first load twice as fast.
+  long: Don't ship all the code up front; cut it into pieces and fetch each piece only when the user goes to the part that needs it.
+  prompt: '"Code-split the admin routes so they load only when visited."'
+  contrast: "<b>vs tree shaking:</b> code splitting moves code you do need into later downloads. Tree shaking deletes code nobody uses at all."
+  related: [tree-shaking, lazy-loading, client-side-rendering]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: b, label: "app.js\n900 KB", x: 10, y: 60, w: 96, h: 50, tone: red}
+      - {id: m, label: main 300 KB, x: 196, y: 10, w: 136, tone: accent}
+      - {id: s, label: settings (later), x: 196, y: 66, w: 136, dashed: true}
+      - {id: e, label: editor (later), x: 196, y: 122, w: 136, dashed: true}
+    edges:
+      - {from: b, to: m, dots: 1}
+      - {from: b, to: s, dashed: true}
+      - {from: b, to: e, dashed: true}
+
+- id: tree-shaking
+  term: tree shaking
+  def: A build step that drops exports your code never imports, so unused library code doesn't ship.
+  scenario: You import two helpers from a date library with hundreds of functions. Only those two (and what they depend on) end up in the bundle.
+  long: Have the bundler remove every function and module that nothing actually uses, so we only ship the code we call.
+  prompt: '"Switch to named ES module imports so the icon library can be tree-shaken."'
+  contrast: "<b>vs code splitting:</b> tree shaking removes dead code entirely. Code splitting keeps used code but loads it later."
+  related: [code-splitting]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: imported library
+        lines:
+          - {w: 0.8, tone: accent}
+          - {w: 0.6, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.7, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.5, tone: accent}
+          - {w: 0.8, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.6, anim: {preset: fadeout, at: 0.4}}
+          - {w: 0.7, anim: {preset: fadeout, at: 0.4}}
+      - title: shipped bundle
+        title_tone: accent
+        lines:
+          - {w: 0.8, tone: accent}
+          - {w: 0.5, tone: accent}
+
+- id: route-guard
+  term: route guard
+  def: A check that runs before navigating to a page and redirects or blocks if the user isn't allowed there.
+  scenario: A signed-out visitor opens /settings from a bookmark. Before the page renders, they're sent to /login and returned afterwards.
+  long: Before showing this page, check whether the user is signed in (or has the right role) and send them elsewhere if not.
+  prompt: '"Add a route guard on /admin that redirects non-admins to the home page."'
+  related: [url-as-state, deep-link]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: v, label: visitor, x: 4, y: 64, w: 70}
+      - {id: g, label: "signed in?", x: 112, y: 64, w: 96, shape: pill, tone: accent}
+      - {id: s, label: /settings, x: 252, y: 12, w: 84}
+      - {id: l, label: /login, x: 252, y: 116, w: 84, tone: accent}
+    edges:
+      - {from: v, to: g, dots: 1}
+      - {from: g, to: s, blocked: true, label: no, lx: -16}
+      - {from: g, to: l, dots: 1, label: redirect, lx: -22, ly: 12, label_tone: accent}
+
+- id: url-as-state
+  term: URL as state
+  def: Keeping the user-visible state of a page (filters, tab, page number, search) in the URL so it survives reloads and can be shared.
+  scenario: A teammate sends a link to "shoes, size 9, sorted by price", and it opens the exact same filtered view. Back undoes the last filter.
+  long: Put the current filters and view settings in the address bar, so reloading, bookmarking, sharing and the back button all keep them.
+  prompt: '"Store the table filters and sort in the URL query string."'
+  related: [deep-link, single-source-of-truth, route-guard]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: field, x: 20, y: 14, w: 300, h: 30, label: "/shoes?size=9&sort=price", size: 12}
+      - {p: box, x: 20, y: 14, w: 300, h: 30, fill: none, stroke: accent, anim: {preset: pulse}}
+      - {p: chip, x: 20, y: 58, w: 70, h: 24, fill: accent, stroke: accent, label: size 9, size: 10}
+      - {p: chip, x: 98, y: 58, w: 96, h: 24, fill: accent, stroke: accent, label: "sort: price", size: 10}
+      - {p: row, x: 20, y: 94, w: 300, h: 28, fill: white}
+      - {p: row, x: 20, y: 126, w: 300, h: 28, fill: white}
+      - {p: text, x: 170, y: 174, label: "reload, share, Back: same view", tone: accent, anchor: middle}
+
+- id: headless-component
+  term: headless component
+  def: A component that provides behaviour, state and accessibility but no styling, so you supply all the visuals.
+  scenario: You need a combobox with correct keyboard handling and ARIA, but it must match your own design exactly. A headless one gives you the logic and you draw it.
+  long: A reusable piece that handles all the tricky logic like keyboard, focus and ARIA, but leaves the look entirely up to us.
+  prompt: '"Use a headless dropdown and style it with our tokens instead of overriding a themed one."'
+  related: [component, slots, design-token]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: h, label: "Combobox\nstate, keys, ARIA\n(no styles)", x: 10, y: 50, w: 130, h: 70, dashed: true}
+      - {id: a, label: Your look A, x: 210, y: 14, w: 120, tone: accent, stroke: accent}
+      - {id: b, label: Your look B, x: 210, y: 116, w: 120, tone: ink}
+    edges:
+      - {from: h, to: a, dots: 1}
+      - {from: h, to: b, dots: 1}
+
+- id: css-specificity
+  term: CSS specificity
+  def: The score browsers use to decide which CSS rule wins when several target the same element; IDs beat classes, classes beat tags.
+  scenario: 'You set .btn color to blue, but the button stays red because an older rule uses #save and an ID outranks any number of classes.'
+  long: The ranking that decides which style applies when rules conflict, based on how many IDs, classes and element names each selector uses.
+  prompt: '"Lower the specificity: replace the ID selectors and !important with single classes."'
+  related: [shadow-dom, stacking-context]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 20, y: 30, label: ".btn { blue }", tone: muted, size: 13}
+      - {p: text, x: 230, y: 30, label: "0-1-0", tone: muted, size: 13}
+      - {p: text, x: 20, y: 60, label: "nav .btn { green }", tone: muted, size: 13}
+      - {p: text, x: 230, y: 60, label: "0-1-1", tone: muted, size: 13}
+      - {p: text, x: 20, y: 90, label: "#save { red }", tone: red, size: 13, weight: 800}
+      - {p: text, x: 230, y: 90, label: "1-0-0", tone: red, size: 13, weight: 800}
+      - {p: check, x: 300, y: 86, tone: red, anim: {preset: pop}}
+      - {p: button, x: 110, y: 116, w: 120, h: 36, fill: white, stroke: red, text_tone: red, label: Save, size: 13}
+
+- id: stacking-context
+  term: stacking context
+  def: A layer group in CSS; z-index only orders elements within the same group, so a child can never rise above its parent's group.
+  scenario: A dropdown has z-index 9999 but still appears under the next section, because its parent created its own stacking context with z-index 1.
+  long: The dropdown is trapped inside its parent's layer, so raising its z-index won't help; the parent's layer is what's being ordered.
+  prompt: '"The tooltip is clipped by a stacking context; render it in a portal at the body level."'
+  related: [css-specificity, modal-dialog]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 20, y: 14, w: 180, h: 70, fill: white, stroke: ink}
+      - {p: text, x: 30, y: 32, label: "parent  z-index 1", tone: ink, size: 10}
+      - {p: box, x: 60, y: 46, w: 130, h: 96, fill: accent, stroke: accent}
+      - {p: text, x: 70, y: 64, label: "menu  z 9999", tone: ink, size: 10}
+      - {p: box, x: 110, y: 96, w: 210, h: 60, fill: muted, stroke: ink, anim: {preset: pulse}}
+      - {p: text, x: 220, y: 126, label: "next section  z 2", tone: ink, size: 10}
+      - {p: text, x: 170, y: 174, label: "9999 loses: it only counts inside its parent", tone: red, anchor: middle, size: 10}
+
+- id: progressive-enhancement
+  term: progressive enhancement
+  def: Building the core experience with basic HTML that works everywhere, then layering CSS and JavaScript improvements on top.
+  scenario: The signup form submits as a normal HTML form even if the script fails to load. With JS, it validates inline and submits without a page reload.
+  long: Make it work in the plainest way first, then add the nicer behaviour on top, so if the extras fail the basic thing still works.
+  prompt: '"Use progressive enhancement: the filter form must work without JavaScript, then enhance it to update live."'
+  source: Steve Champeon, 2003
+  related: [feature-detection, islands-architecture, semantic-html]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: box, x: 70, y: 118, w: 200, h: 36, fill: white, stroke: ink, label: "HTML: it works", size: 12, anim: {preset: pop, delay: 0}}
+      - {p: box, x: 70, y: 74, w: 200, h: 36, fill: muted, stroke: ink, label: "+ CSS: it looks good", size: 12, anim: {preset: pop, delay: 0.4}}
+      - {p: box, x: 70, y: 30, w: 200, h: 36, fill: accent, stroke: accent, label: "+ JS: it feels great", size: 12, anim: {preset: pop, delay: 0.8}}
+      - {p: text, x: 170, y: 18, label: each layer optional except the base, tone: muted, anchor: middle, size: 10}
+
+- id: feature-detection
+  term: feature detection
+  def: Checking at runtime whether the browser supports a feature before using it, instead of guessing from the browser's name.
+  scenario: If the device supports the native share sheet, the Share button opens it. If not, the same button copies the link instead.
+  long: Test whether the browser actually has this capability and choose the code path based on that, rather than checking which browser it is.
+  prompt: '"Use feature detection for the clipboard API and fall back to a text selection."'
+  contrast: "<b>vs polyfill:</b> feature detection picks a different path when something is missing. A polyfill adds the missing feature so the same code works."
+  related: [polyfill, progressive-enhancement]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: q, label: "share supported?", x: 10, y: 64, w: 130, shape: pill, tone: accent}
+      - {id: y, label: native share, x: 220, y: 12, w: 110}
+      - {id: n, label: copy link, x: 220, y: 116, w: 110}
+    edges:
+      - {from: q, to: y, dots: 1, label: "yes", ly: -8, tone: green}
+      - {from: q, to: n, dots: 1, label: "no", ly: 16}
+
+- id: polyfill
+  term: polyfill
+  def: Code that adds a missing standard feature to older browsers, so your code can use the modern API everywhere.
+  scenario: Your app uses a newer array method that one supported browser lacks. A small script defines it only where it's missing.
+  long: Add a script that fills in this missing built-in function on browsers that don't have it yet, so we don't have to write around it.
+  prompt: '"Add a polyfill for structuredClone, loaded only on browsers that lack it."'
+  source: Remy Sharp, 2009
+  related: [feature-detection, progressive-enhancement]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: window, x: 20, y: 10, w: 200, h: 150, label: older browser}
+      - {p: chip, x: 36, y: 38, w: 168, h: 26, fill: white, stroke: line, label: "fetch ✓", size: 11}
+      - {p: chip, x: 36, y: 74, w: 168, h: 26, fill: white, stroke: line, label: "Promise ✓", size: 11}
+      - {p: chip, x: 36, y: 110, w: 168, h: 26, fill: none, stroke: red, dashed: true, label: "newApi ✗", size: 11}
+      - {p: chip, x: 236, y: 110, w: 168, h: 26, fill: accent, stroke: accent, label: "newApi (polyfill)", size: 11, anim: {preset: move, dx: -200, dy: 0, hold: 30}}
+
+- id: shadow-dom
+  term: shadow DOM
+  def: A hidden, encapsulated DOM subtree attached to an element, whose styles and markup are isolated from the rest of the page.
+  scenario: 'An embeddable chat widget uses shadow DOM, so the host site''s "button { color: red }" can''t restyle it, and its CSS can''t leak out.'
+  long: Give this widget its own sealed-off inner DOM so the page's CSS can't reach in and its CSS can't leak out.
+  prompt: '"Build the widget as a web component with shadow DOM so host page styles don''t break it."'
+  related: [css-specificity, component]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: text, x: 20, y: 30, label: "page CSS: button { red }", tone: red, size: 11}
+      - {p: arrow, x: 70, y: 40, x2: 150, y2: 84, tone: red}
+      - {p: cross, x: 154, y: 90, r: 11, anim: {preset: pop}}
+      - {p: box, x: 166, y: 56, w: 160, h: 100, fill: none, stroke: accent, dashed: true}
+      - {p: text, x: 176, y: 74, label: shadow root, tone: accent, size: 10}
+      - {p: button, x: 196, y: 96, w: 100, h: 34, label: Send, size: 12}

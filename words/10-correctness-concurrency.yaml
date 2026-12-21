@@ -1,0 +1,717 @@
+category: "Correctness & concurrency"
+words:
+
+- id: race-condition
+  term: race condition
+  def: A bug where the result depends on the unlucky timing of two things running at once.
+  scenario: Two requests both read the like count as 5, both add one, and both save 6. One like is lost, but only when they arrive at nearly the same moment.
+  long: When two things run at the same time, sometimes one overwrites the other's work depending on which happens to go first, and it's hard to reproduce.
+  prompt: '"There''s a race condition in the like counter; make the increment safe when two requests overlap."'
+  contrast: "<b>vs data race:</b> a race condition is any timing-dependent wrong result, even with locks everywhere. A data race is the narrower low-level bug: unsynchronized access to the same memory, with at least one write."
+  related: [data-race, atomic-operation, check-then-act]
+  alt: Two threads both read 5 and both write 6, so the counter ends at 6 instead of 7
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: thread A, dots: [1.0, 3.0], labels: [{t: 1.0, text: read 5}, {t: 3.0, text: write 6}]}
+      - {label: thread B, tone: accent, dots: [1.6, 3.8], labels: [{t: 1.6, text: read 5}, {t: 3.8, text: write 6}]}
+      - {label: counter, kind: cross, dots: [4.2], labels: [{t: 4.2, text: "6, not 7"}]}
+
+- id: data-race
+  term: data race
+  def: Two threads touch the same memory at the same time without synchronization, and at least one of them writes.
+  scenario: One thread updates a shared settings object while another reads it, with no lock. Sometimes the reader sees half old, half new values.
+  long: Two threads are reading and writing the same variable at the same time with nothing coordinating them, so the value can be torn or garbage.
+  prompt: '"Run the tests with the thread sanitizer and fix any data race it reports."'
+  contrast: "<b>vs race condition:</b> a data race is about raw memory access without synchronization. A race condition is any bug caused by timing, which can happen even with no data race."
+  related: [race-condition, mutex, memory-barrier]
+  art:
+    kind: flow
+    h: 170
+    L: 1.6
+    nodes:
+      - {id: a, label: Thread A, sub: writes, x: 14, y: 20, w: 90}
+      - {id: b, label: Thread B, sub: reads, x: 14, y: 104, w: 90}
+      - {id: m, label: "shared\nmemory", x: 220, y: 58, w: 100, h: 48, tone: red, anim: {preset: shake, L: 1.6}}
+    edges:
+      - {from: a, to: m, dots: 2, dot_tone: red}
+      - {from: b, to: m, dots: 2}
+    notes:
+      - {x: 270, y: 130, text: no lock, tone: red, anchor: middle, weight: 700}
+
+- id: critical-section
+  term: critical section
+  def: A piece of code that only one thread may run at a time because it touches shared state.
+  scenario: The code that reads the balance, subtracts, and writes it back must never run in two threads at once. Everything else in the handler can.
+  long: These few lines that update the shared thing need to be protected so only one thread is inside them at any moment.
+  prompt: '"Keep the critical section small: only the read-modify-write of the balance should be under the lock."'
+  related: [mutex, race-condition, thread-safety]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: text, x: 215, y: 30, label: critical section, tone: accent, anchor: middle, weight: 700}
+      - {p: box, x: 150, y: 40, w: 130, h: 70, fill: accent, stroke: accent, dashed: true}
+      - {p: dot, x: 168, y: 75, r: 10, tone: accent, anim: {preset: move, dx: 94}}
+      - {p: dot, x: 40, y: 75, r: 9, tone: muted}
+      - {p: dot, x: 70, y: 75, r: 9, tone: muted}
+      - {p: dot, x: 100, y: 75, r: 9, tone: muted, anim: {preset: pulse}}
+      - {p: text, x: 70, y: 104, label: waiting, anchor: middle}
+      - {p: lock, x: 150, y: 128}
+      - {p: text, x: 166, y: 140, label: one thread at a time, tone: ink}
+
+- id: mutex
+  term: mutex
+  def: A lock that only one thread can hold at a time; others wait until it's released.
+  scenario: Thread A takes the lock on the cache and starts writing. Thread B tries to take it too and simply waits until A lets go.
+  long: Put a lock around this so only one thread can get in at once and the others wait their turn.
+  prompt: '"Guard the cache map with a mutex and release it before the network call."'
+  source: '"Mutual exclusion"; the problem was first posed and solved by Edsger Dijkstra (1965).'
+  contrast: "<b>vs semaphore:</b> a mutex lets exactly one holder in, and only the holder releases it. A semaphore lets up to N in at once."
+  related: [critical-section, semaphore, deadlock]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: a, label: Thread A, x: 14, y: 16, w: 90}
+      - {id: m, label: mutex, x: 200, y: 56, w: 110, h: 44, tone: accent}
+      - {id: b, label: Thread B, x: 14, y: 104, w: 90}
+    edges:
+      - {from: a, to: m, dots: 2, label: holds, label_tone: accent}
+      - {from: b, to: m, blocked: true, dots: 1, dot_tone: muted, label: waits, ly: 16}
+
+- id: semaphore
+  term: semaphore
+  def: A counter of permits that lets up to N threads use something at once; the rest wait for a free permit.
+  scenario: The image service can handle three uploads at a time. The fourth and fifth uploads wait until one of the three finishes.
+  long: Only let a fixed number of these run at the same time, and make the extra ones wait until a slot frees up.
+  prompt: '"Use a semaphore to cap concurrent uploads at 3."'
+  source: Edsger Dijkstra (1962-65), with operations P and V.
+  contrast: "<b>vs mutex:</b> a semaphore with N permits lets N in. A mutex is the one-at-a-time case, and only its owner may unlock it."
+  related: [mutex, starvation]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: text, x: 230, y: 30, label: 3 permits, tone: accent, anchor: middle, weight: 700}
+      - {p: box, x: 150, y: 40, w: 160, h: 66, fill: accent, stroke: accent}
+      - {p: dot, x: 185, y: 73, r: 11, tone: accent, anim: {preset: pop}}
+      - {p: dot, x: 230, y: 73, r: 11, tone: accent, anim: {preset: pop, delay: 0.2}}
+      - {p: dot, x: 275, y: 73, r: 11, tone: accent, anim: {preset: pop, delay: 0.4}}
+      - {p: dot, x: 40, y: 73, r: 10, tone: muted}
+      - {p: dot, x: 72, y: 73, r: 10, tone: muted, anim: {preset: pulse}}
+      - {p: arrow, x: 96, y: 73, x2: 140, y2: 73, tone: muted}
+      - {p: text, x: 56, y: 104, label: waiting, anchor: middle}
+      - {p: text, x: 230, y: 130, label: up to 3 at once, anchor: middle}
+
+- id: deadlock
+  term: deadlock
+  def: Two or more threads each hold something the other needs, so all of them wait forever.
+  scenario: Thread A holds the orders lock and wants the stock lock. Thread B holds the stock lock and wants the orders lock. Neither ever moves again.
+  long: The program froze because each of these two things is waiting for the other to let go first, so nobody ever continues.
+  prompt: '"Fix the deadlock by always taking the orders lock before the stock lock."'
+  source: Coffman, Elphick and Shoshani (1971) named the four conditions needed for deadlock.
+  contrast: "<b>vs livelock:</b> in a deadlock everyone is stuck waiting and nothing runs. In a livelock everyone is busy reacting to each other, but still nothing gets done."
+  related: [livelock, mutex, starvation]
+  alt: A holds lock 1 and wants lock 2; B holds lock 2 and wants lock 1, a cycle
+  art:
+    kind: flow
+    h: 170
+    L: 2
+    nodes:
+      - {id: a, label: Thread A, x: 20, y: 16, w: 90, anim: {preset: pulse}}
+      - {id: l2, label: Lock 2, x: 230, y: 16, w: 90, tone: muted}
+      - {id: l1, label: Lock 1, x: 20, y: 112, w: 90, tone: muted}
+      - {id: b, label: Thread B, x: 230, y: 112, w: 90, anim: {preset: pulse}}
+    edges:
+      - {from: l1, to: a, label: held by, lx: 26, ly: 4}
+      - {from: a, to: l2, dashed: true, tone: red, label: wants, label_tone: red}
+      - {from: l2, to: b, label: held by, lx: -26, ly: 4}
+      - {from: b, to: l1, dashed: true, tone: red, label: wants, label_tone: red, ly: 16}
+    notes:
+      - {x: 170, y: 92, text: everyone waits forever, tone: red, anchor: middle, weight: 700}
+
+- id: livelock
+  term: livelock
+  def: Threads keep reacting to each other and changing state, but none of them makes progress.
+  scenario: Two people meet in a hallway; both step left, then both step right, then both step left again, forever.
+  long: Both sides keep backing off and retrying at the exact same moment, so they keep colliding and nothing finishes, even though they're not frozen.
+  prompt: '"The two workers keep backing off in lockstep; add random jitter to break the livelock."'
+  contrast: "<b>vs deadlock:</b> a deadlocked program sits idle. A livelocked one burns CPU while going nowhere."
+  related: [deadlock, starvation]
+  art:
+    kind: motion
+    L: 1.6
+    h: 140
+    rowh: 0
+    rows:
+      - {track: false, dy: 50, timing: ease-in-out, frames: [[0, 0.25, -28], [40, 0.25, -28], [50, 0.25, 28], [90, 0.25, 28], [100, 0.25, -28]], marks: [{at: 0.5}]}
+      - {track: false, dy: 50, tone: ink, timing: ease-in-out, frames: [[0, 0.75, -28], [40, 0.75, -28], [50, 0.75, 28], [90, 0.75, 28], [100, 0.75, -28]], note: "both step aside the same way, again and again"}
+
+- id: starvation
+  term: starvation
+  def: A thread never gets the resource it needs because others keep getting it first.
+  scenario: The scheduler always picks the high-priority jobs. Low-priority reports sit in the queue for days and never run.
+  long: This one job keeps getting skipped because the others always win, so it waits forever even though the system is not stuck.
+  prompt: '"Add aging to the job queue so low-priority jobs can''t suffer starvation."'
+  related: [priority-inversion, semaphore, liveness-property]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: job A, kind: check, tone: accent, dots: [0.5, 1.7, 2.9, 4.1, 5.3]}
+      - {label: job B, kind: check, tone: accent, dots: [1.1, 2.3, 3.5, 4.7]}
+      - {label: job C, windows: [{from: 0.2, to: 5.9, tone: red, label: still waiting...}]}
+
+- id: priority-inversion
+  term: priority inversion
+  def: A high-priority task is stuck behind a low-priority one that holds a lock, while medium tasks keep running.
+  scenario: The urgent task needs a lock held by a background task. The background task never gets CPU because medium tasks keep taking it, so the urgent task waits.
+  long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps pre-empting it.
+  prompt: '"Use priority inheritance on this lock to avoid priority inversion."'
+  source: Lampson and Redell, "Experience with Processes and Monitors in Mesa" (1980).
+  related: [starvation, mutex]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: high, tone: red, dots: [1.5], windows: [{from: 1.5, to: 4.6, tone: red, label: blocked on lock}]}
+      - {label: medium, windows: [{from: 2.0, to: 4.2, tone: muted, label: keeps running}]}
+      - {label: low (lock), windows: [{from: 0.4, to: 2.0, label: holds lock}, {from: 4.2, to: 4.6}]}
+
+- id: atomic-operation
+  term: atomic operation
+  def: An operation that happens all at once from every other thread's point of view; nobody can see it half done.
+  scenario: '"count = count + 1" is really read, add, write, and another thread can sneak in between. An atomic increment does all three as one step.'
+  long: Make this update happen in one go, so no other thread can jump in between the read and the write.
+  prompt: '"Replace the counter with an atomic integer and use an atomic increment."'
+  related: [compare-and-swap, race-condition, lock-free]
+  art:
+    kind: code
+    L: 2
+    panels:
+      - title: 3 separate steps
+        title_tone: red
+        lines:
+          - {w: 0.4, tone: ink, label: read}
+          - {w: 0.55, tone: red, hl: red, label: other thread, anim: {preset: flash}}
+          - {w: 0.4, tone: ink, label: add}
+          - {w: 0.4, tone: ink, label: write}
+      - title: atomic
+        title_tone: accent
+        lines:
+          - {w: 0.4, tone: accent, hl: accent, label: one step}
+          - {gap: true}
+          - {w: 0.5}
+          - {w: 0.4}
+
+- id: compare-and-swap
+  term: compare-and-swap (CAS)
+  def: An atomic instruction that sets a value only if it still equals what you expected, and tells you whether it worked.
+  scenario: Both threads read x as 5. A says "if x is still 5, make it 6" and wins. B says "if x is still 5, make it 7", fails, re-reads 6 and tries again.
+  long: Only write the new value if nobody changed it since I read it; if someone did, tell me so I can re-read and retry.
+  prompt: '"Update the pointer with compare-and-swap in a retry loop instead of taking a lock."'
+  related: [atomic-operation, lock-free, optimistic-locking]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 16, y: 34, w: 86, h: 50, fill: white}
+      - {p: text, x: 59, y: 64, label: x = 5, tone: ink, size: 14, anchor: middle, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 59, y: 64, label: x = 6, tone: accent, size: 14, anchor: middle, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 120, y: 46, label: "A: if 5, set 6", tone: ink, size: 11}
+      - {p: check, x: 305, y: 42, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 120, y: 82, label: "B: if 5, set 7", tone: ink, size: 11}
+      - {p: cross, x: 305, y: 78, anim: {preset: fadein, at: 0.55}}
+      - {p: text, x: 120, y: 118, label: "B re-reads 6, retries", tone: accent, size: 11, anim: {preset: fadein, at: 0.75}}
+
+- id: lock-free
+  term: lock-free
+  def: A shared data structure built on atomic operations instead of locks, so a stalled thread can never block the others.
+  scenario: Three threads push onto the same queue using compare-and-swap loops. If one is paused mid-push, the other two keep going.
+  long: Make this shared queue work without any locks, so one slow or paused thread can't hold everyone else up.
+  prompt: '"Is there a lock-free queue we can use here instead of wrapping a list in a mutex?"'
+  related: [compare-and-swap, atomic-operation, mutex]
+  art:
+    kind: flow
+    h: 175
+    L: 1.8
+    nodes:
+      - {id: t1, label: Thread 1, x: 10, y: 10, w: 80, h: 34}
+      - {id: t2, label: Thread 2, x: 10, y: 62, w: 80, h: 34, tone: muted, dashed: true}
+      - {id: t3, label: Thread 3, x: 10, y: 114, w: 80, h: 34}
+      - {id: q, label: shared queue, x: 220, y: 56, w: 110, h: 46, tone: accent}
+    edges:
+      - {from: t1, to: q, dots: 2, label: CAS}
+      - {from: t2, to: q, dashed: true, label: paused, label_tone: muted}
+      - {from: t3, to: q, dots: 2, label: CAS, ly: 14}
+    notes:
+      - {x: 170, y: 168, text: "no locks: a paused thread blocks nobody", anchor: middle, size: 10}
+
+- id: memory-barrier
+  term: memory barrier
+  def: An instruction that stops the CPU or compiler from reordering memory reads and writes across it, so other threads see them in order.
+  scenario: Core A writes the data, then sets "ready". Without a barrier, core B can see "ready" first and read stale data.
+  long: Make sure the write to the data is visible to the other thread before it can see the flag that says the data is ready.
+  prompt: '"Publish the flag with release semantics so the reader can''t see it before the data."'
+  source: Also called a memory fence. Atomics with acquire/release ordering insert them for you.
+  related: [happens-before, data-race]
+  art:
+    kind: scene
+    h: 175
+    L: 3
+    els:
+      - {p: text, x: 70, y: 22, label: core A, tone: ink, anchor: middle, weight: 700}
+      - {p: text, x: 265, y: 22, label: core B, tone: ink, anchor: middle, weight: 700}
+      - {p: box, x: 20, y: 32, w: 100, h: 30, label: data = 42, size: 11}
+      - {p: line, x: 12, y: 78, x2: 140, y2: 78, tone: accent, sw: 3}
+      - {p: text, x: 146, y: 82, label: barrier, tone: accent, weight: 700}
+      - {p: box, x: 20, y: 94, w: 100, h: 30, label: ready = true, size: 11}
+      - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true}
+      - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, anim: {preset: fadein, at: 0.55}}
+
+- id: happens-before
+  term: happens-before
+  def: A guaranteed ordering between two events, so the second is certain to see the effects of the first.
+  scenario: Thread A writes x, then releases the lock. Thread B later takes the same lock, so its read of x is guaranteed to see A's write.
+  long: There needs to be something that guarantees the write in one thread is finished and visible before the other thread's read, not just likely.
+  prompt: '"What establishes the happens-before edge between the producer''s write and the consumer''s read?"'
+  source: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (1978).
+  related: [memory-barrier, linearizability, mutex]
+  art:
+    kind: flow
+    h: 175
+    L: 2
+    nodes:
+      - {id: w, label: write x, x: 20, y: 22, w: 90, h: 36}
+      - {id: r1, label: release, x: 140, y: 22, w: 80, h: 36}
+      - {id: a1, label: acquire, x: 140, y: 112, w: 80, h: 36}
+      - {id: rd, label: read x, x: 240, y: 112, w: 90, h: 36, tone: accent}
+    edges:
+      - {from: w, to: r1}
+      - {from: r1, to: a1, tone: accent, dots: 1, label: happens-before, label_tone: accent, lx: 46, ly: 4}
+      - {from: a1, to: rd}
+    notes:
+      - {x: 250, y: 44, text: thread A, weight: 700}
+      - {x: 20, y: 134, text: thread B, weight: 700}
+      - {x: 170, y: 170, text: so read x is sure to see the write, anchor: middle, size: 10}
+
+- id: linearizability
+  term: linearizability
+  def: Every operation appears to take effect at one instant between its start and its end, in an order consistent with real time.
+  scenario: A write finishes. Any read that starts after that, from any client, must return the new value; never the old one.
+  long: Once a write has completed, everyone who reads afterwards should see it, as if there were a single copy and each operation happened at one exact moment.
+  prompt: '"Does this key-value store give linearizable reads, or can a read after a write return stale data?"'
+  source: Herlihy and Wing, "Linearizability" (1990).
+  contrast: "<b>vs serializability:</b> linearizability is about single operations on one object and respects real time. Serializability is about whole transactions over many objects and only promises some serial order."
+  related: [serializability, happens-before, atomic-operation]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: client A, tone: accent, dots: [1.8], windows: [{from: 0.6, to: 2.6, label: write 1}]}
+      - {label: client B, tone: accent, dots: [3.6], windows: [{from: 3.0, to: 4.8, label: read gets 1}]}
+      - {label: takes effect, kind: tick, dots: [1.8, 3.6], labels: [{t: 1.8, text: instant}, {t: 3.6, text: instant}]}
+
+- id: serializability
+  term: serializability
+  def: Transactions that run interleaved produce the same result as if they had run one after another in some order.
+  scenario: Two transfers run at the same time, their steps mixed together. The final balances match what you'd get running one transfer fully, then the other.
+  long: Even though these transactions overlap, the end result should be the same as if they had run one at a time, so nobody sees a weird in-between mix.
+  prompt: '"Run the booking transaction at serializable isolation so two bookings can''t both take the last seat."'
+  source: Eswaran, Gray, Lorie and Traiger (1976); Papadimitriou (1979).
+  contrast: "<b>vs linearizability:</b> serializability is about multi-step transactions and any serial order. Linearizability is about single operations and real-time order."
+  related: [linearizability, optimistic-locking, pessimistic-locking]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: a, label: T1, x: 20, y: 22, w: 60, h: 30, tone: accent}
+      - {id: b, label: T2, x: 100, y: 22, w: 60, h: 30}
+      - {id: c, label: T1, x: 180, y: 22, w: 60, h: 30, tone: accent}
+      - {id: d, label: T2, x: 260, y: 22, w: 60, h: 30}
+      - {id: e, label: T1, x: 20, y: 112, w: 60, h: 30, tone: accent}
+      - {id: f, label: T1, x: 100, y: 112, w: 60, h: 30, tone: accent}
+      - {id: g, label: T2, x: 180, y: 112, w: 60, h: 30}
+      - {id: h, label: T2, x: 260, y: 112, w: 60, h: 30}
+    edges:
+      - {from: a, to: e, dashed: true, tone: muted, dots: 1}
+      - {from: c, to: f, dashed: true, tone: muted, dots: 1}
+      - {from: b, to: g, dashed: true, tone: muted, dots: 1}
+      - {from: d, to: h, dashed: true, tone: muted, dots: 1}
+    notes:
+      - {x: 20, y: 14, text: interleaved, weight: 700}
+      - {x: 20, y: 162, text: same result as one at a time, tone: accent, weight: 700}
+
+- id: invariant
+  term: invariant
+  def: A condition that must always be true about the data, before and after every operation.
+  scenario: Money moves between accounts A and B all day, but A + B must always equal 100. If it ever doesn't, something is broken.
+  long: This rule should hold no matter what operation runs, so we should check that nothing can ever leave it broken.
+  prompt: '"State the invariant for this cache in a comment and assert it after every mutation."'
+  related: [precondition, postcondition, safety-property]
+  art:
+    kind: scene
+    h: 175
+    L: 3
+    els:
+      - {p: box, x: 30, y: 20, w: 154, h: 32, fill: accent, stroke: accent, label: A 70, anim: {preset: fadein, at: 0.0}}
+      - {p: box, x: 184, y: 20, w: 66, h: 32, label: B 30, anim: {preset: fadein, at: 0.0}}
+      - {p: check, x: 286, y: 36, anim: {preset: fadein, at: 0.05}}
+      - {p: box, x: 30, y: 64, w: 88, h: 32, fill: accent, stroke: accent, label: A 40, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 118, y: 64, w: 132, h: 32, label: B 60, anim: {preset: fadein, at: 0.3}}
+      - {p: check, x: 286, y: 80, anim: {preset: fadein, at: 0.35}}
+      - {p: box, x: 30, y: 108, w: 110, h: 32, fill: accent, stroke: accent, label: A 50, anim: {preset: fadein, at: 0.6}}
+      - {p: box, x: 140, y: 108, w: 110, h: 32, label: B 50, anim: {preset: fadein, at: 0.6}}
+      - {p: check, x: 286, y: 124, anim: {preset: fadein, at: 0.65}}
+      - {p: text, x: 170, y: 166, label: A + B = 100 always, tone: accent, anchor: middle, weight: 700}
+
+- id: precondition
+  term: precondition
+  def: What must be true before a function is called; the caller's side of the deal.
+  scenario: withdraw(amount) only makes sense for an amount above zero. A call with -5 should be rejected at the door, before any work starts.
+  long: Before this function does anything, it should check that the input is something it can actually handle, and refuse otherwise.
+  prompt: '"Add precondition checks at the top of transfer(): positive amount, different accounts."'
+  source: Tony Hoare, "An Axiomatic Basis for Computer Programming" (1969); Bertrand Meyer's Design by Contract.
+  contrast: "<b>vs postcondition:</b> a precondition is what must be true going in (the caller's job). A postcondition is what the function promises coming out (the function's job)."
+  related: [postcondition, invariant]
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: c, label: "withdraw(-5)", x: 6, y: 46, w: 100, h: 44}
+      - {id: g, label: "requires\namount > 0", x: 128, y: 46, w: 92, h: 44, tone: accent}
+      - {id: b, label: body, x: 250, y: 46, w: 80, h: 44, tone: muted}
+    edges:
+      - {from: c, to: g, dots: 1}
+      - {from: g, to: b, blocked: true, dots: 1, dot_tone: red}
+    notes:
+      - {x: 170, y: 126, text: rejected before it runs, tone: red, anchor: middle, weight: 700}
+
+- id: postcondition
+  term: postcondition
+  def: What a function guarantees is true when it returns; the function's side of the deal.
+  scenario: After sort(list) returns, the list is in order and has exactly the same items as before. Callers can rely on that without checking.
+  long: When this function finishes, it should always leave things in this state, so the code that calls it can count on it.
+  prompt: '"Assert the postcondition at the end of withdraw(): balance is never negative."'
+  source: Tony Hoare (1969); Bertrand Meyer's Design by Contract.
+  contrast: "<b>vs precondition:</b> the postcondition is the promise on the way out. The precondition is the requirement on the way in."
+  related: [precondition, invariant]
+  art:
+    kind: flow
+    h: 150
+    L: 2
+    nodes:
+      - {id: b, label: body, x: 6, y: 46, w: 80, h: 44, tone: muted}
+      - {id: e, label: "ensures\nbalance >= 0", x: 116, y: 46, w: 104, h: 44, tone: accent}
+      - {id: c, label: caller, x: 250, y: 46, w: 80, h: 44, tone: green, stroke: green}
+    edges:
+      - {from: b, to: e, dots: 1}
+      - {from: e, to: c, dots: 1, dot_tone: green}
+    notes:
+      - {x: 170, y: 126, text: promised on the way out, tone: accent, anchor: middle, weight: 700}
+
+- id: safety-property
+  term: safety property
+  def: A guarantee that something bad never happens, at any point in any run.
+  scenario: "However the threads interleave, two of them must never hold the lock at the same time. One counterexample run breaks it."
+  long: There's a rule that must hold at every single moment, like never two owners, and one bad moment is enough to be wrong.
+  prompt: '"Write a test for the safety property: no two workers ever process the same job."'
+  source: Leslie Lamport (1977); formalized by Alpern and Schneider (1985).
+  contrast: "<b>vs liveness:</b> safety says nothing bad ever happens (a broken run shows a bad moment). Liveness says something good eventually happens (no single moment can prove it broken)."
+  related: [liveness-property, invariant, mutex]
+  art:
+    kind: scene
+    h: 165
+    L: 3
+    els:
+      - {p: box, x: 210, y: 24, w: 116, h: 96, fill: red, stroke: red, dashed: true}
+      - {p: text, x: 268, y: 66, label: bad states, tone: red, anchor: middle, weight: 700}
+      - {p: text, x: 268, y: 82, label: 2 lock holders, tone: red, size: 9.5, anchor: middle}
+      - {p: path, d: "M20 120 Q60 30 110 80 T190 60 Q200 120 140 130 T60 100", tone: accent, dashed: true}
+      - {p: dot, x: 20, y: 120, r: 6, tone: accent}
+      - {p: dot, x: 190, y: 60, r: 8, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 20, y: 156, label: the run wanders but never goes in, tone: ink}
+
+- id: liveness-property
+  term: liveness property
+  def: A guarantee that something good eventually happens.
+  scenario: Every request that enters the queue must eventually get an answer. It may take a while, but it can't wait forever.
+  long: Make sure that whatever happens, this thing does finish at some point and doesn't get stuck waiting forever.
+  prompt: '"Check the liveness property: every queued job eventually completes, even under contention."'
+  source: Leslie Lamport (1977); formalized by Alpern and Schneider (1985).
+  contrast: "<b>vs safety:</b> liveness is about progress (no deadlock, no starvation). Safety is about never reaching a bad state."
+  related: [safety-property, deadlock, starvation]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: path, d: "M20 110 Q60 30 110 80 T200 70 Q250 120 290 60", tone: muted, dashed: true}
+      - {p: dot, x: 20, y: 110, r: 6, tone: accent}
+      - {p: dot, x: 75, y: 62, r: 6, tone: accent, anim: {preset: fadein, at: 0.15}}
+      - {p: dot, x: 130, y: 86, r: 6, tone: accent, anim: {preset: fadein, at: 0.3}}
+      - {p: dot, x: 200, y: 70, r: 6, tone: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: dot, x: 250, y: 96, r: 6, tone: accent, anim: {preset: fadein, at: 0.6}}
+      - {p: check, x: 292, y: 58, r: 13, tone: green, anim: {preset: fadein, at: 0.75}}
+      - {p: text, x: 292, y: 36, label: answered, tone: green, anchor: middle, weight: 700}
+      - {p: text, x: 20, y: 142, label: "may take a while, but it gets there", tone: ink}
+
+- id: check-then-act
+  term: check-then-act (TOCTOU)
+  def: A bug where you check a condition and then act on it, but the world changes in the gap between the two.
+  scenario: The code checks that the username is free, then creates the account. In between, another signup takes the same name.
+  long: We check if it's OK and then do the thing as two separate steps, but something else can change it in between, so the check is stale by the time we act.
+  prompt: '"This is a check-then-act race; replace exists() + insert() with a single insert that fails on a unique key."'
+  source: '"Time of check to time of use" (TOCTOU); McPhee (1974).'
+  related: [race-condition, atomic-operation, compare-and-swap]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: request A, tone: accent, dots: [1.0, 3.8], windows: [{from: 1.0, to: 3.8, tone: red, label: gap}], labels: [{t: 1.0, text: "check: free"}, {t: 3.8, text: create}]}
+      - {label: request B, tone: red, dots: [2.4], labels: [{t: 2.4, text: takes the name}]}
+      - {label: result, kind: cross, dots: [4.2], labels: [{t: 4.2, text: duplicate}]}
+
+- id: double-checked-locking
+  term: double-checked locking
+  def: Check a condition without the lock, and only if it looks needed, take the lock and check again before acting.
+  scenario: A shared object is created lazily. Most calls see it already exists and skip the lock; only the first few take the lock and re-check.
+  long: Look first without locking to avoid the cost, then if it seems missing, lock and look again so two threads don't both create it.
+  prompt: '"Use double-checked locking for the lazy client, and make the field volatile/atomic so it''s actually safe."'
+  source: 'Known for being subtly broken without proper memory ordering; see "The Double-Checked Locking is Broken Declaration" (Pugh et al.).'
+  related: [mutex, memory-barrier, check-then-act]
+  art:
+    kind: code
+    L: 2.4
+    panels:
+      - title: lazy init
+        lines:
+          - {w: 0.35, tone: accent, label: check 1 (no lock)}
+          - {w: 0.2, i: 1, tone: ink, label: lock}
+          - {w: 0.35, i: 1, tone: accent, label: check 2 (locked)}
+          - {w: 0.3, i: 2, hl: accent, tone: ink, label: create once, anim: {preset: pulse}}
+          - {w: 0.2, i: 1, tone: ink, label: unlock}
+          - {w: 0.3, label: return it}
+
+- id: reentrancy
+  term: reentrancy
+  def: Code or a lock that can safely be entered again while it's already running, for example by the same thread calling back in.
+  scenario: A method holds a lock and calls a helper that takes the same lock. With a plain lock the thread waits on itself forever; a reentrant lock lets it through.
+  long: This function might end up calling itself (or be called again) before the first call finishes, so it needs to still work and not lock itself out.
+  prompt: '"The callback re-enters the handler while it holds the lock; use a reentrant lock or restructure it."'
+  related: [mutex, deadlock, thread-safety]
+  art:
+    kind: flow
+    h: 175
+    L: 2
+    nodes:
+      - {id: f, label: "f()\nholds lock", x: 14, y: 20, w: 100, h: 44}
+      - {id: g, label: "calls f()\nagain", x: 210, y: 20, w: 110, h: 44}
+      - {id: ok, label: "reentrant lock\nlets it in", x: 210, y: 108, w: 110, h: 44, tone: accent}
+      - {id: no, label: "plain lock\nwaits forever", x: 14, y: 108, w: 110, h: 44, tone: red}
+    edges:
+      - {from: f, to: g, dots: 1, label: same thread}
+      - {from: g, to: ok, dots: 1}
+      - {from: g, to: no, dashed: true, tone: red}
+
+- id: thread-safety
+  term: thread safety
+  def: Code is thread-safe if it behaves correctly when called from many threads at once.
+  scenario: Four threads each add 1,000 to a shared counter. The thread-safe version ends at 4,000 every time; the unsafe one ends at a different number each run.
+  long: Make sure this class still works if several threads use it at the same moment, without corrupting its data.
+  prompt: '"Is this class thread-safe? If not, document it or make it thread-safe."'
+  related: [race-condition, mutex, immutability]
+  art:
+    kind: chart
+    h: 150
+    values: [2713, 3390, 4000]
+    max: 4400
+    highlight: [2]
+    limit: 4000
+    limit_label: expected 4,000
+    limit_at: start
+    stagger: 0.2
+    labels: [{i: 0, text: unsafe run 1}, {i: 1, text: unsafe run 2}, {i: 2, text: thread-safe}]
+
+- id: immutability
+  term: immutability
+  def: Once created, an object never changes; to "modify" it you make a new copy.
+  scenario: Moving a point to x = 5 doesn't edit it; it returns a new point. Any thread still holding the old one sees exactly what it saw before.
+  long: Don't let anyone change this object after it's made; if you need a different value, create a new one instead.
+  prompt: '"Make the config immutable and return a new copy from with_timeout()."'
+  related: [thread-safety, determinism]
+  art:
+    kind: scene
+    h: 150
+    L: 2.4
+    els:
+      - {p: box, x: 20, y: 46, w: 110, h: 44, label: "(3, 4)", size: 14}
+      - {p: lock, x: 122, y: 40}
+      - {p: arrow, x: 142, y: 68, x2: 200, y2: 68, tone: accent}
+      - {p: text, x: 171, y: 58, label: x = 5, tone: accent, anchor: middle, size: 10}
+      - {p: box, x: 208, y: 46, w: 110, h: 44, fill: accent, stroke: accent, label: "(5, 4)", size: 14, anim: {preset: pop}}
+      - {p: text, x: 75, y: 116, label: original unchanged, anchor: middle}
+      - {p: text, x: 263, y: 116, label: new copy, tone: accent, anchor: middle}
+
+- id: idempotence
+  term: idempotence
+  def: Doing an operation twice has the same effect as doing it once.
+  scenario: The payment request times out and the client retries twice. The customer is still charged exactly once.
+  long: Make it so that if this gets called again with the same request, it doesn't do the thing a second time; repeating it is harmless.
+  prompt: '"Make the charge endpoint idempotent using an idempotency key, so retries are safe."'
+  related: [determinism, cancellation]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: requests, tone: accent, dots: [0.8, 2.0, 3.2], labels: [{t: 0.8, text: pay}, {t: 2.0, text: retry}, {t: 3.2, text: retry}]}
+      - {label: charged, kind: check, tone: green, dots: [1.0], labels: [{t: 1.0, text: once}]}
+      - {label: balance, windows: [{from: 1.0, to: 4.9, tone: muted, label: "-$20, only once"}]}
+
+- id: determinism
+  term: determinism
+  def: The same input always produces the same output and the same steps, every run.
+  scenario: The test passes on your machine and fails one time in fifty in CI. Thread timing and an unseeded random number make each run different.
+  long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values or the clock.
+  prompt: '"Make the simulation deterministic: seed the RNG and inject the clock."'
+  related: [idempotence, immutability, race-condition]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: i, label: "input\n+ seed", x: 8, y: 58, w: 72, h: 44}
+      - {id: r1, label: run 1, x: 130, y: 12, w: 80, h: 34}
+      - {id: r2, label: run 2, x: 130, y: 63, w: 80, h: 34}
+      - {id: r3, label: run 3, x: 130, y: 114, w: 80, h: 34}
+      - {id: o, label: "same\noutput", x: 258, y: 58, w: 74, h: 44, tone: accent}
+    edges:
+      - {from: i, to: r1, dots: 1}
+      - {from: i, to: r2, dots: 1}
+      - {from: i, to: r3, dots: 1}
+      - {from: r1, to: o, dots: 1}
+      - {from: r2, to: o, dots: 1}
+      - {from: r3, to: o, dots: 1}
+
+- id: async-await
+  term: async/await
+  def: Syntax for writing code that pauses while it waits for slow work (like a network call) without blocking the thread.
+  scenario: The handler starts a database query and pauses at that line. While it waits, the same thread serves other requests, then comes back to finish.
+  long: Don't freeze the whole thread while waiting for the response; let it do other things and continue this function when the result arrives.
+  prompt: '"Convert the file reads to async/await so the server isn''t blocked on disk."'
+  related: [event-loop, cancellation, structured-concurrency]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: your code, windows: [{from: 0.3, to: 1.6, label: runs}, {from: 4.2, to: 5.6, label: resumes}]}
+      - {label: await, windows: [{from: 1.6, to: 4.2, tone: muted, label: waiting on I/O}]}
+      - {label: same thread, tone: accent, kind: check, dots: [2.1, 2.8, 3.5], labels: [{t: 2.8, text: other work}]}
+
+- id: event-loop
+  term: event loop
+  def: A loop that takes one event at a time from a queue and runs its handler to completion, then takes the next.
+  scenario: Clicks, timers and network replies all wait in one queue. A single thread picks them up one by one, so a slow handler delays everything behind it.
+  long: There's one thread that keeps pulling the next thing from a queue and running it; if one task takes long, everything else waits.
+  prompt: '"Don''t block the event loop: move the image resize off the main thread."'
+  related: [async-await, cancellation]
+  art:
+    kind: flow
+    h: 160
+    L: 2
+    nodes:
+      - {id: ev, label: "clicks, timers,\nnetwork", x: 8, y: 10, w: 110, h: 40, tone: muted}
+      - {id: q, label: queue, x: 18, y: 100, w: 90, h: 40}
+      - {id: l, label: "event\nloop", x: 144, y: 85, w: 70, h: 70, shape: circle, tone: accent}
+      - {id: h, label: "run one\nhandler", x: 244, y: 100, w: 88, h: 40}
+    edges:
+      - {from: ev, to: q, dots: 1}
+      - {from: q, to: l, dots: 1}
+      - {from: l, to: h, dots: 1}
+    notes:
+      - {x: 286, y: 84, text: one at a time, anchor: middle}
+
+- id: cancellation
+  term: cancellation
+  def: Telling work that's already running to stop early because its result is no longer wanted, and letting it clean up.
+  scenario: The user types a new search before the first one returns. The first request is stopped instead of finishing and overwriting the newer results.
+  long: If the user moves on, stop the old request that's still running instead of letting it finish and waste work or show stale results.
+  prompt: '"Pass a cancellation token through the search and cancel the previous request when a new one starts."'
+  related: [structured-concurrency, async-await]
+  art:
+    kind: timeline
+    rowh: 58
+    L: 6
+    tracks:
+      - {label: user, tone: accent, dots: [0.6, 2.4], labels: [{t: 0.6, text: search "ca"}, {t: 2.4, text: search "cat"}]}
+      - {label: old request, kind: cross, dots: [2.4], windows: [{from: 0.6, to: 2.4, tone: muted, label: cancelled}]}
+      - {label: new request, kind: check, tone: accent, dots: [4.6], windows: [{from: 2.4, to: 4.6, label: runs}]}
+
+- id: structured-concurrency
+  term: structured concurrency
+  def: Concurrent tasks are started inside a scope that waits for all of them and cancels the rest if one fails, so no task outlives its parent.
+  scenario: A page loads profile, posts and ads in parallel. If posts fails, the other two are cancelled and the error comes back to one place; nothing keeps running in the background.
+  long: Start these tasks together under the parent so it waits for all of them, and if one fails, stop the others and report the error, without leaving stray tasks behind.
+  prompt: '"Use a task group so the three fetches are structured: if one fails, cancel the others."'
+  source: Martin Sústrik (2016) and Nathaniel J. Smith, "Notes on structured concurrency" (2018).
+  related: [cancellation, async-await]
+  art:
+    kind: flow
+    h: 175
+    L: 2
+    nodes:
+      - {id: p, label: parent task, x: 115, y: 10, w: 110, h: 38, tone: accent}
+      - {id: a, label: profile, x: 14, y: 104, w: 86, h: 36, dashed: true, tone: muted}
+      - {id: b, label: posts, x: 127, y: 104, w: 86, h: 36, tone: red, anim: {preset: shake}}
+      - {id: c, label: ads, x: 240, y: 104, w: 86, h: 36, dashed: true, tone: muted}
+    edges:
+      - {from: p, to: a, dots: 1}
+      - {from: p, to: b, dots: 1}
+      - {from: p, to: c, dots: 1}
+    notes:
+      - {x: 57, y: 156, text: cancelled, anchor: middle}
+      - {x: 170, y: 156, text: fails, tone: red, anchor: middle, weight: 700}
+      - {x: 283, y: 156, text: cancelled, anchor: middle}
+      - {x: 170, y: 172, text: no task outlives its parent, tone: accent, anchor: middle, weight: 700}
+
+- id: optimistic-locking
+  term: optimistic locking
+  def: Don't lock while editing; when saving, check that nobody else changed the record since you read it, and reject the save if they did.
+  scenario: Two people open the same document at version 1. The first save makes it version 2. The second save says "I'm based on version 1" and is rejected.
+  long: Let people edit without blocking each other, but when they save, make sure the record hasn't changed since they loaded it, and fail if it has.
+  prompt: '"Add optimistic locking with a version column; return 409 if the version doesn''t match."'
+  source: Kung and Robinson, "On Optimistic Methods for Concurrency Control" (1981).
+  contrast: "<b>vs pessimistic locking:</b> optimistic assumes conflicts are rare and checks at save time. Pessimistic assumes they're common and locks up front, making others wait."
+  related: [pessimistic-locking, compare-and-swap, serializability]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: editor A, tone: accent, dots: [0.6, 2.6], labels: [{t: 0.6, text: read v1}, {t: 2.6, text: save v2}]}
+      - {label: editor B, dots: [1.2], labels: [{t: 1.2, text: read v1}]}
+      - {label: B saves, kind: cross, dots: [4.2], labels: [{t: 4.2, text: rejected (stale v1)}]}
+
+- id: pessimistic-locking
+  term: pessimistic locking
+  def: Lock the record when you start working on it, so nobody else can change it until you're done.
+  scenario: When a clerk opens a seat to book it, the row is locked. A second clerk trying the same seat waits until the first one finishes.
+  long: As soon as someone starts editing this, lock it so others have to wait, instead of finding out about the conflict later.
+  prompt: '"Use pessimistic locking (SELECT ... FOR UPDATE) when reserving inventory."'
+  contrast: "<b>vs optimistic locking:</b> pessimistic blocks others up front. Optimistic lets everyone proceed and rejects the loser at save time."
+  related: [optimistic-locking, mutex, deadlock]
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: editor A, tone: accent, dots: [0.6], windows: [{from: 0.6, to: 3.2, label: holds lock}]}
+      - {label: editor B, windows: [{from: 1.2, to: 3.2, tone: muted, label: waits}]}
+      - {label: B edits, kind: check, tone: accent, dots: [3.4], labels: [{t: 3.4, text: gets lock}]}

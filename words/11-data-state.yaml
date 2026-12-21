@@ -1,0 +1,662 @@
+category: "Data & state"
+words:
+
+- id: single-source-of-truth
+  term: single source of truth
+  def: One place owns a piece of data; everything else reads from it or copies it from there.
+  scenario: The price used to live in the cart, the invoice and the search index, and they disagreed. Now only the catalog stores it and the others look it up.
+  long: Keep this value in exactly one place that is the official version, and have every other part of the app get it from there instead of keeping its own copy.
+  prompt: '"Make the catalog the single source of truth for prices; the cart should read from it, not store its own."'
+  contrast: "<b>vs derived data:</b> the source of truth is the original you edit. Derived data is computed from it and can always be rebuilt."
+  related: [derived-data, denormalization, stale-data]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: s, label: "prices\n(source)", x: 120, y: 12, w: 100, h: 46, tone: accent, stroke: accent}
+      - {id: a, label: Cart, x: 10, y: 112}
+      - {id: b, label: Invoice, x: 130, y: 112}
+      - {id: c, label: Search, x: 250, y: 112}
+    edges:
+      - {from: s, to: a, dots: 1}
+      - {from: s, to: b, dots: 1}
+      - {from: s, to: c, dots: 1}
+
+- id: derived-data
+  term: derived data
+  def: Data computed from other data, so it can be thrown away and rebuilt at any time.
+  scenario: An order stores its line items. The order total is calculated from them, so if it ever looks wrong you recompute it instead of hand-editing it.
+  long: This value isn't original information; it's calculated from the real data, so treat it as rebuildable and never as the thing you edit.
+  prompt: '"Treat the order total as derived data: compute it from the line items and never write it directly."'
+  related: [single-source-of-truth, projection, backfill]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: a, label: "line items\n(source)", x: 14, y: 40, w: 100, h: 46, tone: accent, stroke: accent}
+      - {id: f, label: sum, x: 150, y: 43, w: 50, shape: pill}
+      - {id: b, label: "total\n(derived)", x: 236, y: 40, w: 90, h: 46, dashed: true}
+    edges:
+      - {from: a, to: f, dots: 1}
+      - {from: f, to: b, dots: 1}
+    notes:
+      - {x: 281, y: 112, text: "rebuild anytime", anchor: middle, tone: accent, weight: 600}
+
+- id: normalization
+  term: normalization
+  def: Shaping data so each fact is stored once and other records point to it by key.
+  scenario: Every order used to repeat the customer's name and address. Now orders store only a customer id, and the name lives in one customers table.
+  long: Don't copy the same information into lots of records; store it once in its own table and have the others refer to it by id.
+  prompt: '"Normalize the schema: move customer details out of orders into a customers table and reference it by id."'
+  contrast: "<b>vs denormalization:</b> normalization stores each fact once and joins to it. Denormalization copies facts in on purpose so reads are faster, at the cost of keeping copies in sync."
+  related: [denormalization, referential-integrity, single-source-of-truth]
+  source: E. F. Codd, "A Relational Model of Data for Large Shared Data Banks" (1970)
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: text, x: 20, y: 22, label: orders, tone: muted}
+      - {p: box, x: 20, y: 30, w: 130, h: 30, label: "#1  customer 7", size: 10.5}
+      - {p: box, x: 20, y: 66, w: 130, h: 30, label: "#2  customer 7", size: 10.5}
+      - {p: box, x: 20, y: 102, w: 130, h: 30, label: "#3  customer 7", size: 10.5}
+      - {p: text, x: 210, y: 52, label: customers, tone: muted}
+      - {p: box, x: 210, y: 60, w: 112, h: 36, fill: accent, stroke: accent, label: "7  Ada Lee", size: 12}
+      - {p: arrow, x: 152, y: 45, x2: 206, y2: 72, tone: accent, anim: {preset: blink}}
+      - {p: arrow, x: 152, y: 81, x2: 206, y2: 78, tone: accent, anim: {preset: blink, delay: 0.3}}
+      - {p: arrow, x: 152, y: 117, x2: 206, y2: 86, tone: accent, anim: {preset: blink, delay: 0.6}}
+
+- id: denormalization
+  term: denormalization
+  def: Copying data into the places that read it, on purpose, so reads skip the lookup.
+  scenario: The order list page joins four tables and is slow. You store the customer's name directly on each order so the page reads one table, and update the copies when the name changes.
+  long: Store a copy of this information right on the records that need it so we don't have to look it up every time, and accept that we must keep those copies updated.
+  prompt: '"Denormalize the customer name onto orders for the list view, and update the copies when the customer is renamed."'
+  contrast: "<b>vs normalization:</b> denormalization trades duplicate copies (and the work of syncing them) for faster, simpler reads."
+  related: [normalization, stale-data, change-data-capture]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: text, x: 20, y: 22, label: "orders (name copied in)", tone: muted}
+      - {p: box, x: 20, y: 30, w: 200, h: 30, label: "#1  7  Ada Lee", size: 11}
+      - {p: box, x: 20, y: 66, w: 200, h: 30, label: "#2  7  Ada Lee", size: 11}
+      - {p: box, x: 20, y: 102, w: 200, h: 30, fill: red, stroke: red, label: "#3  7  Ada Smith", size: 11, anim: {preset: pulse}}
+      - {p: text, x: 232, y: 50, label: fast reads, tone: accent}
+      - {p: check, x: 302, y: 46, r: 9}
+      - {p: text, x: 232, y: 122, label: copy drifted, tone: red}
+
+- id: cache-invalidation
+  term: cache invalidation
+  def: Removing or marking cached copies as out of date when the real data changes.
+  scenario: A user renames their project, but the sidebar keeps showing the old name for an hour because the cached copy was never cleared.
+  long: Whenever the real data changes, make sure the saved copies of it get thrown away or refreshed so nobody keeps seeing the old version.
+  prompt: '"Invalidate the project cache entry whenever the project is renamed or deleted."'
+  related: [time-to-live, stale-data, write-through-cache]
+  source: "Phil Karlton: \"There are only two hard things in computer science: cache invalidation and naming things.\""
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: app, label: App, x: 8, y: 60, w: 64}
+      - {id: c, label: Cache, x: 130, y: 60, w: 80, tone: red, stroke: red, anim: {preset: pulse}}
+      - {id: db, label: Database, x: 262, y: 60, w: 72, shape: db, tone: accent, stroke: accent}
+    edges:
+      - {from: c, to: app, dots: 1, label: reads}
+      - {from: db, to: c, dots: 1, tone: red, dot_tone: red, label: evict, label_tone: red}
+    notes:
+      - {x: 175, y: 136, text: old copy dropped, anchor: middle, tone: red, weight: 600}
+
+- id: cache-hit-and-miss
+  term: cache hit / cache miss
+  def: A hit is when the cache already has the answer; a miss is when it doesn't and the slow source must be asked.
+  scenario: Of 100 product page loads, 92 are served straight from memory in 2 ms. The other 8 have to go to the database and take 80 ms.
+  long: Count how often we find the answer already saved (fast) versus how often we have to go fetch it from the real source (slow).
+  prompt: '"Log cache hits and misses for the product lookup and report the hit rate."'
+  related: [cache-invalidation, time-to-live]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: requests, dots: [0.3, 0.8, 1.3, 1.8, 2.3, 2.8, 3.3, 3.8, 4.3]}
+      - {label: hit (fast), kind: check, tone: accent, dots: [0.8, 1.3, 1.8, 2.8, 3.3, 3.8, 4.3]}
+      - {label: miss (slow), kind: cross, dots: [0.3, 2.3]}
+
+- id: time-to-live
+  term: TTL (time to live)
+  def: How long a cached or stored item stays valid before it expires.
+  scenario: Exchange rates are cached for 60 seconds. After that the cached value is dropped and the next request fetches a fresh one.
+  long: Keep the saved copy only for a fixed amount of time, then throw it away so the next request gets a fresh one.
+  prompt: '"Cache exchange rates with a 60-second TTL."'
+  related: [cache-invalidation, stale-data, cache-hit-and-miss]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: cached, dots: [0.4], windows: [{from: 0.4, to: 3.4, label: "TTL 60 s"}]}
+      - {label: expires, kind: cross, dots: [3.4]}
+      - {label: refetched, kind: check, tone: accent, dots: [3.7]}
+
+- id: write-through-cache
+  term: write-through cache
+  def: Every write goes to the cache and the database at the same time, so they never disagree.
+  scenario: When a user saves their profile, the app writes it to the database and updates the cached copy in the same step before saying "saved".
+  long: When we save something, write it to the database and to the cache together, right away, so the cache is never behind.
+  prompt: '"Make the session cache write-through: update the cache and the database in the same save."'
+  contrast: "<b>vs write-back:</b> write-through writes to the database immediately (safe, slower writes). Write-back writes to the cache first and flushes to the database later (fast, but unsaved data can be lost)."
+  related: [write-back-cache, cache-invalidation]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: app saves, dots: [0.6, 1.6, 2.4, 3.6]}
+      - {label: cache, kind: check, tone: accent, dots: [0.6, 1.6, 2.4, 3.6]}
+      - {label: database, kind: check, tone: accent, dots: [0.6, 1.6, 2.4, 3.6]}
+
+- id: write-back-cache
+  term: write-back cache
+  def: Writes land in the cache first and are saved to the database later, often in batches.
+  scenario: View counters are bumped in memory thousands of times a second and flushed to the database every 10 seconds as one update.
+  long: Write changes to the fast in-memory copy right away and only save them to the database later in groups, accepting we could lose the last few if it crashes.
+  prompt: '"Use a write-back cache for view counts and flush to the database every 10 seconds."'
+  contrast: "<b>vs write-through:</b> write-back makes writes fast but leaves a window where the database is behind and a crash can lose data."
+  related: [write-through-cache, cache-invalidation]
+  art:
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: app saves, dots: [0.3, 0.6, 0.9, 1.3, 1.6, 2.6, 2.9, 3.3, 3.6, 3.9]}
+      - {label: cache, kind: check, tone: accent, dots: [0.3, 0.6, 0.9, 1.3, 1.6, 2.6, 2.9, 3.3, 3.6, 3.9]}
+      - {label: database, kind: check, tone: accent, dots: [2.0, 4.3], windows: [{from: 0.3, to: 2.0, label: "not yet saved", tone: red}, {from: 2.6, to: 4.3, tone: red}]}
+
+- id: stale-data
+  term: stale data
+  def: A copy that no longer matches the current real value.
+  scenario: The price changed to $12 on the server, but a tab opened an hour ago still shows $10 and lets the user check out at it.
+  long: What the user (or this service) is looking at is an old copy; the real value has changed since it was fetched.
+  prompt: '"The dashboard shows stale data after edits; refetch the list when a mutation succeeds."'
+  related: [cache-invalidation, time-to-live, stale-while-revalidate]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: server, x: 30, y: 40, w: 70, h: 80, tone: accent, label: server}
+      - {p: text, x: 65, y: 30, label: "$12", tone: accent, size: 18, weight: 800, anchor: middle}
+      - {p: arrow, x: 112, y: 80, x2: 172, y2: 80, tone: muted, dashed: true}
+      - {p: text, x: 142, y: 72, label: 1 hour ago, tone: muted, size: 9.5, anchor: middle}
+      - {p: window, x: 182, y: 30, w: 130, h: 96, label: open tab}
+      - {p: text, x: 247, y: 90, label: "$10", tone: red, size: 26, weight: 800, anchor: middle, anim: {preset: pulse}}
+      - {p: text, x: 247, y: 146, label: stale, tone: red, anchor: middle}
+
+- id: event-sourcing
+  term: event sourcing
+  def: Storing every change as an event and computing the current state by replaying them.
+  scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is worked out from that list.
+  long: Instead of saving just the latest value, save each thing that happened as a record in order, and calculate the current value from that history.
+  prompt: '"Use event sourcing for the account: store deposits and withdrawals as events and derive the balance."'
+  contrast: "<b>vs an audit log:</b> an audit log is a side record next to the real state. In event sourcing the events ARE the real state; the current values are derived from them."
+  related: [append-only-log, projection, snapshot]
+  source: Popularized by Martin Fowler, "Event Sourcing" (2005)
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 14, y: 50, w: 56, h: 30, label: "+50", anim: {preset: fadein, at: 0.05}}
+      - {p: chip, x: 78, y: 50, w: 56, h: 30, label: "-20", anim: {preset: fadein, at: 0.2}}
+      - {p: chip, x: 142, y: 50, w: 56, h: 30, label: "+10", anim: {preset: fadein, at: 0.35}}
+      - {p: arrow, x: 208, y: 65, x2: 236, y2: 65, tone: accent}
+      - {p: box, x: 244, y: 44, w: 84, h: 42, fill: accent, stroke: accent, label: balance 40, size: 12, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 14, y: 106, label: "events (stored)", tone: ink}
+      - {p: text, x: 244, y: 106, label: "state (replayed)", tone: accent}
+
+- id: projection
+  term: projection (read model)
+  def: A view of the data built from a stream of events or changes, shaped for one way of reading it.
+  scenario: From the same order events you keep one table of "orders per customer" for the account page and another of "sales per day" for the report.
+  long: Build a separate, ready-to-read version of the data from the history of changes, laid out exactly how this screen or report needs it.
+  prompt: '"Add a projection that keeps daily sales totals up to date from the order events."'
+  related: [event-sourcing, cqrs, derived-data]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: e, label: "order\nevents", x: 14, y: 60, w: 80, h: 46, shape: db}
+      - {id: a, label: "per customer", x: 200, y: 16, w: 126, tone: accent, stroke: accent}
+      - {id: b, label: "sales per day", x: 200, y: 110, w: 126, tone: accent, stroke: accent}
+    edges:
+      - {from: e, to: a, dots: 2}
+      - {from: e, to: b, dots: 2}
+
+- id: cqrs
+  term: CQRS
+  def: Using separate models for writing data (commands) and for reading it (queries).
+  scenario: Orders are written to a strict, normalized store with all the rules. The order history screen reads from a separate flattened copy that is fast to query.
+  long: Have one path and data shape for making changes and a different, read-optimized one for displaying data, and keep the read side updated from the write side.
+  prompt: '"Split this into CQRS: commands go to the order store, the history page reads from a read model."'
+  related: [projection, event-sourcing, denormalization]
+  source: Greg Young (around 2010), building on Bertrand Meyer's command-query separation
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: u, label: App, x: 10, y: 64, w: 64}
+      - {id: w, label: "write model", x: 140, y: 14, w: 110, tone: accent, stroke: accent}
+      - {id: r, label: "read model", x: 140, y: 114, w: 110}
+    edges:
+      - {from: u, to: w, dots: 1, label: commands, lx: -22, ly: -4}
+      - {from: r, to: u, dots: 1, label: queries, lx: -22, ly: 12}
+      - {from: w, to: r, dots: 1, dashed: true, label: sync, lx: 18, ly: 3}
+
+- id: snapshot
+  term: snapshot
+  def: A saved copy of the full state at one moment, so you don't have to rebuild it from the beginning.
+  scenario: An account has 200,000 events. Every 1,000 events you save the computed balance, so loading it only replays the events since the last save.
+  long: Every so often, save the whole current state, so that later you can start from that saved point instead of replaying everything from the start.
+  prompt: '"Snapshot the aggregate every 500 events and replay only the events after the latest snapshot."'
+  related: [event-sourcing, append-only-log]
+  art:
+    kind: timeline
+    L: 5
+    playhead: false
+    tracks:
+      - {label: events, dots: [0.2, 0.5, 0.8, 1.1, 1.4, 1.7, 2.0, 2.3, 2.6, 2.9, 3.2, 3.5, 3.8, 4.1, 4.4, 4.7]}
+      - {label: snapshot, kind: check, tone: accent, dots: [3.0]}
+      - {label: replay, windows: [{from: 3.0, to: 4.8, label: only these}]}
+
+- id: soft-delete
+  term: soft delete
+  def: Marking a record as deleted (for example with a deleted_at time) instead of actually removing it.
+  scenario: A user deletes a project by mistake. Because it was only flagged as deleted and hidden, support restores it in one click.
+  long: Don't really remove the row; set a flag or timestamp that says it's deleted, hide it everywhere, and keep it so it can be restored or audited.
+  prompt: '"Make project deletion a soft delete with a deleted_at column, and filter deleted rows out of every query."'
+  contrast: "<b>vs hard delete:</b> a hard delete removes the row for good. A soft delete only hides it, so it can be undone, but every query must remember to filter it out."
+  related: [tombstone, orphaned-record]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: row, x: 20, y: 20, w: 200, h: 34, fill: white}
+      - {p: row, x: 20, y: 62, w: 200, h: 34, fill: white, anim: {preset: fadeout, at: 0.3}}
+      - {p: box, x: 20, y: 62, w: 200, h: 34, fill: none, stroke: muted, dashed: true}
+      - {p: row, x: 20, y: 104, w: 200, h: 34, fill: white}
+      - {p: chip, x: 230, y: 66, w: 100, h: 26, fill: red, stroke: red, label: "deleted_at set", size: 9.5, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 236, y: 112, label: hidden, tone: muted}
+      - {p: text, x: 236, y: 126, label: but still stored, tone: muted}
+
+- id: tombstone
+  term: tombstone
+  def: A marker record that says "this was deleted", kept so the deletion spreads to copies instead of the old data coming back.
+  scenario: A note is deleted on the phone while the laptop is offline. When they sync, the phone sends a "deleted" marker so the laptop removes its copy instead of restoring the note.
+  long: When something is deleted, leave a little record saying it was deleted and when, so other copies that sync later know to delete it too.
+  prompt: '"Write a tombstone on delete so offline clients remove the note on next sync instead of re-uploading it."'
+  related: [soft-delete, change-data-capture]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: server, x: 24, y: 40, w: 64, h: 76, label: copy A}
+      - {p: server, x: 252, y: 40, w: 64, h: 76, label: copy B}
+      - {p: line, x: 96, y: 78, x2: 244, y2: 78, tone: line, dashed: true}
+      - {p: chip, x: 98, y: 64, w: 82, h: 28, fill: ink, stroke: ink, label: "deleted #42", size: 9.5, anim: {preset: move, dx: 60}}
+      - {p: cross, x: 300, y: 32, anim: {preset: fadein, at: 0.8}}
+
+- id: append-only-log
+  term: append-only log
+  def: A record you only ever add to at the end; existing entries are never changed or removed.
+  scenario: Every change to permissions is written as a new line at the end of the log. Nobody can edit or erase an old line, so the history can be trusted.
+  long: Only ever add new entries at the end of this list; never go back and change or delete earlier ones.
+  prompt: '"Store permission changes in an append-only log; updates and deletes on it should be impossible."'
+  related: [event-sourcing, snapshot, change-data-capture]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: box, x: 14, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "1"}
+      - {p: box, x: 70, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "2"}
+      - {p: box, x: 126, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "3"}
+      - {p: box, x: 182, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "4"}
+      - {p: box, x: 238, y: 40, w: 50, h: 40, fill: accent, stroke: accent, label: "5", anim: {preset: fadein, at: 0.4}}
+      - {p: lock, x: 95, y: 104, tone: muted}
+      - {p: text, x: 112, y: 116, label: never edited, tone: muted}
+      - {p: text, x: 263, y: 30, label: append, tone: accent, anchor: middle}
+
+- id: schema-evolution
+  term: schema evolution
+  def: Changing the shape of stored data over time while old and new records keep working.
+  scenario: Users first had a "name". Later an "email" was added, and later still "name" was split into first and last, while years of old records stayed readable.
+  long: Plan how the structure of our data will change over time so new fields can be added and old records still load without breaking.
+  prompt: '"Plan the schema evolution for splitting name into first and last without breaking old records."'
+  related: [backward-compatibility, forward-compatibility, data-migration]
+  art:
+    kind: flow
+    h: 130
+    L: 2.4
+    nodes:
+      - {id: a, label: "v1\nname", x: 10, y: 40, w: 90, h: 46}
+      - {id: b, label: "v2\n+ email", x: 125, y: 40, w: 90, h: 46}
+      - {id: c, label: "v3\nfirst + last", x: 240, y: 40, w: 90, h: 46, tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+
+- id: backward-compatibility
+  term: backward compatibility
+  def: New code can still read and handle data (or requests) made by older versions.
+  scenario: Version 2 of the app adds an "email" field, but it still loads old saved files that don't have one, using a sensible default.
+  long: Make sure the new version still works with data and clients from the old version, without forcing everything to be upgraded first.
+  prompt: '"Keep the parser backward compatible: old files without the email field must still load."'
+  contrast: "<b>vs forward compatibility:</b> backward = new code reads old data. Forward = old code reads new data without breaking."
+  related: [forward-compatibility, schema-evolution]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: d, label: "v1 data", x: 14, y: 46, w: 90, shape: db}
+      - {id: c, label: "v2 code", x: 236, y: 46, w: 90, tone: accent, stroke: accent}
+    edges:
+      - {from: d, to: c, dots: 1, label: reads fine}
+    notes:
+      - {x: 170, y: 112, text: "new code, old data", anchor: middle, tone: ink, weight: 600}
+
+- id: forward-compatibility
+  term: forward compatibility
+  def: Old code keeps working when it receives data from a newer version, usually by ignoring what it doesn't understand.
+  scenario: The server starts sending a new "badge" field. Phones still running last month's app ignore it instead of crashing.
+  long: Make the current version tolerant of data from future versions, so if it sees fields it doesn't know, it skips them rather than failing.
+  prompt: '"Make the client forward compatible: ignore unknown fields instead of rejecting the response."'
+  contrast: "<b>vs backward compatibility:</b> forward = old code survives new data. Backward = new code survives old data."
+  related: [backward-compatibility, schema-evolution, serialization]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: d, label: "v2 data", x: 14, y: 46, w: 90, shape: db, tone: accent, stroke: accent}
+      - {id: c, label: "v1 code", x: 236, y: 46, w: 90}
+    edges:
+      - {from: d, to: c, dots: 1, label: skips new field}
+    notes:
+      - {x: 170, y: 112, text: "old code, new data", anchor: middle, tone: ink, weight: 600}
+
+- id: data-migration
+  term: data migration
+  def: A one-time job that moves or reshapes existing data to fit a new structure or system.
+  scenario: Addresses were one text field. A script splits every existing address into street, city and postcode and writes them into the new columns.
+  long: Write a script that goes through all the existing data and converts it into the new format or moves it to the new place.
+  prompt: '"Write a data migration that splits the address field into street, city and postcode for existing rows."'
+  contrast: "<b>vs backfill:</b> a migration reshapes or moves existing data. A backfill fills in a value that old records are missing."
+  related: [backfill, schema-evolution, dual-write]
+  art:
+    kind: flow
+    h: 130
+    L: 2.4
+    nodes:
+      - {id: a, label: "old shape", x: 10, y: 40, w: 90, h: 46, shape: db}
+      - {id: t, label: "convert", x: 132, y: 43, w: 76, shape: pill}
+      - {id: b, label: "new shape", x: 240, y: 40, w: 90, h: 46, shape: db, tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: t, dots: 3}
+      - {from: t, to: b, dots: 3}
+
+- id: backfill
+  term: backfill
+  def: Filling in a new field or derived value for records that existed before it was added.
+  scenario: You add a "word count" column to articles. New articles get it on save, so you run a job to compute it for the 40,000 old ones.
+  long: Go back through all the old records and fill in the new value for them, since only new records get it automatically.
+  prompt: '"Add the word_count column and backfill it for existing articles in batches of 1,000."'
+  contrast: "<b>vs data migration:</b> a backfill fills in missing values; a migration changes the shape or location of data."
+  related: [data-migration, derived-data]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 20, y: 22, label: "old rows", tone: muted}
+      - {p: text, x: 230, y: 22, label: "new column", tone: accent}
+      - {p: box, x: 20, y: 30, w: 200, h: 24, fill: white, stroke: line}
+      - {p: box, x: 20, y: 60, w: 200, h: 24, fill: white, stroke: line}
+      - {p: box, x: 20, y: 90, w: 200, h: 24, fill: white, stroke: line}
+      - {p: box, x: 20, y: 120, w: 200, h: 24, fill: white, stroke: line}
+      - {p: box, x: 230, y: 30, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
+      - {p: box, x: 230, y: 60, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
+      - {p: box, x: 230, y: 90, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
+      - {p: box, x: 230, y: 120, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
+      - {p: box, x: 230, y: 30, w: 90, h: 24, fill: accent, stroke: accent, label: "812", anim: {preset: fadein, at: 0.1}}
+      - {p: box, x: 230, y: 60, w: 90, h: 24, fill: accent, stroke: accent, label: "1,240", anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 230, y: 90, w: 90, h: 24, fill: accent, stroke: accent, label: "95", anim: {preset: fadein, at: 0.5}}
+      - {p: box, x: 230, y: 120, w: 90, h: 24, fill: accent, stroke: accent, label: "2,003", anim: {preset: fadein, at: 0.7}}
+
+- id: dual-write
+  term: dual write
+  def: Code that writes the same change to two systems separately, which can leave them out of sync if one write fails.
+  scenario: The app saves an order to the database and then sends it to the search index. The second call times out, so the order exists but can't be found.
+  long: We're saving to two places one after the other with nothing guaranteeing both succeed, so if the second one fails they'll disagree.
+  prompt: '"Remove the dual write to the search index; feed it from change data capture instead."'
+  related: [change-data-capture, data-migration]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: app, label: App, x: 20, y: 64, w: 70}
+      - {id: db, label: Database, x: 220, y: 10, w: 100, shape: db, tone: accent, stroke: accent}
+      - {id: ix, label: Search index, x: 220, y: 116, w: 100, tone: red}
+    edges:
+      - {from: app, to: db, dots: 1}
+      - {from: app, to: ix, dots: 1, blocked: true, tone: red}
+    notes:
+      - {x: 270, y: 82, text: out of sync, anchor: middle, tone: red, weight: 700}
+
+- id: change-data-capture
+  term: change data capture (CDC)
+  def: Reading every insert, update and delete from a database's change stream and sending it to other systems.
+  scenario: Instead of the app updating the search index itself, a connector watches the database's log and forwards each change to search and to the analytics store.
+  long: Don't make the app tell every other system about changes; listen to the database's own record of changes and pass each one along automatically.
+  prompt: '"Use change data capture on the orders table to keep the search index in sync."'
+  related: [dual-write, append-only-log, etl]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: db, label: Database, x: 10, y: 60, w: 84, h: 46, shape: db, tone: accent, stroke: accent}
+      - {id: s, label: "change\nstream", x: 128, y: 60, w: 80, h: 46, shape: pill}
+      - {id: a, label: Search, x: 250, y: 14, w: 80}
+      - {id: b, label: Analytics, x: 250, y: 112, w: 80}
+    edges:
+      - {from: db, to: s, dots: 2}
+      - {from: s, to: a, dots: 2}
+      - {from: s, to: b, dots: 2}
+
+- id: upsert
+  term: upsert
+  def: Insert a record if it doesn't exist yet, or update it if it does, in one operation.
+  scenario: A nightly import receives 5,000 products. New ones should be added and existing ones updated, without first checking each one.
+  long: For each record, if one with this key is already there, update it; if not, create it, and do it as one step.
+  prompt: '"Upsert products by SKU during the import instead of select-then-insert."'
+  related: [natural-key, surrogate-key]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: u, label: "upsert\nkey 7", x: 10, y: 60, w: 84, h: 46, tone: accent, stroke: accent}
+      - {id: a, label: "exists: update", x: 190, y: 14, w: 140}
+      - {id: b, label: "missing: insert", x: 190, y: 112, w: 140}
+    edges:
+      - {from: u, to: a, dots: 1}
+      - {from: u, to: b, dots: 1}
+
+- id: natural-key
+  term: natural key
+  def: An identifier that comes from the data itself, like an email address or an ISBN.
+  scenario: The books table uses the ISBN as its key, since every book already has one and it's unique.
+  long: Use a value that already identifies the thing in the real world as its id, instead of making up a new number.
+  prompt: '"Use the ISBN as a natural key for de-duplication, but keep a surrogate id as the primary key."'
+  contrast: "<b>vs surrogate key:</b> a natural key has real-world meaning (and can change). A surrogate key is a meaningless generated id that never changes."
+  related: [surrogate-key, upsert]
+  art:
+    kind: scene
+    h: 130
+    L: 2.4
+    els:
+      - {p: box, x: 20, y: 40, w: 150, h: 40, fill: accent, stroke: accent, label: "ada@example.com", size: 11, anim: {preset: pulse}}
+      - {p: box, x: 170, y: 40, w: 150, h: 40, fill: white, stroke: line, label: Ada Lee, size: 11}
+      - {p: text, x: 95, y: 30, label: "key (real-world)", tone: accent, anchor: middle}
+      - {p: text, x: 95, y: 104, label: changes when the email does, tone: muted, anchor: middle}
+
+- id: surrogate-key
+  term: surrogate key
+  def: A generated id with no meaning outside the system, used as a record's permanent key.
+  scenario: Users can change their email, so every user gets an internal id like 1042 that never changes, and other tables point to that.
+  long: Give each record its own made-up id that means nothing and never changes, and use that to link things, not the email or name.
+  prompt: '"Add a surrogate key to users and reference it from orders instead of the email."'
+  contrast: "<b>vs natural key:</b> a surrogate key is stable and meaningless; a natural key is meaningful but can change or turn out not to be unique."
+  related: [natural-key, referential-integrity]
+  art:
+    kind: scene
+    h: 130
+    L: 2.4
+    els:
+      - {p: box, x: 20, y: 40, w: 70, h: 40, fill: accent, stroke: accent, label: "1042", size: 12, anim: {preset: pulse}}
+      - {p: box, x: 90, y: 40, w: 140, h: 40, fill: white, stroke: line, label: "ada@example.com", size: 11}
+      - {p: box, x: 230, y: 40, w: 90, h: 40, fill: white, stroke: line, label: Ada Lee, size: 11}
+      - {p: text, x: 55, y: 30, label: generated id, tone: accent, anchor: middle}
+      - {p: text, x: 20, y: 104, label: never changes, tone: muted}
+
+- id: referential-integrity
+  term: referential integrity
+  def: The rule that every reference to another record must point to a record that actually exists.
+  scenario: Someone tries to save an order for customer 99, but there is no customer 99. The database rejects it instead of storing a broken link.
+  long: Don't allow a record to point at something that doesn't exist; check the link (or let the database check it) on every save and delete.
+  prompt: '"Enforce referential integrity with a foreign key from orders.customer_id to customers.id."'
+  related: [orphaned-record, normalization, surrogate-key]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: o, label: "order\ncustomer 99", x: 14, y: 46, w: 110, h: 46}
+      - {id: c, label: "customers\n1..98", x: 220, y: 46, w: 106, h: 46, shape: db}
+    edges:
+      - {from: o, to: c, dots: 1, blocked: true, tone: red}
+    notes:
+      - {x: 170, y: 124, text: "rejected: no customer 99", anchor: middle, tone: red, weight: 600}
+
+- id: orphaned-record
+  term: orphaned record
+  def: A record that points to a parent that has been deleted, so it no longer belongs to anything.
+  scenario: A project was deleted, but its 300 tasks are still in the database pointing to a project id that no longer exists.
+  long: There are leftover rows that refer to something that's already been deleted, so they're junk nobody can reach.
+  prompt: '"Find orphaned tasks whose project no longer exists and cascade deletes from now on."'
+  related: [referential-integrity, soft-delete]
+  art:
+    kind: flow
+    h: 170
+    L: 3
+    nodes:
+      - {id: p, label: "project 12", x: 120, y: 12, w: 100, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.2}}
+      - {id: a, label: task, x: 20, y: 110, w: 70}
+      - {id: b, label: task, x: 135, y: 110, w: 70}
+      - {id: c, label: task, x: 250, y: 110, w: 70}
+    edges:
+      - {from: a, to: p, dashed: true, tone: red}
+      - {from: b, to: p, dashed: true, tone: red}
+      - {from: c, to: p, dashed: true, tone: red}
+    notes:
+      - {x: 232, y: 37, text: deleted, tone: red, weight: 600}
+
+- id: state-machine
+  term: state machine
+  def: A model where something is always in exactly one named state and can only move between states by allowed transitions.
+  scenario: A document can go draft to review to published, or review back to draft. "Draft straight to published" simply isn't one of the allowed moves.
+  long: List every status this thing can be in and exactly which changes between them are allowed, and reject anything else.
+  prompt: '"Model the order status as a state machine and reject invalid transitions like shipped to pending."'
+  related: [make-illegal-states-unrepresentable, event-sourcing]
+  art:
+    kind: flow
+    h: 150
+    L: 2.4
+    nodes:
+      - {id: d, label: draft, x: 10, y: 20, w: 86, shape: pill}
+      - {id: r, label: review, x: 128, y: 20, w: 86, shape: pill, tone: accent, stroke: accent}
+      - {id: p, label: published, x: 246, y: 20, w: 86, shape: pill}
+      - {id: c, label: "changes asked", x: 116, y: 96, w: 110, shape: pill}
+    edges:
+      - {from: d, to: r, dots: 1}
+      - {from: r, to: p, dots: 1}
+      - {from: r, to: c, dots: 1, tone: muted}
+      - {from: c, to: d, dots: 1, tone: muted}
+
+- id: make-illegal-states-unrepresentable
+  term: make illegal states unrepresentable
+  def: Design data types so that invalid combinations simply can't be built.
+  scenario: A request has isLoading, hasError and data flags, and a bug sets all three. Replacing them with one status that is loading, error or success makes that impossible.
+  long: Shape the data so nonsense combinations can't even be written down, instead of relying on every piece of code to avoid them.
+  prompt: '"Make illegal states unrepresentable: replace the three booleans with a single status union."'
+  related: [state-machine]
+  source: Yaron Minsky, "Effective ML" (2011)
+  art:
+    kind: code
+    panels:
+      - title: 3 flags (8 combos)
+        title_tone: red
+        lines: [{w: 0.35, tone: red, label: "loading = true"}, {w: 0.35, tone: red, label: "error = true"}, {w: 0.35, tone: red, label: "data = {..}"}]
+      - title: one status (3 options)
+        title_tone: accent
+        lines: [{w: 0.35, tone: accent, hl: accent, label: "status = error"}, {gap: true}, {w: 0.3}]
+
+- id: serialization
+  term: serialization / deserialization
+  def: Turning in-memory data into bytes or text to store or send (serialize), and turning it back (deserialize).
+  scenario: The app turns a user object into JSON to send it over the network, and the server turns that JSON back into a user object.
+  long: Convert the object into a format like JSON that can be saved or sent, and on the other side convert it back into a real object.
+  prompt: '"Serialize dates as ISO 8601 strings and deserialize them back into Date objects."'
+  related: [forward-compatibility, schema-evolution]
+  art:
+    kind: flow
+    h: 140
+    L: 2.4
+    nodes:
+      - {id: a, label: object, x: 6, y: 46, w: 70}
+      - {id: b, label: "{ JSON }", x: 135, y: 46, w: 70, tone: accent, stroke: accent}
+      - {id: c, label: object, x: 264, y: 46, w: 70}
+    edges:
+      - {from: a, to: b, dots: 1, label: serialize, ly: 22}
+      - {from: b, to: c, dots: 1, label: deserialize, ly: 22}
+    notes:
+      - {x: 170, y: 118, text: bytes on disk or the wire, anchor: middle}
+
+- id: etl
+  term: ETL (extract, transform, load)
+  def: A pipeline that pulls data out of sources, cleans and reshapes it, and loads it into another store for analysis.
+  scenario: Every night a job pulls orders and refunds from two systems, converts currencies, removes test orders, and loads the result into the reporting database.
+  long: Set up a job that copies data out of the original systems, cleans and reshapes it, and puts it into the place where we do reporting.
+  prompt: '"Build an ETL job that loads cleaned daily order data into the reporting store."'
+  contrast: "<b>vs ELT:</b> ETL transforms before loading. ELT loads raw data first and transforms it inside the destination."
+  related: [change-data-capture, derived-data]
+  art:
+    kind: flow
+    h: 120
+    L: 2.4
+    nodes:
+      - {id: e, label: Extract, x: 8, y: 40, w: 74}
+      - {id: t, label: Transform, x: 92, y: 40, w: 78}
+      - {id: l, label: Load, x: 180, y: 40, w: 66}
+      - {id: w, label: Reports, x: 258, y: 37, w: 74, h: 46, shape: db, tone: accent, stroke: accent}
+    edges:
+      - {from: e, to: t, dots: 1}
+      - {from: t, to: l, dots: 1}
+      - {from: l, to: w, dots: 1}
