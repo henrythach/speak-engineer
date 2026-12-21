@@ -154,13 +154,14 @@ words:
   related: [distributed-tracing, trace-context-propagation, structured-logging]
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.4
     nodes:
-      - {id: a, label: Gateway, x: 6, y: 40, w: 72, sub: "id=7f3a"}
-      - {id: b, label: Orders, x: 92, y: 40, w: 72, sub: "id=7f3a"}
-      - {id: c, label: Payments, x: 178, y: 40, w: 72, sub: "id=7f3a"}
-      - {id: d, label: Email, x: 264, y: 40, w: 70, sub: "id=7f3a"}
+      - {id: a, label: Gateway, x: 4, y: 40, w: 64, sub: "id=7f3a"}
+      - {id: b, label: Orders, x: 98, y: 40, w: 57, sub: "id=7f3a"}
+      - {id: c, label: Payments, x: 185, y: 40, w: 70, sub: "id=7f3a"}
+      - {id: d, label: Email, x: 285, y: 40, w: 51, sub: "id=7f3a"}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
@@ -219,6 +220,7 @@ words:
   related: [distributed-tracing, correlation-id, span]
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
@@ -380,20 +382,16 @@ words:
   related: [slo, sla, golden-signals]
   art:
     kind: scene
-    h: 160
-    L: 3
+    h: 170
+    L: 6
     els:
-      - {p: check, x: 40, y: 34}
-      - {p: check, x: 70, y: 34}
-      - {p: check, x: 100, y: 34}
-      - {p: check, x: 130, y: 34}
-      - {p: cross, x: 160, y: 34, anim: {preset: pop}}
-      - {p: check, x: 190, y: 34}
-      - {p: check, x: 220, y: 34}
-      - {p: check, x: 250, y: 34}
-      - {p: check, x: 280, y: 34}
-      - {p: text, x: 170, y: 82, label: good requests / all requests, tone: muted, size: 12, anchor: middle}
-      - {p: text, x: 170, y: 126, label: "= 99.7%", tone: accent, size: 28, weight: 800, anchor: middle, anim: {preset: pop}}
+      - {p: text, x: 20, y: 28, label: "1,000,000 requests", tone: ink, size: 12, weight: 700}
+      - {p: box, x: 20, y: 40, w: 297, h: 30, fill: accent, stroke: accent, anim: {preset: extend}}
+      - {p: line, x: 321, y: 39, x2: 321, y2: 71, tone: red, sw: 4}
+      - {p: text, x: 20, y: 90, label: "997,000 good and fast", tone: accent, size: 11}
+      - {p: text, x: 320, y: 90, label: "3,000 not", tone: red, size: 11, anchor: end}
+      - {p: text, x: 170, y: 122, label: good requests / all requests, tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 156, label: "= 99.7%", tone: accent, size: 28, weight: 800, anchor: middle}
 
 - id: slo
   term: SLO (service level objective)
@@ -661,13 +659,14 @@ words:
   related: [real-user-monitoring, health-check, golden-signals]
   art:
     kind: flow
+    order: true
     h: 140
     L: 3
     nodes:
-      - {id: bot, label: "script\nevery 1 min", x: 6, y: 46, w: 84, h: 46, dashed: true}
-      - {id: a, label: log in, x: 112, y: 50, w: 64, h: 36}
-      - {id: b, label: add to cart, x: 190, y: 50, w: 70, h: 36}
-      - {id: c, label: pay, x: 274, y: 50, w: 60, h: 36, tone: red, anim: {preset: shake}}
+      - {id: bot, label: "script\nevery 1 min", x: 4, y: 46, w: 82, h: 46, dashed: true}
+      - {id: a, label: log in, x: 115, y: 50, w: 50, h: 36}
+      - {id: b, label: add to cart, x: 194, y: 50, w: 82, h: 36}
+      - {id: c, label: pay, x: 305, y: 50, w: 31, h: 36, tone: red, anim: {preset: shake}}
     edges:
       - {from: bot, to: a, dots: 1}
       - {from: a, to: b, dots: 1}

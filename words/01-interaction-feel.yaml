@@ -265,8 +265,8 @@ words:
     L: 2.4
     els:
       - {p: phone, x: 110, y: 6, w: 120, h: 188}
-      - {p: box, x: 120, y: 24, w: 100, h: 30, fill: bg, stroke: line, dashed: true}
-      - {p: text, x: 170, y: 43, label: empty space, tone: muted, anchor: middle, size: 9}
+      - {p: box, x: 120, y: 27, w: 100, h: 26, fill: bg, stroke: line, dashed: true}
+      - {p: text, x: 170, y: 43, label: empty space, tone: muted, anchor: middle, size: 9, anim: {preset: keys, frames: [[0, 0, 0, 0], [24, 0, 0, 0], [30, 0, 0, 1], [40, 0, 0, 1], [45, 0, 0, 0], [100, 0, 0, 0]]}}
       - {p: row, x: 118, y: 26, w: 104, h: 28, anim: {preset: pull, dy: 30}}
       - {p: row, x: 118, y: 58, w: 104, h: 28, anim: {preset: pull, dy: 30}}
       - {p: row, x: 118, y: 90, w: 104, h: 28, anim: {preset: pull, dy: 30}}
@@ -354,10 +354,10 @@ words:
   art:
     kind: scene
     h: 150
-    L: 1.8
+    L: 4
     els:
-      - {p: button, x: 110, y: 50, w: 120, h: 44, label: Save, anim: {preset: press}}
-      - {p: finger, x: 196, y: 80, anim: {preset: press}}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1, 1, 1], [20, 0, 0, 1, 1, 1], [28, 0, 0, 1, 0.93, 0.93], [66, 0, 0, 1, 0.93, 0.93], [74, 0, 0, 1, 1, 1], [100, 0, 0, 1, 1, 1]]}, els: [{p: button, x: 110, y: 50, w: 120, h: 44, label: Save}, {p: button, x: 110, y: 50, w: 120, h: 44, label: Save, fill: "#1e3a8a", stroke: none, text_tone: white, anim: {preset: keys, frames: [[0, 0, 0, 0], [20, 0, 0, 0], [28, 0, 0, 1], [66, 0, 0, 1], [74, 0, 0, 0], [100, 0, 0, 0]]}}]}
+      - {p: finger, x: 196, y: 84, anim: {preset: keys, frames: [[0, 24, 20, 0], [8, 24, 20, 1], [20, 0, 0, 1], [72, 0, 0, 1], [88, 24, 20, 1], [96, 24, 20, 0], [100, 24, 20, 0]]}}
       - {p: text, x: 170, y: 125, label: "pressed: darker, slightly smaller", tone: muted, anchor: middle}
 
 - id: haptic-feedback
@@ -424,12 +424,12 @@ words:
   art:
     kind: scene
     h: 170
-    L: 2.8
+    L: 5
     els:
       - {p: ring, x: 120, y: 85, r: 30, tone: accent, dashed: true}
       - {p: text, x: 120, y: 135, label: "inside: still a tap", tone: muted, anchor: middle}
-      - {p: box, x: 100, y: 70, w: 40, h: 30, fill: accent, stroke: accent, anim: {preset: move, dx: 130, dy: 0, hold: 20, ease: ease-in}}
-      - {p: finger, x: 120, y: 85, anim: {preset: move, dx: 130, dy: 0, hold: 20, ease: ease-in}}
+      - {p: box, x: 100, y: 70, w: 40, h: 30, fill: accent, stroke: accent, anim: {preset: keys, frames: [[0, 0, 0], [46, 0, 0], [54, 48, 0], [78, 130, 0], [94, 130, 0], [100, 0, 0]]}}
+      - {p: finger, x: 120, y: 85, anim: {preset: keys, frames: [[0, 0, 0], [8, 7, 0], [16, -5, 0], [24, 6, 0], [34, 0, 0], [46, 30, 0], [54, 48, 0], [78, 130, 0], [94, 130, 0], [100, 0, 0]]}}
       - {p: text, x: 260, y: 50, label: "past it: drag", tone: accent, anchor: middle}
 
 - id: direct-manipulation
@@ -454,11 +454,11 @@ words:
       - kind: scene
         title: direct
         h: 170
-        L: 2.4
+        L: 4
         els:
-          - {p: box, x: 60, y: 30, w: 160, h: 100, fill: accent, stroke: accent, dashed: true}
-          - {p: dot, x: 220, y: 130, r: 8, tone: accent, anim: {preset: pull, dx: 40, dy: 25}}
-          - {p: cursor, x: 222, y: 132, anim: {preset: pull, dx: 40, dy: 25}}
+          - {p: box, x: 60, y: 30, w: 160, h: 100, fill: accent, stroke: accent, dashed: true, anim: {preset: keys, frames: [[0, 0, 0, 1, 1.0, 1.0], [15, 0, 0, 1, 1.0, 1.0], [45, 0, 0, 1, 1.25, 1.25], [70, 0, 0, 1, 1.25, 1.25], [95, 0, 0, 1, 1.0, 1.0], [100, 0, 0, 1, 1.0, 1.0]], origin: "0 0"}}
+          - {p: dot, x: 220, y: 130, r: 8, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 40, 25], [70, 40, 25], [95, 0, 0], [100, 0, 0]]}}
+          - {p: cursor, x: 222, y: 132, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 40, 25], [70, 40, 25], [95, 0, 0], [100, 0, 0]]}}
 
 - id: microinteraction
   term: microinteraction
@@ -622,14 +622,14 @@ words:
   art:
     kind: scene
     h: 200
-    L: 4
+    L: 6
     els:
       - {p: phone, x: 100, y: 6, w: 140, h: 188}
       - {p: row, x: 108, y: 34, w: 124, h: 30}
       - {p: row, x: 108, y: 68, w: 124, h: 30, avatar: accent, anim: {preset: fadeout, at: 0.15}}
       - {p: row, x: 108, y: 102, w: 124, h: 30}
       - {p: toast, x: 108, y: 146, w: 124, h: 30, label: Archived, action: Undo, anim: {preset: fadein, at: 0.2}}
-      - {p: box, x: 108, y: 178, w: 124, h: 4, fill: accent, stroke: accent, anim: {preset: shrink}}
+      - {p: box, x: 108, y: 178, w: 124, h: 4, fill: '#2563eb', stroke: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [20, 0, 0, 0], [25, 0, 0, 1], [90, 0, 0, 1, 0.01], [91, 0, 0, 0, 0.01], [100, 0, 0, 0]], origin: left, ease: linear}}
 
 - id: gesture-disambiguation
   term: gesture disambiguation

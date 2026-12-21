@@ -11,6 +11,7 @@ words:
   source: "Gamma, Helm, Johnson, Vlissides (the \"Gang of Four\"), <i>Design Patterns</i>, 1994; idea from Christopher Alexander's <i>A Pattern Language</i>, 1977."
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
@@ -34,7 +35,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
-    h: 160
+    h: 176
     L: 2.4
     nodes:
       - {id: c, label: caller, x: 6, y: 58, w: 70}
@@ -42,11 +43,11 @@ words:
       - {id: a, label: PdfExport, x: 246, y: 14, w: 88}
       - {id: b, label: CsvExport, x: 246, y: 102, w: 88}
     edges:
-      - {from: c, to: f, dots: 1}
-      - {from: f, to: a, dots: 1}
+      - {from: c, to: f, dots: 1, step: 1}
+      - {from: f, to: a, dots: 1, step: 2}
       - {from: f, to: b, dashed: true, tone: muted}
     notes:
-      - {x: 8, y: 150, text: "caller asks for \"pdf\", never writes new PdfExport()", tone: muted}
+      - {x: 170, y: 166, anchor: middle, text: "caller asks for \"pdf\", never writes new PdfExport()", tone: muted}
 
 - id: abstract-factory
   term: abstract factory
@@ -155,6 +156,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
@@ -180,6 +182,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
+    order: true
     h: 200
     L: 2.4
     nodes:
@@ -228,6 +231,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
+    order: true
     h: 160
     L: 2.4
     nodes:
@@ -251,6 +255,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
+    order: true
     h: 180
     L: 2.4
     nodes:
@@ -385,6 +390,7 @@ words:
   related: [observer-pattern, fan-out, at-least-once-delivery]
   art:
     kind: flow
+    order: true
     h: 180
     L: 2.4
     nodes:
@@ -437,18 +443,13 @@ words:
   art:
     kind: motion
     L: 4
-    h: 120
+    h: 84
     rows:
       - label: "next()"
         timing: ease-in-out
         frames: [[0, 0], [18, 0], [25, 0.33], [43, 0.33], [50, 0.66], [68, 0.66], [75, 1], [93, 1], [100, 0]]
         marks: [{at: 0, label: a}, {at: 0.33, label: b}, {at: 0.66, label: c}, {at: 1, label: d}]
         note: "one at a time, storage hidden"
-      - label: done?
-        track: false
-        shape: box
-        tone: muted
-        frames: [[0, 0.0, 0, 0.01, 0.01], [92, 0.0, 0, 0.01, 0.01], [93, 1, 0, 1, 1], [99, 1, 0, 1, 1], [100, 0, 0, 0.01, 0.01]]
 
 - id: state-pattern
   term: state pattern
@@ -512,6 +513,7 @@ words:
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
@@ -655,6 +657,7 @@ words:
   source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002; Eric Evans, <i>Domain-Driven Design</i>, 2003.
   art:
     kind: flow
+    order: true
     h: 180
     L: 2.4
     nodes:
@@ -698,14 +701,15 @@ words:
   related: [chain-of-responsibility, decorator-pattern]
   art:
     kind: flow
+    order: true
     h: 140
     L: 2.4
     nodes:
-      - {id: r, label: request, x: 2, y: 40, w: 58, h: 40, shape: pill, size: 10}
-      - {id: a, label: log, x: 74, y: 40, w: 54, size: 10}
-      - {id: b, label: auth, x: 142, y: 40, w: 54, size: 10, tone: accent}
-      - {id: c, label: parse, x: 210, y: 40, w: 54, size: 10}
-      - {id: h, label: handler, x: 278, y: 40, w: 58, tone: ink, size: 10}
+      - {id: r, label: request, x: 4, y: 40, w: 59, h: 40, shape: pill, size: 10}
+      - {id: a, label: log, x: 91, y: 40, w: 29, size: 10}
+      - {id: b, label: auth, x: 150, y: 40, w: 35, size: 10, tone: accent}
+      - {id: c, label: parse, x: 214, y: 40, w: 41, size: 10}
+      - {id: h, label: handler, x: 283, y: 40, w: 53, tone: ink, size: 10}
     edges:
       - {from: r, to: a, dots: 1}
       - {from: a, to: b, dots: 1}
@@ -748,6 +752,7 @@ words:
   source: Eric Evans and Martin Fowler, "Specifications", 1997; Evans, <i>Domain-Driven Design</i>, 2003.
   art:
     kind: flow
+    order: true
     h: 180
     L: 2.4
     nodes:

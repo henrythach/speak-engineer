@@ -474,13 +474,13 @@ words:
     L: 2
     nodes:
       - {id: i, label: "arrive\n100 / s", x: 8, y: 40, w: 80, h: 48}
-      - {id: s, label: "in progress\n100 × 0.2 = 20", x: 118, y: 34, w: 110, h: 60, tone: accent}
-      - {id: o, label: "each stays\n0.2 s", x: 258, y: 40, w: 76, h: 48}
+      - {id: s, label: "20 in progress", x: 118, y: 34, w: 110, h: 60, tone: accent, sub: "each stays 0.2 s"}
+      - {id: o, label: "done\n100 / s", x: 258, y: 40, w: 76, h: 48}
     edges:
       - {from: i, to: s, dots: 3}
       - {from: s, to: o, dots: 3}
     notes:
-      - {x: 170, y: 132, text: "L = λ × W", anchor: middle, tone: ink, weight: 700, size: 14}
+      - {x: 170, y: 138, text: "L = λ × W = 100 × 0.2 = 20", anchor: middle, tone: ink, weight: 700, size: 13}
 
 - id: utilization-knee
   term: utilization knee
@@ -545,11 +545,14 @@ words:
   related: [memory-leak, load-test, stress-test]
   art:
     kind: chart
-    values: [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6]
-    max: 10
-    tone: accent
-    stagger: 0.08
-    labels: [{i: 1, text: hour 0}, {i: 7, text: "same load, for hours"}, {i: 14, text: hour 24}]
+    values: [2, 2.4, 2.9, 3.3, 3.8, 4.3, 4.7, 5.2, 5.7, 6.1, 6.6, 7.1, 7.6, 8.1, 8.6, 9.2]
+    max: 11
+    limit: 8.8
+    limit_label: "memory full"
+    limit_at: start
+    highlight: [15]
+    stagger: 0.1
+    labels: [{i: 1, text: hour 0}, {i: 7.5, text: "same load, memory creeps up"}, {i: 14, text: hour 18}]
 
 - id: horizontal-scaling
   term: horizontal scaling (scale out)
@@ -676,6 +679,7 @@ words:
     title_tones: [red, accent]
     panels:
       - kind: flow
+        order: true
         title: copied twice
         h: 220
         L: 2.4
@@ -687,6 +691,7 @@ words:
           - {from: d, to: a, dots: 1, tone: red, dot_tone: red}
           - {from: a, to: n, dots: 1, tone: red, dot_tone: red}
       - kind: flow
+        order: true
         title: zero-copy
         h: 220
         L: 2.4

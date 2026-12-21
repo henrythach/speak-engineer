@@ -46,6 +46,19 @@ def cut_values(o):
     return [x for v in o for x in cut_values(v)] if isinstance(o, list) else []
 
 
+def boolean_labels(o):
+    """Words such as yes, no, on and off that YAML read as true or false because they were not quoted."""
+    if isinstance(o, dict):
+        return [k for k, v in o.items() if isinstance(v, bool) and k in ("label", "text", "title", "note", "sub")] + [x for v in o.values() for x in boolean_labels(v)]
+    return [x for v in o for x in boolean_labels(v)] if isinstance(o, list) else []
+
+
+def hide_word(s, term):
+    """The scenario is only shown on the question side, so the word itself becomes a blank."""
+    pattern = art.hide_pattern(term)
+    return art.blank(s, pattern) if pattern else s
+
+
 def notes(cats, m):
     terms = {w["id"]: w["term"] for c in cats for w in c["words"]}
     seen = set()
@@ -59,16 +72,18 @@ def notes(cats, m):
                 assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
             cut = cut_values(w["art"]) + cut_values(w.get("back_art"))
             assert not cut, f"{w['id']}.art has a value cut at a comma (stray {cut}); quote it"
+            flag = boolean_labels(w["art"]) + boolean_labels(w.get("back_art"))
+            assert not flag, f"{w['id']}.art has yes/no/on/off without quotes in {flag}; quote it"
             missing = [r for r in w.get("related", []) if r not in terms]
             assert not missing, f"{w['id']} relates to unknown ids {missing}"
             f = {k: "" for k in FIELDS}
             f.update(ID=w["id"], Term=w["term"], Category=c["category"], Level=w.get("level", "Core"),
-                     Definition=w["def"], Scenario=w["scenario"], LongWay=w["long"], Prompt=w["prompt"],
+                     Definition=w["def"], Scenario=hide_word(w["scenario"], w["term"]), LongWay=w["long"], Prompt=w["prompt"],
                      Contrast=w.get("contrast", ""), Source=w.get("source", ""),
                      Related=" · ".join(terms.get(r, r) for r in w.get("related", [])))
-            f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", w["term"]))
+            f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", "Illustration"), w["term"])
             if w.get("back_art"):
-                f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", w["term"]))
+                f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", "Illustration"))
             tags = ["vocab::" + slug(c["category"]), "level::" + f["Level"].lower()]
             yield w, genanki.Note(model=m, fields=[f[k] for k in FIELDS], guid=genanki.guid_for(GUID_NS, w["id"]), tags=tags)
 

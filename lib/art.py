@@ -24,6 +24,27 @@ W = 340
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
 
+# The word being illustrated, so its picture can hide it on the question side of a card.
+_hide = None
+
+
+def hide_pattern(term):
+    """Regex for a term and its short forms: "TTL (time to live)" gives "TTL" and "time to live"."""
+    forms = [re.sub(r"\(.*?\)", "", term)] + [f for g in re.findall(r"\((.*?)\)", term) for f in ([g] if "," not in g else re.findall(r"\w*\d\w*", g))]
+    forms += [f for t in forms[:1] if "/" in t for f in t.split("/")]
+    words = [re.findall(r"[A-Za-z0-9]+", f) for f in forms]
+    words = sorted((w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))), key=lambda w: -len(w))
+    if not words:
+        return None
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(r"[\s/-]+".join(map(re.escape, w)) for w in words) + r")(?:e?s)?(?![A-Za-z0-9])", re.I)
+
+
+def blank(s, pattern=None):
+    """Swap the hidden word for underscores, keeping line breaks and spacing."""
+    pattern = pattern or _hide
+    return pattern.sub(lambda m: re.sub(r"[A-Za-z0-9]+", lambda w: "_" * max(2, len(w[0])), m[0]), str(s)) if pattern else str(s)
+
+
 def esc(s):
     return html.escape(str(s), quote=True)
 
@@ -118,6 +139,15 @@ class Ctx:
     def preset(self, name, L=2.0, delay=0.0, **o):
         """Named motion presets used by `scene` elements."""
         d = f";animation-delay:{delay}s;animation-fill-mode:backwards" if delay else ""
+        if name == "keys":  # own keyframes: [percent, dx, dy, opacity, scale x, scale y]
+            fr = []
+            for f in o["frames"]:
+                pct, dx, dy, op, sx, sy = list(f) + [0, 0, 1, 1, 1][len(f) - 1:]
+                fr.append((pct, f"transform:translate({dx}px,{dy}px) scale({sx},{sy});opacity:{op}"))
+            return self.anim(fr, L, o.get("ease", "ease-in-out"), origin=o.get("origin", "center"), extra=d)
+        if name == "pop" and o.get("at"):  # pops when something reaches it, instead of at the start
+            t = 100 * o["at"]
+            return self.anim([(0, "transform:scale(1)"), (t, "transform:scale(1)"), (t + 4, "transform:scale(1.08)"), (t + 9, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
         if name == "pop":
             return self.anim([(0, "transform:scale(.6);opacity:.3"), (10, "transform:scale(1.15);opacity:1"), (20, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
         if name == "blink":
@@ -132,10 +162,10 @@ class Ctx:
             return self.anim([(0, "transform:translate(0,0)"), (100 - hold, f"transform:translate({dx}px,{dy}px)"), (100, f"transform:translate({dx}px,{dy}px)")], L, o.get("ease", "ease-in-out"), extra=d)
         if name == "fadein":
             t = o.get("at", 0.5)
-            return self.anim([(0, "opacity:0"), (100 * t, "opacity:0"), (100 * t + 5, "opacity:1"), (95, "opacity:1"), (100, "opacity:0")], L, extra=d)
+            return self.anim([(0, "opacity:0"), (100 * t, "opacity:0"), (100 * t + o.get("fade", 5), "opacity:1"), (95, "opacity:1"), (100, "opacity:0")], L, extra=d)
         if name == "fadeout":
             t = o.get("at", 0.5)
-            return self.anim([(0, "opacity:1"), (100 * t, "opacity:1"), (100 * t + 8, "opacity:0"), (95, "opacity:0"), (100, "opacity:1")], L, extra=d)
+            return self.anim([(0, "opacity:1"), (100 * t, "opacity:1"), (100 * t + o.get("fade", 8), "opacity:0"), (95, "opacity:0"), (100, "opacity:1")], L, extra=d)
         if name == "grow":
             return self.anim([(0, "transform:scaleX(0)"), (85, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
         if name == "shrink":
@@ -225,7 +255,11 @@ def bubble_path(x, y, w, h, n=9):
     return d + " Z"
 
 
-def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls=""):
+def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls="", masked=None):
+    masked = blank(s) if masked is None else masked
+    if masked != str(s):  # both versions are drawn; CSS shows the blanked one on the question side only
+        word, gap = (text(x, y, v, size, color, weight, anchor, f"{cls} {k}".strip(), v) for v, k in ((s, "ans"), (masked, "ans-gap")))
+        return word + gap
     c = f' class="{cls}"' if cls else ""
     return f'<text{c} x="{x:.1f}" y="{y:.1f}" font-family="Inter, sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(s)}</text>'
 
@@ -279,11 +313,45 @@ def timeline(r, cx):
 
 
 # ---------------------------------------------------------------- flow
+def edge_order(edges):
+    """Step number for each dotted edge: an edge starts once every edge into its first box has finished."""
+    live = [e for e in edges if e.get("dots")]
+    out, state = {}, {}
+    for e in live:
+        out.setdefault(e["from"], []).append(e)
+    back = set()
+
+    def walk(n):
+        state[n] = 1
+        for e in out.get(n, []):
+            if state.get(e["to"]) == 1:
+                back.add(id(e))  # closes a loop
+            elif e["to"] not in state:
+                walk(e["to"])
+        state[n] = 2
+
+    targets = {e["to"] for e in live}
+    for n in [e["from"] for e in live if e["from"] not in targets] + [e["from"] for e in live]:
+        if n not in state:
+            walk(n)
+
+    def level(e):
+        return 1 + max((level(p) for p in live if p["to"] == e["from"] and id(p) not in back), default=0)
+
+    return {id(e): [level(e)] for e in live}
+
+
 def flow(r, cx):
+    """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards."""
     nodes = {n["id"]: n for n in r["nodes"]}
     H = r.get("h", 170)
     L = r.get("L", 2.0)
     s = []
+    steps = {id(e): e["step"] if isinstance(e["step"], list) else [e["step"]] for e in r.get("edges", []) if e.get("step")}
+    steps = steps or (edge_order(r["edges"]) if r.get("order") else {})
+    if steps:  # each step gets its own slot, then a short rest before the loop restarts
+        pace = r.get("pace", 0.9)
+        L = pace * max(abs(k) for v in steps.values() for k in v) + 1.2
     for n in r["nodes"]:
         n.setdefault("w", 80)
         n.setdefault("h", 40)
@@ -302,6 +370,7 @@ def flow(r, cx):
         a, b = nodes[e["from"]], nodes[e["to"]]
         (ax, ay), (bx, by) = center(a), center(b)
         off = e.get("offset", 0)
+        first = len(s)
         if off:
             nx, ny = -(by - ay), (bx - ax)
             ln = math.hypot(nx, ny) or 1
@@ -330,8 +399,22 @@ def flow(r, cx):
             mx, my = (x1g + x2g) / 2, (y1g + y2g) / 2
             lx, ly = e.get("lx", 0), e.get("ly", -7)
             s.append(text(mx + lx, my + ly, e["label"], 9, tone(e.get("label_tone", "muted")), 600, "middle"))
+        if e.get("anim"):  # the line, its head and its label; not the dots
+            a = e["anim"]
+            c = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
+            s[first:] = [f'<g class="{c}">' + "".join(s[first:]) + "</g>"]
         nd = e.get("dots", 0)
-        if nd:
+        if id(e) in steps:
+            stop = 0.5 if e.get("blocked") else 1.0
+            home, there = "transform:translate(0,0)", f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px)"
+            fr = [(0, home + ";opacity:0")]
+            for k in sorted(steps[id(e)], key=abs):
+                a, b = 100 * (abs(k) - 1) * pace / L, 100 * abs(k) * pace / L
+                go, end = (home, there) if k > 0 else (there, home)
+                fr += [(a + .05, go + ";opacity:0"), (a + 1, go + ";opacity:1"), (b - 2, end + ";opacity:1"), (b, end + ";opacity:0")]
+            c = cx.anim(fr + [(100, home + ";opacity:0")], L)
+            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{tone(e.get("dot_tone", "accent"))}"/>')
+        elif nd:
             dur = e.get("dur", L)
             stop = 0.5 if e.get("blocked") else 1.0
             dcol = tone(e.get("dot_tone", "accent"))
@@ -346,6 +429,9 @@ def flow(r, cx):
         cls = ""
         if n.get("anim"):
             a = n["anim"]
+            if steps and a["preset"] == "pop":
+                arrive = [max(map(abs, steps[id(e)])) for e in r["edges"] if e["to"] == n["id"] and id(e) in steps]
+                a = {**a, "L": L, "at": max(arrive) * pace / L} if arrive else a
             cls = f' class="{cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})}"'
         # a box that moves, pops or fades takes its text along; the pulsing presets only dim the box, so text stays readable
         whole = cls and n["anim"]["preset"] not in ("pulse", "blink", "shimmer")
@@ -367,9 +453,11 @@ def flow(r, cx):
         lines = str(n.get("label", "")).replace("\\n", "\n").split("\n")
         tc = "#ffffff" if st == "ink" else INK
         fs = n.get("size", 11)
+        masked = blank("\n".join(lines)).split("\n")
+        mid = y + h / 2 + (6 if shape == "db" and len(lines) > 1 else 0)  # below a database's lid
         for j, ln in enumerate(lines):
-            yy = y + h / 2 + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
-            s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle"))
+            yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
+            s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
         if n.get("sub"):
             s.append(text(x + w / 2, y + h + 13, n["sub"], 9, MUTED, 500, "middle"))
         if whole:
@@ -515,6 +603,22 @@ def prim(el, cx, L):
                 out += arrow_head(bx, by, math.atan2(by - ay, bx - ax), col, el.get("head_size", 8))
         if cls:
             out = f'<g{ca}>{out}</g>'
+        cls = ""
+    elif p == "morph":  # `from` and `to` are lists of polygons with matching corners; drawn as a short flipbook
+        n, pts = 16, lambda t: "".join("M" + " L".join(f"{a + (c - a) * t:.1f} {b + (d - b) * t:.1f}" for (a, b), (c, d) in zip(f, g)) + " Z" for f, g in zip(el["from"], el["to"]))
+        for k in range(n + 1):
+            t = k / n
+            on, off_, back = 30 + 20 * t, 30 + 20 * (k + 1) / n, 80 + 20 * (1 - t) - 20 / n
+            if k == 0:
+                fr = [(0, "opacity:1"), (30 + 20 / n, "opacity:0"), (100 - 20 / n, "opacity:1")]
+            elif k == n:
+                fr = [(0, "opacity:0"), (on, "opacity:1"), (80, "opacity:0")]
+            else:
+                fr = [(0, "opacity:0"), (on, "opacity:1"), (off_, "opacity:0"), (back, "opacity:1"), (back + 20 / n, "opacity:0")]
+            cx.n += 1
+            c = f"{cx.p}{cx.n}"
+            cx.css.append(f".{c}{{opacity:{int(k == n)};animation:{c} {L}s step-end infinite}}@keyframes {c}{{" + "".join(f"{q:.2f}%{{{d}}}" for q, d in fr) + "}")
+            out += f'<path class="{c}" d="{pts(t * t * (3 - 2 * t))}" fill="{col}" stroke="{col}" stroke-width="1" stroke-linejoin="round"/>'
         cls = ""
     elif p == "loop":  # circular arrow, clockwise from `start` degrees (0 = right, 90 = down) through `sweep`
         r, a0, sw = el.get("r", 30), el.get("start", -60), el.get("sweep", 290)
@@ -683,8 +787,9 @@ def frames(r, cx):
         s.append(f'<rect x="{x}" y="{y0}" width="{bw}" height="{h}" rx="5" fill="{bg}" stroke="{st}" stroke-width="1.8"/>')
         cx_, cy_ = x + bw / 2, y0 + h - 12
         rr = math.radians(a - 90)
+        ln = min(26, (bw / 2 - 4) / max(abs(math.cos(rr)), .01))  # stays inside its own frame
         col = "#fff" if fl else (ACCENT if fz else INK)
-        s.append(f'<line x1="{cx_}" y1="{cy_}" x2="{cx_ + 26 * math.cos(rr):.1f}" y2="{cy_ + 26 * math.sin(rr):.1f}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
+        s.append(f'<line x1="{cx_}" y1="{cy_}" x2="{cx_ + ln * math.cos(rr):.1f}" y2="{cy_ + ln * math.sin(rr):.1f}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
         s.append(text(cx_, y0 + h + 14, str(i + 1), 9, MUTED, 600, "middle"))
     if frozen:
         a, b = min(frozen), max(frozen)
@@ -724,10 +829,15 @@ def render_inner(r, cx):
     return KINDS[r["kind"]](r, cx)
 
 
-def render(key, recipe, label=""):
-    """Return a complete <svg> string for one recipe."""
+def render(key, recipe, label="", term=None):
+    """Return a complete <svg> string for one recipe. With `term`, the word can be blanked out by the card's CSS."""
+    global _hide
+    _hide = hide_pattern(term) if term and not recipe.get("show_term") else None
     cx = Ctx(key)
-    H, body = render_inner(recipe, cx)
-    css = "".join(cx.css) + RM
+    try:
+        H, body = render_inner(recipe, cx)
+    finally:
+        _hide = None
+    css = "".join(cx.css) + (".ans-gap{display:none}" if "ans-gap" in body else "") + RM
     return (f'<svg class="art" role="img" aria-label="{esc(label)}" viewBox="0 0 {W} {H:.0f}" xmlns="http://www.w3.org/2000/svg">'
             f'<style>{css}</style><rect width="{W}" height="{H:.0f}" rx="10" fill="{BG}"/>{body}</svg>')

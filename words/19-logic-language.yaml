@@ -230,14 +230,10 @@ words:
   art:
     kind: scene
     h: 160
-    L: 3
+    L: 5
     els:
-      - {p: ring, x: 95, y: 72, r: 52, tone: accent, sw: 2.5}
-      - {p: spinner, x: 95, y: 62, r: 11}
-      - {p: text, x: 95, y: 98, label: loading, tone: accent, anchor: middle, size: 12, weight: 700}
-      - {p: ring, x: 245, y: 72, r: 52, tone: red, sw: 2.5}
-      - {p: cross, x: 245, y: 62}
-      - {p: text, x: 245, y: 98, label: error, tone: red, anchor: middle, size: 12, weight: 700}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1], [44, 0, 0, 1], [50, 0, 0, 0.15], [94, 0, 0, 0.15], [100, 0, 0, 1]]}, els: [{p: ring, x: 95, y: 72, r: 52, tone: accent, sw: 2.5}, {p: spinner, x: 95, y: 62, r: 11}, {p: text, x: 95, y: 98, label: loading, tone: accent, anchor: middle, size: 12, weight: 700}]}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0.15], [44, 0, 0, 0.15], [50, 0, 0, 1], [94, 0, 0, 1], [100, 0, 0, 0.15]]}, els: [{p: ring, x: 245, y: 72, r: 52, tone: red, sw: 2.5}, {p: cross, x: 245, y: 62}, {p: text, x: 245, y: 98, label: error, tone: red, anchor: middle, size: 12, weight: 700}]}
       - {p: text, x: 170, y: 148, label: never both at once, tone: ink, anchor: middle, size: 11}
 
 - id: mece
@@ -552,10 +548,10 @@ words:
       - {id: f, label: 10 / x, x: 140, y: 56, w: 80, h: 54, tone: accent}
       - {id: o, label: answer, x: 270, y: 63, w: 64, h: 40}
     edges:
-      - {from: a, to: f, dots: 1}
-      - {from: b, to: f, dots: 1}
-      - {from: c, to: f, blocked: true, dots: 1, dot_tone: red}
-      - {from: f, to: o, dots: 1}
+      - {from: a, to: f, dots: 1, step: 1}
+      - {from: b, to: f, dots: 1, step: 3}
+      - {from: c, to: f, blocked: true, dots: 1, dot_tone: red, step: 5}
+      - {from: f, to: o, dots: 1, step: [2, 4]}
     notes:
       - {x: 230, y: 150, text: "partial: no answer for 0", tone: red, weight: 700, anchor: middle}
 
@@ -659,13 +655,14 @@ words:
   alt: Assume not X, follow the steps, reach an impossibility, conclude X
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
-      - {id: a, label: "assume\nnot X", x: 6, y: 40, w: 74, h: 50}
-      - {id: s, label: "follow\nsteps", x: 92, y: 40, w: 70, h: 50}
-      - {id: c, label: "impossible!", x: 174, y: 40, w: 80, h: 50, tone: red, anim: {preset: shake}}
-      - {id: x, label: "so X", x: 266, y: 40, w: 68, h: 50, tone: accent}
+      - {id: a, label: "assume\nnot X", x: 4, y: 40, w: 56, h: 50}
+      - {id: s, label: "follow\nsteps", x: 90, y: 40, w: 56, h: 50}
+      - {id: c, label: "impossible!", x: 175, y: 40, w: 88, h: 50, tone: red, anim: {preset: shake}}
+      - {id: x, label: "so X", x: 293, y: 40, w: 43, h: 50, tone: accent}
     edges:
       - {from: a, to: s, dots: 1}
       - {from: s, to: c, dots: 1}
@@ -793,6 +790,7 @@ words:
   alt: A before B and B before C, so A before C; the derived arrow appears dashed
   art:
     kind: flow
+    order: true
     h: 160
     L: 2.4
     nodes:

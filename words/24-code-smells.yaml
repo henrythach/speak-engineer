@@ -37,6 +37,7 @@ words:
   alt: An obvious fix leads to a quick win and then to long-term pain
   art:
     kind: flow
+    order: true
     h: 120
     L: 2.4
     nodes:
@@ -405,13 +406,14 @@ words:
   alt: A call hops through four objects one after another
   art:
     kind: flow
+    order: true
     h: 110
     L: 2.4
     nodes:
-      - {id: a, x: 6, y: 40, w: 72, h: 36, label: order}
-      - {id: b, x: 92, y: 40, w: 72, h: 36, label: customer}
-      - {id: c, x: 178, y: 40, w: 72, h: 36, label: address}
-      - {id: d, x: 264, y: 40, w: 70, h: 36, label: zone, tone: accent, stroke: accent}
+      - {id: a, x: 4, y: 40, w: 54, h: 36, label: order}
+      - {id: b, x: 88, y: 40, w: 73, h: 36, label: customer}
+      - {id: c, x: 191, y: 40, w: 67, h: 36, label: address}
+      - {id: d, x: 288, y: 40, w: 48, h: 36, label: zone, tone: accent, stroke: accent}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
@@ -453,13 +455,14 @@ words:
   alt: A caller goes through a factory and an interface to reach the only implementation
   art:
     kind: flow
+    order: true
     h: 150
     L: 2.4
     nodes:
-      - {id: a, x: 6, y: 50, w: 66, h: 40, label: caller}
-      - {id: b, x: 90, y: 50, w: 72, h: 40, label: Factory, dashed: true, stroke: muted}
-      - {id: c, x: 180, y: 50, w: 72, h: 40, label: Interface, dashed: true, stroke: muted}
-      - {id: d, x: 270, y: 50, w: 64, h: 40, label: "the one\nimpl", tone: accent, stroke: accent}
+      - {id: a, x: 4, y: 50, w: 53, h: 40, label: caller}
+      - {id: b, x: 87, y: 50, w: 59, h: 40, label: Factory, dashed: true, stroke: muted}
+      - {id: c, x: 175, y: 50, w: 72, h: 40, label: Interface, dashed: true, stroke: muted}
+      - {id: d, x: 277, y: 50, w: 59, h: 40, label: "the one\nimpl", tone: accent, stroke: accent}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1}
@@ -559,22 +562,22 @@ words:
     h: 190
     L: 2.4
     nodes:
-      - {id: s, x: 8, y: 74, w: 40, h: 40, shape: circle, label: start, size: 9}
-      - {id: d1, x: 66, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
-      - {id: a, x: 126, y: 24, w: 40, h: 40, shape: circle, label: ""}
-      - {id: b, x: 126, y: 124, w: 40, h: 40, shape: circle, label: ""}
-      - {id: d2, x: 186, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
-      - {id: c, x: 246, y: 24, w: 40, h: 40, shape: circle, label: ""}
-      - {id: e, x: 292, y: 74, w: 40, h: 40, shape: circle, label: end, size: 9}
+      - {id: s, x: 4, y: 74, w: 40, h: 40, shape: circle, label: start, size: 9}
+      - {id: d1, x: 72, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
+      - {id: a, x: 134, y: 24, w: 40, h: 40, shape: circle, label: ""}
+      - {id: b, x: 134, y: 124, w: 40, h: 40, shape: circle, label: ""}
+      - {id: d2, x: 196, y: 74, w: 40, h: 40, shape: circle, label: if, tone: accent, stroke: accent}
+      - {id: c, x: 246, y: 14, w: 40, h: 40, shape: circle, label: ""}
+      - {id: e, x: 296, y: 74, w: 40, h: 40, shape: circle, label: end, size: 9}
     edges:
-      - {from: s, to: d1, dots: 1}
-      - {from: d1, to: a, dots: 1}
-      - {from: d1, to: b, dots: 1}
-      - {from: a, to: d2, dots: 1}
-      - {from: b, to: d2, dots: 1}
-      - {from: d2, to: c, dots: 1}
-      - {from: d2, to: e, dots: 1}
-      - {from: c, to: e, dots: 1}
+      - {from: s, to: d1, dots: 1, step: [1, 6]}
+      - {from: d1, to: a, dots: 1, step: 2}
+      - {from: d1, to: b, dots: 1, step: 7}
+      - {from: a, to: d2, dots: 1, step: 3}
+      - {from: b, to: d2, dots: 1, step: 8}
+      - {from: d2, to: c, dots: 1, step: 4}
+      - {from: d2, to: e, dots: 1, step: 9}
+      - {from: c, to: e, dots: 1, step: 5}
     notes:
       - {x: 170, y: 184, text: 2 decisions + 1 = complexity 3, tone: ink, weight: 700, anchor: middle}
 
@@ -650,14 +653,14 @@ words:
   art:
     kind: scene
     h: 160
-    L: 3
+    L: 7
     els:
       - {p: path, d: "M30 30 C120 10 150 140 60 120 S200 20 260 60 S150 150 220 130 S320 90 300 30 S180 80 120 70 S40 160 300 140", tone: red, sw: 2.5}
       - {p: dot, x: 30, y: 30, r: 7, tone: ink}
       - {p: dot, x: 300, y: 140, r: 7, tone: ink}
       - {p: text, x: 18, y: 20, label: start, tone: ink, size: 10}
       - {p: text, x: 300, y: 158, label: end, tone: ink, size: 10, anchor: middle}
-      - {p: ring, x: 170, y: 80, r: 22, tone: red, anim: {preset: ripple}}
+      - {p: dot, x: 0, y: 0, r: 6, tone: accent, anim: {preset: follow, at: [2, 90], steps: 80, d: "M30 30 C120 10 150 140 60 120 S200 20 260 60 S150 150 220 130 S320 90 300 30 S180 80 120 70 S40 160 300 140"}}
 
 - id: big-ball-of-mud
   term: big ball of mud
@@ -766,7 +769,7 @@ words:
   alt: A proven library is blocked, and the app builds its own buggy copy
   art:
     kind: flow
-    h: 150
+    h: 168
     L: 2
     nodes:
       - {id: lib, x: 10, y: 20, w: 110, h: 44, label: "proven\nlibrary", tone: green, stroke: green}
@@ -776,7 +779,7 @@ words:
       - {from: lib, to: app, blocked: true, label: "not ours", ly: -14}
       - {from: own, to: app, dots: 1}
     notes:
-      - {x: 120, y: 124, text: leap-year bugs, tone: red, anchor: middle}
+      - {x: 275, y: 156, text: leap-year bugs, tone: red, anchor: middle}
 
 - id: yo-yo-problem
   term: yo-yo problem
@@ -790,7 +793,7 @@ words:
   art:
     kind: scene
     h: 200
-    L: 2.4
+    L: 4
     els:
       - {p: box, x: 90, y: 10, w: 130, h: 30, fill: white, stroke: ink, label: Base}
       - {p: box, x: 90, y: 46, w: 130, h: 30, fill: white, stroke: ink, label: Entity}
@@ -799,7 +802,7 @@ words:
       - {p: box, x: 90, y: 154, w: 130, h: 30, fill: accent, stroke: accent, label: "Invoice.save()"}
       - {p: arrow, x: 238, y: 172, x2: 238, y2: 16, tone: red}
       - {p: arrow, x: 256, y: 16, x2: 256, y2: 172, tone: red}
-      - {p: dot, x: 238, y: 169, r: 7, tone: red, anim: {preset: move, dy: -150, hold: 10, L: 1.6}}
+      - {p: dot, x: 238, y: 169, r: 7, tone: red, anim: {preset: keys, frames: [[0, 0, 0], [42, 0, -150], [50, 18, -150], [92, 18, 0], [100, 0, 0]]}}
       - {p: text, x: 266, y: 92, label: up, tone: red, size: 11}
       - {p: text, x: 266, y: 106, label: and down, tone: red, size: 11}
 
