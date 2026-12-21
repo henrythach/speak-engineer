@@ -16,7 +16,7 @@ import art  # noqa: E402
 import yaml  # noqa: E402
 
 REPO_URL = "https://github.com/henrythach/speak-engineer"
-SITE_URL = "https://henrythach.github.io/speak-engineer/"  # where GitHub Pages serves this repo
+SITE_URL = "https://henrythach.com/speak-engineer/"  # where GitHub Pages serves this repo (custom domain)
 
 # Words shown in full on the page itself (hero, examples, card demos). Everything else loads from words.json.
 FEATURED = [
