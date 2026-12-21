@@ -13,3 +13,7 @@ cd site/_site && python -m http.server 8000   # open http://localhost:8000
 ```
 
 Words shown inline on the page (hero, examples) are listed in `FEATURED` in `make_site.py`; the build fails if one of those ids disappears from the deck. Everything else loads from `words.json` when you scroll to "Browse".
+
+## Prototypes
+
+`prototypes/` holds five design directions for turning the site into a browsable word library. They are for review and are not deployed. `python site/prototypes/build.py` builds them into `site/prototypes/_out/`.
