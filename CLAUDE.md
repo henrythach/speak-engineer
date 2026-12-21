@@ -74,4 +74,5 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma, and a bare `on:` key becomes boolean true. Quote both.
+- Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
 - Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.
