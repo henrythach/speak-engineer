@@ -7,7 +7,7 @@
     known = {}; at = 0; draw();
   };
   const face = (w, i) => `<section class="card" data-i="${i}" aria-label="Card ${i + 1} of ${hand.length}"><div class="top">${SE.art(w)}</div><div class="low">
-    <div class="front"><p class="scen">${w.scen}</p><h2>What's the word?</h2><button type="button" class="btn" data-flip>Show me</button></div>
+    <div class="front"><p class="scen">${w.ask || w.scen}</p><h2>What's the word?</h2><button type="button" class="btn" data-flip>Show me</button></div>
     <div class="rear"><h2 tabindex="-1">${esc(w.term)}</h2><p class="def">${w.def}</p><div class="say"><h3>Say it like</h3><p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>${w.contrast ? `<p class="apart">${w.contrast}</p>` : ""}
       <div class="rate"><button type="button" class="btn quiet" data-k="0">New to me</button><button type="button" class="btn" data-k="1">Knew it</button></div></div></div></section>`;
   const recap = () => {
