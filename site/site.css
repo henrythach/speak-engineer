@@ -60,7 +60,9 @@ section{padding:96px 0}
 /* All hero cards sit in one grid cell, so the box is always as tall as the tallest card and nothing below moves. */
 .hero-stack{display:grid}
 .hero-stack>.se-card{grid-area:1/1}
-.hero-stack>.se-card:not(.on){visibility:hidden}
+/* Crossfade: the old card fades out while the next fades in. Off under reduced motion (see the rule near the top). */
+.hero-stack>.se-card{opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.hero-stack>.se-card.on{opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s}
 .dots{display:flex;justify-content:center;gap:8px;margin-top:16px}
 .dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--hair);cursor:pointer}
 .dots button[aria-selected="true"]{background:var(--accent);width:24px;border-radius:5px}

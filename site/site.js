@@ -60,7 +60,6 @@
       var on = k === i;
       c.classList.toggle("on", on);
       c.setAttribute("aria-hidden", on ? "false" : "true");
-      if (on) { c.classList.remove("fade-in"); void c.offsetWidth; c.classList.add("fade-in"); }
     });
     Array.prototype.forEach.call($("hero-dots").children, function (d, k) { d.setAttribute("aria-selected", k === i ? "true" : "false"); });
   }
