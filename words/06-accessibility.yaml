@@ -287,7 +287,7 @@ words:
       - {p: text, x: 26, y: 82, label: "2", tone: accent, weight: 800}
       - {p: text, x: 26, y: 122, label: "3", tone: accent, weight: 800}
       - {p: text, x: 270, y: 82, label: "4", tone: accent, weight: 800, anchor: middle}
-      - {p: path, d: "M190 37 L190 77 M190 77 L190 117 Q215 117 228 80", tone: accent, dashed: true}
+      - {p: path, d: "M190 37 L190 117 Q215 117 228 80", head: true, tone: accent, dashed: true}
 
 - id: focus-trap
   term: focus trap
@@ -306,7 +306,7 @@ words:
       - {p: field, x: 96, y: 48, w: 148, h: 24}
       - {p: button, x: 96, y: 92, w: 66, h: 26, fill: white, stroke: line, label: Cancel, size: 10}
       - {p: button, x: 172, y: 92, w: 72, h: 26, label: OK, size: 10}
-      - {p: path, d: "M250 60 Q290 90 250 110 M90 110 Q60 80 90 56", tone: accent, sw: 2.5, dashed: true}
+      - {p: path, d: "M250 60 Q290 90 250 110 M90 110 Q60 80 90 56", head: true, tone: accent, sw: 2.5, dashed: true}
       - {p: lock, x: 170, y: 150}
 
 - id: focus-restoration
@@ -343,7 +343,7 @@ words:
       - {p: bars, x: 54, y: 36, w: 60, h: 120, n: 8}
       - {p: bars, x: 130, y: 70, w: 150, h: 80, n: 4, fill: accent}
       - {p: chip, x: 54, y: 32, w: 150, h: 24, fill: ink, stroke: ink, label: Skip to main content, size: 10, anim: {preset: fadein, at: 0.1}}
-      - {p: path, d: "M204 44 Q240 44 240 66", tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.4}}
+      - {p: path, d: "M204 44 Q240 44 240 66", head: true, tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.4}}
 
 - id: roving-tabindex
   term: roving tabindex
@@ -525,7 +525,7 @@ words:
       - {p: field, x: 80, y: 38, w: 180, h: 32, label: "555-01", stroke: red}
       - {p: cross, x: 92, y: 90, r: 8}
       - {p: text, x: 106, y: 94, label: Enter a 10-digit number, tone: red, anim: {preset: fadein, at: 0.2}}
-      - {p: path, d: "M266 54 Q300 70 268 92", tone: accent, dashed: true}
+      - {p: path, d: "M266 54 Q300 70 268 92", head: true, tone: accent, dashed: true}
       - {p: text, x: 170, y: 130, label: "message is linked to the field", tone: accent, anchor: middle, size: 10}
 
 - id: wcag
@@ -575,13 +575,36 @@ words:
   related: [inclusive-design, captions]
   art:
     kind: scene
-    h: 160
-    L: 3
+    h: 170
+    L: 8
     els:
-      - {p: path, d: "M10 70 L110 70 L170 120 L330 120", tone: ink, sw: 3}
-      - {p: dot, x: 60, y: 58, r: 10, tone: accent, anim: {preset: move, dx: 220, dy: 50, hold: 20}}
-      - {p: box, x: 30, y: 52, w: 20, h: 14, fill: muted, stroke: ink, anim: {preset: move, dx: 220, dy: 50, hold: 20, delay: 0.5}}
-      - {p: text, x: 170, y: 150, label: "wheelchairs, strollers, suitcases", tone: muted, anchor: middle}
+      - {p: path, d: "M110 78 L190 78 L190 112", tone: muted, sw: 1.5, dashed: true}
+      - {p: text, x: 196, y: 58, label: the old curb, tone: muted, size: 9.5}
+      - {p: path, d: "M0 78 L110 78 L190 112 L340 112", tone: ink, sw: 3}
+      - p: group   # wheelchair: the ramp was built for this one
+        anim: {preset: follow, d: "M-30 78 L110 78 L190 112 L370 112", at: [0, 62], base: 9, offset: 1.5, rest: 0.72}
+        els:
+          - {p: ring, x: -4, y: -10, r: 10, tone: accent, sw: 2.5}
+          - {p: ring, x: 12, y: -4, r: 4, tone: accent, sw: 2.5}
+          - {p: path, d: "M-9 -30 L-6 -15 L7 -15 L11 -7", tone: accent, sw: 3}
+          - {p: dot, x: -10, y: -37, r: 5, tone: accent}
+      - p: group   # stroller
+        anim: {preset: follow, d: "M-30 78 L110 78 L190 112 L370 112", at: [16, 78], base: 9, offset: 1.5, rest: 0.45}
+        els:
+          - {p: ring, x: -8, y: -5, r: 5, tone: ink}
+          - {p: ring, x: 9, y: -5, r: 5, tone: ink}
+          - {p: path, d: "M-13 -26 L13 -26 Q11 -13 0 -13 Q-11 -13 -13 -26 Z", tone: ink, fill: muted}
+          - {p: path, d: "M0 -26 Q2 -40 13 -26 M-13 -26 L-21 -33 M-5 -13 L-8 -9 M5 -13 L8 -9", tone: ink}
+      - p: group   # suitcase
+        anim: {preset: follow, d: "M-30 78 L110 78 L190 112 L370 112", at: [32, 94], base: 7, offset: 1.5, rest: 0.2}
+        els:
+          - {p: path, d: "M-5 -28 L-5 -38 L5 -38 L5 -28", tone: ink}
+          - {p: box, x: -10, y: -28, w: 20, h: 24, fill: muted, stroke: ink}
+          - {p: line, x: 0, y: -23, x2: 0, y2: -9, tone: ink}
+          - {p: dot, x: -7, y: -2.5, r: 2.5, tone: ink}
+          - {p: dot, x: 7, y: -2.5, r: 2.5, tone: ink}
+      - {p: text, x: 170, y: 138, label: built for wheelchairs, tone: accent, anchor: middle}
+      - {p: text, x: 170, y: 154, label: "strollers and suitcases use it too", tone: muted, anchor: middle}
 
 - id: accessibility-tree
   term: accessibility tree

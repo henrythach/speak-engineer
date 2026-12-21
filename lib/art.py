@@ -14,7 +14,7 @@ Recipe kinds:
   code      abstract code: lines as bars, highlighted, in one or two panels
 Any recipe can be wrapped in `panels` to show two pictures side by side.
 """
-import hashlib, html, math
+import hashlib, html, math, re
 
 INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#d6d3d1", "#e7e5e4", "#f5f1ea"
 ACCENT, ACCENT_DARK, TINT, RED, RED_TINT, GREEN = "#2563eb", "#1d4ed8", "#dbe6fd", "#dc2626", "#fde2e2", "#15803d"
@@ -52,6 +52,58 @@ class Ctx:
         self.css.append(f".{c}{{transform-box:fill-box;transform-origin:{origin};animation:{c} {L}s {timing} infinite{extra}}}@keyframes {c}{{{kf}}}")
         return c
 
+    def raw(self, frames, L, rest):
+        """Keyframes in canvas coordinates (no bounding-box origin). `rest` is the pose under reduced motion."""
+        self.n += 1
+        c = f"{self.p}{self.n}"
+        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in frames)
+        self.css.append(f".{c}{{transform-origin:0 0;{rest};animation:{c} {L}s linear infinite}}@keyframes {c}{{{kf}}}")
+        return c
+
+    def settle(self, L, start=0.0, axis="Y", origin="bottom"):
+        """Calm entrance for bars: always visible, they ease from pale and slightly short to full, then hold."""
+        a, b = 100 * start / L, 100 * min(start + 1.1, L * .7) / L
+        dim, full = f"opacity:.35;transform:scale{axis}(.9)", f"opacity:1;transform:scale{axis}(1)"
+        return self.anim([(0, dim), (a, dim), (b, full), (88, full), (100, dim)], L, "ease-in-out", origin=origin)
+
+    def follow(self, o, L):
+        """Ride along a drawn path. The moving element is drawn around (0,0), its contact point with the path."""
+        pts = sample_path(o["d"])
+        dist = [0.0]
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            dist.append(dist[-1] + math.hypot(bx - ax, by - ay))
+        total = dist[-1]
+
+        def point(s):
+            s = max(0.0, min(total, s))
+            k = next((j for j in range(1, len(dist)) if dist[j] >= s), len(dist) - 1)
+            f = (s - dist[k - 1]) / ((dist[k] - dist[k - 1]) or 1)
+            return tuple(u + (v - u) * f for u, v in zip(pts[k - 1], pts[k]))
+
+        base = o.get("base", 0)  # half the wheelbase: tilts the element so both wheels stay on the ground
+        off = o.get("offset", 0)  # distance above the path, for balls that roll on it
+
+        def pose(u):
+            s = u * total
+            (ax, ay), (bx, by) = point(s - (base or 2)), point(s + (base or 2))
+            ang = math.atan2(by - ay, bx - ax)
+            x, y = ((ax + bx) / 2, (ay + by) / 2) if base else point(s)
+            side = o.get("side", 1)
+            x, y = x + off * side * math.sin(ang), y - off * side * math.cos(ang)
+            return f"transform:translate({x:.1f}px,{y:.1f}px) rotate({math.degrees(ang) if base else 0:.1f}deg)"
+
+        t0, t1 = o.get("at", [0, 85])
+        u0, u1 = o.get("span", [0, 1])
+        ease = {"in": lambda t: t * t, "inout": lambda t: t * t * (3 - 2 * t)}.get(o.get("ease"), lambda t: t)
+        n = o.get("steps", 36)
+        hide = o.get("fade", False)
+        fr = [(0, pose(u0) + (";opacity:0" if hide and t0 else ";opacity:1"))]
+        if hide and t0:
+            fr.append((max(t0 - 4, .1), pose(u0) + ";opacity:0"))
+        fr += [(t0 + (t1 - t0) * k / n, pose(u0 + (u1 - u0) * ease(k / n)) + ";opacity:1") for k in range(n + 1)]
+        fr += [(95, pose(u1) + ";opacity:1"), (100, pose(u1) + ";opacity:0")] if hide else [(100, pose(u1) + ";opacity:1")]
+        return self.raw(fr, L, pose(o.get("rest", u1)))
+
     def appear(self, t, L, until=None):
         """Faint until time t, then fully visible (until `until`, if given)."""
         fr = [(0, "opacity:.15"), (100 * t / L, "opacity:1")]
@@ -65,7 +117,7 @@ class Ctx:
 
     def preset(self, name, L=2.0, delay=0.0, **o):
         """Named motion presets used by `scene` elements."""
-        d = f";animation-delay:{delay}s" if delay else ""
+        d = f";animation-delay:{delay}s;animation-fill-mode:backwards" if delay else ""
         if name == "pop":
             return self.anim([(0, "transform:scale(.6);opacity:.3"), (10, "transform:scale(1.15);opacity:1"), (20, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
         if name == "blink":
@@ -89,7 +141,26 @@ class Ctx:
         if name == "shrink":
             return self.anim([(0, "transform:scaleX(1)"), (90, "transform:scaleX(0)"), (100, "transform:scaleX(0)")], L, "linear", origin="left", extra=d)
         if name == "rise":
-            return self.anim([(0, "transform:scaleY(.05)"), (30, "transform:scaleY(1)"), (70, "transform:scaleY(1)"), (100, "transform:scaleY(.05)")], L, "ease-out", origin="bottom", extra=d)
+            return self.settle(max(L, 6), delay)
+        if name == "extend":  # the same calm entrance for horizontal bars
+            return self.settle(max(L, 6), delay, "X", "left")
+        if name == "follow":
+            return self.follow(o, L)
+        if name in ("swing", "tip") and o.get("pivot"):
+            px, py = o["pivot"]
+            deg = o.get("deg", 12)
+            rot = lambda a: f"transform:translate({px}px,{py}px) rotate({a}deg) translate({-px}px,{-py}px)"
+            if name == "tip":  # level, then the right side sinks with a small bounce and stays down
+                poses = [(0, 0), (12, 0), (30, deg * 1.2), (40, deg * .85), (48, deg), (88, deg), (100, 0)]
+                rest = deg
+            else:
+                poses = [(0, -deg), (15, -deg), (50, deg), (65, deg), (100, -deg)]
+                rest = 0
+            # ease between poses by sampling, so the group needs no bounding-box origin
+            fr = []
+            for (p0, a0), (p1, a1) in zip(poses, poses[1:]):
+                fr += [(p0 + (p1 - p0) * k / 6, rot(round(a0 + (a1 - a0) * (k / 6) ** 2 * (3 - k / 3), 2))) for k in range(6 if a0 != a1 else 1)]
+            return self.raw(fr + [(100, rot(poses[-1][1]))], L, rot(rest))
         if name == "spin":
             return self.anim([(0, "transform:rotate(0deg)"), (100, "transform:rotate(360deg)")], L, extra=d)
         if name == "press":
@@ -108,6 +179,50 @@ class Ctx:
         if name == "fill":
             return self.anim([(0, "transform:scaleX(0)"), (60, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
         raise ValueError(f"unknown preset {name}")
+
+
+def sample_path(d, n=24):
+    """Points along a path of absolute M L Q C S commands."""
+    pts, cur, ctrl = [], (0, 0), None
+    for cmd, args in re.findall(r"([MLQCS])([^A-Za-z]*)", d):
+        v = [float(a) for a in re.findall(r"-?\d+\.?\d*", args)]
+        xy = list(zip(v[::2], v[1::2]))
+        step = {"M": 1, "L": 1, "Q": 2, "S": 2, "C": 3}[cmd]
+        for i in range(0, len(xy), step):
+            seg = xy[i:i + step]
+            if cmd == "S":
+                seg = [(2 * cur[0] - ctrl[0], 2 * cur[1] - ctrl[1]) if ctrl else cur] + seg
+            if cmd in "ML":
+                pts.append(seg[0])
+            else:
+                bez = [cur] + seg
+                for k in range(1, n + 1):
+                    b = bez
+                    while len(b) > 1:
+                        b = [tuple(p + (q - p) * k / n for p, q in zip(u, w)) for u, w in zip(b, b[1:])]
+                    pts.append(b[0])
+            ctrl = seg[-2] if cmd in "CS" else None
+            cur = seg[-1]
+    return pts
+
+
+def cloud_path(x, y, w=62, h=42):
+    """One closed cloud outline: three bumps on a flat base."""
+    X, Y = lambda v: f"{x + v * w / 62:.1f}", lambda v: f"{y + v * h / 42:.1f}"
+    R = lambda r: f"{r * w / 62:.1f} {r * h / 42:.1f}"
+    return (f"M{X(14)} {Y(40)} A{R(12.5)} 0 0 1 {X(13)} {Y(15.5)} A{R(16.5)} 0 0 1 {X(44)} {Y(12)} "
+            f"A{R(14.2)} 0 0 1 {X(47)} {Y(40)} Z")
+
+
+def bubble_path(x, y, w, h, n=9):
+    """Closed thought-bubble outline: bumps all the way round an oval."""
+    cx_, cy_, rx, ry = x + w / 2, y + h / 2, w / 2 * .84, h / 2 * .82
+    p = [(cx_ + rx * math.cos(2 * math.pi * (k + .5) / n + math.pi / 2), cy_ + ry * math.sin(2 * math.pi * (k + .5) / n + math.pi / 2)) for k in range(n)]
+    d = f"M{p[0][0]:.1f} {p[0][1]:.1f}"
+    for a, b in zip(p, p[1:] + p[:1]):
+        r = math.hypot(b[0] - a[0], b[1] - a[1]) * .56
+        d += f" A{r:.1f} {r:.1f} 0 0 1 {b[0]:.1f} {b[1]:.1f}"
+    return d + " Z"
 
 
 def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls=""):
@@ -232,6 +347,11 @@ def flow(r, cx):
         if n.get("anim"):
             a = n["anim"]
             cls = f' class="{cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})}"'
+        # a box that moves, pops or fades takes its text along; the pulsing presets only dim the box, so text stays readable
+        whole = cls and n["anim"]["preset"] not in ("pulse", "blink", "shimmer")
+        if whole:
+            s.append(f"<g{cls}>")
+            cls = ""
         x, y, w, h = n["x"], n["y"], n["w"], n["h"]
         if shape == "db":
             s.append(f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/></g>')
@@ -252,6 +372,8 @@ def flow(r, cx):
             s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle"))
         if n.get("sub"):
             s.append(text(x + w / 2, y + h + 13, n["sub"], 9, MUTED, 500, "middle"))
+        if whole:
+            s.append("</g>")
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
     return H, "".join(s)
@@ -296,7 +418,7 @@ def motion(r, cx):
         else:
             s.append(f'<circle class="{c}" cx="{x0}" cy="{y}" r="10" fill="{col}"/>')
         if row.get("note"):
-            s.append(text(x1, y + 28, row["note"], 9, MUTED, 500, "end"))
+            s.append(text(x1, y + row.get("note_dy", 28), row["note"], 9, MUTED, 500, "end"))
     return H, "".join(s)
 
 
@@ -312,6 +434,17 @@ def scene(r, cx):
 
 def prim(el, cx, L):
     p = el["p"]
+    if p == "group":  # several elements that move as one; `clip: [x, y, w, h]` hides what leaves that window
+        body = "".join(prim(e, cx, L) for e in el["els"])
+        if el.get("anim"):
+            a = el["anim"]
+            c = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
+            body = f'<g class="{c}">{body}</g>'
+        if el.get("clip"):
+            cx.n += 1
+            i, (a, b, c, d) = f"{cx.p}{cx.n}", el["clip"]
+            body = f'<clipPath id="{i}"><rect x="{a}" y="{b}" width="{c}" height="{d}" rx="{el.get("rx", 0)}"/></clipPath><g clip-path="url(#{i})">{body}</g>'
+        return body
     x, y = el.get("x", 0), el.get("y", 0)
     w, h = el.get("w", 40), el.get("h", 20)
     cls = ""
@@ -319,6 +452,7 @@ def prim(el, cx, L):
         a = el["anim"]
         cls = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
     ca = f' class="{cls}"' if cls else ""
+    label_cls = cls
     col = tone(el.get("tone", "ink"))
     fl = fill(el.get("fill", "white"))
     lab = el.get("label", "")
@@ -373,7 +507,23 @@ def prim(el, cx, L):
         out = f'<g{ca}><line x1="{x}" y1="{y}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2"{dash}/>{arrow_head(x2, y2, ang, col)}</g>'
         cls = ""
     elif p == "path":
-        out = f'<path{ca} d="{el["d"]}" fill="{fill(el.get("fill", "none"))}" stroke="{col}" stroke-width="{el.get("sw", 2)}" stroke-linecap="round" stroke-linejoin="round"{" stroke-dasharray=\"5 4\"" if el.get("dashed") else ""}/>'
+        out = f'<path d="{el["d"]}" fill="{fill(el.get("fill", "none"))}" stroke="{col}" stroke-width="{el.get("sw", 2)}" stroke-linecap="round" stroke-linejoin="round"{" stroke-dasharray=\"5 4\"" if el.get("dashed") else ""}/>'
+        if el.get("head"):  # arrowhead at the end of each stroke in the path
+            for sub in re.findall(r"M[^M]*", el["d"]):
+                sp = sample_path(sub)
+                (ax, ay), (bx, by) = sp[max(-4, -len(sp))], sp[-1]
+                out += arrow_head(bx, by, math.atan2(by - ay, bx - ax), col, el.get("head_size", 8))
+        if cls:
+            out = f'<g{ca}>{out}</g>'
+        cls = ""
+    elif p == "loop":  # circular arrow, clockwise from `start` degrees (0 = right, 90 = down) through `sweep`
+        r, a0, sw = el.get("r", 30), el.get("start", -60), el.get("sweep", 290)
+        pt = lambda a: (x + r * math.cos(math.radians(a)), y + r * math.sin(math.radians(a)))
+        (ax, ay), (bx, by) = pt(a0), pt(a0 + sw)
+        size = el.get("head_size", 9)
+        ang = math.radians(a0 + sw + 90) - size / (2 * r)
+        out = (f'<g{ca}><path d="M{ax:.1f} {ay:.1f} A{r} {r} 0 {int(sw > 180)} 1 {bx:.1f} {by:.1f}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2.5)}" stroke-linecap="round"/>'
+               f'{arrow_head(bx, by, ang, col, size)}</g>')
         cls = ""
     elif p == "dot":
         out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 6)}" fill="{col}"/>'
@@ -403,8 +553,15 @@ def prim(el, cx, L):
                + "".join(f'<line x1="{x + 6}" y1="{y + (k + 1) * h / 4}" x2="{x + w - 6}" y2="{y + (k + 1) * h / 4}" stroke="{LINE}" stroke-width="1.5"/><circle cx="{x + w - 10}" cy="{y + (k + .5) * h / 4 + 1}" r="2" fill="{ACCENT}"/>' for k in range(3)) + "</g>")
         cls = ""
     elif p == "cloud":
-        out = (f'<g{ca}><circle cx="{x + 18}" cy="{y + 22}" r="16" fill="#fff" stroke="{col}" stroke-width="2"/><circle cx="{x + 40}" cy="{y + 16}" r="20" fill="#fff" stroke="{col}" stroke-width="2"/>'
-               f'<rect x="{x + 6}" y="{y + 22}" width="50" height="16" fill="#fff"/><line x1="{x + 2}" y1="{y + 38}" x2="{x + 60}" y2="{y + 38}" stroke="{col}" stroke-width="2"/></g>')
+        out = f'<path{ca} d="{cloud_path(x, y, el.get("w", 62), el.get("h", 42))}" fill="#fff" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>'
+        cls = ""
+    elif p == "thought":  # thought bubble; `tail: [x, y]` is where the small bubbles lead (the thinker's head)
+        w, h = el.get("w", 84), el.get("h", 54)
+        out = f'<path d="{bubble_path(x, y, w, h)}" fill="#fff" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>'
+        if el.get("tail"):
+            (sx, sy), (ex, ey) = (x + w / 2, y + h), el["tail"]
+            out += "".join(f'<circle cx="{sx + (ex - sx) * f:.1f}" cy="{sy + (ey - sy) * f:.1f}" r="{r}" fill="#fff" stroke="{col}" stroke-width="2"/>' for f, r in ((.35, 4), (.85, 2.5)))
+        out = f'<g{ca}>{out}</g>'
         cls = ""
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
@@ -437,7 +594,7 @@ def prim(el, cx, L):
     if cls:
         out = f'<g class="{cls}">{out}</g>'
     if lab:
-        out += text(x + w / 2, y + h + 14, lab, 9.5, MUTED, 600, "middle")
+        out += text(x + w / 2, y + h + 14, lab, 9.5, MUTED, 600, "middle", label_cls)
     return out
 
 
@@ -445,9 +602,10 @@ def prim(el, cx, L):
 def chart(r, cx):
     vals = r["values"]
     H = r.get("h", 140)
-    L = r.get("L", 2.4)
+    L = max(r.get("L", 0), 6)  # slow loop: the bars settle in, then hold still for most of it
     x0, x1, base, top = 24, W - 14, H - 24, 22
     n = len(vals)
+    step = min(r.get("stagger", 0), 1.8 / max(n - 1, 1))  # left to right, all in place within about 3 s
     bw = (x1 - x0) / n
     vmax = r.get("max", max(vals) * 1.1 or 1)
     s = [f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{LINE}" stroke-width="1.5"/>']
@@ -462,7 +620,7 @@ def chart(r, cx):
     for i, v in enumerate(vals):
         hgt = (base - top) * v / vmax
         col = ACCENT if (i in hl or r.get("tone") == "accent") else "#94a3b8"
-        c = cx.preset("rise", L, (i * r.get("stagger", 0)) % L) if r.get("animate", True) else ""
+        c = cx.settle(L, i * step) if r.get("animate", True) else ""
         ca = f' class="{c}"' if c else ""
         s.append(f'<rect{ca} x="{x0 + i * bw + bw * .15:.1f}" y="{base - hgt:.1f}" width="{bw * .7:.1f}" height="{max(hgt, 1):.1f}" rx="2" fill="{col}"/>')
     if r.get("xlabel"):
