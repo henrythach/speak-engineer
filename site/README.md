@@ -19,3 +19,5 @@ Words shown inline on the page (hero, examples) are listed in `FEATURED` in `mak
 `prototypes/` holds five design directions for turning the site into a browsable word library. They are for review and are not deployed. `python site/prototypes/build.py` builds them into `site/prototypes/_out/`.
 
 `prototypes/library.html` is the chosen direction: the glossary and the picture wall as one page, with the one-at-a-time cards as the self-test.
+
+`prototypes/landing.html` holds three landing pages that lead into the library: one scroll, front door and living wall.

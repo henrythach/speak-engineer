@@ -112,5 +112,6 @@
     current = SE.byId.debounce; draw(); pane(current); mark(); route();
     addEventListener("claude:export", e => e.detail.setRows("#l-list", SE.words.map(w => ({ Word: w.term, Topic: SE.topicBy[w.c].name, Definition: plain(w.def), "Say it like": plain(w.prompt) }))));
   };
-  SE.load().then(mount).catch(e => { console.error(e); app.innerHTML = `<p class="wait">The words did not load. Check your connection and reload the page.</p>`; });
+  SE.ready = SE.load().then(mount);
+  SE.ready.catch(e => { console.error(e); app.innerHTML = `<p class="wait">The words did not load. Check your connection and reload the page.</p>`; });
 }
