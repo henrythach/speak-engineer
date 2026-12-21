@@ -55,9 +55,15 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 
 ## Illustration recipes (`art:`)
 
-Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
+Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
 
-Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, pull, fill.
+Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, tip, pull, fill, extend, follow.
+
+- Things that move together go in one `group` with one `anim`. Separate `anim`s each turn around their own centre and drift apart.
+- Seesaws: `swing` (both ways) or `tip` (right side sinks) with `pivot: [x, y]` and `deg`.
+- `follow: {d: "M...", at: [start%, end%], span: [0, 1], base, offset, ease, fade, rest}` rides along a drawn path. Draw the element around (0,0), its contact point. `base` is half the wheelbase, `offset` lifts a ball off the line, `rest` is where it sits under reduced motion.
+- Curved arrows: add `head: true` to a `path`.
+- Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
 
@@ -75,6 +81,6 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
-- In `{...}` maps, a plain value with a comma is silently cut at the comma, and a bare `on:` key becomes boolean true. Quote both.
+- In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both.
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
 - Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.

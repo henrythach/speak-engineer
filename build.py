@@ -39,6 +39,13 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+def cut_values(o):
+    """Keys with no value inside an `art:` recipe: the sign of an unquoted comma cutting a value short."""
+    if isinstance(o, dict):
+        return [k for k, v in o.items() if v is None] + [x for v in o.values() for x in cut_values(v)]
+    return [x for v in o for x in cut_values(v)] if isinstance(o, list) else []
+
+
 def notes(cats, m):
     terms = {w["id"]: w["term"] for c in cats for w in c["words"]}
     seen = set()
@@ -50,6 +57,8 @@ def notes(cats, m):
             for k in ("term", "def", "scenario", "long", "prompt", "contrast", "source", "alt"):
                 bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", str(w.get(k, "")))
                 assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
+            cut = cut_values(w["art"]) + cut_values(w.get("back_art"))
+            assert not cut, f"{w['id']}.art has a value cut at a comma (stray {cut}); quote it"
             missing = [r for r in w.get("related", []) if r not in terms]
             assert not missing, f"{w['id']} relates to unknown ids {missing}"
             f = {k: "" for k in FIELDS}
