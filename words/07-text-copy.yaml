@@ -1,0 +1,511 @@
+category: "Text & copy"
+words:
+
+- id: microcopy
+  term: microcopy
+  def: The small bits of text in an interface, like button labels, hints, errors and confirmations.
+  scenario: Changing a button from "Submit" to "Create account" and adding "No credit card needed" under it raised signups.
+  long: The tiny words on buttons, fields and messages that guide people through the app; they matter a lot for clarity.
+  prompt: '"Tighten the microcopy on the signup form."'
+  related: [verb-first-labels, helper-text, voice-and-tone]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: button, x: 90, y: 40, w: 160, h: 40, label: Submit, anim: {preset: fadeout, at: 0.4}}
+      - {p: button, x: 90, y: 40, w: 160, h: 40, label: Create account, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 104, label: No credit card needed, tone: muted, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: voice-and-tone
+  term: voice and tone
+  def: Voice is the product's consistent personality in writing; tone adjusts it to the situation.
+  scenario: The app is always friendly and plain (voice), but celebratory after a launch and calm and serious when a payment fails (tone).
+  long: Keep one consistent personality in all the writing, but adjust how it sounds to fit the moment, like more serious for errors.
+  prompt: '"Match our voice: friendly and plain, but use a calm tone for billing errors."'
+  related: [microcopy, plain-language]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: toast, x: 30, y: 40, w: 130, h: 34, label: "You shipped it! 🎉"}
+      - {p: toast, x: 180, y: 40, w: 140, h: 34, label: "Payment failed"}
+      - {p: text, x: 95, y: 100, label: celebrating, tone: accent, anchor: middle}
+      - {p: text, x: 250, y: 100, label: calm, tone: muted, anchor: middle}
+      - {p: text, x: 170, y: 140, label: "same voice, different tone", tone: ink, anchor: middle}
+
+- id: plain-language
+  term: plain language
+  def: Writing that the intended reader can understand the first time they read it.
+  scenario: '"Authentication credentials invalid" becomes "That password doesn''t match this email."'
+  long: Use short sentences and everyday words, so people get it on the first read without decoding.
+  prompt: '"Rewrite these errors in plain language."'
+  related: [jargon, readability-score, active-voice]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: before
+        h: 130
+        els:
+          - {p: text, x: 30, y: 60, label: "Authentication credentials", tone: ink, size: 20}
+          - {p: text, x: 30, y: 88, label: "invalid (err 401)", tone: ink, size: 20}
+      - kind: scene
+        title: plain
+        h: 130
+        els:
+          - {p: text, x: 30, y: 60, label: "That password doesn't", tone: accent, size: 20}
+          - {p: text, x: 30, y: 88, label: "match this email.", tone: accent, size: 20}
+
+- id: jargon
+  term: jargon
+  def: Specialist terms that make sense to insiders but confuse everyone else.
+  scenario: The settings page said "Enable SSO via SAML IdP". Most users had no idea what that meant or whether they needed it.
+  long: Insider words the reader may not know; replace them, or explain them where they appear.
+  prompt: '"Remove internal jargon from the onboarding copy."'
+  related: [plain-language, consistent-terminology]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: person, x: 70, y: 60}
+      - {p: chip, x: 120, y: 30, w: 190, h: 30, fill: white, stroke: line, label: "Enable SSO via SAML IdP", size: 11}
+      - {p: text, x: 70, y: 46, label: "?", tone: red, size: 22, anchor: middle, anim: {preset: pop}}
+      - {p: chip, x: 120, y: 80, w: 190, h: 30, fill: accent, stroke: accent, label: "Sign in with your work account", size: 11, anim: {preset: fadein, at: 0.4}}
+
+- id: front-loading
+  term: front-loading
+  def: Putting the most important words at the start of a heading, sentence or link.
+  scenario: '"In order to change your password, go to Settings" becomes "Change password: go to Settings", so skimmers see it.'
+  long: Start with the key words, because people scanning only read the first few words of each line.
+  prompt: '"Front-load the help article titles with the task."'
+  related: [inverted-pyramid, f-pattern]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 30, y: 50, label: "In order to change your password...", tone: muted, size: 13}
+      - {p: text, x: 30, y: 100, label: "Change password", tone: accent, size: 15, weight: 800}
+      - {p: text, x: 160, y: 100, label: ": go to Settings", tone: ink, size: 13}
+      - {p: box, x: 26, y: 82, w: 128, h: 26, fill: none, stroke: accent, anim: {preset: pulse}}
+
+- id: inverted-pyramid
+  term: inverted pyramid
+  def: Lead with the conclusion, then add supporting details in decreasing importance.
+  scenario: The incident update starts "Payments are working again", then explains the cause, then the timeline.
+  long: Say the most important thing first, then the details, so someone who stops reading early still gets the point.
+  prompt: '"Write the status update as an inverted pyramid: impact first."'
+  related: [front-loading, plain-language]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: path, d: "M60 20 L280 20 L170 160 Z", fill: accent, tone: accent}
+      - {p: text, x: 170, y: 48, label: Conclusion, tone: ink, size: 14, weight: 800, anchor: middle}
+      - {p: text, x: 170, y: 82, label: Key details, tone: ink, anchor: middle}
+      - {p: text, x: 170, y: 112, label: Background, tone: muted, anchor: middle, size: 10}
+
+- id: active-voice
+  term: active voice
+  def: Sentences where the subject does the action, which are usually clearer and shorter.
+  scenario: '"Your file was deleted by the system" becomes "We deleted your file" or better, "Your file is deleted".'
+  long: Say who does what directly, instead of hiding the actor in a "was done by" sentence.
+  prompt: '"Use active voice in the notifications."'
+  related: [plain-language]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: passive
+        h: 130
+        els:
+          - {p: text, x: 20, y: 70, label: "The report was sent by Ana", tone: muted, size: 20}
+      - kind: scene
+        title: active
+        h: 130
+        els:
+          - {p: text, x: 20, y: 70, label: "Ana sent the report", tone: accent, size: 22, weight: 700}
+
+- id: parallel-structure
+  term: parallel structure
+  def: Writing items in a list or set in the same grammatical form.
+  scenario: Menu items "Create", "Editing", "Deletion of files" become "Create", "Edit", "Delete".
+  long: Phrase similar items the same way, like all starting with a verb, so they're easier to scan and compare.
+  prompt: '"Make the bullet points parallel: start each with a verb."'
+  related: [verb-first-labels, consistent-terminology]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: mixed
+        h: 150
+        els:
+          - {p: text, x: 40, y: 40, label: "• Create", tone: ink, size: 20}
+          - {p: text, x: 40, y: 80, label: "• Editing", tone: ink, size: 20}
+          - {p: text, x: 40, y: 120, label: "• Deletion of files", tone: ink, size: 20}
+      - kind: scene
+        title: parallel
+        h: 150
+        els:
+          - {p: text, x: 40, y: 40, label: "• Create", tone: accent, size: 20}
+          - {p: text, x: 40, y: 80, label: "• Edit", tone: accent, size: 20}
+          - {p: text, x: 40, y: 120, label: "• Delete", tone: accent, size: 20}
+
+- id: sentence-case
+  term: sentence case
+  def: Capitalizing only the first word and proper nouns, like a normal sentence.
+  scenario: '"Create New Project" becomes "Create new project", which is easier to read and more consistent.'
+  long: Capitalize UI text the way you would a sentence, not every word.
+  prompt: '"Convert all buttons and headings to sentence case."'
+  contrast: "<b>vs title case:</b> title case capitalizes most words (Create New Project). Sentence case only the first (Create new project)."
+  related: [consistent-terminology, microcopy]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: text, x: 170, y: 54, label: "Create New Project", tone: muted, size: 18, anchor: middle}
+      - {p: arrow, x: 170, y: 64, x2: 170, y2: 84, tone: muted}
+      - {p: text, x: 170, y: 110, label: "Create new project", tone: accent, size: 18, anchor: middle, weight: 700, anim: {preset: pop}}
+
+- id: verb-first-labels
+  term: verb-first labels
+  def: Button and menu labels that start with the action they perform.
+  scenario: A dialog's buttons say "Delete 3 files" and "Keep files" instead of "Yes" and "No".
+  long: Name buttons with what they do, like "Save changes", so people don't have to read the question to know what will happen.
+  prompt: '"Replace Yes/No with verb-first labels that name the action."'
+  related: [microcopy, parallel-structure, destructive-action]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: vague
+        h: 130
+        els:
+          - {p: button, x: 40, y: 40, w: 120, h: 44, fill: white, stroke: line, label: No, size: 18}
+          - {p: button, x: 180, y: 40, w: 120, h: 44, label: "Yes", size: 18}
+      - kind: scene
+        title: says what happens
+        h: 130
+        els:
+          - {p: button, x: 10, y: 40, w: 150, h: 44, fill: white, stroke: line, label: Keep files, size: 18}
+          - {p: button, x: 170, y: 40, w: 160, h: 44, fill: red, stroke: red, label: Delete 3 files, size: 18, text_tone: red}
+
+- id: actionable-error-message
+  term: actionable error message
+  def: An error message that says what went wrong and exactly how to fix it.
+  scenario: '"Upload failed" becomes "This file is 30 MB. The limit is 10 MB. Try compressing it."'
+  long: Don't just say something failed; say why, in plain words, and what the user can do next.
+  prompt: '"Make every validation error actionable: what''s wrong and how to fix it."'
+  related: [error-identification, error-state, plain-language]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 40, y: 30, w: 260, h: 30, fill: red, stroke: red, label: Upload failed, size: 12, anim: {preset: fadeout, at: 0.4}}
+      - {p: box, x: 40, y: 30, w: 260, h: 84, fill: red, stroke: red, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 54, y: 54, label: "This file is 30 MB.", tone: ink, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 54, y: 74, label: "The limit is 10 MB.", tone: ink, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 54, y: 98, label: "Try compressing it →", tone: accent, weight: 700, anim: {preset: fadein, at: 0.4}}
+
+- id: helper-text
+  term: helper text
+  def: A short hint shown with a field, explaining what to enter or why.
+  scenario: Under the password field, a grey line says "At least 12 characters". People get it right the first time.
+  long: Put a small, always-visible hint next to a field so people know the rules before they make a mistake.
+  prompt: '"Add helper text under the username field with the allowed characters."'
+  contrast: "<b>vs placeholder:</b> helper text stays visible while typing. Placeholder text disappears as soon as you type."
+  related: [placeholder-as-label, inline-validation, microcopy]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: text, x: 80, y: 34, label: Password, tone: ink}
+      - {p: field, x: 80, y: 42, w: 180, h: 32, label: "••••••••", stroke: accent}
+      - {p: text, x: 82, y: 92, label: "At least 12 characters", tone: muted, anim: {preset: pulse}}
+
+- id: placeholder-as-label
+  term: placeholder as label (anti-pattern)
+  def: Using grey placeholder text inside a field instead of a real label, which vanishes as soon as you type.
+  scenario: A form has no labels, only grey hints in the boxes. After typing, users can't remember which box was "Phone" and which was "Mobile".
+  long: Don't use the faint text inside a field as its only label; it disappears and often has poor contrast. Keep a real label above.
+  prompt: '"Replace placeholder-only fields with visible labels."'
+  related: [helper-text, contrast-ratio, accessible-name]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: field, x: 80, y: 40, w: 180, h: 34, label: Phone, text_tone: "#a8a29e", anim: {preset: fadeout, at: 0.35}}
+      - {p: field, x: 80, y: 40, w: 180, h: 34, label: "555 0134", anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 170, y: 102, label: "which field was this?", tone: red, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: tooltip
+  term: tooltip
+  def: A small label that appears on hover or focus to explain a control.
+  scenario: Hovering the unlabeled "↻" icon shows "Refresh data", so you know what it does before clicking.
+  long: A little pop-up hint that names or explains something when you point at it; never put essential information only there.
+  prompt: '"Add tooltips to the icon-only toolbar buttons, and show them on keyboard focus too."'
+  related: [accessible-name, discoverability]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: box, x: 150, y: 80, w: 40, h: 36, fill: white, stroke: ink, label: "↻", size: 18}
+      - {p: cursor, x: 176, y: 102}
+      - {p: toast, x: 120, y: 34, w: 100, h: 28, label: Refresh data, anim: {preset: fadein, at: 0.3}}
+
+- id: truncation
+  term: truncation
+  def: Cutting off text that's too long to fit, usually with an ellipsis.
+  scenario: A long file name shows as "Quarterly-report-fin…pdf", and the full name appears on hover.
+  long: When text doesn't fit, shorten it with "…" in a sensible place and give a way to see the whole thing.
+  prompt: '"Truncate long names in the middle so the extension stays visible."'
+  related: [text-expansion, tooltip]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: box, x: 70, y: 40, w: 200, h: 36, fill: white, stroke: ink}
+      - {p: text, x: 82, y: 63, label: "Quarterly-report-fin…pdf", tone: ink, size: 12}
+      - {p: toast, x: 60, y: 90, w: 220, h: 28, label: "Quarterly-report-final-v3.pdf", anim: {preset: fadein, at: 0.4}}
+
+- id: pluralization
+  term: pluralization
+  def: Choosing the right word form for a count, which differs by language.
+  scenario: The app showed "1 files". Using plural rules, it now says "1 file" and "3 files"; in Polish it needs three different forms.
+  long: Change the wording based on the number, and use proper plural rules per language instead of just adding an "s".
+  prompt: '"Use ICU plural rules for the item count."'
+  related: [localization, internationalization]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 80, y: 50, label: "1 files", tone: red, size: 18}
+      - {p: cross, x: 160, y: 44, r: 9}
+      - {p: text, x: 80, y: 90, label: "1 file", tone: accent, size: 18, anim: {preset: pop}}
+      - {p: text, x: 180, y: 90, label: "3 files", tone: accent, size: 18, anim: {preset: pop, delay: 0.3}}
+
+- id: consistent-terminology
+  term: consistent terminology
+  def: Using exactly one name for each concept everywhere in the product.
+  scenario: The nav says "Workspaces", settings say "Teams", and emails say "Organizations", all for the same thing. People think they're three things.
+  long: Pick one word per concept and use it everywhere, in the UI, docs and emails.
+  prompt: '"Standardize on ''workspace''; replace ''team'' and ''organization'' in the UI."'
+  related: [jargon, visual-consistency, parallel-structure]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: chip, x: 20, y: 30, w: 96, h: 28, fill: white, stroke: line, label: Workspaces, size: 10}
+      - {p: chip, x: 122, y: 30, w: 96, h: 28, fill: white, stroke: line, label: Teams, size: 10, anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 224, y: 30, w: 96, h: 28, fill: white, stroke: line, label: Organizations, size: 10, anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 122, y: 30, w: 96, h: 28, fill: accent, stroke: accent, label: Workspaces, size: 10, anim: {preset: fadein, at: 0.4}}
+      - {p: chip, x: 224, y: 30, w: 96, h: 28, fill: accent, stroke: accent, label: Workspaces, size: 10, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 100, label: "one word per concept", tone: accent, anchor: middle}
+
+- id: inclusive-language
+  term: inclusive language
+  def: Wording that doesn't exclude, stereotype or alienate groups of people.
+  scenario: Docs replace "whitelist/blacklist" with "allowlist/blocklist" and "he" with "they" for an unknown user.
+  long: Choose words that work for everyone and avoid terms with exclusionary or loaded meanings.
+  prompt: '"Use inclusive language in the API docs: allowlist, they, primary/replica."'
+  related: [plain-language, voice-and-tone]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 60, y: 54, label: whitelist, tone: muted, size: 16}
+      - {p: arrow, x: 150, y: 50, x2: 190, y2: 50, tone: muted}
+      - {p: text, x: 200, y: 54, label: allowlist, tone: accent, size: 16, weight: 700}
+      - {p: text, x: 60, y: 104, label: "the user... he", tone: muted, size: 16}
+      - {p: arrow, x: 180, y: 100, x2: 210, y2: 100, tone: muted}
+      - {p: text, x: 220, y: 104, label: they, tone: accent, size: 16, weight: 700}
+
+- id: confirmshaming
+  term: confirmshaming
+  def: Guilt-tripping people into opting in by wording the "no" option to make them feel bad.
+  scenario: A popup's decline link says "No thanks, I don't like saving money."
+  long: A manipulative trick where the decline option insults the user; write neutral choices instead.
+  prompt: '"Remove confirmshaming from the newsletter popup; just say ''No thanks''."'
+  related: [dark-pattern, voice-and-tone]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: window, x: 50, y: 10, w: 240, h: 140, label: Newsletter}
+      - {p: button, x: 90, y: 46, w: 160, h: 34, label: Sign me up}
+      - {p: text, x: 170, y: 110, label: "No thanks, I don't like saving money", tone: red, anchor: middle, size: 10, anim: {preset: fadeout, at: 0.5}}
+      - {p: text, x: 170, y: 110, label: "No thanks", tone: muted, anchor: middle, size: 11, anim: {preset: fadein, at: 0.5}}
+
+- id: readability-score
+  term: readability score
+  def: A measure of how hard text is to read, based on sentence length and word length.
+  scenario: The help article scores at a college level. Shortening sentences brings it to grade 7, and support tickets drop.
+  long: A rough number estimating how easy text is to read; aim for short sentences and common words to bring it down.
+  prompt: '"Get the onboarding emails to a grade 8 readability level."'
+  related: [plain-language, chunking]
+  art:
+    kind: chart
+    values: [16, 12, 7]
+    max: 18
+    highlight: [2]
+    labels: [{i: 0, text: "college"}, {i: 1, text: "grade 12"}, {i: 2, text: "grade 7"}]
+    stagger: 0.3
+
+- id: internationalization
+  term: internationalization (i18n)
+  def: Building software so it can be adapted to any language and region without code changes.
+  scenario: All text lives in translation files, dates use the user's locale, and layouts allow longer words, so adding German needs no code changes.
+  long: Prepare the code up front, with no hard-coded text or formats, so adding a new language later is just translation.
+  prompt: '"Internationalize the settings page: move all strings to the message catalog."'
+  contrast: "<b>vs localization:</b> internationalization makes the code ready. Localization is the work of adapting it for one specific language and region."
+  related: [localization, string-externalization, locale-aware-formatting]
+  art:
+    kind: flow
+    h: 150
+    L: 2.6
+    nodes:
+      - {id: c, label: "Code\n(no fixed text)", x: 10, y: 50, w: 110, h: 46, tone: accent}
+      - {id: en, label: en.json, x: 220, y: 10, w: 100}
+      - {id: de, label: de.json, x: 220, y: 56, w: 100}
+      - {id: ja, label: ja.json, x: 220, y: 102, w: 100}
+    edges:
+      - {from: en, to: c, dots: 1}
+      - {from: de, to: c, dots: 1}
+      - {from: ja, to: c, dots: 1}
+
+- id: localization
+  term: localization (l10n)
+  def: Adapting a product for a specific language and region, including translation, formats and cultural details.
+  scenario: For Japan, the team translates the UI, switches to yen and year-month-day dates, and swaps a thumbs-up icon that reads differently there.
+  long: Make the product feel native in one specific market, not just translated word for word.
+  prompt: '"Localize the checkout for France: translation, euro formatting, local payment methods."'
+  contrast: "<b>vs internationalization:</b> l10n is per-market adaptation. i18n is the groundwork that makes it possible."
+  related: [internationalization, pluralization, text-expansion]
+  art:
+    kind: scene
+    h: 150
+    L: 3.6
+    els:
+      - {p: window, x: 70, y: 14, w: 200, h: 120}
+      - {p: text, x: 170, y: 64, label: "Total: $1,234.50", tone: ink, size: 16, anchor: middle, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 170, y: 64, label: "Total : 1 234,50 €", tone: accent, size: 16, anchor: middle, anim: {preset: fadein, at: 0.4}}
+      - {p: button, x: 115, y: 86, w: 110, h: 30, label: "Pay", anim: {preset: fadeout, at: 0.4}}
+      - {p: button, x: 115, y: 86, w: 110, h: 30, label: "Payer", anim: {preset: fadein, at: 0.4}}
+
+- id: text-expansion
+  term: text expansion
+  def: Translated text often runs longer than English, sometimes by 30% or more, and layouts must allow for it.
+  scenario: '"Save" fits the button; the German "Speichern" overflows it. Buttons sized to content fix it.'
+  long: Leave room for words to get longer in other languages, so translated labels don't overflow or get cut off.
+  prompt: '"Test for text expansion with pseudo-localization (+40% length)."'
+  related: [localization, truncation]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: button, x: 120, y: 44, w: 100, h: 36, label: Save, anim: {preset: fadeout, at: 0.4}}
+      - {p: button, x: 120, y: 44, w: 100, h: 36, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 67, label: "Speichern", tone: white, anchor: middle, size: 20, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 112, label: "+40% longer", tone: red, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: right-to-left-layout
+  term: right-to-left (RTL) layout
+  def: Mirroring the interface for languages like Arabic and Hebrew that read from right to left.
+  scenario: In Arabic, the back arrow points right, the sidebar moves to the right side, and text aligns right.
+  long: For right-to-left languages, flip the layout direction, not just the text alignment.
+  prompt: '"Use logical CSS properties (margin-inline-start) so the layout mirrors in RTL."'
+  related: [localization, internationalization]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: LTR
+        h: 150
+        els:
+          - {p: box, x: 20, y: 20, w: 70, h: 110, fill: muted, stroke: line}
+          - {p: bars, x: 110, y: 30, w: 200, h: 80, n: 4}
+          - {p: arrow, x: 140, y: 126, x2: 110, y2: 126, tone: ink}
+      - kind: scene
+        title: RTL
+        h: 150
+        els:
+          - {p: box, x: 250, y: 20, w: 70, h: 110, fill: accent, stroke: accent}
+          - {p: bars, x: 30, y: 30, w: 200, h: 80, n: 4}
+          - {p: arrow, x: 200, y: 126, x2: 230, y2: 126, tone: ink}
+
+- id: locale-aware-formatting
+  term: locale-aware formatting
+  def: Formatting dates, numbers, currencies and units the way the user's region expects.
+  scenario: '"03/04/2026" means March 4 in the US but April 3 in the UK. Formatting by locale shows "Mar 4, 2026" or "4 Mar 2026".'
+  long: Use the user's region settings to format dates, numbers and money, instead of hard-coding one country's style.
+  prompt: '"Format dates and currency with Intl using the user''s locale."'
+  related: [internationalization, localization]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: text, x: 170, y: 40, label: "03/04/2026 = ?", tone: red, anchor: middle, size: 16}
+      - {p: chip, x: 40, y: 70, w: 120, h: 30, fill: accent, stroke: accent, label: "US: Mar 4, 2026", size: 11, anim: {preset: pop}}
+      - {p: chip, x: 180, y: 70, w: 120, h: 30, fill: accent, stroke: accent, label: "UK: 3 Apr 2026", size: 11, anim: {preset: pop, delay: 0.3}}
+
+- id: string-externalization
+  term: string externalization
+  def: Moving user-facing text out of code into separate resource files keyed by ID.
+  scenario: Instead of "Save changes" written inside the component, the code uses t("settings.save"), and translators edit the files.
+  long: Keep all visible text in message files instead of hard-coded in the code, so it can be translated and edited without code changes.
+  prompt: '"Externalize the hard-coded strings in the billing module."'
+  related: [internationalization, localization]
+  art:
+    kind: code
+    panels:
+      - title: hard-coded
+        title_tone: red
+        lines: [{w: 0.5}, {w: 0.9, i: 1, tone: red, label: '"Save changes"'}, {w: 0.4}]
+      - title: externalized
+        title_tone: accent
+        lines: [{w: 0.5}, {w: 0.5, i: 1, tone: accent, label: "t(save)"}, {w: 0.4}]
+
+- id: widows-and-orphans
+  term: widows and orphans
+  def: A single word or short line left alone at the end of a paragraph or at the top of a column.
+  scenario: A card headline wraps with one lonely word on the second line. Balancing the lines makes it two even lines.
+  long: Avoid leaving one stray word dangling on its own line; rebalance the line breaks so it reads neatly.
+  prompt: '"Use text-wrap: balance on headings to avoid orphans."'
+  related: [line-length, visual-hierarchy]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: orphan
+        h: 140
+        els:
+          - {p: text, x: 30, y: 60, label: "Ship faster with fewer", tone: ink, size: 22, weight: 800}
+          - {p: text, x: 30, y: 94, label: "bugs", tone: red, size: 22, weight: 800}
+      - kind: scene
+        title: balanced
+        h: 140
+        els:
+          - {p: text, x: 30, y: 60, label: "Ship faster with", tone: ink, size: 22, weight: 800}
+          - {p: text, x: 30, y: 94, label: "fewer bugs", tone: accent, size: 22, weight: 800}
