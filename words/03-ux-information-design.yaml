@@ -1,0 +1,706 @@
+category: "UX & information design"
+words:
+
+- id: progressive-disclosure
+  term: progressive disclosure
+  def: Show only the essentials first and reveal advanced options when the user asks for them.
+  scenario: The export dialog shows just "Format" and "Export". A small "Advanced options" link expands to reveal compression, page range and metadata.
+  long: Keep the screen simple by hiding the less common settings behind a "more" link, and show them only when someone wants them.
+  prompt: '"Use progressive disclosure: hide the advanced filters behind a ''More filters'' toggle."'
+  related: [cognitive-load, hicks-law, sensible-defaults]
+  art:
+    kind: scene
+    h: 200
+    L: 3.4
+    els:
+      - {p: window, x: 80, y: 10, w: 180, h: 182, label: Export}
+      - {p: field, x: 94, y: 36, w: 152, h: 24, label: "Format: PDF", size: 10}
+      - {p: text, x: 94, y: 78, label: "Advanced options ▾", tone: accent, size: 10}
+      - {p: field, x: 94, y: 88, w: 152, h: 20, label: Compression, size: 9, anim: {preset: fadein, at: 0.4}}
+      - {p: field, x: 94, y: 112, w: 152, h: 20, label: Page range, size: 9, anim: {preset: fadein, at: 0.45}}
+      - {p: field, x: 94, y: 136, w: 152, h: 20, label: Metadata, size: 9, anim: {preset: fadein, at: 0.5}}
+      - {p: button, x: 186, y: 162, w: 60, h: 22, label: Export, size: 10}
+      - {p: cursor, x: 150, y: 72, anim: {preset: press}}
+
+- id: information-scent
+  term: information scent
+  def: How well labels and cues tell people that a path leads to what they're looking for.
+  scenario: Looking for refund status, you see menu items "Billing", "Account", and "Help". "Billing" smells right, so you click it.
+  long: Make links and labels clearly hint at what's behind them, so people can tell which way to go without guessing.
+  prompt: '"Improve information scent in the nav: rename ''Resources'' to ''Guides & API docs''."'
+  related: [wayfinding, information-architecture, breadcrumbs]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: person, x: 50, y: 60}
+      - {p: chip, x: 130, y: 30, w: 100, h: 28, fill: white, stroke: line, label: Resources, size: 11}
+      - {p: chip, x: 130, y: 70, w: 100, h: 28, fill: accent, stroke: accent, label: Billing, size: 11, anim: {preset: pulse}}
+      - {p: chip, x: 130, y: 110, w: 100, h: 28, fill: white, stroke: line, label: More, size: 11}
+      - {p: path, d: "M70 70 Q100 60 126 84", tone: accent, dashed: true}
+      - {p: text, x: 245, y: 88, label: "looks like", tone: accent}
+      - {p: text, x: 245, y: 102, label: "my refund", tone: accent}
+
+- id: affordance
+  term: affordance
+  def: What an object lets you do, based on how it looks or works.
+  scenario: A raised, shaded button looks pressable. A flat grey word in a paragraph doesn't, even if it's clickable.
+  long: Make something look like what it does, so people can tell it can be clicked, dragged or typed into without being told.
+  prompt: '"The cards are draggable but nothing suggests it; improve the affordance."'
+  contrast: "<b>vs signifier:</b> the affordance is what you can do. The signifier is the visible hint that tells you so (a grip handle, an underline)."
+  related: [signifier, discoverability]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: unclear
+        h: 150
+        els:
+          - {p: text, x: 170, y: 82, label: "Save", tone: muted, size: 24, anchor: middle, weight: 500}
+      - kind: scene
+        title: obviously a button
+        h: 150
+        L: 1.8
+        els:
+          - {p: button, x: 90, y: 50, w: 160, h: 54, label: Save, size: 24, anim: {preset: press}}
+
+- id: signifier
+  term: signifier
+  def: A visible cue that tells people what action is possible and where.
+  scenario: Six little dots on the left edge of a list row tell you that you can grab it and drag it.
+  long: Add a small visual clue, like a grip handle, an underline or an arrow, that shows people what they can do here.
+  prompt: '"Add a drag handle signifier to reorderable rows."'
+  contrast: "<b>vs affordance:</b> a row may be draggable (affordance) but nobody knows until a grip icon (signifier) shows it."
+  related: [affordance, discoverability]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: row, x: 90, y: 30, w: 180, h: 34}
+      - {p: row, x: 90, y: 70, w: 180, h: 34, avatar: accent, anim: {preset: pull, dy: 26}}
+      - {p: row, x: 90, y: 110, w: 180, h: 34}
+      - {p: path, d: "M76 41 h1 M82 41 h1 M76 47 h1 M82 47 h1 M76 53 h1 M82 53 h1", tone: muted, sw: 3}
+      - {p: path, d: "M76 81 h1 M82 81 h1 M76 87 h1 M82 87 h1 M76 93 h1 M82 93 h1", tone: accent, sw: 3, anim: {preset: pull, dy: 26}}
+      - {p: path, d: "M76 121 h1 M82 121 h1 M76 127 h1 M82 127 h1 M76 133 h1 M82 133 h1", tone: muted, sw: 3}
+      - {p: text, x: 64, y: 90, label: grip, tone: accent, anchor: end}
+
+- id: mental-model
+  term: mental model
+  def: The user's own picture of how a system works, which shapes what they expect.
+  scenario: People think of "Trash" as a folder they can still open. If deleting is instant and permanent, it breaks their mental model.
+  long: The way the user imagines it works, which may differ from how it really works; design to match it or teach it clearly.
+  prompt: '"Users expect archived items to be searchable; match that mental model."'
+  related: [jakobs-law, principle-of-least-surprise, mode-error]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: person, x: 60, y: 90}
+      - {p: cloud, x: 30, y: 20, tone: accent}
+      - {p: doc, x: 50, y: 34, w: 22, h: 26, tone: accent}
+      - {p: text, x: 60, y: 150, label: "what I picture", tone: accent, anchor: middle}
+      - {p: server, x: 220, y: 50, w: 70, h: 70}
+      - {p: text, x: 255, y: 150, label: "how it works", tone: muted, anchor: middle}
+      - {p: arrow, x: 110, y: 85, x2: 200, y2: 85, tone: muted, dashed: true}
+      - {p: text, x: 155, y: 76, label: "match?", tone: muted, anchor: middle}
+
+- id: cognitive-load
+  term: cognitive load
+  def: How much mental effort it takes to understand and use something.
+  scenario: A signup form asks 18 questions at once in two columns. People abandon it. Split into 3 short steps, more finish.
+  long: Don't make people hold too much in their head at once; cut, group or spread out what they need to think about.
+  prompt: '"Reduce cognitive load on the checkout: one decision per step."'
+  related: [progressive-disclosure, chunking, hicks-law]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: all at once
+        h: 190
+        els:
+          - {p: field, x: 30, y: 10, w: 130, h: 22}
+          - {p: field, x: 180, y: 10, w: 130, h: 22}
+          - {p: field, x: 30, y: 40, w: 130, h: 22}
+          - {p: field, x: 180, y: 40, w: 130, h: 22}
+          - {p: field, x: 30, y: 70, w: 130, h: 22}
+          - {p: field, x: 180, y: 70, w: 130, h: 22}
+          - {p: field, x: 30, y: 100, w: 130, h: 22}
+          - {p: field, x: 180, y: 100, w: 130, h: 22}
+          - {p: field, x: 30, y: 130, w: 130, h: 22}
+          - {p: field, x: 180, y: 130, w: 130, h: 22}
+          - {p: field, x: 30, y: 160, w: 130, h: 22}
+          - {p: field, x: 180, y: 160, w: 130, h: 22}
+      - kind: scene
+        title: step 1 of 3
+        h: 190
+        els:
+          - {p: field, x: 60, y: 40, w: 220, h: 34, label: Email, size: 16}
+          - {p: field, x: 60, y: 86, w: 220, h: 34, label: Password, size: 16}
+          - {p: button, x: 160, y: 136, w: 120, h: 34, label: Next, size: 16}
+
+- id: hicks-law
+  term: Hick's law
+  def: The more choices you show, the longer it takes to pick one.
+  scenario: A menu with 30 equal options makes people hesitate. Grouping them, and highlighting the 3 common ones, speeds them up.
+  long: Each extra option adds decision time, so limit or group choices, and make the likely one stand out.
+  prompt: '"Apply Hick''s law to the new-project dialog: 3 templates up front, the rest under ''More''."'
+  source: Hick (1952), Hyman (1953)
+  related: [cognitive-load, progressive-disclosure, sensible-defaults]
+  art:
+    kind: chart
+    values: [1, 1.6, 2, 2.3, 2.5, 2.7, 2.85, 3]
+    max: 3.3
+    tone: accent
+    labels: [{i: 0, text: 2 choices}, {i: 7, text: 30 choices}]
+    xlabel: ""
+    stagger: 0.15
+
+- id: fitts-law
+  term: Fitts's law
+  def: The time to hit a target depends on how far away it is and how big it is.
+  scenario: The tiny "Submit" link in the corner is slow to hit. A big button right under the last field is quick.
+  long: Make important targets big and put them close to where the pointer or thumb already is.
+  prompt: '"Per Fitts''s law, make the primary button full-width on mobile and place it under the last field."'
+  source: Fitts (1954)
+  related: [touch-target, primary-action]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: cursor, x: 60, y: 120}
+      - {p: box, x: 280, y: 20, w: 20, h: 12, fill: muted, stroke: line}
+      - {p: text, x: 290, y: 48, label: far + tiny, tone: red, anchor: middle, size: 9}
+      - {p: arrow, x: 72, y: 118, x2: 276, y2: 32, tone: red, dashed: true}
+      - {p: button, x: 90, y: 128, w: 140, h: 34, label: Submit, anim: {preset: pulse}}
+      - {p: text, x: 240, y: 150, label: near + big, tone: accent, size: 9}
+
+- id: recognition-over-recall
+  term: recognition over recall
+  def: Let people pick from visible options instead of having to remember them.
+  scenario: Instead of asking you to type a command name from memory, the app shows a searchable list of commands with descriptions.
+  long: Show the choices so people can recognize the right one, rather than making them remember exact names or codes.
+  prompt: '"Recognition over recall: show recent files instead of asking for a path."'
+  related: [cognitive-load, discoverability]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: recall
+        h: 160
+        els:
+          - {p: field, x: 30, y: 60, w: 280, h: 40, label: "Type file path:", size: 18}
+          - {p: text, x: 170, y: 136, label: "?", tone: red, size: 32, anchor: middle}
+      - kind: scene
+        title: recognition
+        h: 160
+        els:
+          - {p: row, x: 30, y: 16, w: 280, h: 36}
+          - {p: row, x: 30, y: 58, w: 280, h: 36, avatar: accent, fill: accent}
+          - {p: row, x: 30, y: 100, w: 280, h: 36}
+
+- id: jakobs-law
+  term: Jakob's law
+  def: People expect your product to work like the other products they already use.
+  scenario: Users look for the shopping cart in the top-right corner because nearly every store puts it there.
+  long: Follow common conventions people already know from other apps, unless there's a strong reason to be different.
+  prompt: '"Follow Jakob''s law: put search in the header where users expect it."'
+  source: Jakob Nielsen
+  related: [mental-model, principle-of-least-surprise]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: window, x: 20, y: 20, w: 140, h: 100, label: other sites}
+      - {p: box, x: 128, y: 42, w: 24, h: 16, fill: accent, stroke: accent}
+      - {p: window, x: 180, y: 20, w: 140, h: 100, label: your site}
+      - {p: box, x: 288, y: 42, w: 24, h: 16, fill: accent, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 170, y: 150, label: "cart where everyone puts it", tone: accent, anchor: middle}
+
+- id: principle-of-least-surprise
+  term: principle of least surprise
+  def: Things should behave the way most users would expect, with no unpleasant surprises.
+  scenario: Pressing Escape closes the dialog and discards nothing. Nobody is surprised. If Escape deleted the draft, that would be a nasty surprise.
+  long: Make it do what people would naturally guess it does; if they'd be surprised, change it.
+  prompt: '"Least surprise: Cancel should never save changes."'
+  related: [jakobs-law, mental-model, mode-error]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: window, x: 70, y: 14, w: 200, h: 110, label: Edit profile}
+      - {p: bars, x: 86, y: 40, w: 160, h: 36, n: 3}
+      - {p: button, x: 112, y: 90, w: 70, h: 24, fill: white, stroke: line, label: Cancel, size: 10, anim: {preset: press}}
+      - {p: button, x: 188, y: 90, w: 70, h: 24, label: Save, size: 10}
+      - {p: text, x: 170, y: 146, label: "Cancel does exactly what you'd expect", tone: accent, anchor: middle}
+
+- id: empty-state
+  term: empty state
+  def: What a screen shows when there's no data yet, ideally explaining why and what to do next.
+  scenario: A new user opens Projects and sees a friendly illustration, "No projects yet", and a "Create your first project" button instead of a blank table.
+  long: When a list or page has nothing in it, show a helpful message and the next step instead of leaving it blank.
+  prompt: '"Design the empty state for the inbox with a CTA to connect an account."'
+  related: [onboarding, call-to-action, error-state]
+  art:
+    kind: scene
+    h: 180
+    L: 2.4
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 160, label: Projects}
+      - {p: doc, x: 152, y: 40, w: 36, h: 44, tone: muted}
+      - {p: text, x: 170, y: 104, label: No projects yet, tone: ink, anchor: middle}
+      - {p: button, x: 110, y: 120, w: 120, h: 30, label: Create project, size: 11, anim: {preset: pulse}}
+
+- id: error-state
+  term: error state
+  def: How the interface looks and what it says when something has gone wrong.
+  scenario: The dashboard fails to load. Instead of a blank panel, it says "Couldn't load sales data" with a "Try again" button.
+  long: Design what the user sees when things fail; say what happened in plain words and give them a way to recover.
+  prompt: '"Add an error state to the chart with a retry button."'
+  related: [empty-state, inline-validation]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 150, label: Sales}
+      - {p: cross, x: 170, y: 60, r: 14}
+      - {p: text, x: 170, y: 98, label: "Couldn't load sales data", tone: ink, anchor: middle, size: 10}
+      - {p: button, x: 125, y: 112, w: 90, h: 28, label: Try again, size: 11, anim: {preset: press}}
+
+- id: happy-path
+  term: happy path
+  def: The main flow where everything goes right, with no errors or unusual input.
+  scenario: Sign up, confirm email, land on the dashboard. That's the happy path. A typo'd email or an expired link are off it.
+  long: The normal, ideal sequence of steps when nothing goes wrong; make sure it's smooth, then handle the exceptions.
+  prompt: '"The happy path works; now handle expired links and duplicate emails."'
+  related: [user-flow, error-state]
+  art:
+    kind: flow
+    h: 160
+    L: 2.4
+    nodes:
+      - {id: a, label: Sign up, x: 10, y: 30, w: 86}
+      - {id: b, label: Confirm, x: 126, y: 30, w: 86}
+      - {id: c, label: Dashboard, x: 242, y: 30, w: 88, tone: accent}
+      - {id: e, label: "expired link", x: 120, y: 110, w: 98, tone: red, dashed: true}
+    edges:
+      - {from: a, to: b, dots: 1, tone: accent}
+      - {from: b, to: c, dots: 1, tone: accent}
+      - {from: b, to: e, dashed: true, tone: muted}
+
+- id: onboarding
+  term: onboarding
+  def: The first-run experience that gets a new user to their first success.
+  scenario: After signup, a 3-step checklist walks you through connecting your calendar, inviting a teammate and creating a first event.
+  long: Guide new users through the few setup steps that matter so they get real value quickly, without a long tour.
+  prompt: '"Build an onboarding checklist that gets new users to their first published page."'
+  related: [empty-state, progressive-disclosure]
+  art:
+    kind: scene
+    h: 170
+    L: 3.6
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 150, label: Get started}
+      - {p: check, x: 96, y: 52, anim: {preset: pop, delay: 0}}
+      - {p: text, x: 114, y: 56, label: Connect calendar, tone: ink}
+      - {p: check, x: 96, y: 88, anim: {preset: pop, delay: 1.2}}
+      - {p: text, x: 114, y: 92, label: Invite a teammate, tone: ink}
+      - {p: ring, x: 96, y: 124, r: 10, tone: line}
+      - {p: text, x: 114, y: 128, label: Create first event, tone: muted}
+
+- id: call-to-action
+  term: call to action (CTA)
+  def: The element that invites the user to take the key next step.
+  scenario: On the pricing page, a bright "Start free trial" button stands out from everything else.
+  long: The obvious button or link telling the user what to do next, styled so it's easy to spot.
+  prompt: '"Make the CTA on the landing page say ''Start free trial'' and stand out."'
+  related: [primary-action, empty-state]
+  art:
+    kind: scene
+    h: 170
+    L: 2.2
+    els:
+      - {p: window, x: 60, y: 10, w: 220, h: 150}
+      - {p: bars, x: 80, y: 40, w: 180, h: 40, n: 3}
+      - {p: button, x: 110, y: 100, w: 120, h: 36, label: Start free trial, size: 11, anim: {preset: pulse}}
+
+- id: primary-action
+  term: primary action
+  def: The single most important action on a screen, styled to stand out from secondary ones.
+  scenario: In a dialog, "Publish" is a solid blue button. "Save draft" and "Cancel" are plain outlined buttons beside it.
+  long: Pick the one thing most people should do here and make that button the most prominent; keep the others quieter.
+  prompt: '"There are three equal buttons; make Publish the primary action."'
+  related: [call-to-action, destructive-action, fitts-law]
+  art:
+    kind: scene
+    h: 130
+    L: 2.4
+    els:
+      - {p: button, x: 40, y: 46, w: 76, h: 32, fill: white, stroke: line, label: Cancel, size: 11}
+      - {p: button, x: 126, y: 46, w: 86, h: 32, fill: white, stroke: line, label: Save draft, size: 11}
+      - {p: button, x: 222, y: 46, w: 80, h: 32, label: Publish, size: 11, anim: {preset: pulse}}
+      - {p: text, x: 262, y: 104, label: primary, tone: accent, anchor: middle}
+
+- id: destructive-action
+  term: destructive action
+  def: An action that deletes or loses data, styled and placed to avoid accidents.
+  scenario: "\"Delete workspace\" is red, sits apart from the other settings, and asks you to type the workspace name to confirm."
+  long: Actions that destroy something should look dangerous, be kept away from common buttons, and be hard to trigger by accident.
+  prompt: '"Style ''Delete account'' as a destructive action and require typing the name."'
+  related: [confirmation-dialog, undo-window, primary-action]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: window, x: 60, y: 10, w: 220, h: 140, label: Settings}
+      - {p: bars, x: 76, y: 36, w: 180, h: 40, n: 3}
+      - {p: line, x: 76, y: 92, x2: 264, y2: 92, tone: line}
+      - {p: text, x: 76, y: 110, label: Danger zone, tone: red, size: 10}
+      - {p: button, x: 164, y: 112, w: 100, h: 28, fill: red, stroke: red, label: Delete workspace, size: 9, text_tone: red}
+
+- id: confirmation-dialog
+  term: confirmation dialog
+  def: A prompt that asks the user to confirm before an important action happens.
+  scenario: Clicking "Remove member" opens a box saying "Remove Alex from the team? They'll lose access" with Cancel and Remove.
+  long: Before doing something risky, stop and ask the user if they're sure, clearly saying what will happen.
+  prompt: '"Add a confirmation dialog before removing a member, naming who and what they lose."'
+  contrast: "<b>vs undo window:</b> a confirmation asks before acting. An undo window acts now and lets you take it back. Use undo for common, reversible actions."
+  related: [destructive-action, undo-window, modal-dialog]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: "#e7e5e4", stroke: line}
+      - {p: box, x: 70, y: 36, w: 200, h: 100, fill: white, stroke: ink, anim: {preset: pop}}
+      - {p: text, x: 86, y: 62, label: "Remove Alex from the team?", tone: ink, size: 11}
+      - {p: text, x: 86, y: 80, label: "They'll lose access.", tone: muted, size: 10}
+      - {p: button, x: 130, y: 98, w: 60, h: 26, fill: white, stroke: line, label: Cancel, size: 10}
+      - {p: button, x: 196, y: 98, w: 62, h: 26, fill: red, stroke: red, label: Remove, size: 10, text_tone: red}
+
+- id: modal-dialog
+  term: modal dialog
+  def: A window that blocks the rest of the interface until it's dealt with.
+  scenario: A "Session expired, sign in again" box appears over the page, which is dimmed and can't be clicked until you respond.
+  long: A pop-up that takes over and won't let the user do anything else until they answer it; use it only when that interruption is necessary.
+  prompt: '"Don''t use a modal for the tips; use a non-blocking side panel."'
+  related: [confirmation-dialog, mode-error]
+  art:
+    kind: scene
+    h: 170
+    L: 2.6
+    els:
+      - {p: window, x: 30, y: 10, w: 280, h: 150}
+      - {p: bars, x: 46, y: 40, w: 240, h: 100, n: 6}
+      - {p: box, x: 31, y: 27, w: 278, h: 132, fill: "#57534e", stroke: none, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 100, y: 50, w: 140, h: 80, fill: white, stroke: ink, anim: {preset: fadein, at: 0.2}}
+      - {p: button, x: 140, y: 96, w: 60, h: 24, label: OK, size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: lock, x: 170, y: 68, anim: {preset: fadein, at: 0.2}}
+
+- id: inline-validation
+  term: inline validation
+  def: Checking a form field as the user fills it in and showing problems right next to it.
+  scenario: As soon as you leave the email field, a red note under it says "That email looks incomplete", before you hit Submit.
+  long: Check each field when the user finishes it and show the problem right there, instead of listing all errors after submitting.
+  prompt: '"Add inline validation on blur for email and password."'
+  related: [error-state, immediate-feedback]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: field, x: 80, y: 30, w: 180, h: 30, label: "anna@exam", stroke: red}
+      - {p: text, x: 82, y: 76, label: That email looks incomplete, tone: red, size: 10, anim: {preset: fadein, at: 0.3}}
+      - {p: field, x: 80, y: 92, w: 180, h: 30, label: "••••••••"}
+      - {p: check, x: 248, y: 107, r: 8, anim: {preset: pop, delay: 1.5}}
+
+- id: sensible-defaults
+  term: sensible defaults
+  def: Pre-filled choices that are right for most people, so they rarely need changing.
+  scenario: The meeting scheduler starts with 30 minutes, your time zone and video on. Most people just click "Create".
+  long: Pre-select the option most people want so they can go with it, while still letting them change it.
+  prompt: '"Pick sensible defaults for the new-repo form: private, main branch, README on."'
+  related: [progressive-disclosure, hicks-law]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 150, label: New meeting}
+      - {p: field, x: 84, y: 34, w: 172, h: 24, label: "30 min", size: 10, stroke: accent}
+      - {p: field, x: 84, y: 64, w: 172, h: 24, label: "Your time zone", size: 10, stroke: accent}
+      - {p: text, x: 86, y: 108, label: Video call, tone: ink, size: 10}
+      - {p: toggle, x: 220, y: 96}
+      - {p: button, x: 186, y: 124, w: 70, h: 26, label: Create, size: 10, anim: {preset: pulse}}
+
+- id: wayfinding
+  term: wayfinding
+  def: How people work out where they are and how to get where they want to go.
+  scenario: The current section is highlighted in the sidebar, the page title matches it, and breadcrumbs show the path back.
+  long: Give people clear cues about where they are in the app and how to move around, so they never feel lost.
+  prompt: '"Improve wayfinding: highlight the active nav item and add a page title."'
+  related: [breadcrumbs, information-scent, information-architecture]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: window, x: 40, y: 10, w: 260, h: 150}
+      - {p: box, x: 50, y: 36, w: 70, h: 18, fill: white, stroke: white, label: Home, size: 9}
+      - {p: box, x: 50, y: 58, w: 70, h: 18, fill: accent, stroke: accent, label: Reports, size: 9, anim: {preset: pulse}}
+      - {p: box, x: 50, y: 80, w: 70, h: 18, fill: white, stroke: white, label: Settings, size: 9}
+      - {p: text, x: 136, y: 50, label: "You are here: Reports", tone: accent, size: 12}
+      - {p: bars, x: 136, y: 64, w: 150, h: 70, n: 4}
+
+- id: breadcrumbs
+  term: breadcrumbs
+  def: A trail of links showing where the current page sits in the hierarchy.
+  scenario: At the top of a product page, "Home › Shoes › Running › Trail X" lets you jump back up to "Running" in one click.
+  long: Show the path from the top level down to this page as clickable links, so people can see where they are and go back up easily.
+  prompt: '"Add breadcrumbs to the docs pages."'
+  related: [wayfinding, information-architecture]
+  art:
+    kind: scene
+    h: 130
+    L: 3
+    els:
+      - {p: text, x: 30, y: 60, label: "Home  ›  Shoes  ›", tone: muted, size: 14}
+      - {p: text, x: 166, y: 60, label: "Running", tone: accent, size: 14, anim: {preset: pulse}}
+      - {p: text, x: 230, y: 60, label: "›  Trail X", tone: ink, size: 14}
+      - {p: line, x: 166, y: 66, x2: 222, y2: 66, tone: accent}
+      - {p: cursor, x: 196, y: 64, anim: {preset: press}}
+
+- id: information-architecture
+  term: information architecture (IA)
+  def: How content and features are organized, grouped and labeled so people can find things.
+  scenario: Settings had 40 items in one long list. After reorganizing into Account, Billing, Team and Notifications, people find things twice as fast.
+  long: Decide how to group and name all the pages and features so the structure makes sense to the people using it.
+  prompt: '"Rework the IA of the settings: group into four sections with clear labels."'
+  related: [card-sorting, wayfinding, information-scent]
+  art:
+    kind: flow
+    h: 170
+    L: 2.4
+    nodes:
+      - {id: r, label: Settings, x: 125, y: 14, w: 90, tone: accent}
+      - {id: a, label: Account, x: 6, y: 100, w: 76}
+      - {id: b, label: Billing, x: 90, y: 100, w: 76}
+      - {id: t, label: Team, x: 174, y: 100, w: 76}
+      - {id: n, label: Alerts, x: 258, y: 100, w: 76}
+    edges:
+      - {from: r, to: a, nohead: true, tone: muted}
+      - {from: r, to: b, nohead: true, tone: muted}
+      - {from: r, to: t, nohead: true, tone: muted}
+      - {from: r, to: n, nohead: true, tone: muted}
+
+- id: card-sorting
+  term: card sorting
+  def: A research method where people group topics into categories that make sense to them.
+  scenario: Twelve users sort 40 cards like "Invoices" and "Change password" into piles. Most put "Invoices" with "Plans", so that becomes Billing.
+  long: Ask real users to group a set of topics however feels natural to them, and use the patterns to organize the navigation.
+  prompt: '"Run an open card sort on the help topics before we redo the menu."'
+  related: [information-architecture]
+  art:
+    kind: scene
+    h: 190
+    L: 3
+    els:
+      - {p: box, x: 30, y: 96, w: 120, h: 84, fill: muted, stroke: line, dashed: true}
+      - {p: text, x: 90, y: 174, label: Billing, tone: ink, anchor: middle}
+      - {p: box, x: 190, y: 96, w: 120, h: 84, fill: muted, stroke: line, dashed: true}
+      - {p: text, x: 250, y: 174, label: Account, tone: ink, anchor: middle}
+      - {p: chip, x: 55, y: 104, w: 70, h: 22, fill: white, stroke: ink, label: Plans, size: 9}
+      - {p: chip, x: 130, y: 20, w: 74, h: 22, fill: white, stroke: accent, label: Invoices, size: 9, anim: {preset: move, dx: -77, dy: 114, hold: 30}}
+      - {p: chip, x: 210, y: 104, w: 80, h: 22, fill: white, stroke: ink, label: Password, size: 9}
+
+- id: user-flow
+  term: user flow
+  def: The sequence of steps a user takes to complete a specific task.
+  scenario: To reset a password, the flow is Login → Forgot password → Check email → New password → Logged in.
+  long: The full path, screen by screen, that someone goes through to get one job done.
+  prompt: '"Map the user flow for inviting a teammate, including the email step."'
+  related: [happy-path, friction]
+  art:
+    kind: flow
+    h: 120
+    L: 3
+    nodes:
+      - {id: a, label: Login, x: 8, y: 40, w: 70}
+      - {id: b, label: "Forgot\npassword", x: 92, y: 40, w: 70}
+      - {id: c, label: "Check\nemail", x: 176, y: 40, w: 70}
+      - {id: d, label: "In", x: 260, y: 40, w: 70, tone: accent}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+      - {from: c, to: d, dots: 1}
+
+- id: friction
+  term: friction
+  def: Anything that slows a user down or makes a task harder than it needs to be.
+  scenario: Checkout asks you to create an account, confirm your email and re-enter your address. Each step is friction, and people drop off.
+  long: Extra steps, waits or decisions that make something harder to do; remove it where you want people to succeed, add it where you want them to slow down.
+  prompt: '"Remove friction from signup: allow Google sign-in and skip email confirmation until later."'
+  related: [user-flow, cognitive-load, dark-pattern]
+  art:
+    kind: chart
+    values: [100, 70, 45, 30]
+    max: 110
+    highlight: [0]
+    labels: [{i: 0, text: cart}, {i: 1, text: account}, {i: 2, text: confirm}, {i: 3, text: paid}]
+    stagger: 0.25
+
+- id: dark-pattern
+  term: dark pattern
+  def: A design trick that pushes users into something they didn't mean to do.
+  scenario: '"Cancel subscription" is hidden in tiny grey text, while "Keep my plan" is a huge button. A pre-checked box adds insurance.'
+  long: Designs that manipulate people against their own interest, like hiding the cancel option or pre-checking add-ons; avoid them.
+  prompt: '"Audit the cancel flow for dark patterns and make cancelling as easy as signing up."'
+  related: [friction, principle-of-least-surprise]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 150, label: "Leaving?"}
+      - {p: button, x: 90, y: 44, w: 160, h: 44, label: Keep my plan, size: 14}
+      - {p: text, x: 170, y: 112, label: cancel anyway, tone: "#a8a29e", size: 8, anchor: middle}
+      - {p: box, x: 124, y: 100, w: 92, h: 18, fill: none, stroke: red, dashed: true, anim: {preset: pulse}}
+
+- id: discoverability
+  term: discoverability
+  def: How easily users can find out that a feature exists.
+  scenario: Few people knew you could drag files into a chat until a hint "Drop files here" appeared on hover.
+  long: Make sure people can actually notice features, not just use them once they know they're there.
+  prompt: '"Bulk edit has low discoverability; show it when two rows are selected."'
+  related: [signifier, affordance, recognition-over-recall]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: window, x: 70, y: 10, w: 200, h: 150, label: Chat}
+      - {p: bars, x: 86, y: 36, w: 168, h: 50, n: 3}
+      - {p: box, x: 86, y: 96, w: 168, h: 48, fill: accent, stroke: accent, dashed: true, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 170, y: 124, label: Drop files here, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.35}}
+      - {p: doc, x: 276, y: 50, w: 20, h: 26, tone: ink, anim: {preset: move, dx: -50, dy: 58, hold: 40}}
+
+- id: mode-error
+  term: mode error
+  def: A mistake caused by doing the right action in the wrong mode.
+  scenario: You start typing a sentence, but Caps Lock is on, or the editor is in "command mode", so your keystrokes do something else.
+  long: When the same action means different things depending on a hidden state, people will slip; make modes visible or avoid them.
+  prompt: '"Avoid mode errors: show a clear banner when the editor is in read-only mode."'
+  related: [modal-dialog, mental-model, principle-of-least-surprise]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: field, x: 70, y: 40, w: 200, h: 34, label: "hELLO wORLD", stroke: red}
+      - {p: chip, x: 70, y: 92, w: 96, h: 24, fill: red, stroke: red, label: Caps Lock ON, size: 10, anim: {preset: blink}}
+      - {p: text, x: 178, y: 108, label: "hidden mode", tone: muted}
+
+- id: chunking
+  term: chunking
+  def: Grouping information into small, meaningful units so it's easier to read and remember.
+  scenario: '"4155550123" is hard to read back. "(415) 555-0123" splits it into three chunks you can hold in your head.'
+  long: Break long information into small groups, like digits in a phone number or settings in sections, so it's easier to process.
+  prompt: '"Chunk the recovery code into groups of four characters."'
+  related: [cognitive-load, information-density]
+  art:
+    kind: scene
+    h: 150
+    L: 2.6
+    els:
+      - {p: text, x: 170, y: 54, label: "4155550123", tone: muted, size: 22, anchor: middle, weight: 500}
+      - {p: arrow, x: 170, y: 66, x2: 170, y2: 88, tone: muted}
+      - {p: chip, x: 74, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "415", size: 16, anim: {preset: pop}}
+      - {p: chip, x: 144, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "555", size: 16, anim: {preset: pop, delay: 0.2}}
+      - {p: chip, x: 214, y: 98, w: 70, h: 30, fill: accent, stroke: accent, label: "0123", size: 16, anim: {preset: pop, delay: 0.4}}
+
+- id: f-pattern
+  term: F-pattern
+  def: The common way people scan text-heavy pages; across the top, a bit across lower down, then down the left side.
+  scenario: Eye-tracking on a blog post shows people read the first lines, then mostly skim the left edge of each paragraph.
+  long: People skim in an F shape, so put the key words at the start of headings and lines where their eyes actually land.
+  prompt: '"Front-load the headings for F-pattern scanning."'
+  source: Nielsen Norman Group eye-tracking studies (2006)
+  related: [chunking, information-density]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: window, x: 80, y: 10, w: 180, h: 160}
+      - {p: bars, x: 94, y: 36, w: 150, h: 120, n: 9}
+      - {p: path, d: "M96 40 L240 40 M96 40 L96 160 M96 78 L190 78", tone: accent, sw: 8, anim: {preset: pulse}}
+
+- id: information-density
+  term: information density
+  def: How much information fits on a screen; high density for experts, lower for casual users.
+  scenario: Traders want a dense grid showing hundreds of numbers at once. A first-time user wants a few large, clear numbers.
+  long: Decide how much to pack on each screen based on who's using it; experts often want more, newcomers usually want less.
+  prompt: '"Add a compact density option to the table for power users."'
+  related: [cognitive-load, chunking]
+  art:
+    kind: split
+    panels:
+      - kind: scene
+        title: dense
+        h: 170
+        els:
+          - {p: bars, x: 20, y: 14, w: 300, h: 150, n: 14}
+      - kind: scene
+        title: spacious
+        h: 170
+        els:
+          - {p: bars, x: 40, y: 30, w: 260, h: 110, n: 3, fill: accent}
+    title_tones: [muted, accent]
+
+- id: deep-link
+  term: deep link
+  def: A link that opens a specific screen or item inside an app, not just its home page.
+  scenario: Tapping a link in an email opens the app straight to invoice #1042, already scrolled to the unpaid line.
+  long: Make every important screen reachable by its own URL so a link can take someone straight there.
+  prompt: '"Support deep links to individual comments so we can share them."'
+  related: [wayfinding, breadcrumbs]
+  art:
+    kind: scene
+    h: 180
+    L: 2.6
+    els:
+      - {p: doc, x: 30, y: 50, w: 70, h: 80, tone: ink}
+      - {p: text, x: 65, y: 150, label: email link, tone: muted, anchor: middle}
+      - {p: arrow, x: 104, y: 90, x2: 190, y2: 90, tone: accent}
+      - {p: phone, x: 200, y: 8, w: 110, h: 164}
+      - {p: row, x: 208, y: 40, w: 94, h: 26}
+      - {p: row, x: 208, y: 72, w: 94, h: 26, avatar: accent, fill: accent, anim: {preset: pulse}}
+      - {p: row, x: 208, y: 104, w: 94, h: 26}
+      - {p: text, x: 255, y: 150, label: "invoice #1042", tone: accent, anchor: middle, size: 10}
+
+- id: inline-editing
+  term: inline editing
+  def: Editing a value right where it's displayed, without opening a separate form.
+  scenario: You click a task's title in the list, it becomes a text box in place, you type, press Enter, and it saves.
+  long: Let people click on the text itself to change it, instead of going to a separate edit page.
+  prompt: '"Allow inline editing of row titles; Enter saves, Escape cancels."'
+  related: [direct-manipulation, immediate-feedback]
+  art:
+    kind: scene
+    h: 150
+    L: 3
+    els:
+      - {p: row, x: 60, y: 20, w: 220, h: 34}
+      - {p: field, x: 60, y: 60, w: 220, h: 34, stroke: accent, label: "Fix login bug|", size: 11, anim: {preset: fadein, at: 0.3}}
+      - {p: row, x: 60, y: 100, w: 220, h: 34}
+      - {p: cursor, x: 150, y: 72, anim: {preset: press}}

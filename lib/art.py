@@ -244,7 +244,7 @@ def flow(r, cx):
         else:
             dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
-        lines = str(n.get("label", "")).split("\\n")
+        lines = str(n.get("label", "")).replace("\\n", "\n").split("\n")
         tc = "#ffffff" if st == "ink" else INK
         fs = n.get("size", 11)
         for j, ln in enumerate(lines):
