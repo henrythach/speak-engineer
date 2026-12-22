@@ -146,15 +146,10 @@
   const middle = el => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
   const SIDES = { 1: "", 6: "rotateY(180deg)", 3: "rotateY(90deg)", 4: "rotateY(-90deg)", 2: "rotateX(90deg)", 5: "rotateX(-90deg)" };
   const FRONT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };  // the turn that brings each side to the front
-  /* The button wobbles. Wide buttons move less sideways, so they stay on screen. */
-  const jelly = (b, k) => {
-    const x = k * Math.min(.2, 26 / b.offsetWidth), y = k * .26;
-    b.animate([[1 + x, 1 - y], [1 - x * .75, 1 + y * .7], [1 + x * .5, 1 - y * .42], [1 - x * .25, 1 + y * .2], [1 + x * .1, 1 - y * .08], [1, 1]].map(([a, c]) => ({ transform: `scale(${a},${c})` })), { duration: 380 + 260 * k, easing: "ease-in-out" });
-  };
-  /* On a desktop the button squishes and the die hops inside it. */
-  const squish = b => {
-    jelly(b, 1);
-    $(".die", b).animate([{ transform: "none" }, { transform: "translateY(-11px) rotate(150deg)", offset: .35 }, { transform: "translateY(2px) rotate(360deg)", offset: .75 }, { transform: "rotate(360deg)" }], { duration: 620, easing: "ease-in-out" });
+  /* On a desktop it stays quiet: one soft press, and the die makes a quarter turn to its new number. */
+  const press = b => {
+    b.animate([{ transform: "scale(.97,.94)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
+    $(".die", b).animate([{ transform: "rotate(-90deg)" }, { transform: "none" }], { duration: 260, easing: "ease-out" });
   };
   /* On a phone the button is at the bottom, so there is room to toss the die in the air. */
   const toss = (from, was, b) => {
@@ -170,7 +165,8 @@
       el.remove(); if (!fx.firstChild) fx.hidePopover();
       if (--b.flying) return;  // pressed again meanwhile: the last die lands
       d.style.visibility = "";
-      jelly(b, .5);
+      const x = Math.min(.1, 13 / b.offsetWidth);  // wide buttons move less sideways, so they stay on screen
+      b.animate([[1 + x, .87], [1 - x * .75, 1.09], [1 + x * .5, .95], [1 - x * .25, 1.03], [1, 1]].map(([a, c]) => ({ transform: `scale(${a},${c})` })), { duration: 460, easing: "ease-in-out" });
     };
   };
   const lucky = () => {
@@ -178,7 +174,7 @@
     do up = 1 + Math.floor(Math.random() * 6); while (up === was);
     openRandom(); $$(".die").forEach(d => { d.innerHTML = side6(up); });
     if (calm.matches) return;
-    if (narrow.matches && fx.showPopover) toss(from, was, luckyButton()); else squish(luckyButton());
+    if (narrow.matches && fx.showPopover) toss(from, was, luckyButton()); else press(luckyButton());
   };
 
   /* ---------- swiping: left for the next word, right for the previous one ----------
