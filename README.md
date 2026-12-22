@@ -1,12 +1,16 @@
 # Speak Engineer
 
-An Anki deck of general software engineering vocabulary: the words that let you ask a person or a coding agent for exactly what you want. Every card has an animated illustration.
+A library of general software engineering vocabulary: the words that let you ask a person or a coding agent for exactly what you want. Every word has an animated illustration.
 
 > "You can only ask for what you can imagine." Learning the right word turns a paragraph of explaining into a phrase.
 
-## Download
+## Browse
 
-Get the newest `.apkg` from [Releases](https://github.com/henrythach/speak-engineer/releases/latest) and open it with Anki. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
+See every word on one page at [henrythach.com/speak-engineer/words](https://henrythach.com/speak-engineer/words/).
+
+## Study with Anki
+
+The same words come as an Anki deck. Get the newest `.apkg` from [Releases](https://github.com/henrythach/speak-engineer/releases/latest) and open it with Anki. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
 
 ## How the deck works
 
@@ -29,6 +33,7 @@ python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrati
 - `words/*.yaml` – one file per category. Every word has a permanent `id`.
 - `lib/art.py` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
 - `templates/` – card HTML and CSS.
+- `site/` – the website. See [site/README.md](site/README.md).
 
 ## Update-safety rules
 

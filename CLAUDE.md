@@ -1,6 +1,6 @@
 # Speak Engineer
 
-An Anki deck of general software engineering vocabulary, so the owner can ask people and coding agents for exactly what they mean ("you can only ask for what you can imagine"). Every card has an animated illustration.
+A library of general software engineering vocabulary, browsable on the website and studied as an Anki deck, so the owner can ask people and coding agents for exactly what they mean ("you can only ask for what you can imagine"). Every word has an animated illustration.
 
 ## Layout
 
@@ -14,7 +14,7 @@ An Anki deck of general software engineering vocabulary, so the owner can ask pe
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
-| `site/` | Marketing page (GitHub Pages). `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
+| `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. A new topic also needs a place in `GROUPS` there. |
 | `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. |
 
 ## Commands
