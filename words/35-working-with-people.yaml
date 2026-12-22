@@ -1,0 +1,710 @@
+category: "Working with people"
+words:
+
+- id: commanders-intent
+  term: commander's intent
+  def: A short statement of the goal and why it matters, so people can adapt when the plan stops working.
+  scenario: 'The brief says, "Customers must be able to pay by Friday. Use the new gateway if you can." The gateway fails, so the team ships with the old one, on time.'
+  long: Tell people what we're trying to achieve and why, so that if the steps stop making sense they can still make the right call.
+  prompt: '"Commander''s intent: nobody loses unsaved work. My steps are a suggestion, so if one gets in the way of that, change it and tell me."'
+  contrast: "<b>vs acceptance criteria:</b> acceptance criteria are the checks at the end. This explains the purpose, so people can choose well along the way."
+  related: [delegation, acceptance-criteria, autonomy-level]
+  source: Military planning term; popularised by Chip and Dan Heath, Made to Stick (2007)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: ring, x: 296, y: 60, r: 22, tone: accent, sw: 4}
+      - {p: dot, x: 296, y: 60, r: 9, tone: accent}
+      - {p: text, x: 296, y: 104, label: "the goal", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: path, d: "M36 60 L262 60", tone: muted, dashed: true, head: true}
+      - {p: text, x: 86, y: 48, label: "the plan", tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 146, y: 36, w: 26, h: 48, fill: red, stroke: red}
+      - {p: path, d: "M36 66 C90 72 100 130 160 130 C220 130 230 82 268 72", tone: accent, sw: 3, head: true}
+      - {p: dot, x: 0, y: 0, r: 8, tone: accent, anim: {preset: follow, d: "M36 66 C90 72 100 130 160 130 C220 130 230 82 268 72", at: [5, 75]}}
+      - {p: text, x: 160, y: 154, label: "another way there", tone: ink, size: 10, anchor: middle}
+
+- id: disagree-and-commit
+  term: disagree and commit
+  def: Saying clearly that you disagree while a decision is open, then fully supporting it once it's made.
+  scenario: 'Dana argues against the vendor for two weeks and loses. The next morning she writes the rollout plan, and it''s a good one.'
+  long: I've told you why I'd do it differently, but it's decided now, so I'll work to make it succeed.
+  prompt: '"Tell me once, clearly, if you think this approach is wrong. If I still want it, disagree and commit: build it properly."'
+  related: [consensus-vs-consent, psychological-safety, buy-in]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 44 C70 44 90 86 140 86", tone: red, sw: 4}
+      - {p: path, d: "M20 128 C70 128 90 86 140 86", tone: accent, sw: 4}
+      - {p: line, x: 150, y: 30, x2: 150, y2: 142, tone: muted, dashed: true}
+      - {p: text, x: 150, y: 22, label: "decided", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M150 82 L314 82", tone: red, sw: 4}
+      - {p: path, d: "M150 90 L314 90", tone: accent, sw: 4, head: true}
+      - {p: text, x: 22, y: 32, label: "I disagree", tone: red, size: 11}
+      - {p: text, x: 236, y: 118, label: "same direction", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: dot, x: 0, y: 0, r: 8, tone: red, anim: {preset: follow, d: "M20 44 C70 44 90 86 140 86 L306 86", at: [5, 80]}}
+
+- id: buy-in
+  term: buy-in
+  def: Real support for a plan from the people affected by it, not just permission to go ahead.
+  scenario: The new process was announced on Monday. By Friday nobody uses it, because nobody was asked and nobody sees why it's better.
+  long: Make sure the people who have to live with this agree it's worth doing, instead of only telling them it's happening.
+  prompt: '"Draft a message to get buy-in from the support team: what changes for them, what they gain, and what I want their input on."'
+  related: [pre-wiring, stakeholder, influence-without-authority]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "only told"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 210, y: 70, w: 100, h: 70, fill: muted, stroke: ink, label: "plan", size: 24}
+          - {p: line, x: 20, y: 142, x2: 320, y2: 142, tone: line, sw: 3}
+          - {p: person, x: 50, y: 102, tone: muted}
+          - {p: person, x: 90, y: 102, tone: muted}
+          - {p: person, x: 130, y: 102, tone: muted}
+      - kind: scene
+        title: "behind it"
+        h: 200
+        L: 4
+        els:
+          - {p: line, x: 20, y: 142, x2: 320, y2: 142, tone: line, sw: 3}
+          - {p: group, anim: {preset: move, dx: 60, hold: 30}, els: [{p: box, x: 150, y: 70, w: 100, h: 70, fill: accent, stroke: accent, label: "plan", size: 24}, {p: person, x: 60, y: 102, tone: accent}, {p: person, x: 98, y: 102, tone: accent}, {p: person, x: 136, y: 102, tone: accent}]}
+
+- id: bus-factor
+  term: bus factor
+  def: How many people would have to disappear before a project gets stuck because nobody else knows how it works.
+  scenario: Only Omar can release the billing system. When he goes on holiday, releases stop for two weeks.
+  long: If one person leaving would stop this work, make sure somebody else learns it now.
+  prompt: '"Check the git history: which parts of this codebase have a bus factor of one? List the files and the person."'
+  related: [tribal-knowledge, single-point-of-failure, code-owners]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 210, y: 18, w: 112, h: 32, label: "billing"}
+      - {p: box, x: 210, y: 66, w: 112, h: 32, label: "releases"}
+      - {p: box, x: 210, y: 114, w: 112, h: 32, label: "backups"}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1], [35, 0, 0, 1], [55, 0, 0, 0.12], [92, 0, 0, 0.12], [100, 0, 0, 1]]}, els: [{p: person, x: 70, y: 62, tone: accent}, {p: path, d: "M90 76 L202 34 M90 82 L202 82 M90 88 L202 130", tone: accent}]}
+      - {p: text, x: 70, y: 122, label: "only Omar knows", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 110, y: 36, label: "on holiday...", tone: red, size: 11, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: tribal-knowledge
+  term: tribal knowledge
+  def: Things everyone on the team "just knows" that were never written down.
+  scenario: New people always break the staging server in their first week. The old hands know not to deploy there after four. It isn't in any guide.
+  long: Write down the things we only pass on by word of mouth, so a newcomer or a tool can find them.
+  prompt: '"Interview me to pull out the tribal knowledge about this service, then write it up in the README."'
+  related: [bus-factor, curse-of-knowledge, runbook]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 40, y: 60, tone: accent}
+      - {p: person, x: 84, y: 60, tone: accent}
+      - {p: person, x: 128, y: 60, tone: accent}
+      - {p: path, d: "M44 48 C54 34 70 34 80 48 M88 48 C98 34 114 34 124 48", tone: accent, dashed: true}
+      - {p: text, x: 84, y: 24, label: "not after four!", tone: accent, size: 11, anchor: middle}
+      - {p: line, x: 170, y: 20, x2: 170, y2: 140, tone: line}
+      - {p: person, x: 214, y: 60}
+      - {p: doc, x: 252, y: 48, w: 60, h: 66, tone: muted}
+      - {p: text, x: 282, y: 100, label: "?", tone: red, size: 26, anchor: middle, weight: 800, anim: {preset: blink}}
+      - {p: text, x: 84, y: 128, label: "just know", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 250, y: 136, label: "not in the guide", tone: red, size: 10, anchor: middle}
+
+- id: psychological-safety
+  term: psychological safety
+  def: A shared belief that you can ask, admit a mistake or disagree without being embarrassed or punished.
+  scenario: 'A junior engineer says, "I think I just deleted the wrong table," within a minute. On another team, someone hides the same mistake until morning.'
+  long: Make it safe to speak up, so people tell us about problems early instead of hiding them.
+  prompt: '"Rewrite my reply to this mistake to protect psychological safety: thank them for telling us fast, then focus on the fix."'
+  contrast: "<b>vs being nice:</b> it isn't about avoiding hard conversations. It is what makes honest ones possible."
+  related: [blameless-postmortem, radical-candor, active-listening]
+  source: Amy Edmondson (1999)
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "without it"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 70, y: 110, tone: muted}
+          - {p: thought, x: 90, y: 16, w: 210, h: 90, tail: [80, 104], tone: muted}
+          - {p: text, x: 195, y: 68, label: "say nothing", tone: red, size: 24, anchor: middle}
+      - kind: scene
+        title: "with it"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 110, tone: accent}
+          - {p: box, x: 84, y: 24, w: 230, h: 56, fill: accent, stroke: accent, label: "\"I broke it\"", size: 24, anim: {preset: pop}}
+          - {p: person, x: 200, y: 110}
+          - {p: person, x: 250, y: 110}
+          - {p: person, x: 300, y: 110}
+
+- id: delegation
+  term: delegation
+  def: Handing over a result to own, along with the authority to decide how, instead of a list of steps to follow.
+  scenario: '"Make sign-up take under a minute. You choose how, and check with me if it costs money." A week later it''s done, in a way the manager hadn''t thought of.'
+  long: Give them the outcome and the limits, then let them decide the steps, rather than telling them each move.
+  prompt: '"I''m delegating this: the outcome is a passing build under five minutes. You choose how. Ask before adding dependencies."'
+  contrast: "<b>vs assigning a task:</b> a task tells someone what to do. This hands over the decision-making too."
+  related: [commanders-intent, micromanagement, directly-responsible-individual]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 40, y: 58}
+      - {p: person, x: 300, y: 58, tone: accent}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [50, 126, 0], [100, 126, 0]]}, els: [{p: box, x: 62, y: 52, w: 92, h: 48, fill: accent, stroke: accent}, {p: text, x: 108, y: 73, label: "the result", tone: ink, size: 11, anchor: middle}, {p: text, x: 108, y: 88, label: "+ the choices", tone: ink, size: 11, anchor: middle}]}
+      - {p: line, x: 20, y: 110, x2: 320, y2: 110, tone: line}
+      - {p: text, x: 300, y: 136, label: "decides how", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: text, x: 44, y: 136, label: "sets the goal", tone: muted, size: 10, anchor: middle}
+
+- id: micromanagement
+  term: micromanagement
+  def: Controlling every small step of someone's work instead of agreeing on the result and trusting them with the rest.
+  scenario: 'A manager asks for a status update every two hours and rewrites each commit message. The engineer stops making any decisions at all.'
+  long: Step back from telling them how to do each thing; agree on what done looks like and check in at sensible points.
+  prompt: '"I may be micromanaging. Turn these twelve step-by-step instructions into one goal, three limits and one checkpoint."'
+  related: [delegation, checkpoint, autonomy-level]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: person, x: 270, y: 92}
+      - {p: box, x: 222, y: 132, w: 98, h: 10, fill: muted, stroke: line}
+      - {p: person, x: 46, y: 92, tone: red}
+      - {p: path, d: "M64 96 L244 104", tone: red, head: true, anim: {preset: blink}}
+      - {p: path, d: "M64 88 L244 92", tone: red, head: true, anim: {preset: blink, delay: 0.4}}
+      - {p: path, d: "M64 80 L244 80", tone: red, head: true, anim: {preset: blink, delay: 0.8}}
+      - {p: chip, x: 24, y: 16, w: 84, h: 26, fill: red, stroke: red, label: "not like that", size: 10}
+      - {p: chip, x: 118, y: 16, w: 84, h: 26, fill: red, stroke: red, label: "is it done?", size: 10}
+      - {p: chip, x: 212, y: 16, w: 110, h: 26, fill: red, stroke: red, label: "use this word", size: 10}
+
+- id: raci
+  term: RACI (responsible, accountable, consulted, informed)
+  def: A chart naming who does the work, who answers for it, who gives input and who just needs to know.
+  scenario: Two people thought the other was updating the certificate. Now each job has one name for doing it and one name that answers for it.
+  long: For each piece of work, write down who does it, who has the final say, who we ask first and who we tell afterwards.
+  prompt: '"Make a RACI table for this launch from the meeting notes, and flag any row without exactly one accountable person."'
+  contrast: "<b>Responsible:</b> does the work. <b>Accountable:</b> owns the result, one person only. <b>Consulted:</b> asked beforehand. <b>Informed:</b> told afterwards."
+  related: [directly-responsible-individual, stakeholder, escalation-path]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 142, y: 24, label: "Ana", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 194, y: 24, label: "Ben", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 246, y: 24, label: "Chi", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 298, y: 24, label: "Dev", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 16, y: 60, label: "certificate", tone: ink}
+      - {p: box, x: 120, y: 38, w: 44, h: 34, label: "does", size: 10}
+      - {p: box, x: 172, y: 38, w: 44, h: 34, fill: "#2563eb", stroke: accent, label: "owns", size: 10, text_tone: white, anim: {preset: pop}}
+      - {p: box, x: 224, y: 38, w: 44, h: 34, fill: muted, stroke: line, label: "asked", size: 10}
+      - {p: box, x: 276, y: 38, w: 44, h: 34, fill: muted, stroke: line, label: "told", size: 10}
+      - {p: text, x: 16, y: 106, label: "release note", tone: ink}
+      - {p: box, x: 120, y: 84, w: 44, h: 34, fill: muted, stroke: line, label: "told", size: 10}
+      - {p: box, x: 172, y: 84, w: 44, h: 34, fill: muted, stroke: line, label: "asked", size: 10}
+      - {p: box, x: 224, y: 84, w: 44, h: 34, label: "does", size: 10}
+      - {p: box, x: 276, y: 84, w: 44, h: 34, fill: "#2563eb", stroke: accent, label: "owns", size: 10, text_tone: white, anim: {preset: pop, delay: 0.5}}
+      - {p: text, x: 220, y: 146, label: "one owner in every row", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: directly-responsible-individual
+  term: directly responsible individual (DRI)
+  def: The one named person who makes sure something gets done, even if many people work on it.
+  scenario: '"The team will look into it" means nobody does. "Priya will look into it" gets an answer by Thursday.'
+  long: Put one name on it, not a group, so everybody knows who to ask and who is making sure it happens.
+  prompt: '"Turn these meeting notes into action items, each with one DRI and a date. Flag any that only say \"the team\"."'
+  related: [raci, bystander-effect, delegation]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 60, y: 80, tone: muted}
+      - {p: person, x: 110, y: 80, tone: muted}
+      - {p: person, x: 170, y: 80, tone: accent}
+      - {p: person, x: 230, y: 80, tone: muted}
+      - {p: person, x: 280, y: 80, tone: muted}
+      - {p: box, x: 126, y: 18, w: 88, h: 32, fill: accent, stroke: accent, label: "Priya", size: 13, anim: {preset: pop}}
+      - {p: path, d: "M170 50 L170 66", tone: accent, head: true}
+      - {p: text, x: 170, y: 146, label: "many help, one makes sure", tone: muted, size: 11, anchor: middle}
+
+- id: escalation-path
+  term: escalation path
+  def: The agreed order of who to go to when a problem is too big, too urgent or too stuck for you to settle.
+  scenario: At 3 a.m. the on-call engineer can't fix it in fifteen minutes. The page already says who to call next, and who to call after that.
+  long: Decide in advance who gets pulled in when someone is stuck, after how long, and who comes after them.
+  prompt: '"Write the escalation path into the runbook: who to call, after how many minutes, and what they need to know."'
+  contrast: "<b>vs privilege escalation:</b> that is a security attack where someone gains access they shouldn't have. This is simply asking for help in a known order."
+  related: [on-call, runbook, ask-before]
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: a, x: 8, y: 122, w: 80, h: 42, label: "on call", tone: accent, stroke: accent}
+      - {id: b, x: 126, y: 68, w: 80, h: 42, label: "team lead", anim: {preset: pop}}
+      - {id: c, x: 246, y: 14, w: 80, h: 42, label: "director", anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+    notes:
+      - {x: 92, y: 98, text: "15 min", anchor: middle, tone: muted}
+      - {x: 204, y: 44, text: "30 min", anchor: middle, tone: muted}
+
+- id: sbi-feedback
+  term: SBI feedback (situation, behavior, impact)
+  def: Giving feedback by naming when it happened, what the person did, and what effect it had.
+  scenario: '"In this morning''s demo, you jumped in while Lee was talking, and the client never heard the pricing." Nobody had to say "you''re rude".'
+  long: Tell them the moment, the exact thing they did and what happened because of it, without judging their character.
+  prompt: '"Rewrite this feedback as SBI: the situation, the behavior I saw, and its impact. Remove anything about personality."'
+  related: [radical-candor, one-on-one, fundamental-attribution-error]
+  source: Center for Creative Leadership
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: text, x: 86, y: 38, label: "when", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 98, y: 14, w: 228, h: 38, label: "in this morning's demo", size: 12}
+      - {p: text, x: 86, y: 92, label: "what you did", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 98, y: 68, w: 228, h: 38, label: "you talked over Lee", size: 12, anim: {preset: fadein, at: 0.12}}
+      - {p: text, x: 86, y: 146, label: "what it caused", tone: accent, size: 11, anchor: end}
+      - {p: box, x: 98, y: 122, w: 228, h: 38, fill: accent, stroke: accent, label: "the client missed the price", size: 12, anim: {preset: fadein, at: 0.3}}
+
+- id: radical-candor
+  term: radical candor
+  def: Telling people the hard truth directly while showing that you care about them.
+  scenario: 'After the talk she says, "You know this better than anyone, and you said um so often that people stopped believing it. Let''s get you a coach."'
+  long: Be honest and specific about the problem, and make it obvious that you're on their side.
+  prompt: '"Review my design with radical candor: be direct about what''s weak, and tell me how to fix it. No padding."'
+  contrast: "<b>vs brutal honesty:</b> brutal honesty skips the caring. <b>vs staying polite:</b> that skips the truth."
+  related: [sbi-feedback, psychological-safety, sycophancy]
+  source: Kim Scott, Radical Candor (2017)
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: path, d: "M36 156 L36 14", tone: ink, head: true}
+      - {p: path, d: "M36 156 L328 156", tone: ink, head: true}
+      - {p: text, x: 46, y: 22, label: "cares", tone: muted, size: 10}
+      - {p: text, x: 326, y: 174, label: "says it straight", tone: muted, size: 10, anchor: end}
+      - {p: box, x: 50, y: 32, w: 126, h: 52, label: "nice, but silent", stroke: muted, size: 11}
+      - {p: box, x: 190, y: 32, w: 126, h: 52, fill: accent, stroke: accent, label: "kind and clear", size: 12, anim: {preset: pulse}}
+      - {p: box, x: 50, y: 94, w: 126, h: 52, label: "talks behind you", stroke: muted, size: 11}
+      - {p: box, x: 190, y: 94, w: 126, h: 52, fill: red, stroke: red, label: "just harsh", size: 11}
+
+- id: active-listening
+  term: active listening
+  def: Giving someone your full attention and saying back what you heard, to check you understood, before you reply.
+  scenario: '"So the release isn''t what worries you, it''s that nobody told support. Did I get that right?" The other person visibly relaxes.'
+  long: Stop preparing your answer while they talk; repeat what they said in your own words and check it before you respond.
+  prompt: '"Before you write any code, use active listening: tell me in your own words what I''m asking for, and what you think matters most."'
+  related: [psychological-safety, interests-vs-positions, stated-assumption]
+  source: Carl Rogers and Richard Farson (1957)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: person, x: 40, y: 92}
+      - {p: person, x: 300, y: 92, tone: accent}
+      - {p: box, x: 16, y: 26, w: 150, h: 42, label: "nobody told support", size: 11}
+      - {p: box, x: 176, y: 26, w: 152, h: 42, fill: accent, stroke: accent, label: "\"so the worry is...?\"", size: 11, anim: {preset: fadein, at: 0.25}}
+      - {p: path, d: "M66 106 L272 106", tone: muted, head: true}
+      - {p: path, d: "M272 122 L66 122", tone: accent, head: true, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 170, y: 146, label: "say it back, then answer", tone: accent, size: 10, anchor: middle, anim: {preset: fadein, at: 0.25}}
+
+- id: one-on-one
+  term: one-on-one
+  def: A regular private conversation between two people, usually a manager and a report, that belongs mostly to the report.
+  scenario: Every other Tuesday they talk for half an hour. It isn't a status update; last week it was about whether he still likes his job.
+  long: Set aside regular time for just the two of you, for the things that don't fit in a status meeting.
+  prompt: '"Prepare an agenda for my one-on-one: three open questions about how they''re doing, none of them about ticket status."'
+  contrast: "<b>vs status meeting:</b> status can go in writing. This is for concerns, growth and things people won't say in a group."
+  related: [skip-level, sbi-feedback, active-listening]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 104, y: 70}
+      - {p: person, x: 236, y: 70, tone: accent}
+      - {p: line, x: 132, y: 96, x2: 208, y2: 96, tone: ink, sw: 4}
+      - {p: path, d: "M170 96 L170 118 M154 118 L186 118", tone: ink, sw: 3}
+      - {p: chip, x: 30, y: 20, w: 80, h: 28, stroke: muted, label: "tickets?", size: 10, anim: {preset: fadeout, at: 0.3}}
+      - {p: chip, x: 196, y: 20, w: 126, h: 28, fill: accent, stroke: accent, label: "how are you doing?", size: 10}
+      - {p: text, x: 170, y: 148, label: "every other Tuesday, just us", tone: muted, size: 10, anchor: middle}
+
+- id: skip-level
+  term: skip-level meeting
+  def: A conversation between you and your manager's manager, or between you and the people who report to your reports.
+  scenario: The director has coffee with three engineers she doesn't manage directly. One mentions a problem that no status report ever showed.
+  long: Talk directly with people two levels away now and then, so news doesn't only travel through the person in the middle.
+  prompt: '"I have a skip-level with the VP next week. Help me pick two things worth raising and phrase them without blaming my manager."'
+  related: [one-on-one, managing-up, escalation-path]
+  art:
+    kind: flow
+    h: 180
+    nodes:
+      - {id: d, x: 100, y: 10, w: 110, h: 38, label: "director", tone: accent, stroke: accent}
+      - {id: m, x: 26, y: 72, w: 110, h: 38, label: "manager", stroke: muted}
+      - {id: e, x: 100, y: 134, w: 110, h: 38, label: "engineer"}
+    edges:
+      - {from: d, to: m, tone: muted, nohead: true}
+      - {from: m, to: e, tone: muted, nohead: true}
+      - {from: d, to: e, both: true, tone: accent, dots: 1, step: [1, -2]}
+    notes:
+      - {x: 176, y: 95, text: "talk directly", tone: accent, weight: 700}
+
+- id: retrospective
+  term: retrospective
+  def: A regular meeting where the team looks at how it worked, not what it built, and picks something to change.
+  scenario: 'Every second Friday they ask what went well and what didn''t. This time they agree on one thing, that nobody merges on a Friday afternoon.'
+  long: Stop now and then to talk about how we're working together, and choose one or two things to do differently.
+  prompt: '"Run a retrospective on this session: what slowed us down, and what should go into the project instructions so it doesn''t happen again?"'
+  contrast: "<b>vs postmortem:</b> a postmortem is about one incident. This happens on a schedule, whether or not anything went wrong."
+  related: [after-action-review, blameless-postmortem, feedback-loop]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 14, w: 98, h: 112, fill: green, stroke: green}
+      - {p: text, x: 63, y: 32, label: "keep", tone: green, size: 11, anchor: middle, weight: 700}
+      - {p: bars, x: 28, y: 46, w: 70, h: 44, n: 3, fill: white}
+      - {p: box, x: 121, y: 14, w: 98, h: 112, fill: red, stroke: red}
+      - {p: text, x: 170, y: 32, label: "stop", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: bars, x: 135, y: 46, w: 70, h: 30, n: 2, fill: white}
+      - {p: box, x: 228, y: 14, w: 98, h: 112, fill: accent, stroke: accent}
+      - {p: text, x: 277, y: 32, label: "try next", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: box, x: 238, y: 48, w: 78, h: 40, fill: white, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 277, y: 66, label: "no Friday", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 277, y: 79, label: "merges", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 152, label: "how we worked, every two weeks", tone: muted, size: 10, anchor: middle}
+
+- id: after-action-review
+  term: after-action review
+  def: A short talk right after an event that compares what was supposed to happen with what did, and what to do next time.
+  scenario: Ten minutes after the demo, while it's fresh, they ask what was planned, what happened, why it differed and what to keep.
+  long: As soon as it's over, go through what we expected, what we got, why, and what we'll do differently.
+  prompt: '"Do an after-action review of that migration: expected, actual, reasons for the gap, and changes for next time."'
+  related: [retrospective, blameless-postmortem, pre-mortem]
+  source: US Army practice
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 16, w: 140, h: 40, label: "planned: 1 hour", size: 12}
+      - {p: box, x: 186, y: 16, w: 140, h: 40, fill: red, stroke: red, label: "happened: 3 hours", size: 12, anim: {preset: fadein, at: 0.1}}
+      - {p: path, d: "M84 62 L150 88 M256 62 L190 88", tone: muted, head: true, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 170, y: 104, label: "why the gap?", tone: ink, size: 12, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 70, y: 118, w: 200, h: 36, fill: accent, stroke: accent, label: "next time: test on a copy", size: 12, anim: {preset: fadein, at: 0.45}}
+
+- id: managing-up
+  term: managing up
+  def: Helping your own manager help you, by giving them the right news, options and early warnings.
+  scenario: 'Instead of "we have a problem", she writes, "We''ll miss May unless we drop reports. I recommend dropping them. OK by Friday?"'
+  long: Bring your boss the situation, the choices and what you recommend, before they have to come and ask.
+  prompt: '"Help me manage up: turn this problem into a short note with two options, my recommendation, and the decision I need."'
+  related: [bluf, skip-level, influence-without-authority]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: line, x: 180, y: 78, x2: 330, y2: 78, tone: line}
+      - {p: person, x: 290, y: 38}
+      - {p: line, x: 10, y: 160, x2: 180, y2: 160, tone: line}
+      - {p: path, d: "M180 160 L180 78", tone: line}
+      - {p: person, x: 40, y: 120, tone: accent}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [50, 116, -66], [100, 116, -66]]}, els: [{p: box, x: 62, y: 84, w: 100, h: 58, fill: accent, stroke: accent}, {p: text, x: 112, y: 104, label: "2 options", tone: ink, size: 11, anchor: middle}, {p: text, x: 112, y: 120, label: "1 pick", tone: ink, size: 11, anchor: middle}, {p: text, x: 112, y: 135, label: "ok by Friday?", tone: ink, size: 10, anchor: middle}]}
+
+- id: influence-without-authority
+  term: influence without authority
+  def: Getting people to do something when you aren't their boss, through trust, reasons and helping them get what they need.
+  scenario: She needs four teams to change their logging, and none report to her. She fixes one team's pain first, and the others ask to be next.
+  long: You can't order them to, so show what's in it for them, build some trust, and make it easy to say yes.
+  prompt: '"I have no authority over these three teams. For each, tell me what they care about and how this change helps them."'
+  related: [buy-in, pre-wiring, managing-up]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: dot, x: 170, y: 84, r: 30, tone: tint}
+      - {p: person, x: 170, y: 66, tone: accent}
+      - {p: person, x: 40, y: 26}
+      - {p: person, x: 300, y: 26}
+      - {p: person, x: 40, y: 108}
+      - {p: person, x: 300, y: 108}
+      - {p: path, d: "M134 72 L60 48 M206 72 L280 48 M134 98 L60 122 M206 98 L280 122", tone: accent, dashed: true, head: true, anim: {preset: blink}}
+      - {p: text, x: 170, y: 134, label: "not their boss", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 26, label: "trust, reasons, help", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: pre-wiring
+  term: pre-wiring (a decision)
+  def: Talking to the key people one by one before a meeting, so nobody hears the idea for the first time in the room.
+  scenario: By the time the proposal is on the screen, all five people have seen it and two of their worries are already fixed. The meeting takes ten minutes.
+  long: Show it to each decision maker privately first, deal with what bothers them, and only then hold the meeting.
+  prompt: '"Help me pre-wire this proposal: who should I talk to first, and what will each of them worry about?"'
+  related: [buy-in, preempting-objections, stakeholder]
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: me, x: 8, y: 66, w: 64, h: 42, label: "you", tone: accent, stroke: accent}
+      - {id: a, x: 112, y: 8, w: 84, h: 38, label: "finance"}
+      - {id: b, x: 112, y: 68, w: 84, h: 38, label: "security"}
+      - {id: c, x: 112, y: 128, w: 84, h: 38, label: "support"}
+      - {id: m, x: 244, y: 60, w: 88, h: 54, label: "meeting:\nquick yes", tone: green, stroke: green, anim: {preset: pop}}
+    edges:
+      - {from: me, to: a, dots: 1, step: 1}
+      - {from: me, to: b, dots: 1, step: 2}
+      - {from: me, to: c, dots: 1, step: 3}
+      - {from: a, to: m, dots: 1, step: 4, tone: green}
+      - {from: b, to: m, dots: 1, step: 4, tone: green}
+      - {from: c, to: m, dots: 1, step: 4, tone: green}
+
+- id: consensus-vs-consent
+  term: consensus vs consent
+  def: Consensus means everyone agrees it's the best choice; consent means nobody has a serious reason to block it.
+  scenario: Six people will never all love the same name. Asked "can you live with this one?", all six say yes in a minute.
+  long: Don't wait for everyone to love it; ask whether anyone sees real harm in it, and if not, go.
+  prompt: '"I''m asking for consent, not consensus: reply by Thursday only if you think this would cause real harm."'
+  contrast: "<b>Consensus:</b> \"do we all want this?\" <b>Consent:</b> \"can we all live with this?\" The second is much faster."
+  related: [disagree-and-commit, consensus, buy-in]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "all love it?"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 80}
+          - {p: person, x: 130, y: 80}
+          - {p: person, x: 200, y: 80}
+          - {p: person, x: 270, y: 80}
+          - {p: heart, x: 60, y: 48}
+          - {p: heart, x: 130, y: 48}
+          - {p: text, x: 200, y: 58, label: "hmm", tone: muted, size: 20, anchor: middle}
+          - {p: heart, x: 270, y: 48}
+          - {p: text, x: 165, y: 168, label: "still talking", tone: red, size: 22, anchor: middle, anim: {preset: blink}}
+      - kind: scene
+        title: "any real harm?"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 80}
+          - {p: person, x: 130, y: 80}
+          - {p: person, x: 200, y: 80}
+          - {p: person, x: 270, y: 80}
+          - {p: text, x: 60, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 130, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 200, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 270, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 165, y: 168, label: "go", tone: green, size: 26, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.2}}
+
+- id: batna
+  term: BATNA (best alternative to a negotiated agreement)
+  def: What you'll do if the negotiation fails; it decides how good an offer has to be before you accept it.
+  scenario: The vendor won't move on price. The team already has a working open-source version, so they can say no and mean it.
+  long: Before you negotiate, know what you'll do if you can't agree, and don't accept anything worse than that.
+  prompt: '"What''s our BATNA for this contract? Price the option of building it ourselves, so I know when to walk away."'
+  related: [interests-vs-positions, vendor-lock-in, build-vs-buy]
+  source: Roger Fisher and William Ury, Getting to Yes (1981)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 14, y: 92, x2: 326, y2: 92, tone: accent, sw: 3}
+      - {p: text, x: 326, y: 108, label: "our plan if we walk away", tone: accent, size: 10, anchor: end, weight: 700}
+      - {p: box, x: 30, y: 116, w: 90, h: 34, fill: red, stroke: red, label: "offer 1", anim: {preset: fadein, at: 0.05}}
+      - {p: cross, x: 134, y: 133, r: 10, anim: {preset: fadein, at: 0.15}}
+      - {p: box, x: 120, y: 38, w: 90, h: 34, fill: green, stroke: green, label: "offer 2", anim: {preset: fadein, at: 0.4}}
+      - {p: check, x: 226, y: 55, r: 11, tone: green, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 14, y: 28, label: "better than walking", tone: muted, size: 10}
+
+- id: interests-vs-positions
+  term: interests vs positions
+  def: A position is what someone says they want; an interest is the reason they want it.
+  scenario: 'Security says "no new vendors". Asked why, they say they can''t review one before June. A July start suits everyone.'
+  long: Ask why they want that, because there may be another way to give them what they actually need.
+  prompt: '"List each team''s position on this change, then your best guess at the interest behind it and a question to check it."'
+  contrast: "<b>Position:</b> \"no new vendors\". <b>Interest:</b> \"we can't review one before June\". Positions clash, but interests often fit together."
+  related: [batna, xy-problem, active-listening]
+  source: Roger Fisher and William Ury, Getting to Yes (1981)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: line, x: 10, y: 72, x2: 330, y2: 72, tone: muted, dashed: true}
+      - {p: box, x: 20, y: 20, w: 130, h: 38, fill: red, stroke: red, label: "\"no new vendors\"", size: 11}
+      - {p: box, x: 190, y: 20, w: 130, h: 38, fill: red, stroke: red, label: "\"we need this one\"", size: 11}
+      - {p: path, d: "M154 39 L186 39", tone: red, sw: 3}
+      - {p: box, x: 20, y: 92, w: 130, h: 34, label: "no time until June", size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 190, y: 92, w: 130, h: 34, label: "live by autumn", size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: path, d: "M86 130 L142 150 M254 130 L198 150", tone: accent, head: true, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 170, y: 160, label: "July", tone: accent, size: 16, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.45}}
+
+- id: working-agreement
+  term: working agreement
+  def: A few simple rules a team writes for itself about how it works together.
+  scenario: 'On the wall it says reviews within a day, no meetings before ten, and cameras optional. When someone forgets, they point at the wall.'
+  long: Let's agree on a handful of rules for how we work together, write them down, and change them when they stop helping.
+  prompt: '"Draft a working agreement for me and you: when to ask, when to just decide, and how to report results. Keep it to six lines."'
+  related: [definition-of-done, retrospective, psychological-safety]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 76, y: 14, w: 188, h: 106, fill: white}
+      - {p: text, x: 92, y: 42, label: "reviews within a day", tone: ink, size: 12, anim: {preset: fadein, at: 0.05}}
+      - {p: text, x: 92, y: 70, label: "no meetings before 10", tone: ink, size: 12, anim: {preset: fadein, at: 0.18}}
+      - {p: text, x: 92, y: 98, label: "cameras optional", tone: ink, size: 12, anim: {preset: fadein, at: 0.31}}
+      - {p: person, x: 34, y: 116, tone: accent}
+      - {p: person, x: 306, y: 116, tone: accent}
+      - {p: text, x: 170, y: 148, label: "our rules, written by us", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: conflict-of-interest
+  term: conflict of interest
+  def: A situation where someone's private gain could sway a decision they're supposed to make fairly.
+  scenario: The engineer comparing three vendors owns shares in one of them. He says so and lets a colleague score them instead.
+  long: You stand to gain from one of the answers, so say so openly and let someone else decide.
+  prompt: '"Check this review process for conflicts of interest: is anyone approving their own work or budget?"'
+  related: [separation-of-duties, principal-agent-problem, motivated-reasoning]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: person, x: 170, y: 48}
+      - {p: box, x: 22, y: 106, w: 116, h: 40, fill: accent, stroke: accent, label: "a fair choice"}
+      - {p: box, x: 202, y: 106, w: 116, h: 40, fill: red, stroke: red, label: "his own shares"}
+      - {p: path, d: "M152 70 L96 100", tone: accent, sw: 3, head: true, anim: {preset: blink}}
+      - {p: path, d: "M188 70 L244 100", tone: red, sw: 3, head: true, anim: {preset: blink, delay: 1.2}}
+      - {p: text, x: 170, y: 30, label: "which one is deciding?", tone: muted, size: 11, anchor: middle}
+
+- id: makers-schedule
+  term: maker's schedule vs manager's schedule
+  def: Makers need long unbroken blocks to get anything done; managers work in short slots, so one meeting costs a maker far more.
+  scenario: A quick half-hour chat at 2 p.m. fits neatly between a manager's calls. For the engineer it cuts the only free afternoon in two.
+  long: Keep big blocks of the day free for people who build things, and push the meetings together at one end.
+  prompt: '"Rearrange these meetings to protect a maker''s schedule: nothing between 1 and 5, and the rest back to back in the morning."'
+  related: [attention-residue, flow-state, batching]
+  source: Paul Graham, "Maker's Schedule, Manager's Schedule" (2009)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 12, y: 44, label: "manager", tone: muted}
+      - {p: box, x: 86, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 126, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 166, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 206, y: 24, w: 34, h: 32, fill: red, stroke: red}
+      - {p: box, x: 246, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 286, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 114, label: "maker", tone: accent}
+      - {p: box, x: 86, y: 94, w: 234, h: 32, fill: accent, stroke: accent}
+      - {p: box, x: 206, y: 94, w: 34, h: 32, fill: red, stroke: red, anim: {preset: fadein, at: 0.3}}
+      - {p: line, x: 223, y: 58, x2: 223, y2: 92, tone: red, dashed: true}
+      - {p: text, x: 203, y: 150, label: "one meeting breaks the afternoon", tone: red, size: 10, anchor: middle, anim: {preset: fadein, at: 0.3}}
+
+- id: glue-work
+  term: glue work
+  def: The unnoticed jobs that hold a team together, such as onboarding, notes, chasing answers and unblocking people.
+  scenario: She wrote the docs, ran the planning and got two teams talking. At review time someone says she "didn't ship much".
+  long: Count the work that keeps everyone else moving, share it out fairly, and give credit for it.
+  prompt: '"From my notes, list the glue work I did this quarter and what each piece made possible, so I can put it in my review."'
+  related: [outcome-vs-output, toil, bus-factor]
+  source: Tanya Reilly, "Being Glue" (2019)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 30, w: 80, h: 60, label: "design"}
+      - {p: box, x: 130, y: 30, w: 80, h: 60, label: "build"}
+      - {p: box, x: 240, y: 30, w: 80, h: 60, label: "launch"}
+      - {p: group, anim: {preset: pulse}, els: [{p: path, d: "M100 60 L130 60 M210 60 L240 60", tone: accent, sw: 14}]}
+      - {p: text, x: 115, y: 116, label: "docs, intros", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 225, y: 116, label: "notes, chasing", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 148, label: "take it away and it falls apart", tone: muted, size: 10, anchor: middle}
+
+- id: stretch-assignment
+  term: stretch assignment
+  def: Work that's a bit beyond what someone can already do, given on purpose, with support, so they grow.
+  scenario: He has never led a project. She gives him a six-week one and an hour of her time every week.
+  long: Give them something slightly too hard for them today, and stay close enough to help.
+  prompt: '"Which of these projects would make a good stretch assignment for a mid-level engineer, and what support would they need?"'
+  related: [delegation, sponsor-vs-mentor, one-on-one]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: dot, x: 170, y: 82, r: 72, tone: tint}
+      - {p: dot, x: 170, y: 82, r: 36, tone: white}
+      - {p: text, x: 170, y: 86, label: "can do now", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 32, label: "with help", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 288, y: 44, label: "too far", tone: muted, size: 10, anchor: middle}
+      - {p: person, x: 210, y: 78, tone: accent, anim: {preset: move, dx: 14, dy: 0, hold: 50}}
+      - {p: person, x: 116, y: 74}
+      - {p: text, x: 70, y: 104, label: "support", tone: muted, size: 10, anchor: middle}
+
+- id: sponsor-vs-mentor
+  term: sponsor vs mentor
+  def: A mentor gives you advice; a sponsor uses their own standing to get you opportunities when you're not in the room.
+  scenario: One senior colleague helps her practise the talk. Another says in a closed meeting, "Give the project to Mei."
+  long: One kind of person helps you improve, and the other puts your name forward; know which you have and which you need.
+  prompt: '"I have mentors but no sponsor. Help me work out who could speak up for me, and what they''d need to have seen of my work."'
+  contrast: "<b>Mentor:</b> talks with you. <b>Sponsor:</b> talks about you, to people who decide."
+  related: [stretch-assignment, managing-up, glue-work]
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: "mentor: talks with you"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 80, y: 110}
+          - {p: person, x: 250, y: 110, tone: accent}
+          - {p: box, x: 40, y: 30, w: 200, h: 50, label: "\"try this\"", size: 24}
+          - {p: path, d: "M106 128 L222 128", tone: ink, sw: 4, head: true, anim: {preset: blink}}
+      - kind: scene
+        title: "sponsor: talks about you"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 16, y: 14, w: 214, h: 172, fill: white}
+          - {p: person, x: 60, y: 110, tone: accent}
+          - {p: person, x: 130, y: 110}
+          - {p: person, x: 180, y: 110}
+          - {p: box, x: 28, y: 30, w: 190, h: 50, fill: accent, stroke: accent, label: "\"pick Mei\"", size: 24, anim: {preset: pop}}
+          - {p: person, x: 286, y: 110, tone: muted}
+          - {p: text, x: 286, y: 178, label: "Mei", tone: muted, size: 20, anchor: middle}

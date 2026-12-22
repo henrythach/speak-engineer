@@ -1,0 +1,750 @@
+category: "How minds work"
+words:
+
+- id: confirmation-bias
+  term: confirmation bias
+  def: Noticing and believing what supports your view, and overlooking what doesn't.
+  scenario: She's sure the cache is to blame. She reads forty log lines, remembers the three that mention the cache, and skips the disk errors.
+  long: You're only looking for proof that you're right, so go and look for something that would prove you wrong.
+  prompt: '"I think it''s the cache. Guard against my confirmation bias: look for evidence that it isn''t, and show me the best of it."'
+  related: [motivated-reasoning, falsifiable, cherry-picking]
+  source: Peter Wason (1960)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 20, y: 14, w: 200, h: 26, stroke: line, label: "disk error", size: 10}
+      - {p: box, x: 20, y: 46, w: 200, h: 26, fill: accent, stroke: accent, label: "cache miss", size: 10}
+      - {p: box, x: 20, y: 78, w: 200, h: 26, stroke: line, label: "disk error", size: 10}
+      - {p: box, x: 20, y: 110, w: 200, h: 26, stroke: line, label: "disk error", size: 10}
+      - {p: box, x: 20, y: 142, w: 200, h: 26, fill: accent, stroke: accent, label: "cache miss", size: 10}
+      - {p: person, x: 290, y: 76}
+      - {p: path, d: "M270 82 L228 60 M270 100 L228 152", tone: accent, head: true, anim: {preset: blink}}
+      - {p: text, x: 290, y: 60, label: "I knew it!", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: motivated-reasoning
+  term: motivated reasoning
+  def: Reaching the conclusion you want first and then finding reasons for it.
+  scenario: He badly wants to use the new language at work. Every comparison he writes happens to give extra points for exactly what it's good at.
+  long: You decided what you wanted before you looked, and now you're collecting arguments for it.
+  prompt: '"I really want to rewrite this. Check my reasons for motivated reasoning and tell me which ones a neutral person would reject."'
+  contrast: "<b>vs confirmation bias:</b> confirmation bias is about what you notice. This is about building a case because you want the answer."
+  related: [confirmation-bias, conflict-of-interest, steelman]
+  source: Ziva Kunda (1990)
+  art:
+    kind: flow
+    order: true
+    h: 160
+    nodes:
+      - {id: c, x: 214, y: 50, w: 114, h: 54, label: "what I want", tone: accent, stroke: accent, size: 12}
+      - {id: r, x: 14, y: 50, w: 114, h: 54, label: "reasons", size: 12, anim: {preset: pop}}
+    edges:
+      - {from: c, to: r, dots: 1, tone: red}
+    notes:
+      - {x: 171, y: 66, text: "backwards", anchor: middle, tone: red, weight: 700}
+      - {x: 271, y: 38, text: "1. decided", anchor: middle, tone: accent}
+      - {x: 71, y: 38, text: "2. then found", anchor: middle}
+
+- id: anchoring
+  term: anchoring
+  def: The first number you hear pulls your own estimate toward it, even when it means nothing.
+  scenario: '"Is it more than six weeks?" asks the manager. The engineer was about to say two. She says five.'
+  long: That first figure is dragging our guesses toward it, so have everyone write down their own number before anyone speaks.
+  prompt: '"Estimate this without seeing my number, so I don''t anchor you. Then compare it with mine and explain the gap."'
+  related: [planning-fallacy, framing, reference-class-forecasting]
+  source: Amos Tversky and Daniel Kahneman (1974)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 24, y: 104, x2: 316, y2: 104, tone: ink}
+      - {p: path, d: "M60 98 L60 110 M108 98 L108 110 M156 98 L156 110 M204 98 L204 110 M252 98 L252 110 M300 98 L300 110", tone: ink}
+      - {p: text, x: 60, y: 128, label: "2", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 204, y: 128, label: "5", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 252, y: 128, label: "6 weeks?", tone: red, size: 12, anchor: middle, weight: 700}
+      - {p: path, d: "M252 60 L252 90 M238 80 C240 94 264 94 266 80 M244 66 L260 66", tone: red, sw: 3}
+      - {p: ring, x: 252, y: 54, r: 6, tone: red, sw: 3}
+      - {p: dot, x: 60, y: 84, r: 9, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [55, 144, 0], [95, 144, 0], [100, 0, 0]]}}
+      - {p: text, x: 60, y: 62, label: "own guess", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 252, y: 34, label: "heard first", tone: red, size: 10, anchor: middle}
+
+- id: availability-heuristic
+  term: availability heuristic
+  def: Judging how likely something is by how easily examples come to mind.
+  scenario: After one dramatic data-centre fire in the news, the team plans for fires for a month. Nobody mentions expired certificates, which caused four outages.
+  long: You remember that one because it was vivid, not because it happens often, so check the actual counts.
+  prompt: '"Rank our risks by how often they actually happened, from the incident log, not by the ones we remember best."'
+  related: [recency-bias, base-rate, anecdotal-evidence]
+  source: Amos Tversky and Daniel Kahneman (1973)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: person, x: 40, y: 112}
+      - {p: thought, x: 14, y: 10, w: 150, h: 92, tail: [40, 104]}
+      - {p: path, d: "M88 82 C62 76 66 50 82 40 C82 52 90 52 92 32 C112 48 116 76 88 82 Z", fill: red, tone: red, sw: 3, anim: {preset: pulse}}
+      - {p: text, x: 226, y: 32, label: "last year:", tone: muted, size: 10}
+      - {p: text, x: 196, y: 64, label: "fires", tone: red, size: 11}
+      - {p: dot, x: 276, y: 60, r: 4.5, tone: red}
+      - {p: text, x: 196, y: 94, label: "certificates", tone: ink, size: 11}
+      - {p: path, d: "M276 91 h0.1 M290 91 h0.1 M304 91 h0.1 M318 91 h0.1", tone: ink, sw: 9}
+      - {p: text, x: 252, y: 134, label: "easy to recall", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 252, y: 148, label: "isn't the same as common", tone: muted, size: 10, anchor: middle}
+
+- id: recency-bias
+  term: recency bias
+  def: Giving the latest events more weight than everything that came before them.
+  scenario: Eleven good months and one bad December. The yearly review is mostly about December.
+  long: You're judging the whole period by the last bit of it, so go back and look at all of it.
+  prompt: '"Help me avoid recency bias in this review: summarize their work month by month for the whole year before drawing conclusions."'
+  related: [availability-heuristic, peak-end-rule, outlier]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M28 104 h0.1 M52 104 h0.1 M76 104 h0.1 M100 104 h0.1 M124 104 h0.1 M148 104 h0.1 M172 104 h0.1 M196 104 h0.1 M220 104 h0.1 M244 104 h0.1 M268 104 h0.1", tone: green, sw: 15}
+      - {p: dot, x: 300, y: 104, r: 12, tone: red}
+      - {p: ring, x: 300, y: 104, r: 22, tone: ink, sw: 4}
+      - {p: line, x: 284, y: 121, x2: 266, y2: 142, tone: ink, sw: 6}
+      - {p: text, x: 150, y: 78, label: "eleven good months", tone: green, size: 11, anchor: middle}
+      - {p: text, x: 300, y: 68, label: "Dec", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 32, label: "\"a bad year\"", tone: ink, size: 15, anchor: middle, weight: 800, anim: {preset: pulse}}
+
+- id: loss-aversion
+  term: loss aversion
+  def: Losing something usually feels worse than gaining the same thing feels good.
+  scenario: Nobody noticed the free export button for a year. The week it's removed, there are two hundred complaints.
+  long: People will fight harder to keep what they have than to get something new, so plan for that when you take things away.
+  prompt: '"We''re removing this feature. Write the notice with loss aversion in mind: what replaces it, how to keep their data, and by when."'
+  related: [endowment-effect, status-quo-bias, framing]
+  source: Daniel Kahneman and Amos Tversky (1979)
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M156 144 L170 114 L184 144 Z", fill: muted, tone: ink}
+      - {p: group, anim: {preset: tip, pivot: [170, 112], deg: 8}, els: [{p: line, x: 44, y: 112, x2: 296, y2: 112, tone: ink, sw: 4}, {p: box, x: 48, y: 78, w: 70, h: 32, fill: green, stroke: green, label: "+10", size: 14}, {p: box, x: 222, y: 78, w: 70, h: 32, fill: red, stroke: red, label: "-10", size: 14}]}
+      - {p: text, x: 83, y: 40, label: "nice", tone: green, size: 12, anchor: middle}
+      - {p: text, x: 257, y: 40, label: "OUCH", tone: red, size: 18, anchor: middle, weight: 800}
+
+- id: endowment-effect
+  term: endowment effect
+  def: Valuing something more just because it's already yours.
+  scenario: Asked what the old reporting tool is worth, the team that owns it says 50,000. Asked what they'd pay to buy it today, they say 5,000.
+  long: Pretend you didn't already have it and ask whether you'd choose it now.
+  prompt: '"Watch for the endowment effect: if we didn''t already have this service, would we build it today? Argue it as an outsider."'
+  related: [ikea-effect, loss-aversion, sunk-cost-fallacy]
+  source: Richard Thaler (1980)
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: "it's mine"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 80, y: 70, tone: accent}
+          - {p: path, d: "M170 70 L230 70 L230 130 L170 130 Z M230 84 C258 84 258 116 230 116", fill: accent, tone: accent, sw: 5}
+          - {p: text, x: 170, y: 182, label: "worth 10", tone: accent, size: 26, anchor: middle, weight: 800}
+      - kind: scene
+        title: "it's yours"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 80, y: 70}
+          - {p: path, d: "M170 70 L230 70 L230 130 L170 130 Z M230 84 C258 84 258 116 230 116", fill: white, tone: ink, sw: 5}
+          - {p: text, x: 170, y: 182, label: "worth 4", tone: ink, size: 26, anchor: middle, weight: 800}
+
+- id: ikea-effect
+  term: IKEA effect
+  def: Liking something more because you put it together yourself.
+  scenario: The homemade deploy script is slow and nobody else understands it. Its author defends it like a pet.
+  long: You're fond of it because you made it; compare it with the alternatives as if someone else had.
+  prompt: '"I built this tool myself, so allow for the IKEA effect. Compare it honestly with the two best off-the-shelf options."'
+  contrast: "<b>vs endowment effect:</b> there, owning it is enough. Here, it's the work you put in that makes you love it."
+  related: [endowment-effect, not-invented-here, build-vs-buy]
+  source: Michael Norton, Daniel Mochon and Dan Ariely (2012)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M50 72 L142 64 M58 72 L54 134 M134 66 L144 132 M54 40 L58 72 M54 40 L100 36 L102 68", tone: accent, sw: 5}
+      - {p: heart, x: 156, y: 40, anim: {preset: pop}}
+      - {p: heart, x: 30, y: 50, anim: {preset: pop, delay: 0.4}}
+      - {p: text, x: 98, y: 160, label: "wobbly, but I made it", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: path, d: "M224 70 L300 70 M228 70 L228 134 M296 70 L296 134 M228 24 L228 70 M228 28 L262 28 L262 70", tone: muted, sw: 5}
+      - {p: text, x: 262, y: 160, label: "better, from a shop", tone: muted, size: 11, anchor: middle}
+
+- id: status-quo-bias
+  term: status quo bias
+  def: Preferring things the way they are, just because that's how they already are.
+  scenario: Nobody would choose this approval process today. But changing it needs a meeting, so it has run for seven years.
+  long: We keep doing it only because we already do it, so judge it as if it were a new proposal.
+  prompt: '"Counter my status quo bias: list ''keep things as they are'' as an option with its own costs and risks, next to the others."'
+  related: [loss-aversion, chestertons-fence, sensible-defaults]
+  source: William Samuelson and Richard Zeckhauser (1988)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 120 L320 120", tone: line, sw: 3}
+      - {p: path, d: "M52 120 C52 80 58 62 78 62 C98 62 104 80 104 120 Z", fill: muted, tone: ink}
+      - {p: person, x: 78, y: 28, tone: ink}
+      - {p: text, x: 78, y: 144, label: "how it's always been", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M262 44 L278 44 L278 28 L294 28 L294 44 L310 44 L310 60 L294 60 L294 76 L278 76 L278 60 L262 60 Z", fill: green, tone: green}
+      - {p: text, x: 286, y: 98, label: "better way", tone: green, size: 11, anchor: middle, weight: 700}
+      - {p: path, d: "M112 56 C160 36 200 36 246 50", tone: green, dashed: true, head: true, anim: {preset: blink}}
+      - {p: text, x: 178, y: 30, label: "...maybe next year", tone: muted, size: 10, anchor: middle}
+
+- id: planning-fallacy
+  term: planning fallacy
+  def: Underestimating how long your own work will take, even when you know that similar work ran late.
+  scenario: '"Two days." It took six last time, and eight the time before. "But this time I know what I''m doing."'
+  long: You're picturing it all going smoothly; look at how long it really took before and use that.
+  prompt: '"Correct for the planning fallacy: compare my estimates with what actually happened on the last ten tickets and scale them."'
+  related: [reference-class-forecasting, optimism-bias, margin-of-safety]
+  source: Daniel Kahneman and Amos Tversky (1979)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 14, y: 42, label: "I say", tone: accent}
+      - {p: box, x: 84, y: 26, w: 60, h: 24, fill: accent, stroke: accent, label: "2 days", size: 10}
+      - {p: text, x: 14, y: 82, label: "last time", tone: muted}
+      - {p: box, x: 84, y: 66, w: 180, h: 24, fill: muted, stroke: line, label: "6 days", size: 10}
+      - {p: text, x: 14, y: 122, label: "before that", tone: muted}
+      - {p: box, x: 84, y: 106, w: 240, h: 24, fill: muted, stroke: line, label: "8 days", size: 10}
+      - {p: text, x: 154, y: 42, label: "\"this time is different\"", tone: accent, size: 11, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 156, label: "it usually isn't", tone: red, size: 11, anchor: middle, weight: 700}
+
+- id: optimism-bias
+  term: optimism bias
+  def: Believing that bad things are less likely to happen to you than to others.
+  scenario: Everyone on the team agrees that most teams never test their backups. Nobody has tested theirs, and nobody is worried.
+  long: You assume we're the lucky ones; plan as if we have the same chance of trouble as everybody else.
+  prompt: '"Read this launch plan with no optimism bias: which steps assume that nothing goes wrong, and what happens if it does?"'
+  contrast: "<b>vs planning fallacy:</b> the planning fallacy is about time estimates. This is wider, the belief that things will go well for us in general."
+  related: [planning-fallacy, pre-mortem, happy-path]
+  source: Neil Weinstein (1980)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: cloud, x: 28, y: 14, w: 74, h: 44, tone: ink}
+      - {p: path, d: "M46 64 L42 74 M64 64 L60 74 M82 64 L78 74", tone: accent, sw: 3, anim: {preset: blink}}
+      - {p: cloud, x: 238, y: 14, w: 74, h: 44, tone: ink}
+      - {p: path, d: "M256 64 L252 74 M274 64 L270 74 M292 64 L288 74", tone: accent, sw: 3, anim: {preset: blink}}
+      - {p: person, x: 64, y: 88}
+      - {p: person, x: 274, y: 88}
+      - {p: person, x: 170, y: 88, tone: accent}
+      - {p: cloud, x: 134, y: 14, w: 74, h: 44, tone: ink, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 170, y: 150, label: "\"won't happen to me\"", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 64, y: 150, label: "them", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 284, y: 150, label: "them", tone: muted, size: 10, anchor: middle}
+
+- id: overconfidence-effect
+  term: overconfidence effect
+  def: Being more sure of your answers than your track record justifies.
+  scenario: Asked for ranges they're 90% sure of, the experts give narrow ones. The real figure falls outside almost half of them.
+  long: You sound certain, but people who sound this certain are often wrong, so widen the range or check.
+  prompt: '"Allow for overconfidence: for each answer you''re over 90% sure of, tell me what you''d check first if it turned out wrong."'
+  related: [calibration, dunning-kruger-effect, confidence-interval]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 14, y: 52, label: "feels", tone: accent}
+      - {p: box, x: 74, y: 34, w: 246, h: 28, fill: white, stroke: line}
+      - {p: box, x: 74, y: 34, w: 221, h: 28, fill: accent, stroke: accent, label: "90% sure", size: 12, anim: {preset: extend}}
+      - {p: text, x: 14, y: 112, label: "is right", tone: red}
+      - {p: box, x: 74, y: 94, w: 246, h: 28, fill: white, stroke: line}
+      - {p: box, x: 74, y: 94, w: 135, h: 28, fill: red, stroke: red, label: "55% of the time", size: 12, anim: {preset: extend}}
+      - {p: path, d: "M212 142 L292 142", tone: ink, head: true}
+      - {p: path, d: "M292 142 L212 142", tone: ink, head: true}
+      - {p: text, x: 252, y: 160, label: "the gap", tone: ink, size: 10, anchor: middle}
+
+- id: dunning-kruger-effect
+  term: Dunning–Kruger effect
+  def: A finding that people who do poorly at something often overrate themselves, partly because they can't yet see what they're missing.
+  scenario: After a weekend tutorial he says security is "basically solved". The specialist with twenty years answers most questions with "it depends".
+  long: They don't know enough yet to notice what they don't know, so check the work rather than the confidence.
+  prompt: '"I''m new to cryptography, so assume the Dunning-Kruger effect: tell me what a beginner like me doesn''t know to ask."'
+  contrast: "<b>Often misquoted:</b> it doesn't say that beginners feel more expert than experts do. Researchers also still argue over how much of it is a statistical effect."
+  related: [overconfidence-effect, known-unknowns, illusion-of-explanatory-depth]
+  source: Justin Kruger and David Dunning (1999)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M50 14 L50 140 L320 140", tone: ink}
+      - {p: path, d: "M70 124 L300 34", tone: muted, sw: 3}
+      - {p: path, d: "M70 66 L300 46", tone: accent, sw: 4}
+      - {p: text, x: 76, y: 48, label: "how well they think", tone: accent, size: 10}
+      - {p: text, x: 206, y: 100, label: "how well they did", tone: muted, size: 10}
+      - {p: path, d: "M84 114 L84 74", tone: red, sw: 3, head: true, anim: {preset: blink}}
+      - {p: text, x: 92, y: 98, label: "gap", tone: red, size: 11, weight: 700}
+      - {p: text, x: 60, y: 158, label: "low scores", tone: muted, size: 10}
+      - {p: text, x: 320, y: 158, label: "high scores", tone: muted, size: 10, anchor: end}
+
+- id: illusion-of-explanatory-depth
+  term: illusion of explanatory depth
+  def: Thinking you understand how something works until you try to explain it step by step.
+  scenario: Everyone says they know how the login flow works. Asked to draw it, three people stop at the second box.
+  long: You feel like you get it, but try explaining it out loud from start to finish and see where you get stuck.
+  prompt: '"I''ll explain how our auth works and you find the holes. Test me for the illusion of explanatory depth."'
+  related: [dunning-kruger-effect, mental-model, curse-of-knowledge]
+  source: Leonid Rozenblit and Frank Keil (2002)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 36, y: 80}
+      - {p: text, x: 60, y: 30, label: "\"Sure, I know how it works\"", tone: accent, size: 12}
+      - {p: box, x: 80, y: 78, w: 66, h: 36, label: "log in"}
+      - {p: arrow, x: 150, y: 96, x2: 174, y2: 96, tone: ink}
+      - {p: box, x: 180, y: 78, w: 66, h: 36, label: "um...", anim: {preset: fadein, at: 0.15}}
+      - {p: arrow, x: 250, y: 96, x2: 272, y2: 96, tone: muted, anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 278, y: 78, w: 50, h: 36, fill: none, stroke: red, dashed: true, label: "?", size: 18, text_tone: red, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 204, y: 146, label: "now draw it", tone: muted, size: 11, anchor: middle}
+
+- id: hindsight-bias
+  term: hindsight bias
+  def: Once you know how something turned out, feeling that it was obvious all along.
+  scenario: '"Anyone could have seen that disk was going to fail." Nobody did, and Monday''s notes show five other things that looked worse.'
+  long: It only looks obvious now; judge the decision by what people knew at the time.
+  prompt: '"Write this incident timeline without hindsight bias: at each step, say what the on-call person could actually see then."'
+  related: [blameless-postmortem, survivorship-bias, counterfactual]
+  source: Baruch Fischhoff (1975)
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: "before"
+        h: 200
+        L: 4
+        els:
+          - {p: dot, x: 40, y: 100, r: 12, tone: ink}
+          - {p: path, d: "M60 90 C140 50 180 30 290 30 M62 96 C140 80 200 72 290 74 M62 104 C140 120 200 124 290 122 M60 110 C140 150 180 170 290 170", tone: ink, sw: 5}
+          - {p: text, x: 316, y: 110, label: "?", tone: ink, size: 34, anchor: middle, weight: 800}
+      - kind: scene
+        title: "after"
+        h: 200
+        L: 4
+        els:
+          - {p: dot, x: 40, y: 100, r: 12, tone: accent}
+          - {p: path, d: "M60 90 C140 50 180 30 290 30 M62 96 C140 80 200 72 290 74 M60 110 C140 150 180 170 290 170", tone: line, sw: 4}
+          - {p: path, d: "M62 104 C140 120 200 124 290 122", tone: accent, sw: 10, anim: {preset: pulse}}
+          - {p: text, x: 200, y: 106, label: "obviously!", tone: accent, size: 24, anchor: middle, weight: 800}
+
+- id: automation-bias
+  term: automation bias
+  def: Trusting what a machine suggests over your own eyes, even when it's wrong.
+  scenario: The satnav says turn left. There's a lake on the left. The driver turns left.
+  long: Don't accept it just because the tool said so; look at it yourself as if a stranger had written it.
+  prompt: '"To counter my automation bias, don''t just say it''s done. Show me the three places you''re least sure of so I check those myself."'
+  related: [human-in-the-loop, hallucination, alert-fatigue]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M170 170 L170 110 C170 84 150 74 106 74", tone: line, sw: 24}
+      - {p: path, d: "M170 110 L170 12", tone: line, sw: 24}
+      - {p: path, d: "M10 60 C30 40 90 44 98 72 C102 100 40 108 16 96 C4 88 4 70 10 60 Z", fill: accent, tone: accent}
+      - {p: text, x: 52, y: 80, label: "lake", tone: accent, size: 13, anchor: middle, weight: 700}
+      - {p: box, x: 222, y: 52, w: 104, h: 48, fill: ink, label: "← turn left", size: 13}
+      - {p: box, x: 163, y: 146, w: 14, h: 22, fill: red, stroke: red, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [45, 0, -58], [60, -20, -83], [80, -72, -84], [100, -72, -84]]}}
+      - {p: text, x: 274, y: 126, label: "\"well, it says so\"", tone: red, size: 11, anchor: middle}
+
+- id: halo-effect
+  term: halo effect
+  def: Letting one good quality make you assume that everything else about someone or something is good too.
+  scenario: The slides are gorgeous, so nobody asks where the numbers came from.
+  long: Being good at one thing doesn't mean it's good at the rest, so judge each part separately.
+  prompt: '"Ignore how polished this proposal looks. Score the reasoning, the data and the cost separately, so the halo effect doesn''t win."'
+  related: [anchoring, appeal-to-authority, decision-matrix]
+  source: Edward Thorndike (1920)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: path, d: "M50 26 C50 16 114 16 114 26 C114 36 50 36 50 26 Z", tone: accent, sw: 4, anim: {preset: pulse}}
+      - {p: doc, x: 46, y: 46, w: 72, h: 92, tone: ink}
+      - {p: text, x: 82, y: 160, label: "beautiful slides", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: arrow, x: 134, y: 92, x2: 176, y2: 92, tone: muted}
+      - {p: text, x: 190, y: 56, label: "so the data's good?", tone: ink, size: 11}
+      - {p: text, x: 190, y: 92, label: "so the plan's good?", tone: ink, size: 11}
+      - {p: text, x: 190, y: 128, label: "so the price is fair?", tone: ink, size: 11}
+      - {p: text, x: 318, y: 92, label: "?", tone: red, size: 26, anchor: middle, weight: 800, anim: {preset: blink}}
+
+- id: fundamental-attribution-error
+  term: fundamental attribution error
+  def: Blaming other people's actions on their character, while overlooking the situation they're in.
+  scenario: 'He missed the deadline, so he''s "unreliable". When you missed yours, the build was broken and two people were sick.'
+  long: Before you decide what kind of person they are, ask what was going on around them.
+  prompt: '"Reword this feedback to avoid the fundamental attribution error: describe what happened and ask what got in the way."'
+  related: [hanlons-razor, sbi-feedback, blameless-postmortem]
+  source: Lee Ross (1977)
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "they were late"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 170, y: 90, tone: red}
+          - {p: ring, x: 170, y: 110, r: 48, tone: red, sw: 5, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 44, label: "\"lazy\"", tone: red, size: 26, anchor: middle, weight: 800}
+      - kind: scene
+        title: "I was late"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 170, y: 90, tone: accent}
+          - {p: text, x: 80, y: 60, label: "traffic", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 262, y: 60, label: "sick child", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 76, y: 160, label: "bad map", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 264, y: 160, label: "rain", tone: ink, size: 22, anchor: middle}
+
+- id: groupthink
+  term: groupthink
+  def: When a group wants agreement so much that nobody voices their doubts.
+  scenario: Everyone nods at the plan. In the corridor afterwards, four of the six say they thought it was a bad idea.
+  long: We all agreed too easily; have people write down their doubts on their own before anyone speaks.
+  prompt: '"We all agree on this design, which worries me. Break the groupthink: argue against it as hard as you can."'
+  related: [psychological-safety, social-proof, steelman]
+  source: William H. Whyte (1952); developed by Irving Janis (1972)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: person, x: 50, y: 112}
+      - {p: person, x: 130, y: 112}
+      - {p: person, x: 210, y: 112}
+      - {p: person, x: 290, y: 112}
+      - {p: chip, x: 26, y: 78, w: 48, h: 24, fill: green, stroke: green, label: "yes", size: 11}
+      - {p: chip, x: 106, y: 78, w: 48, h: 24, fill: green, stroke: green, label: "yes", size: 11}
+      - {p: chip, x: 186, y: 78, w: 48, h: 24, fill: green, stroke: green, label: "yes", size: 11}
+      - {p: chip, x: 266, y: 78, w: 48, h: 24, fill: green, stroke: green, label: "yes", size: 11}
+      - {p: group, anim: {preset: fadein, at: 0.3}, els: [{p: thought, x: 12, y: 14, w: 76, h: 46, tone: red}, {p: text, x: 50, y: 41, label: "no...", tone: red, size: 11, anchor: middle}, {p: thought, x: 92, y: 14, w: 76, h: 46, tone: red}, {p: text, x: 130, y: 41, label: "no...", tone: red, size: 11, anchor: middle}, {p: thought, x: 252, y: 14, w: 76, h: 46, tone: red}, {p: text, x: 290, y: 41, label: "no...", tone: red, size: 11, anchor: middle}]}
+
+- id: social-proof
+  term: social proof
+  def: Taking other people's choices as a sign of the right one, especially when you're unsure.
+  scenario: Two cafés stand side by side. One has a queue. You join the queue without looking at either menu.
+  long: People are copying what everyone else does, so show who already uses it, or check whether the crowd is actually right.
+  prompt: '"Add honest social proof to the sign-up page: real customer counts and one named quote. No invented numbers."'
+  related: [appeal-to-authority, groupthink, crossing-the-chasm]
+  source: Robert Cialdini, Influence (1984)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 20, w: 96, h: 58, fill: white, label: "café A", size: 12}
+      - {p: box, x: 226, y: 20, w: 96, h: 58, fill: accent, stroke: accent, label: "café B", size: 12}
+      - {p: person, x: 304, y: 96}
+      - {p: person, x: 280, y: 96}
+      - {p: person, x: 256, y: 96}
+      - {p: person, x: 232, y: 96}
+      - {p: person, x: 124, y: 96, tone: accent, anim: {preset: move, dx: 82, hold: 45}}
+      - {p: text, x: 68, y: 104, label: "empty", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 252, y: 156, label: "\"must be good\"", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: bystander-effect
+  term: bystander effect (diffusion of responsibility)
+  def: The more people who could help, the less likely any one of them is to step in.
+  scenario: The alert goes to a channel of forty people. Everyone sees it. After an hour, nobody has answered.
+  long: When it's everybody's job it becomes nobody's, so ask one person by name.
+  prompt: '"This alert goes to a whole channel, which invites the bystander effect. Change it to page one named person, with a backup."'
+  related: [directly-responsible-individual, on-call, free-rider-problem]
+  source: John Darley and Bibb Latané (1968)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: box, x: 110, y: 16, w: 120, h: 36, fill: red, stroke: red, label: "server down!", size: 12, anim: {preset: shake}}
+      - {p: person, x: 40, y: 88, tone: muted}
+      - {p: person, x: 92, y: 88, tone: muted}
+      - {p: person, x: 144, y: 88, tone: muted}
+      - {p: person, x: 196, y: 88, tone: muted}
+      - {p: person, x: 248, y: 88, tone: muted}
+      - {p: person, x: 300, y: 88, tone: muted}
+      - {p: text, x: 170, y: 156, label: "\"someone else will get it\"", tone: ink, size: 12, anchor: middle, weight: 700}
+
+- id: peak-end-rule
+  term: peak–end rule
+  def: People remember an experience mostly by its strongest moment and its ending, not by the average.
+  scenario: The setup took an hour and was mostly dull, but it finished with their first real report on screen. They tell friends it was great.
+  long: Make the best moment really good and finish well, because that's what people will remember.
+  prompt: '"Apply the peak-end rule to onboarding: where''s the high point, and what does the very last screen leave them with?"'
+  related: [recency-bias, user-journey, narrative-arc]
+  source: Daniel Kahneman and colleagues (1993)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 116 C60 112 90 122 120 112 C150 100 156 40 180 40 C204 40 210 110 240 112 C270 112 290 80 316 62", tone: muted, sw: 3}
+      - {p: dot, x: 180, y: 40, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: dot, x: 316, y: 62, r: 11, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 180, y: 22, label: "strongest moment", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 328, y: 44, label: "last moment", tone: accent, size: 11, anchor: end, weight: 700}
+      - {p: text, x: 80, y: 142, label: "forgotten", tone: muted, size: 10, anchor: middle}
+
+- id: choice-overload
+  term: choice overload
+  def: Having so many options that choosing becomes harder, or people give up.
+  scenario: The settings page offers 24 colour themes. Most people scroll, feel vaguely tired, and leave it as it was.
+  long: Give people fewer options, or a good starting one, because too many makes them stall.
+  prompt: '"This form has choice overload. Cut it to three options with one recommended, and move the rest behind ''More''."'
+  contrast: "<b>vs Hick's law:</b> Hick's law says more options take longer to choose from. This says too many can stop people choosing at all, though studies find it only happens in some situations."
+  related: [hicks-law, analysis-paralysis, sensible-defaults]
+  source: Sheena Iyengar and Mark Lepper (2000)
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "24 options"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M40 40 h0.1 M85 40 h0.1 M130 40 h0.1 M175 40 h0.1 M220 40 h0.1 M265 40 h0.1 M40 80 h0.1 M85 80 h0.1 M130 80 h0.1 M175 80 h0.1 M220 80 h0.1 M265 80 h0.1 M40 120 h0.1 M85 120 h0.1 M130 120 h0.1 M175 120 h0.1 M220 120 h0.1 M265 120 h0.1 M40 160 h0.1 M85 160 h0.1 M130 160 h0.1 M175 160 h0.1 M220 160 h0.1 M265 160 h0.1", tone: line, sw: 30}
+          - {p: text, x: 312, y: 112, label: "?", tone: red, size: 40, anchor: middle, weight: 800, anim: {preset: blink}}
+      - kind: scene
+        title: "3 options"
+        h: 200
+        L: 4
+        els:
+          - {p: dot, x: 70, y: 100, r: 28, tone: line}
+          - {p: dot, x: 170, y: 100, r: 38, tone: accent, anim: {preset: pulse}}
+          - {p: dot, x: 270, y: 100, r: 28, tone: line}
+          - {p: text, x: 170, y: 172, label: "this one", tone: accent, size: 24, anchor: middle}
+
+- id: decision-fatigue
+  term: decision fatigue
+  def: The idea that choices get worse, or get put off, after you've made a lot of them.
+  scenario: By five o'clock she has approved thirty small things. The thirty-first is a big one, and she clicks "approve" without reading it.
+  long: You've made too many choices today, so save the important one for when you're fresh.
+  prompt: '"Spare me decision fatigue: decide the small reversible things yourself, and bring me only the three that really matter."'
+  contrast: "<b>How solid is it?</b> The everyday experience is common, but some of the best-known studies behind the idea have not held up when repeated."
+  related: [choice-overload, cognitive-load, permission-prompt]
+  source: Roy Baumeister and colleagues (1998 onward)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: check, x: 40, y: 50, tone: green, r: 13}
+      - {p: check, x: 82, y: 50, tone: green, r: 13}
+      - {p: check, x: 124, y: 50, tone: green, r: 13}
+      - {p: check, x: 166, y: 50, tone: muted, r: 13}
+      - {p: check, x: 208, y: 50, tone: muted, r: 13}
+      - {p: check, x: 250, y: 50, tone: muted, r: 13}
+      - {p: box, x: 276, y: 32, w: 52, h: 36, fill: red, stroke: red, label: "BIG", size: 13, anim: {preset: pulse}}
+      - {p: box, x: 26, y: 96, w: 270, h: 28, fill: white, stroke: ink}
+      - {p: box, x: 298, y: 104, w: 8, h: 12, fill: ink}
+      - {p: box, x: 30, y: 100, w: 262, h: 20, fill: accent, stroke: accent, anim: {preset: shrink}}
+      - {p: text, x: 160, y: 148, label: "energy for deciding", tone: muted, size: 10, anchor: middle}
+
+- id: attention-residue
+  term: attention residue
+  def: Part of your mind staying on the last task after you've switched to the next one.
+  scenario: He joins the design review straight from an outage call. For ten minutes he hears the words and thinks about the outage.
+  long: Switching isn't free; your head is still on the last thing, so finish it or write it down before you move on.
+  prompt: '"Before I switch tasks, write me a short handoff note of where we stopped and what''s next, to cut the attention residue."'
+  related: [flow-state, makers-schedule, handoff-note]
+  source: Sophie Leroy (2009)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 20, y: 22, w: 124, h: 40, fill: red, stroke: red, label: "outage call", size: 12}
+      - {p: box, x: 196, y: 22, w: 124, h: 40, fill: accent, stroke: accent, label: "design review", size: 12}
+      - {p: person, x: 82, y: 84, anim: {preset: move, dx: 176, hold: 50}}
+      - {p: path, d: "M100 108 C140 124 190 124 236 110", tone: red, sw: 3, dashed: true, anim: {preset: fadein, at: 0.4}}
+      - {p: dot, x: 240, y: 88, r: 5, tone: red, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 170, y: 156, label: "part of the mind stays behind", tone: red, size: 11, anchor: middle}
+
+- id: flow-state
+  term: flow state
+  def: Being so absorbed in a task that you lose track of time, usually when it's just hard enough.
+  scenario: She sits down after lunch to fix one thing. When she next looks up it's dark, and the whole module is done.
+  long: That deep, uninterrupted focus where the work seems to carry itself; protect it from interruptions.
+  prompt: '"I want to stay in flow. Collect your questions and ask them all at once at the end, unless you''re completely blocked."'
+  related: [makers-schedule, attention-residue, stretch-assignment]
+  source: Mihaly Csikszentmihalyi, Flow (1990)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M44 14 L44 146 L320 146", tone: ink}
+      - {p: path, d: "M44 104 L250 14 L320 14 L320 48 L110 146 L44 146 Z", fill: accent, tone: accent, sw: 1}
+      - {p: text, x: 38, y: 26, label: "hard", tone: muted, size: 9, anchor: end}
+      - {p: text, x: 320, y: 162, label: "skill", tone: muted, size: 10, anchor: end}
+      - {p: text, x: 104, y: 42, label: "too hard: stress", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 256, y: 124, label: "too easy: bored", tone: muted, size: 11, anchor: middle}
+      - {p: dot, x: 0, y: 0, r: 9, tone: accent, anim: {preset: follow, d: "M70 122 C120 108 150 78 190 70 C230 62 260 40 296 30", at: [4, 85]}}
+
+- id: habituation
+  term: habituation
+  def: Noticing something less and less because it keeps happening.
+  scenario: The first "Are you sure?" made her stop and read. After two hundred of them, her finger clicks "Yes" before the box has finished opening.
+  long: They've seen it so many times that they don't see it any more, so show it only when it matters.
+  prompt: '"Users have habituated to this confirmation box. Replace it with undo, and keep the warning for the one action that can''t be undone."'
+  related: [alert-fatigue, confirmation-dialog, permission-prompt]
+  art:
+    kind: chart
+    h: 160
+    values: [100, 78, 55, 36, 22, 13, 8, 5]
+    highlight: [0]
+    stagger: 0.2
+    labels:
+      - {i: 0, text: "1st time"}
+      - {i: 3, text: "attention"}
+      - {i: 7, text: "200th"}
+
+- id: habit-loop
+  term: habit loop
+  def: A cue triggers a routine, the routine brings a reward, and the reward makes the cue stronger next time.
+  scenario: The build finishes with a ping, he checks his messages, and there's usually something nice. Now he checks at every ping.
+  long: Find what sets the habit off and what people get from it, then keep those two and swap the middle.
+  prompt: '"Use the habit loop to get people writing tests: what''s the cue, what''s the smallest routine, and what do they get right away?"'
+  related: [feedback-loop, microinteraction, onboarding]
+  source: Popularised by Charles Duhigg, The Power of Habit (2012)
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: a, x: 118, y: 10, w: 104, h: 42, label: "ping", tone: accent, stroke: accent}
+      - {id: b, x: 222, y: 118, w: 108, h: 42, label: "check\nmessages"}
+      - {id: c, x: 10, y: 118, w: 108, h: 42, label: "nice\nsurprise", tone: green, stroke: green}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1}
+      - {from: b, to: c, dots: 1, step: 2}
+      - {from: c, to: a, dots: 1, step: 3, tone: green}
+    notes:
+      - {x: 232, y: 34, text: "cue", tone: accent, weight: 700}
+      - {x: 276, y: 110, text: "routine", anchor: middle, weight: 700}
+      - {x: 54, y: 110, text: "reward", anchor: middle, tone: green, weight: 700}
+
+- id: working-memory
+  term: working memory
+  def: The small amount you can hold in your mind at once while you think, roughly four things.
+  scenario: To follow the function you have to remember six flags, two loops and what "tmp" means. By line forty the first flag is gone.
+  long: People can only keep a few things in their head at a time, so don't make them remember more than that.
+  prompt: '"Refactor this so a reader needs to hold at most four things in working memory at any point."'
+  contrast: "<b>vs cognitive load:</b> cognitive load is how much effort a task demands. This is the limited space that the effort has to fit into."
+  related: [cognitive-load, chunking, recognition-over-recall]
+  source: Alan Baddeley and Graham Hitch (1974); "about four" from Nelson Cowan (2001)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 66, y: 46, w: 208, h: 60, fill: white}
+      - {p: box, x: 74, y: 56, w: 42, h: 40, fill: accent, stroke: accent, label: "b"}
+      - {p: box, x: 124, y: 56, w: 42, h: 40, fill: accent, stroke: accent, label: "c"}
+      - {p: box, x: 174, y: 56, w: 42, h: 40, fill: accent, stroke: accent, label: "d"}
+      - {p: box, x: 224, y: 56, w: 42, h: 40, fill: accent, stroke: accent, label: "e", anim: {preset: keys, frames: [[0, 62, -50, 0], [15, 62, -50, 1], [40, 0, 0, 1], [94, 0, 0, 1], [100, 0, 0, 0]]}}
+      - {p: box, x: 14, y: 118, w: 42, h: 40, fill: red, stroke: red, label: "a", anim: {preset: keys, frames: [[0, 60, -62, 1], [25, 60, -62, 0], [42, 0, 0, 1], [94, 0, 0, 1], [100, 0, 0, 0]]}}
+      - {p: text, x: 66, y: 144, label: "one in, one out", tone: red, size: 11}
+      - {p: text, x: 170, y: 32, label: "room for about four", tone: muted, size: 11, anchor: middle}
+
+- id: spacing-effect
+  term: spacing effect
+  def: Studying something in several short sessions spread over time sticks better than one long session.
+  scenario: One class crams for three hours on Sunday. The other does fifteen minutes every few days. A month later only the second remembers.
+  long: Go over it briefly again and again with gaps in between, instead of all at once.
+  prompt: '"Turn this onboarding week into short sessions over a month, using the spacing effect, with a quick recall quiz each time."'
+  related: [working-memory, chunking, habit-loop]
+  source: Hermann Ebbinghaus (1885)
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: text, x: 14, y: 20, label: "once", tone: muted, size: 10}
+      - {p: path, d: "M24 72 L24 28 C50 60 120 70 320 74", tone: muted, sw: 3}
+      - {p: text, x: 320, y: 64, label: "mostly gone", tone: muted, size: 10, anchor: end}
+      - {p: text, x: 14, y: 102, label: "spaced out", tone: accent, size: 10}
+      - {p: path, d: "M24 154 L24 110 C36 130 54 138 84 142 L84 110 C100 122 130 130 160 132 L160 110 C190 116 220 122 244 122 L244 110 C270 112 300 114 320 115", tone: accent, sw: 3}
+      - {p: dot, x: 24, y: 110, r: 5, tone: accent}
+      - {p: dot, x: 84, y: 110, r: 5, tone: accent}
+      - {p: dot, x: 160, y: 110, r: 5, tone: accent}
+      - {p: dot, x: 244, y: 110, r: 5, tone: accent}
+      - {p: text, x: 320, y: 138, label: "still there", tone: accent, size: 10, anchor: end, weight: 700}
+
+- id: intrinsic-vs-extrinsic-motivation
+  term: intrinsic vs extrinsic motivation
+  def: Intrinsic motivation comes from enjoying the work itself; extrinsic comes from a reward or a threat outside it.
+  scenario: He used to answer forum questions for fun. Then the site paid per answer, then it stopped paying, and he never went back.
+  long: Work out whether they do it because they like it or because of what they get, since rewards can spoil the first kind.
+  prompt: '"Suggest ways to encourage code review that rely on intrinsic motivation, such as mastery and pride, not points or prizes."'
+  contrast: "<b>Intrinsic:</b> \"I like doing this\". <b>Extrinsic:</b> \"I get something for doing this\"."
+  related: [perverse-incentive, flow-state, delegation]
+  source: Edward Deci and Richard Ryan, self-determination theory (1985)
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: "from inside"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 170, y: 80, tone: accent}
+          - {p: heart, x: 170, y: 44, anim: {preset: pop}}
+          - {p: text, x: 170, y: 170, label: "\"I like this\"", tone: accent, size: 24, anchor: middle}
+      - kind: scene
+        title: "from outside"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 90, y: 80}
+          - {p: dot, x: 240, y: 98, r: 28, tone: green, anim: {preset: pulse}}
+          - {p: text, x: 240, y: 106, label: "pay", tone: white, size: 22, anchor: middle, weight: 700}
+          - {p: path, d: "M116 98 L200 98", tone: muted, sw: 4, dashed: true, head: true}
+          - {p: text, x: 170, y: 170, label: "\"what do I get?\"", tone: muted, size: 24, anchor: middle}
+
+- id: reactance
+  term: reactance
+  def: The urge to do the opposite when you feel that someone is taking away your choice.
+  scenario: 'The banner says "You MUST update now". People who were about to click it close the window instead.'
+  long: Push too hard and people push back, so give them a reason and a choice instead of an order.
+  prompt: '"Rewrite this policy email so it doesn''t trigger reactance: explain why, offer two options, and drop the word ''must''."'
+  related: [buy-in, loss-aversion, confirmshaming]
+  source: Jack Brehm, A Theory of Psychological Reactance (1966)
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 24, y: 48, w: 130, h: 52, fill: red, stroke: red, label: "You MUST", size: 16, anim: {preset: keys, frames: [[0, 0, 0], [30, 34, 0], [100, 34, 0]]}}
+      - {p: person, x: 226, y: 64, tone: ink, anim: {preset: keys, frames: [[0, 0, 0], [30, 0, 0], [60, 66, 0], [100, 66, 0]]}}
+      - {p: line, x: 14, y: 106, x2: 326, y2: 106, tone: line}
+      - {p: text, x: 262, y: 44, label: "\"then I won't\"", tone: ink, size: 12, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 170, y: 138, label: "push, and they pull away", tone: muted, size: 11, anchor: middle}

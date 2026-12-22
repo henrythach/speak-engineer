@@ -1,0 +1,691 @@
+category: "Explaining & persuading"
+words:
+
+- id: bluf
+  term: bottom line up front (BLUF)
+  def: Opening a message with the conclusion or the request, then giving the background.
+  scenario: 'An email runs four paragraphs through the history of a vendor contract. The last line says, "So we need your signature by noon today."'
+  long: Start with what you want from me or what you concluded, and only then explain how you got there.
+  prompt: '"Rewrite this status update with the bottom line up front: the decision I need, the deadline, then the background."'
+  contrast: "<b>vs inverted pyramid:</b> that is a news style for a whole article, most important facts first. This is about one thing, putting the conclusion or request in the very first line."
+  related: [inverted-pyramid, front-loading, buried-lede]
+  source: Writing practice from the US military
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "request at the end"
+        h: 210
+        L: 4
+        els:
+          - {p: box, x: 50, y: 10, w: 240, h: 190, fill: white}
+          - {p: bars, x: 74, y: 34, w: 190, h: 100, n: 5}
+          - {p: box, x: 74, y: 148, w: 190, h: 34, fill: red, stroke: red, label: "sign by noon", size: 20}
+      - kind: scene
+        title: "request first"
+        h: 210
+        L: 4
+        els:
+          - {p: box, x: 50, y: 10, w: 240, h: 190, fill: white}
+          - {p: box, x: 74, y: 28, w: 190, h: 34, fill: accent, stroke: accent, label: "sign by noon", size: 20, anim: {preset: pulse}}
+          - {p: bars, x: 74, y: 82, w: 190, h: 100, n: 5}
+
+- id: executive-summary
+  term: executive summary
+  def: A short section at the start of a long document that gives a busy reader everything they need to decide.
+  scenario: The security report is forty pages. The director reads half a page at the front, approves the budget, and never turns to page two.
+  long: Put a half-page version at the top with the findings, the recommendation and the cost, so nobody has to read the rest.
+  prompt: '"Add an executive summary of at most 120 words: what we found, what we recommend, what it costs, what happens if we wait."'
+  contrast: "<b>vs TL;DR:</b> a TL;DR is a line or two for anyone skimming. This is a short, complete version written for the person who decides."
+  related: [bluf, tldr, know-your-audience]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: doc, x: 40, y: 34, w: 100, h: 128, tone: muted}
+      - {p: doc, x: 32, y: 26, w: 100, h: 128, tone: muted}
+      - {p: doc, x: 24, y: 18, w: 100, h: 128}
+      - {p: text, x: 84, y: 172, label: "40 pages", tone: muted, size: 10, anchor: middle}
+      - {p: arrow, x: 152, y: 84, x2: 194, y2: 84, tone: accent}
+      - {p: box, x: 204, y: 26, w: 122, h: 116, fill: accent, stroke: accent}
+      - {p: text, x: 216, y: 50, label: "found: 3 gaps", tone: ink, size: 11, anim: {preset: fadein, at: 0.1}}
+      - {p: text, x: 216, y: 74, label: "do: fix by May", tone: ink, size: 11, anim: {preset: fadein, at: 0.22}}
+      - {p: text, x: 216, y: 98, label: "cost: 2 weeks", tone: ink, size: 11, anim: {preset: fadein, at: 0.34}}
+      - {p: text, x: 216, y: 122, label: "if not: fines", tone: ink, size: 11, anim: {preset: fadein, at: 0.46}}
+
+- id: tldr
+  term: TL;DR (too long; didn't read)
+  def: A one or two line version of something long, for people who won't read the whole thing.
+  scenario: 'A chat thread has 80 replies. Someone posts at the bottom, "We''re keeping the old API until March. Nothing to do before then."'
+  long: Give me the whole thing in one or two sentences, so I know whether I need to read the rest.
+  prompt: '"Start the PR description with a one-line TL;DR, then the details underneath."'
+  related: [executive-summary, bluf, summary-vs-synthesis]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 14, w: 130, h: 142, fill: white}
+      - {p: bars, x: 34, y: 28, w: 100, h: 120, n: 9}
+      - {p: arrow, x: 158, y: 84, x2: 190, y2: 84, tone: accent}
+      - {p: box, x: 198, y: 58, w: 128, h: 52, fill: accent, stroke: accent, anim: {preset: pop}}
+      - {p: text, x: 262, y: 80, label: "Old API stays", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 262, y: 96, label: "until March.", tone: ink, size: 11, anchor: middle}
+
+- id: curse-of-knowledge
+  term: curse of knowledge
+  def: Once you know something well, it becomes hard to imagine not knowing it, so you skip steps and use words others don't have.
+  scenario: 'The setup guide says "just configure the proxy as usual". Its author has done it a hundred times. The new hire has never heard of a proxy.'
+  long: You know this so well that you left out the parts a newcomer needs; explain it as if I'm seeing it for the first time.
+  prompt: '"Check this guide for the curse of knowledge: mark every step or term a first-week engineer wouldn''t understand."'
+  related: [jargon, know-your-audience, mental-model]
+  source: Colin Camerer, George Loewenstein and Martin Weber (1989)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 40, y: 104, tone: accent}
+      - {p: thought, x: 10, y: 12, w: 124, h: 74, tail: [40, 94], tone: accent}
+      - {p: text, x: 72, y: 44, label: "1 2 3 4 5 6", tone: accent, size: 13, anchor: middle}
+      - {p: text, x: 72, y: 62, label: "obvious!", tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 126, y: 112, w: 88, h: 32, label: "step 1, step 6", size: 10}
+      - {p: arrow, x: 62, y: 128, x2: 118, y2: 128, tone: muted}
+      - {p: arrow, x: 220, y: 128, x2: 268, y2: 128, tone: muted}
+      - {p: person, x: 294, y: 104}
+      - {p: thought, x: 212, y: 12, w: 118, h: 74, tail: [294, 94], anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 271, y: 55, label: "1 ? ? ? ? 6", tone: red, size: 13, anchor: middle, anim: {preset: fadein, at: 0.25}}
+
+- id: know-your-audience
+  term: audience (who it's for)
+  def: The particular people a message is for, whose needs decide what goes in, what stays out and which words you use.
+  scenario: The same outage is written up three times. Customers read when it will be fixed, engineers read what broke, and finance reads what it cost.
+  long: Before you write it, decide exactly who will read it, what they already know and what they need to do afterwards.
+  prompt: '"The audience is a finance director who has never seen our system. Explain the delay in their terms: cost, risk and dates."'
+  related: [persona, curse-of-knowledge, voice-and-tone]
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: o, x: 10, y: 66, w: 80, h: 44, label: "one\noutage", tone: ink}
+      - {id: a, x: 196, y: 8, w: 134, h: 42, label: "customers:\nwhen is it fixed?", size: 10}
+      - {id: b, x: 196, y: 67, w: 134, h: 42, label: "engineers:\nwhat broke?", size: 10}
+      - {id: c, x: 196, y: 126, w: 134, h: 42, label: "finance:\nwhat did it cost?", size: 10}
+    edges:
+      - {from: o, to: a, dots: 1, step: 1, tone: accent}
+      - {from: o, to: b, dots: 1, step: 2, tone: accent}
+      - {from: o, to: c, dots: 1, step: 3, tone: accent}
+
+- id: framing
+  term: framing
+  def: The angle you present facts from, which changes how people react even when the facts are the same.
+  scenario: '"This surgery has a 90% survival rate" gets a yes. "One in ten patients dies" makes the same person hesitate.'
+  long: Notice that the way it's worded is steering the reaction, and try saying the same fact another way.
+  prompt: '"Give me three framings of this deadline change: as a risk avoided, as a cost, and as a choice. Keep the facts identical."'
+  related: [loss-aversion, relative-vs-absolute-change, positioning]
+  source: Amos Tversky and Daniel Kahneman (1981)
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: path, d: "M116 88 h0.1 M140 88 h0.1 M164 88 h0.1 M188 88 h0.1 M212 88 h0.1 M116 112 h0.1 M140 112 h0.1 M164 112 h0.1 M188 112 h0.1", tone: green, sw: 16}
+      - {p: dot, x: 212, y: 112, r: 8, tone: red}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1], [42, 0, 0, 1], [50, 0, 0, 0], [92, 0, 0, 0], [100, 0, 0, 1]]}, els: [{p: box, x: 98, y: 70, w: 132, h: 60, fill: none, stroke: green}, {p: text, x: 164, y: 48, label: "9 in 10 live", tone: green, size: 16, anchor: middle, weight: 800}]}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [42, 0, 0, 0], [50, 0, 0, 1], [92, 0, 0, 1], [100, 0, 0, 0]]}, els: [{p: box, x: 198, y: 98, w: 28, h: 28, fill: none, stroke: red}, {p: text, x: 164, y: 48, label: "1 in 10 dies", tone: red, size: 16, anchor: middle, weight: 800}]}
+      - {p: text, x: 164, y: 158, label: "same facts", tone: muted, size: 11, anchor: middle}
+
+- id: caveat
+  term: caveat
+  def: A warning attached to a claim that says when it doesn't hold.
+  scenario: '"The new parser is three times faster", says the note, "but only on files under 1 MB. Above that we haven''t tested it."'
+  long: Tell me the conditions and exceptions along with the claim, so I don't rely on it where it doesn't apply.
+  prompt: '"Give me your recommendation in one line, then list any caveats that would change it."'
+  contrast: "<b>vs hedging:</b> a caveat is specific and useful (only under 1 MB). Hedging is vague and protects the speaker (it might possibly help)."
+  related: [hedging, stated-assumption, edge-case]
+  art:
+    kind: scene
+    h: 160
+    L: 5
+    els:
+      - {p: box, x: 30, y: 20, w: 280, h: 48, fill: accent, stroke: accent, label: "3x faster", size: 18}
+      - {p: path, d: "M170 68 L170 92", tone: ink}
+      - {p: box, x: 70, y: 92, w: 200, h: 40, fill: white, stroke: red, dashed: true, label: "only for files under 1 MB", size: 12, anim: {preset: fadein, at: 0.25}}
+
+- id: hedging
+  term: hedging
+  def: Softening a statement with words like "might", "perhaps" and "sort of" so that you can't be pinned down.
+  scenario: 'The review says, "It might possibly be worth maybe considering whether this could perhaps be a bit slow." It is slow.'
+  long: Stop wrapping it in maybes; either say it plainly or tell me exactly what you're unsure about.
+  prompt: '"No hedging. If you''re sure, say it flatly. If you aren''t, give a percentage and what would settle it."'
+  related: [caveat, weasel-words, calibration]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: chip, x: 16, y: 20, w: 74, h: 26, stroke: muted, label: "perhaps", anim: {preset: fadeout, at: 0.35}}
+      - {p: chip, x: 100, y: 34, w: 74, h: 26, stroke: muted, label: "might", anim: {preset: fadeout, at: 0.4}}
+      - {p: chip, x: 186, y: 18, w: 66, h: 26, stroke: muted, label: "sort of", anim: {preset: fadeout, at: 0.45}}
+      - {p: chip, x: 262, y: 36, w: 66, h: 26, stroke: muted, label: "a bit", anim: {preset: fadeout, at: 0.5}}
+      - {p: chip, x: 30, y: 124, w: 80, h: 26, stroke: muted, label: "possibly", anim: {preset: fadeout, at: 0.38}}
+      - {p: chip, x: 232, y: 126, w: 80, h: 26, stroke: muted, label: "maybe", anim: {preset: fadeout, at: 0.48}}
+      - {p: text, x: 170, y: 100, label: "This is slow.", tone: accent, size: 24, anchor: middle, weight: 800}
+
+- id: burden-of-proof
+  term: burden of proof
+  def: The duty to back up a claim, which normally falls on the person making it.
+  scenario: '"This library is unsafe. Prove me wrong," says one reviewer. The others ask for the bug report, and there isn''t one.'
+  long: You're the one saying it, so you bring the evidence; it isn't our job to disprove it.
+  prompt: '"The burden of proof is on the change: show me a failing test or a profile before you rewrite working code."'
+  related: [null-hypothesis, falsifiable, claim-evidence-reasoning]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: person, x: 90, y: 96, tone: accent}
+      - {p: box, x: 28, y: 14, w: 124, h: 32, fill: accent, stroke: accent, label: "\"It's unsafe\"", size: 12}
+      - {p: person, x: 264, y: 96}
+      - {p: box, x: 202, y: 14, w: 124, h: 32, label: "\"Show me\"", size: 12, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 56, y: 58, w: 68, h: 32, fill: ink, label: "proof", size: 12, anim: {preset: keys, frames: [[0, 174, 0], [30, 174, 0], [50, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 90, y: 158, label: "carries it", tone: accent, size: 10, anchor: middle, weight: 700}
+
+- id: straw-man
+  term: straw man
+  def: Arguing against a weaker, twisted version of what someone said instead of what they actually said.
+  scenario: '"I''d like a few more tests," says Ana. "So you want us to stop shipping and test forever?" replies Ben.'
+  long: That isn't what I said; you swapped in an easier version to argue with.
+  prompt: '"Check my reply for straw men: quote their actual words next to my summary and tell me where I''ve distorted them."'
+  related: [steelman, false-dichotomy, moving-the-goalposts]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: person, x: 44, y: 84}
+      - {p: box, x: 8, y: 32, w: 104, h: 32, label: "a few more tests", size: 10}
+      - {p: text, x: 44, y: 142, label: "really said", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M178 72 L178 130 M150 88 L206 88 M178 130 L178 150", tone: red, sw: 4}
+      - {p: ring, x: 178, y: 58, r: 13, tone: red, sw: 3}
+      - {p: path, d: "M150 88 L142 80 M150 88 L142 96 M206 88 L214 80 M206 88 L214 96 M178 72 L170 80", tone: red}
+      - {p: box, x: 124, y: 8, w: 112, h: 30, fill: red, stroke: red, label: "test forever", size: 11}
+      - {p: person, x: 296, y: 84, tone: ink}
+      - {p: arrow, x: 278, y: 100, x2: 222, y2: 100, tone: red, anim: {preset: blink}}
+      - {p: text, x: 296, y: 142, label: "attacks this", tone: red, size: 10, anchor: middle}
+
+- id: false-dichotomy
+  term: false dichotomy
+  def: Presenting only two options as if there were no others.
+  scenario: '"Either we rewrite everything this year or we live with this mess for good." Nobody mentions fixing the worst module first.'
+  long: You're acting as if there are only two choices; there are others in between that we haven't looked at.
+  prompt: '"I''ve framed this as rewrite or do nothing. Is that a false dichotomy? Give me three options in between."'
+  related: [trade-off, straw-man, mece]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: dot, x: 34, y: 84, r: 8, tone: ink}
+      - {p: path, d: "M44 78 L150 32", tone: ink, head: true}
+      - {p: path, d: "M44 90 L150 138", tone: ink, head: true}
+      - {p: box, x: 158, y: 14, w: 110, h: 34, label: "rewrite it all"}
+      - {p: box, x: 158, y: 120, w: 110, h: 34, label: "do nothing"}
+      - {p: group, anim: {preset: fadein, at: 0.35}, els: [{p: path, d: "M46 84 L190 84", tone: accent, dashed: true, head: true}, {p: box, x: 198, y: 66, w: 128, h: 34, fill: accent, stroke: accent, label: "fix the worst part"}]}
+
+- id: anecdotal-evidence
+  term: anecdotal evidence
+  def: One person's story used as proof of something general.
+  scenario: '"My cousin switched and it crashed twice, so nobody should use it." Thousands of others have used it for years without trouble.'
+  long: That's a single story, not proof; one case can suggest a question but it can't answer it.
+  prompt: '"These three complaints are anecdotal evidence. Query the logs and tell me how many users are actually affected."'
+  related: [sample-size, availability-heuristic, base-rate]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 56, y: 90, tone: red}
+      - {p: box, x: 10, y: 28, w: 110, h: 40, fill: red, stroke: red, label: "It crashed!", size: 14, anim: {preset: shake}}
+      - {p: text, x: 56, y: 150, label: "one story", tone: red, size: 10, anchor: middle}
+      - {p: path, d: "M160 44 h0.1 M184 44 h0.1 M208 44 h0.1 M232 44 h0.1 M256 44 h0.1 M280 44 h0.1 M304 44 h0.1 M160 68 h0.1 M184 68 h0.1 M208 68 h0.1 M232 68 h0.1 M256 68 h0.1 M280 68 h0.1 M304 68 h0.1 M160 92 h0.1 M184 92 h0.1 M208 92 h0.1 M232 92 h0.1 M256 92 h0.1 M280 92 h0.1 M304 92 h0.1 M160 116 h0.1 M184 116 h0.1 M208 116 h0.1 M232 116 h0.1 M256 116 h0.1 M280 116 h0.1 M304 116 h0.1", tone: green, sw: 13}
+      - {p: text, x: 232, y: 150, label: "everyone else: fine", tone: green, size: 10, anchor: middle}
+
+- id: analogy
+  term: analogy
+  def: Explaining something unfamiliar by comparing it to something the listener already knows.
+  scenario: 'To explain a cache to the sales team, Mia says, "It''s keeping milk in your fridge instead of driving to the farm for every coffee."'
+  long: Compare it to an everyday thing that works the same way, so people can use what they already understand.
+  prompt: '"Explain a message queue with an analogy for someone who runs a restaurant, and say where the analogy breaks down."'
+  related: [mental-model, know-your-audience, ladder-of-abstraction]
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: a, x: 14, y: 26, w: 90, h: 36, label: "you", size: 12}
+      - {id: b, x: 126, y: 26, w: 90, h: 36, label: "fridge", size: 12, tone: accent, stroke: accent}
+      - {id: c, x: 238, y: 26, w: 90, h: 36, label: "farm", size: 12}
+      - {id: d, x: 14, y: 112, w: 90, h: 36, label: "app", size: 12}
+      - {id: e, x: 126, y: 112, w: 90, h: 36, label: "cache", size: 12, tone: accent, stroke: accent}
+      - {id: f, x: 238, y: 112, w: 90, h: 36, label: "database", size: 12}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1}
+      - {from: b, to: c, dashed: true, tone: muted}
+      - {from: d, to: e, dots: 1, step: 2}
+      - {from: e, to: f, dashed: true, tone: muted}
+    notes:
+      - {x: 171, y: 92, text: "works the same way", anchor: middle, tone: accent, weight: 700}
+
+- id: signposting
+  term: signposting
+  def: Telling people where you are and what comes next, so they can follow a long talk or document.
+  scenario: 'The speaker opens with "three problems, then one fix". Ten minutes in she says, "That was problem two. The last one is cost."'
+  long: Say up front how it's organised, and remind people as you go which part they're in.
+  prompt: '"Add signposting to this design doc: an outline at the top, and one sentence at the start of each section saying why it''s there."'
+  related: [wayfinding, narrative-arc, breadcrumbs]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: path, d: "M20 140 C90 140 90 96 160 96 C230 96 230 60 320 60", tone: line, sw: 10}
+      - {p: path, d: "M66 128 L66 60 M66 62 L112 62 L120 71 L112 80 L66 80 Z", fill: accent, tone: accent}
+      - {p: text, x: 74, y: 75, label: "why", tone: ink, size: 10}
+      - {p: path, d: "M158 88 L158 28 M158 30 L206 30 L214 39 L206 48 L158 48 Z", fill: accent, tone: accent}
+      - {p: text, x: 166, y: 43, label: "how", tone: ink, size: 10}
+      - {p: path, d: "M264 56 L264 12 M264 14 L312 14 L320 23 L312 32 L264 32 Z", fill: accent, tone: accent}
+      - {p: text, x: 270, y: 27, label: "cost", tone: ink, size: 10}
+      - {p: dot, x: 0, y: 0, r: 8, tone: ink, anim: {preset: follow, d: "M20 140 C90 140 90 96 160 96 C230 96 230 60 320 60", at: [3, 85]}}
+      - {p: text, x: 170, y: 160, label: "you always know which part you're in", tone: muted, size: 10, anchor: middle}
+
+- id: preempting-objections
+  term: preempting objections
+  def: Raising and answering the obvious counter-arguments yourself, before anyone else does.
+  scenario: 'The proposal has a section called "Why not just buy one?" The finance lead was about to ask exactly that.'
+  long: Work out what people will push back on, and answer it in the document before they get the chance.
+  prompt: '"List the five strongest objections my manager will raise to this plan, and add a short answer to each in the doc."'
+  related: [steelman, pre-wiring, buy-in]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 14, w: 186, h: 142, fill: white}
+      - {p: text, x: 28, y: 38, label: "Our proposal", tone: ink, size: 13, weight: 800}
+      - {p: text, x: 28, y: 68, label: "\"Too expensive?\"", tone: accent, size: 11}
+      - {p: bars, x: 28, y: 76, w: 140, h: 16, n: 2}
+      - {p: text, x: 28, y: 116, label: "\"Why not buy?\"", tone: accent, size: 11}
+      - {p: bars, x: 28, y: 124, w: 140, h: 16, n: 2}
+      - {p: person, x: 286, y: 88}
+      - {p: thought, x: 230, y: 14, w: 100, h: 58, tail: [286, 80]}
+      - {p: text, x: 280, y: 47, label: "but why not...", tone: muted, size: 10, anchor: middle, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 280, y: 47, label: "oh, ok", tone: green, size: 12, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.52}}
+
+- id: red-herring
+  term: red herring
+  def: Something that draws attention away from the real issue.
+  scenario: Everyone spends the morning on a scary warning in the log. It has been there for years and has nothing to do with today's outage.
+  long: That looks important but it has nothing to do with the problem, so stop following it.
+  prompt: '"That warning may be a red herring. Check whether it also appears on days when nothing broke before you chase it."'
+  related: [root-cause, signal-vs-noise, rabbit-hole]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 34, y: 64}
+      - {p: path, d: "M54 74 C110 40 160 34 214 38", tone: red, sw: 3, dashed: true, head: true}
+      - {p: path, d: "M232 40 C250 20 284 20 300 40 C284 60 250 60 232 40 Z M300 40 L320 24 L316 40 L320 56 Z", fill: red, tone: red, anim: {preset: shake}}
+      - {p: dot, x: 248, y: 37, r: 2.5, tone: ink}
+      - {p: text, x: 270, y: 80, label: "old warning", tone: red, size: 10, anchor: middle}
+      - {p: path, d: "M54 98 C110 130 160 134 214 134", tone: muted, sw: 2, dashed: true}
+      - {p: box, x: 226, y: 112, w: 98, h: 40, fill: accent, stroke: accent, label: "real problem"}
+
+- id: begging-the-question
+  term: begging the question (circular reasoning)
+  def: An argument that quietly assumes the very thing it is trying to prove.
+  scenario: '"This is the best design because no other design is as good." It sounds like a reason, but it only says the same thing twice.'
+  long: Your reason only works if I already agree with your conclusion, so you haven't given me a reason yet.
+  prompt: '"Check this proposal for circular reasoning: is any reason just the conclusion again in other words?"'
+  contrast: "<b>vs raising the question:</b> many people use this phrase to mean \"which makes me ask\". Its original meaning is a circular argument."
+  related: [non-sequitur, tautology, claim-evidence-reasoning]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 62, w: 118, h: 46, label: "it's the best"}
+      - {p: box, x: 208, y: 62, w: 118, h: 46, label: "nothing else is"}
+      - {p: path, d: "M84 56 C110 18 230 18 256 54", tone: accent, sw: 3, head: true}
+      - {p: path, d: "M256 114 C230 152 110 152 84 116", tone: accent, sw: 3, head: true}
+      - {p: dot, x: 0, y: 0, r: 6, tone: accent, anim: {preset: follow, d: "M84 56 C110 18 230 18 256 54 L256 114 C230 152 110 152 84 116", at: [2, 96]}}
+      - {p: text, x: 170, y: 48, label: "because", tone: accent, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 130, label: "because", tone: accent, anchor: middle, weight: 700}
+
+- id: moving-the-goalposts
+  term: moving the goalposts
+  def: Changing what counts as success after someone has already met it.
+  scenario: '"Get it under a second and we ship." It hits 0.9. "Well, I meant on old phones too."'
+  long: We agreed on a target and we reached it; you can't add a new condition now without saying that it's new.
+  prompt: '"Write the acceptance criteria down before we start, so nobody can move the goalposts later."'
+  related: [acceptance-criteria, falsifiable, scope-creep]
+  art:
+    kind: scene
+    h: 160
+    L: 5
+    els:
+      - {p: line, x: 10, y: 124, x2: 330, y2: 124, tone: line}
+      - {p: dot, x: 30, y: 114, r: 10, tone: accent, anim: {preset: move, dx: 186, ease: ease-out, hold: 50}}
+      - {p: path, d: "M196 124 L196 62 L236 62 L236 124", tone: muted, dashed: true}
+      - {p: path, d: "M196 124 L196 62 L236 62 L236 124", tone: ink, sw: 4, anim: {preset: keys, frames: [[0, 0, 0], [35, 0, 0], [55, 84, 0], [95, 84, 0], [100, 0, 0]]}}
+      - {p: arrow, x: 226, y: 42, x2: 290, y2: 42, tone: red, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 196, y: 26, label: "\"I meant...\"", tone: red, size: 11, anim: {preset: fadein, at: 0.4}}
+
+- id: non-sequitur
+  term: non sequitur
+  def: A conclusion that doesn't follow from what was said before it.
+  scenario: '"The tests all pass, so users will love it." Both might be true, but the first says nothing about the second.'
+  long: The second part doesn't follow from the first; there's a step missing or no link at all.
+  prompt: '"Read my argument one step at a time and flag any non sequitur, where the conclusion doesn''t follow from the step before."'
+  related: [begging-the-question, claim-evidence-reasoning, affirming-the-consequent]
+  source: Latin for "it does not follow"
+  art:
+    kind: scene
+    h: 160
+    L: 4
+    els:
+      - {p: box, x: 14, y: 54, w: 118, h: 44, label: "tests pass", size: 12}
+      - {p: box, x: 208, y: 54, w: 118, h: 44, label: "users love it", size: 12}
+      - {p: line, x: 136, y: 76, x2: 156, y2: 76, tone: ink, sw: 3}
+      - {p: line, x: 184, y: 76, x2: 204, y2: 76, tone: ink, sw: 3}
+      - {p: text, x: 170, y: 84, label: "?", tone: red, size: 22, anchor: middle, weight: 800, anim: {preset: blink}}
+      - {p: text, x: 170, y: 34, label: "so...", tone: muted, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 130, label: "no link between them", tone: red, size: 10, anchor: middle}
+
+- id: pyramid-principle
+  term: pyramid principle
+  def: Structuring an argument with the answer at the top, a few reasons under it, and the evidence under each reason.
+  scenario: 'The first slide says "Move to one database". Three headings say why. A director who agrees stops there, and a sceptic reads the numbers beneath.'
+  long: Give the answer, then group your reasons under it, then put the details under each reason, so people can stop at any level.
+  prompt: '"Restructure this proposal with the pyramid principle: one recommendation, three reasons, evidence under each."'
+  contrast: "<b>vs bottom line up front:</b> that only puts the conclusion first. This also organises everything below it into groups of reasons and evidence."
+  related: [bluf, inverted-pyramid, mece]
+  source: Barbara Minto, The Pyramid Principle
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 110, y: 10, w: 120, h: 34, fill: "#2563eb", stroke: accent, label: "answer", size: 13, text_tone: white}
+      - {p: path, d: "M150 44 L64 66 M170 44 L170 66 M190 44 L276 66", tone: muted}
+      - {p: group, anim: {preset: fadein, at: 0.15}, els: [{p: box, x: 18, y: 68, w: 92, h: 32, fill: accent, stroke: accent, label: "reason"}, {p: box, x: 124, y: 68, w: 92, h: 32, fill: accent, stroke: accent, label: "reason"}, {p: box, x: 230, y: 68, w: 92, h: 32, fill: accent, stroke: accent, label: "reason"}]}
+      - {p: group, anim: {preset: fadein, at: 0.35}, els: [{p: path, d: "M46 100 L36 124 M82 100 L92 124 M152 100 L142 124 M188 100 L198 124 M258 100 L248 124 M294 100 L304 124", tone: muted}, {p: box, x: 16, y: 126, w: 40, h: 24, label: "fact", size: 9}, {p: box, x: 72, y: 126, w: 40, h: 24, label: "fact", size: 9}, {p: box, x: 122, y: 126, w: 40, h: 24, label: "fact", size: 9}, {p: box, x: 178, y: 126, w: 40, h: 24, label: "fact", size: 9}, {p: box, x: 228, y: 126, w: 40, h: 24, label: "fact", size: 9}, {p: box, x: 284, y: 126, w: 40, h: 24, label: "fact", size: 9}]}
+
+- id: summary-vs-synthesis
+  term: summary vs synthesis
+  def: A summary makes the same content shorter; a synthesis combines several sources into a new point none of them makes alone.
+  scenario: Five interview write-ups become five short paragraphs. Then someone notices that all five customers quit in the week their invoice arrived.
+  long: Don't just shorten each one; tell me what they mean when you put them together.
+  prompt: '"I don''t need a summary of each interview. Synthesize them: what pattern do you see across all five, and what should we do?"'
+  contrast: "<b>Summary:</b> less of the same. <b>Synthesis:</b> something new that comes from combining."
+  related: [tldr, so-what-test, executive-summary]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "summary: shorter"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 20, y: 20, w: 170, h: 44, fill: muted, stroke: line}
+          - {p: box, x: 20, y: 80, w: 170, h: 44, fill: muted, stroke: line}
+          - {p: box, x: 20, y: 140, w: 170, h: 44, fill: muted, stroke: line}
+          - {p: path, d: "M204 42 L240 42 M204 102 L240 102 M204 162 L240 162", tone: ink, sw: 4, head: true}
+          - {p: box, x: 256, y: 24, w: 60, h: 36, fill: muted, stroke: line}
+          - {p: box, x: 256, y: 84, w: 60, h: 36, fill: muted, stroke: line}
+          - {p: box, x: 256, y: 144, w: 60, h: 36, fill: muted, stroke: line}
+      - kind: scene
+        title: "synthesis: new point"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 20, y: 20, w: 120, h: 44, fill: muted, stroke: line}
+          - {p: box, x: 20, y: 80, w: 120, h: 44, fill: muted, stroke: line}
+          - {p: box, x: 20, y: 140, w: 120, h: 44, fill: muted, stroke: line}
+          - {p: path, d: "M150 42 L204 84 M150 102 L200 102 M150 162 L204 120", tone: accent, sw: 4, head: true}
+          - {p: dot, x: 262, y: 102, r: 48, tone: accent, anim: {preset: pulse}}
+          - {p: text, x: 262, y: 110, label: "aha", tone: white, size: 26, anchor: middle, weight: 800}
+
+- id: claim-evidence-reasoning
+  term: claim, evidence, reasoning
+  def: The three parts of a solid argument, namely what you say is true, the facts behind it, and why those facts support it.
+  scenario: '"We should drop the old app. Two percent of users open it, and each release costs a week. That week helps more people elsewhere."'
+  long: Say what you believe, show me the facts, and then explain how you get from one to the other.
+  prompt: '"For each finding, give the claim, the evidence (file and line), and the reasoning that connects them."'
+  related: [burden-of-proof, non-sequitur, so-what-test]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 14, w: 312, h: 38, fill: accent, stroke: accent, label: "drop the old app", size: 13}
+      - {p: box, x: 14, y: 116, w: 312, h: 38, label: "2% of users, a week per release", size: 12, anim: {preset: fadein, at: 0.15}}
+      - {p: group, anim: {preset: fadein, at: 0.4}, els: [{p: path, d: "M60 112 L60 58", tone: green, sw: 3, head: true}, {p: path, d: "M280 112 L280 58", tone: green, sw: 3, head: true}, {p: text, x: 170, y: 80, label: "that week helps", tone: green, size: 12, anchor: middle, weight: 700}, {p: text, x: 170, y: 96, label: "more people elsewhere", tone: green, size: 12, anchor: middle, weight: 700}]}
+
+- id: so-what-test
+  term: "\"so what?\" test"
+  def: Asking of every fact you present why the reader should care, and cutting it or finishing the thought if there's no answer.
+  scenario: '"We processed 4 million events last month." The room waits. "...which is 80% of our limit, so we need to upgrade by June."'
+  long: After each fact, say why it matters to me; if it doesn't matter, leave it out.
+  prompt: '"Run the so-what test on this report: for every number, add what it means for the reader or delete it."'
+  related: [outcome-vs-output, summary-vs-synthesis, know-your-audience]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 20, y: 14, w: 210, h: 34, label: "4 million events", size: 13}
+      - {p: text, x: 244, y: 36, label: "hm?", tone: red, size: 14, weight: 800, anim: {preset: fadein, at: 0.08}}
+      - {p: group, anim: {preset: fadein, at: 0.25}, els: [{p: arrow, x: 60, y: 50, x2: 60, y2: 66, tone: muted}, {p: box, x: 20, y: 68, w: 210, h: 34, label: "80% of our limit", size: 13}, {p: text, x: 244, y: 90, label: "and?", tone: red, size: 14, weight: 800}]}
+      - {p: group, anim: {preset: fadein, at: 0.48}, els: [{p: arrow, x: 60, y: 104, x2: 60, y2: 120, tone: muted}, {p: box, x: 20, y: 122, w: 210, h: 34, fill: accent, stroke: accent, label: "upgrade by June", size: 13}, {p: check, x: 258, y: 139, r: 12, tone: green}]}
+
+- id: ladder-of-abstraction
+  term: ladder of abstraction
+  def: The range from concrete details at the bottom to big ideas at the top; good explanations move up and down it.
+  scenario: 'A talk on "resilience" loses the room. Then the speaker describes one shop that couldn''t take payments on a Saturday, and everyone looks up.'
+  long: When it gets too vague, give a specific example; when it gets lost in detail, say what it adds up to.
+  prompt: '"This section stays at the top of the ladder of abstraction. Add one concrete example for each principle."'
+  related: [analogy, know-your-audience, leaky-abstraction]
+  source: S. I. Hayakawa, Language in Action (1941)
+  art:
+    kind: scene
+    h: 180
+    L: 6
+    els:
+      - {p: path, d: "M60 168 L60 12 M104 168 L104 12 M60 30 L104 30 M60 62 L104 62 M60 94 L104 94 M60 126 L104 126 M60 156 L104 156", tone: ink, sw: 3}
+      - {p: text, x: 128, y: 34, label: "resilience", tone: muted, size: 13}
+      - {p: text, x: 128, y: 98, label: "payments keep working", tone: ink, size: 13}
+      - {p: text, x: 128, y: 160, label: "one shop, one Saturday", tone: accent, size: 13, weight: 700}
+      - {p: dot, x: 82, y: 30, r: 9, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [12, 0, 0], [28, 0, 64], [36, 0, 64], [50, 0, 126], [68, 0, 126], [86, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 38, y: 34, label: "big", tone: muted, size: 9, anchor: middle}
+      - {p: text, x: 34, y: 160, label: "real", tone: accent, size: 9, anchor: middle}
+
+- id: loaded-question
+  term: loaded question
+  def: A question with an unproven assumption built in, so any direct answer accepts it.
+  scenario: '"Why did your team ignore the warnings?" Whatever the reply is, it admits that warnings were ignored.'
+  long: Your question already takes for granted something we haven't agreed on; ask about that first.
+  prompt: '"Check these interview questions for loaded ones, and rewrite them so they don''t assume the answer."'
+  related: [begging-the-question, framing, user-interview]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 18, w: 300, h: 42, label: "Why did you ignore the warnings?", size: 13}
+      - {p: path, d: "M118 66 L118 74 L302 74 L302 66", tone: red, anim: {preset: fadein, at: 0.2}}
+      - {p: path, d: "M210 74 L210 96", tone: red, head: true, anim: {preset: fadein, at: 0.2}}
+      - {p: box, x: 100, y: 102, w: 220, h: 38, fill: red, stroke: red, label: "assumed: you ignored them", size: 11, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 60, y: 126, label: "hidden", tone: red, size: 11, anchor: middle, anim: {preset: fadein, at: 0.3}}
+
+- id: slippery-slope
+  term: slippery slope
+  def: Claiming that one small step will lead to a chain of worse ones, without showing why each would follow.
+  scenario: '"If we allow one exception to the style guide, in a year there will be no standards at all."'
+  long: You jumped from a small change to a disaster; show me why each step in between would really happen.
+  prompt: '"Is this a real risk or a slippery slope? Go through each step and tell me how likely it is to lead to the next."'
+  related: [non-sequitur, second-order-effect, broken-windows]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M10 40 L70 40 C130 44 200 130 312 142", tone: ink, sw: 4}
+      - {p: dot, x: 0, y: 0, r: 11, tone: red, anim: {preset: follow, d: "M20 40 L70 40 C130 44 200 130 312 142", at: [10, 75], offset: 12, ease: in}}
+      - {p: text, x: 14, y: 64, label: "one exception", tone: ink, size: 10}
+      - {p: text, x: 326, y: 112, label: "no rules at all", tone: red, size: 10, anchor: end}
+      - {p: text, x: 190, y: 60, label: "really?", tone: accent, size: 15, weight: 800, anim: {preset: blink}}
+
+- id: appeal-to-authority
+  term: appeal to authority
+  def: Treating a claim as true because an important person or famous company said it, rather than because of the reasons.
+  scenario: '"A giant tech company does it this way, so we should too." They have ten thousand engineers. This team has six.'
+  long: Who said it isn't a reason by itself; tell me why it's true and whether it fits our situation.
+  prompt: '"Don''t recommend this just because a big company does it. Explain why it fits a team of six with our traffic."'
+  related: [cargo-cult-programming, social-proof, burden-of-proof]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M56 58 L52 32 L68 44 L80 26 L92 44 L108 32 L104 58 Z", fill: accent, tone: accent}
+      - {p: person, x: 80, y: 68, tone: ink}
+      - {p: box, x: 136, y: 30, w: 180, h: 38, fill: accent, stroke: accent, label: "\"because I said so\"", size: 12}
+      - {p: box, x: 136, y: 90, w: 180, h: 38, fill: none, stroke: red, dashed: true, label: "actual reasons: none", size: 12, text_tone: red, anim: {preset: pulse}}
+      - {p: text, x: 80, y: 128, label: "very important", tone: muted, size: 10, anchor: middle}
+
+- id: ad-hominem
+  term: ad hominem
+  def: Attacking the person making an argument instead of the argument itself.
+  scenario: '"You only joined last month, so what would you know about our database?" Her point about the missing index is still correct.'
+  long: Deal with what they said, not with who they are.
+  prompt: '"Edit my review comments so that every one is about the code. Flag anything that reads as ad hominem."'
+  related: [psychological-safety, straw-man, blameless-postmortem]
+  source: Latin for "to the person"
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: person, x: 40, y: 66}
+      - {p: person, x: 262, y: 88, tone: accent}
+      - {p: box, x: 190, y: 20, w: 140, h: 38, fill: accent, stroke: accent, label: "the index is missing"}
+      - {p: text, x: 260, y: 150, label: "the person", tone: red, size: 10, anchor: middle}
+      - {p: path, d: "M62 84 L236 106", tone: red, sw: 3, head: true, anim: {preset: blink}}
+      - {p: path, d: "M62 70 L180 42", tone: muted, dashed: true}
+      - {p: text, x: 112, y: 42, label: "the point", tone: muted, size: 10, anchor: middle}
+
+- id: ethos-pathos-logos
+  term: ethos, pathos, logos
+  def: Three ways to persuade, through trust in the speaker (ethos), feeling (pathos) and logic (logos).
+  scenario: 'The pitch opens with "I ran this for ten years", tells the story of one stranded customer, and ends with the numbers.'
+  long: Win people over by showing you're credible, making them care, and giving them sound reasons, not just one of the three.
+  prompt: '"My proposal is all logos. Add some pathos, one real customer story, and some ethos, why our team can deliver this."'
+  contrast: "<b>Ethos:</b> trust me. <b>Pathos:</b> feel this. <b>Logos:</b> here's the reasoning."
+  related: [narrative-arc, claim-evidence-reasoning, buy-in]
+  source: Aristotle, Rhetoric
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: dot, x: 62, y: 66, r: 38, tone: tint}
+      - {p: dot, x: 170, y: 66, r: 38, tone: tint}
+      - {p: dot, x: 278, y: 66, r: 38, tone: tint}
+      - {p: person, x: 62, y: 46, tone: accent}
+      - {p: heart, x: 170, y: 64, anim: {preset: pop}}
+      - {p: path, d: "M256 84 L256 66 M270 84 L270 54 M284 84 L284 60 M298 84 L298 44", tone: accent, sw: 7}
+      - {p: text, x: 62, y: 130, label: "trust", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 130, label: "feeling", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 278, y: 130, label: "logic", tone: ink, size: 13, anchor: middle, weight: 700}
+
+- id: weasel-words
+  term: weasel words
+  def: Vague phrases that sound like a claim but commit to nothing, such as "up to", "experts say" or "helps reduce".
+  scenario: '"Up to 50% faster in many cases," says the release note. Nobody can say which cases, or what happens in the others.'
+  long: Replace the phrases that only sound impressive with what was measured, by whom, and how much.
+  prompt: '"Remove the weasel words from this announcement. Every claim needs a number, a source or a cut."'
+  related: [hedging, vanity-metric, plain-language]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 18, w: 300, h: 42, label: "up to 50% faster in many cases", size: 14}
+      - {p: path, d: "M52 50 L92 50 M218 50 L290 50", tone: red, sw: 3, anim: {preset: blink}}
+      - {p: arrow, x: 170, y: 68, x2: 170, y2: 94, tone: accent}
+      - {p: box, x: 20, y: 102, w: 300, h: 42, fill: accent, stroke: accent, label: "2.1 s → 1.4 s on 100-page files", size: 14, anim: {preset: fadein, at: 0.3}}
+
+- id: elevator-pitch
+  term: elevator pitch
+  def: An explanation of an idea short enough to finish in about thirty seconds.
+  scenario: The chief executive asks what the team does while they wait for coffee. Two sentences later she says, "Send me that."
+  long: Explain what it is, who it's for and why it matters in the time it takes to ride a few floors.
+  prompt: '"Write a 30-second elevator pitch for this tool: the problem, who has it, what we do, and one number."'
+  related: [value-proposition, bluf, know-your-audience]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: box, x: 24, y: 10, w: 110, h: 156, fill: white, stroke: ink}
+      - {p: path, d: "M79 10 L79 40", tone: ink}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [8, 0, 0], [80, 0, -56], [94, 0, -56], [100, 0, 0]]}, els: [{p: box, x: 36, y: 96, w: 86, h: 64, fill: accent, stroke: accent}, {p: person, x: 62, y: 110}, {p: person, x: 98, y: 110}]}
+      - {p: text, x: 156, y: 52, label: "the problem", tone: ink, size: 13, anim: {preset: fadein, at: 0.12}}
+      - {p: text, x: 156, y: 82, label: "who has it", tone: ink, size: 13, anim: {preset: fadein, at: 0.32}}
+      - {p: text, x: 156, y: 112, label: "what we do", tone: ink, size: 13, anim: {preset: fadein, at: 0.52}}
+      - {p: text, x: 156, y: 148, label: "30 seconds", tone: accent, size: 14, weight: 800}
+
+- id: buried-lede
+  term: burying the lede
+  def: Hiding the most important point deep inside a message, where many readers never reach it.
+  scenario: 'The weekly update covers the offsite, a new logo and lunch orders. Paragraph six mentions that the main server shuts down on Friday.'
+  long: The thing everyone needs to know is halfway down the page; move it to the top.
+  prompt: '"Did I bury the lede? Find the most important sentence in this email and tell me if it should come first."'
+  related: [bluf, front-loading, visual-hierarchy]
+  source: Newsroom term; "lede" is an old spelling of "lead"
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 90, y: 10, w: 160, h: 156, fill: white}
+      - {p: bars, x: 106, y: 24, w: 128, h: 72, n: 6}
+      - {p: box, x: 102, y: 102, w: 136, h: 26, fill: red, stroke: red, label: "server off Friday", size: 11}
+      - {p: bars, x: 106, y: 138, w: 128, h: 20, n: 2}
+      - {p: path, d: "M262 114 C300 100 300 40 264 26", tone: accent, sw: 3, head: true, anim: {preset: blink}}
+      - {p: text, x: 296, y: 76, label: "up top", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 80, y: 40, label: "logo, lunch...", tone: muted, size: 10, anchor: end}
+
+- id: narrative-arc
+  term: narrative arc
+  def: The shape of a story that starts with a situation, builds to a problem and ends with how it was resolved.
+  scenario: A quarterly review that listed 14 tickets becomes "We were losing orders, we found out why, and here's what stopped it."
+  long: Tell it as a story with a beginning, a problem that gets worse and an ending, instead of a list of facts.
+  prompt: '"Give this demo a narrative arc: what life was like before, what went wrong, what we changed, and what''s different now."'
+  related: [signposting, ethos-pathos-logos, ladder-of-abstraction]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: path, d: "M20 128 L90 128 C140 128 160 36 206 36 C246 36 252 96 322 96", tone: ink, sw: 3}
+      - {p: dot, x: 0, y: 0, r: 8, tone: accent, anim: {preset: follow, d: "M20 128 L90 128 C140 128 160 36 206 36 C246 36 252 96 322 96", at: [4, 85]}}
+      - {p: text, x: 52, y: 150, label: "how it was", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 206, y: 22, label: "the problem peaks", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 290, y: 122, label: "how it ended", tone: accent, size: 10, anchor: middle}
