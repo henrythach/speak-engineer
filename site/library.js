@@ -129,7 +129,7 @@
     if (r && !R && (r.bottom < under() || r.top > innerHeight)) scrollBy(0, r.top - under() - 60);
   };
 
-  /* ---------- Surprise me: a random word, and a die that is tossed when you ask for one ---------- */
+  /* ---------- Surprise me: a random word, from a button that is fun to press ---------- */
   const fx = $("#fx");
   /* A shuffled pile, so no word repeats until every one has come up. */
   const pick = () => {
@@ -146,33 +146,39 @@
   const middle = el => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; };
   const SIDES = { 1: "", 6: "rotateY(180deg)", 3: "rotateY(90deg)", 4: "rotateY(-90deg)", 2: "rotateX(90deg)", 5: "rotateX(-90deg)" };
   const FRONT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };  // the turn that brings each side to the front
+  /* The button wobbles. Wide buttons move less sideways, so they stay on screen. */
+  const jelly = (b, k) => {
+    const x = k * Math.min(.2, 26 / b.offsetWidth), y = k * .26;
+    b.animate([[1 + x, 1 - y], [1 - x * .75, 1 + y * .7], [1 + x * .5, 1 - y * .42], [1 - x * .25, 1 + y * .2], [1 + x * .1, 1 - y * .08], [1, 1]].map(([a, c]) => ({ transform: `scale(${a},${c})` })), { duration: 380 + 260 * k, easing: "ease-in-out" });
+  };
+  /* On a desktop the button squishes and the die hops inside it. */
+  const squish = b => {
+    jelly(b, 1);
+    $(".die", b).animate([{ transform: "none" }, { transform: "translateY(-11px) rotate(150deg)", offset: .35 }, { transform: "translateY(2px) rotate(360deg)", offset: .75 }, { transform: "rotate(360deg)" }], { duration: 620, easing: "ease-in-out" });
+  };
+  /* On a phone the button is at the bottom, so there is room to toss the die in the air. */
   const toss = (from, was, b) => {
-    const d = $(".die", b), to = middle(d), now = up, above = from.y > 240, T = above ? 680 : 900, el = document.createElement("div");
+    const d = $(".die", b), to = middle(d), now = up, T = 680, el = document.createElement("div");
     el.innerHTML = `<div><div class="cube">${Object.entries(SIDES).map(([n, t]) => `<i style="transform:${t} translateZ(13px)"><svg viewBox="0 0 24 24">${pips(n)}</svg></i>`).join("")}</div></div>`;
     /* Opened again each time, so it lies above a word that has just opened. */
     if (fx.matches(":popover-open")) fx.hidePopover(); fx.showPopover(); fx.append(el);
-    /* Up in the air when there is room above the button. At the top of the window it drops into the page instead, and bounces back. */
-    const far = above ? -190 : Math.min(230, innerHeight - from.y - 80), hop = (y, sx, sy = sx) => `translateY(${y}px) scale(${sx},${sy})`;
     const at = p => `translate(${p.x - 13}px,${p.y - 13}px)`, turned = ([x, y], tx = 0, ty = 0) => `perspective(300px) rotateX(${x + tx}deg) rotateY(${y + ty}deg)`;
     d.style.visibility = "hidden"; b.flying = (b.flying || 0) + 1;
-    el.firstChild.animate(above
-      ? [{ transform: "none", easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: hop(far, 2.3), easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: "none" }]
-      : [{ transform: "none", easing: "cubic-bezier(.5,.1,.9,.6)" }, { transform: hop(far, 2.6), offset: .4, easing: "ease-out" }, { transform: hop(far + 8, 2.9, 2.2), offset: .46, easing: "ease-in" }, { transform: hop(far, 2.6), offset: .52, easing: "cubic-bezier(.1,.4,.5,.9)" }, { transform: "none" }], { duration: T, fill: "forwards" });
+    el.firstChild.animate([{ transform: "none", easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: `translateY(${-Math.min(190, from.y - 40)}px) scale(2.3)`, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: "none" }], { duration: T, fill: "forwards" });
     $(".cube", el).animate([{ transform: turned(FRONT[was]) }, { transform: turned(FRONT[now], 720, Math.random() < .5 ? -360 : 360) }], { duration: T, easing: "cubic-bezier(.25,.5,.6,1)", fill: "forwards" });
     el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: T, fill: "forwards" }).onfinish = () => {
       el.remove(); if (!fx.firstChild) fx.hidePopover();
       if (--b.flying) return;  // pressed again meanwhile: the last die lands
       d.style.visibility = "";
-      const x = Math.min(.1, 13 / b.offsetWidth);
-      b.animate([[1 + x, .87], [1 - x * .75, 1.09], [1 + x * .5, .95], [1 - x * .25, 1.03], [1, 1]].map(([a, c]) => ({ transform: `scale(${a},${c})` })), { duration: 460, easing: "ease-in-out" });
+      jelly(b, .5);
     };
   };
   const lucky = () => {
     const from = middle($(".die", luckyButton())), was = up;
     do up = 1 + Math.floor(Math.random() * 6); while (up === was);
     openRandom(); $$(".die").forEach(d => { d.innerHTML = side6(up); });
-    if (calm.matches || !fx.showPopover) return;
-    toss(from, was, luckyButton());
+    if (calm.matches) return;
+    if (narrow.matches && fx.showPopover) toss(from, was, luckyButton()); else squish(luckyButton());
   };
 
   /* ---------- swiping: left for the next word, right for the previous one ----------
