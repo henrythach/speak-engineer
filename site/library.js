@@ -69,12 +69,16 @@
   };
   const clear = () => { if (!q) return; q = ""; box.value = ""; draw(); };
   const jump = k => { clear(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0)); spy(); };
-  /* Changing the view keeps the word you were looking at in place. */
-  const setView = v => {
+  /* Changing the view, or the width of a panel, keeps the word you were looking at in place: call anchor() before, and what it returns after. */
+  const anchor = () => {
     const a = tools.getBoundingClientRect().top <= 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
+    return () => { if (a) scrollBy(0, a.getBoundingClientRect().top - y); };
+  };
+  const setView = v => {
+    const hold = anchor();
     view = body.dataset.view = v; try { localStorage.setItem("se-view", v); } catch { }
     $$("[data-view-to]").forEach(b => b.setAttribute("aria-pressed", b.dataset.viewTo === v));
-    if (a) scrollBy(0, a.getBoundingClientRect().top - y);
+    hold();
     items.forEach(i => { io.unobserve(i); io.observe(i); }); spy();
   };
 
@@ -163,6 +167,45 @@
     window.visualViewport?.addEventListener("resize", () => dlg.classList.toggle("zoomed", visualViewport.scale > 1.05));
   };
 
+  /* ---------- side panels you can drag wider or narrower ----------
+     want is the width you chose; fit() shows as much of it as the window has room for, so a small window never loses your choice. */
+  const LIST = 370, PANELS = { side: { min: 180, max: 360, start: 220, dir: 1 }, pane: { min: 340, max: 1000, start: 400, dir: -1 } };  // LIST: always left for the words
+  const want = {}, now = {};
+  try { const v = JSON.parse(localStorage.getItem("se-panels")) || {}; for (const k in PANELS) if (Number.isFinite(v[k])) want[k] = v[k]; } catch { }
+  const limit = k => Math.min(PANELS[k].max, document.documentElement.clientWidth - LIST - (k === "pane" ? now.side : wide.matches ? PANELS.pane.min : 0));
+  const within = (k, w) => Math.round(Math.max(PANELS[k].min, Math.min(w, limit(k))));
+  const fit = () => {
+    for (const k in PANELS) {  // the side panel first: the pane gets what it leaves
+      now[k] = within(k, want[k] ?? PANELS[k].start);
+      document.documentElement.style.setProperty("--" + k, now[k] + "px");
+      const g = $(`[data-panel=${k}]`), aria = { min: PANELS[k].min, max: Math.max(PANELS[k].min, limit(k)), now: now[k], text: now[k] + " pixels" };
+      for (const n in aria) g.setAttribute("aria-value" + n, aria[n]);
+    }
+  };
+  const resizing = () => {
+    const save = () => { try { localStorage.setItem("se-panels", JSON.stringify(want)); } catch { } };
+    $$(".grip").forEach(g => {
+      const k = g.dataset.panel, { min, max, start, dir } = PANELS[k]; let s = null, f = 0;
+      const step = () => { f = 0; if (!s || (s.x === s.from && !s.moved)) return; s.moved = true; want[k] = within(k, s.width + dir * (s.x - s.from)); fit(); s.hold(); };
+      const stop = () => { if (!s) return; cancelAnimationFrame(f); step(); if (s.moved) save(); s = null; g.classList.remove("on"); body.classList.remove("resizing"); spy(); };
+      const set = w => { const hold = anchor(); want[k] = within(k, w); fit(); hold(); save(); spy(); };
+      g.addEventListener("pointerdown", e => {
+        if (e.button || !e.isPrimary) return;
+        g.setPointerCapture(e.pointerId); s = { from: e.clientX, x: e.clientX, width: now[k], hold: anchor() };
+        g.classList.add("on"); body.classList.add("resizing");
+      });
+      g.addEventListener("pointermove", e => { if (s) { s.x = e.clientX; f ||= requestAnimationFrame(step); } });
+      g.addEventListener("lostpointercapture", stop);
+      g.addEventListener("dblclick", () => set(start));
+      g.addEventListener("keydown", e => {
+        const w = { ArrowLeft: now[k] - dir * 20, ArrowRight: now[k] + dir * 20, Home: min, End: max }[e.key];
+        if (w == null || e.metaKey || e.ctrlKey || e.altKey) return;
+        e.preventDefault(); set(w);
+      });
+    });
+    addEventListener("resize", fit);
+  };
+
   /* ---------- controls ---------- */
   const listen = () => {
     document.addEventListener("click", async e => {
@@ -191,7 +234,7 @@
       const a = e.target.closest("[data-turn]"); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); turn(+a.dataset.turn); }
     });
     dlg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) turn(k); });
-    swiping();
+    swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
@@ -201,7 +244,7 @@
   fetch("../words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    buildIndex(words); current = inTopic(topics[0].slug)[0];
+    buildIndex(words); fit(); current = inTopic(topics[0].slug)[0];
     setView(view); draw(); show(current); listen(); route();
   }).catch(e => { console.error(e); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
