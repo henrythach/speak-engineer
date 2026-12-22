@@ -71,6 +71,7 @@ def notes(cats, m):
             for k in ("term", "def", "scenario", "long", "prompt", "contrast", "source", "alt"):
                 bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", str(w.get(k, "")))
                 assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
+                assert not re.search(r"\\[\"']", str(w.get(k, ""))), f"{w['id']}.{k} shows a backslash before a quote; inside '...' write \" as is and ' as ''"
             cut = cut_values(w["art"]) + cut_values(w.get("back_art"))
             assert not cut, f"{w['id']}.art has a value cut at a comma (stray {cut}); quote it"
             flag = boolean_labels(w["art"]) + boolean_labels(w.get("back_art"))
