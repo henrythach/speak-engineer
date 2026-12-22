@@ -1,0 +1,697 @@
+category: "Clear thinking & decisions"
+words:
+
+- id: pre-mortem
+  term: pre-mortem
+  def: An exercise done before starting, where you imagine the project has already failed and work out why.
+  scenario: 'The week before launch, the lead says, "It is six months from now and this was a disaster. Everyone write down what went wrong." The answers become the fix list.'
+  long: Before we begin, pretend it already went badly, list the most likely reasons, and deal with those reasons now while it is still cheap.
+  prompt: '"Run a pre-mortem on this migration plan: assume it failed, give me the five most likely causes, and add a guard for each."'
+  contrast: "<b>vs postmortem:</b> a postmortem looks back at a failure that happened. This one imagines the failure first, so you can still prevent it."
+  related: [blameless-postmortem, inversion, planning-fallacy]
+  source: Gary Klein, "Performing a Project Premortem", Harvard Business Review (2007)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 30, y: 60, x2: 310, y2: 60, tone: line}
+      - {p: dot, x: 40, y: 60, r: 8, tone: accent}
+      - {p: text, x: 40, y: 38, label: "today", tone: accent, anchor: middle}
+      - {p: cross, x: 296, y: 60, r: 12}
+      - {p: text, x: 296, y: 38, label: "it failed", tone: red, anchor: middle}
+      - {p: path, d: "M284 74 C240 104 110 104 52 74", tone: accent, head: true, dashed: true}
+      - {p: text, x: 168, y: 88, label: "why?", tone: accent, size: 13, anchor: middle, weight: 800}
+      - {p: chip, x: 14, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "no rollback", size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: chip, x: 122, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "bad data", size: 10, anim: {preset: fadein, at: 0.35}}
+      - {p: chip, x: 230, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "one expert", size: 10, anim: {preset: fadein, at: 0.5}}
+
+- id: second-order-effect
+  term: second-order effect
+  def: The consequence of a consequence; what happens next, after people and systems react to your change.
+  scenario: Support starts answering chat within a minute. Customers love it, so they stop reading the help pages, and chat volume triples.
+  long: Don't stop at what this change does directly; work out how everyone will react to it, and what that reaction then causes.
+  prompt: '"Before we add this limit, list the second-order effects: how will users change their behaviour, and what does that break?"'
+  related: [perverse-incentive, feedback-loop, chestertons-fence]
+  art:
+    kind: flow
+    order: true
+    h: 140
+    nodes:
+      - {id: a, x: 8, y: 46, w: 84, h: 46, label: "faster\nchat", tone: ink}
+      - {id: b, x: 126, y: 46, w: 84, h: 46, label: "happier\ncustomers", tone: green, stroke: green, anim: {preset: pop}}
+      - {id: c, x: 246, y: 46, w: 86, h: 46, label: "3x more\nchats", tone: red, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1, tone: red}
+    notes:
+      - {x: 168, y: 34, text: "what you planned", anchor: middle}
+      - {x: 289, y: 34, text: "what came next", anchor: middle, tone: red, weight: 700}
+
+- id: chestertons-fence
+  term: Chesterton's fence
+  def: The rule that you should not remove something until you understand why it was put there.
+  scenario: A developer deletes a strange two-second delay that looks pointless. That night the payment provider starts rejecting every other request.
+  long: This looks useless, but somebody added it for a reason; find out what the reason was before you take it away.
+  prompt: '"Apply Chesterton''s fence: for each odd-looking check you want to delete, find the commit that added it and tell me why it exists."'
+  related: [remove-dead-code, characterization-test, second-order-effect]
+  source: G. K. Chesterton, The Thing (1929)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 10, y: 140, x2: 330, y2: 140, tone: line}
+      - {p: path, d: "M130 140 L130 74 M156 140 L156 74 M182 140 L182 74 M208 140 L208 74 M120 92 L218 92 M120 118 L218 118", tone: ink, sw: 4}
+      - {p: person, x: 58, y: 102, tone: ink}
+      - {p: thought, x: 14, y: 16, w: 104, h: 56, tail: [56, 92]}
+      - {p: text, x: 66, y: 48, label: "remove it?", tone: ink, anchor: middle}
+      - {p: group, anim: {preset: fadein, at: 0.45}, els: [{p: path, d: "M252 140 C250 112 262 104 286 104 L304 104 C318 106 320 122 318 140 M306 104 L316 94 L324 104 L318 114 M286 140 L286 124", tone: red, sw: 3}, {p: text, x: 286, y: 82, label: "why it's there", tone: red, anchor: middle, weight: 700}]}
+
+- id: occams-razor
+  term: Occam's razor
+  def: Among explanations that fit the facts equally well, start with the one that needs the fewest assumptions.
+  scenario: 'The page is blank. One theory needs a cache bug, a race and a bad deploy all at once. The other says the config file has a typo.'
+  long: When several stories explain what we see, check the simplest one first, the one that needs the least to go wrong at the same time.
+  prompt: '"Use Occam''s razor here: rank the possible causes by how many things must be true at once, and check the simplest first."'
+  contrast: "<b>vs Hanlon's razor:</b> this one prefers the explanation with fewest assumptions. Hanlon's is only about people: assume a mistake before bad intent."
+  related: [hanlons-razor, kiss, root-cause]
+  source: Attributed to William of Ockham (14th century)
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "needs three things"
+        h: 190
+        L: 4
+        els:
+          - {p: box, x: 30, y: 14, w: 180, h: 40, label: "cache bug", size: 20}
+          - {p: box, x: 30, y: 70, w: 180, h: 40, label: "and a race", size: 20}
+          - {p: box, x: 30, y: 126, w: 180, h: 40, label: "and a bad deploy", size: 19}
+          - {p: path, d: "M224 34 C260 34 250 90 274 90 M224 90 L274 90 M224 146 C260 146 250 90 274 90", tone: muted, sw: 3}
+          - {p: ring, x: 298, y: 90, r: 20, tone: muted, sw: 3}
+      - kind: scene
+        title: "needs one"
+        h: 190
+        L: 4
+        els:
+          - {p: box, x: 30, y: 70, w: 180, h: 40, fill: accent, stroke: accent, label: "a typo", size: 20}
+          - {p: line, x: 224, y: 90, x2: 274, y2: 90, tone: accent, sw: 4}
+          - {p: dot, x: 298, y: 90, r: 20, tone: accent, anim: {preset: pulse}}
+
+- id: hanlons-razor
+  term: Hanlon's razor
+  def: Don't assume bad intent when a mistake, haste or missing information explains it just as well.
+  scenario: Another team changes a shared format without telling you and breaks your report. It turns out nobody knew you were using it.
+  long: Before deciding they did it on purpose, assume they were rushed or simply didn't know, and ask.
+  prompt: '"Rewrite my message using Hanlon''s razor: assume they didn''t know we depend on this, and ask what happened."'
+  contrast: "<b>vs Occam's razor:</b> Occam's prefers the simplest explanation for anything. This one is about judging people kindly."
+  related: [occams-razor, fundamental-attribution-error, blameless-postmortem]
+  source: Robert J. Hanlon, in Murphy's Law Book Two (1980)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 60, y: 96}
+      - {p: thought, x: 14, y: 16, w: 120, h: 62, tail: [60, 86], tone: red}
+      - {p: text, x: 74, y: 52, label: "on purpose!", tone: red, size: 12, anchor: middle, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 74, y: 52, label: "maybe not?", tone: accent, size: 12, anchor: middle, anim: {preset: fadein, at: 0.5}}
+      - {p: person, x: 270, y: 96}
+      - {p: thought, x: 200, y: 16, w: 130, h: 62, tail: [270, 86]}
+      - {p: text, x: 265, y: 45, label: "nobody told me", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 265, y: 59, label: "you use it", tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 128, y: 112, w: 80, h: 30, fill: red, stroke: red, dashed: true, label: "it broke", size: 11}
+
+- id: root-cause
+  term: root cause vs proximate cause
+  def: The proximate cause is the last thing that triggered the problem; the root cause is the deeper reason it could happen at all.
+  scenario: 'The disk filled up and the service stopped. Clearing it fixes tonight. Log files that are never deleted explain why it will happen again next month.'
+  long: Don't only tell me what tipped it over just now; tell me the underlying reason, the one we have to fix so it never comes back.
+  prompt: '"You''ve found the proximate cause, the null value. Keep going to the root cause: why was a null allowed to get here?"'
+  contrast: "<b>Proximate:</b> the disk was full. <b>Root:</b> nothing ever deletes old logs. Fix the first to recover, the second to prevent."
+  related: [five-whys, blameless-postmortem, leverage-point]
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: line, x: 10, y: 78, x2: 330, y2: 78, tone: muted}
+      - {p: path, d: "M170 78 L170 42", tone: green, sw: 4}
+      - {p: box, x: 100, y: 14, w: 140, h: 32, fill: red, stroke: red, label: "service down", size: 12}
+      - {p: text, x: 252, y: 34, label: "what you see", tone: muted, size: 10}
+      - {p: path, d: "M170 78 L170 100", tone: ink, sw: 4}
+      - {p: box, x: 110, y: 96, w: 120, h: 28, label: "disk full", size: 11}
+      - {p: text, x: 242, y: 114, label: "proximate", tone: muted, size: 10}
+      - {p: path, d: "M170 124 L170 142", tone: ink, sw: 4}
+      - {p: box, x: 90, y: 142, w: 160, h: 28, fill: accent, stroke: accent, label: "logs never deleted", size: 11, anim: {preset: pulse}}
+      - {p: text, x: 262, y: 160, label: "root", tone: accent, size: 11, weight: 800}
+
+- id: five-whys
+  term: five whys
+  def: Asking "why?" again about each answer, about five times, until you reach something worth fixing for good.
+  scenario: 'The email failed. The address was empty. The form allowed it. The check was removed. Nobody reviews form changes. Now there is something real to fix.'
+  long: Take the first explanation, ask what caused that, then ask what caused that, and keep digging until you hit the thing in our process we should change.
+  prompt: '"Do a five whys on this failed job. Stop when you reach something we can change in the code or the process."'
+  related: [root-cause, blameless-postmortem]
+  source: Sakichi Toyoda; described by Taiichi Ohno, Toyota Production System (1978)
+  art:
+    kind: scene
+    h: 184
+    L: 6
+    els:
+      - {p: box, x: 10, y: 10, w: 130, h: 26, fill: red, stroke: red, label: "email failed", size: 10}
+      - {p: group, anim: {preset: fadein, at: 0.12}, els: [{p: text, x: 150, y: 28, label: "why?", tone: accent, size: 10}, {p: box, x: 48, y: 44, w: 130, h: 26, label: "address empty", size: 10}]}
+      - {p: group, anim: {preset: fadein, at: 0.26}, els: [{p: text, x: 188, y: 62, label: "why?", tone: accent, size: 10}, {p: box, x: 86, y: 78, w: 130, h: 26, label: "form allowed it", size: 10}]}
+      - {p: group, anim: {preset: fadein, at: 0.4}, els: [{p: text, x: 226, y: 96, label: "why?", tone: accent, size: 10}, {p: box, x: 124, y: 112, w: 130, h: 26, label: "check removed", size: 10}]}
+      - {p: group, anim: {preset: fadein, at: 0.54}, els: [{p: text, x: 264, y: 130, label: "why?", tone: accent, size: 10}, {p: box, x: 162, y: 146, w: 166, h: 28, fill: accent, stroke: accent, label: "nobody reviews forms", size: 10}]}
+
+- id: inversion
+  term: inversion (thinking backwards)
+  def: Solving a problem from the other end, by asking what would guarantee failure and then avoiding that.
+  scenario: 'Instead of "how do we make sign-up great?", the team lists every way to make people quit it, and finds they are already doing three.'
+  long: Turn the question around; ask how we would make this go as badly as possible, then make sure we do none of those things.
+  prompt: '"Use inversion: list the ten surest ways to make this API painful to use, then check our design against the list."'
+  contrast: "<b>vs pre-mortem:</b> a pre-mortem applies this to one project about to start. Turning the question around works on any problem."
+  related: [pre-mortem, first-principles, proof-by-contradiction]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 20, w: 180, h: 34, label: "How do we succeed?", size: 12}
+      - {p: loop, x: 228, y: 84, r: 26, start: -100, sweep: 200, tone: accent}
+      - {p: box, x: 14, y: 112, w: 180, h: 34, fill: red, stroke: red, label: "How would we fail?", size: 12}
+      - {p: text, x: 262, y: 88, label: "flip it", tone: accent, size: 12, weight: 800}
+      - {p: arrow, x: 104, y: 106, x2: 104, y2: 62, tone: accent, anim: {preset: blink}}
+      - {p: text, x: 114, y: 88, label: "avoid all that", tone: accent, size: 10}
+
+- id: expected-value
+  term: expected value
+  def: The average result you would get over many tries, found by weighing each outcome by how likely it is.
+  scenario: A bug hits one order in a thousand but costs 5,000 each time. Another hits one in ten and costs 20. The rare one is the more expensive.
+  long: Multiply how bad or good each result is by how often it happens, add those up, and compare the options by that total.
+  prompt: '"Rank these bugs by expected value, probability times cost, not by how scary the worst case sounds."'
+  related: [asymmetric-risk, rice-scoring, base-rate]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 80, y: 20, label: "how often", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 180, y: 20, label: "cost", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 284, y: 20, label: "per order", tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 40, y: 32, w: 80, h: 40, label: "1 in 10", size: 13}
+      - {p: text, x: 134, y: 57, label: "×", tone: ink, size: 16, anchor: middle}
+      - {p: box, x: 148, y: 32, w: 64, h: 40, label: "20", size: 13}
+      - {p: text, x: 228, y: 57, label: "=", tone: ink, size: 16, anchor: middle}
+      - {p: box, x: 244, y: 32, w: 80, h: 40, label: "2", size: 16, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 40, y: 98, w: 80, h: 40, label: "1 in 1,000", size: 12}
+      - {p: text, x: 134, y: 123, label: "×", tone: ink, size: 16, anchor: middle}
+      - {p: box, x: 148, y: 98, w: 64, h: 40, label: "5,000", size: 13}
+      - {p: text, x: 228, y: 123, label: "=", tone: ink, size: 16, anchor: middle}
+      - {p: box, x: 244, y: 98, w: 80, h: 40, fill: accent, stroke: accent, label: "5", size: 16, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 284, y: 158, label: "costs more", tone: accent, size: 10, anchor: middle, anim: {preset: fadein, at: 0.6}}
+
+- id: local-maximum
+  term: local maximum
+  def: A point where every small change makes things worse, even though a much better option exists further away.
+  scenario: Fifty button-colour tests later, the sign-up page can't be improved. A rival with a completely different flow converts twice as well.
+  long: We've polished this version as far as it goes, and only a big change of approach will get us somewhere better.
+  prompt: '"I think we''re at a local maximum with this layout. Stop tweaking and propose three fundamentally different approaches."'
+  related: [greedy-algorithm, satisficing, diminishing-returns]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M10 140 C50 140 60 82 96 82 C134 82 136 128 170 128 C212 128 214 34 262 34 C300 34 304 120 330 136", tone: ink, sw: 3}
+      - {p: dot, x: 0, y: 0, r: 9, tone: accent, anim: {preset: follow, d: "M10 140 C50 140 60 82 96 82", at: [5, 45], offset: 10}}
+      - {p: text, x: 96, y: 56, label: "stuck here", tone: accent, anchor: middle}
+      - {p: text, x: 262, y: 20, label: "much better", tone: green, anchor: middle, weight: 700}
+      - {p: dot, x: 262, y: 34, r: 5, tone: green, anim: {preset: pulse}}
+      - {p: text, x: 96, y: 160, label: "every small step goes down", tone: muted, size: 10, anchor: middle}
+
+- id: satisficing
+  term: satisficing
+  def: Choosing the first option that is good enough, instead of searching for the best possible one.
+  scenario: The team needs a date library. The third one they look at meets every need, so they pick it and never open the other forty.
+  long: Set the bar for what we need, take the first thing that clears it, and stop looking.
+  prompt: '"Satisfice here: my needs are offline support and a permissive license. Pick the first library that meets both and move on."'
+  contrast: "<b>vs optimizing:</b> optimizing looks at every option to find the best. This stops at the first one that clears the bar."
+  related: [diminishing-returns, analysis-paralysis, timebox]
+  source: Herbert A. Simon (1956); a blend of "satisfy" and "suffice"
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 10, y: 70, x2: 330, y2: 70, tone: accent, dashed: true}
+      - {p: text, x: 12, y: 62, label: "good enough", tone: accent, size: 10}
+      - {p: box, x: 26, y: 100, w: 40, h: 40, fill: muted, stroke: line}
+      - {p: box, x: 86, y: 84, w: 40, h: 56, fill: muted, stroke: line}
+      - {p: box, x: 146, y: 56, w: 40, h: 84, fill: accent, stroke: accent}
+      - {p: box, x: 206, y: 80, w: 40, h: 60, fill: none, stroke: muted, dashed: true}
+      - {p: box, x: 266, y: 40, w: 40, h: 100, fill: none, stroke: muted, dashed: true}
+      - {p: check, x: 166, y: 36, r: 11, tone: green, anim: {preset: fadein, at: 0.5}}
+      - {p: path, d: "M38 156 L48 146 L58 156", tone: ink, sw: 3, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [25, 60, 0], [38, 60, 0], [48, 120, 0], [100, 120, 0]]}}
+      - {p: text, x: 256, y: 160, label: "never checked", tone: muted, size: 10, anchor: middle}
+
+- id: counterfactual
+  term: counterfactual
+  def: What would have happened otherwise; the comparison you need to judge whether something really made a difference.
+  scenario: Sign-ups rose 10% after the redesign. They also rose 10% on the regional site that never got the redesign.
+  long: Compare what happened with what would have happened if we had done nothing, not just with what came before.
+  prompt: '"What''s the counterfactual here? Estimate where error rates would be today if we hadn''t shipped the fix."'
+  related: [control-group, correlation-vs-causation, confounder]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 24, y: 144, x2: 324, y2: 144, tone: line}
+      - {p: path, d: "M24 112 L150 96", tone: ink, sw: 3}
+      - {p: line, x: 150, y: 24, x2: 150, y2: 144, tone: muted, dashed: true}
+      - {p: text, x: 150, y: 18, label: "change made", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M150 96 L310 46", tone: accent, sw: 3}
+      - {p: text, x: 236, y: 48, label: "what happened", tone: accent, size: 10, anchor: middle}
+      - {p: path, d: "M150 96 L310 76", tone: muted, sw: 3, dashed: true, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 252, y: 106, label: "without the change", tone: muted, size: 10, anchor: middle, anim: {preset: fadein, at: 0.3}}
+      - {p: path, d: "M318 48 L324 48 L324 74 L318 74", tone: green, anim: {preset: fadein, at: 0.6}}
+      - {p: text, x: 324, y: 34, label: "real effect", tone: green, size: 10, anchor: end, anim: {preset: fadein, at: 0.6}}
+
+- id: feedback-loop
+  term: feedback loop
+  def: A cycle where a result feeds back into its own cause, either pushing it further (reinforcing) or pulling it back (balancing).
+  scenario: Slow builds make people save up changes. Bigger changes make builds slower. A month later everyone ships once a week.
+  long: The outcome changes the thing that caused it, so it keeps going around, either growing each time or settling down.
+  prompt: '"Map the feedback loops in this alerting design. Which ones reinforce themselves, and what would break the cycle?"'
+  contrast: "<b>Reinforcing:</b> more leads to more (slow builds, bigger changes). <b>Balancing:</b> more leads to less (a thermostat)."
+  related: [flywheel, leverage-point, retry-storm]
+  source: Donella Meadows, Thinking in Systems (2008)
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: a, x: 118, y: 10, w: 104, h: 40, label: "slow builds", tone: red}
+      - {id: b, x: 220, y: 118, w: 108, h: 40, label: "people wait"}
+      - {id: c, x: 12, y: 118, w: 108, h: 40, label: "bigger changes"}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1}
+      - {from: b, to: c, dots: 1, step: 2}
+      - {from: c, to: a, dots: 1, step: 3, tone: red}
+    notes:
+      - {x: 170, y: 100, text: "and around again", anchor: middle, tone: accent, weight: 700}
+
+- id: leverage-point
+  term: leverage point
+  def: A place in a system where a small change causes a big change in the result.
+  scenario: Speeding up forty tests one by one saves a minute. Changing the one shared setup step they all run saves twelve.
+  long: Find the one spot where a little effort moves everything else, and push there instead of everywhere.
+  prompt: '"Find the leverage point in this pipeline: which single change would improve the total time the most?"'
+  related: [pareto-principle, bottleneck, feedback-loop]
+  source: Donella Meadows, "Leverage Points" (1999)
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M236 140 L250 114 L264 140 Z", fill: muted, tone: ink}
+      - {p: group, anim: {preset: swing, pivot: [250, 114], deg: 7}, els: [{p: line, x: 20, y: 112, x2: 324, y2: 112, tone: ink, sw: 5}, {p: box, x: 276, y: 66, w: 46, h: 44, fill: red, stroke: red, label: "12 min", size: 11}, {p: arrow, x: 32, y: 58, x2: 32, y2: 98, tone: accent}, {p: text, x: 12, y: 48, label: "small push", tone: accent, anchor: start, size: 10}]}
+      - {p: line, x: 10, y: 142, x2: 330, y2: 142, tone: line}
+      - {p: text, x: 130, y: 162, label: "right spot, little effort", tone: muted, size: 10, anchor: middle}
+
+- id: steelman
+  term: steelman
+  def: To state the strongest, fairest version of a view you disagree with before you answer it.
+  scenario: 'Before arguing for a rewrite, Sam presents the case for keeping the old system so well that its owner says, "Yes, exactly that."'
+  long: Make the best possible case for the other side, better than they made it themselves, and then respond to that.
+  prompt: '"Steelman the option I rejected. Give me the best case for it, then tell me if I should change my mind."'
+  contrast: "<b>vs straw man:</b> a straw man is a weak, distorted version of the other view that is easy to knock down. This is the opposite."
+  related: [straw-man, confirmation-bias, crux]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "weak version"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M170 60 L170 140 M130 90 L210 90 M170 140 L145 180 M170 140 L195 180 M128 82 L120 98 M212 82 L220 98", tone: muted, sw: 4, dashed: true}
+          - {p: ring, x: 170, y: 40, r: 20, tone: muted, dashed: true, sw: 4}
+          - {p: text, x: 290, y: 60, label: "easy", tone: muted, size: 20, anchor: middle}
+      - kind: scene
+        title: "strongest version"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M130 74 L210 74 L200 134 L140 134 Z", fill: accent, tone: accent, sw: 5}
+          - {p: path, d: "M150 134 L144 184 M190 134 L196 184 M130 76 L106 120 M210 76 L234 120", tone: accent, sw: 8}
+          - {p: dot, x: 170, y: 42, r: 22, tone: accent, anim: {preset: pulse}}
+          - {p: text, x: 292, y: 60, label: "fair", tone: accent, size: 20, anchor: middle}
+
+- id: crux
+  term: crux
+  def: The one point a disagreement or decision really hangs on; if it changed, your answer would change.
+  scenario: They have argued about the database for an hour. It turns out both agree on everything except whether traffic will grow tenfold.
+  long: Skip the points that wouldn't change anyone's mind and find the single question that decides this.
+  prompt: '"What''s the crux of this decision? Name the one fact that, if it turned out different, would flip your recommendation."'
+  related: [steelman, sensitivity-analysis, open-question]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: person, x: 34, y: 60}
+      - {p: person, x: 306, y: 60}
+      - {p: box, x: 90, y: 14, w: 160, h: 28, fill: green, stroke: green, label: "same language", size: 10}
+      - {p: box, x: 90, y: 50, w: 160, h: 28, fill: green, stroke: green, label: "same budget", size: 10}
+      - {p: box, x: 90, y: 86, w: 160, h: 28, fill: green, stroke: green, label: "same deadline", size: 10}
+      - {p: box, x: 90, y: 122, w: 160, h: 34, fill: accent, stroke: accent, label: "will traffic grow 10x?", size: 11, anim: {preset: pulse}}
+      - {p: text, x: 60, y: 144, label: "yes", tone: accent, size: 13, anchor: middle, weight: 800}
+      - {p: text, x: 282, y: 144, label: "no", tone: red, size: 13, anchor: middle, weight: 800}
+
+- id: margin-of-safety
+  term: margin of safety
+  def: Extra room built in on purpose, so that being somewhat wrong doesn't cause a failure.
+  scenario: The lift is rated for ten people and the cable can hold a hundred. Someone's guess about weight can be badly off and nobody falls.
+  long: Leave a big enough gap between what we expect and what would break us that a bad estimate doesn't hurt.
+  prompt: '"Add a margin of safety: size the queue for three times the peak we expect, and tell me what happens at four."'
+  related: [utilization-knee, error-budget, planning-fallacy]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 60, w: 300, h: 44, fill: white, stroke: ink}
+      - {p: box, x: 20, y: 60, w: 130, h: 44, fill: accent, stroke: accent, label: "expected", size: 11, anim: {preset: extend}}
+      - {p: text, x: 236, y: 87, label: "room to be wrong", tone: green, anchor: middle, weight: 700}
+      - {p: line, x: 320, y: 44, x2: 320, y2: 120, tone: red, sw: 4}
+      - {p: text, x: 324, y: 36, label: "breaks here", tone: red, size: 10, anchor: end}
+      - {p: path, d: "M154 122 L316 122", tone: green, head: true}
+      - {p: path, d: "M316 122 L154 122", tone: green, head: true}
+
+- id: sensitivity-analysis
+  term: sensitivity analysis
+  def: Changing one assumption at a time to see which ones actually move the answer.
+  scenario: 'The cost model has eight inputs. Doubling storage barely matters. Doubling the request count triples the bill, so that is the number to get right.'
+  long: Wiggle each guess in turn, see how much the result moves, and spend our effort on the guesses that matter.
+  prompt: '"Run a sensitivity analysis on this estimate: vary each input by 50% and rank them by how much the total changes."'
+  related: [crux, stated-assumption, leverage-point]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 12, y: 43, label: "requests", tone: accent, weight: 700}
+      - {p: box, x: 100, y: 26, w: 224, h: 26, fill: accent, stroke: accent, anim: {preset: extend}}
+      - {p: text, x: 12, y: 81, label: "team size", tone: muted}
+      - {p: box, x: 164, y: 64, w: 96, h: 26, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 119, label: "storage", tone: muted}
+      - {p: box, x: 196, y: 102, w: 32, h: 26, fill: muted, stroke: line}
+      - {p: line, x: 212, y: 14, x2: 212, y2: 138, tone: ink}
+      - {p: text, x: 212, y: 158, label: "how far the total moves", tone: muted, size: 10, anchor: middle}
+
+- id: diminishing-returns
+  term: diminishing returns
+  def: The point where each extra bit of effort gives you less improvement than the one before.
+  scenario: The first day of tuning halves the load time. The second saves 10%. The third saves 1%, and everyone is still at it.
+  long: We got most of the benefit early, and more work from here gains us very little, so it's time to stop.
+  prompt: '"Stop optimizing once you hit diminishing returns, say under 2% per change, and tell me what''s left on the table."'
+  related: [pareto-principle, gold-plating, stop-condition]
+  art:
+    kind: chart
+    h: 160
+    values: [50, 24, 12, 6, 3, 1.5]
+    highlight: [0]
+    stagger: 0.25
+    xlabel: ""
+    labels:
+      - {i: 0, text: "day 1"}
+      - {i: 1, text: "day 2"}
+      - {i: 2, text: "day 3"}
+      - {i: 3, text: "day 4"}
+      - {i: 4, text: "day 5"}
+      - {i: 5, text: "day 6"}
+
+- id: pareto-principle
+  term: Pareto principle (80/20 rule)
+  def: A common pattern where a small share of the causes produces most of the results, roughly 80% from 20%.
+  scenario: Of 200 known bugs, about 30 produce nearly every support ticket. The other 170 hardly bother anyone.
+  long: Most of the result comes from a few of the causes, so find those few and deal with them first.
+  prompt: '"Apply the 80/20 rule to these errors: which handful cause most of the noise? Fix only those."'
+  related: [diminishing-returns, leverage-point, long-tail]
+  source: Named by Joseph M. Juran after Vilfredo Pareto
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 20, y: 34, label: "causes", tone: muted}
+      - {p: box, x: 20, y: 44, w: 60, h: 34, fill: "#2563eb", stroke: accent}
+      - {p: box, x: 80, y: 44, w: 240, h: 34, fill: muted, stroke: line}
+      - {p: text, x: 50, y: 66, label: "a few", tone: white, anchor: middle}
+      - {p: text, x: 20, y: 112, label: "results", tone: muted}
+      - {p: box, x: 20, y: 122, w: 240, h: 34, fill: "#2563eb", stroke: accent, anim: {preset: extend}}
+      - {p: box, x: 260, y: 122, w: 60, h: 34, fill: muted, stroke: line}
+      - {p: text, x: 140, y: 144, label: "most of them", tone: white, anchor: middle}
+      - {p: path, d: "M80 80 L260 120", tone: accent, dashed: true}
+
+- id: optionality
+  term: optionality
+  def: The value of keeping good choices open so you can decide later, when you know more.
+  scenario: Rather than sign a three-year contract for one map provider, the team pays slightly more month to month until usage is clear.
+  long: Pay a little now to avoid being locked in, so we can still change direction once we learn more.
+  prompt: '"Which of these designs gives us the most optionality? I''d accept some extra work now if switching stays easy."'
+  related: [one-way-vs-two-way-door, vendor-lock-in, yagni]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: dot, x: 34, y: 86, r: 9, tone: accent}
+      - {p: line, x: 44, y: 86, x2: 140, y2: 86, tone: accent, sw: 3}
+      - {p: ring, x: 152, y: 86, r: 12, tone: accent, sw: 3, anim: {preset: pulse}}
+      - {p: text, x: 152, y: 124, label: "decide here", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: path, d: "M164 80 C200 60 210 36 252 36", tone: ink, dashed: true, head: true}
+      - {p: path, d: "M166 86 L252 86", tone: ink, dashed: true, head: true}
+      - {p: path, d: "M164 92 C200 112 210 136 252 136", tone: ink, dashed: true, head: true}
+      - {p: box, x: 260, y: 22, w: 68, h: 28, label: "plan A", size: 10}
+      - {p: box, x: 260, y: 72, w: 68, h: 28, label: "plan B", size: 10}
+      - {p: box, x: 260, y: 122, w: 68, h: 28, label: "plan C", size: 10}
+      - {p: text, x: 84, y: 72, label: "learn more", tone: muted, size: 10, anchor: middle}
+
+- id: map-is-not-the-territory
+  term: the map is not the territory
+  def: A model, diagram or dashboard is a simplified picture of reality, and it can be wrong or out of date.
+  scenario: The architecture diagram shows two services talking. In production there are five, and one of them was meant to be gone last year.
+  long: Remember that the document only describes the real thing, so go and check the real thing before you trust it.
+  prompt: '"The map is not the territory: don''t trust the README. Check how the code actually behaves and list every mismatch."'
+  related: [mental-model, proxy-metric, ground-truth]
+  source: Alfred Korzybski (1931)
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: flow
+        title: "the diagram"
+        h: 190
+        nodes:
+          - {id: a, x: 30, y: 70, w: 100, h: 54, label: "web", size: 20}
+          - {id: b, x: 210, y: 70, w: 100, h: 54, label: "api", size: 20}
+        edges:
+          - {from: a, to: b}
+      - kind: flow
+        title: "what's really there"
+        h: 190
+        nodes:
+          - {id: a, x: 10, y: 10, w: 90, h: 50, label: "web", size: 20}
+          - {id: b, x: 230, y: 10, w: 90, h: 50, label: "api", size: 20}
+          - {id: c, x: 125, y: 70, w: 80, h: 46, label: "?", size: 20, tone: red, anim: {preset: pulse}}
+          - {id: d, x: 10, y: 130, w: 90, h: 50, label: "old api", size: 20, tone: red}
+          - {id: e, x: 230, y: 130, w: 90, h: 50, label: "jobs", size: 20}
+        edges:
+          - {from: a, to: c}
+          - {from: c, to: b}
+          - {from: a, to: d, tone: red}
+          - {from: d, to: e}
+          - {from: b, to: e}
+
+- id: reference-class-forecasting
+  term: reference class forecasting
+  def: Estimating by looking at how long similar past projects really took, instead of adding up the steps of this one.
+  scenario: The plan says three weeks. The last five migrations each took between eight and eleven, so the lead tells everyone ten.
+  long: Find the things we've done before that look like this, see how they actually turned out, and start from that number.
+  prompt: '"Use reference class forecasting: find our last few schema migrations in the git history and base the estimate on how long they took."'
+  related: [planning-fallacy, base-rate, margin-of-safety]
+  source: Daniel Kahneman and Amos Tversky; developed by Bent Flyvbjerg
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: text, x: 12, y: 30, label: "past 1", tone: muted, size: 10}
+      - {p: box, x: 74, y: 18, w: 200, h: 16, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 56, label: "past 2", tone: muted, size: 10}
+      - {p: box, x: 74, y: 44, w: 236, h: 16, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 82, label: "past 3", tone: muted, size: 10}
+      - {p: box, x: 74, y: 70, w: 214, h: 16, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 120, label: "our plan", tone: red, size: 10}
+      - {p: box, x: 74, y: 108, w: 66, h: 16, fill: red, stroke: red}
+      - {p: text, x: 148, y: 120, label: "3 weeks?", tone: red, size: 10}
+      - {p: text, x: 12, y: 150, label: "forecast", tone: accent, size: 10, weight: 700}
+      - {p: box, x: 74, y: 138, w: 214, h: 18, fill: accent, stroke: accent, label: "10 weeks", size: 10, anim: {preset: extend}}
+
+- id: decision-matrix
+  term: decision matrix
+  def: A table that scores each option against the things you care about, with the important ones counting for more.
+  scenario: Three vendors, four criteria. Price counts double and support counts once. The one everybody liked comes second.
+  long: List the options, list what matters and how much, score each one the same way, and compare the totals.
+  prompt: '"Build a decision matrix for these three queues: weight reliability 3, cost 2, ease of use 1, and show the scores."'
+  related: [moscow-prioritization, trade-off, sensitivity-analysis]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 130, y: 24, label: "cost ×2", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 206, y: 24, label: "ease ×1", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 288, y: 24, label: "total", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: line, x: 16, y: 34, x2: 326, y2: 34, tone: line}
+      - {p: text, x: 18, y: 62, label: "Option A", tone: ink}
+      - {p: text, x: 130, y: 62, label: "2", tone: ink, size: 14, anchor: middle}
+      - {p: text, x: 206, y: 62, label: "5", tone: ink, size: 14, anchor: middle}
+      - {p: text, x: 288, y: 62, label: "9", tone: ink, size: 15, anchor: middle, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 18, y: 104, label: "Option B", tone: ink}
+      - {p: text, x: 130, y: 104, label: "5", tone: ink, size: 14, anchor: middle}
+      - {p: text, x: 206, y: 104, label: "3", tone: ink, size: 14, anchor: middle}
+      - {p: chip, x: 262, y: 84, w: 52, h: 30, fill: accent, stroke: accent, label: "13", size: 15, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 18, y: 146, label: "Option C", tone: ink}
+      - {p: text, x: 130, y: 146, label: "3", tone: ink, size: 14, anchor: middle}
+      - {p: text, x: 206, y: 146, label: "4", tone: ink, size: 14, anchor: middle}
+      - {p: text, x: 288, y: 146, label: "10", tone: ink, size: 15, anchor: middle, anim: {preset: fadein, at: 0.6}}
+
+- id: asymmetric-risk
+  term: asymmetric risk
+  def: A bet where what you could lose and what you could gain are very different in size.
+  scenario: Skipping the backup saves ten minutes today. If the update goes wrong, it costs every customer record.
+  long: Compare the best case with the worst case, because here one of them is far bigger than the other.
+  prompt: '"This is an asymmetric risk: the shortcut saves an hour, but a mistake loses data. Take the slow, safe route."'
+  related: [expected-value, one-way-vs-two-way-door, blast-radius]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M156 146 L170 116 L184 146 Z", fill: muted, tone: ink}
+      - {p: group, anim: {preset: tip, pivot: [170, 114], deg: 9}, els: [{p: line, x: 40, y: 114, x2: 300, y2: 114, tone: ink, sw: 4}, {p: box, x: 44, y: 90, w: 50, h: 22, fill: green, stroke: green, label: "10 min", size: 10}, {p: box, x: 206, y: 40, w: 92, h: 72, fill: red, stroke: red, label: "all the data", size: 12}]}
+      - {p: text, x: 68, y: 30, label: "could gain", tone: green, anchor: middle, size: 10}
+      - {p: text, x: 256, y: 20, label: "could lose", tone: red, anchor: middle, size: 10}
+
+- id: falsifiable
+  term: falsifiable
+  def: Said clearly enough that some result could prove it wrong.
+  scenario: '"The new cache helps performance" can never lose. "The new cache cuts median load time below 200 ms by Friday" can.'
+  long: Say it in a way that tells us exactly what we'd have to see to know you were wrong.
+  prompt: '"Turn each of these claims into a falsifiable one, and say what measurement would prove it wrong."'
+  related: [hypothesis-driven-development, moving-the-goalposts, confirmation-bias]
+  source: Karl Popper, The Logic of Scientific Discovery (1934)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 18, w: 200, h: 36, stroke: muted, label: "the cache helps", size: 12}
+      - {p: text, x: 228, y: 34, label: "no result could", tone: muted, size: 10}
+      - {p: text, x: 228, y: 47, label: "prove it wrong", tone: muted, size: 10}
+      - {p: box, x: 14, y: 88, w: 200, h: 36, fill: accent, stroke: accent, label: "load time under 200 ms", size: 12}
+      - {p: text, x: 228, y: 104, label: "measure it", tone: accent, size: 10, weight: 700}
+      - {p: check, x: 240, y: 126, r: 10, tone: green, anim: {preset: blink}}
+      - {p: text, x: 262, y: 130, label: "or", tone: muted, size: 10, anchor: middle}
+      - {p: cross, x: 284, y: 126, r: 10, anim: {preset: blink, delay: 1}}
+
+- id: heuristic
+  term: heuristic
+  def: A quick rule of thumb that is usually right and much cheaper than working out the exact answer.
+  scenario: Rather than parse every log line, the script flags any file that grew more than 10% overnight. It misses a few and catches nearly all.
+  long: Use a simple shortcut that works most of the time, and accept that it will sometimes be wrong.
+  prompt: '"An exact match isn''t needed. Use a simple heuristic for detecting duplicates, and tell me which cases it will miss."'
+  contrast: "<b>vs algorithm:</b> an exact algorithm always gives the right answer. A shortcut like this trades some accuracy for speed."
+  related: [greedy-algorithm, satisficing, availability-heuristic]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: dot, x: 30, y: 120, r: 8, tone: ink}
+      - {p: path, d: "M30 120 L30 40 L90 40 L90 130 L150 130 L150 40 L210 40 L210 130 L270 130 L270 74", tone: muted, sw: 2, dashed: true}
+      - {p: path, d: "M38 116 C100 84 200 66 272 62", tone: accent, sw: 3, head: true}
+      - {p: dot, x: 0, y: 0, r: 6, tone: accent, anim: {preset: follow, d: "M38 116 C100 84 200 66 272 62", at: [5, 45]}}
+      - {p: ring, x: 294, y: 58, r: 15, tone: green, sw: 3}
+      - {p: dot, x: 294, y: 58, r: 5, tone: green}
+      - {p: text, x: 180, y: 24, label: "exact, slow", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 150, y: 158, label: "quick, close enough", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: known-unknowns
+  term: known unknowns vs unknown unknowns
+  def: Known unknowns are questions you know you haven't answered; unknown unknowns are problems you don't even know to ask about.
+  scenario: 'The plan lists "exact traffic: to be measured". It says nothing about the vendor closing in June, because no one thought to check.'
+  long: Separate the gaps we can already list from the surprises we can't, and leave time for the second kind.
+  prompt: '"List the known unknowns in this plan. Then do a short spike to turn up unknown unknowns before we commit to a date."'
+  contrast: "<b>Known unknown:</b> a question on your list. <b>Unknown unknown:</b> a question missing from your list. Research answers the first; only trying things uncovers the second."
+  related: [open-question, spike, pre-mortem]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 22, w: 146, h: 120, fill: white}
+      - {p: text, x: 26, y: 46, label: "traffic: ?", tone: accent, size: 12}
+      - {p: text, x: 26, y: 74, label: "budget: ?", tone: accent, size: 12}
+      - {p: text, x: 26, y: 102, label: "deadline: ?", tone: accent, size: 12}
+      - {p: text, x: 87, y: 160, label: "on the list", tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 182, y: 22, w: 146, h: 120, fill: ink}
+      - {p: group, anim: {preset: fadein, at: 0.55}, els: [{p: box, x: 200, y: 62, w: 110, h: 36, fill: red, stroke: red, label: "vendor closes", size: 11}]}
+      - {p: text, x: 255, y: 160, label: "nobody thought to ask", tone: red, size: 10, anchor: middle}
+
+- id: analysis-paralysis
+  term: analysis paralysis
+  def: Studying a decision for so long that no decision gets made.
+  scenario: The comparison sheet now has 14 tools and 60 columns. It has been five weeks, and any of the top three would have worked.
+  long: We keep gathering more information when we already have enough, and the waiting costs more than a slightly wrong choice.
+  prompt: '"We''re in analysis paralysis. Pick one of the top two, tell me how to undo it if it''s wrong, and start."'
+  related: [satisficing, timebox, choice-overload]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 46, y: 76}
+      - {p: loop, x: 46, y: 90, r: 38, start: -60, sweep: 290, tone: muted, anim: {preset: spin, L: 5}}
+      - {p: doc, x: 118, y: 100, w: 40, h: 50}
+      - {p: doc, x: 128, y: 84, w: 40, h: 50, anim: {preset: fadein, at: 0.15}}
+      - {p: doc, x: 138, y: 68, w: 40, h: 50, anim: {preset: fadein, at: 0.3}}
+      - {p: doc, x: 148, y: 52, w: 40, h: 50, anim: {preset: fadein, at: 0.45}}
+      - {p: doc, x: 158, y: 36, w: 40, h: 50, anim: {preset: fadein, at: 0.6}}
+      - {p: box, x: 238, y: 76, w: 86, h: 36, fill: none, stroke: muted, dashed: true, label: "decision", size: 11, text_tone: muted}
+      - {p: text, x: 281, y: 134, label: "week 5", tone: red, size: 11, anchor: middle, weight: 700}
+
+- id: back-of-the-envelope-estimate
+  term: back-of-the-envelope estimate
+  def: A rough calculation with rounded numbers, just accurate enough to see whether an idea is sensible.
+  scenario: 'A million users, ten photos each, 2 MB a photo: about 20 TB. In thirty seconds everyone knows it won''t fit on one disk.'
+  long: Round everything, multiply it out quickly, and see roughly how big the answer is before doing any careful work.
+  prompt: '"Give me a back-of-the-envelope estimate of storage per year. Round hard, and show the three numbers you multiplied."'
+  related: [order-of-magnitude, sanity-check, first-principles]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 40, y: 18, w: 260, h: 134, fill: white}
+      - {p: path, d: "M40 24 L170 76 L300 24", tone: line}
+      - {p: text, x: 170, y: 96, label: "1M users × 10 photos × 2 MB", tone: ink, size: 13, anchor: middle, anim: {preset: fadein, at: 0.1}}
+      - {p: text, x: 170, y: 130, label: "≈ 20 TB", tone: accent, size: 22, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.45}}

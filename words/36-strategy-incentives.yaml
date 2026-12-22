@@ -1,0 +1,721 @@
+category: "Strategy & incentives"
+words:
+
+- id: goodharts-law
+  term: Goodhart's law
+  def: When a measure becomes a target, people work on the number itself and it stops telling you anything useful.
+  scenario: Support is rewarded for closing tickets fast. Average time drops by half, because agents now close tickets before the problem is solved.
+  long: Once you reward people for a number, they will push the number up in ways you didn't want, so it no longer shows what you cared about.
+  prompt: '"Don''t aim for 90% coverage, that invites Goodhart''s law. Tell me which untested code would hurt most if it broke."'
+  contrast: "<b>vs perverse incentive:</b> a perverse incentive is a reward that causes harm. This is about the measurement losing its meaning."
+  related: [proxy-metric, perverse-incentive, reward-hacking]
+  source: Charles Goodhart (1975); common wording by Marilyn Strathern (1997)
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: path, d: "M24 148 L24 14 M24 148 L322 148", tone: line}
+      - {p: line, x: 150, y: 16, x2: 150, y2: 148, tone: muted, dashed: true}
+      - {p: text, x: 156, y: 26, label: "becomes a target", tone: muted, size: 10}
+      - {p: path, d: "M28 104 L150 92 C200 86 220 44 314 38", tone: accent, sw: 4}
+      - {p: path, d: "M28 112 L150 100 C200 100 230 134 314 138", tone: red, sw: 4}
+      - {p: text, x: 314, y: 76, label: "tickets closed", tone: accent, size: 11, anchor: end}
+      - {p: text, x: 314, y: 100, label: "problems solved", tone: red, size: 11, anchor: end}
+      - {p: dot, x: 0, y: 0, r: 7, tone: accent, anim: {preset: follow, d: "M28 104 L150 92 C200 86 220 44 314 38", at: [2, 80]}}
+      - {p: dot, x: 0, y: 0, r: 7, tone: red, anim: {preset: follow, d: "M28 112 L150 100 C200 100 230 134 314 138", at: [2, 80]}}
+
+- id: perverse-incentive
+  term: perverse incentive (cobra effect)
+  def: A reward that ends up encouraging the very thing it was meant to stop.
+  scenario: In the well-known story, a city pays for every dead cobra. People start breeding cobras to collect the money.
+  long: Check whether someone could earn the reward by making the problem worse, because if they can, some will.
+  prompt: '"We plan to pay a bonus per bug found. What perverse incentives does that create, and how would someone game it?"'
+  related: [goodharts-law, second-order-effect, moral-hazard]
+  source: The cobra story is often told, but historians doubt it happened; name from Horst Siebert (2001)
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: a, x: 10, y: 60, w: 92, h: 46, label: "pay per\ndead snake", tone: accent, stroke: accent}
+      - {id: b, x: 126, y: 60, w: 88, h: 46, label: "people\nbreed them"}
+      - {id: c, x: 238, y: 60, w: 92, h: 46, label: "more\nsnakes", tone: red, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1, tone: red}
+    notes:
+      - {x: 56, y: 44, text: "want: fewer", anchor: middle, tone: accent}
+      - {x: 284, y: 44, text: "got: more", anchor: middle, tone: red, weight: 700}
+
+- id: switching-cost
+  term: switching cost
+  def: The money, time and trouble it takes to move from one product or approach to another.
+  scenario: The other email tool is cheaper, but moving means exporting nine years of mail and retraining two hundred people. They stay.
+  long: Count what it takes to change over, not only the price difference between the old one and the new one.
+  prompt: '"Compare these two databases, and include the switching cost: data migration, rewritten queries and team training."'
+  related: [vendor-lock-in, moat, optionality]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 10, y: 60, x2: 110, y2: 60, tone: ink, sw: 4}
+      - {p: line, x: 230, y: 60, x2: 330, y2: 60, tone: ink, sw: 4}
+      - {p: path, d: "M110 60 L110 150 L230 150 L230 60", tone: ink, sw: 2}
+      - {p: person, x: 82, y: 20, tone: accent}
+      - {p: text, x: 40, y: 82, label: "old tool", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 284, y: 82, label: "cheaper tool", tone: green, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 90, label: "move the data", tone: red, size: 11, anchor: middle, anim: {preset: fadein, at: 0.1}}
+      - {p: text, x: 170, y: 112, label: "retrain people", tone: red, size: 11, anchor: middle, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 170, y: 134, label: "fix what breaks", tone: red, size: 11, anchor: middle, anim: {preset: fadein, at: 0.4}}
+
+- id: vendor-lock-in
+  term: vendor lock-in
+  def: Depending on one supplier so heavily that leaving would be painful, which lets them set the terms.
+  scenario: Every workflow uses features only this cloud has. When the price goes up 40%, there is nothing to do but pay.
+  long: We've built on so many of their special features that we can't leave, and they know it.
+  prompt: '"Which parts of this design cause vendor lock-in? Put those behind an interface we own, and leave the rest as is."'
+  related: [switching-cost, optionality, adapter-pattern]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 26, y: 46, w: 110, h: 76, fill: accent, stroke: accent, label: "our app", size: 13}
+      - {p: box, x: 204, y: 46, w: 110, h: 76, fill: ink, label: "one vendor", size: 13}
+      - {p: path, d: "M136 62 L204 62 M136 84 L204 84 M136 106 L204 106", tone: ink, sw: 3}
+      - {p: lock, x: 170, y: 80, tone: red, anim: {preset: shake}}
+      - {p: text, x: 259, y: 34, label: "price +40%", tone: red, size: 12, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 170, y: 148, label: "too tied in to leave", tone: muted, size: 10, anchor: middle}
+
+- id: network-effect
+  term: network effect
+  def: When each new user makes the product more useful for everyone already using it.
+  scenario: The first person with a phone had nobody to call. The millionth could call everyone.
+  long: It gets better for all of us every time another person joins, so the biggest one tends to keep growing.
+  prompt: '"Does this feature create a network effect, or is it just as useful alone? If alone, how could sharing make it better?"'
+  contrast: "<b>vs economies of scale:</b> there, more customers make each unit cheaper to produce. Here, more users make the product itself better."
+  related: [flywheel, moat, economies-of-scale]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: line, x: 30, y: 70, x2: 70, y2: 70, tone: accent}
+      - {p: path, d: "M30 70 h0.1 M70 70 h0.1", tone: ink, sw: 14}
+      - {p: text, x: 50, y: 142, label: "1 link", tone: muted, anchor: middle}
+      - {p: group, anim: {preset: fadein, at: 0.12}, els: [{p: path, d: "M126 50 L178 50 L178 94 L126 94 Z M126 50 L178 94 M178 50 L126 94", tone: accent}, {p: path, d: "M126 50 h0.1 M178 50 h0.1 M178 94 h0.1 M126 94 h0.1", tone: ink, sw: 14}, {p: text, x: 152, y: 142, label: "6 links", tone: muted, anchor: middle}]}
+      - {p: group, anim: {preset: fadein, at: 0.32}, els: [{p: path, d: "M280 24 L320 47 L320 93 L280 116 L240 93 L240 47 Z M280 24 L320 93 L240 93 Z M320 47 L280 116 L240 47 Z M280 24 L280 116 M240 47 L320 93 M320 47 L240 93", tone: accent}, {p: path, d: "M280 24 h0.1 M320 47 h0.1 M320 93 h0.1 M280 116 h0.1 M240 93 h0.1 M240 47 h0.1", tone: ink, sw: 14}, {p: text, x: 280, y: 142, label: "15 links", tone: accent, anchor: middle, weight: 700}]}
+
+- id: moat
+  term: moat
+  def: A lasting advantage that makes it hard for competitors to copy you or take your customers.
+  scenario: Anyone can build the same app in a month. Nobody else has the ten years of repair records behind it.
+  long: What do we have that a well-funded rival couldn't simply copy next year?
+  prompt: '"What''s the moat here? Assume a competitor can copy every feature in three months, and tell me what they still wouldn''t have."'
+  related: [switching-cost, network-effect, commoditization]
+  source: Popularised by Warren Buffett
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M126 108 L126 48 L138 48 L138 58 L150 58 L150 48 L162 48 L162 58 L178 58 L178 48 L190 48 L190 58 L202 58 L202 48 L214 48 L214 108 Z", fill: accent, tone: accent}
+      - {p: path, d: "M160 108 L160 88 C160 76 180 76 180 88 L180 108", fill: white, tone: accent}
+      - {p: path, d: "M66 118 C90 106 110 130 134 118 C158 106 182 130 206 118 C230 106 250 130 274 118", tone: accent, sw: 5, anim: {preset: pulse}}
+      - {p: path, d: "M66 134 C90 122 110 146 134 134 C158 122 182 146 206 134 C230 122 250 146 274 134", tone: accent, sw: 5, anim: {preset: pulse, delay: 0.5}}
+      - {p: person, x: 34, y: 88, tone: red}
+      - {p: person, x: 306, y: 88, tone: red}
+      - {p: text, x: 170, y: 34, label: "10 years of records", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 34, y: 76, label: "rival", tone: red, size: 10, anchor: middle}
+
+- id: flywheel
+  term: flywheel
+  def: A loop where each success makes the next one easier, so the whole thing gradually speeds up by itself.
+  scenario: More sellers bring more choice. More choice brings more buyers. More buyers bring more sellers.
+  long: Each part feeds the next, so the first pushes are hard but it gets easier and faster as it goes around.
+  prompt: '"Sketch the flywheel for this product, and tell me which step is weakest and slowing the rest down."'
+  contrast: "<b>vs feedback loop:</b> any cycle, good or bad, is a feedback loop. This is the deliberate, helpful kind you build a business on."
+  related: [feedback-loop, network-effect, leverage-point]
+  source: Jim Collins, Good to Great (2001)
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: loop, x: 170, y: 90, r: 58, start: -80, sweep: 330, tone: accent, sw: 6, head_size: 16}
+      - {p: group, anim: {preset: spin, L: 3}, els: [{p: ring, x: 170, y: 90, r: 34, tone: ink, sw: 4}, {p: path, d: "M170 56 L170 124 M136 90 L204 90", tone: ink, sw: 3}]}
+      - {p: text, x: 170, y: 18, label: "more sellers", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 242, y: 118, label: "more choice", tone: ink, size: 11}
+      - {p: text, x: 100, y: 118, label: "more buyers", tone: ink, size: 11, anchor: end}
+
+- id: principal-agent-problem
+  term: principal–agent problem
+  def: Trouble that arises when someone acts on your behalf but is rewarded for something different from what you want.
+  scenario: The house agent earns almost the same fee whether it sells for 300,000 or 310,000, so she urges you to take the first offer.
+  long: The person doing this for me gains from something other than what I want, so expect them to lean that way.
+  prompt: '"Look for principal-agent problems in this contract: where does the supplier earn more by doing something that''s worse for us?"'
+  related: [perverse-incentive, moral-hazard, conflict-of-interest]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: person, x: 170, y: 56, tone: ink}
+      - {p: text, x: 170, y: 112, label: "acts for you", tone: muted, size: 10, anchor: middle}
+      - {p: person, x: 40, y: 56, tone: accent}
+      - {p: text, x: 40, y: 112, label: "you", tone: accent, size: 10, anchor: middle}
+      - {p: line, x: 62, y: 80, x2: 146, y2: 80, tone: muted, dashed: true}
+      - {p: path, d: "M192 70 L236 42", tone: accent, head: true}
+      - {p: path, d: "M192 86 L236 116", tone: red, sw: 4, head: true, anim: {preset: pulse}}
+      - {p: box, x: 242, y: 20, w: 90, h: 38, fill: accent, stroke: accent, label: "best price", size: 11}
+      - {p: box, x: 242, y: 100, w: 90, h: 38, fill: red, stroke: red, label: "quick fee", size: 11}
+      - {p: text, x: 287, y: 72, label: "what you want", tone: accent, size: 9, anchor: middle}
+      - {p: text, x: 287, y: 152, label: "what pays them", tone: red, size: 9, anchor: middle}
+
+- id: externality
+  term: externality
+  def: A cost or benefit that lands on someone who had no part in the decision.
+  scenario: One team saves a day by skipping the API docs. Five other teams each lose half a day working it out.
+  long: Your choice looks cheap to you because other people are paying part of the price; count their share too.
+  prompt: '"What externalities does this shortcut have? List what other teams or our users will pay for it, in hours."'
+  related: [tragedy-of-the-commons, second-order-effect, technical-debt]
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: a, x: 12, y: 62, w: 104, h: 50, label: "one team\nsaves a day", tone: green, stroke: green}
+      - {id: b, x: 214, y: 8, w: 116, h: 36, label: "team B: -4 h", tone: red, anim: {preset: pop}}
+      - {id: c, x: 214, y: 68, w: 116, h: 36, label: "team C: -4 h", tone: red, anim: {preset: pop}}
+      - {id: d, x: 214, y: 128, w: 116, h: 36, label: "team D: -4 h", tone: red, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1, tone: red}
+      - {from: a, to: c, dots: 1, step: 1, tone: red}
+      - {from: a, to: d, dots: 1, step: 1, tone: red}
+    notes:
+      - {x: 64, y: 134, text: "nobody asked them", anchor: middle}
+
+- id: tragedy-of-the-commons
+  term: tragedy of the commons
+  def: A shared resource gets used up because each person gains by taking more and nobody pays for the damage.
+  scenario: Every team runs its heavy jobs on the shared test server. Each job is reasonable on its own, and the server is now useless to everyone.
+  long: It belongs to everyone, so everybody takes a bit too much and nobody looks after it; we need limits or an owner.
+  prompt: '"Our shared CI runners are a tragedy of the commons. Propose fair limits per team and a way to show who uses what."'
+  related: [externality, free-rider-problem, rate-limiting]
+  source: Garrett Hardin, Science (1968); Elinor Ostrom later showed that communities can manage shared resources well
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: box, x: 90, y: 58, w: 160, h: 62, fill: white}
+      - {p: box, x: 90, y: 58, w: 160, h: 62, fill: green, stroke: green, anim: {preset: fadeout, at: 0.2, fade: 45}}
+      - {p: text, x: 170, y: 94, label: "shared server", tone: ink, size: 12, anchor: middle}
+      - {p: person, x: 40, y: 12}
+      - {p: person, x: 300, y: 12}
+      - {p: person, x: 40, y: 118}
+      - {p: person, x: 300, y: 118}
+      - {p: path, d: "M92 62 L58 42 M248 62 L282 42 M92 116 L58 134 M248 116 L282 134", tone: ink, head: true, anim: {preset: blink}}
+      - {p: text, x: 170, y: 146, label: "used up", tone: red, size: 13, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.6}}
+
+- id: zero-sum-vs-positive-sum
+  term: zero-sum vs positive-sum
+  def: In a zero-sum situation one side's gain is the other's loss; in a positive-sum one, both can come out ahead.
+  scenario: Splitting a fixed budget, every extra coin for design comes out of engineering. Sharing one component library saves both teams time.
+  long: Check whether we're fighting over a fixed amount, or whether there's a way to make the total bigger for both of us.
+  prompt: '"I''ve been treating this negotiation as zero-sum. Suggest three trades that would leave both teams better off."'
+  contrast: "<b>Zero-sum:</b> dividing a pie. <b>Positive-sum:</b> baking a bigger one."
+  related: [prisoners-dilemma, interests-vs-positions, trade-off]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "fixed pie"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 40, y: 60, w: 260, h: 70, fill: accent, stroke: accent}
+          - {p: box, x: 180, y: 60, w: 120, h: 70, fill: red, stroke: red, label: "them", size: 24}
+          - {p: text, x: 106, y: 104, label: "us", tone: ink, size: 24, anchor: middle}
+          - {p: path, d: "M150 156 L210 156", tone: ink, sw: 5, head: true, anim: {preset: blink}}
+          - {p: text, x: 170, y: 190, label: "I win, you lose", tone: muted, size: 20, anchor: middle}
+      - kind: scene
+        title: "bigger pie"
+        h: 200
+        L: 6
+        els:
+          - {p: box, x: 30, y: 50, w: 136, h: 90, fill: accent, stroke: accent, label: "us", size: 24, anim: {preset: rise}}
+          - {p: box, x: 174, y: 50, w: 136, h: 90, fill: green, stroke: green, label: "them", size: 24, anim: {preset: rise}}
+          - {p: text, x: 170, y: 180, label: "both gain", tone: accent, size: 20, anchor: middle}
+
+- id: prisoners-dilemma
+  term: prisoner's dilemma
+  def: A situation where each side does best by looking after itself, yet both end up worse off than if they had cooperated.
+  scenario: Two teams could both slow down to fix their shared library. Each fears the other will race ahead, so both keep patching around it.
+  long: We'd both be better off cooperating, but neither trusts the other to, so we need a way to make it safe.
+  prompt: '"This looks like a prisoner''s dilemma between two teams. What agreement would make cooperating the safe choice for both?"'
+  related: [zero-sum-vs-positive-sum, free-rider-problem, working-agreement]
+  source: Merrill Flood and Melvin Dresher (1950); named by Albert Tucker
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: text, x: 146, y: 18, label: "B helps", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 262, y: 18, label: "B doesn't", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 80, y: 60, label: "A helps", tone: muted, size: 10, anchor: end}
+      - {p: text, x: 80, y: 134, label: "A doesn't", tone: muted, size: 10, anchor: end}
+      - {p: box, x: 92, y: 26, w: 108, h: 62, fill: green, stroke: green, label: "both do well", size: 11}
+      - {p: box, x: 208, y: 26, w: 108, h: 62, stroke: muted, label: "A loses out", size: 11}
+      - {p: box, x: 92, y: 98, w: 108, h: 62, stroke: muted, label: "B loses out", size: 11}
+      - {p: box, x: 208, y: 98, w: 108, h: 62, fill: red, stroke: red, label: "both do badly", size: 11, anim: {preset: pulse}}
+      - {p: text, x: 262, y: 174, label: "where it ends up", tone: red, size: 10, anchor: middle}
+
+- id: free-rider-problem
+  term: free rider problem
+  def: When people can enjoy something without helping to pay for it, many don't help, and it may never get enough support.
+  scenario: Hundreds of companies depend on one small open-source library. Two of them have ever paid for its upkeep.
+  long: Everyone benefits whether they chip in or not, so most won't; find a way to make contributing worth it.
+  prompt: '"Our shared component library has a free rider problem. How do we get the teams using it to help maintain it?"'
+  related: [tragedy-of-the-commons, externality, principal-agent-problem]
+  source: Mancur Olson, The Logic of Collective Action (1965)
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: line, x: 10, y: 140, x2: 330, y2: 140, tone: line}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [50, 14, 0], [100, 0, 0]]}, els: [{p: box, x: 128, y: 90, w: 184, h: 34, fill: white}, {p: dot, x: 156, y: 130, r: 9, tone: ink}, {p: dot, x: 284, y: 130, r: 9, tone: ink}, {p: person, x: 158, y: 50, tone: muted}, {p: person, x: 196, y: 50, tone: muted}, {p: person, x: 234, y: 50, tone: muted}, {p: person, x: 272, y: 50, tone: muted}, {p: person, x: 92, y: 100, tone: accent}, {p: line, x: 100, y: 116, x2: 128, y2: 108, tone: accent, sw: 3}]}
+      - {p: text, x: 86, y: 160, label: "pushes", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 216, y: 34, label: "just along for the ride", tone: muted, size: 11, anchor: middle}
+
+- id: moral-hazard
+  term: moral hazard
+  def: Taking bigger risks because someone else will pay if it goes wrong.
+  scenario: The product team ships whatever it likes on Friday evening. A different team gets woken up when it breaks.
+  long: They're careless because they never feel the consequences, so connect the risk to the people taking it.
+  prompt: '"Our release process has a moral hazard: whoever deploys is never on call. Propose a fair change."'
+  contrast: "<b>vs adverse selection:</b> adverse selection is about who signs up in the first place. This is about how people behave once they're covered."
+  related: [skin-in-the-game, adverse-selection, perverse-incentive]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 60, y: 60, tone: accent}
+      - {p: box, x: 16, y: 16, w: 118, h: 32, fill: accent, stroke: accent, label: "ship it, it's Friday"}
+      - {p: path, d: "M84 82 C140 40 200 40 250 72", tone: red, sw: 3, head: true}
+      - {p: person, x: 280, y: 78, tone: red, anim: {preset: shake}}
+      - {p: text, x: 280, y: 58, label: "3 a.m.", tone: red, size: 12, anchor: middle, weight: 800}
+      - {p: text, x: 60, y: 122, label: "takes the risk", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 280, y: 138, label: "pays for it", tone: red, size: 10, anchor: middle}
+
+- id: skin-in-the-game
+  term: skin in the game
+  def: Having something of your own to lose if your decision turns out badly.
+  scenario: The consultant who suggested the rewrite offers to run it for its first year. People take the suggestion more seriously.
+  long: Make sure the person giving the advice also shares the result, good or bad.
+  prompt: '"For each recommendation in this report, tell me whether its author has skin in the game or loses nothing if it fails."'
+  related: [moral-hazard, principal-agent-problem, directly-responsible-individual]
+  source: Older saying of unknown origin; explored in Nassim Nicholas Taleb, Skin in the Game (2018)
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "from the shore"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 60, tone: muted}
+          - {p: line, x: 20, y: 102, x2: 100, y2: 102, tone: ink, sw: 5}
+          - {p: text, x: 60, y: 40, label: "\"go!\"", tone: muted, size: 22, anchor: middle}
+          - {p: path, d: "M160 120 L300 120 L280 150 L180 150 Z", fill: white, tone: ink, sw: 4}
+          - {p: path, d: "M20 158 C60 146 90 170 130 158 C170 146 200 170 240 158 C280 146 300 170 330 158", tone: accent, sw: 5}
+      - kind: scene
+        title: "in the boat"
+        h: 200
+        L: 4
+        els:
+          - {p: group, anim: {preset: swing, pivot: [180, 150], deg: 4}, els: [{p: person, x: 180, y: 76, tone: accent}, {p: text, x: 180, y: 56, label: "\"go!\"", tone: accent, size: 22, anchor: middle}, {p: path, d: "M110 116 L250 116 L230 150 L130 150 Z", fill: accent, tone: accent, sw: 4}]}
+          - {p: path, d: "M20 158 C60 146 90 170 130 158 C170 146 200 170 240 158 C280 146 300 170 330 158", tone: accent, sw: 5}
+
+- id: information-asymmetry
+  term: information asymmetry
+  def: When one side of a deal or decision knows something important that the other side doesn't.
+  scenario: The seller knows the used car was in a flood. The buyer only sees that it's shiny.
+  long: They know something about this that we don't, so ask for proof or a guarantee before relying on it.
+  prompt: '"Where''s the information asymmetry in this vendor deal? Write the questions that would surface what they know and we don''t."'
+  related: [adverse-selection, principal-agent-problem, open-question]
+  source: George Akerlof, "The Market for Lemons" (1970)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: person, x: 40, y: 92}
+      - {p: person, x: 300, y: 92, tone: accent}
+      - {p: path, d: "M112 126 L118 108 L142 104 L156 88 L196 88 L212 106 L230 110 L232 126 Z", fill: white, tone: ink}
+      - {p: dot, x: 138, y: 128, r: 9, tone: ink}
+      - {p: dot, x: 206, y: 128, r: 9, tone: ink}
+      - {p: thought, x: 8, y: 14, w: 112, h: 58, tail: [40, 84]}
+      - {p: text, x: 64, y: 47, label: "it was flooded", tone: red, size: 11, anchor: middle}
+      - {p: thought, x: 222, y: 14, w: 110, h: 58, tail: [300, 84], tone: accent}
+      - {p: text, x: 277, y: 47, label: "so shiny!", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 40, y: 150, label: "seller", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 300, y: 150, label: "buyer", tone: muted, size: 10, anchor: middle}
+
+- id: adverse-selection
+  term: adverse selection
+  def: When an offer attracts mostly the people who are worst for whoever is making it.
+  scenario: A flat-price plan with unlimited storage signs up everyone with huge archives. Light users stay on the free tier.
+  long: Think about who will actually take this deal, because it may appeal most to the customers who cost us the most.
+  prompt: '"Would an unlimited plan cause adverse selection? Estimate which users would switch to it and what they''d cost us."'
+  related: [moral-hazard, information-asymmetry, selection-bias]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 204, y: 34, w: 122, h: 92, fill: accent, stroke: accent}
+      - {p: text, x: 265, y: 26, label: "unlimited plan", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: dot, x: 40, y: 46, r: 6, tone: green}
+      - {p: dot, x: 72, y: 66, r: 6, tone: green}
+      - {p: dot, x: 34, y: 88, r: 6, tone: green}
+      - {p: dot, x: 78, y: 108, r: 6, tone: green}
+      - {p: text, x: 58, y: 148, label: "light users stay out", tone: green, size: 10, anchor: middle}
+      - {p: group, anim: {preset: keys, frames: [[0, -120, 0], [10, -120, 0], [45, 0, 0], [100, 0, 0]]}, els: [{p: dot, x: 236, y: 62, r: 17, tone: red}, {p: dot, x: 288, y: 74, r: 20, tone: red}, {p: dot, x: 248, y: 102, r: 16, tone: red}]}
+      - {p: text, x: 265, y: 148, label: "the costly ones join", tone: red, size: 10, anchor: middle}
+
+- id: commoditization
+  term: commoditization
+  def: When products become so alike that buyers choose only on price.
+  scenario: Five years ago only one company could do live captions. Now every phone has it, and nobody pays extra for it.
+  long: What used to be special is now the same everywhere, so we can't charge more for it or win because of it.
+  prompt: '"Which of our features are being commoditized? For those, suggest buying the cheap option instead of building our own."'
+  related: [moat, differentiation, build-vs-buy]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: "then: special"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M170 30 L188 78 L238 80 L198 110 L212 158 L170 130 L128 158 L142 110 L102 80 L152 78 Z", fill: accent, tone: accent, sw: 4, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 190, label: "high price", tone: accent, size: 22, anchor: middle}
+      - kind: scene
+        title: "now: all the same"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 30, y: 60, w: 60, h: 70, fill: muted, stroke: line}
+          - {p: box, x: 104, y: 60, w: 60, h: 70, fill: muted, stroke: line}
+          - {p: box, x: 178, y: 60, w: 60, h: 70, fill: muted, stroke: line}
+          - {p: box, x: 252, y: 60, w: 60, h: 70, fill: muted, stroke: line}
+          - {p: text, x: 170, y: 190, label: "cheapest wins", tone: muted, size: 22, anchor: middle}
+
+- id: differentiation
+  term: differentiation
+  def: The things that make your product clearly unlike the others, in a way buyers care about.
+  scenario: Every other timer app has more features. This one works with gloves on, and every kitchen in town uses it.
+  long: Give people a clear reason to choose this one that they can't get anywhere else.
+  prompt: '"Compare our tool with the top three alternatives. What''s our real differentiation, and would a buyer pay for it?"'
+  related: [positioning, value-proposition, commoditization]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: path, d: "M50 50 h0.1 M50 90 h0.1 M50 130 h0.1 M100 50 h0.1 M100 90 h0.1 M100 130 h0.1 M150 50 h0.1 M150 130 h0.1 M200 50 h0.1 M200 90 h0.1 M200 130 h0.1", tone: line, sw: 26}
+      - {p: box, x: 134, y: 74, w: 32, h: 32, fill: "#2563eb", stroke: accent, anim: {preset: pulse}}
+      - {p: path, d: "M170 90 C200 72 216 72 232 80", tone: accent, head: true}
+      - {p: text, x: 238, y: 80, label: "works with", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 238, y: 96, label: "gloves on", tone: accent, size: 12, weight: 700}
+
+- id: value-proposition
+  term: value proposition
+  def: A plain statement of who a product is for, what it does for them and why it beats what they use now.
+  scenario: 'The home page used to say "next-generation synergy platform". Now it says, "Get paid the day you send the invoice."'
+  long: Say in one sentence what the customer gets and why that's better than what they do today.
+  prompt: '"Write our value proposition in one sentence: for whom, what they get, and why it''s better than a spreadsheet."'
+  related: [positioning, elevator-pitch, jobs-to-be-done]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: window, x: 40, y: 14, w: 260, h: 142}
+      - {p: text, x: 170, y: 62, label: "next-generation platform", tone: muted, size: 13, anchor: middle}
+      - {p: line, x: 84, y: 58, x2: 256, y2: 58, tone: red, sw: 2}
+      - {p: text, x: 170, y: 98, label: "Get paid the day", tone: accent, size: 18, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 170, y: 122, label: "you send the invoice", tone: accent, size: 18, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.2}}
+
+- id: positioning
+  term: positioning
+  def: Choosing how you want people to think of your product compared with the alternatives.
+  scenario: Sold as a "cheap database", it loses. Sold as "the database for phones that go offline", the same product wins every deal.
+  long: Decide what we want to be known for and against which alternatives, and describe it that way everywhere.
+  prompt: '"Suggest three ways to position this tool: what category it''s in, who it''s for, and what they''d use instead."'
+  contrast: "<b>vs differentiation:</b> differentiation is what's truly unlike the others. This is the place you choose to hold in people's minds."
+  related: [differentiation, value-proposition, framing]
+  source: Al Ries and Jack Trout, Positioning (1981)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M170 14 L170 158 M24 88 L316 88", tone: line}
+      - {p: text, x: 24, y: 80, label: "online", tone: muted, size: 10}
+      - {p: text, x: 316, y: 80, label: "offline", tone: muted, size: 10, anchor: end}
+      - {p: text, x: 178, y: 24, label: "big", tone: muted, size: 10}
+      - {p: text, x: 178, y: 156, label: "small", tone: muted, size: 10}
+      - {p: path, d: "M60 40 h0.1 M96 52 h0.1 M130 36 h0.1 M80 110 h0.1 M122 124 h0.1 M210 46 h0.1", tone: muted, sw: 14}
+      - {p: dot, x: 262, y: 126, r: 11, tone: accent, anim: {preset: keys, frames: [[0, -162, -30], [15, -162, -30], [45, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 262, y: 154, label: "nobody else here", tone: accent, size: 10, anchor: middle, weight: 700}
+
+- id: market-segment
+  term: market segment
+  def: A group of customers with similar needs that you can design for and speak to together.
+  scenario: '"Restaurants" was too broad. Food trucks, hotel kitchens and school canteens each needed a different ordering screen.'
+  long: Split the customers into groups who want the same kind of thing, and treat each group differently.
+  prompt: '"Split our users into three segments by how they use the product, and tell me what each one would pay for."'
+  contrast: "<b>vs persona:</b> a persona is one made-up typical person. This is a whole group of real customers."
+  related: [persona, beachhead, cohort-analysis]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: ring, x: 66, y: 74, r: 48, tone: accent, dashed: true}
+      - {p: ring, x: 170, y: 74, r: 48, tone: green, dashed: true}
+      - {p: ring, x: 274, y: 74, r: 48, tone: red, dashed: true}
+      - {p: path, d: "M50 60 h0.1 M78 54 h0.1 M60 90 h0.1 M88 84 h0.1", tone: accent, sw: 14}
+      - {p: path, d: "M154 60 h0.1 M182 54 h0.1 M164 90 h0.1 M192 84 h0.1", tone: green, sw: 14}
+      - {p: path, d: "M258 60 h0.1 M286 54 h0.1 M268 90 h0.1 M296 84 h0.1", tone: red, sw: 14}
+      - {p: text, x: 66, y: 146, label: "food trucks", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 146, label: "hotels", tone: green, size: 11, anchor: middle}
+      - {p: text, x: 274, y: 146, label: "schools", tone: red, size: 11, anchor: middle}
+
+- id: beachhead
+  term: beachhead market
+  def: One small group of customers you win completely first, then use as a base to reach the next group.
+  scenario: Instead of selling to every clinic, they sign up all the dentists in one city. The next city's dentists have already heard of them.
+  long: Start with one small group where we can be the obvious choice, and spread out from there.
+  prompt: '"Pick a beachhead for this product: the smallest group with the most urgent need who all talk to each other."'
+  related: [market-segment, crossing-the-chasm, vertical-slice]
+  source: Military term, applied to markets by Geoffrey Moore, Crossing the Chasm (1991)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: path, d: "M150 14 C120 50 118 110 146 156 L330 156 L330 14 Z", fill: muted, tone: line}
+      - {p: path, d: "M20 96 L112 88", tone: accent, sw: 4, head: true}
+      - {p: dot, x: 146, y: 86, r: 18, tone: accent}
+      - {p: ring, x: 146, y: 86, r: 18, tone: accent, sw: 3, anim: {preset: ripple}}
+      - {p: path, d: "M168 78 L216 54 M170 88 L226 90 M168 96 L216 126", tone: accent, dashed: true, head: true, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 60, y: 122, label: "dentists, one city", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: text, x: 226, y: 46, label: "next city", tone: ink, size: 10}
+      - {p: text, x: 236, y: 94, label: "doctors", tone: ink, size: 10}
+      - {p: text, x: 226, y: 136, label: "hospitals", tone: ink, size: 10}
+
+- id: product-market-fit
+  term: product-market fit
+  def: When a product meets a real need so well that customers keep using it and tell others.
+  scenario: For a year they begged people to try it. Then the servers started falling over because users kept inviting their friends.
+  long: We've made something people truly want, and you can tell because they come back without being pushed.
+  prompt: '"What evidence do we have of product-market fit? Look at retention and word of mouth, not sign-ups."'
+  related: [minimum-viable-product, vanity-metric, cohort-analysis]
+  source: Named by Andy Rachleff; popularised by Marc Andreessen (2007)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M190 40 L320 40 L320 130 L190 130 L190 106 C216 114 216 56 190 64 Z", fill: white, tone: ink}
+      - {p: text, x: 268, y: 90, label: "the need", tone: ink, size: 12, anchor: middle}
+      - {p: group, anim: {preset: keys, frames: [[0, -44, 0], [15, -44, 0], [40, 0, 0], [100, 0, 0]]}, els: [{p: path, d: "M60 40 L188 40 L188 64 C214 56 214 114 188 106 L188 130 L60 130 Z", fill: accent, tone: accent}, {p: text, x: 122, y: 90, label: "product", tone: ink, size: 12, anchor: middle}]}
+      - {p: text, x: 170, y: 154, label: "they come back and bring friends", tone: green, size: 11, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.45}}
+
+- id: crossing-the-chasm
+  term: crossing the chasm
+  def: The hard step from enthusiasts who love new things to ordinary customers who want something proven.
+  scenario: Tinkerers adored the first version, manual setup and all. Regular offices ask for references, training and someone to phone.
+  long: The early fans were easy; winning practical people takes a finished product and proof that it works for others like them.
+  prompt: '"Early adopters like this tool. List what a cautious IT manager would need before we can cross the chasm: docs, support, references."'
+  related: [beachhead, product-market-fit, social-proof]
+  source: Geoffrey Moore, Crossing the Chasm (1991)
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: path, d: "M14 140 C60 138 82 116 104 96 L104 140 Z", fill: accent, tone: accent}
+      - {p: path, d: "M150 140 L150 60 C174 24 220 24 250 66 C276 106 300 136 326 140 Z", fill: muted, tone: ink}
+      - {p: text, x: 60, y: 160, label: "fans", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 236, y: 160, label: "everyone else", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 127, y: 132, label: "gap", tone: red, size: 10, anchor: middle, weight: 700}
+      - {p: path, d: "M100 84 C108 52 126 40 146 48", tone: red, sw: 3, head: true, dashed: true, anim: {preset: blink}}
+
+- id: first-mover-advantage
+  term: first-mover advantage
+  def: The head start you may get from being first, such as customers, a known name or the best locations.
+  scenario: They launched first and everyone learned the idea from them. A year later a rival copied it, skipped their mistakes and overtook them.
+  long: Being early can help, but only if it gives us something the next company can't easily catch up on.
+  prompt: '"Is there a real first-mover advantage here, or could a fast follower learn from our mistakes? Argue both sides."'
+  related: [moat, network-effect, cost-of-delay]
+  art:
+    kind: motion
+    L: 5
+    rowh: 62
+    rows:
+      - {label: "first", tone: ink, frames: [[0, 0], [25, 0.4], [55, 0.62], [90, 0.78], [100, 0.78]], note: "pays for every mistake"}
+      - {label: "second", tone: accent, frames: [[0, 0], [25, 0], [55, 0.5], [90, 0.98], [100, 0.98]], note: "learns from them"}
+
+- id: marginal-cost
+  term: marginal cost
+  def: What it costs to make or serve one more, once everything is set up.
+  scenario: The first copy of the game cost two million to make. Each copy after that costs a few cents to deliver.
+  long: Ignore what we've already spent on setup, and tell me what one more customer or one more request adds to the bill.
+  prompt: '"What''s the marginal cost of one more user: storage, bandwidth and model calls? Leave out what we pay anyway."'
+  contrast: "<b>vs average cost:</b> average cost spreads the setup over every unit. This counts only the next one."
+  related: [economies-of-scale, sunk-cost-fallacy, amortized-cost]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: line, x: 16, y: 134, x2: 326, y2: 134, tone: line}
+      - {p: box, x: 26, y: 24, w: 74, h: 110, fill: muted, stroke: ink, label: "the first", size: 12}
+      - {p: box, x: 122, y: 122, w: 40, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.08}}
+      - {p: box, x: 172, y: 122, w: 40, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.18}}
+      - {p: box, x: 222, y: 122, w: 40, h: 12, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.28}}
+      - {p: box, x: 272, y: 122, w: 40, h: 12, fill: "#2563eb", stroke: accent, anim: {preset: fadein, at: 0.38}}
+      - {p: text, x: 292, y: 108, label: "one more", tone: accent, size: 11, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.38}}
+      - {p: text, x: 63, y: 154, label: "2 million", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 217, y: 154, label: "a few cents each", tone: accent, size: 10, anchor: middle}
+
+- id: economies-of-scale
+  term: economies of scale
+  def: When making more of something brings down the cost of each one.
+  scenario: Printing 100 posters costs three each. Printing 10,000 costs thirty cents each, because the setup is shared.
+  long: The setup cost gets spread over more units, so each one is cheaper the more we make.
+  prompt: '"Would one shared platform give us economies of scale, or just add coordination? Estimate the cost per team at 3 and at 12 teams."'
+  related: [marginal-cost, network-effect, batching]
+  art:
+    kind: chart
+    h: 160
+    values: [30, 17, 10, 6.5, 4.5, 3]
+    highlight: [5]
+    stagger: 0.25
+    labels:
+      - {i: 0, text: "100"}
+      - {i: 2, text: "1,000"}
+      - {i: 5, text: "10,000"}
+
+- id: comparative-advantage
+  term: comparative advantage
+  def: Each side should do the work it gives up the least to do, even if one side is better at everything.
+  scenario: The lead writes both better code and better docs than the junior. But an hour of docs costs the lead a feature, so the junior writes them.
+  long: Don't ask who's best at this; ask whose time is least wasted by doing it.
+  prompt: '"Split these tasks between me and you by comparative advantage: what should I do that you can''t, even if you''re faster at the rest?"'
+  related: [opportunity-cost, delegation, build-vs-buy]
+  source: David Ricardo (1817)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 164, y: 20, label: "code", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 274, y: 20, label: "docs", tone: muted, size: 11, anchor: middle}
+      - {p: person, x: 46, y: 32, tone: accent}
+      - {p: text, x: 76, y: 56, label: "lead", tone: accent}
+      - {p: box, x: 116, y: 32, w: 96, h: 40, fill: accent, stroke: accent, label: "10 an hour", anim: {preset: pulse}}
+      - {p: box, x: 226, y: 32, w: 96, h: 40, stroke: muted, label: "5 an hour"}
+      - {p: person, x: 46, y: 96, tone: green}
+      - {p: text, x: 76, y: 120, label: "junior", tone: green}
+      - {p: box, x: 116, y: 96, w: 96, h: 40, stroke: muted, label: "2 an hour"}
+      - {p: box, x: 226, y: 96, w: 96, h: 40, fill: green, stroke: green, label: "4 an hour", anim: {preset: pulse}}
+      - {p: text, x: 220, y: 160, label: "give up the least", tone: ink, size: 11, anchor: middle, weight: 700}
+
+- id: supply-and-demand
+  term: supply and demand
+  def: Prices tend to rise when many people want something scarce, and fall when there's plenty and few want it.
+  scenario: Everyone wants the big meeting room at ten. Nobody wants it at four. Charge points for it and the bookings spread out.
+  long: Look at how much there is and how many want it, because that's what pushes the price or the queue up or down.
+  prompt: '"Explain our GPU queue in terms of supply and demand, and suggest a pricing rule that would shift jobs to nights."'
+  related: [price-elasticity, commoditization, backpressure]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M40 14 L40 144 L316 144", tone: ink}
+      - {p: text, x: 34, y: 26, label: "price", tone: muted, size: 10, anchor: end}
+      - {p: text, x: 316, y: 162, label: "amount", tone: muted, size: 10, anchor: end}
+      - {p: path, d: "M64 30 C110 80 180 116 280 128", tone: accent, sw: 4}
+      - {p: path, d: "M64 128 C150 118 230 84 280 30", tone: green, sw: 4}
+      - {p: text, x: 80, y: 26, label: "buyers", tone: accent, size: 11}
+      - {p: text, x: 286, y: 40, label: "sellers", tone: green, size: 11}
+      - {p: dot, x: 168, y: 104, r: 8, tone: ink, anim: {preset: pulse}}
+      - {p: text, x: 168, y: 60, label: "they meet here", tone: ink, size: 10, anchor: middle}
+
+- id: price-elasticity
+  term: price elasticity
+  def: How strongly demand reacts when the price changes.
+  scenario: Raise the price of salt and people still buy it. Raise the price of one brand of soda and they pick another bottle.
+  long: Tell me how many customers we'd lose if we put the price up, because for some products it's almost none.
+  prompt: '"Estimate the price elasticity of our basic plan from the last two price changes. How many customers left each time?"'
+  related: [supply-and-demand, switching-cost, sensitivity-analysis]
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: "price up: they stay"
+        h: 200
+        L: 5
+        els:
+          - {p: text, x: 170, y: 50, label: "salt", tone: ink, size: 24, anchor: middle}
+          - {p: person, x: 70, y: 90}
+          - {p: person, x: 120, y: 90}
+          - {p: person, x: 170, y: 90}
+          - {p: person, x: 220, y: 90}
+          - {p: person, x: 270, y: 90}
+      - kind: scene
+        title: "price up: they leave"
+        h: 200
+        L: 5
+        els:
+          - {p: text, x: 170, y: 50, label: "soda", tone: ink, size: 24, anchor: middle}
+          - {p: person, x: 70, y: 90, tone: accent}
+          - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1], [20, 0, 0, 1], [50, 26, 0, 0.1], [90, 26, 0, 0.1], [100, 0, 0, 1]]}, els: [{p: person, x: 120, y: 90, tone: accent}, {p: person, x: 170, y: 90, tone: accent}, {p: person, x: 220, y: 90, tone: accent}, {p: person, x: 270, y: 90, tone: accent}]}
+
+- id: jevons-paradox
+  term: Jevons paradox
+  def: Making something more efficient can increase how much of it gets used in total, because it's now cheaper to use.
+  scenario: Each AI call now costs a tenth of what it did. The monthly bill has gone up, because every feature uses one.
+  long: Don't assume that making it cheaper will lower the total; people may simply use far more of it.
+  prompt: '"If we halve the cost per query, could the Jevons paradox raise our total bill? Model usage growing 2x and 5x."'
+  related: [second-order-effect, price-elasticity, feedback-loop]
+  source: William Stanley Jevons, The Coal Question (1865)
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: chart
+        title: "cost per call"
+        h: 200
+        values: [10, 7, 4, 2, 1]
+        tone: accent
+        L: 6
+      - kind: chart
+        title: "total bill"
+        h: 200
+        values: [3, 4, 6, 9, 12]
+        L: 6

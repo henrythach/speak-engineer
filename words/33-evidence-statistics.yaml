@@ -1,0 +1,743 @@
+category: "Evidence & statistics"
+words:
+
+- id: base-rate
+  term: base rate
+  def: How common something is in general, before you look at the details of one case.
+  scenario: An alarm for a rare break-in is 99% accurate. It just went off. Because break-ins hit one house in 10,000, it is still almost certainly a false alarm.
+  long: Before getting excited about this one signal, check how often this kind of thing happens at all.
+  prompt: '"What''s the base rate? Tell me how often this error appears on a normal day before we call today''s count a problem."'
+  related: [bayesian-updating, false-positive-vs-false-negative, reference-class-forecasting]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 14, y: 22, label: "all the alarms", tone: muted, size: 10}
+      - {p: path, d: "M20 44 h0.1 M44 44 h0.1 M68 44 h0.1 M92 44 h0.1 M116 44 h0.1 M140 44 h0.1 M20 68 h0.1 M44 68 h0.1 M68 68 h0.1 M92 68 h0.1 M116 68 h0.1 M140 68 h0.1 M20 92 h0.1 M44 92 h0.1 M68 92 h0.1 M92 92 h0.1 M116 92 h0.1 M140 92 h0.1 M20 116 h0.1 M44 116 h0.1 M68 116 h0.1 M92 116 h0.1 M116 116 h0.1 M140 116 h0.1 M20 140 h0.1 M44 140 h0.1 M68 140 h0.1 M92 140 h0.1 M116 140 h0.1", tone: line, sw: 14}
+      - {p: dot, x: 140, y: 140, r: 8, tone: red, anim: {preset: pulse}}
+      - {p: text, x: 182, y: 64, label: "false alarms:", tone: muted, size: 12}
+      - {p: text, x: 182, y: 82, label: "nearly all", tone: ink, size: 14, weight: 800}
+      - {p: text, x: 182, y: 124, label: "real break-ins:", tone: red, size: 12}
+      - {p: text, x: 182, y: 142, label: "very rare", tone: red, size: 14, weight: 800}
+
+- id: correlation-vs-causation
+  term: correlation vs causation
+  def: Correlation means two things move together; causation means one of them makes the other happen.
+  scenario: Users who turn on dark mode stay twice as long. Forcing dark mode on everyone changes nothing, because keen users were the ones who found the setting.
+  long: Just because these two numbers rise together doesn't mean one is causing the other; something else may be driving both.
+  prompt: '"You''ve shown correlation, not causation. What experiment would tell us whether the setting actually makes people stay?"'
+  contrast: "<b>Correlation:</b> they rise together. <b>Causation:</b> change one and the other changes because of it. Only an experiment, or something close to one, shows the second."
+  related: [confounder, control-group, counterfactual]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "move together"
+        h: 190
+        L: 4
+        els:
+          - {p: path, d: "M30 150 C90 140 110 90 170 86 C220 82 250 50 310 40", tone: accent, sw: 6}
+          - {p: path, d: "M30 170 C90 160 110 112 170 108 C220 104 250 74 310 64", tone: ink, sw: 6}
+      - kind: flow
+        title: "one makes the other"
+        h: 190
+        L: 2.4
+        nodes:
+          - {id: a, x: 20, y: 65, w: 100, h: 60, label: "A", size: 26, tone: accent, stroke: accent}
+          - {id: b, x: 220, y: 65, w: 100, h: 60, label: "B", size: 26}
+        edges:
+          - {from: a, to: b, dots: 1, tone: accent}
+
+- id: confounder
+  term: confounder (hidden third factor)
+  def: Something you didn't account for that affects both things you're comparing and makes them look connected.
+  scenario: Ice cream sales and drownings rise in the same weeks. Neither causes the other. It's summer.
+  long: Look for another cause sitting behind both numbers that explains why they seem linked.
+  prompt: '"Mobile users convert less, but check for confounders first: are they also newer, or on slower connections?"'
+  related: [correlation-vs-causation, simpsons-paradox, control-group]
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: s, x: 112, y: 12, w: 116, h: 42, label: "hot weather", tone: accent, stroke: accent}
+      - {id: a, x: 10, y: 112, w: 116, h: 42, label: "ice cream"}
+      - {id: b, x: 214, y: 112, w: 116, h: 42, label: "drownings"}
+    edges:
+      - {from: s, to: a, dots: 1, tone: accent, step: 1}
+      - {from: s, to: b, dots: 1, tone: accent, step: 1}
+      - {from: a, to: b, dashed: true, tone: muted, blocked: true}
+
+- id: sample-size
+  term: sample size
+  def: How many observations a result is based on; small ones swing wildly by luck alone.
+  scenario: Two out of three testers preferred the new menu. With 300 testers it came out dead even.
+  long: Tell me how many cases this is based on, because with only a few the result could easily be chance.
+  prompt: '"What''s the sample size behind that average? If it''s under 100 requests, say so and don''t draw a conclusion."'
+  related: [statistical-significance, confidence-interval, statistical-power]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "3 people"
+        h: 200
+        L: 3
+        els:
+          - {p: line, x: 20, y: 100, x2: 320, y2: 100, tone: muted, dashed: true}
+          - {p: path, d: "M20 100 L70 30 L120 160 L170 60 L220 164 L270 24 L320 140", tone: red, sw: 6}
+          - {p: text, x: 170, y: 198, label: "jumps around", tone: red, size: 20, anchor: middle}
+      - kind: scene
+        title: "300 people"
+        h: 200
+        L: 3
+        els:
+          - {p: line, x: 20, y: 100, x2: 320, y2: 100, tone: muted, dashed: true}
+          - {p: path, d: "M20 100 L70 92 L120 106 L170 97 L220 104 L270 96 L320 101", tone: accent, sw: 6}
+          - {p: text, x: 170, y: 198, label: "settles", tone: accent, size: 20, anchor: middle}
+
+- id: statistical-significance
+  term: statistical significance
+  def: A result that would be surprising if there were no real effect and only chance at work.
+  scenario: Version B got 5.2% and version A got 5.0%. A calculation shows that a gap this small turns up by luck about four times in ten, so nobody celebrates.
+  long: Check whether luck alone could easily have produced this difference before we treat it as real.
+  prompt: '"Is that difference statistically significant? Run the right test, give me the p-value, and say what it does and doesn''t tell us."'
+  contrast: "<b>vs effect size:</b> significance says the difference probably isn't luck. Effect size says whether it is big enough to care about."
+  related: [effect-size, null-hypothesis, p-hacking]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 134 C90 134 110 28 170 28 C230 28 250 134 320 134", tone: ink, sw: 3}
+      - {p: line, x: 14, y: 134, x2: 326, y2: 134, tone: line}
+      - {p: text, x: 170, y: 100, label: "what luck gives", tone: muted, size: 11, anchor: middle}
+      - {p: line, x: 262, y: 60, x2: 262, y2: 134, tone: accent, dashed: true}
+      - {p: dot, x: 300, y: 120, r: 8, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 296, y: 50, label: "surprising", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: dot, x: 196, y: 120, r: 6, tone: muted}
+      - {p: text, x: 196, y: 154, label: "could be luck", tone: muted, size: 10, anchor: middle}
+
+- id: effect-size
+  term: effect size
+  def: How big a difference is, not just whether there is one.
+  scenario: With ten million visits, the test proves the new page is faster beyond doubt. It is faster by two milliseconds.
+  long: Tell me how much it changed, and whether that amount is enough for anyone to notice or care.
+  prompt: '"Report the effect size, not only the p-value. How many milliseconds faster is it, and would a user notice?"'
+  related: [statistical-significance, relative-vs-absolute-change, confidence-interval]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 14, y: 32, label: "real, but tiny", tone: muted}
+      - {p: box, x: 14, y: 40, w: 200, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 14, y: 60, w: 204, h: 16, fill: accent, stroke: accent}
+      - {p: text, x: 230, y: 63, label: "2 ms", tone: muted, size: 13, weight: 800}
+      - {p: text, x: 14, y: 110, label: "worth caring about", tone: accent}
+      - {p: box, x: 14, y: 118, w: 120, h: 16, fill: muted, stroke: line}
+      - {p: box, x: 14, y: 138, w: 260, h: 16, fill: accent, stroke: accent, anim: {preset: extend}}
+      - {p: text, x: 284, y: 141, label: "800 ms", tone: accent, size: 13, weight: 800}
+
+- id: confidence-interval
+  term: confidence interval
+  def: A range around an estimate that shows how uncertain it is; the wider the range, the less you know.
+  scenario: 'The survey says satisfaction is 72%, but with 40 answers the honest statement is "somewhere between 57% and 84%".'
+  long: Don't give me one exact number; give me the range the true value could reasonably be in.
+  prompt: '"Add 95% confidence intervals to this benchmark table, and flag any pair of results whose difference could be noise."'
+  related: [sample-size, statistical-significance, calibration]
+  art:
+    kind: scene
+    h: 160
+    L: 5
+    els:
+      - {p: line, x: 20, y: 126, x2: 320, y2: 126, tone: line}
+      - {p: text, x: 20, y: 146, label: "50%", tone: muted, size: 10}
+      - {p: text, x: 320, y: 146, label: "90%", tone: muted, size: 10, anchor: end}
+      - {p: path, d: "M72 32 L72 56 M72 44 L275 44 M275 32 L275 56", tone: ink, sw: 3}
+      - {p: dot, x: 185, y: 44, r: 7, tone: ink}
+      - {p: text, x: 185, y: 26, label: "40 answers", tone: ink, size: 10, anchor: middle}
+      - {p: path, d: "M160 86 L160 110 M160 98 L210 98 M210 86 L210 110", tone: accent, sw: 3}
+      - {p: dot, x: 185, y: 98, r: 7, tone: accent, anim: {preset: pulse}}
+      - {p: text, x: 185, y: 80, label: "1,000 answers", tone: accent, size: 10, anchor: middle}
+
+- id: selection-bias
+  term: selection bias
+  def: Drawing conclusions from a group that was picked in a way that makes it unlike the whole.
+  scenario: The feedback form is inside the app's settings page, so only expert users ever see it. The team concludes that users love keyboard shortcuts.
+  long: The people we asked aren't typical of everyone, because of how they ended up being asked.
+  prompt: '"Check this dataset for selection bias: how did these rows get in here, and who is missing?"'
+  contrast: "<b>vs survivorship bias:</b> survivorship bias is one kind of this, where the missing group is the ones that failed or left."
+  related: [survivorship-bias, sample-size, confounder]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: person, x: 34, y: 30, tone: accent}
+      - {p: person, x: 70, y: 30, tone: ink}
+      - {p: person, x: 106, y: 30, tone: ink}
+      - {p: person, x: 34, y: 96, tone: ink}
+      - {p: person, x: 70, y: 96, tone: accent}
+      - {p: person, x: 106, y: 96, tone: ink}
+      - {p: text, x: 70, y: 162, label: "everyone", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M140 52 L186 76 L186 100 L140 124", tone: ink, sw: 3}
+      - {p: text, x: 164, y: 142, label: "who we asked", tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 214, y: 34, w: 112, h: 104, fill: accent, stroke: accent}
+      - {p: person, x: 246, y: 66, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: person, x: 294, y: 66, tone: accent, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 270, y: 162, label: "all alike", tone: accent, size: 10, anchor: middle, weight: 700}
+
+- id: survivorship-bias
+  term: survivorship bias
+  def: Learning only from the ones that made it, while the ones that failed are missing from view.
+  scenario: In a well-known wartime story, returning planes had bullet holes in the wings, so engineers wanted armour there. The planes hit in the engine never came back to be counted.
+  long: We're only looking at the successes, so ask what happened to the ones that aren't here any more.
+  prompt: '"Watch for survivorship bias: this survey only covers current customers. What would the people who cancelled say?"'
+  related: [selection-bias, base-rate, cherry-picking]
+  source: "Based on Abraham Wald's Second World War work on aircraft damage; the popular story adds drama his papers don't have"
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M84 20 C92 20 96 34 96 50 L96 66 L156 92 L156 106 L96 96 L94 128 L114 142 L114 150 L84 144 L54 150 L54 142 L74 128 L72 96 L12 106 L12 92 L72 66 L72 50 C72 34 76 20 84 20 Z", fill: white, tone: ink}
+      - {p: path, d: "M30 96 h0.1 M44 92 h0.1 M130 92 h0.1 M142 98 h0.1 M116 86 h0.1 M52 86 h0.1 M66 144 h0.1 M102 144 h0.1", tone: red, sw: 8}
+      - {p: text, x: 84, y: 170, label: "came back", tone: muted, size: 10, anchor: middle}
+      - {p: group, anim: {preset: fadein, at: 0.4}, els: [{p: path, d: "M256 20 C264 20 268 34 268 50 L268 66 L328 92 L328 106 L268 96 L266 128 L286 142 L286 150 L256 144 L226 150 L226 142 L246 128 L244 96 L184 106 L184 92 L244 66 L244 50 C244 34 248 20 256 20 Z", tone: muted, dashed: true}, {p: path, d: "M256 40 h0.1 M256 58 h0.1 M256 76 h0.1", tone: accent, sw: 9}, {p: text, x: 256, y: 170, label: "never came back", tone: accent, size: 10, anchor: middle, weight: 700}]}
+
+- id: regression-to-the-mean
+  term: regression to the mean
+  def: After an extreme result, the next one is usually closer to average, even if nothing changed.
+  scenario: The team gets a stern talk after its worst month ever. The next month is better, and the manager decides that stern talks work.
+  long: A very bad or very good result is partly luck, so expect the next one to be more ordinary without any help from us.
+  prompt: '"Could this improvement be regression to the mean? We only acted because last week was the worst on record."'
+  related: [outlier, counterfactual, signal-vs-noise]
+  source: Francis Galton (1886)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 16, y: 84, x2: 326, y2: 84, tone: accent, dashed: true}
+      - {p: text, x: 18, y: 76, label: "average", tone: accent, size: 10}
+      - {p: path, d: "M30 96 L78 78 L126 92 L174 144 L222 88 L270 74 L314 90", tone: muted, sw: 2}
+      - {p: path, d: "M30 96 h0.1 M78 78 h0.1 M126 92 h0.1 M270 74 h0.1 M314 90 h0.1", tone: ink, sw: 10}
+      - {p: dot, x: 174, y: 144, r: 8, tone: red}
+      - {p: text, x: 162, y: 150, label: "worst month", tone: red, size: 10, anchor: end}
+      - {p: path, d: "M190 138 C210 130 218 116 222 100", tone: accent, sw: 3, head: true, anim: {preset: fadein, at: 0.35}}
+      - {p: dot, x: 222, y: 88, r: 7, tone: accent, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 228, y: 146, label: "back to normal", tone: accent, size: 10, anim: {preset: fadein, at: 0.35}}
+
+- id: false-positive-vs-false-negative
+  term: false positive vs false negative
+  def: A false positive is an alarm with no problem behind it; a false negative is a real problem that raised no alarm.
+  scenario: The spam filter hides a job offer. The next day it lets a scam straight into the inbox. Those are opposite mistakes with very different costs.
+  long: Tell me which kind of mistake it makes, flagging things that are fine or missing things that aren't, because we care about one more.
+  prompt: '"For this fraud check, a false negative costs far more than a false positive. Tune it to catch more, and tell me how many good orders get flagged."'
+  contrast: "<b>False positive:</b> it cried wolf. <b>False negative:</b> there was a wolf and it stayed quiet."
+  related: [precision-vs-recall, base-rate, alert-fatigue]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 142, y: 18, label: "all fine", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 262, y: 18, label: "real problem", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 76, y: 62, label: "alarm", tone: ink, size: 11, anchor: end}
+      - {p: text, x: 76, y: 132, label: "silence", tone: ink, size: 11, anchor: end}
+      - {p: box, x: 88, y: 28, w: 110, h: 60, fill: red, stroke: red, label: "false positive", size: 11, anim: {preset: pulse}}
+      - {p: box, x: 208, y: 28, w: 110, h: 60, fill: green, stroke: green, label: "caught it", size: 11}
+      - {p: box, x: 88, y: 98, w: 110, h: 60, fill: green, stroke: green, label: "rightly quiet", size: 11}
+      - {p: box, x: 208, y: 98, w: 110, h: 60, fill: red, stroke: red, label: "false negative", size: 11, anim: {preset: pulse, delay: 1}}
+
+- id: precision-vs-recall
+  term: precision vs recall
+  def: Precision is how many of the things you flagged were right; recall is how many of the right things you managed to flag.
+  scenario: One reviewer reports three bugs and all three are real, but misses seven. Another reports thirty and catches all ten.
+  long: Say whether we want fewer wrong hits or fewer misses, since pushing one up usually pushes the other down.
+  prompt: '"In this code review, favour precision over recall: only report bugs you''re sure about, even if you miss a few."'
+  contrast: "<b>Precision:</b> of what I caught, how much was right? <b>Recall:</b> of what was there, how much did I catch?"
+  related: [false-positive-vs-false-negative, eval-set, ground-truth]
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: "precision: few, all right"
+        h: 200
+        L: 3
+        els:
+          - {p: path, d: "M60 50 h0.1 M130 150 h0.1 M280 60 h0.1 M290 150 h0.1 M60 120 h0.1", tone: green, sw: 26}
+          - {p: path, d: "M172 74 h0.1 M196 112 h0.1", tone: green, sw: 26}
+          - {p: ring, x: 184, y: 94, r: 50, tone: ink, sw: 5}
+      - kind: scene
+        title: "recall: all, some wrong"
+        h: 200
+        L: 3
+        els:
+          - {p: path, d: "M90 60 h0.1 M130 150 h0.1 M250 60 h0.1 M240 140 h0.1 M80 110 h0.1 M172 74 h0.1 M196 112 h0.1", tone: green, sw: 26}
+          - {p: path, d: "M130 100 h0.1 M210 40 h0.1 M184 164 h0.1", tone: red, sw: 26}
+          - {p: box, x: 40, y: 14, w: 250, h: 176, fill: none, stroke: accent}
+
+- id: outlier
+  term: outlier
+  def: A value far away from all the others.
+  scenario: Nineteen page loads take about a second. One takes ninety, because that laptop went to sleep halfway through.
+  long: One of these numbers is nothing like the rest; find out why before you keep it or drop it.
+  prompt: '"There''s an outlier at 90 seconds. Find out what happened there before you exclude it, and report the results both ways."'
+  related: [mean-vs-median, percentile, standard-deviation]
+  art:
+    kind: scene
+    h: 160
+    L: 4
+    els:
+      - {p: line, x: 20, y: 120, x2: 324, y2: 120, tone: line}
+      - {p: path, d: "M34 106 h0.1 M46 94 h0.1 M50 108 h0.1 M62 100 h0.1 M66 82 h0.1 M74 108 h0.1 M82 92 h0.1 M90 106 h0.1 M58 72 h0.1 M98 96 h0.1", tone: ink, sw: 11}
+      - {p: text, x: 66, y: 142, label: "about 1 s", tone: muted, size: 10, anchor: middle}
+      - {p: dot, x: 300, y: 104, r: 7, tone: red}
+      - {p: ring, x: 300, y: 104, r: 17, tone: red, sw: 2, anim: {preset: pulse}}
+      - {p: text, x: 300, y: 142, label: "90 s", tone: red, size: 10, anchor: middle, weight: 700}
+      - {p: text, x: 300, y: 74, label: "why?", tone: red, size: 12, anchor: middle, weight: 800}
+
+- id: mean-vs-median
+  term: mean vs median
+  def: The mean adds everything up and divides; the median is the middle value, so a few huge numbers can't drag it away.
+  scenario: Nine people in a room earn 40,000 and a tenth earns ten million. The average is over a million, and it describes nobody there.
+  long: Give me the middle value rather than the average, because one giant number is pulling the average up.
+  prompt: '"Report the median as well as the mean for response times. If they''re far apart, show me the distribution."'
+  contrast: "<b>Mean:</b> total divided by count; every extreme value moves it. <b>Median:</b> the one in the middle; extremes barely touch it."
+  related: [outlier, percentile, distribution]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 14, y: 120, x2: 326, y2: 120, tone: line}
+      - {p: path, d: "M34 110 h0.1 M50 110 h0.1 M66 110 h0.1 M42 96 h0.1 M58 96 h0.1 M50 82 h0.1", tone: ink, sw: 12}
+      - {p: dot, x: 306, y: 104, r: 14, tone: red}
+      - {p: path, d: "M50 150 L50 128", tone: accent, sw: 3, head: true}
+      - {p: text, x: 62, y: 148, label: "median: typical", tone: accent, size: 11, weight: 700}
+      - {p: group, anim: {preset: keys, frames: [[0, -120, 0], [15, -120, 0], [45, 0, 0], [92, 0, 0], [100, -120, 0]]}, els: [{p: path, d: "M196 62 L196 112", tone: red, sw: 3, head: true}, {p: text, x: 196, y: 52, label: "mean: dragged right", tone: red, size: 11, anchor: middle}]}
+
+- id: distribution
+  term: distribution (spread of values)
+  def: The full picture of which values occur and how often, rather than one summary number.
+  scenario: '"Average delivery: 3 days." Plotted out, half arrive the next day and half take five. Almost nothing takes three.'
+  long: Show me how all the values are spread out, not only the average, because the shape might tell a different story.
+  prompt: '"Don''t just give me the average. Plot the distribution of build times and tell me if there are two humps."'
+  related: [mean-vs-median, histogram-metric, standard-deviation]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: line, x: 20, y: 130, x2: 320, y2: 130, tone: line}
+      - {p: box, x: 36, y: 74, w: 32, h: 56, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 74, y: 40, w: 32, h: 90, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 112, y: 104, w: 32, h: 26, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 150, y: 124, w: 32, h: 6, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 188, y: 100, w: 32, h: 30, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 226, y: 44, w: 32, h: 86, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: box, x: 264, y: 80, w: 32, h: 50, fill: accent, stroke: accent, anim: {preset: rise}}
+      - {p: line, x: 166, y: 34, x2: 166, y2: 130, tone: red, dashed: true}
+      - {p: text, x: 166, y: 26, label: "the average", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 166, y: 152, label: "almost nobody is here", tone: muted, size: 10, anchor: middle}
+
+- id: standard-deviation
+  term: standard deviation
+  def: A measure of how far values typically sit from the average; small means consistent, large means all over the place.
+  scenario: Two bus lines both average ten minutes' wait. One is always nine to eleven. The other is anywhere from nothing to forty.
+  long: Tell me how much these numbers jump around the average, not just what the average is.
+  prompt: '"Show the standard deviation next to each benchmark, and rerun any test where it''s more than 10% of the mean."'
+  related: [distribution, outlier, jitter]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: line, x: 170, y: 14, x2: 170, y2: 146, tone: muted, dashed: true}
+      - {p: text, x: 170, y: 164, label: "same average", tone: muted, size: 10, anchor: middle}
+      - {p: path, d: "M150 48 h0.1 M158 48 h0.1 M166 48 h0.1 M174 48 h0.1 M182 48 h0.1 M190 48 h0.1", tone: accent, sw: 13}
+      - {p: text, x: 12, y: 52, label: "steady", tone: accent, weight: 700}
+      - {p: path, d: "M76 110 h0.1 M108 110 h0.1 M150 110 h0.1 M196 110 h0.1 M246 110 h0.1 M300 110 h0.1", tone: red, sw: 13}
+      - {p: text, x: 12, y: 114, label: "all over", tone: red, weight: 700}
+      - {p: path, d: "M170 70 L194 70", tone: accent, head: true, anim: {preset: blink}}
+      - {p: path, d: "M170 132 L290 132", tone: red, head: true, anim: {preset: blink}}
+
+- id: control-group
+  term: control group
+  def: The people or cases left unchanged, so you have something fair to compare against.
+  scenario: Half the stores get the new till. Sales rise 4% there, and also 4% in the stores that got nothing.
+  long: Keep one similar group exactly as it is, so we can tell our change apart from everything else going on.
+  prompt: '"Hold back 10% of traffic as a control group, and compare against that instead of against last month."'
+  related: [a-b-test, counterfactual, confounder]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 12, y: 14, w: 150, h: 104, fill: accent, stroke: accent}
+      - {p: person, x: 46, y: 34, tone: accent}
+      - {p: person, x: 86, y: 34, tone: accent}
+      - {p: person, x: 126, y: 34, tone: accent}
+      - {p: text, x: 87, y: 104, label: "gets the change", tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 178, y: 14, w: 150, h: 104, fill: white, stroke: ink}
+      - {p: person, x: 212, y: 34}
+      - {p: person, x: 252, y: 34}
+      - {p: person, x: 292, y: 34}
+      - {p: text, x: 253, y: 104, label: "left as is", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 87, y: 146, label: "+4%", tone: accent, size: 18, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 253, y: 146, label: "+4%", tone: ink, size: 18, anchor: middle, weight: 800, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 170, y: 168, label: "so the change did nothing", tone: red, size: 10, anchor: middle, anim: {preset: fadein, at: 0.6}}
+
+- id: p-hacking
+  term: p-hacking
+  def: Slicing the data again and again until something looks significant, then reporting only that.
+  scenario: Overall, the test showed nothing. After trying twenty groups, the report announces a win among left-handed users on Tuesdays.
+  long: If you check enough combinations, one will look like a hit by pure luck, so say how many you tried.
+  prompt: '"Avoid p-hacking: write down the one metric and the end date before the test starts, and report every slice you looked at."'
+  related: [statistical-significance, cherry-picking, null-hypothesis]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M36 34 h0.1 M76 34 h0.1 M116 34 h0.1 M156 34 h0.1 M196 34 h0.1 M36 70 h0.1 M76 70 h0.1 M116 70 h0.1 M156 70 h0.1 M196 70 h0.1 M36 106 h0.1 M76 106 h0.1 M156 106 h0.1 M196 106 h0.1 M36 142 h0.1 M76 142 h0.1 M116 142 h0.1 M156 142 h0.1 M196 142 h0.1", tone: line, sw: 24}
+      - {p: check, x: 116, y: 106, r: 13, tone: green}
+      - {p: ring, x: 36, y: 34, r: 17, tone: accent, sw: 3, anim: {preset: keys, ease: step-end, frames: [[0, 0, 0], [6, 40, 0], [12, 80, 0], [18, 120, 0], [24, 160, 0], [30, 0, 36], [36, 40, 36], [42, 80, 36], [48, 120, 36], [54, 160, 36], [60, 0, 72], [66, 40, 72], [72, 80, 72], [100, 80, 72]]}}
+      - {p: text, x: 228, y: 76, label: "20 tries,", tone: muted, size: 12}
+      - {p: text, x: 228, y: 94, label: "1 lucky hit", tone: green, size: 12, weight: 700}
+      - {p: text, x: 228, y: 112, label: "gets reported", tone: muted, size: 12}
+
+- id: simpsons-paradox
+  term: Simpson's paradox
+  def: When a trend holds in every group but reverses once the groups are added together.
+  scenario: The new form converts better on phones and better on laptops, yet worse overall, because it was shown mostly to phone users, who convert less.
+  long: The total can point the opposite way from every part of it, so always split the numbers by group before deciding.
+  prompt: '"Before trusting the overall number, check for Simpson''s paradox: break it down by device and by country."'
+  related: [confounder, cohort-analysis, normalizing]
+  source: Named after Edward H. Simpson (1951); noticed earlier by Karl Pearson (1899) and Udny Yule (1903)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M26 150 L26 16 M26 150 L320 150", tone: line}
+      - {p: path, d: "M50 64 h0.1 M70 54 h0.1 M92 48 h0.1 M112 36 h0.1", tone: accent, sw: 11}
+      - {p: path, d: "M42 72 L122 30", tone: accent, sw: 3, head: true}
+      - {p: path, d: "M214 128 h0.1 M234 118 h0.1 M256 112 h0.1 M276 100 h0.1", tone: green, sw: 11}
+      - {p: path, d: "M206 136 L286 94", tone: green, sw: 3, head: true}
+      - {p: path, d: "M52 40 L300 134", tone: red, sw: 3, dashed: true, head: true, anim: {preset: fadein, at: 0.35}}
+      - {p: text, x: 132, y: 28, label: "each group: up", tone: accent, size: 10}
+      - {p: text, x: 192, y: 80, label: "together: down", tone: red, size: 10, weight: 700, anim: {preset: fadein, at: 0.35}}
+
+- id: signal-vs-noise
+  term: signal vs noise
+  def: Signal is the part of the data that means something; noise is random variation that doesn't.
+  scenario: Sign-ups were 102, 97, 105 and 99 this week, and someone wants a meeting about the 97.
+  long: Work out which part of this is a real pattern and which part is just normal wobble we should ignore.
+  prompt: '"Separate signal from noise here: which of these metric changes are bigger than the usual day-to-day variation?"'
+  contrast: "<b>Signal:</b> a change worth acting on. <b>Noise:</b> the wobble you'd see even if nothing changed."
+  related: [regression-to-the-mean, alert-fatigue, sample-size]
+  art:
+    kind: scene
+    h: 160
+    L: 5
+    els:
+      - {p: path, d: "M10 118 L22 98 L34 126 L46 102 L58 118 L70 92 L82 116 L94 96 L106 120 L118 88 L130 104 L142 76 L154 98 L166 70 L178 88 L190 58 L202 80 L214 50 L226 74 L238 42 L250 62 L262 34 L274 58 L286 30 L298 48 L310 24 L324 40", tone: muted, sw: 1.5}
+      - {p: path, d: "M10 112 C100 112 160 90 324 32", tone: accent, sw: 5, anim: {preset: fadein, at: 0.25}}
+      - {p: text, x: 14, y: 146, label: "random wobble", tone: muted, size: 10}
+      - {p: text, x: 324, y: 92, label: "what it means", tone: accent, size: 11, anchor: end, weight: 700, anim: {preset: fadein, at: 0.25}}
+
+- id: order-of-magnitude
+  term: order of magnitude
+  def: A factor of ten; a way to compare sizes roughly, by how many zeros they have.
+  scenario: Whether it takes 40 or 60 milliseconds hardly matters. Whether it takes 50 or 5,000 decides the whole design.
+  long: I don't need the exact number, just whether it's closer to ten, a hundred or a thousand.
+  prompt: '"Order of magnitude only: is this table going to hold thousands, millions or billions of rows?"'
+  related: [back-of-the-envelope-estimate, big-o-notation, constant-factors]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: line, x: 20, y: 132, x2: 324, y2: 132, tone: line}
+      - {p: dot, x: 44, y: 128, r: 4, tone: accent}
+      - {p: dot, x: 114, y: 119, r: 13, tone: accent, anim: {preset: fadein, at: 0.15}}
+      - {p: dot, x: 252, y: 92, r: 40, tone: accent, anim: {preset: fadein, at: 0.3}}
+      - {p: text, x: 44, y: 152, label: "10", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 114, y: 152, label: "100", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 252, y: 152, label: "1,000", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 79, y: 100, label: "×10", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 160, y: 80, label: "×10", tone: muted, size: 11, anchor: middle}
+
+- id: normalizing
+  term: normalizing (per-unit comparison)
+  def: Dividing by something like users, days or size so that numbers of different scale can be compared fairly.
+  scenario: Team A has 40 bugs and team B has 10. Team A also shipped eight times as much.
+  long: Compare them per user or per request instead of by raw totals, because one is simply much bigger than the other.
+  prompt: '"Normalize errors by traffic: show errors per thousand requests for each region, not the raw count."'
+  contrast: "<b>vs normalization (databases):</b> that word is about storing each fact once. This one is about dividing so that comparisons are fair."
+  related: [relative-vs-absolute-change, simpsons-paradox, normalization]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "raw count"
+        h: 200
+        L: 6
+        els:
+          - {p: line, x: 30, y: 160, x2: 310, y2: 160, tone: line}
+          - {p: box, x: 60, y: 30, w: 80, h: 130, fill: red, stroke: red, label: "40", size: 26}
+          - {p: box, x: 200, y: 126, w: 80, h: 34, fill: muted, stroke: line, label: "10", size: 22}
+          - {p: text, x: 100, y: 190, label: "A", size: 22, anchor: middle}
+          - {p: text, x: 240, y: 190, label: "B", size: 22, anchor: middle}
+      - kind: scene
+        title: "per release"
+        h: 200
+        L: 6
+        els:
+          - {p: line, x: 30, y: 160, x2: 310, y2: 160, tone: line}
+          - {p: box, x: 60, y: 110, w: 80, h: 50, fill: accent, stroke: accent, label: "0.5", size: 24, anim: {preset: rise}}
+          - {p: box, x: 200, y: 60, w: 80, h: 100, fill: red, stroke: red, label: "1", size: 26, anim: {preset: rise}}
+          - {p: text, x: 100, y: 190, label: "A", size: 22, anchor: middle}
+          - {p: text, x: 240, y: 190, label: "B", size: 22, anchor: middle}
+
+- id: cohort-analysis
+  term: cohort analysis
+  def: Following groups that started at the same time, instead of mixing old and new people into one average.
+  scenario: Total active users look flat. Split by sign-up month, each new month's group leaves faster than the last.
+  long: Group people by when they joined and track each group separately, so newcomers don't hide what's happening to everyone else.
+  prompt: '"Do a cohort analysis: group users by sign-up month and show what share is still active after 1, 2 and 3 months."'
+  related: [simpsons-paradox, vanity-metric, survivorship-bias]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 126, y: 20, label: "month 1", size: 10, anchor: middle}
+      - {p: text, x: 200, y: 20, label: "month 2", size: 10, anchor: middle}
+      - {p: text, x: 274, y: 20, label: "month 3", size: 10, anchor: middle}
+      - {p: text, x: 16, y: 52, label: "joined Jan", size: 10, tone: ink}
+      - {p: text, x: 16, y: 94, label: "joined Feb", size: 10, tone: ink}
+      - {p: text, x: 16, y: 136, label: "joined Mar", size: 10, tone: ink}
+      - {p: box, x: 92, y: 30, w: 68, h: 34, fill: "#93b4f8", stroke: line, label: "90%"}
+      - {p: box, x: 166, y: 30, w: 68, h: 34, fill: "#a5bff7", stroke: line, label: "80%"}
+      - {p: box, x: 240, y: 30, w: 68, h: 34, fill: "#bfd2fb", stroke: line, label: "74%"}
+      - {p: box, x: 92, y: 72, w: 68, h: 34, fill: "#a5bff7", stroke: line, label: "82%", anim: {preset: fadein, at: 0.15}}
+      - {p: box, x: 166, y: 72, w: 68, h: 34, fill: "#dbe6fd", stroke: line, label: "60%", anim: {preset: fadein, at: 0.15}}
+      - {p: box, x: 240, y: 72, w: 68, h: 34, fill: white, stroke: line, label: "45%", anim: {preset: fadein, at: 0.15}}
+      - {p: box, x: 92, y: 114, w: 68, h: 34, fill: "#dbe6fd", stroke: line, label: "65%", anim: {preset: fadein, at: 0.3}}
+      - {p: box, x: 166, y: 114, w: 68, h: 34, fill: red, stroke: red, label: "31%", anim: {preset: fadein, at: 0.3}}
+
+- id: long-tail
+  term: long tail
+  def: The many rare cases that each happen seldom but add up to a lot.
+  scenario: Three search terms are huge. The other nine thousand get one or two searches each, and together they make up half of all searches.
+  long: Don't only handle the few popular cases; the huge number of rare ones matter as much when you add them up.
+  prompt: '"Cover the top 20 file types with real parsers, and give me a reasonable fallback for the long tail."'
+  contrast: "<b>vs tail latency:</b> tail latency is about the slowest few requests. This is about the many rare items in a list ranked by popularity."
+  related: [pareto-principle, distribution, edge-case]
+  source: Popularised by Chris Anderson, Wired (2004)
+  art:
+    kind: chart
+    h: 160
+    values: [100, 58, 30, 18, 13, 10, 8, 7, 6, 6, 5, 5, 4, 4, 4, 3, 3, 3, 3, 3]
+    highlight: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    stagger: 0.08
+    labels:
+      - {i: 1, text: "a few big ones"}
+      - {i: 12, text: "thousands of small ones"}
+
+- id: ground-truth
+  term: ground truth
+  def: The answers you know to be correct, used to check whether a model, tool or measurement is right.
+  scenario: Before trusting the photo tagger, two people label 500 pictures by hand, and its guesses are scored against theirs.
+  long: Get a set of examples where we're certain of the right answer, and measure everything else against that.
+  prompt: '"Score the classifier against the ground truth in labels.csv, and show me ten cases where it disagrees."'
+  related: [eval-set, precision-vs-recall, test-oracle]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 86, y: 22, label: "checked by people", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 226, y: 22, label: "tool's guess", tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 26, y: 32, w: 120, h: 34, fill: accent, stroke: accent, label: "cat"}
+      - {p: box, x: 26, y: 76, w: 120, h: 34, fill: accent, stroke: accent, label: "dog"}
+      - {p: box, x: 26, y: 120, w: 120, h: 34, fill: accent, stroke: accent, label: "fox"}
+      - {p: box, x: 170, y: 32, w: 112, h: 34, label: "cat"}
+      - {p: box, x: 170, y: 76, w: 112, h: 34, label: "dog"}
+      - {p: box, x: 170, y: 120, w: 112, h: 34, label: "dog"}
+      - {p: check, x: 306, y: 49, tone: green, anim: {preset: fadein, at: 0.15}}
+      - {p: check, x: 306, y: 93, tone: green, anim: {preset: fadein, at: 0.35}}
+      - {p: cross, x: 306, y: 137, anim: {preset: fadein, at: 0.55}}
+
+- id: calibration
+  term: calibration (confidence that matches reality)
+  def: How well stated confidence matches results; things called 80% likely should happen about 80% of the time.
+  scenario: 'A teammate says "I''m 90% sure" about everything and is right half the time. When another says 60%, it happens about six times in ten.'
+  long: When you say how sure you are, make that number match how often you actually turn out to be right.
+  prompt: '"Give a confidence for each finding, and be calibrated: I''ll check whether your 90% ones are right nine times out of ten."'
+  related: [confidence-interval, hallucination, overconfidence-effect]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: path, d: "M60 14 L60 140 L320 140", tone: ink}
+      - {p: text, x: 190, y: 164, label: "how sure they said", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 8, y: 70, label: "how often", tone: muted, size: 9}
+      - {p: text, x: 8, y: 82, label: "right", tone: muted, size: 9}
+      - {p: path, d: "M60 140 L310 20", tone: accent, dashed: true}
+      - {p: path, d: "M110 114 h0.1 M160 94 h0.1 M210 66 h0.1 M260 46 h0.1", tone: accent, sw: 12}
+      - {p: text, x: 196, y: 34, label: "words match results", tone: accent, size: 10, anchor: middle}
+      - {p: dot, x: 286, y: 100, r: 7, tone: red, anim: {preset: pulse}}
+      - {p: text, x: 274, y: 122, label: "too sure", tone: red, size: 10, anchor: middle}
+
+- id: null-hypothesis
+  term: null hypothesis
+  def: The starting assumption that nothing is going on, which you keep until the data makes it hard to believe.
+  scenario: Before testing a "faster" build, the team assumes it's no faster at all and asks whether the timings could still look like this.
+  long: Assume the change did nothing, and only give that up if the results would be really strange otherwise.
+  prompt: '"State the null hypothesis for this experiment, then tell me whether the data is strong enough to reject it."'
+  related: [statistical-significance, burden-of-proof, hypothesis-driven-development]
+  source: Ronald A. Fisher, The Design of Experiments (1935)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 60, w: 140, h: 50, fill: white, label: "no difference", size: 13}
+      - {p: text, x: 90, y: 46, label: "start here", tone: muted, size: 10, anchor: middle}
+      - {p: arrow, x: 168, y: 78, x2: 214, y2: 48, tone: muted}
+      - {p: arrow, x: 168, y: 92, x2: 214, y2: 122, tone: accent}
+      - {p: box, x: 220, y: 22, w: 108, h: 44, stroke: muted, label: "weak data: keep it", size: 9}
+      - {p: box, x: 220, y: 104, w: 108, h: 44, fill: accent, stroke: accent, label: "strong: drop it", size: 10, anim: {preset: pulse}}
+
+- id: proxy-metric
+  term: proxy metric
+  def: Something easy to measure that stands in for the thing you really care about.
+  scenario: Nobody can measure "understood the article", so the team counts how far people scroll, and tries to remember that isn't the same thing.
+  long: We can't measure what we want directly, so we track something close to it and keep checking that the two still go together.
+  prompt: '"Test coverage is only a proxy metric for quality here. Write tests that would catch real bugs, not tests that raise the number."'
+  related: [goodharts-law, north-star-metric, map-is-not-the-territory]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: cloud, x: 24, y: 40, w: 120, h: 78, tone: muted}
+      - {p: text, x: 84, y: 90, label: "understanding", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 84, y: 146, label: "what we care about", tone: muted, size: 10, anchor: middle}
+      - {p: line, x: 150, y: 86, x2: 204, y2: 86, tone: accent, dashed: true, anim: {preset: blink}}
+      - {p: box, x: 210, y: 58, w: 114, h: 56, fill: accent, stroke: accent, label: "scrolled 80%", size: 12}
+      - {p: text, x: 267, y: 146, label: "what we can count", tone: accent, size: 10, anchor: middle}
+
+- id: bayesian-updating
+  term: Bayesian updating
+  def: Starting with how likely you think something is, then moving that belief up or down as each new piece of evidence arrives.
+  scenario: You think it's 20% likely that the network is to blame. A second office reports the same fault, and now you'd say 70%.
+  long: Don't jump from "no" to "yes"; adjust how sure you are a bit with each clue, more for strong clues and less for weak ones.
+  prompt: '"List the possible causes with rough probabilities, then update them, Bayesian style, after each check you run."'
+  related: [base-rate, calibration, confirmation-bias]
+  source: Thomas Bayes (published 1763)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 14, y: 36, label: "first guess", tone: muted, size: 10}
+      - {p: box, x: 110, y: 22, w: 210, h: 20, fill: white, stroke: line}
+      - {p: box, x: 110, y: 22, w: 42, h: 20, fill: muted, stroke: muted}
+      - {p: text, x: 162, y: 36, label: "20%", tone: ink, size: 10}
+      - {p: text, x: 110, y: 66, label: "+ a second office has it too", tone: accent, size: 10, anim: {preset: fadein, at: 0.12}}
+      - {p: box, x: 110, y: 76, w: 210, h: 20, fill: white, stroke: line}
+      - {p: box, x: 110, y: 76, w: 147, h: 20, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 266, y: 90, label: "70%", tone: ink, size: 10, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 110, y: 120, label: "+ the router log shows drops", tone: accent, size: 10, anim: {preset: fadein, at: 0.42}}
+      - {p: box, x: 110, y: 130, w: 210, h: 20, fill: white, stroke: line}
+      - {p: box, x: 110, y: 130, w: 198, h: 20, fill: "#2563eb", stroke: accent, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 209, y: 144, label: "95%", tone: white, size: 10, anchor: middle, anim: {preset: fadein, at: 0.5}}
+
+- id: cherry-picking
+  term: cherry-picking
+  def: Showing only the examples that support your point and leaving out the ones that don't.
+  scenario: The slide shows the three weeks when the new search did well. The other nine weeks aren't mentioned.
+  long: You picked only the results that make it look good; show me all of them, including the bad ones.
+  prompt: '"Don''t cherry-pick: show every benchmark you ran, including the ones where the new version is slower."'
+  contrast: "<b>vs cherry-pick (git):</b> in version control it means copying one commit to another branch, which is perfectly fine."
+  related: [cherry-pick, confirmation-bias, p-hacking]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 90 L48 104 L76 60 L104 112 L132 96 L160 54 L188 118 L216 100 L244 108 L272 58 L300 114 L320 106", tone: line, sw: 2}
+      - {p: path, d: "M20 90 h0.1 M48 104 h0.1 M104 112 h0.1 M132 96 h0.1 M188 118 h0.1 M216 100 h0.1 M244 108 h0.1 M300 114 h0.1 M320 106 h0.1", tone: muted, sw: 9}
+      - {p: path, d: "M76 60 h0.1 M160 54 h0.1 M272 58 h0.1", tone: green, sw: 13}
+      - {p: ring, x: 76, y: 60, r: 14, tone: red, anim: {preset: fadein, at: 0.2}}
+      - {p: ring, x: 160, y: 54, r: 14, tone: red, anim: {preset: fadein, at: 0.3}}
+      - {p: ring, x: 272, y: 58, r: 14, tone: red, anim: {preset: fadein, at: 0.4}}
+      - {p: text, x: 170, y: 26, label: "on the slide", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 150, label: "left out", tone: muted, size: 11, anchor: middle}
+
+- id: relative-vs-absolute-change
+  term: relative vs absolute change
+  def: Relative change compares with the starting value ("doubled"); absolute change is the plain difference ("from 1 to 2 in a million").
+  scenario: '"Crashes up 100%!" says the headline. They went from one a year to two.'
+  long: Give me the actual before and after numbers, not just the percentage, since a big percentage of almost nothing is still almost nothing.
+  prompt: '"Give both the relative and the absolute change for each metric, for example +50%, from 2 to 3 errors a day."'
+  contrast: "<b>Relative:</b> +100%. <b>Absolute:</b> +1. Both are true, and quoting only one can mislead."
+  related: [effect-size, normalizing, framing]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "relative"
+        h: 190
+        L: 4
+        els:
+          - {p: text, x: 170, y: 110, label: "+100%", tone: red, size: 72, anchor: middle, weight: 800, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 164, label: "sounds huge", tone: muted, size: 22, anchor: middle}
+      - kind: scene
+        title: "absolute"
+        h: 190
+        L: 4
+        els:
+          - {p: text, x: 170, y: 106, label: "1 → 2", tone: accent, size: 56, anchor: middle, weight: 800}
+          - {p: text, x: 170, y: 164, label: "crashes a year", tone: muted, size: 22, anchor: middle}
+
+- id: statistical-power
+  term: statistical power
+  def: The chance that a test will detect a real effect of a given size, if there is one.
+  scenario: The test ran for a day with 200 visitors and "found nothing". It could only ever have spotted a change as big as 50%.
+  long: Check that we ran the test long enough, with enough people, to notice the change we were hoping for.
+  prompt: '"Do a power calculation first: how many users do we need to detect a 2% lift, and how many days is that at our traffic?"'
+  related: [sample-size, a-b-test, false-positive-vs-false-negative]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "too few people"
+        h: 200
+        L: 4
+        els:
+          - {p: ring, x: 150, y: 84, r: 56, tone: muted, sw: 6}
+          - {p: line, x: 192, y: 126, x2: 240, y2: 174, tone: muted, sw: 12}
+          - {p: text, x: 150, y: 96, label: "?", tone: muted, size: 40, anchor: middle, weight: 800}
+      - kind: scene
+        title: "enough people"
+        h: 200
+        L: 4
+        els:
+          - {p: ring, x: 150, y: 84, r: 56, tone: accent, sw: 6}
+          - {p: line, x: 192, y: 126, x2: 240, y2: 174, tone: accent, sw: 12}
+          - {p: dot, x: 150, y: 84, r: 16, tone: green, anim: {preset: pulse}}
+          - {p: text, x: 270, y: 60, label: "found it", tone: green, size: 22, anchor: middle}
