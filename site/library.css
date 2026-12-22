@@ -52,12 +52,25 @@
 .say{padding:14px 16px;border-radius:12px;background:var(--tint)}.say p{font-size:18px;font-weight:600;line-height:1.4}.entry .say h3{color:var(--acct)}
 .say button{min-height:44px;margin:0 0 -10px -12px;padding:0 12px;border:0;background:none;color:var(--acct);font-size:15px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 .rel p{display:flex;flex-wrap:wrap;gap:0 18px}.rel a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
-#l-word{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#l-word{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+#l-word.zoomed{touch-action:auto}
 #l-word::backdrop{background:rgba(10,12,24,.62)}
-.sheet{width:min(600px,100%);min-height:100%;margin-left:auto;padding:0 24px 40px;background:var(--surf)}
-.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -24px 12px;padding:8px 16px;background:var(--surf);border-bottom:1px solid var(--hair);font-size:15px;color:var(--muted)}
-.bar a,.bar button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font-size:22px;text-decoration:none}
-.bar a:hover,.bar button:hover{background:var(--chip)}.bar button{margin-left:auto}
+.sheet{display:flex;flex-direction:column;width:min(600px,100%);min-height:100%;margin-left:auto;padding:0 24px;overflow-x:clip;background:var(--surf)}
+.sheet .term:focus{outline:none}
+.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -24px 12px;padding:4px 12px 4px 24px;background:var(--surf);border-bottom:1px solid var(--hair);font-size:15px;color:var(--muted)}
+.bar button{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:0;border-radius:10px;background:none;color:var(--ink);font-size:22px}
+.bar button:hover{background:var(--chip)}
+/* The word follows your finger, with its neighbours waiting one sheet to either side (48px is the sheet's padding). */
+.track{position:relative;flex:1;padding-bottom:32px}
+.beside{position:absolute;left:calc(var(--side)*(100% + 48px));width:100%}
+/* Previous and next stay at the bottom, where a thumb reaches. */
+.turn{position:sticky;bottom:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;margin:0 -24px;padding-bottom:env(safe-area-inset-bottom);background:var(--surf);border-top:1px solid var(--hair)}
+.turn a{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 20px;color:var(--ink);line-height:1.25;text-decoration:none;touch-action:manipulation;-webkit-tap-highlight-color:var(--chip)}
+.turn a+a{flex-direction:row-reverse;border-left:1px solid var(--hair);text-align:right}
+.turn a:focus-visible{outline-offset:-3px}
+.turn i{flex:none;font-size:22px;font-style:normal}.turn small,.turn b{display:block}.turn small{font-size:13px;color:var(--muted)}
+.turn b{overflow:hidden;font-size:15px;font-weight:650;white-space:nowrap;text-overflow:ellipsis}
+@media (hover:hover){.turn a:hover{background:var(--chip)}}
 .lib .foot{position:relative;border-top-color:var(--ink)}
 
 @media (max-width:1239px){.cols{grid-template-columns:220px minmax(0,1fr)}#l-pane{display:none}}
