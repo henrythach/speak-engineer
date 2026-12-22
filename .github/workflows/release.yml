@@ -67,7 +67,8 @@ jobs:
             echo "$(tail -1 build.log | sed 's|.*/||')"
             echo
             echo "**Install:** download the .apkg below and open it with Anki."
-            echo "Importing a newer release updates your cards in place: no duplicates, and your review history and MyNotes are kept."
+            echo "Importing a newer release updates your cards in place: no duplicates, and your review history is kept."
+            echo "Anki replaces everything else on an updated note, so copy out anything you typed in MyNotes and any tags you added before importing."
           } > notes.md
           gh release create "v$VERSION" dist/*.apkg \
             --target "$GITHUB_SHA" \
