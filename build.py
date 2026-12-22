@@ -13,6 +13,7 @@ DECK_ID = 1734567102
 GUID_NS = "speak-engineer"
 FIELDS = ["ID", "Term", "Category", "Level", "Definition", "Scenario", "LongWay", "Prompt", "Contrast", "Related",
           "Illustration", "IllustrationBack", "Source", "Spare1", "Spare2", "MyNotes"]
+# "Level" is retired: it stays in the list because removing a field breaks updates, and it is always empty.
 TEMPLATE_NAMES = ["1 Name it", "2 Explain it", "3 Tell them apart"]
 
 
@@ -77,14 +78,14 @@ def notes(cats, m):
             missing = [r for r in w.get("related", []) if r not in terms]
             assert not missing, f"{w['id']} relates to unknown ids {missing}"
             f = {k: "" for k in FIELDS}
-            f.update(ID=w["id"], Term=w["term"], Category=c["category"], Level=w.get("level", "Core"),
+            f.update(ID=w["id"], Term=w["term"], Category=c["category"],
                      Definition=w["def"], Scenario=hide_word(w["scenario"], w["term"]), LongWay=w["long"], Prompt=w["prompt"],
                      Contrast=w.get("contrast", ""), Source=w.get("source", ""),
                      Related=" · ".join(terms.get(r, r) for r in w.get("related", [])))
             f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", "Illustration"), w["term"])
             if w.get("back_art"):
                 f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", "Illustration"))
-            tags = ["vocab::" + slug(c["category"]), "level::" + f["Level"].lower()]
+            tags = ["vocab::" + slug(c["category"])]
             yield w, genanki.Note(model=m, fields=[f[k] for k in FIELDS], guid=genanki.guid_for(GUID_NS, w["id"]), tags=tags)
 
 

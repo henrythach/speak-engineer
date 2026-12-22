@@ -32,8 +32,8 @@ Release: bump the number in `VERSION` and push to `main`. The workflow sees ther
 People import new releases over old ones. Anki matches notes by GUID and refuses updates when the note type changes.
 
 1. Never change or reuse a word's `id`. GUID = `genanki.guid_for("speak-engineer", id)`.
-2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`.
-3. `MyNotes` is the user's own field; the build always writes it empty and Anki keeps the user's copy.
+2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`. `Level` is retired: keep it in the list, always empty.
+3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
 
 ## Word entry schema
@@ -41,7 +41,6 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 ```yaml
 - id: debounce                 # permanent, kebab-case, unique across ALL files
   term: debounce
-  level: Core                  # optional, default Core
   def: One sentence, plain words.
   scenario: A concrete situation the card shows (front of "Name it").
   long: How you'd say it WITHOUT the word (the long way).

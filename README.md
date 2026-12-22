@@ -10,7 +10,7 @@ See every word on one page at [henrythach.com/speak-engineer/words](https://henr
 
 ## Study with Anki
 
-The same words come as an Anki deck. Get the newest `.apkg` from [Releases](https://github.com/henrythach/speak-engineer/releases/latest) and open it with Anki. Importing a newer release **updates your cards in place**: no duplicates, and your review history and `MyNotes` field are kept.
+The same words come as an Anki deck. Get the newest `.apkg` from [Releases](https://github.com/henrythach/speak-engineer/releases/latest) and open it with Anki. Importing a newer release **updates your cards in place**: no duplicates, and your review history is kept. Anki replaces everything else on an updated note, so copy out anything you typed in `MyNotes` and any tags you added before importing.
 
 ## How the deck works
 
