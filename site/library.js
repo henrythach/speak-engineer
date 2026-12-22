@@ -88,11 +88,21 @@
     ${w.rel.length ? `<div class="rel"><h3>Goes with</h3><p>${w.rel.map(i => `<a href="#${i}">${esc(byId[i].term)}</a>`).join("")}</p></div>` : ""}</article>`;
   const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };
+  /* near holds the words either side of the open one: near[-1] is the previous, near[1] the next. */
+  let near = {};
   const open = w => {
-    const l = shown.includes(w) ? shown : inTopic(w.c), i = l.indexOf(w), at = k => l[(i + k + l.length) % l.length].id;
-    dlg.innerHTML = `<div class="sheet"><div class="bar"><a data-prev href="#${at(-1)}" aria-label="Previous word">←</a><a data-next href="#${at(1)}" aria-label="Next word">→</a><span>${i + 1} of ${l.length}</span><button type="button" data-x aria-label="Close">×</button></div>${entry(w)}</div>`;
-    fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; $("[data-next]", dlg).focus({ preventScroll: true });
+    const l = shown.includes(w) ? shown : inTopic(w.c), i = l.indexOf(w), at = k => l[(i + k + l.length) % l.length];
+    const kept = dlg.contains(document.activeElement) && document.activeElement.dataset.turn;
+    const link = (k, name, arrow) => `<a data-turn="${k}" href="#${near[k].id}" aria-label="${name} word: ${esc(near[k].term)}"><i aria-hidden="true">${arrow}</i><span><small>${name}</small><b>${esc(near[k].term)}</b></span></a>`;
+    near = l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
+    dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${i + 1} of ${l.length}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
+      + (near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}${link(1, "Next", "→")}</nav>` : "") + "</div>";
+    fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+    Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
+    const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
+  /* Going through words replaces the address, so Back returns to the list and not through every word. */
+  const turn = k => { if (!near[k]) return; history.replaceState(null, "", "#" + near[k].id); route(); };
   const close = () => { if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   const leave = () => { history.pushState(null, "", location.pathname + location.search); route(); };
   const route = () => {
@@ -104,6 +114,53 @@
     close(); show(w);
     const r = items.find(i => i.dataset.id === w.id)?.getBoundingClientRect();
     if (r && (r.bottom < under() || r.top > innerHeight)) scrollBy(0, r.top - under() - 60);
+  };
+
+  /* ---------- swiping: left for the next word, right for the previous one ----------
+     touch-action: pan-y (library.css) leaves scrolling up and down to the browser, which then cancels our pointer. */
+  const swiping = () => {
+    const EDGE = 28, SLOP = 10, calm = matchMedia("(prefers-reduced-motion: reduce)");  // EDGE: Safari's own back and forward swipes start here
+    let s = null;
+    const beside = (el, side, top) => { const d = document.createElement("div"); d.className = "beside"; d.inert = true; d.style.cssText = `--side:${side};top:${top}px`; d.append(el); $(".track", dlg).append(d); };
+    const tidy = () => $$(".beside", dlg).forEach(d => d.remove());
+    const glide = from => {
+      const t = $(".track", dlg); t.style.transform = "";
+      if (calm.matches) return tidy();
+      t.animate([{ transform: `translateX(${from}px)` }, { transform: "none" }], { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = tidy;
+    };
+    const end = (e, cancelled) => {
+      if (!s || e.pointerId !== s.id) return;
+      const { on, dx, seen } = s; s = null; if (!on) return;
+      const k = dx < 0 ? 1 : -1, w = $(".sheet", dlg).offsetWidth, speed = (e.clientX - seen[0].x) / Math.max(1, e.timeStamp - seen[0].t);
+      const far = Math.abs(dx) > w * .3, flick = Math.abs(dx) > 24 && -k * speed > .35, back = k * speed > .35;
+      if (cancelled || back || !(far || flick)) return glide(dx);
+      const old = $(".track > .entry", dlg), top = -dlg.scrollTop;
+      turn(k); beside(old, -k, top); glide(dx + k * w);
+    };
+    dlg.addEventListener("pointerdown", e => {
+      if (!e.isPrimary) return end({ pointerId: s?.id, clientX: 0, timeStamp: 0 }, true);  // a second finger means a pinch
+      s = null;
+      if (e.pointerType === "mouse" || !near[1] || !e.target.closest(".track") || dlg.classList.contains("zoomed") || String(getSelection())) return;
+      if (e.clientX < EDGE || e.clientX > innerWidth - EDGE) return;
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, on: false, seen: [] };
+    });
+    dlg.addEventListener("pointermove", e => {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.on) {
+        if (Math.hypot(dx, dy) < SLOP) return;
+        if (Math.abs(dx) < Math.abs(dy) * 1.2) { s = null; return; }
+        s.on = true; s.x = e.clientX;
+        const t = $(".track", dlg); t.getAnimations().forEach(a => a.cancel()); tidy(); t.setPointerCapture(e.pointerId);
+        [-1, 1].forEach(k => { const d = document.createElement("div"); d.innerHTML = entry(near[k]); beside(d.firstChild, k, dlg.scrollTop); }); fill(t);
+      }
+      s.dx = e.clientX - s.x; s.seen = [...s.seen.filter(p => e.timeStamp - p.t < 100), { x: e.clientX, t: e.timeStamp }];
+      $(".track", dlg).style.transform = `translateX(${s.dx}px)`;
+    });
+    dlg.addEventListener("pointerup", e => end(e)); dlg.addEventListener("pointercancel", e => end(e, true));
+    dlg.addEventListener("touchmove", e => { if (s?.on && e.cancelable) e.preventDefault(); }, { passive: false });
+    /* Zoomed in, a sideways drag moves around the page. */
+    window.visualViewport?.addEventListener("resize", () => dlg.classList.toggle("zoomed", visualViewport.scale > 1.05));
   };
 
   /* ---------- controls ---------- */
@@ -129,8 +186,12 @@
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
-    dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-x]")) leave(); });
-    dlg.addEventListener("keydown", e => { const a = e.key === "ArrowLeft" ? "[data-prev]" : e.key === "ArrowRight" ? "[data-next]" : ""; if (a) $(a, dlg).click(); });
+    dlg.addEventListener("click", e => {
+      if (e.target === dlg || e.target.closest("[data-x]")) return leave();
+      const a = e.target.closest("[data-turn]"); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); turn(+a.dataset.turn); }
+    });
+    dlg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) turn(k); });
+    swiping();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
