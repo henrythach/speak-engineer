@@ -5,7 +5,7 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.title;
+  const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.title, calm = matchMedia("(prefers-reduced-motion: reduce)");
   const list = $("#l-list"), side = $("#l-side"), tools = $("#l-tools"), pane = $("#l-pane"), dlg = $("#l-word"), box = $("#l-q");
   let words = [], topics = [], byId = {}, topicBy = {};
   let view = "both", sort = "topic", q = "", shown = [], current = null, before = 0, items = [];
@@ -111,23 +111,26 @@
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
-  const turn = k => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(); };
+  const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
   const close = () => { if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   const leave = () => { history.pushState(null, "", location.pathname + location.search); route(); };
-  const route = () => {
+  /* The parts of a word slide up and fade in one after another. */
+  const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
+  /* slid: a swipe already brought the word in. */
+  const route = slid => {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { }
     const w = byId[h]; if (R && R.trail[R.i]?.id !== h) R = null;
     document.title = w ? `${w.term} · Speak Engineer` : title;
     if (!w) { close(); if (h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6)); } return; }
     current = w; mark();
-    if (!wide.matches) return open(w);
-    close(); show(w);
+    if (!wide.matches) { open(w); if (slid !== true) rise(dlg); return; }
+    const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
     const r = items.find(i => i.dataset.id === w.id)?.getBoundingClientRect();
     if (r && !R && (r.bottom < under() || r.top > innerHeight)) scrollBy(0, r.top - under() - 60);
   };
 
   /* ---------- Surprise me: a random word, and a die that is tossed when you ask for one ---------- */
-  const calm = matchMedia("(prefers-reduced-motion: reduce)"), fx = $("#fx");
+  const fx = $("#fx");
   /* A shuffled pile, so no word repeats until every one has come up. */
   const pick = () => {
     if (!bag.length) { bag = [...words]; for (let i = bag.length; i > 1;) { const j = Math.floor(Math.random() * i--); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
@@ -144,14 +147,17 @@
   const SIDES = { 1: "", 6: "rotateY(180deg)", 3: "rotateY(90deg)", 4: "rotateY(-90deg)", 2: "rotateX(90deg)", 5: "rotateX(-90deg)" };
   const FRONT = { 1: [0, 0], 6: [0, 180], 3: [0, -90], 4: [0, 90], 2: [-90, 0], 5: [90, 0] };  // the turn that brings each side to the front
   const toss = (from, was, b) => {
-    const d = $(".die", b), to = middle(d), now = up, T = 680, el = document.createElement("div");
+    const d = $(".die", b), to = middle(d), now = up, above = from.y > 240, T = above ? 680 : 900, el = document.createElement("div");
     el.innerHTML = `<div><div class="cube">${Object.entries(SIDES).map(([n, t]) => `<i style="transform:${t} translateZ(13px)"><svg viewBox="0 0 24 24">${pips(n)}</svg></i>`).join("")}</div></div>`;
     /* Opened again each time, so it lies above a word that has just opened. */
     if (fx.matches(":popover-open")) fx.hidePopover(); fx.showPopover(); fx.append(el);
-    const high = Math.max(24, Math.min(190, from.y - 40)), big = high < 120 ? 3 : 2.3;  // no room to fly up: come closer instead
+    /* Up in the air when there is room above the button. At the top of the window it drops into the page instead, and bounces back. */
+    const far = above ? -190 : Math.min(230, innerHeight - from.y - 80), hop = (y, sx, sy = sx) => `translateY(${y}px) scale(${sx},${sy})`;
     const at = p => `translate(${p.x - 13}px,${p.y - 13}px)`, turned = ([x, y], tx = 0, ty = 0) => `perspective(300px) rotateX(${x + tx}deg) rotateY(${y + ty}deg)`;
     d.style.visibility = "hidden"; b.flying = (b.flying || 0) + 1;
-    el.firstChild.animate([{ transform: "none", easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: `translateY(${-high}px) scale(${big})`, easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: "none" }], { duration: T, fill: "forwards" });
+    el.firstChild.animate(above
+      ? [{ transform: "none", easing: "cubic-bezier(.2,.7,.5,1)" }, { transform: hop(far, 2.3), easing: "cubic-bezier(.5,0,.8,.4)" }, { transform: "none" }]
+      : [{ transform: "none", easing: "cubic-bezier(.5,.1,.9,.6)" }, { transform: hop(far, 2.6), offset: .4, easing: "ease-out" }, { transform: hop(far + 8, 2.9, 2.2), offset: .46, easing: "ease-in" }, { transform: hop(far, 2.6), offset: .52, easing: "cubic-bezier(.1,.4,.5,.9)" }, { transform: "none" }], { duration: T, fill: "forwards" });
     $(".cube", el).animate([{ transform: turned(FRONT[was]) }, { transform: turned(FRONT[now], 720, Math.random() < .5 ? -360 : 360) }], { duration: T, easing: "cubic-bezier(.25,.5,.6,1)", fill: "forwards" });
     el.animate([{ transform: at(from) }, { transform: at(to) }], { duration: T, fill: "forwards" }).onfinish = () => {
       el.remove(); if (!fx.firstChild) fx.hidePopover();
@@ -166,7 +172,6 @@
     do up = 1 + Math.floor(Math.random() * 6); while (up === was);
     openRandom(); $$(".die").forEach(d => { d.innerHTML = side6(up); });
     if (calm.matches || !fx.showPopover) return;
-    $$(".entry > *", wide.matches ? pane : dlg).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" }));
     toss(from, was, luckyButton());
   };
 
@@ -189,7 +194,7 @@
       const far = Math.abs(dx) > w * .3, flick = Math.abs(dx) > 24 && -k * speed > .35, back = k * speed > .35;
       if (cancelled || back || !near[k] || !(far || flick)) return glide(dx);
       const old = $(".track > .entry", dlg), top = -dlg.scrollTop;
-      turn(k); beside(old, -k, top); glide(dx + k * w);
+      turn(k, true); beside(old, -k, top); glide(dx + k * w);
     };
     dlg.addEventListener("pointerdown", e => {
       if (!e.isPrimary) return end({ pointerId: s?.id, clientX: 0, timeStamp: 0 }, true);  // a second finger means a pinch
