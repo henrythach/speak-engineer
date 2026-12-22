@@ -73,6 +73,8 @@ Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `
 
 ## YAML gotchas
 
+Inside a `'...'` value, write `"` as is and `'` as `''`. A backslash is not an escape there and shows on the card (`build.py` refuses `\"` and `\'`).
+
 Quote any value containing `: `, `?`, `#`, or starting with a quote, inside both block fields and `{...}` flow maps. Validate with:
 
 ```bash
