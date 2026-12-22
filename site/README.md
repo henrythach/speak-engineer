@@ -1,15 +1,25 @@
 # Speak Engineer site
 
-The marketing page for the deck, published with GitHub Pages.
+Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
 
-- `index.html`, `site.css`, `site.js` – the page. `index.html` has `__PLACEHOLDERS__` that `make_site.py` fills in.
-- `make_site.py` – builds `site/_site/` from `words/*.yaml`, rendering real illustrations with `lib/art.py`. It only reads deck files.
-- `og.png` – link-preview image (1200×630). Re-shoot it if the hero changes.
-- `.github/workflows/pages.yml` – builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It downloads the newest released `.apkg` into the site so visitors can download it without access to the repo.
+- **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
+- **Word library** (`words/index.html`): every word on one page. `words/#debounce` opens a word and `words/#topic-security` goes to a topic, so both can be shared.
+
+| File | What it is |
+| --- | --- |
+| `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
+| `partials.html` | Head, theme button and footer shared by both pages. |
+| `site.css` | Colours, header, footer and the front page. |
+| `library.css`, `library.js`, `search.js` | The word library: list, views, word entry and search. |
+| `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the word count changes. |
+
+The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
+
+`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and how the library groups topics (`GROUPS`). The build fails if one of those words disappears or a new topic isn't in a group.
+
+`.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly.
 
 ```bash
 python site/make_site.py                      # -> site/_site/ (download button links to Releases)
 cd site/_site && python -m http.server 8000   # open http://localhost:8000
 ```
-
-Words shown inline on the page (hero, examples) are listed in `FEATURED` in `make_site.py`; the build fails if one of those ids disappears from the deck. Everything else loads from `words.json` when you scroll to "Browse".

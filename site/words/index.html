@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Browse the words · Speak Engineer</title>
+<meta name="claude:search" content="A browsable library of software engineering words, each with a definition and an animated illustration. Visitors scan every word on one page, switch between words, pictures or both, search, sort by topic or A to Z, and open a full entry with a sentence to copy. Cream and cobalt blue, with a dark mode. A visual glossary or picture dictionary.">
+<meta name="description" content="__N_WORDS__ software engineering words on one page, drawn and explained. Scan, search, or go topic by topic.">
+<meta property="og:title" content="__N_WORDS__ engineering words, drawn and explained">
+<meta property="og:description" content="Look around until something fits, then use its name.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="__SITE_URL__og.png">
+<meta property="og:url" content="__SITE_URL__words/">
+<meta name="twitter:card" content="summary_large_image">
+__HEAD__
+<link rel="stylesheet" href="../library.css">
+<link rel="preload" href="../words.json" as="fetch" crossorigin>
+</head>
+<body class="lib" data-view="both">
+<header class="nav">
+  <a class="logo" href="../">Speak Engineer</a>
+  <nav aria-label="Site"><a href="../#get">Anki deck</a><a href="__REPO__" rel="noopener">GitHub</a></nav>
+  __THEME__
+</header>
+<div class="intro"><h1>__N_WORDS__ engineering words, drawn and explained.</h1><p>Look around until something fits, then use its name.</p></div>
+<div id="l-tools">
+  <label class="find"><span class="sr">Search words</span><input id="l-q" type="search" placeholder="Search" autocomplete="off"></label>
+  <label class="jump"><span class="sr">Jump to</span><select id="l-jump"></select></label>
+  <div class="seg" role="group" aria-label="Order"><button type="button" data-sort="topic">By topic</button><button type="button" data-sort="az">A to Z</button></div>
+  <div class="seg views" role="group" aria-label="Show"><button type="button" data-view-to="words">Words</button><button type="button" data-view-to="both">Both</button><button type="button" data-view-to="pictures">Pictures</button></div>
+</div>
+<div class="cols">
+  <nav id="l-side" aria-label="Jump to"><div id="l-index"></div></nav>
+  <main id="l-list"><p class="none">Loading the words…</p><noscript><p class="none">This page needs JavaScript. You can also <a href="__REPO__/tree/main/words">read the words on GitHub</a>.</p></noscript></main>
+  <aside id="l-pane" aria-label="Word"></aside>
+</div>
+__FOOT__
+<dialog id="l-word" aria-label="Word"></dialog>
+<script src="../search.js"></script>
+<script src="../library.js"></script>
+</body>
+</html>
