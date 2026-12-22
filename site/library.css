@@ -3,10 +3,22 @@
 .lib .intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 40px;padding:28px 24px 22px}
 .lib h1{max-width:18ch;font-size:clamp(32px,4.6vw,56px)}.lib .intro p{font-size:18px;color:var(--muted)}
 #l-tools{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 24px;background:var(--surf);border-bottom:1px solid var(--ink)}
-.find{flex:1 1 300px;max-width:440px;margin-right:auto}
+.find{flex:1 1 300px;max-width:440px}
 .find input,.jump select{width:100%;height:44px;padding:0 14px;border:1px solid var(--hair);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
 ::placeholder{color:var(--muted);opacity:1}
 .jump,.seg svg{display:none}
+/* Surprise me: a random word. The press gives under your finger, then the die is tossed (library.js). */
+.lucky,.again button{display:flex;flex:none;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:650;white-space:nowrap}
+.lucky{margin-right:auto}.lucky kbd{padding:1px 7px;border:1px solid currentColor;border-radius:5px;font:600 13px/1.4 Inter,sans-serif;opacity:.75}
+[data-lucky]{transition:transform .12s ease-out;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+[data-lucky]:active{transform:scale(.93)}
+.die{flex:none;width:24px;height:24px;overflow:visible}.die rect{fill:none;stroke:currentColor;stroke-width:2}.die circle{fill:currentColor}
+@media (hover:hover){[data-lucky]:hover{background:var(--acct)}}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){[data-lucky]:hover .die{animation:nudge .5s ease-in-out}@keyframes nudge{30%{transform:rotate(-14deg)}65%{transform:rotate(12deg)}}}
+/* The die flies here, above everything, and never catches a tap. */
+#fx{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;overflow:hidden;background:none;pointer-events:none}#fx>div{position:absolute}
+.cube,.cube i{width:26px;height:26px}.cube{position:relative;transform-style:preserve-3d}
+.cube i{position:absolute;inset:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #1d4ed8;backface-visibility:hidden;-webkit-backface-visibility:hidden}.cube svg{display:block;fill:#1d4ed8}
 .seg{display:flex;flex:none;padding:3px;border-radius:12px;background:var(--chip)}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:600;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
@@ -87,23 +99,30 @@
 .turn i{flex:none;font-size:22px;font-style:normal}.turn small,.turn b{display:block}.turn small{font-size:13px;color:var(--muted)}
 .turn b{overflow:hidden;font-size:15px;font-weight:650;white-space:nowrap;text-overflow:ellipsis}
 @media (hover:hover){.turn a:hover{background:var(--chip)}}
+/* After a random word, the way on is another random word. */
+.again.only{grid-template-columns:1fr}.again button{min-height:52px;margin:6px 12px;border-radius:12px}
 .lib .foot{position:relative;border-top-color:var(--ink)}
 
 @media (max-width:1239px){.cols{grid-template-columns:var(--side,220px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}}
 @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side,.grip{display:none}#l-list{grid-column:1}
   /* The heading of the topic you are in stays under the toolbar. The jump menu lies over it, so tapping the heading picks another. */
-  .lib{--bar:61px;--head:48px}
+  .lib{--bar:61px;--hd:48px}
   #l-tools{height:var(--bar)}
-  #l-list .hd{position:sticky;top:var(--bar);z-index:3;align-items:center;height:var(--head);margin:0 -4px;padding:0 48px 0 8px;background:var(--surf);border-bottom:1px solid var(--hair)}
+  #l-list .hd{position:sticky;top:var(--bar);z-index:3;align-items:center;height:var(--hd);margin:0 -4px;padding:0 48px 0 8px;background:var(--surf);border-bottom:1px solid var(--hair)}
   .lib #l-list .hd h2{overflow:hidden;font-size:clamp(17px,5vw,22px);line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
   #l-list>section+section{padding-top:20px}
   .items{padding-top:8px}[data-view=both] .items{margin-top:-1px;padding-top:0}
-  .jump{position:absolute;top:100%;left:0;right:0;display:block;height:var(--head)}
+  .jump{position:absolute;top:100%;left:0;right:0;display:block;height:var(--hd)}
   .jump select{height:100%;border:0;border-radius:0;background:none;color:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
   .jump select:focus-visible{outline-offset:-3px}.jump option{color:var(--ink);background:var(--surf)}
   .jump::after{content:"";position:absolute;top:50%;right:28px;width:9px;height:9px;margin-top:-7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
   .searching .jump{display:none}
+  /* Surprise me floats within a thumb's reach, and shrinks to the die once you scroll. */
+  .lucky{position:fixed;right:16px;bottom:16px;z-index:6;height:56px;margin:0;padding:0 20px 0 16px;border-radius:28px;box-shadow:0 6px 20px rgba(10,12,24,.28)}
+  .lucky .die{width:26px;height:26px}.scrolled .lucky{width:56px;padding:0}.scrolled .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .lib .foot{padding-bottom:88px}
 }
+@media (max-width:1100px){.lucky kbd{display:none}}
 @media (max-width:640px){
   .lib .intro{padding:18px 16px 14px}.lib .intro p{font-size:16px}
   /* One row: the order and view buttons show icons, and keep their words for screen readers. */

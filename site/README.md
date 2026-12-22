@@ -3,7 +3,7 @@
 Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
 
 - **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
-- **Word library** (`words/index.html`): every word on one page. `words/#debounce` opens a word and `words/#topic-security` goes to a topic, so both can be shared.
+- **Word library** (`words/index.html`): every word on one page. `words/#debounce` opens a word and `words/#topic-security` goes to a topic, so both can be shared. "Surprise me", or the R key, opens a random word.
 
 | File | What it is |
 | --- | --- |
