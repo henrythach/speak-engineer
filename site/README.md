@@ -10,7 +10,7 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
 | `partials.html` | Head, theme button and footer shared by both pages. |
 | `site.css` | Colours, header, footer and the front page. |
-| `library.css`, `library.js`, `search.js` | The word library: list, views, word entry and search. |
+| `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
