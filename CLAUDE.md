@@ -12,6 +12,7 @@ A library of general software engineering vocabulary, browsable on the website a
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
+| `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |

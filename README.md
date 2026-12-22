@@ -1,8 +1,15 @@
 # Speak Engineer
 
+<a href="https://henrythach.com/speak-engineer/">
+  <picture>
+    <source media="(max-width: 600px)" srcset="readme/banner-phone.svg">
+    <img src="readme/banner.svg" width="100%" alt="Speak Engineer: you can only ask for what you can imagine. A long description turns into one illustrated engineering word, such as debounce or race condition.">
+  </picture>
+</a>
+
 A library of general software engineering vocabulary: the words that let you ask a person or a coding agent for exactly what you want. Every word has an animated illustration.
 
-> "You can only ask for what you can imagine." Learning the right word turns a paragraph of explaining into a phrase.
+Learning the right word turns a paragraph of explaining into a phrase.
 
 ## Browse
 
@@ -33,6 +40,7 @@ python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrati
 - `words/*.yaml` – one file per category. Every word has a permanent `id`.
 - `lib/art.py` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
 - `templates/` – card HTML and CSS.
+- `readme/` – the banner above. `make_banner.py` redraws it.
 - `site/` – the website. See [site/README.md](site/README.md).
 
 ## Update-safety rules
