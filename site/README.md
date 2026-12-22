@@ -11,7 +11,7 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | `partials.html` | Head, theme button and footer shared by both pages. |
 | `site.css` | Colours, header, footer and the front page. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry and search. |
-| `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the word count changes. |
+| `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
 

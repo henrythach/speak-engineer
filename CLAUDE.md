@@ -1,6 +1,6 @@
 # Speak Engineer
 
-A library of general software engineering vocabulary, browsable on the website and studied as an Anki deck, so the owner can ask people and coding agents for exactly what they mean ("you can only ask for what you can imagine"). Every word has an animated illustration.
+A library of the words engineers need to think clearly and be understood, by AI agents and by people. It is browsable on the website and studied as an Anki deck, so the owner can ask agents, teammates and the business for exactly what they mean ("you can only ask for what you can imagine"). Every word has an animated illustration.
 
 ## Layout
 
