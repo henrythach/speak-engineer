@@ -3,13 +3,17 @@
 <a href="https://henrythach.com/speak-engineer/">
   <picture>
     <source media="(max-width: 600px)" srcset="readme/banner-phone.svg">
-    <img src="readme/banner.svg" width="100%" alt="Speak Engineer: you can only ask for what you can imagine. A long description turns into one illustrated engineering word, such as debounce or race condition.">
+    <img src="readme/banner.svg" width="100%" alt="Speak Engineer: you can only ask for what you can imagine. A long description turns into one illustrated word, such as debounce or race condition.">
   </picture>
 </a>
 
-A library of general software engineering vocabulary: the words that let you ask a person or a coding agent for exactly what you want. Every word has an animated illustration.
+The words engineers need to think clearly and be understood, by AI agents and by people. Each one is illustrated and explained in plain language.
 
-Learning the right word turns a paragraph of explaining into a phrase.
+Learning the right word turns a paragraph of explaining into a phrase. That helps when you:
+
+- **Prompt an AI agent.** "Debounce the search input by 300 ms" leaves nothing to guess.
+- **Talk to teammates.** "That's a check-then-act race" is a whole review comment.
+- **Talk to the business.** "The export has the higher cost of delay" explains your priorities without explaining the code.
 
 ## Browse
 
