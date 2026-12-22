@@ -15,7 +15,7 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 
 The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
 
-`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and how the library groups topics (`GROUPS`). The build fails if one of those words disappears or a new topic isn't in a group.
+`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
 
 `.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly.
 

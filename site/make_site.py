@@ -23,19 +23,6 @@ SWAP = ["debounce", "layout-shift", "race-condition", "skeleton-screen", "blast-
 STRIP = ["throttle", "optimistic-ui", "props", "coupling", "derived-data", "n-plus-one-query", "circuit-breaker", "feature-flag",
          "test-double", "yak-shaving"]
 
-# How the library groups its topics. Every topic must be in exactly one group; the build checks.
-GROUPS = [
-    ("Look and feel", ["interaction-game-feel", "perceived-performance", "ux-information-design", "visual-design", "motion-animation",
-                       "accessibility", "text-copy"]),
-    ("Writing code", ["frontend-architecture", "code-shape-api-design", "design-patterns", "architecture-styles", "refactoring-moves",
-                      "code-smells", "logic-precise-language", "algorithms-data-structures"]),
-    ("Data and networks", ["data-state", "databases-queries", "apis-networking", "distributed-systems", "correctness-concurrency"]),
-    ("Keeping it running", ["resilience-failure-handling", "observability", "performance-engineering", "build-deploy-ops", "security",
-                            "privacy-compliance"]),
-    ("Working together", ["testing-verification", "version-control-review", "product-requirements", "steering-the-work",
-                          "agent-collaboration"]),
-]
-
 
 def load():
     cats, words = [], []
@@ -54,7 +41,7 @@ def load():
             "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": [r for r in w.get("related", []) if r in terms],
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
-    return cats, out
+    return sorted(cats, key=lambda c: c["name"].lower()), out
 
 
 def art_css():
@@ -110,8 +97,6 @@ def main():
     by_id = {w["id"]: w for w in words}
     missing = [i for i in SWAP + STRIP if i not in by_id]
     assert not missing, f"front page ids not in the deck: {missing}"
-    grouped, slugs = [c for _, cs in GROUPS for c in cs], [c["slug"] for c in cats]
-    assert sorted(grouped) == sorted(slugs), f"GROUPS and the topics in words/ differ: {sorted(set(grouped) ^ set(slugs))}"
 
     if os.path.isdir(a.out):  # keep download/, which the Pages workflow fills first
         for name in os.listdir(a.out):
@@ -141,8 +126,8 @@ def main():
         write(os.path.join(a.out, name), page)
 
     text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
-    write(os.path.join(a.out, "words.json"), to_json({"groups": GROUPS, "topics": cats, "words": text}))
-    for c in slugs:  # one file per topic, so a visitor only downloads the pictures they scroll to
+    write(os.path.join(a.out, "words.json"), to_json({"topics": cats, "words": text}))
+    for c in (t["slug"] for t in cats):  # one file per topic, so a visitor only downloads the pictures they scroll to
         write(os.path.join(a.out, "art", f"{c}.json"), to_json({w["id"]: w["svg"] for w in words if w["c"] == c}))
     dark, rules = art_css()
     write(os.path.join(a.out, "art.css"), f':root[data-theme="dark"]{{{dark}}}\n@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark}}}}}\n{rules}\n')

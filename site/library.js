@@ -5,9 +5,9 @@
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const body = document.body, wide = matchMedia("(min-width:1240px)"), title = document.title;
+  const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.title;
   const list = $("#l-list"), side = $("#l-side"), tools = $("#l-tools"), pane = $("#l-pane"), dlg = $("#l-word"), box = $("#l-q");
-  let words = [], topics = [], groups = [], byId = {}, topicBy = {};
+  let words = [], topics = [], byId = {}, topicBy = {};
   let view = "both", sort = "topic", q = "", shown = [], current = null, before = 0, items = [];
   try { const v = localStorage.getItem("se-view"); if (/^(words|both|pictures)$/.test(v)) view = v; } catch { }
 
@@ -32,7 +32,7 @@
   const item = w => `<a class="it" href="#${w.id}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
   const sections = () => {
     if (q) { const found = search(words, q); return [{ key: "found", name: found.length ? `${found.length === 80 ? "Top 80" : found.length} for “${q}”` : `Nothing for “${q}” yet`, list: found }]; }
-    if (sort === "topic") return groups.flatMap(g => g[1]).map(c => ({ key: c, name: topicBy[c].name, list: inTopic(c) }));
+    if (sort === "topic") return topics.map(t => ({ key: t.slug, name: t.name, list: inTopic(t.slug) }));
     const by = {};
     [...words].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })).forEach(w => (by[letter(w)] ||= []).push(w));
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
@@ -41,23 +41,24 @@
     const ss = sections(); shown = ss.flatMap(s => s.list); io.disconnect();
     list.innerHTML = ss.map(s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`).join("")
       + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
+    body.classList.toggle("searching", !!q);
     items = $$(".it", list); items.forEach(i => io.observe(i));
     index(); mark(); spy();
   };
   const index = () => {
     const keys = sort === "az" && [...new Set(words.map(letter))].sort((a, b) => a.localeCompare(b));
-    const name = c => esc(topicBy[c].name);
     $("#l-index").className = keys ? "abc" : "";
     $("#l-index").innerHTML = keys ? keys.map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")
-      : groups.map(([g, cs]) => `<h2>${esc(g)}</h2>` + cs.map(c => `<button type="button" data-k="${c}">${name(c)}</button>`).join("")).join("");
+      : topics.map(t => `<button type="button" data-k="${t.slug}">${esc(t.name)}</button>`).join("");
     $("#l-jump").innerHTML = keys ? keys.map(k => `<option>${k}</option>`).join("")
-      : groups.map(([g, cs]) => `<optgroup label="${esc(g)}">${cs.map(c => `<option value="${c}">${name(c)}</option>`).join("")}</optgroup>`).join("");
+      : topics.map(t => `<option value="${t.slug}">${esc(t.name)}</option>`).join("");
     $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort));
   };
-  const under = () => tools.getBoundingClientRect().bottom;
+  /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
+  const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
   /* Marks the section you are in, in the side index and the phone menu. */
   const spy = () => {
-    const at = q ? null : $$("section", list).filter(s => s.getBoundingClientRect().top < under() + 60).pop() || $("section", list);
+    const at = q ? null : $$("section", list).filter(s => s.getBoundingClientRect().top < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list);
     if (at) $("#l-jump").value = at.dataset.k;
     $$("#l-index button").forEach(b => {
       const on = !!at && b.dataset.k === at.dataset.k; if (on === b.hasAttribute("aria-current")) return;
@@ -67,7 +68,7 @@
     });
   };
   const clear = () => { if (!q) return; q = ""; box.value = ""; draw(); };
-  const jump = k => { clear(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight - 4); spy(); };
+  const jump = k => { clear(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0)); spy(); };
   /* Changing the view keeps the word you were looking at in place. */
   const setView = v => {
     const a = tools.getBoundingClientRect().top <= 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
@@ -137,9 +138,9 @@
   };
 
   fetch("../words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
-    ({ words, topics, groups } = d);
+    ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    buildIndex(words); current = byId.debounce || words[0];
+    buildIndex(words); current = inTopic(topics[0].slug)[0];
     setView(view); draw(); show(current); listen(); route();
   }).catch(e => { console.error(e); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }

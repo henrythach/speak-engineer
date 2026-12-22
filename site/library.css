@@ -6,7 +6,7 @@
 .find{flex:1 1 300px;max-width:440px;margin-right:auto}
 .find input,.jump select{width:100%;height:44px;padding:0 14px;border:1px solid var(--hair);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
 ::placeholder{color:var(--muted);opacity:1}
-.jump{display:none}
+.jump,.seg svg{display:none}
 .seg{display:flex;flex:none;padding:3px;border-radius:12px;background:var(--chip)}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:600;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
@@ -14,7 +14,6 @@
 .cols{display:grid;grid-template-columns:220px minmax(0,1fr) 400px}
 #l-side,#l-pane{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);height:calc(100dvh - 61px);overflow:auto;scrollbar-width:thin}
 #l-side{padding:14px 8px 32px 14px;font-size:15px}
-#l-side h2{margin:18px 0 4px 10px;font:650 14px/1.3 Inter,sans-serif;letter-spacing:0;color:var(--muted)}#l-side h2:first-child{margin-top:4px}
 #l-side button{display:block;width:100%;padding:5px 10px;border:0;border-radius:7px;background:none;line-height:1.4;text-align:left}
 #l-side button:hover{background:var(--chip)}#l-side button[aria-current]{background:var(--accent);color:var(--on);font-weight:600}
 #l-side .abc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#l-side .abc button{min-height:40px;font-weight:650;text-align:center}
@@ -62,11 +61,29 @@
 .lib .foot{position:relative;border-top-color:var(--ink)}
 
 @media (max-width:1239px){.cols{grid-template-columns:220px minmax(0,1fr)}#l-pane{display:none}}
-@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side{display:none}.jump{display:block;flex:1 1 0}.find{flex:1 1 0}}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side{display:none}
+  /* The heading of the topic you are in stays under the toolbar. The jump menu lies over it, so tapping the heading picks another. */
+  .lib{--bar:61px;--head:48px}
+  #l-tools{height:var(--bar)}
+  #l-list .hd{position:sticky;top:var(--bar);z-index:3;align-items:center;height:var(--head);margin:0 -4px;padding:0 48px 0 8px;background:var(--surf);border-bottom:1px solid var(--hair)}
+  .lib #l-list .hd h2{overflow:hidden;font-size:clamp(17px,5vw,22px);line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
+  #l-list>section+section{padding-top:20px}
+  .items{padding-top:8px}[data-view=both] .items{margin-top:-1px;padding-top:0}
+  .jump{position:absolute;top:100%;left:0;right:0;display:block;height:var(--head)}
+  .jump select{height:100%;border:0;border-radius:0;background:none;color:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .jump select:focus-visible{outline-offset:-3px}.jump option{color:var(--ink);background:var(--surf)}
+  .jump::after{content:"";position:absolute;top:50%;right:28px;width:9px;height:9px;margin-top:-7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+  .searching .jump{display:none}
+}
 @media (max-width:640px){
   .lib .intro{padding:18px 16px 14px}.lib .intro p{font-size:16px}
-  #l-tools{flex-wrap:wrap;gap:6px 8px;padding:6px 12px}.find,.jump{flex:1 1 40%;max-width:none}.find input,.jump select{height:42px}
-  .seg{flex:1 1 auto}.seg:not(.views){flex:0 1 auto}.seg button{flex:1 0 auto;padding:0 7px;font-size:14px}
+  /* One row: the order and view buttons show icons, and keep their words for screen readers. */
+  .lib{--bar:57px}
+  #l-tools{gap:8px;padding:6px 12px}.find{flex:1 1 0;min-width:0}
+  .seg button{position:relative;display:grid;place-items:center;width:clamp(36px,10vw,44px);padding:0}
+  .seg svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .seg span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .jump::after{right:20px}
   #l-list{padding:0 12px 32px}
   [data-view=both] .items{grid-template-columns:minmax(0,1fr)}[data-view=both] .it{grid-template-columns:128px minmax(0,1fr);gap:2px 12px}
   [data-view=pictures] .items{grid-template-columns:1fr 1fr;gap:12px 8px}
