@@ -6,7 +6,7 @@
 Serves the site the way GitHub Pages does (browsers may keep every file for 10 minutes), publishes a new version
 half way, and cuts the connection. The browser is told that it was opened from the home screen.
 """
-import argparse, http.server, os, shutil, subprocess, sys, tempfile, threading, time
+import argparse, hashlib, http.server, os, shutil, subprocess, sys, tempfile, threading
 
 from playwright.sync_api import Error, sync_playwright
 
@@ -27,10 +27,23 @@ class Pages(http.server.SimpleHTTPRequestHandler):
             self.close_connection = True  # hangs up without an answer
             return
         SITE["asked"].append(self.path)
+        del self.headers["If-Modified-Since"]  # compare content like GitHub Pages, not dates
+        path = self.translate_path(self.path)
+        path = os.path.join(path, "index.html") if os.path.isdir(path) else path
+        self.tag = None
+        if os.path.isfile(path):
+            with open(path, "rb") as f:
+                self.tag = f'"{hashlib.sha256(f.read()).hexdigest()[:16]}"'
+            if self.headers.get("If-None-Match") == self.tag:
+                self.send_response(304)
+                self.end_headers()
+                return
         super().do_GET()
 
     def end_headers(self):
         self.send_header("Cache-Control", "max-age=600")
+        if self.tag:
+            self.send_header("ETag", self.tag)
         super().end_headers()
 
 
@@ -49,13 +62,6 @@ def build(tmp, name, change=False):
     out = os.path.join(tmp, name)
     subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL)
     return out
-
-
-def publish(folder):
-    for d, _, files in os.walk(folder):  # this small server compares dates to see whether a browser's copy is still good
-        for f in files:
-            os.utime(os.path.join(d, f), (time.time() + 60, time.time() + 60 + len(SITE["asked"])))
-    SITE.update(online=True, folder=folder)
 
 
 READY = "document.querySelector('#l-list:not([aria-busy])') && !document.querySelector('.settling')"
@@ -95,7 +101,7 @@ def run(browser, url, old, new):
     page = context.new_page()
     page.set_default_timeout(15000)
     errors = []
-    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("pageerror", lambda e: errors.append(f"{page.url[len(url):] or 'front page'}: {e}"))
     page.goto(url + "words/")
     page.wait_for_function(READY)
     saved(page)
@@ -114,7 +120,7 @@ def run(browser, url, old, new):
     page.goto(url)
     yield "offline: the front page opens", page.locator(".hero h1").count() == 1
 
-    publish(new)
+    SITE.update(online=True, folder=new)
     page.goto(url + "words/")
     page.wait_for_function(READY)
     yield "a new version shows the first time you open the app", is_new(page)
@@ -124,14 +130,13 @@ def run(browser, url, old, new):
     page.wait_for_function(READY)
     yield "offline: the new version is the saved one", is_new(page)
 
-    publish(old)  # any other version is a newer one
+    SITE.update(online=True, folder=old)  # any other version is a newer one
     page.evaluate("scrollTo(0, 5000)")
     page.wait_for_timeout(300)
     page.evaluate(SLEEP, .5)
     page.wait_for_timeout(700)
     yield "a short look at another app changes nothing", is_new(page)
-    page.evaluate(SLEEP, 5)
-    page.keyboard.press("Shift")
+    page.evaluate("minutes => { (" + SLEEP + ")(minutes); dispatchEvent(new Event('touchstart')); }", 5)  # at once, before the answer can arrive
     page.wait_for_timeout(700)
     yield "it does not reload while you are doing something", is_new(page)
     page.evaluate(SLEEP, 5)
@@ -140,7 +145,7 @@ def run(browser, url, old, new):
     page.wait_for_timeout(300)
     yield "an app left open picks up a new version when you come back", not is_new(page)
     yield "and you are still at the same place in the list", abs(page.evaluate("scrollY") - 5000) < 5
-    yield "no script errors", not errors
+    yield "no script errors" + "".join(f"\n       {e}" for e in errors), not errors
     context.close()
 
 
