@@ -191,6 +191,8 @@ def view(name):
 
 def word(page, size):
     yield from page.evaluate(WORD, size == "Phone")
+    if size == "Desktop" and not page.evaluate("document.querySelector('#l-list .it[aria-current]')?.closest('section').dataset.k === document.querySelector('#l-index [aria-current]')?.dataset.k"):
+        yield "the topic marked at the side is not the open word's"
 
 
 def next_word(page, size):
@@ -243,6 +245,42 @@ def surprise(page, size):
     yield from word(page, size)
 
 
+# Where the open word's card is in the list: how far its middle is from the middle of the part you can see.
+CARD = """() => { const c = document.querySelector("#l-list .it[aria-current]"), t = document.querySelector("#l-tools").offsetHeight; if (!c) return null;
+  const r = c.getBoundingClientRect(); return { off: Math.round((r.top + r.bottom) / 2 - (t + innerHeight) / 2), seen: r.top >= t - 1 && r.bottom <= innerHeight + 1, id: c.dataset.id }; }"""
+# Counts the different places the list is in on the way, because a jump has none.
+SLIDE = """() => { const seen = new Set([scrollY]); window.places = seen; const f = () => { seen.add(scrollY); if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
+
+
+def follows(page, size):
+    """The list slides to the card of a random word, and to the right place again on Back and Forward."""
+    def go(what, act, home=None):
+        page.evaluate(SLIDE)
+        act()
+        page.wait_for_timeout(250)  # Back and Forward take a moment to start
+        landed(page)
+        settle(page)
+        if page.evaluate("window.places.size") < 4:
+            yield f"{what}: the list jumps instead of sliding"
+        card = page.evaluate(CARD)
+        if home is not None:
+            if abs(page.evaluate("scrollY") - home) > 1:
+                yield f"{what}: the list is at {page.evaluate('scrollY'):.0f}px and was at {home}px"
+        elif not card or not card["seen"] or card["id"] != page.evaluate("location.hash.slice(1)"):
+            yield f"{what}: the word's card is not on screen: {card}"
+    press = lambda: page.click("#l-tools [data-lucky]")
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    yield from go("Surprise me", press)
+    yield from go("Surprise me again", press)
+    yield from go("Back", page.go_back)
+    yield from go("Back to the list", page.go_back, home=1500)
+    yield from go("Forward", page.go_forward)
+    page.fill("#l-q", "cache")
+    page.wait_for_function("document.querySelector('#l-list section').dataset.k === 'found'")
+    yield from go("Surprise me during a search", press)
+
+
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 SCREENS = {
     "A word": ("words/#debounce", word, {}),
@@ -251,6 +289,7 @@ SCREENS = {
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
+    "Random words, back and forward": ("words/", follows, {"only": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
     "Library, both bars": ("words/", bars, {}),
