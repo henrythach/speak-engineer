@@ -20,7 +20,10 @@
 .cube i{position:absolute;inset:0;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #1d4ed8;backface-visibility:hidden;-webkit-backface-visibility:hidden}.cube svg{display:block;fill:#1d4ed8}
 .seg{display:flex;flex:none;padding:3px;border-radius:12px;background:var(--chip)}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:600;white-space:nowrap}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--surf)}
+.seg button[aria-pressed=true]{color:var(--surf)}
+/* The dark pill is one element that moves between the buttons (pill() in library.js), under their words and icons. */
+.seg{isolation:isolate}.seg button{position:relative;transition:color .18s}.seg i{position:absolute;inset:0;z-index:0;border-radius:9px;background:var(--ink)}
+.seg svg,.seg span{position:relative;z-index:1}.seg span{display:inline-block}
 
 /* library.js sets --side and --pane when a panel is resized, and keeps them within its limits. */
 .cols{display:grid;grid-template-columns:var(--side,220px) minmax(0,1fr) var(--pane,400px)}
