@@ -69,7 +69,7 @@
       : topics.map(t => `<button type="button" data-k="${t.slug}">${esc(t.name)}</button>`).join("");
     $("#l-jump").innerHTML = keys ? keys.map(k => `<option>${k}</option>`).join("")
       : topics.map(t => `<option value="${t.slug}">${esc(t.name)}</option>`).join("");
-    $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort));
+    $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort)); pill();
   };
   /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
   const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
@@ -116,9 +116,27 @@
   const setView = v => {
     const hold = anchor();
     view = body.dataset.view = v; try { localStorage.setItem("se-view", v); } catch { }
-    $$("[data-view-to]").forEach(b => b.setAttribute("aria-pressed", b.dataset.viewTo === v));
+    $$("[data-view-to]").forEach(b => b.setAttribute("aria-pressed", b.dataset.viewTo === v)); pill();
     hold();
     items.forEach(i => { io.unobserve(i); io.observe(i); }); spy();
+  };
+
+  /* ---------- the toggles move ---------- */
+  /* One dark pill per toggle. It lives in the pressed button and slides there from where it was in the last one. */
+  const pill = () => $$(".seg").forEach(g => {
+    const b = $("[aria-pressed=true]", g), was = $("i", g), i = was || document.createElement("i"); if (!b || i.parentNode === b) return;
+    const from = was?.getBoundingClientRect(); i.getAnimations().forEach(a => a.cancel()); b.prepend(i); if (!from || calm.matches) return;
+    const to = i.getBoundingClientRect();
+    i.animate([{ inset: `0px ${to.right - from.right}px 0px ${from.left - to.left}px` }, { inset: "0px" }], { duration: 220, easing: "cubic-bezier(.3,.7,.2,1)" });
+  });
+  /* After a toggle, the words on screen rise in one after another, from the top left. */
+  let rising = [];
+  const ripple = () => {
+    rising.forEach(a => a.cancel()); rising = []; if (calm.matches) return;
+    const top = tools.getBoundingClientRect().bottom, left = list.offsetLeft;
+    const seen = items.map(i => [i, i.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < innerHeight);
+    rising = seen.map(([i, r]) => i.animate([{ opacity: 0, transform: "translateY(12px) scale(.96)" }, { opacity: 1, transform: "none" }],
+      { duration: 260, delay: Math.max(0, Math.min(200, (r.left - left) * .06 + (r.top - top) * .16)), easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
   };
 
   /* ---------- one word: beside the list when there is room, over it when there isn't ---------- */
@@ -346,8 +364,8 @@
   const listen = () => {
     document.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.viewTo) setView(b.dataset.viewTo);
-      if (b.dataset.sort && b.dataset.sort !== sort) { sort = b.dataset.sort; q = box.value = ""; draw(); jump($("section", list).dataset.k); }
+      if (b.dataset.viewTo && b.dataset.viewTo !== view) { setView(b.dataset.viewTo); ripple(); }
+      if (b.dataset.sort && b.dataset.sort !== sort) { sort = b.dataset.sort; q = box.value = ""; draw(); jump($("section", list).dataset.k); ripple(); }
       if (b.dataset.k) jump(b.dataset.k, true);
       if (b.id === "l-top") { slideTo(() => -scrollY); const h = $("h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
       if ("lucky" in b.dataset) lucky();

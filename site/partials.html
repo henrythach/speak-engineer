@@ -13,8 +13,15 @@ __CSS__
 <script>
 document.querySelector(".theme").addEventListener("click", function () {
   var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  r.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("se-theme", r.dataset.theme); } catch (e) {}
+  var set = function () { r.dataset.theme = dark ? "light" : "dark"; };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) set();
+  else {
+    var b = this.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    document.startViewTransition(set).ready.then(function () {
+      r.animate({ clipPath: ["circle(0 at " + x + "px " + y + "px)", "circle(" + far + "px at " + x + "px " + y + "px)"] }, { duration: 420, easing: "cubic-bezier(.4,0,.3,1)", pseudoElement: "::view-transition-new(root)" });
+    }).catch(function () {});
+  }
+  try { localStorage.setItem("se-theme", dark ? "light" : "dark"); } catch (e) {}
 });
 </script>
 <!-- /theme -->
