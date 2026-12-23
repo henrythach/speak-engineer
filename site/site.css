@@ -33,6 +33,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .theme{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px 0 -12px;padding:0;border:0;background:none}
 .theme span{width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
 
+/* Switching light and dark: the new colours open in a circle from the button, and its half moon turns over. */
+.theme span{transition:rotate .45s cubic-bezier(.3,.7,.2,1)}[data-theme=dark] .theme span{rotate:180deg}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+
 .foot{padding:32px 24px;background:var(--surf);border-top:1px solid var(--hair);color:var(--muted);font-size:15px}
 .maker{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
 .maker img{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover}
