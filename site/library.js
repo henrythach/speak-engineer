@@ -153,7 +153,7 @@
   const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
-  /* Closing a word slides it away (.out in library.css) before the list is back. The Back button skips this: phones slide the page themselves. */
+  /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
     history.pushState(null, "", location.pathname + location.search);
@@ -381,7 +381,7 @@
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
-    dlg.addEventListener("animationend", e => { if (e.animationName === "away") route(); });
+    dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) route(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
       if (e.target === dlg || e.target.closest("[data-x]")) return leave();
