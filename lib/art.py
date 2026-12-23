@@ -16,10 +16,15 @@ Any recipe can be wrapped in `panels` to show two pictures side by side.
 """
 import hashlib, html, math, re
 
-INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#d6d3d1", "#e7e5e4", "#f5f1ea"
+INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#c4beb8", "#dedad5", "#f5f1ea"
 ACCENT, ACCENT_DARK, TINT, RED, RED_TINT, GREEN = "#2563eb", "#1d4ed8", "#dbe6fd", "#dc2626", "#fde2e2", "#15803d"
-TONES = {"ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
-FILLS = {"ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
+AMBER, AMBER_TINT = "#c2650a", "#fef3c7"
+SCRIM, SHADOW = "#57534f", "#a8a29d"  # dark in both modes, unlike the greys next to them
+BAR, CODE = "#7b899d", "#b3bfce"  # a chart bar and a line of code that are not highlighted
+# Small text needs more contrast than a shape, so coloured text is drawn a shade darker than its tone.
+TEXT_SHADES = {ACCENT: ACCENT_DARK, RED: "#b91c1c", GREEN: "#166534", AMBER: "#92400e"}
+TONES = {"amber": AMBER, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
+FILLS = {"amber": AMBER_TINT, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
 W = 340
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
@@ -153,7 +158,7 @@ class Ctx:
         if name == "blink":
             return self.anim([(0, "opacity:.2"), (50, "opacity:1"), (100, "opacity:.2")], L, "ease-in-out", extra=d)
         if name == "pulse":
-            return self.anim([(0, "opacity:1"), (50, "opacity:.4"), (100, "opacity:1")], L, "ease-in-out", extra=d)
+            return self.anim([(0, "opacity:1"), (50, f"opacity:{o.get('dim', .4)}"), (100, "opacity:1")], L, "ease-in-out", extra=d)
         if name == "shake":
             return self.anim([(0, "transform:translate(0,0)"), (10, "transform:translate(-4px,2px)"), (20, "transform:translate(4px,-2px)"), (30, "transform:translate(-3px,1px)"), (40, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, extra=d)
         if name == "move":
@@ -261,6 +266,7 @@ def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls="", mask
         word, gap = (text(x, y, v, size, color, weight, anchor, f"{cls} {k}".strip(), v) for v, k in ((s, "ans"), (masked, "ans-gap")))
         return word + gap
     c = f' class="{cls}"' if cls else ""
+    color = TEXT_SHADES.get(color, color)
     return f'<text{c} x="{x:.1f}" y="{y:.1f}" font-family="Inter, sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(s)}</text>'
 
 
@@ -285,9 +291,9 @@ def timeline(r, cx):
         s.append(f'<line x1="{x0}" y1="{y}" x2="{x1}" y2="{y}" stroke="{LINE}" stroke-width="2"/>')
         for w in tr.get("windows", []):
             a, b = tx(w["from"]), tx(w["to"])
-            s.append(f'<rect x="{a:.1f}" y="{y - 13}" width="{b - a:.1f}" height="26" rx="5" fill="{fill(w.get("tone", "accent"))}" opacity=".85"/>')
+            s.append(f'<rect x="{a:.1f}" y="{y - 13}" width="{b - a:.1f}" height="26" rx="5" fill="{fill(w.get("tone", "accent"))}" stroke="{tone(w.get("tone", "accent"))}" stroke-width="1.2"/>')
             if w.get("label"):
-                s.append(text((a + b) / 2, y - 16, w["label"], 9, ACCENT_DARK, 600, "middle"))
+                s.append(text((a + b) / 2, y - 16, w["label"], 9, tone(w.get("tone", "accent")), 600, "middle"))
         kind = tr.get("kind", "dot")
         col = tone(tr.get("tone", "ink"))
         for t in tr.get("dots", []):
@@ -298,6 +304,8 @@ def timeline(r, cx):
                 s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{col}"/><path d="M{x - 4:.1f} {y} L{x - 1:.1f} {y + 4} L{x + 4.5:.1f} {y - 4}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
             elif kind == "cross":
                 s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{RED}"/><path d="M{x - 4:.1f} {y - 4} L{x + 4:.1f} {y + 4} M{x + 4:.1f} {y - 4} L{x - 4:.1f} {y + 4}" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
+            elif kind == "heart":
+                s.append(f'<path{ca} d="M{x:.1f} {y + 11} L{x - 11:.1f} {y} A7.5 7.5 0 0 1 {x:.1f} {y - 9} A7.5 7.5 0 0 1 {x + 11:.1f} {y} Z" fill="{RED}"/>')
             elif kind == "tick":
                 s.append(f'<line{ca} x1="{x:.1f}" y1="{y - 9}" x2="{x:.1f}" y2="{y + 9}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>')
             else:
@@ -423,6 +431,7 @@ def flow(r, cx):
                             dur, "linear", extra=f";animation-delay:{k * dur / nd:.2f}s")
                 s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
     for n in r["nodes"]:
+        first = len(s)
         st = n.get("tone", "white")
         stroke = tone(n.get("stroke", "ink" if st != "red" else "red"))
         shape = n.get("shape", "box")
@@ -462,6 +471,8 @@ def flow(r, cx):
             s.append(text(x + w / 2, y + h + 13, n["sub"], 9, MUTED, 500, "middle"))
         if whole:
             s.append("</g>")
+        if n.get("keep"):
+            s[first:] = [keep_colors("".join(s[first:]))]
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
     return H, "".join(s)
@@ -520,7 +531,14 @@ def scene(r, cx):
     return H, "".join(s)
 
 
+def keep_colors(svg):
+    """Writes colours as rgb(), which the dark mode selectors in style.css do not match."""
+    return re.sub(r'"#([0-9a-f]{3}|[0-9a-f]{6})"', lambda m: '"rgb({},{},{})"'.format(*(int(x, 16) for x in re.findall("..", m[1] if len(m[1]) == 6 else "".join(c * 2 for c in m[1])))), svg)
+
+
 def prim(el, cx, L):
+    if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
+        return keep_colors(prim({**el, "keep": False}, cx, L))
     p = el["p"]
     if p == "group":  # several elements that move as one; `clip: [x, y, w, h]` hides what leaves that window
         body = "".join(prim(e, cx, L) for e in el["els"])
@@ -538,6 +556,8 @@ def prim(el, cx, L):
     cls = ""
     if el.get("anim"):
         a = el["anim"]
+        if a["preset"] == "pulse" and (p == "text" or el.get("label")):
+            a = {"dim": .85, **a}  # words stay readable while they pulse
         cls = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
     ca = f' class="{cls}"' if cls else ""
     label_cls = cls
@@ -635,11 +655,12 @@ def prim(el, cx, L):
     elif p == "ring":
         out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 12)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2)}"{" stroke-dasharray=\"4 3\"" if el.get("dashed") else ""}/>'
         cls = ""
-    elif p == "check":
-        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="{tone(el.get("tone", "accent"))}"/><path d="M{x - 4.5} {y} L{x - 1} {y + 4.5} L{x + 5} {y - 4.5}" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>'
-        cls = ""
-    elif p == "cross":
-        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="{RED}"/><path d="M{x - 4} {y - 4} L{x + 4} {y + 4} M{x + 4} {y - 4} L{x - 4} {y + 4}" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>'
+    elif p in ("check", "cross"):  # the mark grows with its circle
+        k = max(1, el.get("r", 10) / 10)
+        strokes = [[(-4.5, 0), (-1, 4.5), (5, -4.5)]] if p == "check" else [[(-4, -4), (4, 4)], [(4, -4), (-4, 4)]]
+        d = " ".join("M" + " L".join(f"{x + a * k:g} {y + b * k:g}" for a, b in pts) for pts in strokes)
+        c = tone(el.get("tone", "accent")) if p == "check" else RED
+        out = f'<g{ca}><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="{c}"/><path d="{d}" fill="none" stroke="#fff" stroke-width="{2.4 * k:g}" stroke-linecap="round"/></g>'
         cls = ""
     elif p == "finger":  # simple fingertip marker
         out = f'<g{ca}><circle cx="{x}" cy="{y}" r="11" fill="{INK}" opacity=".12"/><circle cx="{x}" cy="{y}" r="6" fill="{INK}" opacity=".55"/></g>'
@@ -723,7 +744,7 @@ def chart(r, cx):
     hl = set(r.get("highlight", []))
     for i, v in enumerate(vals):
         hgt = (base - top) * v / vmax
-        col = ACCENT if (i in hl or r.get("tone") == "accent") else "#94a3b8"
+        col = ACCENT if (i in hl or r.get("tone") == "accent") else BAR
         c = cx.settle(L, i * step) if r.get("animate", True) else ""
         ca = f' class="{c}"' if c else ""
         s.append(f'<rect{ca} x="{x0 + i * bw + bw * .15:.1f}" y="{base - hgt:.1f}" width="{bw * .7:.1f}" height="{max(hgt, 1):.1f}" rx="2" fill="{col}"/>')
@@ -756,7 +777,7 @@ def code(r, cx):
             yy = 34 + i * 14
             if ln.get("gap"):
                 continue
-            col = {"accent": ACCENT, "red": RED, "green": GREEN, "ink": INK, "muted": "#cbd5e1"}.get(ln.get("tone", "muted"))
+            col = {"accent": ACCENT, "red": RED, "green": GREEN, "ink": INK, "muted": CODE}.get(ln.get("tone", "muted"))
             ww = (pw - 22 - ind) * ln.get("w", .7)
             cls = ""
             if ln.get("anim"):

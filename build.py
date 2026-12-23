@@ -60,9 +60,15 @@ def hide_word(s, term):
     return art.blank(s, pattern) if pattern else s
 
 
+def light_only(svg, css):
+    """Colours in a picture that style.css has no dark version of. They would stay light on a dark card."""
+    return sorted({f"{a} {c}" for a, c in re.findall(r'(fill|stroke)="(#[0-9a-fA-F]+)"', svg) if f'svg.art [{a}="{c.lower()}" i]' not in css})
+
+
 def notes(cats, m):
     terms = {w["id"]: w["term"] for c in cats for w in c["words"]}
     seen = set()
+    css = open(os.path.join(ROOT, "templates", "style.css")).read()
     for c in cats:
         for w in c["words"]:
             assert w["id"] not in seen, f"duplicate id {w['id']}"
@@ -86,6 +92,8 @@ def notes(cats, m):
             f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", "Illustration"), w["term"])
             if w.get("back_art"):
                 f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", "Illustration"))
+            stuck = light_only(f["Illustration"] + f["IllustrationBack"], css)
+            assert not stuck, f"{w['id']}.art uses {stuck}, which has no dark mode entry in templates/style.css; add one, or set keep: true if it must look the same in both"
             tags = ["vocab::" + slug(c["category"])]
             yield w, genanki.Note(model=m, fields=[f[k] for k in FIELDS], guid=genanki.guid_for(GUID_NS, w["id"]), tags=tags)
 
