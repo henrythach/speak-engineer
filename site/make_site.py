@@ -6,7 +6,7 @@ and pictures as the deck. It only reads deck files; it never changes them.
     python site/make_site.py                       # version from VERSION, download links to Releases
     python site/make_site.py --version 2.1 --apkg speak-engineer-v2.1.apkg   # what the Pages workflow runs
 """
-import argparse, glob, html, json, os, re, shutil, sys
+import argparse, glob, hashlib, html, json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -84,10 +84,39 @@ def front_page(by_id, page):
     return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip)).replace("__WALL__", wall)
 
 
-def write(path, text):
+def write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w") as f:
-        f.write(text)
+    with open(path, "wb") as f:
+        f.write(data if isinstance(data, bytes) else data.encode())
+
+
+def read(*path):
+    with open(os.path.join(*path), "rb") as f:
+        return f.read()
+
+
+class Assets:
+    """Writes files under names that carry a fingerprint of their content: site.css -> site.3f9a1c2b4d.css.
+
+    Changed content gets a new name, so no browser or CDN can answer with an old copy. A fingerprint in the query
+    (site.css?v=...) would not do: the GitHub Pages CDN ignores the query."""
+
+    def __init__(self, out):
+        self.out, self.names = out, {}
+
+    def add(self, name, data):
+        data = data if isinstance(data, bytes) else data.encode()
+        stem, ext = os.path.splitext(name)
+        self.names[name] = f"{stem}.{hashlib.sha256(data).hexdigest()[:10]}{ext}"
+        write(os.path.join(self.out, self.names[name]), data)
+        return self.names[name]
+
+    def link(self, text, *names):
+        """Points the quoted or url() mentions of these files at their fingerprinted names."""
+        for name in names:
+            text, n = re.subn(rf"""(["'(](?:\.\./)?){re.escape(name)}(?=["')])""", lambda m: m[1] + self.names[name], text)
+            assert n, f"nothing links to {name}"
+        return text
 
 
 def to_json(x):
@@ -112,6 +141,22 @@ def main():
                 p = os.path.join(a.out, name)
                 shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
 
+    # Files that others link to come first: a file's fingerprint has to cover the names inside it.
+    files = Assets(a.out)
+    for f in ("inter.woff2", "bricolage.woff2"):
+        files.add(f"fonts/{f}", read(ROOT, "media", f"_{f}"))
+    for f in ("favicon.svg", "henry.jpg", "library.css", "search.js"):
+        files.add(f, read(HERE, f))
+    files.add("site.css", files.link(read(HERE, "site.css").decode(), "fonts/inter.woff2", "fonts/bricolage.woff2"))
+    dark, rules = art_css()
+    files.add("art.css", f':root[data-theme="dark"]{{{dark}}}\n@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark}}}}}\n{rules}\n')
+    for c in cats:  # one file per topic, so a visitor only downloads the pictures they scroll to
+        c["art"] = files.add(f"art/{c['slug']}.json", to_json({w["id"]: w["svg"] for w in words if w["c"] == c["slug"]}))
+    text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
+    files.add("words.json", to_json({"topics": cats, "words": text}))
+    files.add("library.js", files.link(read(HERE, "library.js").decode(), "words.json"))
+    shutil.copy(os.path.join(HERE, "og.png"), a.out)  # keeps its name: other sites hold on to the link-preview address
+
     partials = open(os.path.join(HERE, "partials.html")).read()
     part = {k: re.search(rf"<!-- {k} -->\n(.*?)\n<!-- /{k} -->", partials, re.S).group(1) for k in ("head", "theme", "foot")}
     for name, root in (("index.html", ""), ("words/index.html", "../")):
@@ -131,19 +176,11 @@ def main():
             page = page.replace(k, v)
         left = re.findall(r"__[A-Z_]+__", page)
         assert not left, f"unfilled placeholders in {name}: {left}"
+        page = files.link(page, "favicon.svg", "fonts/bricolage.woff2", "site.css", "art.css", "henry.jpg")
+        if name == "words/index.html":
+            page = files.link(page, "library.css", "words.json", "search.js", "library.js")
         write(os.path.join(a.out, name), page)
 
-    text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
-    write(os.path.join(a.out, "words.json"), to_json({"topics": cats, "words": text}))
-    for c in (t["slug"] for t in cats):  # one file per topic, so a visitor only downloads the pictures they scroll to
-        write(os.path.join(a.out, "art", f"{c}.json"), to_json({w["id"]: w["svg"] for w in words if w["c"] == c}))
-    dark, rules = art_css()
-    write(os.path.join(a.out, "art.css"), f':root[data-theme="dark"]{{{dark}}}\n@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark}}}}}\n{rules}\n')
-    for name in ("site.css", "library.css", "search.js", "library.js", "og.png", "favicon.svg", "henry.jpg"):
-        shutil.copy(os.path.join(HERE, name), a.out)
-    os.makedirs(os.path.join(a.out, "fonts"), exist_ok=True)
-    for f in ("_inter.woff2", "_bricolage.woff2"):
-        shutil.copy(os.path.join(ROOT, "media", f), os.path.join(a.out, "fonts", f.lstrip("_")))
     write(os.path.join(a.out, ".nojekyll"), "")
     print(f"{a.out}: {len(words)} words in {len(cats)} topics, version {a.version}, download -> {a.apkg or 'Releases'}")
 

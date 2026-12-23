@@ -1,6 +1,7 @@
 /* The word library. Every word is drawn once; Words / Both / Pictures only changes how much of each you see.
    Links: words/#<word id> opens a word, words/#topic-<slug> goes to a topic.
-   words.json holds the text, art/<topic>.json the illustrations, loaded only for topics on screen. */
+   words.json holds the text, art/<topic>.json the illustrations, loaded only for topics on screen.
+   The build adds a fingerprint to both names; words.json says what each topic's file is called. */
 "use strict";
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,12 +14,12 @@
 
   /* ---------- illustrations ---------- */
   const cache = {};
-  const loadArt = c => cache[c] ||= fetch(`../art/${c}.json`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete cache[c]; throw e; });
+  const loadArt = c => cache[c] ||= fetch(`../${topicBy[c].art}`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete cache[c]; throw e; });
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
   const fill = root => $$("[data-art]", root).forEach(el => {
     if (el.firstChild) return;
     const id = el.dataset.art;
-    loadArt(byId[id].c).then(m => { if (!el.firstChild) el.innerHTML = m[id]; }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load."; });
+    loadArt(byId[id].c).then(m => { if (!el.firstChild) el.innerHTML = m[id]; }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load. Try reloading the page."; });
   });
   /* Only pictures near the screen exist, so a phone never animates a thousand at once. */
   const io = new IntersectionObserver(es => es.forEach(e => {

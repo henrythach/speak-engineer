@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 0  # keep_recent.sh rebuilds the last few versions
 
       - uses: actions/setup-python@v5
         with:
@@ -57,6 +58,9 @@ jobs:
 
       - name: Build the site
         run: python site/make_site.py --version "${{ steps.deck.outputs.version }}" --apkg "${{ steps.deck.outputs.apkg }}"
+
+      - name: Keep the files of recent versions, for pages still cached somewhere
+        run: bash site/keep_recent.sh
 
       - uses: actions/configure-pages@v5
 
