@@ -1,12 +1,18 @@
-/* The word library (words/). Tokens, header and footer come from site.css. */
+/* The word library (words/). Colours and the theme button come from site.css. */
 .lib{background:var(--surf)}
-.lib .intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 40px;padding:28px 24px 22px}
-.lib h1{max-width:18ch;font-size:clamp(32px,4.6vw,56px)}.lib .intro p{font-size:18px;color:var(--muted)}
-#l-tools{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:8px 24px;background:var(--surf);border-bottom:1px solid var(--ink)}
+/* Clear of the notch when a phone lies on its side. */
+.lib{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+#l-tools{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:61px;padding:8px calc(24px + var(--r)) 8px calc(24px + var(--l));background:var(--surf);border-bottom:1px solid var(--ink)}
 .find{flex:1 1 300px;max-width:440px}
 .find input,.jump select{width:100%;height:44px;padding:0 14px;border:1px solid var(--hair);border-radius:10px;background:var(--bg);color:var(--ink);font-size:16px}
 ::placeholder{color:var(--muted);opacity:1}
-.jump,.seg svg{display:none}
+.jump,.seg svg,.info{display:none}
+.acts{display:contents}
+#l-tools .logo{gap:10px}#l-tools .logo img{flex:none;border-radius:9px}
+#l-tools .theme{margin:0 -10px 0 -4px;border-radius:10px}
+@media (hover:hover){#l-tools .theme:hover,.info:hover{background:var(--chip)}}
+/* On a wide screen the search box starts where the words start. */
+@media (min-width:1240px){#l-tools .logo{width:calc(var(--side,220px) - 16px)}}
 /* Surprise me: a random word. The press gives under your finger, then library.js plays the effect. */
 .lucky,.again button{display:flex;flex:none;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:650;white-space:nowrap}
 .lucky{margin-right:auto}.lucky kbd{padding:1px 7px;border:1px solid currentColor;border-radius:5px;font:600 13px/1.4 Inter,sans-serif;opacity:.75}
@@ -27,8 +33,12 @@
 
 /* library.js sets --side and --pane when a panel is resized, and keeps them within its limits. */
 .cols{display:grid;grid-template-columns:var(--side,220px) minmax(0,1fr) var(--pane,400px)}
-#l-side,#l-pane{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);height:calc(100dvh - 61px);overflow:auto;scrollbar-width:thin}
-#l-side{padding:14px 8px 32px 14px;font-size:15px}
+#l-side,#l-pane{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
+#l-index,#l-pane{overflow:auto;scrollbar-width:thin}
+#l-side{display:flex;flex-direction:column;font-size:15px}
+#l-index{flex:1;align-content:start;padding:14px 8px 20px calc(14px + var(--l))}
+#l-side footer{flex:none;padding:12px 8px 12px calc(24px + var(--l));border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}
+#l-side footer nav{display:flex;flex-wrap:wrap;gap:0 16px}#l-side footer a{display:inline-flex;align-items:center;min-height:32px;font-weight:600}
 #l-side button{display:block;width:100%;padding:5px 10px;border:0;border-radius:7px;background:none;line-height:1.4;text-align:left}
 #l-side button:hover{background:var(--chip)}#l-side button[aria-current]{background:var(--accent);color:var(--on);font-weight:600}
 #l-side .abc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#l-side .abc button{min-height:40px;font-weight:650;text-align:center}
@@ -121,39 +131,58 @@
 .far #l-top{opacity:1;visibility:visible}
 #l-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover){#l-top:hover{background:var(--chip)}}.lib h1:focus:not(:focus-visible){outline:none}
-.lib .foot{position:relative;border-top-color:var(--ink)}
+
+/* About: a sheet that comes up from the bottom, on phones. */
+#l-about{position:fixed;inset:auto 0 0;width:auto;max-width:560px;max-height:90dvh;margin:0 auto;padding:22px 20px calc(16px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--surf);color:var(--ink);overflow:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.3,1),display .3s allow-discrete,overlay .3s allow-discrete}
+#l-about::backdrop{background:rgba(10,12,24,.55);opacity:0;transition:opacity .3s,display .3s allow-discrete,overlay .3s allow-discrete}
+#l-about:popover-open{transform:none}#l-about:popover-open::backdrop{opacity:1}
+@starting-style{#l-about:popover-open{transform:translateY(100%)}#l-about:popover-open::backdrop{opacity:0}}
+@media (prefers-reduced-motion:reduce){#l-about,#l-about::backdrop{transition:none}}
+@supports not selector(:popover-open){#l-about,.info{display:none!important}}
+#l-about h2{font-size:24px}#l-about>p{margin:6px 0 12px;color:var(--muted)}
+#l-about nav a{display:flex;align-items:center;gap:14px;min-height:56px;margin:0 -8px;padding:6px 8px;border-radius:10px;color:inherit;line-height:1.3;text-decoration:none}
+#l-about nav a:hover{background:var(--chip)}
+#l-about nav b,#l-about nav small{display:block}#l-about nav small{font-size:14px;color:var(--muted)}
+.info svg,#l-about svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#l-about svg{color:var(--acct)}
+.by{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:14px;border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}.by img{border-radius:50%}
+.shut{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:10px;background:none;font-size:22px}
 
 @media (max-width:1239px){.cols{grid-template-columns:var(--side,220px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}#l-top{right:20px}}
-@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side,.grip{display:none}#l-list{grid-column:1}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side,.grip{display:none}#l-list{grid-column:1;padding:0 calc(20px + var(--r)) calc(93px + env(safe-area-inset-bottom)) calc(20px + var(--l))}
   /* The heading of the topic you are in stays under the toolbar. The jump menu lies over it, so tapping the heading picks another. */
   .lib{--bar:61px;--hd:48px}
-  #l-tools{height:var(--bar)}
+  #l-tools{gap:8px;height:var(--bar);padding:6px calc(12px + var(--r)) 6px calc(12px + var(--l))}
+  .find{flex:1 1 0;max-width:none}
+  #l-tools .theme,.info{margin:0 -4px}
+  .info{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none}
   #l-list .hd{position:sticky;top:var(--bar);z-index:3;align-items:center;height:var(--hd);margin:0 -4px;padding:0 48px 0 8px;background:var(--surf);border-bottom:1px solid var(--hair)}
   .lib #l-list .hd h2{overflow:hidden;font-size:clamp(17px,5vw,22px);line-height:1.4;white-space:nowrap;text-overflow:ellipsis}
   #l-list>section+section{padding-top:20px}
   .items{padding-top:8px}[data-view=both] .items{margin-top:-1px;padding-top:0}
-  .jump{position:absolute;top:100%;left:0;right:0;display:block;height:var(--hd)}
+  .jump{position:absolute;top:100%;left:var(--l);right:var(--r);display:block;height:var(--hd)}
   .jump select{height:100%;border:0;border-radius:0;background:none;color:transparent;appearance:none;-webkit-appearance:none;cursor:pointer}
   .jump select:focus-visible{outline-offset:-3px}.jump option{color:var(--ink);background:var(--surf)}
   .jump::after{content:"";position:absolute;top:50%;right:28px;width:9px;height:9px;margin-top:-7px;border:solid var(--ink);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
   .searching .jump{display:none}
-  /* Surprise me floats within a thumb's reach, and shrinks to the die once you scroll. */
-  .lucky{position:fixed;right:16px;bottom:16px;z-index:6;height:56px;margin:0;padding:0 20px 0 16px;border-radius:28px;box-shadow:0 6px 20px rgba(10,12,24,.28)}
-  .lucky .die{width:26px;height:26px}.scrolled .lucky{width:56px;padding:0}.scrolled .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  #l-top{right:84px;bottom:22px}
-  .lib .foot{padding-bottom:88px}
+  /* The toggles and Surprise me sit in one bar at the bottom, where a thumb reaches. */
+  .acts{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);align-items:center;gap:8px;height:calc(61px + env(safe-area-inset-bottom));padding:6px calc(12px + var(--r)) calc(6px + env(safe-area-inset-bottom)) calc(12px + var(--l));border-top:1px solid var(--hair);background:var(--surf)}
+  .acts .seg{justify-self:start}.acts .views{order:3;justify-self:end}
+  .lucky{order:2;width:56px;height:48px;margin:0;padding:0;border-radius:14px}.lucky .die{width:26px;height:26px}
+  .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #l-top{right:calc(14px + var(--r));bottom:calc(75px + env(safe-area-inset-bottom))}
 }
-@media (max-width:1100px){.lucky kbd{display:none}}
-@media (max-width:640px){
-  .lib .intro{padding:18px 16px 14px}.lib .intro p{font-size:16px}
-  /* One row: the order and view buttons show icons, and keep their words for screen readers. */
-  .lib{--bar:57px}
-  #l-tools{gap:8px;padding:6px 12px}.find{flex:1 1 0;min-width:0}
-  .seg button{position:relative;display:grid;place-items:center;width:clamp(36px,10vw,44px);padding:0}
+@media (max-width:1239px){#l-tools .logo span{display:none}}
+@media (max-width:1100px){.lucky kbd{display:none}
+  /* The order and view buttons show icons, and keep their words for screen readers. */
+  .seg button{display:grid;place-items:center;width:44px;padding:0}
   .seg svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .seg span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
+@media (max-width:640px){
+  .lib{--bar:57px}
+  .seg button{width:clamp(36px,11vw,44px)}
   .jump::after{right:20px}
-  #l-list{padding:0 12px 32px}
+  #l-list{padding-inline:12px}
   [data-view=both] .items{grid-template-columns:minmax(0,1fr)}[data-view=both] .it{grid-template-columns:128px minmax(0,1fr);gap:2px 12px}
   [data-view=pictures] .items{grid-template-columns:1fr 1fr;gap:12px 8px}
   [data-view=words] .items{columns:2;column-gap:8px}[data-view=words] .it{padding:9px 6px;font-size:15px;overflow-wrap:break-word}
