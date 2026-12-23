@@ -86,6 +86,16 @@
 #l-word.zoomed{touch-action:auto}
 #l-word::backdrop{background:rgba(10,12,24,.62)}
 .sheet{display:flex;flex-direction:column;width:min(600px,100%);min-height:100%;margin-left:auto;padding:0 24px;overflow-x:clip;background:var(--surf)}
+/* Closing with the X: a fade. On a phone the shade behind it goes first, or the list would darken on the way. */
+#l-word.out{pointer-events:none;animation:fade .2s ease-out forwards}#l-word.out::backdrop{animation:unshade .2s ease-out forwards}
+@keyframes fade{to{opacity:0}}@keyframes unshade{to{opacity:0}}@keyframes away{to{transform:translateY(100%)}}
+@media (max-width:640px){#l-word{transition:border-radius .2s}#l-word.out:not(.pulled)::backdrop{display:none}
+  /* Pulled down by a finger, and on down when it closes. The short bar at the top shows that it can be. */
+  #l-word.pulled{border-radius:18px 18px 0 0}
+  #l-word::backdrop{opacity:var(--shade,1)}#l-word:not(.pulled)::backdrop{transition:opacity .2s}
+  #l-word.pulled.out{animation:away .24s cubic-bezier(.2,.6,.4,1) forwards}
+  .bar::before{content:"";position:absolute;top:6px;left:calc(50% - 18px);width:36px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
+}
 .sheet .term:focus{outline:none}
 .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -24px 12px;padding:4px 12px 4px 24px;background:var(--surf);border-bottom:1px solid var(--hair);font-size:15px;color:var(--muted)}
 .bar button{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:0;border-radius:10px;background:none;color:var(--ink);font-size:22px}
@@ -103,9 +113,14 @@
 @media (hover:hover){.turn a:hover{background:var(--chip)}}
 /* After a random word, the way on is another random word. */
 .again.only{grid-template-columns:1fr}.again button{min-height:52px;margin:6px 12px;border-radius:12px}
+/* Back to top: shows up after two screens, in the corner of the list. */
+#l-top{position:fixed;right:calc(var(--pane,400px) + 24px);bottom:20px;z-index:4;display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--surf);color:var(--ink);box-shadow:0 4px 14px rgba(10,12,24,.18);opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s;touch-action:manipulation}
+.far #l-top{opacity:1;visibility:visible}
+#l-top svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover){#l-top:hover{background:var(--chip)}}.lib h1:focus:not(:focus-visible){outline:none}
 .lib .foot{position:relative;border-top-color:var(--ink)}
 
-@media (max-width:1239px){.cols{grid-template-columns:var(--side,220px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}}
+@media (max-width:1239px){.cols{grid-template-columns:var(--side,220px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}#l-top{right:20px}}
 @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side,.grip{display:none}#l-list{grid-column:1}
   /* The heading of the topic you are in stays under the toolbar. The jump menu lies over it, so tapping the heading picks another. */
   .lib{--bar:61px;--hd:48px}
@@ -122,6 +137,7 @@
   /* Surprise me floats within a thumb's reach, and shrinks to the die once you scroll. */
   .lucky{position:fixed;right:16px;bottom:16px;z-index:6;height:56px;margin:0;padding:0 20px 0 16px;border-radius:28px;box-shadow:0 6px 20px rgba(10,12,24,.28)}
   .lucky .die{width:26px;height:26px}.scrolled .lucky{width:56px;padding:0}.scrolled .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #l-top{right:84px;bottom:22px}
   .lib .foot{padding-bottom:88px}
 }
 @media (max-width:1100px){.lucky kbd{display:none}}

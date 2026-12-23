@@ -29,6 +29,7 @@
 
   /* ---------- the list ---------- */
   const inTopic = c => words.filter(w => w.c === c);
+  const same = s => s.toLowerCase().replace(/[\s-]+/g, " ");
   const letter = w => /[a-z]/i.test(w.term[0]) ? w.term[0].toUpperCase() : "#";
   const item = w => `<a class="it" href="#${w.id}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
   const sections = () => {
@@ -73,8 +74,9 @@
   /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
   const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
   /* Marks the section you are in, in the side index and the phone menu. */
-  const spy = () => {
-    const at = q ? null : $$("section", list).filter(s => s.getBoundingClientRect().top < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list);
+  const spy = to => {
+    if (gliding && !to) return;
+    const at = to || (q ? null : $$("section", list).filter(s => s.getBoundingClientRect().top < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list));
     if (at) $("#l-jump").value = at.dataset.k;
     $$("#l-index button").forEach(b => {
       const on = !!at && b.dataset.k === at.dataset.k; if (on === b.hasAttribute("aria-current")) return;
@@ -84,7 +86,28 @@
     });
   };
   const clear = () => { if (!q) return; q = ""; box.value = ""; draw(); };
-  const jump = k => { clear(); finish(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0)); spy(); };
+  /* A quick slide that takes the same short time however far away the target is: it skips to within a screen of it first.
+     gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way. */
+  let gliding = 0;
+  const halt = () => { if (gliding) { cancelAnimationFrame(gliding); gliding = 0; spy(); } };
+  const slideTo = gap => {
+    cancelAnimationFrame(gliding); gliding = 0;
+    if (calm.matches) return scrollBy(0, gap());
+    const T = 240, d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7), start = performance.now();
+    scrollBy(0, d - from);
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / T);  // counted from the click, so a slow computer lands at once instead of late
+      scrollBy(0, gap() - from * (1 - t) ** 3);
+      if (t < 1) gliding = requestAnimationFrame(step); else { gliding = 0; spy(); }
+    };
+    gliding = requestAnimationFrame(step);
+  };
+  const jump = (k, slide) => {
+    clear(); halt(); finish(); const s = $$("section", list).find(s => s.dataset.k === k); if (!s) return;
+    const gap = () => Math.min(s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0), document.documentElement.scrollHeight - innerHeight - scrollY);
+    if (slide) slideTo(gap); else scrollBy(0, gap());
+    spy(gliding ? s : undefined);
+  };
   /* Changing the view, or the width of a panel, keeps the word you were looking at in place: call anchor() before, and what it returns after. */
   const anchor = () => {
     const a = tools.getBoundingClientRect().top <= 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
@@ -122,14 +145,21 @@
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}${link(1, "Next", "→")}</nav>` : "") + "</div>";
-    fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+    still(); fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
   const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
-  const close = () => { if (dlg.open) dlg.close(); dlg.replaceChildren(); };
-  const leave = () => { history.pushState(null, "", location.pathname + location.search); route(); };
+  const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
+  const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
+  /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
+  const leave = () => {
+    if (dlg.classList.contains("out")) return;
+    history.pushState(null, "", location.pathname + location.search);
+    if (calm.matches) return route();
+    dlg.classList.add("out");
+  };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
   /* slid: a swipe already brought the word in. */
@@ -197,6 +227,39 @@
   /* ---------- swiping: left for the next word, right for the previous one ----------
      touch-action: pan-y (library.css) leaves scrolling up and down to the browser, which then cancels our pointer. */
   const swiping = () => {
+    /* Pulling down from the top of a word closes it, on phones. Touch events, because only they can stop the browser's own bounce,
+       and only from the first move on: a scroll that has begun is left alone. */
+    const phone = matchMedia("(max-width:640px)"), FAR = 130;  // FAR: how far the finger goes before letting go closes the word
+    let p = null;
+    const letGo = (e, cancelled) => {
+      if (!p) return;
+      const { on, dy, seen } = p; p = null; if (!on) return;
+      const speed = dy > 30 && seen.length > 1 ? (seen.at(-1).y - seen[0].y) / Math.max(1, e.timeStamp - seen[0].t) : 0;  // counted to now, so a pause before letting go is slow
+      if (!cancelled && speed > -.2 && (dy > FAR || speed > .4)) return leave();
+      const from = dlg.style.transform; still();
+      if (!calm.matches) dlg.animate([{ transform: from }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.3,1)" });
+    };
+    dlg.addEventListener("touchstart", e => {
+      if (e.touches.length > 1) return letGo(e, true);
+      p = phone.matches && dlg.scrollTop <= 0 && !dlg.matches(".out, .zoomed") && !String(getSelection()) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false, seen: [] } : null;
+    }, { passive: true });
+    dlg.addEventListener("touchmove", e => {
+      if (s?.on && e.cancelable) e.preventDefault();
+      if (!p || s?.on) return;
+      const { clientX: x, clientY: y } = e.touches[0], dy = y - p.y;
+      if (!p.on) {
+        if (!e.cancelable || dy < 0 || Math.abs(x - p.x) > Math.max(dy, 4)) { p = null; return; }
+        if (dy <= 0) return;
+        e.preventDefault(); if (dy < 6) return;
+        p.on = true; p.y = y; s = null; dlg.classList.add("pulled"); return;
+      }
+      e.preventDefault();
+      p.dy = Math.max(0, dy); p.seen = [...p.seen.filter(o => e.timeStamp - o.t < 100), { y, t: e.timeStamp }];
+      const H = innerHeight, moved = H * .75 * p.dy / (H + .75 * p.dy);  // the further you pull, the more it holds back
+      dlg.style.transform = `translateY(${moved}px)`; dlg.style.setProperty("--shade", 1 - moved / H * 1.5);
+    }, { passive: false });
+    dlg.addEventListener("touchend", e => letGo(e)); dlg.addEventListener("touchcancel", e => letGo(e, true));
+
     const EDGE = 28, SLOP = 10;  // EDGE: Safari's own back and forward swipes start here
     let s = null;
     const beside = (el, side, top) => { const d = document.createElement("div"); d.className = "beside"; d.inert = true; d.style.cssText = `--side:${side};top:${top}px`; d.append(el); $(".track", dlg).append(d); };
@@ -236,7 +299,6 @@
       $(".track", dlg).style.transform = `translateX(${s.dx}px)`;
     });
     dlg.addEventListener("pointerup", e => end(e)); dlg.addEventListener("pointercancel", e => end(e, true));
-    dlg.addEventListener("touchmove", e => { if (s?.on && e.cancelable) e.preventDefault(); }, { passive: false });
     /* Zoomed in, a sideways drag moves around the page. */
     window.visualViewport?.addEventListener("resize", () => dlg.classList.toggle("zoomed", visualViewport.scale > 1.05));
   };
@@ -286,7 +348,8 @@
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.viewTo) setView(b.dataset.viewTo);
       if (b.dataset.sort && b.dataset.sort !== sort) { sort = b.dataset.sort; q = box.value = ""; draw(); jump($("section", list).dataset.k); }
-      if (b.dataset.k) jump(b.dataset.k);
+      if (b.dataset.k) jump(b.dataset.k, true);
+      if (b.id === "l-top") { slideTo(() => -scrollY); const h = $("h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
       if ("lucky" in b.dataset) lucky();
       if (b.dataset.copy) {
         const t = plain(byId[b.dataset.copy].prompt).replace(/^["“]|["”]$/g, "");
@@ -295,16 +358,30 @@
       }
     });
     $("#l-jump").addEventListener("change", e => jump(e.target.value));
-    let t; box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
+    let t; const find = () => {
+      clearTimeout(t); halt();
       const had = q; q = box.value.trim(); if (q === had) return;
       if (!had) before = scrollY;
       draw();
       /* Rounded up: any less and the toolbar comes unstuck from the top, which shows as a jump. */
       scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
-    }, 160); });
+      /* Beside the list, the only result, or the word you typed in full, opens by itself. Over the list it would get in the way of typing. */
+      const w = q && wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
+      if (w && w !== current) { history.replaceState(null, "", "#" + w.id); route(); }
+    };
+    box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
+    /* Enter, or Go on a phone's keyboard, opens the top result. Leaving the box puts that keyboard away, and keeps it away when the word is closed. */
+    box.addEventListener("keydown", e => {
+      if (e.key !== "Enter" || e.isComposing) return;
+      find(); if (!q) return;
+      if (matchMedia("(pointer:coarse)").matches) box.blur();
+      if (shown[0]) location.hash = shown[0].id;
+    });
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
+    dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) route(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
       if (e.target === dlg || e.target.closest("[data-x]")) return leave();
@@ -315,7 +392,7 @@
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); } });
     $("[data-lucky]", tools).disabled = false;
-    let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("scrolled", scrollY > 240); }); }, { passive: true });
+    let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("scrolled", scrollY > 240); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
     addEventListener("hashchange", route); addEventListener("popstate", () => { if (!location.hash) route(); });
   };
