@@ -76,12 +76,35 @@ def front_page(by_id, page):
             f'<div class="short"><div class="pic frame">{w["svg"]}</div><h3>With it, {words_in(w["prompt"])} words</h3><p>{w["prompt"]}</p>'
             f'<a href="words/#{w["id"]}">See “{term}”</a></div></div>')
     strip = [f'<a href="words/#{w["id"]}"><div class="pic frame">{w["svg"]}</div><b>{html.escape(w["term"])}</b></a>' for w in (by_id[x] for x in STRIP)]
-    wall = "".join(f'<div class="col">{"".join(f"""<div class="tile"><div class="pic frame">{by_id[x]["svg"]}</div></div>""" for x in col)}</div>' for col in WALL)
     for i in re.findall(r'data-w="([^"]+)"', page):
         assert i in by_id, f"the front page links to {i}, which is not in the deck"
     page = re.sub(r'<a data-w="([^"]+)">', r'<a href="words/#\1">', page)
     swap = f'<div class="chips" role="group" aria-label="Pick a word">{"".join(chips)}</div>\n  <div aria-live="polite">{"".join(swaps)}</div>'
-    return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip)).replace("__WALL__", wall)
+    return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip))
+
+
+def wall(by_id):
+    """The three columns of the wall, as HTML. The front page loads them once the rest of it is on screen."""
+    return ["".join(['<div class="col">', *(f'<div class="tile"><div class="pic frame">{by_id[x]["svg"]}</div></div>' for x in col), "</div>"]) for col in WALL]
+
+
+def first_topic(cat, words):
+    """The library's first topic as HTML, so there are words to read before any script or data has arrived.
+    library.js (item, section) draws the same HTML for the other topics. Change both together."""
+    items = [f'<a class="it" href="#{w["id"]}" data-id="{w["id"]}"><div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}"></div>'
+             f'<b>{html.escape(w["term"])}</b><span>{w["def"]}</span></a>' for w in words if w["c"] == cat["slug"]]
+    return (f'<section data-k="{cat["slug"]}"><div class="hd"><h2>{html.escape(cat["name"])}</h2><span>{len(items)}</span></div>'
+            f'<div class="items">{"".join(items)}</div></section>')
+
+
+def slim(code):
+    """CSS or JavaScript without the comments and blank lines. Only comments that start a line go, so no string can be hit."""
+    return re.sub(r"\n\s*\n", "\n", re.sub(r"^[ \t]*/\*.*?\*/[ \t]*\n?", "", code, flags=re.S | re.M)).strip()
+
+
+def style(css):
+    """The CSS goes into the page itself: a separate file would keep the screen empty for one more round trip."""
+    return f"<style>\n{slim(css)}\n</style>"
 
 
 def write(path, data):
@@ -96,10 +119,10 @@ def read(*path):
 
 
 class Assets:
-    """Writes files under names that carry a fingerprint of their content: site.css -> site.3f9a1c2b4d.css.
+    """Writes files under names that carry a fingerprint of their content: words.json -> words.3f9a1c2b4d.json.
 
     Changed content gets a new name, so no browser or CDN can answer with an old copy. A fingerprint in the query
-    (site.css?v=...) would not do: the GitHub Pages CDN ignores the query."""
+    (words.json?v=...) would not do: the GitHub Pages CDN ignores the query."""
 
     def __init__(self, out):
         self.out, self.names = out, {}
@@ -145,16 +168,17 @@ def main():
     files = Assets(a.out)
     for f in ("inter.woff2", "bricolage.woff2"):
         files.add(f"fonts/{f}", read(ROOT, "media", f"_{f}"))
-    for f in ("favicon.svg", "henry.jpg", "library.css", "search.js"):
+    for f in ("favicon.svg", "henry.jpg"):
         files.add(f, read(HERE, f))
-    files.add("site.css", files.link(read(HERE, "site.css").decode(), "fonts/inter.woff2", "fonts/bricolage.woff2"))
+    files.add("search.js", slim(read(HERE, "search.js").decode()))
+    files.add("wall.json", to_json(wall(by_id)))
     dark, rules = art_css()
-    files.add("art.css", f':root[data-theme="dark"]{{{dark}}}\n@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark}}}}}\n{rules}\n')
+    art_rules = (f':root[data-theme="dark"]{{{dark}}}\n@media (prefers-color-scheme:dark){{:root:not([data-theme="light"]){{{dark}}}}}\n{rules}\n')
     for c in cats:  # one file per topic, so a visitor only downloads the pictures they scroll to
         c["art"] = files.add(f"art/{c['slug']}.json", to_json({w["id"]: w["svg"] for w in words if w["c"] == c["slug"]}))
     text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
     files.add("words.json", to_json({"topics": cats, "words": text}))
-    files.add("library.js", files.link(read(HERE, "library.js").decode(), "words.json"))
+    files.add("library.js", files.link(slim(read(HERE, "library.js").decode()), "words.json"))
     shutil.copy(os.path.join(HERE, "og.png"), a.out)  # keeps its name: other sites hold on to the link-preview address
 
     partials = open(os.path.join(HERE, "partials.html")).read()
@@ -164,7 +188,9 @@ def main():
         if name == "index.html":
             page = front_page(by_id, page)
         for k, v in {
-            "__HEAD__": part["head"], "__THEME__": part["theme"], "__FOOT__": part["foot"],
+            "__HEAD__": part["head"], "__CSS__": style(read(HERE, "site.css").decode().replace('url("', f'url("{root}') + art_rules),
+            "__LIBRARY_CSS__": style(read(HERE, "library.css").decode()),
+            "__FIRST_ART__": cats[0]["art"], "__FIRST_TOPIC__": first_topic(cats[0], words), "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
             "__VERSION__": a.version,
             "__N_WORDS__": f"{len(words):,}",
@@ -176,9 +202,11 @@ def main():
             page = page.replace(k, v)
         left = re.findall(r"__[A-Z_]+__", page)
         assert not left, f"unfilled placeholders in {name}: {left}"
-        page = files.link(page, "favicon.svg", "fonts/bricolage.woff2", "site.css", "art.css", "henry.jpg")
+        page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "henry.jpg")
         if name == "words/index.html":
-            page = files.link(page, "library.css", "words.json", "search.js", "library.js")
+            page = files.link(page, "words.json", "search.js", "library.js")
+        else:
+            page = files.link(page, "wall.json")
         write(os.path.join(a.out, name), page)
 
     write(os.path.join(a.out, ".nojekyll"), "")

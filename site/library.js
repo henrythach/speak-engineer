@@ -38,13 +38,28 @@
     [...words].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })).forEach(w => (by[letter(w)] ||= []).push(w));
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
   };
+  /* make_site.py (first_topic) writes the same HTML for the first topic. Change both together. */
+  const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
+  const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
-    const ss = sections(); shown = ss.flatMap(s => s.list); io.disconnect();
-    list.innerHTML = ss.map(s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`).join("")
-      + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
+    const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = [];
+    list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
     body.classList.toggle("searching", !!q);
-    items = $$(".it", list); items.forEach(i => io.observe(i));
-    index(); mark(); spy();
+    watch(list); index(); mark(); spy();
+  };
+  /* A thousand words drawn in one go freeze a phone for a moment. So the page arrives with the first topic already in it,
+     and the others follow two at a time whenever the browser has nothing better to do.
+     Pictures hold still until all that is over (.settling in library.css): measured in Chrome, animations that start
+     while the page is still growing often use about a tenth of the main thread for as long as they play, and next to nothing when
+     they start 300 ms after it is done. */
+  let later = [];
+  const add = ss => ss.forEach(s => { list.insertAdjacentHTML("beforeend", section(s)); watch(list.lastElementChild); });
+  /* Draws what is still missing right now, for anything that needs the whole list. */
+  const finish = () => { add(later.splice(0)); list.removeAttribute("aria-busy"); };
+  const start = done => {
+    body.classList.add("settling"); later = sections(); shown = later.flatMap(s => s.list); later.shift(); watch(list); index(); mark(); spy();
+    const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
+    idle(next);
   };
   const index = () => {
     const keys = sort === "az" && [...new Set(words.map(letter))].sort((a, b) => a.localeCompare(b));
@@ -69,7 +84,7 @@
     });
   };
   const clear = () => { if (!q) return; q = ""; box.value = ""; draw(); };
-  const jump = k => { clear(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0)); spy(); };
+  const jump = k => { clear(); finish(); const s = $$("section", list).find(s => s.dataset.k === k); if (s) scrollBy(0, s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0)); spy(); };
   /* Changing the view, or the width of a panel, keeps the word you were looking at in place: call anchor() before, and what it returns after. */
   const anchor = () => {
     const a = tools.getBoundingClientRect().top <= 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
@@ -126,7 +141,8 @@
     current = w; mark();
     if (!wide.matches) { open(w); if (slid !== true) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
-    const r = items.find(i => i.dataset.id === w.id)?.getBoundingClientRect();
+    const at = () => items.find(i => i.dataset.id === w.id); if (!at()) finish();
+    const r = at()?.getBoundingClientRect();
     if (r && !R && (r.bottom < under() || r.top > innerHeight)) scrollBy(0, r.top - under() - 60);
   };
 
@@ -307,7 +323,7 @@
   fetch("../words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    buildIndex(words); fit(); current = inTopic(topics[0].slug)[0];
-    setView(view); draw(); show(current); listen(); route();
-  }).catch(e => { console.error(e); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
+    fit(); current = inTopic(topics[0].slug)[0];
+    setView(view); start(() => buildIndex(words, () => setTimeout(() => body.classList.remove("settling"), 300))); show(current); listen(); route();
+  }).catch(e => { console.error(e); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
