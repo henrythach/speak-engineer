@@ -212,6 +212,7 @@ def main():
             "__LIBRARY_CSS__": style(read(HERE, "library.css").decode()),
             "__FIRST_ART__": cats[0]["art"], "__FIRST_TOPIC__": first_topic(cats[0], words), "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
+            "__FIT__": ", viewport-fit=cover" if root else "",  # the library keeps clear of the notch and the home bar itself
             "__VERSION__": a.version,
             "__N_WORDS__": f"{len(words):,}",
             "__DOWNLOAD__": f"download/{a.apkg}" if a.apkg else f"{REPO_URL}/releases/latest",

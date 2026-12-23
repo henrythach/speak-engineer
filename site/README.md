@@ -5,10 +5,12 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 - **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
 - **Word library** (`words/index.html`): every word on one page. `words/#debounce` opens a word and `words/#topic-security` goes to a topic, so both can be shared. "Surprise me", or the R key, opens a random word. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a phone, pulling a word down from its top closes it, like the X.
 
+The library is laid out like an app: one bar with search, no header and no footer. On a phone the toggles and Surprise me are in a second bar at the bottom. The logo leads to the front page. The Anki deck, GitHub and the word count are under the topics, or behind the info button on a phone (`#l-about`).
+
 | File | What it is |
 | --- | --- |
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
-| `partials.html` | Head, theme button and footer shared by both pages. |
+| `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |

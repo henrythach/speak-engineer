@@ -7,7 +7,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.title, calm = matchMedia("(prefers-reduced-motion: reduce)");
-  const list = $("#l-list"), side = $("#l-side"), tools = $("#l-tools"), pane = $("#l-pane"), dlg = $("#l-word"), box = $("#l-q");
+  const list = $("#l-list"), side = $("#l-index"), tools = $("#l-tools"), pane = $("#l-pane"), dlg = $("#l-word"), box = $("#l-q");
   let words = [], topics = [], byId = {}, topicBy = {};
   let view = "both", sort = "topic", q = "", shown = [], current = null, before = 0, items = [];
   try { const v = localStorage.getItem("se-view"); if (/^(words|both|pictures)$/.test(v)) view = v; } catch { }
@@ -110,7 +110,7 @@
   };
   /* Changing the view, or the width of a panel, keeps the word you were looking at in place: call anchor() before, and what it returns after. */
   const anchor = () => {
-    const a = tools.getBoundingClientRect().top <= 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
+    const a = scrollY > 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
     return () => { if (a) scrollBy(0, a.getBoundingClientRect().top - y); };
   };
   const setView = v => {
@@ -410,7 +410,7 @@
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); } });
     $("[data-lucky]", tools).disabled = false;
-    let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("scrolled", scrollY > 240); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
+    let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
     addEventListener("hashchange", route); addEventListener("popstate", () => { if (!location.hash) route(); });
   };

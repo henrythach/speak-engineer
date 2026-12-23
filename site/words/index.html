@@ -19,29 +19,45 @@ __LIBRARY_CSS__
 </head>
 <body class="lib" data-view="both">
 <script>/* the view you chose last time, before first paint */try{var v=localStorage.getItem("se-view");if(/^(words|both|pictures)$/.test(v))document.body.dataset.view=v}catch(e){}</script>
-<header class="nav">
-  <a class="logo" href="../">Speak Engineer</a>
-  <nav aria-label="Site"><a href="../#get">Anki deck</a><a href="__REPO__" rel="noopener">GitHub</a></nav>
-  __THEME__
-</header>
-<div class="intro"><h1>__N_WORDS__ words for engineers, drawn and explained.</h1><p>Look around until something fits, then use its name.</p></div>
-<div id="l-tools">
+<h1 class="sr">__N_WORDS__ words for engineers, drawn and explained</h1>
+<header id="l-tools">
+  <a class="logo" href="../" aria-label="Speak Engineer, front page"><img src="../favicon.svg" alt="" width="36" height="36"><span>Speak Engineer</span></a>
   <label class="find"><span class="sr">Search words</span><input id="l-q" type="search" placeholder="Search" autocomplete="off" enterkeyhint="go"></label>
-  <button type="button" class="lucky" data-lucky aria-keyshortcuts="r" disabled><svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="7" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="7" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/></svg><span>Surprise me</span><kbd aria-hidden="true">R</kbd></button>
   <label class="jump"><span class="sr">Jump to</span><select id="l-jump"></select></label>
+  <!-- On a phone this is the bar at the bottom. -->
+  <div class="acts">
+  <button type="button" class="lucky" data-lucky aria-keyshortcuts="r" disabled><svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="7" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="7" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/></svg><span>Surprise me</span><kbd aria-hidden="true">R</kbd></button>
   <div class="seg" role="group" aria-label="Order"><button type="button" data-sort="topic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8 9.5h12M4 15h9M8 19.5h12"/></svg><span>By topic</span></button><button type="button" data-sort="az"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 7 7l4 10M4.4 13.8h5.2M14 7h6.5L14 17h6.5"/></svg><span>A to Z</span></button></div>
   <div class="seg views" role="group" aria-label="Show"><button type="button" data-view-to="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Words</span></button><button type="button" data-view-to="both"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="8" height="6" rx="1.5"/><rect x="3" y="13.5" width="8" height="6" rx="1.5"/><path d="M15 6h6M15 9h4M15 15h6M15 18h4"/></svg><span>Both</span></button><button type="button" data-view-to="pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4 3 2.5 4-4.5 4.5 4"/></svg><span>Pictures</span></button></div>
-</div>
+  </div>
+  __THEME__
+  <button type="button" class="info" popovertarget="l-about" aria-label="About, Anki deck and GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
+</header>
 <noscript><p class="none in">Without JavaScript you only see the first topic here. You can <a href="__REPO__/tree/main/words">read every word on GitHub</a>.</p></noscript>
 <div class="cols">
-  <nav id="l-side" aria-label="Jump to"><div id="l-index"></div></nav>
+  <div id="l-side">
+    <nav id="l-index" aria-label="Jump to"></nav>
+    <footer>__N_WORDS__ words, made by Henry Thach<nav aria-label="Project"><a href="../#get">Anki deck</a><a href="__REPO__" rel="noopener">GitHub</a><a href="__REPO__/issues" rel="noopener">Suggest a word</a></nav></footer>
+  </div>
   <main id="l-list" aria-busy="true">__FIRST_TOPIC__</main>
   <aside id="l-pane" aria-label="Word"></aside>
   <div class="grip" data-panel="side" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the topic list" aria-controls="l-side" title="Drag to resize, double-click to reset"></div>
   <div class="grip" data-panel="pane" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the open word" aria-controls="l-pane" title="Drag to resize, double-click to reset"></div>
 </div>
 <button type="button" id="l-top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5.5 11 12 4.5l6.5 6.5"/></svg></button>
-__FOOT__
+<!-- What stands under the topics on a wide screen, for phones. -->
+<div id="l-about" popover role="dialog" aria-label="About">
+  <button type="button" class="shut" popovertarget="l-about" popovertargetaction="hide" aria-label="Close">×</button>
+  <h2>Speak Engineer</h2>
+  <p>__N_WORDS__ words for engineers, drawn and explained. Look around until something fits, then use its name.</p>
+  <nav aria-label="Project">
+    <a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6.5 9.5V20h11V9.5"/></svg><span><b>Front page</b><small>What this is and why it helps</small></span></a>
+    <a href="../#get"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="12" height="13" rx="2"/><path d="M8 7V5.500a2 2 0 0 1 2-2h8.500a2 2 0 0 1 2 2V15a2 2 0 0 1-2 2h-3"/></svg><span><b>Anki deck</b><small>Study the words as flashcards</small></span></a>
+    <a href="__REPO__" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 7-5 5 5 5M15.5 7l5 5-5 5"/></svg><span><b>GitHub</b><small>The source, free to use</small></span></a>
+    <a href="__REPO__/issues" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4zM12 7.700v5.600M9.2 10.500h5.6"/></svg><span><b>Suggest a word</b><small>Tell me which one is missing</small></span></a>
+  </nav>
+  <div class="by"><img src="../henry.jpg" alt="" width="36" height="36" loading="lazy" decoding="async"><p>Made by Henry Thach.</p></div>
+</div>
 <dialog id="l-word" aria-label="Word"></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
 </body>
