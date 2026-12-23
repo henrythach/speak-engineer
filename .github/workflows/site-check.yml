@@ -39,6 +39,10 @@ jobs:
       - name: Check the layout
         run: python site/check.py --against HEAD^1
 
+      - name: Check the home screen app
+        if: ${{ !cancelled() }}
+        run: python site/check_app.py
+
       # Not zipped, so each opens in the browser, on a phone too.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}

@@ -18,6 +18,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
 | `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |
+| `site/check_app.py` | Checks the home screen app: works offline, never shows an old version. Run it after changing `site/app.js`, `site/sw.js` or how files are named. `site-check.yml` runs it too. |
 | `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. |
 
 ## Commands

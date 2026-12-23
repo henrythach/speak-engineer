@@ -12,6 +12,9 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
+| `app.js`, `sw.js` | Only for people who added the site to their home screen: works offline and stays up to date. See "Home screen app" below. |
+| `make_icons.py`, `icons/` | The home screen icons, and the script that draws them. |
+| `check_app.py` | Checks the home screen app: offline, and never an old version. |
 | `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
 | `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
@@ -33,7 +36,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 
 - Write plain names in the source (`library.js`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
 - Don't use `words.json?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
-- The two HTML pages and `og.png` keep their names, so they can still be up to 10 minutes old.
+- The two HTML pages, `og.png`, `manifest.webmanifest` and `sw.js` keep their names, so they can still be up to 10 minutes old.
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
 
@@ -42,6 +45,20 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 ```bash
 python site/make_site.py                      # -> site/_site/ (download button links to Releases)
 cd site/_site && python -m http.server 8000   # open http://localhost:8000
+```
+
+## Home screen app
+
+The site can be added to a phone's home screen (iPhone: Share, then Add to Home Screen. Android: the browser menu). It then opens on the library, full screen, with its own icon. The build writes `manifest.webmanifest`, which tells phones how.
+
+- **A normal browser tab gets none of this.** `app.js`, and the offline copy it starts (`sw.js`), only load when the page was opened from the home screen.
+- **Never an old page while there is a connection.** Pages always come from the internet, and the saved copy is used only when that fails. An app left open checks for a new version when you come back to it after a minute.
+- **Saved as a whole.** Each build has its own copy of everything, about 1 MB to download, and replaces the last one only when it is complete.
+- **Don't delete `sw.js` to turn this off.** Installed apps would keep the last one. Publish one that deletes the `se-` caches and unregisters itself.
+- **Never change `id` in `manifest()`** in `make_site.py`. It is how phones know the app.
+
+```bash
+python site/check_app.py   # publishes a new version and cuts the connection, in Chrome and WebKit
 ```
 
 ## Checking the layout
