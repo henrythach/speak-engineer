@@ -11,10 +11,14 @@
 <meta property="og:url" content="__SITE_URL__words/">
 <meta name="twitter:card" content="summary_large_image">
 __HEAD__
-<link rel="stylesheet" href="../library.css">
+__LIBRARY_CSS__
 <link rel="preload" href="../words.json" as="fetch" crossorigin>
+<link rel="preload" href="../__FIRST_ART__" as="fetch" crossorigin>
+<script src="../search.js" defer></script>
+<script src="../library.js" defer></script>
 </head>
 <body class="lib" data-view="both">
+<script>/* the view you chose last time, before first paint */try{var v=localStorage.getItem("se-view");if(/^(words|both|pictures)$/.test(v))document.body.dataset.view=v}catch(e){}</script>
 <header class="nav">
   <a class="logo" href="../">Speak Engineer</a>
   <nav aria-label="Site"><a href="../#get">Anki deck</a><a href="__REPO__" rel="noopener">GitHub</a></nav>
@@ -28,9 +32,10 @@ __HEAD__
   <div class="seg" role="group" aria-label="Order"><button type="button" data-sort="topic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8 9.5h12M4 15h9M8 19.5h12"/></svg><span>By topic</span></button><button type="button" data-sort="az"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 7 7l4 10M4.4 13.8h5.2M14 7h6.5L14 17h6.5"/></svg><span>A to Z</span></button></div>
   <div class="seg views" role="group" aria-label="Show"><button type="button" data-view-to="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Words</span></button><button type="button" data-view-to="both"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="8" height="6" rx="1.5"/><rect x="3" y="13.5" width="8" height="6" rx="1.5"/><path d="M15 6h6M15 9h4M15 15h6M15 18h4"/></svg><span>Both</span></button><button type="button" data-view-to="pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4 3 2.5 4-4.5 4.5 4"/></svg><span>Pictures</span></button></div>
 </div>
+<noscript><p class="none in">Without JavaScript you only see the first topic here. You can <a href="__REPO__/tree/main/words">read every word on GitHub</a>.</p></noscript>
 <div class="cols">
   <nav id="l-side" aria-label="Jump to"><div id="l-index"></div></nav>
-  <main id="l-list"><p class="none">Loading the words…</p><noscript><p class="none">This page needs JavaScript. You can also <a href="__REPO__/tree/main/words">read the words on GitHub</a>.</p></noscript></main>
+  <main id="l-list" aria-busy="true">__FIRST_TOPIC__</main>
   <aside id="l-pane" aria-label="Word"></aside>
   <div class="grip" data-panel="side" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the topic list" aria-controls="l-side" title="Drag to resize, double-click to reset"></div>
   <div class="grip" data-panel="pane" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the open word" aria-controls="l-pane" title="Drag to resize, double-click to reset"></div>
@@ -38,7 +43,5 @@ __HEAD__
 __FOOT__
 <dialog id="l-word" aria-label="Word"></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
-<script src="../search.js"></script>
-<script src="../library.js"></script>
 </body>
 </html>

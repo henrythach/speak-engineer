@@ -9,20 +9,30 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | --- | --- |
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
 | `partials.html` | Head, theme button and footer shared by both pages. |
-| `site.css` | Colours, header, footer and the front page. |
+| `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
 | `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
 | `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
-The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
+The build also writes `words.json` (all text), `art/<topic>.json` (illustrations, loaded only for topics on screen) and `wall.json` (the wall behind the headline).
+
+## Speed
+
+Both pages score 100 in Lighthouse on phone and desktop. What keeps them there:
+
+- **The first screen needs one file.** The CSS is inside the page, and so is the library's first topic. `first_topic` in `make_site.py` and `section` in `library.js` write the same HTML, so change both together.
+- **No long pauses.** The other topics, the search index and the wall are built in small steps while the browser is idle. Anything that needs the whole list first, such as a jump to a topic, calls `finish()`.
+- **Pictures wait to move** until the list is complete. The comment above `start` in `library.js` says why.
+
+Measure with `npx lighthouse <address> --view`, and add `--preset=desktop` for a desktop. Serve the site compressed, as GitHub Pages does, or the score comes out too low.
 
 ## Caching
 
-GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that can't be changed. So the build puts a fingerprint of the content in each file name (`site.css` becomes `site.2c689193b2.css`): a changed file has a new name, and any fresh copy of the page picks it up at once.
+GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that can't be changed. So the build puts a fingerprint of the content in each file name (`words.json` becomes `words.b944dc22ca.json`): a changed file has a new name, and any fresh copy of the page picks it up at once.
 
-- Write plain names in the source (`site.css`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
-- Don't use `site.css?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
+- Write plain names in the source (`library.js`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
+- Don't use `words.json?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
 - The two HTML pages and `og.png` keep their names, so they can still be up to 10 minutes old.
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
