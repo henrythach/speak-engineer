@@ -31,7 +31,7 @@ MOST = 4  # one mistake can break a rule for everything on a screen, so list onl
 # Runs in the page and returns a list of what is wrong. The names in quotes are the few places allowed to break a rule.
 RULES = r"""() => {
   const wrong = [], W = document.documentElement.clientWidth, H = innerHeight;
-  const dlg = document.querySelector("dialog[open]"), root = dlg || document.body;
+  const dlg = document.querySelector("dialog[open]"), root = dlg || document.querySelector("#l-about:popover-open") || document.body;
   const name = e => { const t = (e.getAttribute("aria-label") || e.textContent).trim().replace(/\s+/g, " ").slice(0, 40); return `<${e.localName}${e.id ? "#" + e.id : e.classList.length ? "." + e.classList[0] : ""}>${t ? ` “${t}”` : ""}`; };
   const seen = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("[inert], [aria-hidden=true], .sr");
   const all = [root, ...root.querySelectorAll("*")].filter(e => !(e instanceof SVGElement));
@@ -61,7 +61,7 @@ RULES = r"""() => {
     if (!seen(e)) continue;
     const r = e.getClientRects()[0]; if (!r || r.width < 2) continue;
     const x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x >= W || y >= H) continue;
-    const list = e.closest("#l-side, #l-pane")?.getBoundingClientRect(); if (list && (y < list.top || y > list.bottom)) continue;  // scrolled out of its own panel
+    const list = e.closest("#l-index, #l-pane")?.getBoundingClientRect(); if (list && (y < list.top || y > list.bottom)) continue;  // scrolled out of its own panel
     const top = document.elementFromPoint(x, y);
     if (!top || e.contains(top) || top.contains(e) && !stuck(top) || e.labels?.[0]?.contains(top)) continue;
     if (stuck(top) && !stuck(e)) continue;
@@ -154,6 +154,37 @@ def topic(page, size):
             yield f"{k} is not marked in the topic list after the jump"
 
 
+def about(page, size):
+    """The sheet behind the info button on a phone opens from the button, closes with Escape and with its X, and shows every link."""
+    is_open = "document.querySelector('#l-about').matches(':popover-open')"
+    page.click(".info")
+    settle(page)
+    page.keyboard.press("Escape")
+    settle(page)
+    if page.evaluate(is_open):
+        yield "Escape does not close the about sheet"
+    page.click(".info")
+    settle(page)
+    page.click("#l-about .shut")
+    settle(page)
+    if page.evaluate(is_open):
+        yield "the X does not close the about sheet"
+    page.click(".info")
+    settle(page)
+    if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
+        yield "a link in the about sheet is off the screen"
+
+
+def bars(page, size):
+    """The bar at the top starts at the very top, and on a phone the toggles end at the very bottom, also after a scroll."""
+    for y in (0, 3000):
+        page.evaluate("y => scrollTo(0, y)", y)
+        page.wait_for_timeout(200)
+        top, bottom = page.evaluate("[document.querySelector('#l-tools').getBoundingClientRect().top, innerHeight - (document.querySelector('.acts').getBoundingClientRect().bottom || innerHeight)]")
+        if abs(top) > 1 or abs(bottom) > 1:
+            yield f"at {y}px the top bar is {top:.0f}px from the top and the bottom bar {bottom:.0f}px from the bottom"
+
+
 def view(name):
     return lambda page, size: page.click(f"[data-view-to={name}]")
 
@@ -221,6 +252,8 @@ SCREENS = {
     "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
     "Library": ("words/", None, {}),
+    "Library, about": ("words/", about, {"only": "Phone"}),
+    "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
     "Library, one result": ("words/", one_result, {}),
