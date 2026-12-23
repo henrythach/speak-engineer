@@ -87,10 +87,15 @@
 #l-word::backdrop{background:rgba(10,12,24,.62)}
 .sheet{display:flex;flex-direction:column;width:min(600px,100%);min-height:100%;margin-left:auto;padding:0 24px;overflow-x:clip;background:var(--surf)}
 /* Closing: down and out on a phone, back to the side it lies on when the screen is wider. */
-#l-word.out{overflow-x:hidden;pointer-events:none}
-.out .sheet{animation:away .24s cubic-bezier(.4,0,.8,.5) forwards}#l-word.out::backdrop{animation:unshade .24s forwards}
-@keyframes away{to{transform:var(--away,translateX(100%))}}@keyframes unshade{to{opacity:0}}
-@media (max-width:640px){.sheet{--away:translateY(100vh)}}
+#l-word.out{pointer-events:none;animation:away .24s cubic-bezier(.4,0,.8,.5) forwards}#l-word.out::backdrop{animation:unshade .24s forwards}
+@keyframes away{to{transform:var(--away,translateX(600px))}}@keyframes unshade{to{opacity:0}}
+@media (max-width:640px){#l-word{--away:translateY(100%);transition:border-radius .2s}
+  /* Pulled down by a finger. The short bar at the top shows that it can be. */
+  #l-word.pulled,#l-word.out{border-radius:18px 18px 0 0}
+  #l-word::backdrop{opacity:var(--shade,1)}#l-word:not(.pulled)::backdrop{transition:opacity .2s}
+  #l-word.pulled.out{animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  .bar::before{content:"";position:absolute;top:6px;left:calc(50% - 18px);width:36px;height:5px;border-radius:3px;background:var(--muted);opacity:.45}
+}
 .sheet .term:focus{outline:none}
 .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -24px 12px;padding:4px 12px 4px 24px;background:var(--surf);border-bottom:1px solid var(--hair);font-size:15px;color:var(--muted)}
 .bar button{display:grid;place-items:center;width:44px;height:44px;margin-left:auto;border:0;border-radius:10px;background:none;color:var(--ink);font-size:22px}

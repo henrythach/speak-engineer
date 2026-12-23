@@ -174,6 +174,31 @@ def closed(page, size):
         yield "closing a word does not bring back the list as it was"
 
 
+# One finger that moves down by `by` in small steps. Made by hand, because WebKit's test browser has no touch gestures.
+PULL = """async by => { const at = document.querySelector("dialog .scen"), tick = () => new Promise(r => setTimeout(r, 16));
+  const send = (type, y) => at.dispatchEvent(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: type === "touchend" ? [] : [{ clientX: 150, clientY: 300 + y }] }));
+  send("touchstart", 0); for (let y = 2; y <= by; y += 6) { send("touchmove", y); await tick(); } await new Promise(r => setTimeout(r, 150)); send("touchend"); }"""
+
+
+def pulled(page, size):
+    """A short pull springs back, a pull inside a scrolled word does nothing, and a long pull from the top closes it."""
+    still_open = "document.querySelector('#l-word').open && !location.hash.indexOf('#debounce')"
+    page.evaluate(PULL, 60)
+    settle(page)
+    if not page.evaluate(still_open) or page.evaluate("document.querySelector('#l-word').getBoundingClientRect().top"):
+        yield "a short pull does not spring back"
+    page.evaluate("document.querySelector('#l-word').scrollTop = 40")
+    page.evaluate(PULL, 240)
+    settle(page)
+    if not page.evaluate(still_open):
+        yield "scrolling up inside a word closes it"
+    page.evaluate("document.querySelector('#l-word').scrollTop = 0")
+    page.evaluate(PULL, 240)
+    settle(page)
+    if page.evaluate("document.querySelector('#l-word').open || location.hash"):
+        yield "a long pull does not close the word"
+
+
 def surprise(page, size):
     page.click("#l-tools [data-lucky]")
     settle(page)
@@ -186,6 +211,7 @@ SCREENS = {
     "A word, dark": ("words/#debounce", word, {"dark": True}),
     "The next word": ("words/#debounce", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
+    "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
     "Library": ("words/", None, {}),
     "Library, scrolled": ("words/", scrolled, {}),
@@ -355,7 +381,7 @@ def main():
                 # One set of pictures: phone and tablet as Safari draws them, desktop as Chrome does.
                 show = len(a.browsers) == 1 or (engine == "chromium") == (size == "Desktop")
                 for screen in SCREENS:
-                    if SCREENS[screen][2].get("skip") != size:
+                    if SCREENS[screen][2].get("skip") != size and SCREENS[screen][2].get("only", size) == size:
                         jobs[engine, size, screen] = show, pool.submit(look, engine, size, screen, new, old if show else None)
         for (engine, size, screen), (show, job) in jobs.items():
             shot, wrong, before = job.result()

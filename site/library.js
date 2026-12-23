@@ -145,20 +145,20 @@
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}${link(1, "Next", "→")}</nav>` : "") + "</div>";
-    fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+    still(); fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
   const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
-  const close = () => { dlg.classList.remove("out"); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
+  const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
+  const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   /* Closing a word slides it away (.out in library.css) before the list is back. The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
     history.pushState(null, "", location.pathname + location.search);
     if (calm.matches) return route();
-    const sheet = $(".sheet", dlg); dlg.classList.add("out");
-    sheet.addEventListener("animationend", e => { if (e.target === sheet && sheet.isConnected) route(); });
+    dlg.classList.add("out");
   };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
@@ -227,6 +227,39 @@
   /* ---------- swiping: left for the next word, right for the previous one ----------
      touch-action: pan-y (library.css) leaves scrolling up and down to the browser, which then cancels our pointer. */
   const swiping = () => {
+    /* Pulling down from the top of a word closes it, on phones. Touch events, because only they can stop the browser's own bounce,
+       and only from the first move on: a scroll that has begun is left alone. */
+    const phone = matchMedia("(max-width:640px)"), FAR = 130;  // FAR: how far the finger goes before letting go closes the word
+    let p = null;
+    const letGo = (e, cancelled) => {
+      if (!p) return;
+      const { on, dy, seen } = p; p = null; if (!on) return;
+      const speed = dy > 30 && seen.length > 1 ? (seen.at(-1).y - seen[0].y) / Math.max(1, e.timeStamp - seen[0].t) : 0;  // counted to now, so a pause before letting go is slow
+      if (!cancelled && speed > -.2 && (dy > FAR || speed > .4)) return leave();
+      const from = dlg.style.transform; still();
+      if (!calm.matches) dlg.animate([{ transform: from }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(.2,.8,.3,1)" });
+    };
+    dlg.addEventListener("touchstart", e => {
+      if (e.touches.length > 1) return letGo(e, true);
+      p = phone.matches && dlg.scrollTop <= 0 && !dlg.matches(".out, .zoomed") && !String(getSelection()) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, on: false, seen: [] } : null;
+    }, { passive: true });
+    dlg.addEventListener("touchmove", e => {
+      if (s?.on && e.cancelable) e.preventDefault();
+      if (!p || s?.on) return;
+      const { clientX: x, clientY: y } = e.touches[0], dy = y - p.y;
+      if (!p.on) {
+        if (!e.cancelable || dy < 0 || Math.abs(x - p.x) > Math.max(dy, 4)) { p = null; return; }
+        if (dy <= 0) return;
+        e.preventDefault(); if (dy < 6) return;
+        p.on = true; p.y = y; s = null; dlg.classList.add("pulled"); return;
+      }
+      e.preventDefault();
+      p.dy = Math.max(0, dy); p.seen = [...p.seen.filter(o => e.timeStamp - o.t < 100), { y, t: e.timeStamp }];
+      const H = innerHeight, moved = H * .75 * p.dy / (H + .75 * p.dy);  // the further you pull, the more it holds back
+      dlg.style.transform = `translateY(${moved}px)`; dlg.style.setProperty("--shade", 1 - moved / H * 1.5);
+    }, { passive: false });
+    dlg.addEventListener("touchend", e => letGo(e)); dlg.addEventListener("touchcancel", e => letGo(e, true));
+
     const EDGE = 28, SLOP = 10;  // EDGE: Safari's own back and forward swipes start here
     let s = null;
     const beside = (el, side, top) => { const d = document.createElement("div"); d.className = "beside"; d.inert = true; d.style.cssText = `--side:${side};top:${top}px`; d.append(el); $(".track", dlg).append(d); };
@@ -266,7 +299,6 @@
       $(".track", dlg).style.transform = `translateX(${s.dx}px)`;
     });
     dlg.addEventListener("pointerup", e => end(e)); dlg.addEventListener("pointercancel", e => end(e, true));
-    dlg.addEventListener("touchmove", e => { if (s?.on && e.cancelable) e.preventDefault(); }, { passive: false });
     /* Zoomed in, a sideways drag moves around the page. */
     window.visualViewport?.addEventListener("resize", () => dlg.classList.toggle("zoomed", visualViewport.scale > 1.05));
   };
@@ -349,6 +381,7 @@
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
+    dlg.addEventListener("animationend", e => { if (e.animationName === "away") route(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
       if (e.target === dlg || e.target.closest("[data-x]")) return leave();
