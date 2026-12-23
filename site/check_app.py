@@ -101,7 +101,7 @@ def run(browser, url, old, new):
     page = context.new_page()
     page.set_default_timeout(15000)
     errors = []
-    page.on("pageerror", lambda e: errors.append(f"{page.url[len(url):] or 'front page'}: {e}"))
+    page.on("pageerror", lambda e: errors.append(f"{'online' if SITE['online'] else 'offline'}, {len(SITE['asked'])} files in, {page.url[len(url):] or 'front page'}: {e.name} {e.message} {e.stack}"))
     page.goto(url + "words/")
     page.wait_for_function(READY)
     saved(page)
