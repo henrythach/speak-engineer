@@ -281,7 +281,9 @@
     let t; box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => {
       const had = q; q = box.value.trim(); if (q === had) return;
       if (!had) before = scrollY;
-      draw(); scrollTo(0, q ? Math.min(scrollY, list.getBoundingClientRect().top + scrollY - tools.offsetHeight - 8) : before);
+      draw();
+      /* Rounded up: any less and the toolbar comes unstuck from the top, which shows as a jump. */
+      scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
     }, 160); });
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
