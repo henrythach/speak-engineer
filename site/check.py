@@ -144,7 +144,7 @@ SEED = "{ let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 21474836
 
 def settle(page):
     """Waits until fonts and the pictures on screen are there, and everything that moves once has finished moving."""
-    page.wait_for_function("""() => document.fonts.status === "loaded" && !document.querySelector("#l-list > .none:only-child")
+    page.wait_for_function("""() => document.fonts.status === "loaded" && (!document.querySelector("#l-list") || document.querySelector("#l-list .it"))
       && [...document.querySelectorAll("[data-art]")].every(p => { const r = p.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || p.closest("[inert]") || p.firstChild; })
       && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""")
     page.wait_for_timeout(150)
@@ -244,7 +244,7 @@ def report(shots, faults, against):
     for screen in SCREENS:
         row = [fig(size, size, new) for (s, size), (new, _) in shots.items() if s == screen]
         out.append(f"<h3>{screen}</h3><div class='row'>{''.join(row)}</div>")
-    return f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site check</title><style>{CSS}</style>' + "\n".join(out) + "</section>", [f"{screen}, {size.lower()}" for (screen, size), _ in diffs]
+    return f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site check</title><style>{CSS}</style>' + "\n".join(out) + "</section>", [f"{screen}, {size.lower()} (from {x0},{y0} to {x1},{y1})" for (screen, size), (new, old) in diffs for x0, y0, x1, y1 in [changed(old, new)]]
 
 
 def photograph(engine, path, short):
