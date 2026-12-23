@@ -12,9 +12,18 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | `site.css` | Colours, header, footer and the front page. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
+| `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
 | `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
+
+## Caching
+
+GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that can't be changed. So the build puts a fingerprint of the content in each file name (`site.css` becomes `site.2c689193b2.css`): a changed file has a new name, and any fresh copy of the page picks it up at once.
+
+- Write plain names in the source (`site.css`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
+- Don't use `site.css?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
+- The two HTML pages and `og.png` keep their names, so they can still be up to 10 minutes old.
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
 
