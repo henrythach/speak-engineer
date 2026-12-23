@@ -16,6 +16,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
+| `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |
 | `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. |
 
 ## Commands
@@ -24,7 +25,10 @@ A library of the words engineers need to think clearly and be understood, by AI 
 pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
 python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
+python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
+
+Before you ask the owner to look at a change to `site/`, run `site/check.py --against origin/main` (add `--browsers chromium` if WebKit is not installed). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
 
 Release: bump the number in `VERSION` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
 

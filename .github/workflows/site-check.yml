@@ -1,0 +1,53 @@
+name: Check site layout
+
+# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine).
+# Fails on a broken layout rule. The report shows, before and after, every screen the pull request changes.
+on:
+  pull_request:
+    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", ".github/workflows/site-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # a pull request is checked out merged into main, so HEAD^1 is main without it
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            site/check-requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt -r site/check-requirements.txt
+          playwright install --with-deps chromium webkit
+
+      - name: Check the layout
+        run: python site/check.py --against HEAD^1
+
+      # Not zipped, so each opens in the browser, on a phone too.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: site/_check/report.html
+          archive: false
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: site/_check/report.png
+          archive: false
