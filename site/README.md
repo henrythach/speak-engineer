@@ -11,6 +11,7 @@ Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https:
 | `partials.html` | Head, theme button and footer shared by both pages. |
 | `site.css` | Colours, header, footer and the front page. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
+| `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
 | `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text) and `art/<topic>.json` (illustrations, loaded only for topics on screen).
@@ -23,3 +24,20 @@ The build also writes `words.json` (all text) and `art/<topic>.json` (illustrati
 python site/make_site.py                      # -> site/_site/ (download button links to Releases)
 cd site/_site && python -m http.server 8000   # open http://localhost:8000
 ```
+
+## Checking the layout
+
+`check.py` opens every screen at phone, tablet and desktop size, so you can judge all of them from whichever device you have.
+
+```bash
+pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit
+python site/check.py --against origin/main                       # about a minute per browser
+python site/check.py --against origin/main --browsers chromium   # when WebKit is not installed
+```
+
+- **Rules** fail the check: something is tilted, runs off the screen, scrolls sideways or lies on top of a button, an open word does not fill the screen, the toolbar jumps during a search, a file is missing, or a script breaks.
+- **Pictures** never fail it. `site/_check/report.html` shows each screen that looks different, before and after, with a red box around the change. `report.png` is the same as one picture. If a screen is listed that you did not mean to change, that is the bug.
+
+`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari. The report is attached to the run. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+
+A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.

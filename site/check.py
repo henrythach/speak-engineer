@@ -1,0 +1,311 @@
+"""Check the site's layout at phone, tablet and desktop size, and photograph every screen.
+
+    pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit
+    python site/check.py                            # rules only, plus pictures of every screen
+    python site/check.py --against origin/main      # also shows which screens look different from main
+
+Two parts:
+- Rules that a computer can judge (RULES and the steps in SCREENS). Any broken rule makes this exit with 1.
+- site/_check/report.html and report.png: every screen at every size, changed ones first, for a person to judge.
+A changed screen is not a failure. It is there so that a change you did not mean to make gets seen.
+"""
+import argparse, atexit, base64, concurrent.futures, functools, html, http.server, io, os, subprocess, sys, tempfile, threading
+
+from PIL import Image, ImageChops, ImageDraw
+from playwright.sync_api import Error, sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+
+# Each size is a different layout: one column, list beside topics, and three columns.
+# WebKit is the engine inside Safari, and the only one iPhones use.
+SIZES = {
+    "Phone": {"webkit": "iPhone 15", "chromium": "Pixel 7"},
+    "Tablet": {"webkit": "iPad (gen 7) landscape", "chromium": "iPad (gen 7) landscape"},
+    "Desktop": {"webkit": "Desktop Safari", "chromium": "Desktop Chrome"},
+}
+DESKTOP = {"width": 1440, "height": 900}
+
+MOST = 4  # one mistake can break a rule for everything on a screen, so list only the first few
+
+# Runs in the page and returns a list of what is wrong. The names in quotes are the few places allowed to break a rule.
+RULES = r"""() => {
+  const wrong = [], W = document.documentElement.clientWidth, H = innerHeight;
+  const dlg = document.querySelector("dialog[open]"), root = dlg || document.body;
+  const name = e => { const t = (e.getAttribute("aria-label") || e.textContent).trim().replace(/\s+/g, " ").slice(0, 40); return `<${e.localName}${e.id ? "#" + e.id : e.classList.length ? "." + e.classList[0] : ""}>${t ? ` “${t}”` : ""}`; };
+  const seen = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("[inert], [aria-hidden=true], .sr");
+  const all = [root, ...root.querySelectorAll("*")].filter(e => !(e instanceof SVGElement));
+
+  /* Nothing is tilted or skewed. */
+  for (const e of all) {
+    if (e.closest(".wall, #fx")) continue;
+    const s = getComputedStyle(e), m = new DOMMatrix(s.transform);
+    if (Math.abs(m.b) > .001 || Math.abs(m.c) > .001 || !/^(none|0deg)$/.test(s.rotate || "none")) wrong.push(`tilted: ${name(e)}`);
+  }
+
+  /* The page, or an open word, does not scroll sideways. */
+  for (const e of [document.scrollingElement, dlg]) if (e && e.scrollWidth > e.clientWidth + 1) wrong.push(`scrolls sideways by ${e.scrollWidth - e.clientWidth}px: ${e === dlg ? "the open word" : "the page"}`);
+
+  /* Text and controls end inside the screen. Two rows on the front page are meant to scroll sideways. */
+  const text = e => [...e.childNodes].some(n => n.nodeType === 3 && n.data.trim());
+  for (const e of all) {
+    if (!(text(e) || e.matches("button, input, select")) || !seen(e) || e.closest(".strip, .chips")) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    if (r.left < -1 || r.right > W + 1) wrong.push(`runs off the side of the screen: ${name(e)}`);
+    else if (e.matches("button, .btn") && e.scrollWidth > e.clientWidth + 1) wrong.push(`words do not fit the button: ${name(e)}`);
+  }
+
+  /* Nothing lies on top of a control. Content sliding under a bar that stays put is fine, because it scrolls back out. */
+  const stuck = e => { for (; e && e !== dlg && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; };
+  for (const e of root.querySelectorAll("a[href], button, input, select")) {
+    if (!seen(e)) continue;
+    const r = e.getClientRects()[0]; if (!r || r.width < 2) continue;
+    const x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    const top = document.elementFromPoint(x, y);
+    if (!top || e.contains(top) || top.contains(e) && !stuck(top) || e.labels?.[0]?.contains(top)) continue;
+    if (stuck(top) && !stuck(e)) continue;
+    wrong.push(`covered by ${name(top)}: ${name(e)}`);
+  }
+  return wrong;
+}"""
+
+# An open word covers the whole height, and the whole width on a phone. On a desktop it is the panel on the right.
+WORD = """phone => {
+  const s = document.querySelector("dialog[open] .sheet"), e = document.querySelector(s ? "dialog[open] .entry" : "#l-pane .entry"), W = document.documentElement.clientWidth;
+  if (!e || !e.checkVisibility()) return ["no word is open"];
+  const wrong = [], t = e.querySelector(".term").getBoundingClientRect();
+  if (t.top < 0 || t.bottom > innerHeight) wrong.push("the word's name is not on screen when it opens");
+  if (!e.querySelector(".pic svg")) wrong.push("the word has no picture");
+  if (s) {
+    const r = s.getBoundingClientRect();
+    if (r.top > 1 || r.bottom < innerHeight - 1 || Math.abs(r.right - W) > 1 || (phone && r.left > 1)) wrong.push(`the open word does not fill the screen: ${[r.left, r.top, r.right, r.bottom].map(Math.round)} on ${W}x${innerHeight}`);
+  }
+  return wrong;
+}"""
+
+# Follows the toolbar for a second, on every frame, while something else happens.
+WATCH = """() => { const t = document.querySelector("#l-tools"), top = () => t.getBoundingClientRect().top, from = top(); window.moved = 0;
+  const end = performance.now() + 1000, f = () => { window.moved = Math.max(window.moved, Math.abs(top() - from)); performance.now() < end ? requestAnimationFrame(f) : window.watched = true; }; f(); }"""
+
+
+def scrolled(page, size):
+    page.evaluate("scrollTo(0, 1500)")
+
+
+def search(page, size):
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    page.evaluate(WATCH)
+    page.fill("#l-q", "cache")
+    page.wait_for_function("window.watched")
+    moved = page.evaluate("window.moved")
+    if moved > 1:
+        yield f"the toolbar jumps by {moved:.0f}px when you search"
+
+
+def view(name):
+    return lambda page, size: page.click(f"[data-view-to={name}]")
+
+
+def word(page, size):
+    yield from page.evaluate(WORD, size == "Phone")
+
+
+def next_word(page, size):
+    page.locator("dialog[open] [data-turn='1']").click()
+    settle(page)
+    yield from word(page, size)
+
+
+def surprise(page, size):
+    page.click("#l-tools [data-lucky]")
+    settle(page)
+    yield from word(page, size)
+
+
+# name: (address, what to do there, options). Add a screen here when the site gets one.
+SCREENS = {
+    "A word": ("words/#debounce", word, {}),
+    "A word, dark": ("words/#debounce", word, {"dark": True}),
+    "The next word": ("words/#debounce", next_word, {"skip": "Desktop"}),
+    "A random word": ("words/", surprise, {}),
+    "Library": ("words/", None, {}),
+    "Library, scrolled": ("words/", scrolled, {}),
+    "Library, searching": ("words/", search, {}),
+    "Library, pictures": ("words/", view("pictures"), {}),
+    "Library, words": ("words/", view("words"), {}),
+    "Library, dark": ("words/", None, {"dark": True}),
+    "Front page": ("", None, {"full": True}),
+    "Front page, dark": ("", None, {"dark": True}),
+}
+# The same "random" word and die on every run, so two runs can be compared.
+SEED = "{ let s = 7; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; }"
+
+
+def settle(page):
+    """Waits until fonts and the pictures on screen are there, and everything that moves once has finished moving."""
+    page.wait_for_function("""() => document.fonts.status === "loaded" && !document.querySelector("#l-list > .none:only-child")
+      && [...document.querySelectorAll("[data-art]")].every(p => { const r = p.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || p.closest("[inert]") || p.firstChild; })
+      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""")
+    page.wait_for_timeout(150)
+
+
+@functools.cache
+def playwright():
+    """One per worker process, like the browsers."""
+    p = sync_playwright().start()
+    atexit.register(p.stop)
+    return p
+
+
+@functools.cache
+def launch(engine):
+    return getattr(playwright(), engine).launch()
+
+
+def visit(engine, size, screen, base):
+    """Opens one screen. Returns its picture and the rules it breaks."""
+    path, act, opt = SCREENS[screen]
+    browser = launch(engine)
+    device = {k: v for k, v in playwright().devices[SIZES[size][engine]].items() if k != "default_browser_type"}
+    if size == "Desktop":
+        device |= {"viewport": DESKTOP, "screen": DESKTOP}
+    context = browser.new_context(**device, color_scheme="dark" if opt.get("dark") else "light")
+    context.add_init_script(SEED)
+    page, wrong = context.new_page(), []
+    page.set_default_timeout(15000)
+    page.on("pageerror", lambda e: wrong.append(f"script error: {e}"))
+    page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 else None)
+    try:
+        page.goto(base + path)
+        settle(page)
+        wrong += (act(page, size) if act else None) or []
+        settle(page)
+        wrong += page.evaluate(RULES)
+    except Error as e:
+        wrong.append("could not finish: " + e.message.splitlines()[0])
+    page.emulate_media(reduced_motion="reduce")  # the rules saw it moving; the picture holds still
+    page.wait_for_timeout(700 if "Front" in screen else 100)
+    shot = Image.open(io.BytesIO(page.screenshot(full_page=opt.get("full", False)))).convert("RGB")
+    context.close()
+    return shot, list(dict.fromkeys(wrong))
+
+
+def serve(folder):
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{server.server_port}/"
+
+
+def build(root, out):
+    subprocess.run([sys.executable, os.path.join(root, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL)
+    return serve(out)
+
+
+def changed(a, b):
+    """The box around everything that differs between two pictures, or None."""
+    if a.size != b.size:
+        return (0, 0, *b.size)
+    return ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 16 else 0).getbbox()
+
+
+def data_uri(img):
+    img = img.copy()
+    img.thumbnail((1440, 20000))
+    f = io.BytesIO()
+    img.save(f, "JPEG", quality=80)
+    return "data:image/jpeg;base64," + base64.b64encode(f.getvalue()).decode()
+
+
+CSS = """body{margin:0;padding:20px;background:#f3efe8;color:#1c1917;font:16px/1.5 system-ui,sans-serif}h1{margin:0;font-size:26px}h2{margin:36px 0 10px;font-size:21px}h3{margin:20px 0 8px;font-size:17px}
+.bad{padding:12px 16px;border-radius:10px;background:#fde2dd}.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}figure{margin:0}figcaption{font-size:14px;color:#57534e}
+img{display:block;max-width:100%;border:1px solid #dcd4c6;border-radius:8px}.Phone{width:230px}.Tablet{width:440px}.Desktop{width:620px}figure{max-width:100%}.tall{max-height:900px;overflow:auto}"""
+
+
+def report(shots, faults, against):
+    fig = lambda size, label, img: f'<figure class="{size}"><figcaption>{label}</figcaption><div class="tall"><img src="{data_uri(img)}" alt=""></div></figure>'
+    diffs = [(k, v) for k, v in shots.items() if v[1] and changed(v[1], v[0])]
+    out = [f"<h1>{f'Layout problems on {len(faults)} screens' if faults else 'Every layout rule passed'}</h1>"]
+    if faults:
+        out.append('<ul class="bad">' + "".join(f"<li><b>{html.escape(w)}</b>: {html.escape('; '.join(m))}</li>" for w, m in faults) + "</ul>")
+    if against:
+        out.append(f"<p>{len(diffs)} of {len(shots)} pictures look different from before this change.</p>")
+    if diffs:
+        out.append("<h2>Changed: before, then after</h2><p>The red box is around what changed.</p>")
+    for (screen, size), (new, old) in diffs:
+        marked = new.copy()
+        x0, y0, x1, y1 = changed(old, new)
+        ImageDraw.Draw(marked).rectangle((max(0, x0 - 6), max(0, y0 - 6), min(new.width - 1, x1 + 6), min(new.height - 1, y1 + 6)), outline="#dc2626", width=max(3, new.width // 200))
+        out.append(f"<h3>{screen}, {size.lower()}</h3><div class='row'>{fig(size, 'Before', old)}{fig(size, 'After', marked)}</div>")
+    out.append("<section><h2>Every screen</h2>")
+    for screen in SCREENS:
+        row = [fig(size, size, new) for (s, size), (new, _) in shots.items() if s == screen]
+        out.append(f"<h3>{screen}</h3><div class='row'>{''.join(row)}</div>")
+    return f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site check</title><style>{CSS}</style>' + "\n".join(out) + "</section>", [f"{screen}, {size.lower()}" for (screen, size), _ in diffs]
+
+
+def photograph(engine, path, short):
+    """The report as one picture, to post where a person will see it. With changes to show, it leaves out the rest."""
+    page = launch(engine).new_page(viewport={"width": 1400, "height": 900})
+    page.goto("file://" + os.path.abspath(path))
+    if short:
+        page.add_style_tag(content="section{display:none}")
+    page.screenshot(path=path.replace(".html", ".png"), full_page=True)
+    page.close()
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
+    ap.add_argument("--browsers", nargs="+", default=["webkit", "chromium"], choices=["webkit", "chromium"])
+    ap.add_argument("--out", default=os.path.join(HERE, "_check"))
+    a = ap.parse_args()
+
+    faults, shots = [], {}
+    os.makedirs(a.out, exist_ok=True)
+    path = os.path.join(a.out, "report.html")
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(os.cpu_count()) as pool:
+        new, old = build(ROOT, os.path.join(tmp, "new")), None
+        if a.against:
+            tree = os.path.join(tmp, "tree")
+            subprocess.run(["git", "-C", ROOT, "worktree", "add", "--quiet", "--detach", tree, a.against], check=True)
+            try:
+                old = build(tree, os.path.join(tmp, "old"))
+            finally:
+                subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", tree], check=True)
+        jobs = {}
+        for engine in a.browsers:
+            for size in SIZES:
+                # One set of pictures: phone and tablet as Safari draws them, desktop as Chrome does.
+                show = len(a.browsers) == 1 or (engine == "chromium") == (size == "Desktop")
+                for screen in SCREENS:
+                    if SCREENS[screen][2].get("skip") != size:
+                        jobs[engine, size, screen] = show, pool.submit(visit, engine, size, screen, new), pool.submit(visit, engine, size, screen, old) if old and show else None
+        for (engine, size, screen), (show, now, before) in jobs.items():
+            shot, wrong = now.result()
+            where = f"{screen}, {size.lower()}, {'Safari' if engine == 'webkit' else 'Chrome'}"
+            wrong = wrong[:MOST] + ([f"and {len(wrong) - MOST} more"] if len(wrong) > MOST else [])
+            faults += [(where, wrong)] if wrong else []
+            print("FAIL" if wrong else "ok  ", where, *(f"\n       {w}" for w in wrong), flush=True)
+            if show:
+                shots[screen, size] = shot, before.result()[0] if before else None
+        page_html, diffs = report(shots, faults, a.against)
+        with open(path, "w") as f:
+            f.write(page_html)
+        pool.submit(photograph, a.browsers[-1], path, bool(diffs)).result()
+    lines = [f"Layout problems on {len(faults)} screens." if faults else "Every layout rule passed."]
+    lines += [f"- {where}: {'; '.join(wrong)}" for where, wrong in faults]
+    if a.against:
+        lines += ["", f"{len(diffs)} of {len(shots)} pictures look different from before this change.", *(f"- {d}" for d in diffs)]
+    print("\n" + "\n".join(lines) + f"\nPictures: {path}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+            f.write("\n".join(lines).replace("<", "&lt;") + "\n")
+    sys.exit(bool(faults))
+
+
+if __name__ == "__main__":
+    main()
