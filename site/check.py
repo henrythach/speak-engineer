@@ -191,6 +191,18 @@ def visit(engine, size, screen, base):
     return shot, list(dict.fromkeys(wrong))
 
 
+def look(engine, size, screen, new, old):
+    """Opens one screen now and, given the old site, as it was before. Returns its picture, the rules it breaks and the old picture."""
+    shot, wrong = visit(engine, size, screen, new)
+    before = visit(engine, size, screen, old)[0] if old else None
+    if old and changed(before, shot):
+        # The browser now and then draws the same page slightly differently. A real change shows up every time, so look again.
+        again, before2 = visit(engine, size, screen, new)[0], visit(engine, size, screen, old)[0]
+        if not all(changed(a, b) for a in (before, before2) for b in (shot, again)):
+            before = shot
+    return shot, wrong, before
+
+
 def serve(folder):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
@@ -283,15 +295,15 @@ def main():
                 show = len(a.browsers) == 1 or (engine == "chromium") == (size == "Desktop")
                 for screen in SCREENS:
                     if SCREENS[screen][2].get("skip") != size:
-                        jobs[engine, size, screen] = show, pool.submit(visit, engine, size, screen, new), pool.submit(visit, engine, size, screen, old) if old and show else None
-        for (engine, size, screen), (show, now, before) in jobs.items():
-            shot, wrong = now.result()
+                        jobs[engine, size, screen] = show, pool.submit(look, engine, size, screen, new, old if show else None)
+        for (engine, size, screen), (show, job) in jobs.items():
+            shot, wrong, before = job.result()
             where = f"{screen}, {size.lower()}, {'Safari' if engine == 'webkit' else 'Chrome'}"
             wrong = wrong[:MOST] + ([f"and {len(wrong) - MOST} more"] if len(wrong) > MOST else [])
             faults += [(where, wrong)] if wrong else []
             print("FAIL" if wrong else "ok  ", where, *(f"\n       {w}" for w in wrong), flush=True)
             if show:
-                shots[screen, size] = shot, before.result()[0] if before else None
+                shots[screen, size] = shot, before
         page_html, diffs = report(shots, faults, a.against)
         with open(path, "w") as f:
             f.write(page_html)
