@@ -11,6 +11,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `templates/` | Card HTML (3 card types) and `style.css`. |
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
+| `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
@@ -25,6 +26,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
 python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
+python check_art.py                                   # every word in every picture is readable, light and dark
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
@@ -90,7 +92,9 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
-- Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there.
+- Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there (`build.py` refuses one without).
+- Colours have jobs: red = wrong, green = right, amber = warning, accent = the thing to look at, greys = context. When the exact colour is the lesson (a black video, a dark theme, a tint scale), set `keep: true` on the scene element or flow node: it then looks the same in both modes, so give it a stroke that shows on cream and on navy. Labels must not say "dark" or "pale" about a colour that dark mode flips.
+- Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.py` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `preview.py` and look at the sheet for clipped or overlapping text.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py`, then run `preview.py` and look at the sheet for clipped or overlapping text.

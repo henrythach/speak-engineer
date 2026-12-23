@@ -1,0 +1,37 @@
+name: Check illustration contrast
+
+# Measures every word in every illustration, on light and on dark cards. Fails when one is too faint to read.
+on:
+  pull_request:
+    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", ".github/workflows/art-check.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: art-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contrast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            site/check-requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt -r site/check-requirements.txt
+          playwright install --with-deps chromium
+
+      - name: Check the contrast
+        run: python check_art.py
