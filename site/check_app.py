@@ -69,7 +69,8 @@ CACHES = "async () => (await caches.keys()).filter(k => k.startsWith('se-')).joi
 SAVED = "async n => { const k = (await caches.keys()).filter(k => k.startsWith('se-')); return k.length === 1 && k[0] === 'se-' + n && navigator.serviceWorker.controller?.state === 'activated'; }"
 # Puts the app away and opens it again `minutes` later.
 SLEEP = """minutes => { const real = Date.now, set = h => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
-  set(true); Date.now = () => real() + minutes * 60e3; set(false); }"""
+  set(true); Date.now = () => real() + minutes * 60e3; set(false);
+  delete document.hidden; }"""  # deleted, so that a page that is really going away says so
 
 
 def saved(page):
@@ -101,7 +102,7 @@ def run(browser, url, old, new):
     page = context.new_page()
     page.set_default_timeout(15000)
     errors = []
-    page.on("pageerror", lambda e: errors.append(f"{'online' if SITE['online'] else 'offline'}, {len(SITE['asked'])} files in, {page.url[len(url):] or 'front page'}: {e.name} {e.message} {e.stack}"))
+    page.on("pageerror", lambda e: errors.append(f"{page.url[len(url):] or 'front page'}: {e.message} {e.stack}"))
     page.goto(url + "words/")
     page.wait_for_function(READY)
     saved(page)
