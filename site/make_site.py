@@ -142,6 +142,20 @@ class Assets:
         return text
 
 
+ICONS = ("apple-180.png", "icon-192.png", "icon-512.png", "maskable-512.png")
+
+
+def manifest(files):
+    """What a phone needs to put the site on the home screen. It opens on the library. Never change `id`: it is how phones know the app."""
+    icon = lambda name, size, purpose: {"src": files.names[f"icons/{name}"], "sizes": f"{size}x{size}", "type": "image/png", "purpose": purpose}
+    return {
+        "id": "/speak-engineer/", "name": "Speak Engineer", "short_name": "Speak Engineer", "lang": "en",
+        "description": "The words engineers need to think clearly and be understood, drawn and explained.",
+        "start_url": "words/", "scope": "./", "display": "standalone", "background_color": "#fffaf3", "theme_color": "#fffaf3",
+        "icons": [icon("icon-192.png", 192, "any"), icon("icon-512.png", 512, "any"), icon("maskable-512.png", 512, "maskable")],
+    }
+
+
 def to_json(x):
     return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
 
@@ -179,10 +193,16 @@ def main():
     text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
     files.add("words.json", to_json({"topics": cats, "words": text}))
     files.add("library.js", files.link(slim(read(HERE, "library.js").decode()), "words.json"))
+    files.add("app.js", slim(read(HERE, "app.js").decode()))
+    offline = [n for n in files.names.values() if n.endswith((".js", ".json", ".woff2", ".svg", ".jpg"))]  # everything the installed app saves
+    for f in ICONS:
+        files.add(f"icons/{f}", read(HERE, "icons", f))
+    write(os.path.join(a.out, "manifest.webmanifest"), to_json(manifest(files)))
     shutil.copy(os.path.join(HERE, "og.png"), a.out)  # keeps its name: other sites hold on to the link-preview address
 
     partials = open(os.path.join(HERE, "partials.html")).read()
     part = {k: re.search(rf"<!-- {k} -->\n(.*?)\n<!-- /{k} -->", partials, re.S).group(1) for k in ("head", "theme", "foot")}
+    pages = {}
     for name, root in (("index.html", ""), ("words/index.html", "../")):
         page = open(os.path.join(HERE, name)).read()
         if name == "index.html":
@@ -201,14 +221,26 @@ def main():
             "__SITE_URL__": SITE_URL,
         }.items():
             page = page.replace(k, v)
-        left = re.findall(r"__[A-Z_]+__", page)
+        left = set(re.findall(r"__[A-Z_]+__", page)) - {"__BUILD__"}
         assert not left, f"unfilled placeholders in {name}: {left}"
-        page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "henry.jpg")
+        page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "henry.jpg", "icons/apple-180.png", "app.js")
         if name == "words/index.html":
             page = files.link(page, "words.json", "search.js", "library.js")
         else:
             page = files.link(page, "wall.json")
+        pages[name] = page
+
+    # The build's name changes when anything on the site does: the pages hold the names of all other files.
+    sw = slim(read(HERE, "sw.js").decode())
+    build = hashlib.sha256("".join([sw, *pages.values()]).encode()).hexdigest()[:10]
+    saved = {}
+    for name, page in pages.items():
+        page = page.replace("__BUILD__", build)
         write(os.path.join(a.out, name), page)
+        # A second copy under a name of its own, so the installed app never saves a page from one version with files from another.
+        folder = name.removesuffix("index.html")
+        saved[folder] = files.add(f"{folder}offline.html", page)
+    write(os.path.join(a.out, "sw.js"), sw.replace("__BUILD__", build).replace("__PAGES__", to_json(saved)).replace("__FILES__", to_json([*saved.values(), *offline])))
 
     write(os.path.join(a.out, ".nojekyll"), "")
     print(f"{a.out}: {len(words)} words in {len(cats)} topics, version {a.version}, download -> {a.apkg or 'Releases'}")
