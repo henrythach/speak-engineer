@@ -61,6 +61,7 @@ RULES = r"""() => {
     if (!seen(e)) continue;
     const r = e.getClientRects()[0]; if (!r || r.width < 2) continue;
     const x = r.x + r.width / 2, y = r.y + r.height / 2; if (x < 0 || y < 0 || x >= W || y >= H) continue;
+    const list = e.closest("#l-side, #l-pane")?.getBoundingClientRect(); if (list && (y < list.top || y > list.bottom)) continue;  // scrolled out of its own panel
     const top = document.elementFromPoint(x, y);
     if (!top || e.contains(top) || top.contains(e) && !stuck(top) || e.labels?.[0]?.contains(top)) continue;
     if (stuck(top) && !stuck(e)) continue;
@@ -103,6 +104,49 @@ def search(page, size):
         yield f"the toolbar jumps by {moved:.0f}px when you search"
 
 
+def one_result(page, size):
+    """On a desktop the only result opens beside the list while you type. Elsewhere it waits for Enter, the Go key on a phone."""
+    page.locator("#l-q").press_sequentially("hunk", delay=40)
+    page.wait_for_function("document.querySelector('#l-list section').dataset.k === 'found'")
+    settle(page)
+    if not page.evaluate("document.activeElement.id === 'l-q'"):
+        yield "the search box lost the cursor while typing"
+    if size == "Desktop":
+        if page.evaluate("document.querySelector('#l-pane').dataset.id") != "hunk":
+            yield "the only result did not open beside the list"
+        return
+    if page.locator("dialog[open]").count():
+        yield "a word opened over the list while typing"
+    page.keyboard.press("Enter")
+    settle(page)
+    yield from word(page, size)
+
+
+def far_down(page, size):
+    """The way back to the top is there after a long scroll, works, and is gone again at the top."""
+    down = "scrollTo(0, 6000)"
+    page.evaluate(down)
+    page.wait_for_timeout(400)
+    page.click("#l-top")
+    page.wait_for_timeout(600)
+    if page.evaluate("scrollY") or page.locator("#l-top").is_visible():
+        yield "back to top did not go all the way to the top"
+    page.evaluate(down)
+    page.wait_for_timeout(400)
+
+
+def topic(page, size):
+    """A click on a topic slides to its heading and lands right under the toolbar."""
+    for k in ("security", "agent-collaboration", "visual-design"):
+        page.click(f"#l-index [data-k={k}]")
+        page.wait_for_timeout(500)
+        off = page.evaluate("k => document.querySelector(`#l-list [data-k=${k}]`).getBoundingClientRect().top - document.querySelector('#l-tools').offsetHeight", k)
+        if abs(off) > 1:
+            yield f"the jump to {k} lands {off:.0f}px off"
+        if page.evaluate("document.querySelector('#l-index [aria-current]')?.dataset.k") != k:
+            yield f"{k} is not marked in the topic list after the jump"
+
+
 def view(name):
     return lambda page, size: page.click(f"[data-view-to={name}]")
 
@@ -132,6 +176,9 @@ SCREENS = {
     "Library": ("words/", None, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
+    "Library, one result": ("words/", one_result, {}),
+    "Library, far down": ("words/", far_down, {}),
+    "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
     "Library, dark": ("words/", None, {"dark": True}),
