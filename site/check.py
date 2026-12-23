@@ -161,6 +161,19 @@ def next_word(page, size):
     yield from word(page, size)
 
 
+def closed(page, size):
+    """Closing a word brings back the list where it was, even when the X is tapped twice."""
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
+    settle(page)
+    page.evaluate("window.steps = history.length")
+    page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
+    page.wait_for_function("!document.querySelector('#l-word').open")
+    if page.evaluate("[location.hash, scrollY, history.length - steps].join()") != ",1500,1":
+        yield "closing a word does not bring back the list as it was"
+
+
 def surprise(page, size):
     page.click("#l-tools [data-lucky]")
     settle(page)
@@ -172,6 +185,7 @@ SCREENS = {
     "A word": ("words/#debounce", word, {}),
     "A word, dark": ("words/#debounce", word, {"dark": True}),
     "The next word": ("words/#debounce", next_word, {"skip": "Desktop"}),
+    "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A random word": ("words/", surprise, {}),
     "Library": ("words/", None, {}),
     "Library, scrolled": ("words/", scrolled, {}),

@@ -151,8 +151,15 @@
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
   const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
-  const close = () => { if (dlg.open) dlg.close(); dlg.replaceChildren(); };
-  const leave = () => { history.pushState(null, "", location.pathname + location.search); route(); };
+  const close = () => { dlg.classList.remove("out"); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
+  /* Closing a word slides it away (.out in library.css) before the list is back. The Back button skips this: phones slide the page themselves. */
+  const leave = () => {
+    if (dlg.classList.contains("out")) return;
+    history.pushState(null, "", location.pathname + location.search);
+    if (calm.matches) return route();
+    const sheet = $(".sheet", dlg); dlg.classList.add("out");
+    sheet.addEventListener("animationend", e => { if (e.target === sheet && sheet.isConnected) route(); });
+  };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
   /* slid: a swipe already brought the word in. */
