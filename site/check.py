@@ -122,13 +122,20 @@ def one_result(page, size):
     yield from word(page, size)
 
 
+def landed(page):
+    """Waits for a slide to end: the page has been still for ten frames. Counted in frames, because a computer without a graphics card draws only a few a second."""
+    page.evaluate("""() => new Promise(done => { let last = -1, still = 0;
+      const f = () => { still = scrollY === last ? still + 1 : 0; last = scrollY; still < 10 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); })""")
+
+
 def far_down(page, size):
     """The way back to the top is there after a long scroll, works, and is gone again at the top."""
     down = "scrollTo(0, 6000)"
     page.evaluate(down)
     page.wait_for_timeout(400)
     page.click("#l-top")
-    page.wait_for_timeout(600)
+    landed(page)
+    page.wait_for_timeout(300)
     if page.evaluate("scrollY") or page.locator("#l-top").is_visible():
         yield "back to top did not go all the way to the top"
     page.evaluate(down)
@@ -139,7 +146,7 @@ def topic(page, size):
     """A click on a topic slides to its heading and lands right under the toolbar."""
     for k in ("security", "agent-collaboration", "visual-design"):
         page.click(f"#l-index [data-k={k}]")
-        page.wait_for_timeout(500)
+        landed(page)
         off = page.evaluate("k => document.querySelector(`#l-list [data-k=${k}]`).getBoundingClientRect().top - document.querySelector('#l-tools').offsetHeight", k)
         if abs(off) > 1:
             yield f"the jump to {k} lands {off:.0f}px off"

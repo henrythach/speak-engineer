@@ -93,10 +93,10 @@
   const slideTo = gap => {
     cancelAnimationFrame(gliding); gliding = 0;
     if (calm.matches) return scrollBy(0, gap());
-    const T = 240, d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7); let start;
+    const T = 240, d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7), start = performance.now();
     scrollBy(0, d - from);
-    const step = now => {
-      start ??= now; const t = Math.min(1, (now - start) / T);
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / T);  // counted from the click, so a slow computer lands at once instead of late
       scrollBy(0, gap() - from * (1 - t) ** 3);
       if (t < 1) gliding = requestAnimationFrame(step); else { gliding = 0; spy(); }
     };
