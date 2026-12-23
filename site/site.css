@@ -54,14 +54,14 @@ main blockquote a{font-weight:650;text-decoration-thickness:2px}
 .wall{--tile:clamp(190px,19vw,290px);--gap:18px;position:absolute;z-index:-1;inset:-54px 0 0;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.2s;
   mask:radial-gradient(ellipse 60% 62% at 50% 52%,rgb(0 0 0/.11) 52%,#000 100%) intersect,linear-gradient(transparent 20px,#000 130px,#000 72%,transparent)}
 .ready .wall{opacity:.62}
-.sheet{display:flex;flex:none;height:170%;margin-top:-22%;transform:rotate(-14deg) skewX(-8deg)}
-.col{flex:none;align-self:flex-start;will-change:transform;animation:glide 110s linear infinite}
-.col:nth-child(even){animation-direction:reverse}.col:nth-child(3n+2){animation-duration:122s}.col:nth-child(3n){animation-duration:134s}
-.tile{width:var(--tile);margin:0 var(--gap) var(--gap) 0;padding:10px;border:1px solid var(--hair);border-radius:16px;background:var(--surf)}
+.wall .sheet{display:flex;flex:none;height:170%;margin-top:-22%;transform:rotate(-14deg) skewX(-8deg)}
+.wall .col{flex:none;align-self:flex-start;will-change:transform;animation:glide 110s linear infinite}
+.wall .col:nth-child(even){animation-direction:reverse}.wall .col:nth-child(3n+2){animation-duration:122s}.wall .col:nth-child(3n){animation-duration:134s}
+.wall .tile{width:var(--tile);margin:0 var(--gap) var(--gap) 0;padding:10px;border:1px solid var(--hair);border-radius:16px;background:var(--surf)}
 .wall svg *{animation:none!important}
-.away .col,.paused .col{animation-play-state:paused}
+.away .wall .col,.paused .wall .col{animation-play-state:paused}
 @keyframes glide{to{transform:translate3d(0,-50%,0)}}
-.pause{position:absolute;right:16px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
+.hero .pause{position:absolute;right:16px;bottom:16px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--muted)}
 .pause:hover{background:var(--chip)}.pause svg{width:16px;height:16px}
 .pause .play,.paused .pause .bars{display:none}.paused .pause .play{display:block}
 
@@ -117,7 +117,7 @@ cite{display:block;margin-top:14px;font-size:15px;font-style:normal;color:var(--
   .in,.hero,.nav,.foot{padding-inline:16px}.nav,.nav nav{gap:16px}.logo{font-size:18px}.nav .opt{display:none}
   .btn{padding:0 14px;font-size:16px}.cta .btn{flex:1 1 auto}
   .chips{margin-inline:-16px;padding-inline:16px}.strip{padding-inline:16px}
-  .hero{padding-bottom:150px}.pause{right:8px;bottom:8px}
+  .hero{padding-bottom:150px}.hero .pause{right:8px;bottom:8px}
   .wall{--tile:170px;--gap:12px;mask:linear-gradient(transparent 20px,rgb(0 0 0/.5) 80px,rgb(0 0 0/.16) 19%,rgb(0 0 0/.16) 76%,#000 88%,transparent)}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.col{animation:none}.wall{transition:none}.pause{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wall .col{animation:none}.wall{transition:none}.hero .pause{display:none}}
