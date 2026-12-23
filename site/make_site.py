@@ -22,6 +22,13 @@ SWAP = ["debounce", "layout-shift", "race-condition", "skeleton-screen", "blast-
 # The strip of pictures above "Browse the library".
 STRIP = ["throttle", "optimistic-ui", "props", "coupling", "derived-data", "n-plus-one-query", "circuit-breaker", "feature-flag",
          "test-double", "yak-shaving"]
+# The faint wall of pictures behind the headline: three columns, reused by the page to fill the width.
+# Pick pictures with a bold shape and little text; they are shown small and faded.
+WALL = [
+    ["graph", "ethos-pathos-logos", "tail-latency", "build-measure-learn", "spaghetti-code", "stateless-service", "moat", "grid-system"],
+    ["pit-of-success", "single-source-of-truth", "market-segment", "monotonic", "leader-election", "focus-trap", "feature-branch", "distribution"],
+    ["grounding", "economies-of-scale", "first-principles", "red-method", "simpsons-paradox", "gossip-protocol", "commanders-intent", "data-residency"],
+]
 
 
 def load():
@@ -69,11 +76,12 @@ def front_page(by_id, page):
             f'<div class="short"><div class="pic frame">{w["svg"]}</div><h3>With it, {words_in(w["prompt"])} words</h3><p>{w["prompt"]}</p>'
             f'<a href="words/#{w["id"]}">See “{term}”</a></div></div>')
     strip = [f'<a href="words/#{w["id"]}"><div class="pic frame">{w["svg"]}</div><b>{html.escape(w["term"])}</b></a>' for w in (by_id[x] for x in STRIP)]
+    wall = "".join(f'<div class="col">{"".join(f"""<div class="tile"><div class="pic frame">{by_id[x]["svg"]}</div></div>""" for x in col)}</div>' for col in WALL)
     for i in re.findall(r'data-w="([^"]+)"', page):
         assert i in by_id, f"the front page links to {i}, which is not in the deck"
     page = re.sub(r'<a data-w="([^"]+)">', r'<a href="words/#\1">', page)
     swap = f'<div class="chips" role="group" aria-label="Pick a word">{"".join(chips)}</div>\n  <div aria-live="polite">{"".join(swaps)}</div>'
-    return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip))
+    return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip)).replace("__WALL__", wall)
 
 
 def write(path, text):
@@ -95,7 +103,7 @@ def main():
 
     cats, words = load()
     by_id = {w["id"]: w for w in words}
-    missing = [i for i in SWAP + STRIP if i not in by_id]
+    missing = [i for i in SWAP + STRIP + sum(WALL, []) if i not in by_id]
     assert not missing, f"front page ids not in the deck: {missing}"
 
     if os.path.isdir(a.out):  # keep download/, which the Pages workflow fills first

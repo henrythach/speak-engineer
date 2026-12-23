@@ -20,10 +20,14 @@ __HEAD__
 </header>
 
 <main>
+<div class="wash" aria-hidden="true"><i></i><i></i><i></i></div>
 <section class="hero">
+  <div class="wall" aria-hidden="true"><div class="sheet"></div></div>
+  <template id="wall">__WALL__</template>
   <h1>You can only ask for what you can imagine.</h1>
   <p>The words engineers need to think clearly and be understood, by AI agents and by people. Each one is illustrated and explained in plain language.</p>
   <div class="cta"><a class="btn" href="words/">Browse the words</a><a class="btn quiet" href="#get">Get the Anki deck</a></div>
+  <button class="pause" type="button" aria-label="Pause the moving background" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="play" d="M3 1.5v13l11-6.5z"/></svg></button>
 </section>
 
 <section class="agents" id="agents">
@@ -87,6 +91,25 @@ document.querySelector(".chips").addEventListener("click", function (e) {
   this.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id); });
   document.querySelectorAll(".swap").forEach(function (s) { s.hidden = s.dataset.id !== id; });
 });
+
+/* The wall behind the headline: seven columns made from the three in the template, each starting at a different picture.
+   Every column holds its pictures twice so the loop has no seam. It rests while the hero is off screen. */
+(function () {
+  var hero = document.querySelector(".hero"), sheet = hero.querySelector(".sheet"), pause = hero.querySelector(".pause");
+  var cols = document.getElementById("wall").content.children;
+  [[0, 0], [1, 2], [2, 4], [0, 5], [1, 6], [2, 1], [0, 3]].forEach(function (c) {
+    var col = cols[c[0]].cloneNode(true);
+    for (var i = 0; i < c[1]; i++) col.append(col.firstElementChild);
+    col.append.apply(col, Array.from(col.children, function (t) { return t.cloneNode(true); }));
+    sheet.append(col);
+  });
+  hero.classList.add("ready");
+  pause.hidden = false;
+  pause.addEventListener("click", function () {
+    this.setAttribute("aria-label", hero.classList.toggle("paused") ? "Play the moving background" : "Pause the moving background");
+  });
+  new IntersectionObserver(function (e) { hero.classList.toggle("away", !e[e.length - 1].isIntersecting); }).observe(hero);
+})();
 </script>
 </body>
 </html>
