@@ -1114,28 +1114,46 @@ words:
   prompt: '"Use a stable sort by date so rows with the same date keep the name order the user already chose."'
   related: [in-place-algorithm, divide-and-conquer, determinism]
   art:
-    kind: "scene"
-    h: 176
-    L: 5
+    kind: scene
+    h: 194
+    L: 6
+    hide: ["stable", "unstable"]
     els:
-      - {p: "text", x: 8, y: 33, label: "input", size: 10, tone: "muted", weight: 700}
-      - {p: "box", x: 84, y: 14, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink"}
-      - {p: "box", x: 146, y: 14, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "accent"}
-      - {p: "box", x: 208, y: 14, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink"}
-      - {p: "box", x: 270, y: 14, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "accent"}
-      - {p: "text", x: 8, y: 83, label: "stable", size: 10, tone: "accent", weight: 700, anim: {preset: "fadein", at: 0.25}}
-      - {p: "box", x: 84, y: 64, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
-      - {p: "box", x: 146, y: 64, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.25}}
-      - {p: "box", x: 208, y: 64, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
-      - {p: "box", x: 270, y: 64, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "accent", anim: {preset: "fadein", at: 0.25}}
-      - {p: "check", x: 330, y: 78, r: 8, anim: {preset: "fadein", at: 0.25}}
-      - {p: "text", x: 8, y: 133, label: "unstable", size: 10, tone: "red", weight: 700, anim: {preset: "fadein", at: 0.55}}
-      - {p: "box", x: 84, y: 114, w: 58, h: 28, label: "Cy 1", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
-      - {p: "box", x: 146, y: 114, w: 58, h: 28, label: "Bo 2", size: 11, fill: "white", stroke: "ink", anim: {preset: "fadein", at: 0.55}}
-      - {p: "box", x: 208, y: 114, w: 58, h: 28, label: "Di 3", size: 11, fill: "white", stroke: "red", anim: {preset: "fadein", at: 0.55}}
-      - {p: "box", x: 270, y: 114, w: 58, h: 28, label: "Ann 3", size: 11, fill: "accent", stroke: "red", anim: {preset: "fadein", at: 0.55}}
-      - {p: "cross", x: 330, y: 128, r: 8, anim: {preset: "fadein", at: 0.55}}
-      - {p: "text", x: 170, y: 166, label: "sort by score: do Ann and Di keep their order?", size: 10, tone: "ink", anchor: "middle"}
+      - {p: text, x: 8, y: 17, label: "stable", size: 12, tone: accent, weight: 700}
+      - {p: check, x: 150, y: 13, r: 8}
+      - {p: text, x: 33, y: 39, label: "by name", size: 9.5, tone: muted, anchor: middle}
+      - {p: text, x: 133, y: 39, label: "by score", size: 9.5, tone: muted, anchor: middle}
+      - {p: box, x: 8, y: 48, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
+      - {p: box, x: 8, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 8, y: 104, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 8, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 108, y: 48, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 108, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 108, y: 104, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
+      - {p: box, x: 108, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: line, x: 62, y: 59.5, x2: 104, y2: 115.5, tone: accent}
+      - {p: dot, x: 62, y: 59.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, 49.3, 1], [88, 37, 49.3, 1], [94, 37, 49.3, 0], [100, 0, 0, 0]]}}
+      - {p: line, x: 62, y: 143.5, x2: 104, y2: 143.5, tone: accent, dashed: true}
+      - {p: dot, x: 62, y: 143.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, 0.0, 1], [88, 37, 0.0, 1], [94, 37, 0.0, 0], [100, 0, 0, 0]]}}
+      - {p: text, x: 83, y: 178, label: "tie: Ann still first", size: 11, tone: accent, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 8, x2: 170, y2: 184, tone: line, sw: 1.5}
+      - {p: text, x: 182, y: 17, label: "unstable", size: 12, tone: red, weight: 700}
+      - {p: cross, x: 324, y: 13, r: 8}
+      - {p: text, x: 207, y: 39, label: "by name", size: 9.5, tone: muted, anchor: middle}
+      - {p: text, x: 307, y: 39, label: "by score", size: 9.5, tone: muted, anchor: middle}
+      - {p: box, x: 182, y: 48, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
+      - {p: box, x: 182, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 182, y: 104, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 182, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 282, y: 48, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 282, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 282, y: 104, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 282, y: 132, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
+      - {p: line, x: 236, y: 59.5, x2: 278, y2: 143.5, tone: accent}
+      - {p: dot, x: 236, y: 59.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, 74.0, 1], [88, 37, 74.0, 1], [94, 37, 74.0, 0], [100, 0, 0, 0]]}}
+      - {p: line, x: 236, y: 143.5, x2: 278, y2: 115.5, tone: accent, dashed: true}
+      - {p: dot, x: 236, y: 143.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, -24.7, 1], [88, 37, -24.7, 1], [94, 37, -24.7, 0], [100, 0, 0, 0]]}}
+      - {p: text, x: 257, y: 178, label: "tie: Di jumped ahead", size: 11, tone: red, weight: 700, anchor: middle}
 
 - id: in-place-algorithm
   term: in-place algorithm
