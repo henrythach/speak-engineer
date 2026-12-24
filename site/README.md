@@ -16,7 +16,8 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
 | `app.js`, `sw.js` | Only for people who added the site to their home screen: works offline and stays up to date. See "Home screen app" below. |
-| `make_icons.py`, `icons/` | The home screen icons, and the script that draws them. |
+| `logo.py` | The logo, drawn once. The icons and the link previews use it. |
+| `make_icons.py`, `favicon.svg`, `icons/` | The browser tab and home screen icons, and the script that draws them from `logo.py`. |
 | `check_app.py` | Checks the home screen app: offline, and never an old version. |
 | `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
 | `og.png` | Link-preview image (1200×630) of the front page and the library. Re-shoot it if the headline or the line under it changes. |
