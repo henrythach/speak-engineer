@@ -642,6 +642,30 @@ words:
     notes:
       - {x: 170, y: 118, text: bytes on disk or the wire, anchor: middle}
 
+- id: character-escaping
+  term: character escaping
+  def: Marking a special character so it's treated as plain text and not as an instruction.
+  scenario: The name O'Brien breaks the import. The apostrophe was read as the end of the text, so everything after it made no sense.
+  long: Put a marker in front of that quote so the program knows it's part of the name and not the end of it.
+  prompt: '"Backslashes are showing up on the cards. Check where quotes are escaped twice, and escape only once, at the point of output."'
+  contrast: "<b>Escaped vs unescaped:</b> an unescaped quote can end the text too early. A quote escaped twice shows a stray backslash to the reader."
+  related: [output-encoding, sql-injection, serialization, prepared-statement]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 20, y: 24, label: "not marked", tone: red, size: 11, weight: 700}
+      - {p: box, x: 20, y: 32, w: 118, h: 42, fill: accent, stroke: accent}
+      - {p: box, x: 142, y: 32, w: 150, h: 42, fill: red, stroke: red, anim: {preset: pulse}}
+      - {p: text, x: 79, y: 60, label: "' O '", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: text, x: 217, y: 60, label: "Brien ' ???", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: text, x: 20, y: 104, label: "marked with a backslash", tone: accent, size: 11, weight: 700}
+      - {p: box, x: 20, y: 112, w: 272, h: 42, fill: accent, stroke: accent}
+      - {p: text, x: 156, y: 140, label: "' O \\' Brien '", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: check, x: 314, y: 133, r: 11, tone: green}
+      - {p: cross, x: 314, y: 53, r: 11}
+
 - id: etl
   term: ETL (extract, transform, load)
   def: A pipeline that pulls data out of sources, cleans and reshapes it, and loads it into another store for analysis.

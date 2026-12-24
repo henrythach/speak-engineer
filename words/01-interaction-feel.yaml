@@ -295,13 +295,113 @@ words:
   scenario: You swipe a photo carousel and let go halfway between two photos. It glides the rest of the way so one photo sits perfectly centered.
   long: When the user stops scrolling, don't leave it half way between items; move it to line up neatly with the nearest item.
   prompt: '"Use scroll snapping so each card lands centered."'
-  related: [momentum-scrolling, magnetism]
+  related: [momentum-scrolling, magnetism, smooth-scrolling]
   art:
     kind: motion
     L: 2.4
     rows:
       - {label: free scroll, tone: muted, frames: [[0, 0], [50, 0.42], [100, 0.42]], marks: [{at: 0}, {at: 0.33}, {at: 0.66}, {at: 1}], note: "stops between items"}
       - {label: snapped, frames: [[0, 0], [50, 0.42], [70, 0.33], [100, 0.33]], timing: ease-out, marks: [{at: 0}, {at: 0.33, label: item 2, tone: accent}, {at: 0.66}, {at: 1}], note: "settles on the nearest item"}
+
+- id: scroll-into-view
+  term: scroll into view
+  def: Moving a list or page just far enough that a chosen item becomes visible.
+  scenario: You press Next and word 48 is selected, but the list still shows words 1 to 10. It looks as if nothing happened.
+  long: When something gets selected outside the visible part of the list, move the list so people can see it.
+  prompt: '"When the selection changes from the keyboard or a shortcut, scroll the selected row into view, and don''t move if it''s already visible."'
+  contrast: "<b>vs deep link:</b> a deep link is an address that opens the right place. This is the movement that brings an item on screen once you're there."
+  related: [smooth-scrolling, wayfinding, deep-link, focus-restoration]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - p: group
+        clip: [90, 26, 160, 124]
+        rx: 8
+        els:
+          - {p: box, x: 90, y: 26, w: 160, h: 124, fill: white, stroke: none}
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [25, 0, 0], [50, 0, -102], [92, 0, -102], [100, 0, 0]]}
+            els:
+              - {p: row, x: 98, y: 34, w: 144, h: 28}
+              - {p: row, x: 98, y: 68, w: 144, h: 28}
+              - {p: row, x: 98, y: 102, w: 144, h: 28}
+              - {p: row, x: 98, y: 136, w: 144, h: 28}
+              - {p: row, x: 98, y: 170, w: 144, h: 28, fill: accent, avatar: white}
+              - {p: row, x: 98, y: 204, w: 144, h: 28}
+      - {p: box, x: 90, y: 26, w: 160, h: 124, fill: none}
+      - {p: text, x: 260, y: 82, label: "selected", tone: accent, size: 12, weight: 700, anim: {preset: fadein, at: 0.48}}
+      - {p: text, x: 260, y: 97, label: "and seen", tone: accent, size: 12, weight: 700, anim: {preset: fadein, at: 0.48}}
+      - {p: text, x: 170, y: 168, label: "the list moves to it", tone: muted, size: 11, anchor: middle}
+
+- id: smooth-scrolling
+  term: smooth scrolling
+  def: Gliding to a new place on the page instead of jumping there, so people see which way they went.
+  scenario: You click "Pricing" and the page is suddenly somewhere else. Was that up or down? With a short glide, you can tell.
+  long: Slide the page to the new spot quickly rather than jumping, so people keep their sense of where they are.
+  prompt: '"Use smooth scrolling for links within the page, keep it under 300 ms however far it is, and jump instantly when reduced motion is on."'
+  contrast: "<b>vs momentum scrolling:</b> momentum is the glide after a person's own flick. This is the page moving by itself to a place it was sent."
+  related: [scroll-into-view, momentum-scrolling, reduced-motion, wayfinding]
+  art:
+    kind: motion
+    L: 4
+    rows:
+      - {label: "jump", tone: muted, frames: [[0, 0], [30, 0], [30.1, 1], [95, 1], [100, 1]], marks: [{at: 0, label: "here"}, {at: 1, label: "there"}], note: "which way did it go?"}
+      - {label: "glide", timing: ease-in-out, frames: [[0, 0], [30, 0], [60, 1], [100, 1]], marks: [{at: 0}, {at: 1}], note: "you see the direction"}
+
+- id: scroll-restoration
+  term: scroll restoration
+  def: Putting people back at the same spot in a page when they return to it.
+  scenario: You are forty items down a list and open one. You press Back and land at the very top again, with no idea where you were.
+  long: When someone goes back, put them exactly where they left off, not at the top.
+  prompt: '"Going back from a product to the results loses the position. Add scroll restoration, and make sure it works once the list has loaded."'
+  contrast: "<b>vs scroll anchoring:</b> this brings back your place after you leave and return. Scroll anchoring keeps your place while you stay and the page changes."
+  related: [scroll-anchoring, infinite-scroll, focus-restoration]
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: a, x: 10, y: 52, w: 92, h: 50, label: "list,\nitem 40", tone: accent, stroke: accent}
+      - {id: b, x: 134, y: 52, w: 76, h: 50, label: "open it"}
+      - {id: t, x: 242, y: 14, w: 88, h: 46, label: "top of\nthe list", tone: red}
+      - {id: s, x: 242, y: 96, w: 88, h: 46, label: "item 40\nagain", tone: accent, stroke: accent, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1}
+      - {from: b, to: t, tone: red, blocked: true}
+      - {from: b, to: s, dots: 1, step: 2, tone: accent}
+    notes:
+      - {x: 172, y: 130, text: "press Back", anchor: middle, size: 11}
+
+- id: swipe-to-dismiss
+  term: swipe to dismiss
+  def: Closing a screen, card or message by dragging it away with a finger.
+  scenario: You open a photo full screen, then pull it down with your thumb. It follows your finger, shrinks and is gone.
+  long: Let people drag the screen away to close it. It should follow the finger and spring back if they let go too early.
+  prompt: '"Add swipe to dismiss to the bottom sheet: follow the finger, close past 30% or on a fast flick, otherwise spring back. Keep the X."'
+  contrast: "<b>vs rubber banding:</b> rubber banding stretches and always comes back. Here, pulling far enough closes it."
+  related: [direct-manipulation, drag-threshold, rubber-banding, gesture-disambiguation]
+  art:
+    kind: scene
+    h: 180
+    L: 4
+    els:
+      - {p: phone, x: 122, y: 8, w: 96, h: 164}
+      - {p: bars, x: 134, y: 30, w: 72, h: 70, n: 5}
+      - p: group
+        clip: [124, 24, 92, 146]
+        rx: 12
+        els:
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [55, 0, 70], [68, 0, 150], [92, 0, 150], [100, 0, 0]]}
+            els:
+              - {p: box, x: 128, y: 44, w: 84, h: 140, fill: accent, stroke: accent}
+              - {p: line, x: 158, y: 54, x2: 182, y2: 54, tone: accent, sw: 4}
+              - {p: finger, x: 170, y: 78}
+      - {p: path, d: "M244 50 L244 124", tone: accent, sw: 3, head: true}
+      - {p: text, x: 256, y: 84, label: "pull it", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 256, y: 99, label: "away", tone: accent, size: 12, weight: 700}
 
 - id: touch-target
   term: touch target

@@ -72,8 +72,11 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - Order in `flow`: `order: true` sends one dot at a time from the first arrow to the last. By hand, `step: 2`, `step: [1, 4]` (used twice) or `step: [1, -2]` (there and back) on an edge. `pace` is seconds per step. Use it when the order is the lesson; leave steady traffic (queues, load balancers) flowing. A node that lights up should do so when its dot lands: `at` = step x pace / (pace x steps + 1.2).
 - An edge can take its own `anim`, for lines that come and go with their node. Leave at least 22 px between boxes so the arrow shows.
 - `keys: {frames: [[pct, dx, dy, opacity, sx, sy], ...]}` moves an element by hand; `fadein` / `fadeout` take `fade` (percent) for a slow blend; `morph` turns `from` polygons into `to` polygons with the same number of corners.
-- The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card.
-- Curved arrows: add `head: true` to a `path`.
+- The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card. `hide: ["apex", "subdomain"]` blanks more words. Use it when the labels are parts of the answer, as on most "X vs Y" cards. A drawing can give the answer away too: no runway on the "runway" card.
+- Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
+- Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
+- `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
+- Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.

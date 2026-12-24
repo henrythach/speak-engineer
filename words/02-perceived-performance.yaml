@@ -399,6 +399,52 @@ words:
       - {p: bars, x: 100, y: 116, w: 140, h: 46, n: 3}
       - {p: text, x: 170, y: 176, label: "text below never moves", tone: accent, anchor: middle}
 
+- id: scroll-anchoring
+  term: scroll anchoring
+  def: Keeping what you are reading in place when something loads or changes above it.
+  scenario: You're halfway through an article when an image loads higher up. The paragraph you were reading slides off the screen.
+  long: When something is added above, adjust the page by the same amount so the text I'm reading doesn't move.
+  prompt: '"New messages load above the current one and push it away. Use scroll anchoring so the message on screen stays still."'
+  contrast: "<b>vs reserved space:</b> reserved space stops the push from happening, by leaving room in advance. Anchoring makes up for it when you couldn't know the size."
+  related: [layout-shift, reserved-space, scroll-restoration]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "pushed away"
+        h: 210
+        L: 5
+        els:
+          - p: group
+            clip: [50, 20, 240, 172]
+            rx: 8
+            els:
+              - {p: box, x: 50, y: 20, w: 240, h: 172, fill: white, stroke: none}
+              - {p: box, x: 66, y: 34, w: 208, h: 70, fill: red, stroke: red, label: "late image", size: 20, anim: {preset: fadein, at: 0.3}}
+              - p: group
+                anim: {preset: keys, frames: [[0, 0, 0], [30, 0, 0], [36, 0, 82], [95, 0, 82], [100, 0, 0]]}
+                els:
+                  - {p: bars, x: 66, y: 34, w: 208, h: 60, n: 3}
+                  - {p: box, x: 62, y: 104, w: 216, h: 34, fill: accent, stroke: accent, label: "you're reading this", size: 19}
+                  - {p: bars, x: 66, y: 150, w: 208, h: 60, n: 3}
+          - {p: box, x: 50, y: 20, w: 240, h: 172, fill: none}
+      - kind: scene
+        title: "stays put"
+        h: 210
+        L: 5
+        els:
+          - p: group
+            clip: [50, 34, 240, 158]
+            rx: 8
+            els:
+              - {p: box, x: 50, y: 34, w: 240, h: 158, fill: white, stroke: none}
+              - {p: bars, x: 66, y: 46, w: 208, h: 50, n: 3}
+              - {p: box, x: 62, y: 104, w: 216, h: 34, fill: accent, stroke: accent, label: "you're reading this", size: 19}
+              - {p: bars, x: 66, y: 150, w: 208, h: 60, n: 3}
+          - {p: box, x: 50, y: 34, w: 240, h: 158, fill: none}
+          - {p: text, x: 170, y: 22, label: "late image, up here", tone: accent, size: 19, anchor: middle, anim: {preset: fadein, at: 0.3}}
+
 - id: jank
   term: jank
   def: Visible stutter when the screen misses frames during scrolling or animation.

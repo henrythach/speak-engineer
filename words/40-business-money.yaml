@@ -1,0 +1,542 @@
+category: "Business & money"
+words:
+
+- id: recurring-revenue
+  term: recurring revenue (MRR, ARR)
+  def: Income that repeats without selling again, such as subscriptions. MRR is the monthly figure and ARR the yearly one.
+  scenario: One company sells 50 big projects a year and starts from zero every January. Another has 2,000 subscribers, and most of next month's income is already settled.
+  long: Count only the money that comes in again every month by itself, not the one-off setup fees.
+  prompt: '"Add MRR to the dashboard. Leave out one-time fees, and count a yearly plan as one twelfth of its price each month."'
+  contrast: "<b>vs run rate:</b> a run rate stretches one recent period over a year, whatever was in it. ARR counts only subscriptions and contracts that really repeat."
+  related: [churn, net-revenue-retention, run-rate]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "one-off sales"
+        h: 190
+        L: 6
+        els:
+          - {p: line, x: 20, y: 150, x2: 320, y2: 150, tone: line, sw: 3}
+          - {p: path, d: "M34 150 V60 H70 V150 Z M84 150 V130 H120 V150 Z M134 150 V96 H170 V150 Z M184 150 V142 H220 V150 Z M234 150 V44 H270 V150 Z M284 150 V120 H316 V150 Z", fill: muted, tone: muted}
+          - {p: text, x: 170, y: 180, label: "who knows next month?", tone: muted, size: 20, anchor: middle}
+      - kind: scene
+        title: "subscriptions"
+        h: 190
+        L: 6
+        els:
+          - {p: line, x: 20, y: 150, x2: 320, y2: 150, tone: line, sw: 3}
+          - {p: path, d: "M34 150 V104 H70 V150 Z M84 150 V96 H120 V150 Z M134 150 V86 H170 V150 Z M184 150 V76 H220 V150 Z M234 150 V66 H270 V150 Z", fill: accent, tone: accent}
+          - {p: path, d: "M284 150 V56 H316 V150 Z", dashed: true, tone: accent, anim: {preset: blink}}
+          - {p: text, x: 170, y: 180, label: "next month: mostly known", tone: accent, size: 20, anchor: middle}
+
+- id: churn
+  term: churn
+  def: The share of customers, or of their money, that you lose in a given period.
+  scenario: Marketing wins 100 new customers a month, yet the total hardly moves. About 95 old ones leave in the same month.
+  long: Look at how many people leave each month, because winning new ones doesn't help if they go straight out the back.
+  prompt: '"Show monthly churn by sign-up month and by plan, and list what people did in the two weeks before they cancelled."'
+  contrast: "<b>Customer churn vs revenue churn:</b> the first counts people and the second counts money. Losing one huge customer barely shows in the first and hurts in the second."
+  related: [net-revenue-retention, cohort-analysis, lifetime-value, switching-cost]
+  art:
+    kind: scene
+    h: 176
+    L: 3
+    els:
+      - {p: path, d: "M118 60 L134 146 H206 L222 60", tone: ink, sw: 3}
+      - {p: path, d: "M124 90 L134 144 H206 L216 90 Z", fill: accent, tone: none}
+      - {p: path, d: "M118 60 L134 146 H206 L222 60", tone: ink, sw: 3}
+      - {p: dot, x: 170, y: 20, r: 7, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 1], [60, 0, 70, 1], [70, 0, 72, 0], [100, 0, 72, 0]]}}
+      - {p: dot, x: 170, y: 20, r: 7, tone: accent, anim: {preset: keys, delay: 1.5, frames: [[0, 0, 0, 1], [60, 0, 70, 1], [70, 0, 72, 0], [100, 0, 72, 0]]}}
+      - {p: path, d: "M212 116 L209 132", tone: red, sw: 7}
+      - {p: dot, x: 214, y: 126, r: 7, tone: red, anim: {preset: keys, frames: [[0, 0, 0, 0], [8, 2, 0, 1], [60, 44, 34, 1], [72, 50, 38, 0], [100, 50, 38, 0]]}}
+      - {p: dot, x: 214, y: 126, r: 7, tone: red, anim: {preset: keys, delay: 1.5, frames: [[0, 0, 0, 0], [8, 2, 0, 1], [60, 44, 34, 1], [72, 50, 38, 0], [100, 50, 38, 0]]}}
+      - {p: text, x: 188, y: 30, label: "100 join", tone: accent, size: 13, weight: 700}
+      - {p: text, x: 236, y: 118, label: "95 leave", tone: red, size: 13, weight: 700}
+      - {p: text, x: 170, y: 124, label: "customers", tone: ink, size: 11, anchor: middle}
+
+- id: net-revenue-retention
+  term: net revenue retention (NRR)
+  def: How much last year's customers pay you now, compared with what they paid then, counting upgrades, downgrades and those who left. Over 100% means you grow even without new customers.
+  scenario: A year ago these customers paid 100,000. Some left and some cut back, but others bought more, and together they now pay 112,000.
+  long: Take only the customers we already had a year ago and see whether they pay us more or less in total today.
+  prompt: '"Calculate net revenue retention for customers who were active twelve months ago. Leave out anyone who joined since."'
+  contrast: "<b>vs gross revenue retention:</b> gross leaves out the upgrades, so it can never pass 100%. It shows how leaky things are before growth hides it."
+  related: [churn, recurring-revenue, cohort-analysis]
+  art:
+    kind: scene
+    h: 180
+    L: 9
+    els:
+      - {p: line, x: 14, y: 148, x2: 326, y2: 148, tone: line}
+      - {p: line, x: 74, y: 48, x2: 270, y2: 48, tone: muted, dashed: true}
+      - {p: path, d: "M20 148 V48 H72 V148 Z", fill: muted, tone: muted}
+      - {p: group, anim: {preset: fadein, at: 0.05, fade: 8}, els: [{p: path, d: "M84 48 H136 V54 H84 Z", fill: red, tone: red}, {p: text, x: 110, y: 74, label: "-6", tone: red, size: 13, weight: 700, anchor: middle}]}
+      - {p: group, anim: {preset: fadein, at: 0.15, fade: 8}, els: [{p: path, d: "M148 54 H200 V58 H148 Z", fill: red, tone: red}, {p: text, x: 174, y: 78, label: "-4", tone: red, size: 13, weight: 700, anchor: middle}]}
+      - {p: group, anim: {preset: fadein, at: 0.25, fade: 8}, els: [{p: path, d: "M212 58 V36 H264 V58 Z", fill: green, tone: green}, {p: text, x: 238, y: 78, label: "+22", tone: green, size: 13, weight: 700, anchor: middle}]}
+      - {p: group, anim: {preset: fadein, at: 0.35, fade: 8}, els: [{p: path, d: "M276 148 V36 H322 V148 Z", fill: accent, tone: accent}, {p: text, x: 299, y: 97, label: "112", tone: ink, size: 15, weight: 800, anchor: middle}]}
+      - {p: text, x: 46, y: 103, label: "100", tone: ink, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 46, y: 166, label: "last year", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 110, y: 166, label: "left", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 174, y: 166, label: "cut back", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 238, y: 166, label: "upgraded", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 299, y: 166, label: "now", tone: muted, size: 10, anchor: middle}
+
+- id: customer-acquisition-cost
+  term: customer acquisition cost (CAC)
+  def: Everything you spend on sales and marketing to win customers, divided by the number of new customers you won.
+  scenario: The ads cost 10,000 and brought 100 sign-ups, so that looks like 100 each. Add the sales team's pay, and each one really cost 300.
+  long: Add up all we spent to win new customers, including salaries, and divide it by how many we actually won.
+  prompt: '"Work out customer acquisition cost per channel, with sales salaries included, and flag any channel that costs more than it brings in."'
+  contrast: "<b>vs cost per lead:</b> a lead is somebody who showed interest. This counts only the ones who became paying customers."
+  related: [lifetime-value, unit-economics, conversion-funnel]
+  art:
+    kind: scene
+    h: 170
+    els:
+      - {p: box, x: 16, y: 26, w: 112, h: 32, fill: accent, stroke: accent, label: "ads 10,000"}
+      - {p: box, x: 16, y: 62, w: 112, h: 64, fill: accent, stroke: accent, label: "sales 20,000"}
+      - {p: text, x: 148, y: 84, label: "÷", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: person, x: 178, y: 52}
+      - {p: person, x: 202, y: 52}
+      - {p: person, x: 226, y: 52}
+      - {p: text, x: 252, y: 84, label: "=", tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: text, x: 297, y: 85, label: "300", tone: accent, size: 26, weight: 800, anchor: middle}
+      - {p: text, x: 72, y: 148, label: "all you spent", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 202, y: 148, label: "100 people won", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 148, label: "for each one", tone: accent, size: 11, anchor: middle}
+
+- id: lifetime-value
+  term: lifetime value (LTV)
+  def: The total profit you expect from one customer over the whole time they stay with you.
+  scenario: It costs 300 to win a customer who pays only 50 a month. That sounds bad until you learn that most of them stay for three years.
+  long: Judge a customer by what they bring in over all the years they stay, not by their first payment.
+  prompt: '"Estimate lifetime value per plan from gross margin and churn, state your assumptions, and compare it with what each customer costs to win."'
+  contrast: "<b>vs customer acquisition cost:</b> that is what you pay to win them, and this is what they bring back. A common rule of thumb is that this should be at least three times higher."
+  related: [customer-acquisition-cost, churn, gross-margin, unit-economics]
+  art:
+    kind: chart
+    h: 170
+    values: [50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600]
+    highlight: [6, 7, 8, 9, 10, 11]
+    limit: 300
+    limit_at: start
+    limit_label: "300: what it cost to win them"
+    stagger: 0.15
+    labels: [{i: 0, text: "month 1"}, {i: 5, text: "6"}, {i: 11, text: "12"}]
+
+- id: unit-economics
+  term: unit economics
+  def: What you earn and spend on one single unit, such as one customer or one order. If one loses money, selling more only loses it faster.
+  scenario: Every delivery brings in 10 and costs 12. The plan is to make up for it by growing.
+  long: Work out whether one single order makes money before we try to get a thousand times more of them.
+  prompt: '"Model the unit economics of one AI request: price, tokens, hosting and support. Where do we break even?"'
+  contrast: "<b>vs economies of scale:</b> growth can lower the cost of each unit, and that can rescue a loss. Check that it really does before counting on it."
+  related: [gross-margin, marginal-cost, customer-acquisition-cost, economies-of-scale]
+  art:
+    kind: split
+    title_tones: [muted, red]
+    panels:
+      - kind: scene
+        title: "one order"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 24, y: 40, w: 208, h: 42, fill: accent, stroke: accent, label: "price 10", size: 22}
+          - {p: box, x: 24, y: 98, w: 208, h: 42, stroke: muted, label: "cost 12", size: 22}
+          - {p: box, x: 232, y: 98, w: 42, h: 42, fill: red, stroke: red, label: "-2", size: 22, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 182, label: "loses 2", tone: red, size: 24, weight: 700, anchor: middle}
+      - kind: scene
+        title: "a thousand orders"
+        h: 200
+        L: 6
+        els:
+          - {p: line, x: 30, y: 40, x2: 310, y2: 40, tone: muted, sw: 3}
+          - {p: path, d: "M30 40 L300 142", tone: red, sw: 6}
+          - {p: dot, x: 0, y: 0, r: 11, tone: red, anim: {preset: follow, d: "M30 40 L300 142", at: [4, 75], fade: true}}
+          - {p: text, x: 170, y: 182, label: "loses 2,000", tone: red, size: 24, weight: 700, anchor: middle}
+
+- id: gross-margin
+  term: gross margin
+  def: The share of each sale you keep after paying the direct cost of delivering it, such as hosting or materials.
+  scenario: Two products each bring in a million. One costs 200,000 to deliver and the other 700,000. They look the same on the sales chart and are nothing alike.
+  long: Of every 100 we take in, how much is left after paying what it costs to make and deliver the thing?
+  prompt: '"How does this AI feature change our gross margin? Include model calls and hosting per customer, but not our salaries."'
+  contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent and tax. A product can have a great gross margin in a company that loses money."
+  related: [unit-economics, top-line-vs-bottom-line, marginal-cost]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 16, y: 28, label: "software", tone: ink, size: 12}
+      - {p: box, x: 16, y: 36, w: 60, h: 36, stroke: muted, label: "20"}
+      - {p: box, x: 80, y: 36, w: 244, h: 36, fill: accent, stroke: accent, label: "keep 80", size: 14, anim: {preset: extend}}
+      - {p: text, x: 16, y: 98, label: "hardware", tone: ink, size: 12}
+      - {p: box, x: 16, y: 106, w: 214, h: 36, stroke: muted, label: "70 to build and ship"}
+      - {p: box, x: 234, y: 106, w: 90, h: 36, fill: accent, stroke: accent, label: "keep 30", size: 14, anim: {preset: extend}}
+      - {p: text, x: 170, y: 160, label: "out of every 100 in sales", tone: muted, size: 11, anchor: middle}
+
+- id: top-line-vs-bottom-line
+  term: top line vs bottom line
+  def: The top line is all the money from sales. The bottom line is the profit left after every cost. The names come from where they sit on the income statement.
+  scenario: 'Sales grew 30% and everyone cheers. The finance lead stays quiet, because costs grew 40% and there is less left than last year.'
+  long: Say whether this brings in more sales or leaves us with more profit, because those aren't the same thing.
+  prompt: '"For each project on this list, say whether it helps the top line, the bottom line or neither, and give your reason in one sentence."'
+  contrast: "<b>Top line:</b> grows when you sell more or charge more. <b>Bottom line:</b> also grows when you spend less, for example by halving the cloud bill."
+  related: [gross-margin, cash-flow-vs-profit, vanity-metric]
+  art:
+    kind: scene
+    hide: ["top", "bottom"]
+    h: 180
+    L: 4
+    els:
+      - {p: box, x: 60, y: 10, w: 220, h: 160, fill: white}
+      - {p: box, x: 68, y: 18, w: 204, h: 32, fill: accent, stroke: accent}
+      - {p: text, x: 80, y: 39, label: "Sales", tone: ink, size: 13, weight: 700}
+      - {p: text, x: 262, y: 39, label: "1,000", tone: ink, size: 13, weight: 700, anchor: end}
+      - {p: text, x: 80, y: 72, label: "Delivery", tone: muted, size: 11}
+      - {p: text, x: 262, y: 72, label: "-300", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 80, y: 92, label: "Salaries", tone: muted, size: 11}
+      - {p: text, x: 262, y: 92, label: "-500", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 80, y: 112, label: "Rent, tax and the rest", tone: muted, size: 11}
+      - {p: text, x: 262, y: 112, label: "-120", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 68, y: 128, w: 204, h: 34, fill: green, stroke: green, anim: {preset: pulse}}
+      - {p: text, x: 80, y: 150, label: "Profit", tone: ink, size: 13, weight: 700}
+      - {p: text, x: 262, y: 150, label: "80", tone: ink, size: 13, weight: 700, anchor: end}
+      - {p: text, x: 30, y: 39, label: "top", tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 30, y: 150, label: "bottom", tone: green, size: 13, weight: 800, anchor: middle}
+
+- id: capex-vs-opex
+  term: capex vs opex
+  def: Capex (capital expenditure) is money spent on something that lasts for years. Opex (operating expenditure) is the running cost of keeping things going.
+  scenario: Buying servers costs 60,000 once. Renting the same power costs 2,000 a month. Finance cares which it is, even when the total is close.
+  long: Say whether we're buying something we'll own for years or paying a bill that comes back every month.
+  prompt: '"Compare owning the GPUs with renting them. Split each option into capex and opex per year, over three years."'
+  contrast: "<b>Capex:</b> its cost is spread over the years you use it, and it usually needs approval up front. <b>Opex:</b> counts in full right away, and is easier to stop."
+  related: [depreciation, total-cost-of-ownership, build-vs-buy]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: "buy it once"
+        h: 190
+        L: 6
+        els:
+          - {p: line, x: 20, y: 146, x2: 320, y2: 146, tone: line, sw: 3}
+          - {p: path, d: "M30 146 V30 H72 V146 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 90, y: 70, label: "60,000", tone: accent, size: 30, weight: 800}
+          - {p: text, x: 90, y: 98, label: "then it's yours", tone: muted, size: 20}
+          - {p: text, x: 170, y: 180, label: "three years", tone: muted, size: 19, anchor: middle}
+      - kind: scene
+        title: "pay as you go"
+        h: 190
+        L: 4
+        els:
+          - {p: line, x: 20, y: 146, x2: 320, y2: 146, tone: line, sw: 3}
+          - {p: path, d: "M30 146 V126 H46 V146 Z M54 146 V126 H70 V146 Z M78 146 V126 H94 V146 Z M102 146 V126 H118 V146 Z M126 146 V126 H142 V146 Z M150 146 V126 H166 V146 Z M174 146 V126 H190 V146 Z M198 146 V126 H214 V146 Z M222 146 V126 H238 V146 Z M246 146 V126 H262 V146 Z M270 146 V126 H286 V146 Z M294 146 V126 H310 V146 Z", fill: muted, tone: ink, sw: 3}
+          - {p: text, x: 170, y: 70, label: "2,000", tone: ink, size: 30, weight: 800, anchor: middle}
+          - {p: text, x: 170, y: 98, label: "every single month", tone: muted, size: 20, anchor: middle}
+          - {p: text, x: 170, y: 180, label: "three years", tone: muted, size: 19, anchor: middle}
+
+- id: depreciation
+  term: depreciation
+  def: Spreading the cost of something you bought over the years you'll use it, instead of counting it all on the day you paid.
+  scenario: The team buys a 3,000 laptop that should last three years. The books show 1,000 a year, not one bad month.
+  long: Count a third of the price in each year we use it, rather than the whole price at once.
+  prompt: '"Add depreciation to the cost comparison: spread the server price over four years, and show the yearly figure next to the cloud bill."'
+  contrast: "<b>vs amortization:</b> the same idea for things you can't touch, such as a patent or, in some cases, software you built."
+  related: [capex-vs-opex, cash-flow-vs-profit, amortized-cost]
+  art:
+    kind: scene
+    h: 138
+    L: 9
+    els:
+      - {p: box, x: 24, y: 44, w: 68, h: 50, fill: white, stroke: ink}
+      - {p: path, d: "M14 96 H102 L96 107 H20 Z", fill: white, tone: ink}
+      - {p: text, x: 58, y: 75, label: "3,000", tone: ink, size: 16, weight: 800, anchor: middle}
+      - {p: arrow, x: 106, y: 90, x2: 132, y2: 90, tone: accent}
+      - {p: box, x: 142, y: 74, w: 54, h: 34, fill: accent, stroke: accent, label: "1,000", size: 13, anim: {preset: fadein, at: 0.08}}
+      - {p: box, x: 206, y: 74, w: 54, h: 34, fill: accent, stroke: accent, label: "1,000", size: 13, anim: {preset: fadein, at: 0.22}}
+      - {p: box, x: 270, y: 74, w: 54, h: 34, fill: accent, stroke: accent, label: "1,000", size: 13, anim: {preset: fadein, at: 0.36}}
+      - {p: line, x: 14, y: 112, x2: 326, y2: 112, tone: line}
+      - {p: text, x: 58, y: 130, label: "paid today", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 169, y: 130, label: "year 1", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 233, y: 130, label: "year 2", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 130, label: "year 3", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 233, y: 50, label: "how the books count it", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: cash-flow-vs-profit
+  term: cash flow vs profit
+  def: Profit is what you earned minus what it cost, on paper. Cash flow is the money that really moved in and out of the bank, and when.
+  scenario: The big contract will earn plenty, but the customer pays after 90 days and salaries are due on Friday. You can be doing well on paper and still be unable to pay people.
+  long: We'll make money on this, but it arrives in three months and the bills come first, so check that we can wait.
+  prompt: '"This deal is profitable, but is the cash flow safe? Show the bank balance week by week if they pay after 90 days."'
+  contrast: "<b>Profit:</b> tells you whether the work is worth doing. <b>Cash flow:</b> tells you whether you'll still be here to finish it."
+  related: [runway, depreciation, top-line-vs-bottom-line]
+  art:
+    kind: scene
+    hide: ["profit"]
+    h: 180
+    L: 6
+    els:
+      - {p: line, x: 20, y: 96, x2: 326, y2: 96, tone: muted}
+      - {p: text, x: 326, y: 112, label: "zero", tone: muted, size: 11, anchor: end}
+      - {p: path, d: "M24 64 H76 V92 H128 V120 H180 V146 H238 V28 H322", tone: accent, sw: 4}
+      - {p: dot, x: 0, y: 0, r: 7, tone: accent, anim: {preset: follow, d: "M24 64 L76 64 L76 92 L128 92 L128 120 L180 120 L180 146 L238 146 L238 28 L322 28", at: [4, 82], fade: true}}
+      - {p: text, x: 24, y: 52, label: "pay salaries", tone: red, size: 11}
+      - {p: text, x: 152, y: 166, label: "in trouble here", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 230, y: 46, label: "customer pays", tone: green, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 280, y: 20, label: "profit!", tone: green, size: 12, weight: 700, anchor: middle}
+
+- id: runway
+  term: runway
+  def: How many months the money lasts if you keep spending at the current rate.
+  scenario: There is 600,000 in the bank and the company loses 100,000 a month. Everyone suddenly wants to know which features can ship before summer.
+  long: At the rate we're spending, the money lasts six more months, so what we build now has to pay off before then.
+  prompt: '"We have nine months of runway. Which two of these projects could bring in money before it ends, and what should we drop?"'
+  contrast: "<b>vs burn rate:</b> burn rate is how much you lose each month. Divide the cash by it and you get the runway."
+  related: [cash-flow-vs-profit, cost-of-delay, run-rate]
+  art:
+    kind: scene
+    h: 176
+    L: 9
+    els:
+      - {p: line, x: 14, y: 132, x2: 326, y2: 132, tone: line}
+      - {p: path, d: "M22 132 V42 H52 V132 Z", fill: accent, tone: accent}
+      - {p: text, x: 37, y: 34, label: "600", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 37, y: 149, label: "Jan", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M64 132 V57 H94 V132 Z", fill: accent, tone: accent}
+      - {p: text, x: 79, y: 49, label: "500", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 79, y: 149, label: "Feb", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M106 132 V72 H136 V132 Z", fill: accent, tone: accent}
+      - {p: text, x: 121, y: 64, label: "400", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 121, y: 149, label: "Mar", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M148 132 V87 H178 V132 Z", fill: accent, tone: accent}
+      - {p: text, x: 163, y: 79, label: "300", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 163, y: 149, label: "Apr", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M190 132 V102 H220 V132 Z", fill: accent, tone: accent}
+      - {p: text, x: 205, y: 94, label: "200", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 205, y: 149, label: "May", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M232 132 V117 H262 V132 Z", fill: red, tone: red}
+      - {p: text, x: 247, y: 109, label: "100", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 247, y: 149, label: "Jun", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 296, y: 116, label: "nothing", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 296, y: 149, label: "Jul", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 326, y: 26, label: "money in the bank", tone: ink, size: 12, weight: 700, anchor: end}
+      - {p: path, d: "M22 158 V163 H262 V158", tone: accent}
+      - {p: dot, x: 22, y: 163, r: 5, tone: accent, anim: {preset: keys, ease: linear, frames: [[0, 0, 0, 0], [6, 0, 0, 1], [80, 240, 0, 1], [90, 240, 0, 1], [96, 240, 0, 0], [100, 0, 0, 0]]}}
+
+- id: run-rate
+  term: run rate
+  def: A guess at the full year made by taking a recent month or quarter and assuming the rest will be the same.
+  scenario: 'December brought in 100,000, so the slide says "1.2 million a year". December is also the month when everybody buys presents.'
+  long: That yearly number is just one month times twelve, so check whether that month was a normal one.
+  prompt: '"This slide quotes a run rate. Which month is it based on, and what does it look like using the last six months instead?"'
+  contrast: "<b>vs forecast:</b> a forecast takes in seasons, deals and trends. A run rate only multiplies."
+  related: [recurring-revenue, budget-vs-forecast, sample-size]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: line, x: 14, y: 116, x2: 326, y2: 116, tone: line}
+      - {p: path, d: "M18 116 V46 H36 V116 Z", fill: accent, tone: accent}
+      - {p: path, d: "M44 116 V46 H62 V116 Z M70 116 V46 H88 V116 Z M96 116 V46 H114 V116 Z M122 116 V46 H140 V116 Z M148 116 V46 H166 V116 Z M174 116 V46 H192 V116 Z M200 116 V46 H218 V116 Z M226 116 V46 H244 V116 Z M252 116 V46 H270 V116 Z M278 116 V46 H296 V116 Z M304 116 V46 H322 V116 Z", tone: muted, dashed: true, sw: 1.5, anim: {preset: pulse}}
+      - {p: text, x: 18, y: 32, label: "one real month", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 322, y: 32, label: "eleven copies of it", tone: muted, size: 12, anchor: end}
+      - {p: text, x: 170, y: 146, label: "100,000 x 12 = 1.2 million?", tone: ink, size: 14, weight: 700, anchor: middle}
+
+- id: bookings-vs-revenue
+  term: bookings vs revenue
+  def: Bookings are what customers have signed up to pay. Revenue is the part you have earned so far by delivering it.
+  scenario: Sales rings the bell for a 12,000 one-year contract in January. Finance records 1,000 for January, and both of them are right.
+  long: The deal is signed for the full amount, but we can only count each month's share once we've provided that month.
+  prompt: '"The sales and finance dashboards disagree. Label one as bookings and the other as revenue, and show how one turns into the other."'
+  contrast: "<b>Bookings:</b> a promise, counted on signing. <b>Revenue:</b> earned over time as you deliver. <b>Cash</b> is a third thing: when the money actually lands."
+  related: [recurring-revenue, cash-flow-vs-profit, ubiquitous-language]
+  art:
+    kind: scene
+    hide: ["bookings", "revenue"]
+    h: 176
+    L: 6
+    els:
+      - {p: doc, x: 18, y: 32, w: 78, h: 96, tone: ink}
+      - {p: box, x: 22, y: 72, w: 70, h: 30, fill: accent, stroke: accent, label: "12,000", size: 13}
+      - {p: text, x: 57, y: 20, label: "signed in January", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 57, y: 148, label: "bookings", tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: arrow, x: 104, y: 80, x2: 128, y2: 80, tone: muted}
+      - {p: path, d: "M140 32 h40 v26 h-40 Z M186 32 h40 v26 h-40 Z M232 32 h40 v26 h-40 Z M278 32 h40 v26 h-40 Z M140 67 h40 v26 h-40 Z M186 67 h40 v26 h-40 Z M232 67 h40 v26 h-40 Z M278 67 h40 v26 h-40 Z M140 102 h40 v26 h-40 Z M186 102 h40 v26 h-40 Z M232 102 h40 v26 h-40 Z M278 102 h40 v26 h-40 Z", tone: muted, sw: 1.5, fill: white}
+      - {p: path, d: "M140 32 h40 v26 h-40 Z", fill: green, tone: green}
+      - {p: path, d: "M186 32 h40 v26 h-40 Z", fill: green, tone: green, anim: {preset: fadein, at: 0.15}}
+      - {p: path, d: "M232 32 h40 v26 h-40 Z", fill: green, tone: green, anim: {preset: fadein, at: 0.3}}
+      - {p: path, d: "M278 32 h40 v26 h-40 Z", fill: green, tone: green, anim: {preset: fadein, at: 0.45}}
+      - {p: text, x: 160, y: 49, label: "1,000", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 229, y: 20, label: "earned month by month", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 229, y: 148, label: "revenue", tone: green, size: 13, weight: 800, anchor: middle}
+
+- id: budget-vs-forecast
+  term: budget vs forecast
+  def: The budget is the plan you agreed at the start of the year. The forecast is your best guess now of where you'll really end up.
+  scenario: In June the cloud bill is running well above what was agreed in January. Leadership wants two numbers, the one you promised and the one you now expect.
+  long: Tell me what we said we'd spend and, separately, what you now think we'll actually spend.
+  prompt: '"Show the cloud spend against budget, then forecast the rest of the year from the last three months, and explain the gap."'
+  contrast: "<b>Budget:</b> set once and used as the yardstick. <b>Forecast:</b> updated as you learn more. Changing the budget to match the forecast hides the problem."
+  related: [run-rate, leading-vs-lagging-indicator, planning-fallacy]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: path, d: "M28 16 V142 H322", tone: line}
+      - {p: path, d: "M28 130 L318 70", tone: muted, sw: 3}
+      - {p: path, d: "M28 130 L76 116 L124 108 L172 84", tone: accent, sw: 4}
+      - {p: path, d: "M172 84 L318 26", tone: accent, sw: 4, dashed: true, anim: {preset: pulse}}
+      - {p: dot, x: 172, y: 84, r: 6, tone: accent}
+      - {p: line, x: 172, y: 92, x2: 172, y2: 142, tone: muted, dashed: true}
+      - {p: text, x: 172, y: 158, label: "today", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 318, y: 92, label: "the plan", tone: muted, size: 12, weight: 700, anchor: end}
+      - {p: text, x: 232, y: 40, label: "where we'll end up", tone: accent, size: 12, weight: 700, anchor: end}
+
+- id: fully-loaded-cost
+  term: fully loaded cost
+  def: What a person really costs a company, counting pay plus taxes, benefits, equipment and office, not the salary alone.
+  scenario: The business case says building it takes one engineer on 100,000 for a year. Finance corrects that to about 135,000.
+  long: Use what an engineer costs us in total, not just what's on their payslip.
+  prompt: '"Redo this build-or-buy estimate with a fully loaded cost per engineer. Use a placeholder rate I can change."'
+  contrast: "<b>vs total cost of ownership:</b> the same thinking applied to a thing you buy instead of a person you employ."
+  related: [total-cost-of-ownership, build-vs-buy, opportunity-cost]
+  art:
+    kind: scene
+    h: 176
+    L: 9
+    els:
+      - {p: path, d: "M112 156 V56 H196 V156 Z", fill: accent, tone: accent}
+      - {p: text, x: 154, y: 110, label: "salary 100", tone: ink, size: 12, anchor: middle}
+      - {p: group, anim: {preset: fadein, at: 0.05, fade: 8}, els: [{p: path, d: "M112 52 V41 H196 V52 Z", fill: white, tone: ink}, {p: text, x: 104, y: 50, label: "taxes", tone: ink, size: 10, anchor: end}]}
+      - {p: group, anim: {preset: fadein, at: 0.16, fade: 8}, els: [{p: path, d: "M112 38 V27 H196 V38 Z", fill: white, tone: ink}, {p: text, x: 104, y: 36, label: "benefits", tone: ink, size: 10, anchor: end}]}
+      - {p: group, anim: {preset: fadein, at: 0.27, fade: 8}, els: [{p: path, d: "M112 24 V13 H196 V24 Z", fill: white, tone: ink}, {p: text, x: 104, y: 22, label: "laptop, tools, desk", tone: ink, size: 10, anchor: end}]}
+      - {p: path, d: "M206 13 h8 V156 h-8", tone: muted}
+      - {p: text, x: 226, y: 84, label: "135", tone: ink, size: 26, weight: 800}
+      - {p: text, x: 226, y: 102, label: "what one person", tone: muted, size: 11}
+      - {p: text, x: 226, y: 116, label: "really costs", tone: muted, size: 11}
+      - {p: person, x: 56, y: 100, tone: accent}
+
+- id: total-cost-of-ownership
+  term: total cost of ownership (TCO)
+  def: Everything something costs over the years you use it, not only its price. Setup, running, support, training and finally replacing it all count.
+  scenario: The open-source tool is free. Then there's the server, the upgrades, and one engineer spending every Friday on it.
+  long: Add up what it costs to run and look after for three years, not just what we pay to get it.
+  prompt: '"Compare self-hosting with the paid service on total cost of ownership over three years, engineer hours included."'
+  contrast: "<b>vs switching cost:</b> that is what it takes to leave. This is what it takes to stay."
+  related: [build-vs-buy, capex-vs-opex, fully-loaded-cost, switching-cost]
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: path, d: "M108 62 L128 40 L146 34 L166 12 L186 30 L206 38 L230 62 Z", fill: white, tone: none}
+      - {p: path, d: "M108 62 L128 40 L146 34 L166 12 L186 30 L206 38 L230 62", tone: accent}
+      - {p: path, d: "M108 62 L84 88 L78 116 L108 152 L158 174 L208 166 L250 128 L256 90 L230 62 Z", fill: accent, tone: none}
+      - {p: path, d: "M108 62 L84 88 L78 116 L108 152 L158 174 L208 166 L250 128 L256 90 L230 62", tone: accent}
+      - {p: path, d: "M166 12 L160 38 L172 62 M206 38 L196 62", tone: accent, sw: 1.5}
+      - p: group
+        clip: [0, 50, 340, 24]
+        els:
+          - {p: path, d: "M-40 62 Q-30 58.4 -20 62 Q-10 65.6 0 62 Q10 58.4 20 62 Q30 65.6 40 62 Q50 58.4 60 62 Q70 65.6 80 62 Q90 58.4 100 62 Q110 65.6 120 62 Q130 58.4 140 62 Q150 65.6 160 62 Q170 58.4 180 62 Q190 65.6 200 62 Q210 58.4 220 62 Q230 65.6 240 62 Q250 58.4 260 62 Q270 65.6 280 62 Q290 58.4 300 62 Q310 65.6 320 62 Q330 58.4 340 62 Q350 65.6 360 62 Q370 58.4 380 62 Q390 65.6 400 62", tone: accent, sw: 4, anim: {preset: keys, L: 5, ease: linear, frames: [[0, 0, 0], [100, -40, 0]]}}
+      - {p: text, x: 216, y: 32, label: "the price", tone: ink, size: 13, weight: 700}
+      - {p: text, x: 168, y: 90, label: "setup and training", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 110, label: "servers", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 130, label: "upgrades, support", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 150, label: "your team's time", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 14, y: 92, label: "easy to", tone: muted, size: 11}
+      - {p: text, x: 14, y: 106, label: "miss", tone: muted, size: 11}
+
+- id: conversion-funnel
+  term: conversion funnel
+  def: The steps from first visit to paying customer, with the number of people left after each one.
+  scenario: A thousand people visit, 300 sign up, 40 finish setup and 30 pay. The team was about to redesign the payment page.
+  long: Count how many people make it through each step, and fix the step where we lose the most.
+  prompt: '"Build a conversion funnel from the event log: visit, sign-up, setup done, paid. Show the drop between steps by device."'
+  contrast: "<b>vs user journey:</b> a journey describes what one person does and feels. A funnel counts how many people get to each step."
+  related: [user-journey, friction, customer-acquisition-cost, bottleneck]
+  art:
+    kind: scene
+    h: 184
+    L: 4
+    els:
+      - {p: path, d: "M18.0 12 H202.0 L181.7 47 H38.3 Z", fill: accent, tone: accent}
+      - {p: path, d: "M40.6 51 H179.4 L159.2 86 H60.8 Z", fill: accent, tone: accent}
+      - {p: path, d: "M63.2 90 H156.8 L136.0 126 H84.0 Z", fill: red, tone: red}
+      - {p: path, d: "M84 130 H136 V170 H84 Z", fill: green, tone: green}
+      - {p: text, x: 110, y: 34, label: "1,000", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 110, y: 73, label: "300", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 110, y: 112, label: "40", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 110, y: 154, label: "30", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 214, y: 34, label: "visit", tone: ink, size: 12}
+      - {p: text, x: 214, y: 73, label: "sign up", tone: ink, size: 12}
+      - {p: text, x: 214, y: 106, label: "finish setup", tone: red, size: 12, weight: 700}
+      - {p: text, x: 214, y: 120, label: "260 of 300 give up", tone: red, size: 11}
+      - {p: text, x: 214, y: 154, label: "pay", tone: ink, size: 12}
+
+- id: seat-vs-usage-based-pricing
+  term: seat-based vs usage-based pricing
+  def: Two ways to charge for software. Seat-based means a price per person with an account, and usage-based means paying for what gets used.
+  scenario: Your tool charges for each person. Then a customer connects one AI agent that does the work of fifty people from a single account.
+  long: Decide whether customers pay per person or for how much they use, because that changes what we have to measure.
+  prompt: '"We''re moving from seat-based to usage-based pricing. What do we need to meter, and how do we warn customers before a surprise bill?"'
+  contrast: "<b>Seat-based:</b> a predictable bill, but customers share logins and hold back on adding people. <b>Usage-based:</b> starts small and grows with use, but the bill is harder to predict."
+  related: [recurring-revenue, perverse-incentive, unit-economics, value-proposition]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "per person"
+        h: 200
+        els:
+          - {p: person, x: 60, y: 52}
+          - {p: person, x: 134, y: 52}
+          - {p: person, x: 208, y: 52}
+          - {p: person, x: 282, y: 52}
+          - {p: text, x: 60, y: 122, label: "$20", tone: ink, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 134, y: 122, label: "$20", tone: ink, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 208, y: 122, label: "$20", tone: ink, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 282, y: 122, label: "$20", tone: ink, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 176, label: "busy or not, same bill", tone: muted, size: 21, anchor: middle}
+      - kind: scene
+        title: "per use"
+        h: 200
+        L: 5
+        els:
+          - {p: path, d: "M60 130 A110 110 0 0 1 280 130", tone: line, sw: 16}
+          - {p: group, anim: {preset: swing, pivot: [170, 130], deg: 48}, els: [{p: line, x: 170, y: 130, x2: 170, y2: 48, tone: accent, sw: 7}]}
+          - {p: dot, x: 170, y: 130, r: 11, tone: accent}
+          - {p: text, x: 170, y: 176, label: "use more, pay more", tone: accent, size: 21, anchor: middle}
+
+- id: total-addressable-market
+  term: total addressable market (TAM)
+  def: All the money you could earn in a year if every possible customer bought your product.
+  scenario: 'The pitch says "it''s a 10 billion opportunity". Only a tenth of that is in countries you can sell to, and you might win a small slice of it.'
+  long: Tell me how big the whole market is, then how much of it we could really reach and win.
+  prompt: '"Estimate the total addressable market from the bottom up: number of companies times price. Then narrow it to what we can reach this year."'
+  contrast: "<b>vs SAM and SOM:</b> the serviceable addressable market (SAM) is the part your product and countries cover. The serviceable obtainable market (SOM) is the part you can realistically win."
+  related: [market-segment, beachhead, back-of-the-envelope-estimate, anchoring]
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: ring, x: 110, y: 90, r: 80, tone: muted, sw: 2.5}
+      - {p: ring, x: 110, y: 116, r: 48, tone: accent, sw: 2.5}
+      - {p: dot, x: 110, y: 140, r: 18, tone: accent}
+      - {p: line, x: 156, y: 26, x2: 200, y2: 26, tone: muted}
+      - {p: line, x: 156, y: 102, x2: 200, y2: 88, tone: accent}
+      - {p: line, x: 128, y: 140, x2: 200, y2: 140, tone: accent}
+      - {p: text, x: 206, y: 24, label: "everyone who", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 206, y: 39, label: "could ever buy", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 206, y: 86, label: "those we could", tone: accent, size: 12}
+      - {p: text, x: 206, y: 101, label: "sell to", tone: accent, size: 12}
+      - {p: text, x: 206, y: 138, label: "those we can", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 206, y: 153, label: "really win", tone: accent, size: 12, weight: 700}

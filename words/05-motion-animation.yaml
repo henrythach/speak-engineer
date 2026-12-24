@@ -340,6 +340,40 @@ words:
       - {label: restart, tone: muted, timing: linear, frames: [[0, 0], [99, 1], [100, 0]], note: "jumps back"}
       - {label: alternate, timing: ease-in-out, frames: [[0, 0], [50, 1], [100, 0]], note: "smoothly reverses"}
 
+- id: marquee
+  term: marquee
+  def: Text or pictures that slide past in one direction in an endless loop.
+  scenario: A row of customer logos drifts slowly across the page. When the last one leaves, the first comes in again without a gap.
+  long: Make the row keep sliding sideways forever, and join the end to the start so you never see where it repeats.
+  prompt: '"Turn the logo row into a slow marquee with no visible seam. Pause it on hover, and stop it when reduced motion is on."'
+  contrast: "<b>vs carousel:</b> a carousel shows one group at a time and lets people move through it. This just keeps moving, so never put anything in it that people must read or click."
+  related: [ping-pong-loop, reduced-motion, duration]
+  source: Named after the lit signs outside theaters
+  art:
+    kind: scene
+    h: 150
+    L: 6
+    els:
+      - p: group
+        clip: [30, 44, 280, 56]
+        rx: 8
+        els:
+          - {p: box, x: 30, y: 44, w: 280, h: 56, fill: white, stroke: none}
+          - p: group
+            anim: {preset: keys, ease: linear, frames: [[0, 0, 0], [100, -280, 0]]}
+            els:
+              - {p: dot, x: 65, y: 72, r: 16, tone: accent}
+              - {p: box, x: 120, y: 57, w: 30, h: 30, fill: ink}
+              - {p: path, d: "M205 56 L223 88 L187 88 Z", fill: accent, tone: accent}
+              - {p: ring, x: 275, y: 72, r: 14, tone: ink, sw: 5}
+              - {p: dot, x: 345, y: 72, r: 16, tone: accent}
+              - {p: box, x: 400, y: 57, w: 30, h: 30, fill: ink}
+              - {p: path, d: "M485 56 L503 88 L467 88 Z", fill: accent, tone: accent}
+              - {p: ring, x: 555, y: 72, r: 14, tone: ink, sw: 5}
+      - {p: box, x: 30, y: 44, w: 280, h: 56, fill: none}
+      - {p: arrow, x: 206, y: 26, x2: 134, y2: 26, tone: muted}
+      - {p: text, x: 170, y: 126, label: "never ends, never shows the join", tone: muted, size: 11, anchor: middle}
+
 - id: fill-mode
   term: fill mode (forwards)
   def: Whether an element keeps its final animated state after the animation ends.
