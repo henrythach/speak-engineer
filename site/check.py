@@ -243,6 +243,32 @@ def surprise(page, size):
     yield from word(page, size)
 
 
+def surprise_from_word(page, size):
+    """Surprise me sits in the middle under an open word, a second tap in the same place gives another word, and Previous leads back to where you were."""
+    at = lambda: page.evaluate("location.hash")
+    b, bar = page.locator("dialog[open] [data-lucky]").bounding_box(), page.locator("dialog[open] .turn").bounding_box()
+    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    if abs(x - bar["x"] - bar["width"] / 2) > 1:
+        yield "Surprise me is not in the middle between Previous and Next"
+    seen = [at()]
+    for _ in range(2):
+        page.mouse.click(x, y)
+        settle(page)
+        seen.append(at())
+    if len(set(seen)) < 3:
+        yield f"two taps on Surprise me in the same place do not give two new words: {seen}"
+    yield from word(page, size)
+    for was in seen[1::-1]:
+        page.locator("dialog[open] [data-turn='-1']").click()
+        settle(page)
+        if at() != was:
+            yield f"Previous leads to {at()} and not back to {was}"
+    if not page.locator("dialog[open] [data-turn='1']").count():
+        yield "back at the first word, there is no Next"
+    page.mouse.click(x, y)
+    settle(page)
+
+
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 SCREENS = {
     "A word": ("words/#debounce", word, {}),
@@ -251,6 +277,7 @@ SCREENS = {
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
+    "A random word, from a word": ("words/#debounce", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
     "Library, both bars": ("words/", bars, {}),
