@@ -104,6 +104,20 @@ def search(page, size):
         yield f"the toolbar jumps by {moved:.0f}px when you search"
 
 
+def cleared(page, size):
+    """The X in the search box is there only with something to clear. It brings back the list where it was and keeps the cursor."""
+    x = page.locator(".wipe")
+    if x.is_visible():
+        yield "the empty search box has an X"
+    yield from search(page, size)
+    page.locator("#l-q").blur()  # as after scrolling through the results
+    x.click()
+    page.wait_for_timeout(300)
+    state = page.evaluate("[document.querySelector('#l-q').value, document.activeElement.id, scrollY, document.body.classList.contains('searching')].join()")
+    if state != ",l-q,1500,false" or x.is_visible():
+        yield f"the X did not clear the search: {state}"
+
+
 def one_result(page, size):
     """On a desktop the only result opens beside the list while you type. Elsewhere it waits for Enter, the Go key on a phone."""
     page.locator("#l-q").press_sequentially("hunk", delay=40)
@@ -256,6 +270,7 @@ SCREENS = {
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
+    "Library, search cleared": ("words/", cleared, {}),
     "Library, one result": ("words/", one_result, {}),
     "Library, far down": ("words/", far_down, {}),
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),

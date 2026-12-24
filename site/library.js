@@ -388,6 +388,8 @@
       if (w && w !== current) { history.replaceState(null, "", "#" + w.id); route(); }
     };
     box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
+    /* The X in the box: everything goes, the list is back where it was, and the cursor stays for the next word. */
+    $(".wipe").addEventListener("click", () => { box.value = ""; box.focus({ preventScroll: true }); find(); });
     /* Enter, or Go on a phone's keyboard, opens the top result. Leaving the box puts that keyboard away, and keeps it away when the word is closed. */
     box.addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing) return;
