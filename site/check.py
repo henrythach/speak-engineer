@@ -106,6 +106,8 @@ def search(page, size):
 
 def cleared(page, size):
     """The X in the search box is there only with something to clear. It brings back the list where it was and keeps the cursor."""
+    if not page.evaluate("document.querySelector('#l-q').matches('form[role=search] input[type=search][name*=search]')"):
+        yield "nothing tells Safari the search box is a search, so an iPhone offers contacts in it"
     x = page.locator(".wipe")
     if x.is_visible():
         yield "the empty search box has an X"
@@ -128,6 +130,10 @@ def one_result(page, size):
     if size == "Desktop":
         if page.evaluate("document.querySelector('#l-pane').dataset.id") != "hunk":
             yield "the only result did not open beside the list"
+        page.keyboard.press("Enter")
+        settle(page)
+        if "?" in page.url:
+            yield "Enter in the search box reloads the page"
         return
     if page.locator("dialog[open]").count():
         yield "a word opened over the list while typing"
