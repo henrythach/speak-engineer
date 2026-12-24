@@ -104,6 +104,20 @@ def search(page, size):
         yield f"the toolbar jumps by {moved:.0f}px when you search"
 
 
+def cleared(page, size):
+    """The X in the search box is there only with something to clear. It brings back the list where it was and keeps the cursor."""
+    x = page.locator(".wipe")
+    if x.is_visible():
+        yield "the empty search box has an X"
+    yield from search(page, size)
+    page.locator("#l-q").blur()  # as after scrolling through the results
+    x.click()
+    page.wait_for_timeout(300)
+    state = page.evaluate("[document.querySelector('#l-q').value, document.activeElement.id, scrollY, document.body.classList.contains('searching')].join()")
+    if state != ",l-q,1500,false" or x.is_visible():
+        yield f"the X did not clear the search: {state}"
+
+
 def one_result(page, size):
     """On a desktop the only result opens beside the list while you type. Elsewhere it waits for Enter, the Go key on a phone."""
     page.locator("#l-q").press_sequentially("hunk", delay=40)
@@ -243,6 +257,32 @@ def surprise(page, size):
     yield from word(page, size)
 
 
+def surprise_from_word(page, size):
+    """Surprise me sits in the middle under an open word, a second tap in the same place gives another word, and Previous leads back to where you were."""
+    at = lambda: page.evaluate("location.hash")
+    b, bar = page.locator("dialog[open] [data-lucky]").bounding_box(), page.locator("dialog[open] .turn").bounding_box()
+    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    if abs(x - bar["x"] - bar["width"] / 2) > 1:
+        yield "Surprise me is not in the middle between Previous and Next"
+    seen = [at()]
+    for _ in range(2):
+        page.mouse.click(x, y)
+        settle(page)
+        seen.append(at())
+    if len(set(seen)) < 3:
+        yield f"two taps on Surprise me in the same place do not give two new words: {seen}"
+    yield from word(page, size)
+    for was in seen[1::-1]:
+        page.locator("dialog[open] [data-turn='-1']").click()
+        settle(page)
+        if at() != was:
+            yield f"Previous leads to {at()} and not back to {was}"
+    if not page.locator("dialog[open] [data-turn='1']").count():
+        yield "back at the first word, there is no Next"
+    page.mouse.click(x, y)
+    settle(page)
+
+
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 SCREENS = {
     "A word": ("words/#debounce", word, {}),
@@ -251,11 +291,13 @@ SCREENS = {
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
+    "A random word, from a word": ("words/#debounce", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
+    "Library, search cleared": ("words/", cleared, {}),
     "Library, one result": ("words/", one_result, {}),
     "Library, far down": ("words/", far_down, {}),
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),

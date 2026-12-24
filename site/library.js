@@ -151,7 +151,8 @@
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };
   /* near holds the words either side of the open one: near[-1] is the previous, near[1] the next. */
   let near = {};
-  /* R is set while the open word is a random one: the random words so far and where you are among them. */
+  /* R is set while the open word is a random one: the random words so far and where you are among them.
+     With home, the first is the word you pressed Surprise me on: Previous leads back to it, and there you are in its topic again. */
   let R = null, bag = [], up = 5;  // up: the side the die shows
   const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const pips = n => PIPS[n].map(p => `<circle cx="${7 + p % 3 * 5}" cy="${7 + Math.floor(p / 3) * 5}" r="1.7"/>`).join("");
@@ -162,13 +163,13 @@
     const link = (k, name, arrow) => `<a data-turn="${k}" href="#${near[k].id}" aria-label="${name} word: ${esc(near[k].term)}"><i aria-hidden="true">${arrow}</i><span><small>${name}</small><b>${esc(near[k].term)}</b></span></a>`;
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
-      + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}${link(1, "Next", "→")}</nav>` : "") + "</div>";
+      + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">${die(up)}</button>${link(1, "Next", "→")}</nav>` : "") + "</div>";
     still(); fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
-  const turn = (k, slid) => { if (!near[k]) return; if (R) R.i += k; history.replaceState(null, "", "#" + near[k].id); route(slid); };
+  const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(null, "", "#" + near[k].id); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
@@ -197,13 +198,13 @@
   /* ---------- Surprise me: a random word, from a button that is fun to press ---------- */
   const fx = $("#fx");
   /* A shuffled pile, so no word repeats until every one has come up. */
-  const pick = () => {
+  const pick = not => {
     if (!bag.length) { bag = [...words]; for (let i = bag.length; i > 1;) { const j = Math.floor(Math.random() * i--); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
-    return bag.pop();
+    const w = bag.pop(); return w === not ? pick() : w;
   };
   const openRandom = () => {
-    const w = R?.trail[R.i + 1] || pick(), trail = R ? [...R.trail.slice(0, R.i + 1), w] : [w];
-    R = { trail, i: trail.length - 1, near() { const n = { 1: this.trail[this.i + 1] ||= pick() }; if (this.i) n[-1] = this.trail[this.i - 1]; return n; } };
+    const from = !R && dlg.open && current, w = R?.trail[R.i + 1] || pick(from), trail = R ? [...R.trail.slice(0, R.i + 1), w] : from ? [from, w] : [w];
+    R = { trail, home: R ? R.home : !!from, i: trail.length - 1, near() { const n = { 1: this.trail[this.i + 1] ||= pick() }; if (this.i) n[-1] = this.trail[this.i - 1]; return n; } };
     history[dlg.open ? "replaceState" : "pushState"](null, "", "#" + w.id); route();
   };
   /* The button for the next press: under the word when it covers the list, in the toolbar when it doesn't. */
@@ -388,6 +389,8 @@
       if (w && w !== current) { history.replaceState(null, "", "#" + w.id); route(); }
     };
     box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
+    /* The X in the box: everything goes, the list is back where it was, and the cursor stays for the next word. */
+    $(".wipe").addEventListener("click", () => { box.value = ""; box.focus({ preventScroll: true }); find(); });
     /* Enter, or Go on a phone's keyboard, opens the top result. Leaving the box puts that keyboard away, and keeps it away when the word is closed. */
     box.addEventListener("keydown", e => {
       if (e.key !== "Enter" || e.isComposing) return;
