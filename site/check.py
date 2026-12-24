@@ -248,8 +248,10 @@ def surprise(page, size):
 # Where the open word's card is in the list: how far its middle is from the middle of the part you can see.
 CARD = """() => { const c = document.querySelector("#l-list .it[aria-current]"), t = document.querySelector("#l-tools").offsetHeight; if (!c) return null;
   const r = c.getBoundingClientRect(); return { off: Math.round((r.top + r.bottom) / 2 - (t + innerHeight) / 2), seen: r.top >= t - 1 && r.bottom <= innerHeight + 1, id: c.dataset.id }; }"""
-# Counts the different places the list is in on the way, because a jump has none.
-SLIDE = """() => { const seen = new Set([scrollY]); window.places = seen; const f = () => { seen.add(scrollY); if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
+# Counts the different places the list is in on the way, because a jump has none. The page's clock moves 16 ms per frame meanwhile:
+# in real time, a busy computer draws so few frames that a slide looks like a jump.
+SLIDE = """() => { const seen = new Set([scrollY]), from = performance.now(); let n = 0; window.places = seen; performance.now = () => from + n * 16;
+  const f = () => { seen.add(scrollY); n++; if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
 
 
 def follows(page, size):
