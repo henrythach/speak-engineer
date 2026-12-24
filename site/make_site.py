@@ -48,7 +48,8 @@ def load():
             "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": [r for r in w.get("related", []) if r in terms],
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
-    return sorted(cats, key=lambda c: c["name"].lower()), out
+    # Topics A to Z, and the words A to Z inside each. Only the site: the deck keeps the order of the files.
+    return sorted(cats, key=lambda c: c["name"].lower()), sorted(out, key=lambda w: (w["c"], w["term"].casefold()))
 
 
 def art_css():
