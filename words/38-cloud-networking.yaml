@@ -123,7 +123,7 @@ words:
   long: Let the private servers call out through one shared public address, without the outside being able to call in to them.
   prompt: '"The workers need to call an outside API but must stay private. Route them through NAT, and tell me the public address to share with the vendor."'
   contrast: "<b>vs proxy:</b> a proxy makes its own request for you and can read it. NAT only rewrites the address on the packets passing through."
-  related: [subnet, egress, port-exhaustion, ip-allowlist]
+  related: [subnet, ingress-vs-egress, port-exhaustion, ip-allowlist]
   art:
     kind: flow
     h: 176
@@ -142,16 +142,17 @@ words:
       - {x: 50, y: 168, text: "private addresses", anchor: middle}
       - {x: 236, y: 40, text: "all seen as 203.0.113.5", anchor: middle, tone: accent, weight: 700}
 
-- id: egress
-  term: egress
-  def: Traffic leaving your network. Many cloud providers let data in for free and charge for every gigabyte that goes out.
-  scenario: The nightly backup is copied to a second cloud. Storage costs almost nothing, but the bill for sending the data out is four times higher.
-  long: We pay for each gigabyte that leaves the cloud, so count what we send out as well as what we store.
-  prompt: '"Estimate the monthly egress cost of this design, and suggest how to keep the big transfers inside one region."'
-  contrast: "<b>vs ingress:</b> ingress is traffic coming in. In network rules both words describe direction only, not cost."
-  related: [cdn, nat, vendor-lock-in, availability-zone]
+- id: ingress-vs-egress
+  term: ingress vs egress
+  def: Ingress is traffic coming into your network, egress is traffic leaving it. Many cloud providers let data in for free and charge for every gigabyte that goes out.
+  scenario: Copying your data into the cloud cost nothing. Sending a nightly backup from there to a second provider costs four times more than storing it.
+  long: Traffic coming in and traffic going out are priced and controlled separately, so say which direction you mean.
+  prompt: '"Estimate the monthly egress cost of this design. Then lock down the firewall: ingress only on port 443, egress only to our payment provider."'
+  contrast: "<b>Ingress</b> comes in, <b>egress</b> goes out. In firewall rules you usually worry about who gets in. On a cloud bill you usually worry about what goes out."
+  related: [cdn, nat, vendor-lock-in, security-group]
   art:
     kind: scene
+    hide: ["ingress", "egress"]
     h: 170
     L: 3
     els:
@@ -159,13 +160,13 @@ words:
       - {p: text, x: 170, y: 88, label: "your cloud", tone: ink, size: 12, anchor: middle}
       - {p: arrow, x: 14, y: 78, x2: 104, y2: 78, tone: green}
       - {p: arrow, x: 238, y: 78, x2: 326, y2: 78, tone: red}
-      - {p: dot, x: 18, y: 78, r: 5, tone: green, anim: {preset: move, dx: 80, dy: 0}}
-      - {p: dot, x: 242, y: 78, r: 5, tone: red, anim: {preset: move, dx: 78, dy: 0}}
-      - {p: text, x: 56, y: 62, label: "data in", tone: muted, size: 11, anchor: middle}
-      - {p: text, x: 56, y: 104, label: "free", tone: green, size: 15, weight: 800, anchor: middle}
-      - {p: text, x: 284, y: 62, label: "data out", tone: muted, size: 11, anchor: middle}
-      - {p: text, x: 284, y: 104, label: "$ per GB", tone: red, size: 15, weight: 800, anchor: middle}
-      - {p: text, x: 170, y: 150, label: "the way out is what you pay for", tone: muted, size: 11, anchor: middle}
+      - {p: dot, x: 18, y: 78, r: 5, tone: green, anim: {preset: keys, frames: [[0, 0, 0, 0], [8, 7, 0, 1], [82, 70, 0, 1], [90, 78, 0, 0], [100, 78, 0, 0]]}}
+      - {p: dot, x: 242, y: 78, r: 5, tone: red, anim: {preset: keys, frames: [[0, 0, 0, 0], [8, 7, 0, 1], [82, 68, 0, 1], [90, 76, 0, 0], [100, 76, 0, 0]]}}
+      - {p: text, x: 56, y: 62, label: "ingress", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 56, y: 104, label: "in: free", tone: green, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 284, y: 62, label: "egress", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 284, y: 104, label: "out: $ per GB", tone: red, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 150, label: "cloud providers mostly charge for one direction", tone: muted, size: 11, anchor: middle}
 
 - id: ip-allowlist
   term: IP allowlist
@@ -177,22 +178,20 @@ words:
   related: [nat, security-group, authentication-vs-authorization, defense-in-depth]
   art:
     kind: scene
-    h: 176
-    L: 5
+    h: 170
     els:
-      - {p: doc, x: 130, y: 24, w: 88, h: 100, tone: accent}
-      - {p: box, x: 136, y: 40, w: 76, h: 26, stroke: accent, fill: accent, label: "203.0.113.5", size: 10}
-      - {p: box, x: 136, y: 74, w: 76, h: 26, stroke: accent, fill: accent, label: "203.0.113.6", size: 10}
-      - {p: text, x: 174, y: 144, label: "known addresses", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: box, x: 128, y: 26, w: 96, h: 100, fill: white, stroke: accent}
+      - {p: box, x: 136, y: 38, w: 80, h: 30, stroke: accent, fill: accent, label: "203.0.113.5", size: 10}
+      - {p: box, x: 136, y: 80, w: 80, h: 30, stroke: accent, fill: accent, label: "203.0.113.6", size: 10}
+      - {p: text, x: 176, y: 148, label: "known addresses", tone: accent, size: 11, anchor: middle, weight: 700}
       - {p: text, x: 14, y: 57, label: "203.0.113.5", tone: ink, size: 11}
-      - {p: arrow, x: 88, y: 53, x2: 124, y2: 53, tone: green}
-      - {p: arrow, x: 224, y: 53, x2: 262, y2: 53, tone: green}
+      - {p: arrow, x: 90, y: 53, x2: 122, y2: 53, tone: green}
+      - {p: arrow, x: 230, y: 53, x2: 262, y2: 53, tone: green}
       - {p: check, x: 282, y: 53, r: 11, tone: green}
       - {p: text, x: 300, y: 57, label: "in", tone: green, size: 12, weight: 700}
-      - {p: text, x: 10, y: 91, label: "198.51.100.9", tone: ink, size: 11}
-      - {p: arrow, x: 92, y: 87, x2: 124, y2: 87, tone: red}
-      - {p: cross, x: 282, y: 87, r: 11}
-      - {p: text, x: 300, y: 91, label: "out", tone: red, size: 12, weight: 700}
+      - {p: text, x: 14, y: 99, label: "198.51.100.9", tone: ink, size: 11}
+      - {p: cross, x: 108, y: 95, r: 11}
+      - {p: text, x: 14, y: 116, label: "not on it", tone: red, size: 11}
 
 - id: private-endpoint
   term: private endpoint
@@ -201,7 +200,7 @@ words:
   long: Give that outside service an address inside our own network, so we can use it without ever going over the internet.
   prompt: '"Reach object storage through a private endpoint, then block the workers'' internet access and check that uploads still work."'
   contrast: "<b>vs NAT:</b> NAT lets private machines go out to anywhere on the internet. A private endpoint opens a path to one service only."
-  related: [virtual-private-cloud, egress, nat]
+  related: [virtual-private-cloud, ingress-vs-egress, nat]
   art:
     kind: scene
     h: 176
@@ -214,7 +213,8 @@ words:
       - {p: box, x: 244, y: 84, w: 84, h: 48, label: "storage"}
       - {p: arrow, x: 74, y: 108, x2: 118, y2: 108, tone: accent}
       - {p: arrow, x: 176, y: 108, x2: 240, y2: 108, tone: accent}
-      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M76 108 L238 108", at: [2, 70]}}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M76 108 L116 108", at: [6, 34], fade: true}}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M178 108 L236 108", at: [44, 80], fade: true}}
       - {p: path, d: "M48 86 C52 34 86 30 104 30", tone: muted, dashed: true}
       - {p: path, d: "M236 30 C262 32 284 48 286 80", tone: muted, dashed: true, head: true}
       - {p: box, x: 108, y: 12, w: 124, h: 34, stroke: muted, label: "public internet"}
@@ -255,21 +255,22 @@ words:
   related: [redundancy, failover, single-point-of-failure, blast-radius]
   art:
     kind: scene
+    hide: ["zone"]
     h: 176
-    L: 5
+    L: 8
     els:
-      - {p: box, x: 10, y: 28, w: 320, h: 124, fill: white, stroke: muted, dashed: true}
+      - {p: box, x: 10, y: 28, w: 320, h: 130, fill: white, stroke: muted, dashed: true}
       - {p: text, x: 170, y: 18, label: "one region", tone: muted, size: 11, anchor: middle}
-      - {p: box, x: 22, y: 42, w: 92, h: 82, fill: red, stroke: red}
+      - {p: box, x: 22, y: 42, w: 92, h: 82, fill: accent, stroke: accent}
       - {p: box, x: 124, y: 42, w: 92, h: 82, fill: accent, stroke: accent}
       - {p: box, x: 226, y: 42, w: 92, h: 82, fill: accent, stroke: accent}
-      - {p: server, x: 44, y: 60, w: 48, h: 44, tone: muted}
-      - {p: server, x: 146, y: 60, w: 48, h: 44, anim: {preset: pulse}}
-      - {p: server, x: 248, y: 60, w: 48, h: 44, anim: {preset: pulse}}
-      - {p: cross, x: 68, y: 82, r: 13, anim: {preset: pop}}
-      - {p: text, x: 68, y: 142, label: "zone A: no power", tone: red, size: 10, anchor: middle}
-      - {p: text, x: 170, y: 142, label: "zone B: fine", tone: accent, size: 10, anchor: middle}
-      - {p: text, x: 272, y: 142, label: "zone C: fine", tone: accent, size: 10, anchor: middle}
+      - {p: server, x: 44, y: 61, w: 48, h: 44}
+      - {p: server, x: 146, y: 61, w: 48, h: 44}
+      - {p: server, x: 248, y: 61, w: 48, h: 44}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [15, 0, 0, 0], [27, 0, 0, 1], [88, 0, 0, 1], [100, 0, 0, 0]]}, els: [{p: box, x: 22, y: 42, w: 92, h: 82, fill: red, stroke: red}, {p: server, x: 44, y: 61, w: 48, h: 44, tone: muted}, {p: cross, x: 68, y: 83, r: 13}]}
+      - {p: text, x: 68, y: 144, label: "zone A: no power", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 144, label: "zone B: fine", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 272, y: 144, label: "zone C: fine", tone: accent, size: 10, anchor: middle}
 
 - id: noisy-neighbor
   term: noisy neighbor
@@ -305,6 +306,7 @@ words:
   related: [a-record-vs-cname, dns-lookup, dns-propagation]
   art:
     kind: scene
+    hide: ["apex", "subdomain"]
     h: 170
     L: 4
     els:
@@ -327,6 +329,7 @@ words:
   source: RFC 1034 (1987)
   art:
     kind: flow
+    hide: ["A record", "CNAME"]
     h: 180
     nodes:
       - {id: a, x: 10, y: 28, w: 92, h: 38, label: "shop.example"}
@@ -389,9 +392,9 @@ words:
         L: 4
         els:
           - {p: path, d: "M40 100 L170 30 L300 100", tone: ink}
-          - {p: box, x: 66, y: 34, w: 208, h: 110, fill: accent, stroke: accent}
-          - {p: text, x: 170, y: 70, label: "GET /api/cart", tone: ink, size: 24, anchor: middle, weight: 700, anim: {preset: pulse}}
-          - {p: text, x: 170, y: 100, label: "cookie, language", tone: ink, size: 20, anchor: middle}
+          - {p: box, x: 66, y: 24, w: 208, h: 120, fill: accent, stroke: accent}
+          - {p: text, x: 170, y: 64, label: "GET /api/cart", tone: ink, size: 24, anchor: middle, weight: 700, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 94, label: "cookie, language", tone: ink, size: 20, anchor: middle}
           - {p: path, d: "M40 100 L40 170 L300 170 L300 100 L170 144 Z", tone: ink, fill: white}
           - {p: text, x: 170, y: 200, label: "path and headers", tone: accent, size: 21, anchor: middle}
 
@@ -452,6 +455,7 @@ words:
   related: [zero-trust, service-mesh, api-gateway, defense-in-depth]
   art:
     kind: scene
+    hide: ["north-south", "east-west"]
     h: 180
     L: 3
     els:
@@ -498,6 +502,7 @@ words:
   related: [connection-pool, keep-alive, nat, tcp-handshake]
   art:
     kind: scene
+    hide: ["port"]
     h: 170
     L: 5
     els:

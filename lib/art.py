@@ -34,12 +34,13 @@ RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 _hide = None
 
 
-def hide_pattern(term):
-    """Regex for a term and its short forms: "TTL (time to live)" gives "TTL" and "time to live"."""
+def hide_pattern(term, extra=()):
+    """Regex for a term and its short forms: "TTL (time to live)" gives "TTL" and "time to live". `extra` words are hidden too."""
     forms = [re.sub(r"\(.*?\)", "", term)] + [f for g in re.findall(r"\((.*?)\)", term) for f in ([g] if "," not in g else re.findall(r"\w*\d\w*", g))]
     forms += [f for t in forms[:1] if "/" in t for f in t.split("/")]
     words = [re.findall(r"[A-Za-z0-9]+", f) for f in forms]
-    words = sorted((w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))), key=lambda w: -len(w))
+    words = [w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))]
+    words = sorted(words + [re.findall(r"[A-Za-z0-9]+", str(e)) for e in extra], key=lambda w: -len(w))
     if not words:
         return None
     return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(r"[\s/-]+".join(map(re.escape, w)) for w in words) + r")(?:e?s)?(?![A-Za-z0-9])", re.I)
@@ -586,7 +587,7 @@ def prim(el, cx, L):
             tc = "#ffffff" if (p == "button" and el.get("fill") is None) or el.get("fill") == "ink" else INK
             al = "start" if p == "field" else "middle"
             tx_ = x + 8 if p == "field" else x + w / 2
-            out += text(tx_, y + h / 2 + 4, lab, el.get("size", 11), tone(el.get("text_tone"), tc) if el.get("text_tone") else tc, 600, al)
+            out += text(tx_, y + h / 2 + el.get("size", 11) * .364, lab, el.get("size", 11), tone(el.get("text_tone"), tc) if el.get("text_tone") else tc, 600, al)
         lab = ""
         if cls:
             out = f'<g class="{cls}">{out.replace(ca, "", 1)}</g>'
@@ -640,6 +641,13 @@ def prim(el, cx, L):
             c = f"{cx.p}{cx.n}"
             cx.css.append(f".{c}{{opacity:{int(k == n)};animation:{c} {L}s step-end infinite}}@keyframes {c}{{" + "".join(f"{q:.2f}%{{{d}}}" for q, d in fr) + "}")
             out += f'<path class="{c}" d="{pts(t * t * (3 - 2 * t))}" fill="{col}" stroke="{col}" stroke-width="1" stroke-linejoin="round"/>'
+        cls = ""
+    elif p == "gradient":  # a smooth blend; `stops` are [percent, color] or [percent, color, opacity], `dir: y` runs downwards. Same in both modes.
+        cx.n += 1
+        i, (x2, y2) = f"{cx.p}{cx.n}", (0, 1) if el.get("dir") == "y" else (1, 0)
+        out = (f'<linearGradient id="{i}" x1="0" y1="0" x2="{x2}" y2="{y2}">'
+               + "".join(f'<stop offset="{st[0]}%" stop-color="{st[1]}" stop-opacity="{st[2] if len(st) > 2 else 1}"/>' for st in el["stops"])
+               + f'</linearGradient><rect{ca} x="{x}" y="{y}" width="{w}" height="{h}" rx="{el.get("rx", 0)}" fill="url(#{i})"/>')
         cls = ""
     elif p == "loop":  # circular arrow, clockwise from `start` degrees (0 = right, 90 = down) through `sweep`
         r, a0, sw = el.get("r", 30), el.get("start", -60), el.get("sweep", 290)
@@ -854,7 +862,7 @@ def render_inner(r, cx):
 def render(key, recipe, label="", term=None):
     """Return a complete <svg> string for one recipe. With `term`, the word can be blanked out by the card's CSS."""
     global _hide
-    _hide = hide_pattern(term) if term and not recipe.get("show_term") else None
+    _hide = hide_pattern(term, recipe.get("hide", ())) if term and not recipe.get("show_term") else None
     cx = Ctx(key)
     try:
         H, body = render_inner(recipe, cx)
