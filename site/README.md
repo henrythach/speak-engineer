@@ -56,7 +56,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 - Don't use `words.json?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
 - The HTML pages, `og.png`, `sitemap.xml`, `previews/`, `manifest.webmanifest` and `sw.js` keep their names, so they can still be up to 10 minutes old.
 
-`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
+`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, and the words inside each topic too, so a new topic or word needs no setup. The deck keeps the order of the files.
 
 `.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly.
 
