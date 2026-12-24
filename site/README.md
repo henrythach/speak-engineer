@@ -11,6 +11,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | --- | --- |
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
 | `make_previews.py` | Draws the link-preview picture of every word. See "A page for each word" below. |
+| `links.yaml` | How two words are linked: easily confused, opposite, similar or part of. See "Linked words" below. |
 | `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
@@ -38,6 +39,15 @@ python site/make_previews.py debounce throttle   # -> site/_previews/, every wor
 ```
 
 Chats keep a preview for a while after they first see a link, so a changed picture shows up later there.
+
+## Linked words
+
+Under a word are the words it is linked to, by kind: Easily confused with, Opposite, Similar, Part of, Goes with. A kind without words is left out.
+
+- **`links.yaml` names the first four.** One pair per line: `debounce = throttle` shows on both words, `hunk > diff` (a hunk is part of a diff) only on the part. The build refuses unknown words and a pair that is listed twice.
+- **"Goes with" is the rest** of a word's `related` in `words/*.yaml`, so a new word needs nothing here to work.
+- **The deck does not use this file.** Its cards show `related` as before.
+- **`contrast` is only for the deck** ("vs throttle: ..."). The site links the look-alike instead of explaining it; only search reads the text. When you write a contrast with a word in the library, link the two here.
 
 ## Speed
 
