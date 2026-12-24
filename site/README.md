@@ -47,7 +47,7 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **`links.yaml` names the first four.** One pair per line: `debounce = throttle` shows on both words, `hunk > diff` (a hunk is part of a diff) only on the part. The build refuses unknown words and a pair that is listed twice.
 - **"Goes with" is the rest** of a word's `related` in `words/*.yaml`, so a new word needs nothing here to work.
 - **The deck does not use this file.** Its cards show `related` as before.
-- **`contrast` is only for the deck** ("vs throttle: ..."). The site links the look-alike instead of explaining it; only search reads the text. When you write a contrast with a word in the library, link the two here.
+- **`contrast` is not shown anywhere** ("vs throttle: ..."). The site links the look-alike instead of explaining it; only search reads the text. When you write a contrast with a word in the library, link the two here.
 
 ## Speed
 

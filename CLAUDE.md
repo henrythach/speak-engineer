@@ -8,7 +8,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | --- | --- |
 | `words/NN-category.yaml` | One file per category, built in filename order. The deck content. |
 | `lib/art.py` | Illustration library. Turns each word's `art:` recipe into one self-contained animated SVG. |
-| `templates/` | Card HTML (3 card types) and `style.css`. |
+| `templates/` | Card HTML (2 card types, and the notice on the retired third) and `style.css`. |
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
@@ -51,7 +51,7 @@ How to release: bump the number in `VERSION` and push to `main`. The workflow se
 People import new releases over old ones. Anki matches notes by GUID and refuses updates when the note type changes.
 
 1. Never change or reuse a word's `id`. GUID = `genanki.guid_for("speak-engineer", id)`.
-2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`. `Level` is retired: keep it in the list, always empty.
+2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
 3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
 
@@ -64,7 +64,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
   scenario: A concrete situation the card shows (front of "Name it").
   long: How you'd say it WITHOUT the word (the long way).
   prompt: '"Debounce the search input by 300 ms."'   # how you'd ask an agent
-  contrast: "<b>vs throttle:</b> ..."   # optional; creates the "Tell them apart" card
+  contrast: "<b>vs throttle:</b> ..."   # optional; not shown on cards or the site, only site search reads it
   related: [throttle]          # ids; must exist somewhere in words/
   source: optional citation
   alt: optional illustration description

@@ -13,7 +13,9 @@ DECK_ID = 1734567102
 GUID_NS = "speak-engineer"
 FIELDS = ["ID", "Term", "Category", "Level", "Definition", "Scenario", "LongWay", "Prompt", "Contrast", "Related",
           "Illustration", "IllustrationBack", "Source", "Spare1", "Spare2", "MyNotes"]
-# "Level" is retired: it stays in the list because removing a field breaks updates, and it is always empty.
+# "Level" and "Contrast" are retired: they stay in the list because removing a field breaks updates, and they are always empty.
+# "3 Tell them apart" is retired too, for the same reason. Anki makes no card from it because "Contrast" is empty.
+# People who imported v1.4 or older keep those cards until they use Empty Cards; the template tells them so.
 TEMPLATE_NAMES = ["1 Name it", "2 Explain it", "3 Tell them apart"]
 
 
@@ -87,7 +89,7 @@ def notes(cats, m):
             f = {k: "" for k in FIELDS}
             f.update(ID=w["id"], Term=w["term"], Category=c["category"],
                      Definition=w["def"], Scenario=hide_word(w["scenario"], w["term"]), LongWay=w["long"], Prompt=w["prompt"],
-                     Contrast=w.get("contrast", ""), Source=w.get("source", ""),
+                     Source=w.get("source", ""),
                      Related=" · ".join(terms.get(r, r) for r in w.get("related", [])))
             f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", "Illustration"), w["term"])
             if w.get("back_art"):
