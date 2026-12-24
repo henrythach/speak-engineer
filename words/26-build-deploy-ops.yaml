@@ -125,6 +125,34 @@ words:
       - {x: 266, y: 80, text: bytes, tone: accent, weight: 700}
       - {x: 266, y: 94, text: everywhere, tone: accent, weight: 700}
 
+- id: asset-fingerprinting
+  term: asset fingerprinting (cache busting)
+  def: Putting a short code made from a file's content into its name, so a changed file gets a new name and no cache can serve the old one.
+  scenario: You fix the styles, but visitors keep the old look for days. Their browser saved style.css and has no reason to ask again.
+  long: Give the file a new name every time its content changes, so browsers have to fetch it and can keep everything else.
+  prompt: '"Use asset fingerprinting in the build, cache those files for a year, and keep the HTML itself on a short cache."'
+  contrast: "<b>vs browser fingerprinting:</b> the same word, but unrelated. That is recognizing a person by their device's settings, usually to track them."
+  related: [cache-invalidation, cache-control, etag, build-artifact]
+  art:
+    kind: flow
+    order: true
+    h: 176
+    nodes:
+      - {id: a, x: 10, y: 18, w: 90, h: 44, label: "style.css"}
+      - {id: b, x: 128, y: 18, w: 90, h: 44, label: "style.css\n(fixed)"}
+      - {id: c, x: 246, y: 18, w: 84, h: 44, label: "old copy\nshown", tone: red}
+      - {id: d, x: 10, y: 106, w: 90, h: 44, label: "style.9f2c.css"}
+      - {id: e, x: 128, y: 106, w: 90, h: 44, label: "style.b71e.css", tone: accent, stroke: accent}
+      - {id: f, x: 246, y: 106, w: 84, h: 44, label: "new file\nfetched", tone: green, stroke: green, anim: {preset: pop}}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1}
+      - {from: b, to: c, dots: 1, step: 2, tone: red, dot_tone: red}
+      - {from: d, to: e, dots: 1, step: 3}
+      - {from: e, to: f, dots: 1, step: 4, tone: green, dot_tone: green}
+    notes:
+      - {x: 114, y: 80, text: "same name, so nobody asks again", anchor: middle, tone: red}
+      - {x: 114, y: 168, text: "new content, new name", anchor: middle, tone: accent, weight: 700}
+
 - id: reproducible-build
   term: reproducible build
   def: Building the same source with the same inputs always gives a bit-for-bit identical result.

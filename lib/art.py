@@ -26,6 +26,7 @@ TEXT_SHADES = {ACCENT: ACCENT_DARK, RED: "#b91c1c", GREEN: "#166534", AMBER: "#9
 TONES = {"amber": AMBER, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
 FILLS = {"amber": AMBER_TINT, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
 W = 340
+FONTS = {"Inter": "Inter, sans-serif", "heading": "Bricolage Grotesque, Inter, sans-serif"}  # the two bundled fonts
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
 
@@ -260,14 +261,14 @@ def bubble_path(x, y, w, h, n=9):
     return d + " Z"
 
 
-def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls="", masked=None):
+def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls="", masked=None, font="Inter"):
     masked = blank(s) if masked is None else masked
     if masked != str(s):  # both versions are drawn; CSS shows the blanked one on the question side only
-        word, gap = (text(x, y, v, size, color, weight, anchor, f"{cls} {k}".strip(), v) for v, k in ((s, "ans"), (masked, "ans-gap")))
+        word, gap = (text(x, y, v, size, color, weight, anchor, f"{cls} {k}".strip(), v, font) for v, k in ((s, "ans"), (masked, "ans-gap")))
         return word + gap
     c = f' class="{cls}"' if cls else ""
     color = TEXT_SHADES.get(color, color)
-    return f'<text{c} x="{x:.1f}" y="{y:.1f}" font-family="Inter, sans-serif" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(s)}</text>'
+    return f'<text{c} x="{x:.1f}" y="{y:.1f}" font-family="{FONTS[font]}" font-size="{size}" font-weight="{weight}" fill="{color}" text-anchor="{anchor}">{esc(s)}</text>'
 
 
 def arrow_head(x2, y2, ang, color, size=7):
@@ -601,7 +602,7 @@ def prim(el, cx, L):
         out = f'<g{ca}>' + "".join(f'<rect x="{x}" y="{y + k * (h / n)}" width="{w * (1 - .18 * (k % 3))}" height="{max(3, h / n - 5)}" rx="2.5" fill="{fill(el.get("fill", "muted"))}"/>' for k in range(n)) + "</g>"
         cls = ""
     elif p == "text":
-        out = text(x, y, lab, el.get("size", 11), tone(el.get("tone", "muted")), el.get("weight", 600), el.get("anchor", "start"), cls)
+        out = text(x, y, lab, el.get("size", 11), tone(el.get("tone", "muted")), el.get("weight", 600), el.get("anchor", "start"), cls, font=el.get("font", "Inter"))
         lab = ""
         cls = ""
     elif p == "line":

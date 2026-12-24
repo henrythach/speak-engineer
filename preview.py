@@ -14,7 +14,8 @@ for w in d["words"]:
         svgs += art.render(w["id"] + ":back", w["back_art"])
     cells.append(f'<div class="c"><p>{w["term"]}</p>{svgs}</div>')
 page = f'''<!doctype html><html><head><style>
-@font-face{{font-family:Inter;src:url("{ROOT}/media/_inter.woff2")}}
+@font-face{{font-family:Inter;src:url("{ROOT}/media/_inter.woff2");font-weight:100 900}}
+@font-face{{font-family:"Bricolage Grotesque";src:url("{ROOT}/media/_bricolage.woff2");font-weight:800}}
 body{{margin:0;background:#fffaf3;font-family:Inter}}.g{{display:grid;grid-template-columns:repeat(5,340px);gap:14px;padding:14px}}
 .c p{{margin:0 0 4px;font:600 13px Inter}}.c svg{{width:340px;display:block;margin-bottom:6px}}</style></head>
 <body><div class="g">{"".join(cells)}</div><script>

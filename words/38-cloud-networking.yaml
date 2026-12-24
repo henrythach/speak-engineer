@@ -1,0 +1,512 @@
+category: "Cloud networking"
+words:
+
+- id: cidr
+  term: CIDR block
+  def: A range of IP addresses written as a start address and a slash number. The number says how much of the address is fixed, so a smaller number means a bigger range.
+  scenario: 'Someone asks how big the new network should be. "10.0.0.0/16" answers it in one go, start and size: about 65,000 addresses.'
+  long: Reserve every address that begins with 10.0, which is about 65,000 of them, and keep the last two parts free for machines.
+  prompt: '"Plan CIDR blocks for dev, staging and production. Leave room to grow, and make sure none overlap with the office network."'
+  contrast: "<b>vs subnet:</b> CIDR is the way of writing a range. A subnet is a real slice of your network, and its size is written in CIDR."
+  related: [subnet, virtual-private-cloud, ip-allowlist]
+  source: RFC 1519 (1993), now RFC 4632
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: text, x: 14, y: 20, label: "fixed", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 52, y: 20, label: "free to use", tone: muted, size: 11}
+      - {p: text, x: 326, y: 20, label: "addresses", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 14, y: 32, w: 40, h: 34, fill: accent, stroke: accent, label: "10"}
+      - {p: box, x: 58, y: 32, w: 40, h: 34, fill: accent, stroke: accent, label: "0"}
+      - {p: box, x: 102, y: 32, w: 40, h: 34, dashed: true, stroke: muted, label: "any"}
+      - {p: box, x: 146, y: 32, w: 40, h: 34, dashed: true, stroke: muted, label: "any"}
+      - {p: text, x: 198, y: 55, label: "/16", tone: accent, size: 17, weight: 800}
+      - {p: text, x: 326, y: 55, label: "65,536", tone: ink, size: 17, weight: 800, anchor: end}
+      - {p: box, x: 14, y: 78, w: 40, h: 34, fill: accent, stroke: accent, label: "10"}
+      - {p: box, x: 58, y: 78, w: 40, h: 34, fill: accent, stroke: accent, label: "0"}
+      - {p: box, x: 102, y: 78, w: 40, h: 34, fill: accent, stroke: accent, label: "3", anim: {preset: pulse}}
+      - {p: box, x: 146, y: 78, w: 40, h: 34, dashed: true, stroke: muted, label: "any"}
+      - {p: text, x: 198, y: 101, label: "/24", tone: accent, size: 17, weight: 800}
+      - {p: text, x: 326, y: 101, label: "256", tone: ink, size: 17, weight: 800, anchor: end}
+      - {p: box, x: 14, y: 124, w: 40, h: 34, fill: accent, stroke: accent, label: "10"}
+      - {p: box, x: 58, y: 124, w: 40, h: 34, fill: accent, stroke: accent, label: "0"}
+      - {p: box, x: 102, y: 124, w: 40, h: 34, fill: accent, stroke: accent, label: "3"}
+      - {p: box, x: 146, y: 124, w: 40, h: 34, fill: accent, stroke: accent, label: "7", anim: {preset: pulse}}
+      - {p: text, x: 198, y: 147, label: "/32", tone: accent, size: 17, weight: 800}
+      - {p: text, x: 326, y: 147, label: "1", tone: ink, size: 17, weight: 800, anchor: end}
+
+- id: virtual-private-cloud
+  term: VPC (virtual private cloud)
+  def: Your own closed-off network inside a cloud provider. Machines inside can reach each other, and nothing gets in or out unless you open a way.
+  scenario: Thousands of companies rent servers in the same data center. Yours can talk to each other on private addresses, and no other customer can see them.
+  long: Give us our own walled-off part of the cloud, where our servers can talk to each other and nobody else can reach them.
+  prompt: '"Put the database and the workers in one VPC with no public addresses, and list every way traffic can get in or out."'
+  contrast: "<b>vs subnet:</b> the VPC is the whole private network. Subnets are the smaller parts you divide it into."
+  related: [subnet, private-endpoint, multi-tenancy]
+  art:
+    kind: scene
+    h: 176
+    L: 3
+    els:
+      - {p: box, x: 92, y: 32, w: 156, h: 122, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 170, y: 22, label: "your VPC", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: server, x: 108, y: 48, w: 44, h: 34}
+      - {p: server, x: 188, y: 48, w: 44, h: 34}
+      - {p: server, x: 148, y: 106, w: 44, h: 34}
+      - {p: path, d: "M154 65 L186 65 M140 84 L156 104 M200 84 L184 104", tone: accent, sw: 3, anim: {preset: pulse}}
+      - {p: server, x: 14, y: 76, w: 40, h: 34, tone: muted}
+      - {p: server, x: 286, y: 76, w: 40, h: 34, tone: muted}
+      - {p: text, x: 34, y: 126, label: "someone", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 34, y: 138, label: "else", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 306, y: 126, label: "someone", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 306, y: 138, label: "else", tone: muted, size: 10, anchor: middle}
+      - {p: cross, x: 74, y: 93, r: 9}
+      - {p: cross, x: 266, y: 93, r: 9}
+
+- id: subnet
+  term: subnet (public vs private)
+  def: A slice of your network with its own address range. A public one has a route to and from the internet, and a private one can't be reached from outside.
+  scenario: The load balancer has to face the internet and the database never should. So they go in different slices of the same network, and only one slice has a way in.
+  long: Split the network in two, one part the internet can reach and one it can't, and put the database in the second.
+  prompt: '"Move the database to a private subnet. Only the load balancer should stay in a public one."'
+  contrast: "<b>vs security group:</b> a subnet decides whether a route exists at all. A security group decides which traffic may use it."
+  related: [virtual-private-cloud, cidr, security-group, nat]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: box, x: 110, y: 12, w: 218, h: 68, fill: accent, stroke: accent, dashed: true}
+      - {p: box, x: 110, y: 98, w: 218, h: 68, stroke: muted, dashed: true}
+      - {p: text, x: 272, y: 43, label: "public", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 272, y: 58, label: "subnet", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 272, y: 129, label: "private", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 272, y: 144, label: "subnet", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 126, y: 26, w: 92, h: 40, stroke: accent, label: "load balancer"}
+      - {p: box, x: 126, y: 112, w: 92, h: 40, label: "database"}
+      - {p: chip, x: 10, y: 28, w: 70, h: 36, label: "internet"}
+      - {p: arrow, x: 84, y: 46, x2: 122, y2: 46, tone: accent}
+      - {p: arrow, x: 172, y: 70, x2: 172, y2: 108, tone: accent}
+      - {p: path, d: "M45 68 L45 132 L122 132", tone: red, dashed: true, head: true}
+      - {p: cross, x: 74, y: 132, r: 11}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M84 46 L122 46", at: [2, 30], fade: true}}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M172 70 L172 108", at: [36, 64], fade: true}}
+
+- id: security-group
+  term: security group
+  def: A list of rules attached to a machine that says which traffic may reach it and which it may send. Anything the rules don't allow in is dropped.
+  scenario: The database accepts connections from the app servers on port 5432 and from nowhere else. A laptop on the same network just gets a timeout.
+  long: Let only our app servers connect to the database, only on the one port it needs, and silently ignore everyone else.
+  prompt: '"Tighten the security group on the database: allow port 5432 from the app servers'' group only, and remove the 0.0.0.0/0 rule."'
+  contrast: "<b>vs IP allowlist:</b> an IP allowlist names addresses. A security group rule can also name another group, so new servers are covered without editing a list."
+  related: [ip-allowlist, subnet, least-privilege]
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: a, x: 12, y: 24, w: 88, h: 42, label: "app server", tone: accent, stroke: accent}
+      - {id: b, x: 12, y: 106, w: 88, h: 42, label: "laptop"}
+      - {id: d, x: 236, y: 58, w: 92, h: 56, label: "database", shape: db}
+    edges:
+      - {from: a, to: d, dots: 1, tone: green, dot_tone: green, step: 1, label: "port 5432", ly: -12, lx: 6, label_tone: green}
+      - {from: b, to: d, dots: 1, tone: red, dot_tone: red, step: 2, blocked: true, label: "not on the list", ly: 24, lx: 10, label_tone: red}
+    notes:
+      - {x: 282, y: 44, text: "rules checked", anchor: middle, size: 10}
+
+- id: nat
+  term: NAT (network address translation)
+  def: Letting many machines with private addresses share one public address. The gateway swaps the address on the way out and swaps it back for the reply.
+  scenario: Forty private servers download updates from the internet. The update site sees a single visitor, and it has no way to start a connection back to any of them.
+  long: Let the private servers call out through one shared public address, without the outside being able to call in to them.
+  prompt: '"The workers need to call an outside API but must stay private. Route them through NAT, and tell me the public address to share with the vendor."'
+  contrast: "<b>vs proxy:</b> a proxy makes its own request for you and can read it. NAT only rewrites the address on the packets passing through."
+  related: [subnet, egress, port-exhaustion, ip-allowlist]
+  art:
+    kind: flow
+    h: 176
+    nodes:
+      - {id: a, x: 10, y: 14, w: 80, h: 32, label: "10.0.1.7"}
+      - {id: b, x: 10, y: 66, w: 80, h: 32, label: "10.0.1.8"}
+      - {id: c, x: 10, y: 118, w: 80, h: 32, label: "10.0.1.9"}
+      - {id: n, x: 134, y: 56, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
+      - {id: w, x: 262, y: 60, w: 70, h: 44, label: "internet", shape: pill}
+    edges:
+      - {from: a, to: n, dots: 1, step: 1}
+      - {from: b, to: n, dots: 1, step: 1}
+      - {from: c, to: n, dots: 1, step: 1}
+      - {from: n, to: w, dots: 1, step: 2, tone: accent}
+    notes:
+      - {x: 50, y: 168, text: "private addresses", anchor: middle}
+      - {x: 236, y: 40, text: "all seen as 203.0.113.5", anchor: middle, tone: accent, weight: 700}
+
+- id: egress
+  term: egress
+  def: Traffic leaving your network. Many cloud providers let data in for free and charge for every gigabyte that goes out.
+  scenario: The nightly backup is copied to a second cloud. Storage costs almost nothing, but the bill for sending the data out is four times higher.
+  long: We pay for each gigabyte that leaves the cloud, so count what we send out as well as what we store.
+  prompt: '"Estimate the monthly egress cost of this design, and suggest how to keep the big transfers inside one region."'
+  contrast: "<b>vs ingress:</b> ingress is traffic coming in. In network rules both words describe direction only, not cost."
+  related: [cdn, nat, vendor-lock-in, availability-zone]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: cloud, x: 112, y: 34, w: 116, h: 84, tone: accent}
+      - {p: text, x: 170, y: 88, label: "your cloud", tone: ink, size: 12, anchor: middle}
+      - {p: arrow, x: 14, y: 78, x2: 104, y2: 78, tone: green}
+      - {p: arrow, x: 238, y: 78, x2: 326, y2: 78, tone: red}
+      - {p: dot, x: 18, y: 78, r: 5, tone: green, anim: {preset: move, dx: 80, dy: 0}}
+      - {p: dot, x: 242, y: 78, r: 5, tone: red, anim: {preset: move, dx: 78, dy: 0}}
+      - {p: text, x: 56, y: 62, label: "data in", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 56, y: 104, label: "free", tone: green, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 284, y: 62, label: "data out", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 284, y: 104, label: "$ per GB", tone: red, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 170, y: 150, label: "the way out is what you pay for", tone: muted, size: 11, anchor: middle}
+
+- id: ip-allowlist
+  term: IP allowlist
+  def: A list of addresses that may connect. Everything not on the list is refused, whatever password it has.
+  scenario: 'A bank will only take calls from addresses it knows. "Which IPs will you be calling from?" they ask, and yours change on every deploy.'
+  long: Only accept connections from this short list of known addresses, and turn everyone else away before they can even log in.
+  prompt: '"The partner uses an IP allowlist. Send all our calls to them from fixed addresses, and give me the list to pass on."'
+  contrast: "<b>vs authentication:</b> an allowlist checks where a call comes from, not who is calling. Use it as an extra layer, not as the only lock."
+  related: [nat, security-group, authentication-vs-authorization, defense-in-depth]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: doc, x: 130, y: 24, w: 88, h: 100, tone: accent}
+      - {p: box, x: 136, y: 40, w: 76, h: 26, stroke: accent, fill: accent, label: "203.0.113.5", size: 10}
+      - {p: box, x: 136, y: 74, w: 76, h: 26, stroke: accent, fill: accent, label: "203.0.113.6", size: 10}
+      - {p: text, x: 174, y: 144, label: "known addresses", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 14, y: 57, label: "203.0.113.5", tone: ink, size: 11}
+      - {p: arrow, x: 88, y: 53, x2: 124, y2: 53, tone: green}
+      - {p: arrow, x: 224, y: 53, x2: 262, y2: 53, tone: green}
+      - {p: check, x: 282, y: 53, r: 11, tone: green}
+      - {p: text, x: 300, y: 57, label: "in", tone: green, size: 12, weight: 700}
+      - {p: text, x: 10, y: 91, label: "198.51.100.9", tone: ink, size: 11}
+      - {p: arrow, x: 92, y: 87, x2: 124, y2: 87, tone: red}
+      - {p: cross, x: 282, y: 87, r: 11}
+      - {p: text, x: 300, y: 91, label: "out", tone: red, size: 12, weight: 700}
+
+- id: private-endpoint
+  term: private endpoint
+  def: A private address inside your own network for a service that lives outside it, so the traffic never crosses the public internet.
+  scenario: Your servers save files to the provider's storage service. The files used to go out through the internet and back in. Now storage has an address right inside your network.
+  long: Give that outside service an address inside our own network, so we can use it without ever going over the internet.
+  prompt: '"Reach object storage through a private endpoint, then block the workers'' internet access and check that uploads still work."'
+  contrast: "<b>vs NAT:</b> NAT lets private machines go out to anywhere on the internet. A private endpoint opens a path to one service only."
+  related: [virtual-private-cloud, egress, nat]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: box, x: 12, y: 74, w: 172, h: 88, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 98, y: 154, label: "your network", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: server, x: 26, y: 88, w: 44, h: 40}
+      - {p: box, x: 122, y: 92, w: 50, h: 32, stroke: accent, label: "10.0.4.2", size: 10}
+      - {p: box, x: 244, y: 84, w: 84, h: 48, label: "storage"}
+      - {p: arrow, x: 74, y: 108, x2: 118, y2: 108, tone: accent}
+      - {p: arrow, x: 176, y: 108, x2: 240, y2: 108, tone: accent}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M76 108 L238 108", at: [2, 70]}}
+      - {p: path, d: "M48 86 C52 34 86 30 104 30", tone: muted, dashed: true}
+      - {p: path, d: "M236 30 C262 32 284 48 286 80", tone: muted, dashed: true, head: true}
+      - {p: box, x: 108, y: 12, w: 124, h: 34, stroke: muted, label: "public internet"}
+      - {p: cross, x: 62, y: 46, r: 8}
+
+- id: bastion-host
+  term: bastion host (jump box)
+  def: One well-guarded machine that people must connect through first to reach the private servers behind it.
+  scenario: An engineer needs to look at a private server. They sign in to a small, closely watched machine first, and hop from there.
+  long: Close every direct way in, and make everyone go through one locked-down machine that records who came and went.
+  prompt: '"Remove SSH from the public internet. Allow it only through a bastion host with multi-factor sign-in, and log every session."'
+  related: [subnet, attack-surface, multi-factor-authentication, audit-log]
+  art:
+    kind: flow
+    order: true
+    h: 170
+    nodes:
+      - {id: p, x: 10, y: 60, w: 74, h: 44, label: "engineer", shape: pill}
+      - {id: b, x: 124, y: 52, w: 80, h: 60, label: "one\nguarded\ndoor", tone: accent, stroke: accent}
+      - {id: x, x: 250, y: 12, w: 78, h: 36, label: "server"}
+      - {id: y, x: 250, y: 64, w: 78, h: 36, label: "server"}
+      - {id: z, x: 250, y: 116, w: 78, h: 36, label: "server"}
+    edges:
+      - {from: p, to: b, dots: 1, step: 1, tone: accent}
+      - {from: b, to: x, tone: muted}
+      - {from: b, to: y, dots: 1, step: 2, tone: accent}
+      - {from: b, to: z, tone: muted}
+    notes:
+      - {x: 164, y: 132, text: "every visit logged", anchor: middle}
+
+- id: availability-zone
+  term: availability zone (AZ)
+  def: One or more data centers with their own power and network, close to others in the same region, so a failure in one shouldn't take down the rest.
+  scenario: A power failure takes out one building. The site stays up, because half the servers are in another building across town.
+  long: Spread the servers over separate buildings with separate power, close enough to stay fast, so one outage doesn't stop us.
+  prompt: '"Run the API in three availability zones, and check that two of them can carry the full load if one goes down."'
+  contrast: "<b>vs region:</b> a region is a whole area, such as a city, made up of several zones. Zones protect you from a building failing, and a second region from the whole area failing."
+  related: [redundancy, failover, single-point-of-failure, blast-radius]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: box, x: 10, y: 28, w: 320, h: 124, fill: white, stroke: muted, dashed: true}
+      - {p: text, x: 170, y: 18, label: "one region", tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 22, y: 42, w: 92, h: 82, fill: red, stroke: red}
+      - {p: box, x: 124, y: 42, w: 92, h: 82, fill: accent, stroke: accent}
+      - {p: box, x: 226, y: 42, w: 92, h: 82, fill: accent, stroke: accent}
+      - {p: server, x: 44, y: 60, w: 48, h: 44, tone: muted}
+      - {p: server, x: 146, y: 60, w: 48, h: 44, anim: {preset: pulse}}
+      - {p: server, x: 248, y: 60, w: 48, h: 44, anim: {preset: pulse}}
+      - {p: cross, x: 68, y: 82, r: 13, anim: {preset: pop}}
+      - {p: text, x: 68, y: 142, label: "zone A: no power", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 142, label: "zone B: fine", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 272, y: 142, label: "zone C: fine", tone: accent, size: 10, anchor: middle}
+
+- id: noisy-neighbor
+  term: noisy neighbor
+  def: Someone sharing the same machine or service who uses so much of it that everyone else slows down.
+  scenario: Your code hasn't changed, but it runs slowly every day at noon. Another customer on the same hardware is running a huge job.
+  long: We're slow because somebody we share this machine with is using most of it, not because of anything we did.
+  prompt: '"Could this be a noisy neighbor? Compare our own load with the shared database''s total, and suggest a limit per customer."'
+  contrast: "<b>vs tragedy of the commons:</b> there, everyone overuses a shared thing a little until it's ruined. Here, one heavy user spoils it for the rest."
+  related: [multi-tenancy, rate-limiting, bulkhead, tragedy-of-the-commons]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: text, x: 170, y: 20, label: "one shared server", tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 16, y: 32, w: 308, h: 66, fill: white}
+      - {p: box, x: 22, y: 38, w: 196, h: 54, fill: red, stroke: red, label: "their huge job", size: 13, anim: {preset: extend}}
+      - {p: box, x: 224, y: 38, w: 28, h: 54, fill: accent, stroke: accent, label: "you", size: 10}
+      - {p: box, x: 257, y: 38, w: 28, h: 54, stroke: muted}
+      - {p: box, x: 290, y: 38, w: 28, h: 54, stroke: muted}
+      - {p: person, x: 120, y: 114, tone: red}
+      - {p: path, d: "M102 112 C96 118 96 126 102 132 M92 106 C82 116 82 128 92 138 M138 112 C144 118 144 126 138 132 M148 106 C158 116 158 128 148 138", tone: red, anim: {preset: blink, L: 1.2}}
+      - {p: person, x: 238, y: 114, tone: accent}
+      - {p: text, x: 254, y: 134, label: "why so slow?", tone: accent, size: 11}
+
+- id: apex-domain
+  term: apex domain vs subdomain
+  def: 'The apex (or root) is the bare domain, like example.com. A subdomain adds a name in front, like www.example.com or api.example.com.'
+  scenario: The www address points to the new host in a minute. The bare address won't, because DNS doesn't allow an alias on the bare name.
+  long: Make the plain address without www work too. It needs a different kind of DNS record from the names in front of it.
+  prompt: '"Set up DNS for the new site: serve it from www, redirect the apex domain to it, and keep the mail records on the apex working."'
+  contrast: "<b>vs top-level domain (TLD):</b> the TLD is only the last part, such as .com or .org. The apex is the name you registered under it."
+  related: [a-record-vs-cname, dns-lookup, dns-propagation]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 30, y: 58, w: 70, h: 44, fill: white, stroke: muted, label: "www.", size: 17}
+      - {p: box, x: 106, y: 58, w: 130, h: 44, fill: accent, stroke: accent, label: "example", size: 17, anim: {preset: pulse}}
+      - {p: box, x: 242, y: 58, w: 68, h: 44, fill: white, stroke: muted, label: ".com", size: 17}
+      - {p: text, x: 65, y: 46, label: "subdomain", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 276, y: 46, label: "TLD", tone: muted, size: 11, anchor: middle}
+      - {p: path, d: "M106 112 L106 120 L310 120 L310 112", tone: accent}
+      - {p: text, x: 208, y: 138, label: "apex: the bare name you register", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: a-record-vs-cname
+  term: A record vs CNAME
+  def: Two kinds of DNS entry. An A record points a name straight at an IP address, and a CNAME points it at another name.
+  scenario: The hosting company moves its servers to new addresses. Sites that pointed at the company's name keep working, and sites that pointed at the old address go down.
+  long: Point our name at their name instead of at a fixed number, so it still works when they change the number.
+  prompt: '"Use a CNAME to the host''s name for docs.example.com, not an A record, so we don''t have to change it when their addresses do."'
+  contrast: "<b>A record:</b> name to address, and it breaks if the address changes. <b>CNAME:</b> name to name, and it follows along. A CNAME can't be used on the bare domain."
+  related: [apex-domain, dns-lookup, dns-propagation]
+  source: RFC 1034 (1987)
+  art:
+    kind: flow
+    h: 180
+    nodes:
+      - {id: a, x: 10, y: 28, w: 92, h: 38, label: "shop.example"}
+      - {id: b, x: 240, y: 28, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
+      - {id: c, x: 10, y: 116, w: 92, h: 38, label: "docs.example"}
+      - {id: d, x: 134, y: 116, w: 76, h: 38, label: "host.example", size: 10}
+      - {id: e, x: 240, y: 116, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
+    edges:
+      - {from: a, to: b, dots: 1, step: 1, tone: accent}
+      - {from: c, to: d, dots: 1, step: 1, tone: accent}
+      - {from: d, to: e, dots: 1, step: 2}
+    notes:
+      - {x: 10, y: 18, text: "A record: straight to the address", weight: 700, tone: ink}
+      - {x: 10, y: 106, text: "CNAME: to another name first", weight: 700, tone: ink}
+      - {x: 285, y: 172, text: "their job to update", anchor: middle}
+
+- id: dns-propagation
+  term: DNS propagation
+  def: The wait after a DNS change while caches around the world still hold the old answer, each until its own copy expires.
+  scenario: You pointed the site at the new server an hour ago. You see the new site, and your colleague abroad still gets the old one.
+  long: The change is made, but some people will see the old address until the copy their provider saved runs out.
+  prompt: '"We move servers on Friday. Lower the TTL to 60 seconds two days before to shorten DNS propagation, and keep the old server running after."'
+  contrast: "<b>Despite the name</b>, nothing is being pushed out. Old copies are simply timing out, so the TTL you set <i>before</i> the change decides how long it takes."
+  related: [time-to-live, stale-data, dns-lookup, cache-invalidation]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 46
+    tracks:
+      - {label: "you", windows: [{from: 0, to: 1, tone: muted, label: "old"}, {from: 1, to: 6, tone: accent, label: "new"}]}
+      - {label: "office", windows: [{from: 0, to: 2.6, tone: muted, label: "old"}, {from: 2.6, to: 6, tone: accent, label: "new"}]}
+      - {label: "abroad", windows: [{from: 0, to: 4.4, tone: muted, label: "old copy, not expired yet"}, {from: 4.4, to: 6, tone: accent, label: "new"}]}
+    axis: "time after the change"
+
+- id: layer-4-vs-layer-7
+  term: layer 4 vs layer 7
+  def: How much of the traffic a load balancer or firewall can read. At layer 4 it sees only addresses and ports, and at layer 7 it understands the request itself, such as its path and headers.
+  scenario: You want /api to go to one group of servers and /images to another. The current load balancer can't, because it never looks inside the request.
+  long: We need one that opens the request and reads the path, not one that only sees which address and port it's going to.
+  prompt: '"Do we need layer 7 here? We route by path and add headers. If layer 4 is enough, say so, since it''s simpler and faster."'
+  contrast: "<b>Layer 4:</b> reads the outside of the envelope, so it is fast and works for any protocol. <b>Layer 7:</b> opens the letter, so it can route by its content but has more work to do."
+  related: [load-balancer, reverse-proxy, api-gateway, tls-termination]
+  source: The layer numbers come from the OSI model
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "reads the envelope"
+        h: 210
+        L: 4
+        els:
+          - {p: box, x: 40, y: 40, w: 260, h: 130, fill: white}
+          - {p: path, d: "M44 44 L170 114 L296 44", tone: ink}
+          - {p: text, x: 170, y: 144, label: "10.0.1.7 : 443", tone: ink, size: 24, anchor: middle, weight: 700}
+          - {p: text, x: 170, y: 200, label: "address and port", tone: muted, size: 21, anchor: middle}
+      - kind: scene
+        title: "opens the letter"
+        h: 210
+        L: 4
+        els:
+          - {p: path, d: "M40 100 L170 30 L300 100", tone: ink}
+          - {p: box, x: 66, y: 34, w: 208, h: 110, fill: accent, stroke: accent}
+          - {p: text, x: 170, y: 70, label: "GET /api/cart", tone: ink, size: 24, anchor: middle, weight: 700, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 100, label: "cookie, language", tone: ink, size: 20, anchor: middle}
+          - {p: path, d: "M40 100 L40 170 L300 170 L300 100 L170 144 Z", tone: ink, fill: white}
+          - {p: text, x: 170, y: 200, label: "path and headers", tone: accent, size: 21, anchor: middle}
+
+- id: tls-termination
+  term: TLS termination
+  def: Ending the encrypted connection at the front door, such as a load balancer, which decrypts the traffic before passing it on.
+  scenario: Twelve app servers each kept their own copy of the certificate, and one always expired unnoticed. Now only the load balancer holds it.
+  long: Handle the encryption in one place at the edge, so the servers behind it don't each need certificates.
+  prompt: '"Do TLS termination at the load balancer, then encrypt again from there to the app, because this traffic contains health records."'
+  contrast: "<b>vs end-to-end encryption:</b> there, nothing in the middle can read the data. With termination, the front door can, and past it the traffic is only encrypted if you do it again."
+  related: [tls, reverse-proxy, encryption-at-rest-vs-in-transit, mutual-tls]
+  art:
+    kind: flow
+    order: true
+    h: 166
+    nodes:
+      - {id: u, x: 10, y: 58, w: 70, h: 44, label: "browser", shape: pill}
+      - {id: l, x: 134, y: 50, w: 82, h: 60, label: "load\nbalancer", tone: accent, stroke: accent}
+      - {id: a, x: 264, y: 22, w: 66, h: 38, label: "app 1"}
+      - {id: b, x: 264, y: 100, w: 66, h: 38, label: "app 2"}
+    edges:
+      - {from: u, to: l, dots: 1, step: 1, tone: green, dot_tone: green}
+      - {from: l, to: a, dots: 1, step: 2, dashed: true}
+      - {from: l, to: b, dots: 1, step: 2, dashed: true}
+    notes:
+      - {x: 107, y: 44, text: "encrypted", anchor: middle, tone: green, weight: 700}
+      - {x: 175, y: 128, text: "unlocks it here", anchor: middle, tone: accent, weight: 700}
+      - {x: 296, y: 84, text: "plain", anchor: middle}
+
+- id: mutual-tls
+  term: mutual TLS (mTLS)
+  def: An encrypted connection where both sides show a certificate, so the server also knows exactly which client is calling.
+  scenario: Any program inside the network could call the payments service by claiming to be the order service. Now each has to show its own certificate first.
+  long: Make the two services prove who they are to each other before they talk, not just the server to the client.
+  prompt: '"Use mutual TLS between the internal services, rotate the certificates automatically, and reject callers without one."'
+  contrast: "<b>vs ordinary TLS:</b> normally only the server proves who it is, and the client signs in some other way. Here both sides prove it as they connect."
+  related: [tls, zero-trust, service-mesh, key-rotation]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 14, y: 50, w: 92, h: 64, label: "orders", size: 13}
+      - {p: box, x: 234, y: 50, w: 92, h: 64, label: "payments", size: 13}
+      - {p: group, anim: {preset: fadein, at: 0.08}, els: [{p: arrow, x: 228, y: 66, x2: 114, y2: 66, tone: accent}, {p: text, x: 170, y: 54, label: "here's my ID", tone: accent, size: 11, anchor: middle}]}
+      - {p: group, anim: {preset: fadein, at: 0.32}, els: [{p: arrow, x: 112, y: 98, x2: 226, y2: 98, tone: accent}, {p: text, x: 170, y: 118, label: "and here's mine", tone: accent, size: 11, anchor: middle}]}
+      - {p: check, x: 60, y: 50, r: 10, tone: green, anim: {preset: fadein, at: 0.14}}
+      - {p: check, x: 280, y: 50, r: 10, tone: green, anim: {preset: fadein, at: 0.38}}
+      - {p: text, x: 170, y: 150, label: "both sides are checked", tone: muted, size: 11, anchor: middle}
+
+- id: north-south-vs-east-west
+  term: north-south vs east-west traffic
+  def: North-south traffic goes in and out of your system. East-west traffic moves between your own services inside it.
+  scenario: The firewall at the edge checks every visitor carefully. Once something is inside, it can move from service to service and nobody looks.
+  long: Look at the calls between our own services as well, not only at what comes in from outside.
+  prompt: '"We only inspect north-south traffic. Show which east-west calls happen between services, and which ones shouldn''t be allowed."'
+  contrast: "<b>North-south:</b> crosses the edge, like a user opening the site. <b>East-west:</b> stays inside, like orders calling payments. On most network diagrams the outside is at the top, hence the names."
+  related: [zero-trust, service-mesh, api-gateway, defense-in-depth]
+  art:
+    kind: scene
+    h: 180
+    L: 3
+    els:
+      - {p: box, x: 124, y: 6, w: 92, h: 28, fill: white, stroke: muted, label: "users"}
+      - {p: box, x: 14, y: 70, w: 312, h: 98, fill: white, stroke: muted, dashed: true}
+      - {p: box, x: 30, y: 96, w: 72, h: 46, label: "orders"}
+      - {p: box, x: 134, y: 96, w: 72, h: 46, label: "web"}
+      - {p: box, x: 238, y: 96, w: 72, h: 46, label: "payments"}
+      - {p: path, d: "M170 92 L170 38", tone: ink, sw: 3, head: true}
+      - {p: path, d: "M170 38 L170 92", tone: ink, sw: 3, head: true}
+      - {p: text, x: 182, y: 56, label: "north-south", tone: ink, size: 11, weight: 700}
+      - {p: path, d: "M130 119 L106 119 M210 119 L234 119", tone: accent, sw: 4, head: true, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 160, label: "east-west", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: service-discovery
+  term: service discovery
+  def: A way for services to find each other's current address by name, so nothing needs a fixed address written down.
+  scenario: The payments service restarts and comes back at a new address. Nobody edits any settings, because callers ask for "payments" and get wherever it is now.
+  long: Don't hard-code where the other service lives. Look it up by name each time, since it moves.
+  prompt: '"Replace the hard-coded addresses with service discovery, and make sure copies that fail their health check drop off the list."'
+  contrast: "<b>vs load balancing:</b> discovery tells you which copies exist and where. Load balancing picks one of them."
+  related: [health-check, container-orchestration, dns-lookup, load-balancer]
+  art:
+    kind: flow
+    h: 176
+    nodes:
+      - {id: o, x: 10, y: 98, w: 78, h: 44, label: "orders"}
+      - {id: r, x: 124, y: 12, w: 92, h: 44, label: "address\nbook", tone: accent, stroke: accent}
+      - {id: p, x: 250, y: 98, w: 80, h: 44, label: "payments\n10.0.3.8"}
+    edges:
+      - {from: p, to: r, dots: 1, step: 1, label: "I'm here now", lx: 44, ly: -4}
+      - {from: o, to: r, dots: 1, step: [2, -3], tone: accent, label: "where is it?", lx: -40, ly: -4, both: true}
+      - {from: o, to: p, dots: 1, step: 4, tone: accent}
+    notes:
+      - {x: 170, y: 142, text: "then call it directly", anchor: middle}
+
+- id: port-exhaustion
+  term: port exhaustion
+  def: Running out of the temporary port numbers a machine needs for each outgoing connection, so new connections fail.
+  scenario: At peak, calls to one outside API start timing out. Processor and memory look fine, but the service opens a new connection for every single call.
+  long: We've opened so many separate connections to the same place that there are no numbers left for new ones.
+  prompt: '"Calls to the vendor time out only under load. Check for port exhaustion, and reuse connections instead of opening one per request."'
+  contrast: "<b>vs a full connection pool:</b> a pool's limit is one you chose, to protect the other side. Ports are a fixed supply of roughly 65,000 per address, and you hit the end by not reusing them."
+  related: [connection-pool, keep-alive, nat, tcp-handshake]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 12, y: 24, w: 106, h: 112, fill: white}
+      - {p: text, x: 65, y: 16, label: "all ports taken", tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: path, d: "M118 36 L236 36 M118 54 L236 54 M118 72 L236 72 M118 90 L236 90 M118 108 L236 108", tone: accent, sw: 3}
+      - {p: path, d: "M118 36 h0.1 M118 54 h0.1 M118 72 h0.1 M118 90 h0.1 M118 108 h0.1", tone: accent, sw: 12}
+      - {p: box, x: 238, y: 24, w: 90, h: 112, stroke: muted, label: "one API"}
+      - {p: text, x: 65, y: 84, label: "your server", tone: ink, size: 12, anchor: middle}
+      - {p: path, d: "M124 126 L164 126", tone: red, sw: 3, dashed: true, anim: {preset: blink, L: 1.6}}
+      - {p: cross, x: 178, y: 126, r: 9}
+      - {p: text, x: 170, y: 158, label: "one more call: nothing left to use", tone: red, size: 11, anchor: middle}

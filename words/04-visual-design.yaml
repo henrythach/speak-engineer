@@ -622,6 +622,73 @@ words:
       - {p: box, x: 220, y: 30, w: 90, h: 90, fill: muted, stroke: ink, anim: {preset: pop}}
       - {p: text, x: 265, y: 140, label: "1 : 1", tone: muted, anchor: middle}
 
+- id: overflow
+  term: overflow
+  def: Content that is too big for its box. You choose whether it spills out, gets cut off, scrolls or wraps.
+  scenario: The button fits "Save" perfectly. In German it says "Änderungen speichern", and the words run out over the edge.
+  long: The text is bigger than its box and is spilling over the border, so make it wrap or make the box grow.
+  prompt: '"Long names overflow the card. Let them wrap to two lines, then cut with an ellipsis, and test with a 60-character name."'
+  contrast: "<b>vs clipping:</b> overflow is the problem that the content doesn't fit. Clipping is one possible result, where the extra part is hidden."
+  related: [clipping, truncation, text-expansion, reflow]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "spills out"
+        h: 180
+        L: 4
+        els:
+          - {p: box, x: 50, y: 60, w: 170, h: 60, fill: white}
+          - {p: text, x: 66, y: 98, label: "Save all your changes", tone: ink, size: 24}
+          - {p: line, x: 220, y: 46, x2: 220, y2: 134, tone: red, sw: 4, dashed: true, anim: {preset: pulse}}
+      - kind: scene
+        title: "the box adapts"
+        h: 180
+        els:
+          - {p: box, x: 50, y: 46, w: 190, h: 88, fill: accent, stroke: accent}
+          - {p: text, x: 66, y: 84, label: "Save all", tone: ink, size: 24}
+          - {p: text, x: 66, y: 114, label: "your changes", tone: ink, size: 24}
+
+- id: clipping
+  term: clipping
+  def: Hiding whatever goes past an edge. It's useful for rounded photos, and a bug when it cuts off something people need.
+  scenario: The dice bounces up as it rolls, and its top half vanishes. It is drawn correctly, but the bar it sits in hides everything outside itself.
+  long: The top is being cut off by the box it's in, so let it show outside that box.
+  prompt: '"The tooltip is being clipped by the card. Find which parent has overflow: hidden, and move the tooltip out of it."'
+  contrast: "<b>vs being covered:</b> if something else is drawn on top, that's the stacking order, and raising the z-index helps. If it's clipped, the z-index changes nothing."
+  related: [overflow, stacking-context, aspect-ratio]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "cut off at the edge"
+        h: 190
+        L: 3
+        els:
+          - {p: box, x: 40, y: 90, w: 260, h: 80, fill: white}
+          - p: group
+            clip: [40, 90, 260, 80]
+            els:
+              - p: group
+                anim: {preset: keys, frames: [[0, 0, 30], [45, 0, -30], [55, 0, -30], [100, 0, 30]]}
+                els:
+                  - {p: box, x: 136, y: 72, w: 68, h: 68, fill: accent, stroke: accent}
+                  - {p: path, d: "M154 90 h0.1 M186 90 h0.1 M170 106 h0.1 M154 122 h0.1 M186 122 h0.1", tone: accent, sw: 12}
+          - {p: line, x: 40, y: 90, x2: 300, y2: 90, tone: red, sw: 4}
+      - kind: scene
+        title: "free to stick out"
+        h: 190
+        L: 3
+        els:
+          - {p: box, x: 40, y: 90, w: 260, h: 80, fill: white}
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 30], [45, 0, -30], [55, 0, -30], [100, 0, 30]]}
+            els:
+              - {p: box, x: 136, y: 72, w: 68, h: 68, fill: accent, stroke: accent}
+              - {p: path, d: "M154 90 h0.1 M186 90 h0.1 M170 106 h0.1 M154 122 h0.1 M186 122 h0.1", tone: accent, sw: 12}
+
 - id: visual-consistency
   term: visual consistency
   def: Using the same styles for the same kinds of things across the whole product.
@@ -647,3 +714,35 @@ words:
           - {p: button, x: 100, y: 20, w: 140, h: 36, label: Save, size: 16}
           - {p: button, x: 100, y: 64, w: 140, h: 36, label: Save, size: 16}
           - {p: button, x: 100, y: 108, w: 140, h: 36, label: Save, size: 16}
+
+- id: skeuomorphic
+  term: skeuomorphic design
+  def: Making something on a screen look like the real object it stands for, so people already know how it works.
+  scenario: The notes app looks like a yellow paper pad, and the volume control is a metal knob you turn.
+  long: Make it look and behave like the real thing, with the materials and shadows, not a plain flat shape.
+  prompt: '"Try a skeuomorphic version of the timer: a kitchen dial that clicks as you turn it. Keep the rest of the app flat."'
+  contrast: "<b>vs flat design:</b> flat design drops the textures and shadows for plain shapes. It is cleaner, but people get fewer hints about what can be pressed or turned."
+  related: [affordance, signifier, elevation, mental-model]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: "like a real knob"
+        h: 200
+        L: 5
+        els:
+          - {p: path, d: "M88 142 A84 84 0 1 1 252 142", tone: muted, sw: 4, dashed: true}
+          - {p: dot, x: 175, y: 112, r: 60, tone: shadow}
+          - {p: ring, x: 170, y: 106, r: 58, tone: ink, sw: 5}
+          - {p: dot, x: 170, y: 106, r: 57, tone: tint}
+          - {p: group, anim: {preset: swing, pivot: [170, 106], deg: 70}, els: [{p: line, x: 170, y: 92, x2: 170, y2: 60, tone: accent, sw: 9}]}
+          - {p: text, x: 170, y: 195, label: "turn it", tone: accent, size: 20, anchor: middle}
+      - kind: scene
+        title: "flat slider"
+        h: 200
+        L: 5
+        els:
+          - {p: line, x: 60, y: 106, x2: 280, y2: 106, tone: line, sw: 9}
+          - {p: dot, x: 170, y: 106, r: 17, tone: accent, anim: {preset: keys, frames: [[0, -90, 0], [15, -90, 0], [50, 90, 0], [65, 90, 0], [100, -90, 0]]}}
+          - {p: text, x: 170, y: 195, label: "drag it", tone: muted, size: 20, anchor: middle}

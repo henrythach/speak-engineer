@@ -1,0 +1,707 @@
+category: "Color & type"
+words:
+
+- id: hue-saturation-lightness
+  term: hue, saturation and lightness (HSL)
+  def: Three separate dials for a color. Hue is which color it is, saturation is how strong it is, and lightness is how close it is to black or white.
+  scenario: 'The feedback is "make the blue less loud". Turn down the wrong dial and you get a paler blue or a purple. Turn down the right one and it is the same blue, only calmer.'
+  long: Keep it the same blue and just as light, but make it less strong. Don't make it paler and don't shift it to another color.
+  prompt: '"Keep the hue. Drop the saturation by about 20% and leave the lightness alone, so it''s calmer but still our blue."'
+  contrast: "<b>Which dial to ask for:</b> wrong color, change the hue. Too loud or too dull, change the saturation. Too light or too dark, change the lightness."
+  related: [chroma, tint-and-shade, perceptually-uniform-color, color-palette]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 14, y: 32, label: "hue", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 46, label: "which color", tone: muted, size: 10}
+      - {p: text, x: 14, y: 84, label: "saturation", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 98, label: "how strong", tone: muted, size: 10}
+      - {p: text, x: 14, y: 136, label: "lightness", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 150, label: "how light", tone: muted, size: 10}
+      - p: group
+        keep: true
+        els:
+          - {p: path, d: "M96 20 H106.1 V46 H96 Z", fill: "#f42525", tone: none}
+          - {p: path, d: "M105.5 20 H115.6 V46 H105.5 Z", fill: "#f45925", tone: none}
+          - {p: path, d: "M115 20 H125.1 V46 H115 Z", fill: "#f48c25", tone: none}
+          - {p: path, d: "M124.5 20 H134.6 V46 H124.5 Z", fill: "#f4c025", tone: none}
+          - {p: path, d: "M134 20 H144.1 V46 H134 Z", fill: "#f4f425", tone: none}
+          - {p: path, d: "M143.5 20 H153.6 V46 H143.5 Z", fill: "#c0f425", tone: none}
+          - {p: path, d: "M153 20 H163.1 V46 H153 Z", fill: "#8cf425", tone: none}
+          - {p: path, d: "M162.5 20 H172.6 V46 H162.5 Z", fill: "#59f425", tone: none}
+          - {p: path, d: "M172 20 H182.1 V46 H172 Z", fill: "#25f425", tone: none}
+          - {p: path, d: "M181.5 20 H191.6 V46 H181.5 Z", fill: "#25f459", tone: none}
+          - {p: path, d: "M191 20 H201.1 V46 H191 Z", fill: "#25f48c", tone: none}
+          - {p: path, d: "M200.5 20 H210.6 V46 H200.5 Z", fill: "#25f4c0", tone: none}
+          - {p: path, d: "M210 20 H220.1 V46 H210 Z", fill: "#25f4f4", tone: none}
+          - {p: path, d: "M219.5 20 H229.6 V46 H219.5 Z", fill: "#25c0f4", tone: none}
+          - {p: path, d: "M229 20 H239.1 V46 H229 Z", fill: "#258cf4", tone: none}
+          - {p: path, d: "M238.5 20 H248.6 V46 H238.5 Z", fill: "#2559f4", tone: none}
+          - {p: path, d: "M248 20 H258.1 V46 H248 Z", fill: "#2525f4", tone: none}
+          - {p: path, d: "M257.5 20 H267.6 V46 H257.5 Z", fill: "#5925f4", tone: none}
+          - {p: path, d: "M267 20 H277.1 V46 H267 Z", fill: "#8c25f4", tone: none}
+          - {p: path, d: "M276.5 20 H286.6 V46 H276.5 Z", fill: "#c025f4", tone: none}
+          - {p: path, d: "M286 20 H296.1 V46 H286 Z", fill: "#f425f4", tone: none}
+          - {p: path, d: "M295.5 20 H305.6 V46 H295.5 Z", fill: "#f425c0", tone: none}
+          - {p: path, d: "M305 20 H315.1 V46 H305 Z", fill: "#f4258c", tone: none}
+          - {p: path, d: "M314.5 20 H324 V46 H314.5 Z", fill: "#f42559", tone: none}
+      - p: group
+        keep: true
+        els:
+          - {p: path, d: "M96 72 H115.6 V98 H96 Z", fill: "#8c8c8c", tone: none}
+          - {p: path, d: "M115 72 H134.6 V98 H115 Z", fill: "#828997", tone: none}
+          - {p: path, d: "M134 72 H153.6 V98 H134 Z", fill: "#7785a1", tone: none}
+          - {p: path, d: "M153 72 H172.6 V98 H153 Z", fill: "#6d82ac", tone: none}
+          - {p: path, d: "M172 72 H191.6 V98 H172 Z", fill: "#637eb6", tone: none}
+          - {p: path, d: "M191 72 H210.6 V98 H191 Z", fill: "#587bc0", tone: none}
+          - {p: path, d: "M210 72 H229.6 V98 H210 Z", fill: "#4e77cb", tone: none}
+          - {p: path, d: "M229 72 H248.6 V98 H229 Z", fill: "#4374d5", tone: none}
+          - {p: path, d: "M248 72 H267.6 V98 H248 Z", fill: "#3970e0", tone: none}
+          - {p: path, d: "M267 72 H286.6 V98 H267 Z", fill: "#2e6dea", tone: none}
+          - {p: path, d: "M286 72 H305.6 V98 H286 Z", fill: "#2469f5", tone: none}
+          - {p: path, d: "M305 72 H324 V98 H305 Z", fill: "#1a66ff", tone: none}
+      - p: group
+        keep: true
+        els:
+          - {p: path, d: "M96 124 H115.6 V150 H96 Z", fill: "#000000", tone: none}
+          - {p: path, d: "M115 124 H134.6 V150 H115 Z", fill: "#03112b", tone: none}
+          - {p: path, d: "M134 124 H153.6 V150 H134 Z", fill: "#072156", tone: none}
+          - {p: path, d: "M153 124 H172.6 V150 H153 Z", fill: "#0a3281", tone: none}
+          - {p: path, d: "M172 124 H191.6 V150 H172 Z", fill: "#0e42ac", tone: none}
+          - {p: path, d: "M191 124 H210.6 V150 H191 Z", fill: "#1153d6", tone: none}
+          - {p: path, d: "M210 124 H229.6 V150 H210 Z", fill: "#296aee", tone: none}
+          - {p: path, d: "M229 124 H248.6 V150 H229 Z", fill: "#5388f1", tone: none}
+          - {p: path, d: "M248 124 H267.6 V150 H248 Z", fill: "#7ea6f5", tone: none}
+          - {p: path, d: "M267 124 H286.6 V150 H267 Z", fill: "#a9c3f8", tone: none}
+          - {p: path, d: "M286 124 H305.6 V150 H286 Z", fill: "#d4e1fc", tone: none}
+          - {p: path, d: "M305 124 H324 V150 H305 Z", fill: "#ffffff", tone: none}
+      - {p: box, x: 236, y: 15, w: 14, h: 36, fill: none, stroke: ink, anim: {preset: keys, frames: [[0, 0, 0], [10, -40, 0], [22, 30, 0], [32, 0, 0], [100, 0, 0]]}}
+      - {p: box, x: 280, y: 67, w: 14, h: 36, fill: none, stroke: ink, anim: {preset: keys, frames: [[0, 0, 0], [34, 0, 0], [48, -120, 0], [64, 0, 0], [100, 0, 0]]}}
+      - {p: box, x: 204, y: 119, w: 14, h: 36, fill: none, stroke: ink, anim: {preset: keys, frames: [[0, 0, 0], [66, 0, 0], [78, 80, 0], [94, 0, 0], [100, 0, 0]]}}
+
+- id: chroma
+  term: chroma
+  def: How colorful a color really looks compared with a grey that is just as light. It is measured the same way for every color.
+  scenario: A barely blue background and a bright blue button both have "100% saturation" in the color picker. One is clearly far more colorful, and you need a number that says so.
+  long: Go by how much color you can actually see in it, not by the saturation percentage in the color picker.
+  prompt: '"Set the background tints in OKLCH with chroma around 0.02, and keep chroma above 0.15 for things people can click."'
+  contrast: "<b>vs saturation:</b> in HSL, saturation is a percentage of the most that is possible at that lightness, so a nearly white tint can still say 100%. Chroma is the amount of color itself."
+  related: [hue-saturation-lightness, perceptually-uniform-color, gamut]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 30, y: 18, w: 128, h: 62, keep: true, fill: "#e0ebff", stroke: "#a8a29e"}
+      - {p: box, x: 182, y: 18, w: 128, h: 62, keep: true, fill: "#0055ff", stroke: "#a8a29e"}
+      - {p: text, x: 94, y: 100, label: "saturation 100%", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 246, y: 100, label: "saturation 100%", tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 30, y: 116, w: 128, h: 14, fill: white, stroke: line}
+      - {p: box, x: 182, y: 116, w: 128, h: 14, fill: white, stroke: line}
+      - {p: box, x: 30, y: 116, w: 14, h: 14, fill: "#2563eb", stroke: accent}
+      - {p: box, x: 182, y: 116, w: 118, h: 14, fill: "#2563eb", stroke: accent, anim: {preset: extend}}
+      - {p: text, x: 94, y: 150, label: "chroma 0.03", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 246, y: 150, label: "chroma 0.25", tone: accent, size: 12, weight: 700, anchor: middle}
+
+- id: perceptually-uniform-color
+  term: perceptually uniform color (OKLCH)
+  def: A way of writing colors where equal steps in the numbers look like equal steps to the eye, so two colors with the same lightness number look equally light.
+  scenario: Six category labels all have lightness 50% in HSL. The yellow one glares, the blue one looks almost black, and white text is readable on only some of them.
+  long: Pick the label colors so they all look equally light to a person, not just so they have the same number in the color picker.
+  prompt: '"Rebuild the chart colors in OKLCH with the same lightness and only the hue changing, so no category stands out by accident."'
+  contrast: "<b>vs HSL:</b> HSL is easy to calculate but ignores how eyes work, so its 50% yellow looks far lighter than its 50% blue."
+  related: [chroma, hue-saturation-lightness, contrast-ratio, design-token]
+  source: OKLCH is the hue-based form of Oklab, by Björn Ottosson (2020)
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: text, x: 12, y: 42, label: "HSL", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 12, y: 67, label: "in grey", tone: muted, size: 10}
+      - {p: text, x: 12, y: 118, label: "OKLCH", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 12, y: 143, label: "in grey", tone: muted, size: 10}
+      - {p: box, x: 66, y: 24, w: 38, h: 28, keep: true, fill: "#ff0000", stroke: "#a8a29e"}
+      - {p: box, x: 110, y: 24, w: 38, h: 28, keep: true, fill: "#ffea00", stroke: "#a8a29e"}
+      - {p: box, x: 154, y: 24, w: 38, h: 28, keep: true, fill: "#00ff2b", stroke: "#a8a29e"}
+      - {p: box, x: 198, y: 24, w: 38, h: 28, keep: true, fill: "#00d4ff", stroke: "#a8a29e"}
+      - {p: box, x: 242, y: 24, w: 38, h: 28, keep: true, fill: "#0015ff", stroke: "#a8a29e"}
+      - {p: box, x: 286, y: 24, w: 38, h: 28, keep: true, fill: "#ff00ff", stroke: "#a8a29e"}
+      - {p: box, x: 66, y: 56, w: 38, h: 14, keep: true, fill: "#888888", stroke: "#a8a29e"}
+      - {p: box, x: 110, y: 56, w: 38, h: 14, keep: true, fill: "#e6e6e6", stroke: "#a8a29e"}
+      - {p: box, x: 154, y: 56, w: 38, h: 14, keep: true, fill: "#d3d3d3", stroke: "#a8a29e"}
+      - {p: box, x: 198, y: 56, w: 38, h: 14, keep: true, fill: "#bfbfbf", stroke: "#a8a29e"}
+      - {p: box, x: 242, y: 56, w: 38, h: 14, keep: true, fill: "#585858", stroke: "#a8a29e"}
+      - {p: box, x: 286, y: 56, w: 38, h: 14, keep: true, fill: "#9f9f9f", stroke: "#a8a29e"}
+      - {p: box, x: 66, y: 100, w: 38, h: 28, keep: true, fill: "#e8847c", stroke: "#a8a29e"}
+      - {p: box, x: 110, y: 100, w: 38, h: 28, keep: true, fill: "#b7a63d", stroke: "#a8a29e"}
+      - {p: box, x: 154, y: 100, w: 38, h: 28, keep: true, fill: "#70b972", stroke: "#a8a29e"}
+      - {p: box, x: 198, y: 100, w: 38, h: 28, keep: true, fill: "#17bac8", stroke: "#a8a29e"}
+      - {p: box, x: 242, y: 100, w: 38, h: 28, keep: true, fill: "#76a5f3", stroke: "#a8a29e"}
+      - {p: box, x: 286, y: 100, w: 38, h: 28, keep: true, fill: "#cc88d0", stroke: "#a8a29e"}
+      - {p: box, x: 66, y: 132, w: 38, h: 14, keep: true, fill: "#a4a4a4", stroke: "#a8a29e"}
+      - {p: box, x: 110, y: 132, w: 38, h: 14, keep: true, fill: "#a4a4a4", stroke: "#a8a29e"}
+      - {p: box, x: 154, y: 132, w: 38, h: 14, keep: true, fill: "#a4a4a4", stroke: "#a8a29e"}
+      - {p: box, x: 198, y: 132, w: 38, h: 14, keep: true, fill: "#a5a5a5", stroke: "#a8a29e"}
+      - {p: box, x: 242, y: 132, w: 38, h: 14, keep: true, fill: "#a5a5a5", stroke: "#a8a29e"}
+      - {p: box, x: 286, y: 132, w: 38, h: 14, keep: true, fill: "#a4a4a4", stroke: "#a8a29e"}
+      - {p: text, x: 195, y: 86, label: "same number, very different lightness", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 195, y: 163, label: "same number, equally light", tone: accent, size: 10, anchor: middle}
+
+- id: gamut
+  term: gamut
+  def: The full range of colors that a screen, printer or color format can show.
+  scenario: The designer's new laptop shows a green so bright it glows. On an older monitor the same page shows a duller green, because that screen can't make the bright one.
+  long: Some screens can't show a color that strong, so choose one that still looks right on the screens that show less.
+  prompt: '"Use the vivid P3 green where the display supports it, with an sRGB fallback for screens with a smaller gamut."'
+  contrast: "<b>vs color palette:</b> a palette is the few colors you chose to use. A gamut is every color the device is able to show."
+  related: [chroma, color-palette, progressive-enhancement]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: path, d: "M62.0 167.1 L55.1 162.6 L50.5 157.5 L43.0 143.8 L32.4 114.3 L23.9 70.0 L25.2 31.5 L39.1 16.2 L57.6 21.3 L74.8 30.7 L91.4 42.0 L124.1 67.0 L154.3 90.8 L191.0 119.7 Z", tone: muted, fill: white}
+      - {p: path, d: "M178.4 109.8 L83.0 42.4 L56.5 157.1 Z", tone: accent, fill: accent, sw: 2.5, anim: {preset: pulse, dim: 0.55}}
+      - {p: path, d: "M169.2 107.9 L91.0 58.8 L56.5 157.1 Z", tone: ink, fill: white, sw: 2.5}
+      - {p: line, x: 172, y: 30, x2: 208, y2: 30, tone: muted}
+      - {p: text, x: 216, y: 34, label: "what eyes see", tone: muted, size: 11}
+      - {p: text, x: 216, y: 74, label: "newer screens", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 216, y: 88, label: "(P3)", tone: accent, size: 11}
+      - {p: text, x: 216, y: 134, label: "older screens", tone: ink, size: 11, weight: 700}
+      - {p: text, x: 216, y: 148, label: "(sRGB)", tone: ink, size: 11}
+      - {p: line, x: 78, y: 30, x2: 172, y2: 30, tone: muted}
+      - {p: line, x: 118, y: 72, x2: 208, y2: 72, tone: accent}
+      - {p: line, x: 100, y: 130, x2: 208, y2: 130, tone: ink}
+
+- id: complementary-colors
+  term: complementary colors
+  def: Two colors on opposite sides of the color wheel, such as blue and orange. Side by side they make each other look stronger.
+  scenario: The whole page is blue and the sign-up button keeps getting lost. In orange, it is the first thing you see.
+  long: Give the button the color from the opposite side of the color wheel, so it stands out as much as possible.
+  prompt: '"Pick an accent that''s complementary to our blue, use it only on the main button, and never put text of one on the other."'
+  contrast: "<b>vs analogous colors:</b> neighbors on the wheel, such as blue and teal, blend calmly. Opposites compete for attention, so one of them should stay small."
+  related: [hue-saturation-lightness, accent-color, simultaneous-contrast, sixty-thirty-ten-rule]
+  art:
+    kind: scene
+    h: 176
+    L: 3
+    els:
+      - {p: dot, x: 88.0, y: 32.0, r: 11, keep: true, tone: "#ed1d1d"}
+      - {p: dot, x: 116.0, y: 39.5, r: 11, keep: true, tone: "#ed851d"}
+      - {p: dot, x: 136.5, y: 60.0, r: 11, keep: true, tone: "#eded1d"}
+      - {p: dot, x: 144.0, y: 88.0, r: 11, keep: true, tone: "#85ed1d"}
+      - {p: dot, x: 136.5, y: 116.0, r: 11, keep: true, tone: "#1ded1d"}
+      - {p: dot, x: 116.0, y: 136.5, r: 11, keep: true, tone: "#1ded85"}
+      - {p: dot, x: 88.0, y: 144.0, r: 11, keep: true, tone: "#1deded"}
+      - {p: dot, x: 60.0, y: 136.5, r: 11, keep: true, tone: "#1d85ed"}
+      - {p: dot, x: 39.5, y: 116.0, r: 11, keep: true, tone: "#1d1ded"}
+      - {p: dot, x: 32.0, y: 88.0, r: 11, keep: true, tone: "#851ded"}
+      - {p: dot, x: 39.5, y: 60.0, r: 11, keep: true, tone: "#ed1ded"}
+      - {p: dot, x: 60.0, y: 39.5, r: 11, keep: true, tone: "#ed1d85"}
+      - {p: line, x: 68.0, y: 122.6, x2: 108.0, y2: 53.4, tone: ink, sw: 2.5}
+      - {p: ring, x: 60.0, y: 136.5, r: 14, tone: ink, sw: 2.5, anim: {preset: pulse}}
+      - {p: ring, x: 116.0, y: 39.5, r: 14, tone: ink, sw: 2.5, anim: {preset: pulse}}
+      - {p: box, x: 190, y: 26, w: 134, h: 112, keep: true, fill: "#1d85ed", stroke: "#a8a29e"}
+      - {p: box, x: 216, y: 88, w: 82, h: 30, keep: true, fill: "#ed851d", stroke: "#ed851d", label: "Sign up", size: 12, anim: {preset: pop}}
+      - {p: path, d: "M208 48 h84 M208 64 h58", keep: true, tone: white, sw: 6}
+      - {p: text, x: 257, y: 158, label: "opposites stand out", tone: muted, size: 11, anchor: middle}
+
+- id: color-temperature
+  term: color temperature (warm vs cool)
+  def: Whether a color leans toward orange and red (warm) or toward blue (cool). Even greys lean one way or the other.
+  scenario: Every grey in the app is neutral except one panel borrowed from another kit. Nobody can say why it looks dirty, but it leans yellow and the rest lean blue.
+  long: These greys don't match. One has a bit of yellow in it and the others have a bit of blue, so pick one side for all of them.
+  prompt: '"Our greys mix warm and cool. Shift them all slightly cool, and list every place a warm one was used."'
+  contrast: "<b>vs white balance:</b> white balance corrects a photo so that white looks white. Here, you choose which way the colors lean."
+  related: [hue-saturation-lightness, color-palette, visual-consistency]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: box, x: 16, y: 34, w: 96, h: 84, keep: true, fill: "#e6dac8", stroke: "#a8a29e"}
+      - {p: box, x: 122, y: 34, w: 96, h: 84, keep: true, fill: "#dcdcdc", stroke: "#a8a29e"}
+      - {p: box, x: 228, y: 34, w: 96, h: 84, keep: true, fill: "#cfdcec", stroke: "#a8a29e"}
+      - {p: text, x: 64, y: 80, keep: true, label: "warm grey", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 80, keep: true, label: "neutral grey", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 276, y: 80, keep: true, label: "cool grey", tone: ink, size: 12, anchor: middle}
+      - {p: arrow, x: 112, y: 140, x2: 40, y2: 140, tone: amber}
+      - {p: arrow, x: 228, y: 140, x2: 300, y2: 140, tone: accent}
+      - {p: text, x: 40, y: 160, label: "a bit of orange", tone: amber, size: 11}
+      - {p: text, x: 300, y: 160, label: "a bit of blue", tone: accent, size: 11, anchor: end}
+
+- id: simultaneous-contrast
+  term: simultaneous contrast
+  def: The same color looks different depending on what is around it.
+  scenario: 'The grey icon looks fine on the white page and washed out on the navy sidebar. You check, and both have exactly the same color code.'
+  long: It is the same grey in both places, but the background changes how it looks, so it needs adjusting for each background.
+  prompt: '"Allow for simultaneous contrast: give the icons a lighter grey on the dark sidebar so they look the same as on white."'
+  contrast: "<b>vs contrast ratio:</b> that is a measured number for whether text can be read. This is about how the eye is fooled."
+  related: [contrast-ratio, optical-alignment, complementary-colors]
+  source: Described by Michel Eugène Chevreul (1839)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: path, d: "M20 18 H170 V126 H20 Z", keep: true, fill: "#262626", tone: "#a8a29e"}
+      - {p: path, d: "M170 18 H320 V126 H170 Z", keep: true, fill: "#f2f2f2", tone: "#a8a29e"}
+      - {p: path, d: "M73 50 H117 V94 H73 Z", keep: true, fill: "#8c8c8c", tone: none}
+      - {p: path, d: "M223 50 H267 V94 H223 Z", keep: true, fill: "#8c8c8c", tone: none}
+      - {p: path, d: "M95 64 H245 V80 H95 Z", keep: true, fill: "#8c8c8c", tone: none, anim: {preset: fadein, at: 0.5}}
+      - {p: text, x: 170, y: 150, label: "both squares are the same grey", tone: accent, size: 12, weight: 700, anchor: middle}
+
+- id: sixty-thirty-ten-rule
+  term: 60-30-10 rule
+  def: 'A rule of thumb for using colors: about 60% a main background color, 30% a second color and 10% an accent.'
+  scenario: The page uses three nice colors in equal amounts and feels chaotic. With one of them covering most of it and the brightest one kept for buttons, it calms down.
+  long: Let one quiet color cover most of the page, use a second one for panels, and save the bright one for the few things that matter.
+  prompt: '"Rebalance this screen with the 60-30-10 rule: neutral background, tinted panels, and the accent only on the main action."'
+  related: [accent-color, color-palette, visual-hierarchy]
+  source: Borrowed from interior design
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    show_term: true
+    els:
+      - {p: box, x: 16, y: 14, w: 180, h: 32, fill: white, stroke: muted, label: "60%", size: 13}
+      - {p: box, x: 200, y: 14, w: 88, h: 32, fill: accent, stroke: accent, label: "30%", size: 13}
+      - {p: box, x: 292, y: 14, w: 32, h: 32, fill: "#1d4ed8", stroke: accent, keep: true}
+      - {p: text, x: 308, y: 62, label: "10%", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: box, x: 62, y: 70, w: 216, h: 94, fill: white, stroke: ink}
+      - {p: box, x: 68, y: 76, w: 62, h: 82, fill: accent, stroke: none}
+      - {p: bars, x: 146, y: 84, w: 116, h: 36, n: 3}
+      - {p: box, x: 206, y: 130, w: 60, h: 22, fill: "#1d4ed8", stroke: accent, keep: true, anim: {preset: pop}}
+
+- id: color-banding
+  term: color banding
+  def: Visible stripes in what should be a smooth gradient, because there are too few steps between the two colors.
+  scenario: The dark header fades from navy to a slightly lighter navy. On a big monitor you can count the stripes.
+  long: The fade looks like a staircase instead of a smooth blend, so add more steps or a little noise to hide the edges.
+  prompt: '"The hero gradient shows banding on large screens. Add a subtle noise layer, and export the image with more color depth."'
+  contrast: "<b>vs compression artifacts:</b> those are blocks and smudges from squeezing a file too hard. Banding can appear in a gradient drawn by the browser itself."
+  related: [tint-and-shade, compression]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: text, x: 16, y: 21, label: "too few steps", tone: red, size: 11, weight: 700}
+      - p: group
+        keep: true
+        els:
+          - {p: path, d: "M16 30 H55.1 V74 H16 Z", fill: "#0b1430", tone: none}
+          - {p: path, d: "M54.5 30 H93.6 V74 H54.5 Z", fill: "#121f43", tone: none}
+          - {p: path, d: "M93 30 H132.1 V74 H93 Z", fill: "#1a2b57", tone: none}
+          - {p: path, d: "M131.5 30 H170.6 V74 H131.5 Z", fill: "#21366a", tone: none}
+          - {p: path, d: "M170 30 H209.1 V74 H170 Z", fill: "#29417e", tone: none}
+          - {p: path, d: "M208.5 30 H247.6 V74 H208.5 Z", fill: "#304c91", tone: none}
+          - {p: path, d: "M247 30 H286.1 V74 H247 Z", fill: "#3858a5", tone: none}
+          - {p: path, d: "M285.5 30 H324 V74 H285.5 Z", fill: "#3f63b8", tone: none}
+      - {p: text, x: 16, y: 103, label: "enough steps", tone: accent, size: 11, weight: 700}
+      - p: group
+        keep: true
+        els:
+          - {p: path, d: "M16 112 H22.1 V156 H16 Z", fill: "#0b1430", tone: none}
+          - {p: path, d: "M21.5 112 H27.6 V156 H21.5 Z", fill: "#0c1532", tone: none}
+          - {p: path, d: "M27 112 H33.1 V156 H27 Z", fill: "#0d1735", tone: none}
+          - {p: path, d: "M32.5 112 H38.6 V156 H32.5 Z", fill: "#0e1837", tone: none}
+          - {p: path, d: "M38 112 H44.1 V156 H38 Z", fill: "#0f1a3a", tone: none}
+          - {p: path, d: "M43.5 112 H49.6 V156 H43.5 Z", fill: "#101b3c", tone: none}
+          - {p: path, d: "M49 112 H55.1 V156 H49 Z", fill: "#111d3f", tone: none}
+          - {p: path, d: "M54.5 112 H60.6 V156 H54.5 Z", fill: "#121e41", tone: none}
+          - {p: path, d: "M60 112 H66.1 V156 H60 Z", fill: "#131f44", tone: none}
+          - {p: path, d: "M65.5 112 H71.6 V156 H65.5 Z", fill: "#142146", tone: none}
+          - {p: path, d: "M71 112 H77.1 V156 H71 Z", fill: "#142249", tone: none}
+          - {p: path, d: "M76.5 112 H82.6 V156 H76.5 Z", fill: "#15244b", tone: none}
+          - {p: path, d: "M82 112 H88.1 V156 H82 Z", fill: "#16254e", tone: none}
+          - {p: path, d: "M87.5 112 H93.6 V156 H87.5 Z", fill: "#172750", tone: none}
+          - {p: path, d: "M93 112 H99.1 V156 H93 Z", fill: "#182853", tone: none}
+          - {p: path, d: "M98.5 112 H104.6 V156 H98.5 Z", fill: "#192a55", tone: none}
+          - {p: path, d: "M104 112 H110.1 V156 H104 Z", fill: "#1a2b58", tone: none}
+          - {p: path, d: "M109.5 112 H115.6 V156 H109.5 Z", fill: "#1b2c5a", tone: none}
+          - {p: path, d: "M115 112 H121.1 V156 H115 Z", fill: "#1c2e5d", tone: none}
+          - {p: path, d: "M120.5 112 H126.6 V156 H120.5 Z", fill: "#1d2f5f", tone: none}
+          - {p: path, d: "M126 112 H132.1 V156 H126 Z", fill: "#1e3161", tone: none}
+          - {p: path, d: "M131.5 112 H137.6 V156 H131.5 Z", fill: "#1f3264", tone: none}
+          - {p: path, d: "M137 112 H143.1 V156 H137 Z", fill: "#203466", tone: none}
+          - {p: path, d: "M142.5 112 H148.6 V156 H142.5 Z", fill: "#213569", tone: none}
+          - {p: path, d: "M148 112 H154.1 V156 H148 Z", fill: "#22366b", tone: none}
+          - {p: path, d: "M153.5 112 H159.6 V156 H153.5 Z", fill: "#23386e", tone: none}
+          - {p: path, d: "M159 112 H165.1 V156 H159 Z", fill: "#243970", tone: none}
+          - {p: path, d: "M164.5 112 H170.6 V156 H164.5 Z", fill: "#253b73", tone: none}
+          - {p: path, d: "M170 112 H176.1 V156 H170 Z", fill: "#253c75", tone: none}
+          - {p: path, d: "M175.5 112 H181.6 V156 H175.5 Z", fill: "#263e78", tone: none}
+          - {p: path, d: "M181 112 H187.1 V156 H181 Z", fill: "#273f7a", tone: none}
+          - {p: path, d: "M186.5 112 H192.6 V156 H186.5 Z", fill: "#28417d", tone: none}
+          - {p: path, d: "M192 112 H198.1 V156 H192 Z", fill: "#29427f", tone: none}
+          - {p: path, d: "M197.5 112 H203.6 V156 H197.5 Z", fill: "#2a4382", tone: none}
+          - {p: path, d: "M203 112 H209.1 V156 H203 Z", fill: "#2b4584", tone: none}
+          - {p: path, d: "M208.5 112 H214.6 V156 H208.5 Z", fill: "#2c4687", tone: none}
+          - {p: path, d: "M214 112 H220.1 V156 H214 Z", fill: "#2d4889", tone: none}
+          - {p: path, d: "M219.5 112 H225.6 V156 H219.5 Z", fill: "#2e498b", tone: none}
+          - {p: path, d: "M225 112 H231.1 V156 H225 Z", fill: "#2f4b8e", tone: none}
+          - {p: path, d: "M230.5 112 H236.6 V156 H230.5 Z", fill: "#304c90", tone: none}
+          - {p: path, d: "M236 112 H242.1 V156 H236 Z", fill: "#314d93", tone: none}
+          - {p: path, d: "M241.5 112 H247.6 V156 H241.5 Z", fill: "#324f95", tone: none}
+          - {p: path, d: "M247 112 H253.1 V156 H247 Z", fill: "#335098", tone: none}
+          - {p: path, d: "M252.5 112 H258.6 V156 H252.5 Z", fill: "#34529a", tone: none}
+          - {p: path, d: "M258 112 H264.1 V156 H258 Z", fill: "#35539d", tone: none}
+          - {p: path, d: "M263.5 112 H269.6 V156 H263.5 Z", fill: "#36559f", tone: none}
+          - {p: path, d: "M269 112 H275.1 V156 H269 Z", fill: "#3656a2", tone: none}
+          - {p: path, d: "M274.5 112 H280.6 V156 H274.5 Z", fill: "#3758a4", tone: none}
+          - {p: path, d: "M280 112 H286.1 V156 H280 Z", fill: "#3859a7", tone: none}
+          - {p: path, d: "M285.5 112 H291.6 V156 H285.5 Z", fill: "#395aa9", tone: none}
+          - {p: path, d: "M291 112 H297.1 V156 H291 Z", fill: "#3a5cac", tone: none}
+          - {p: path, d: "M296.5 112 H302.6 V156 H296.5 Z", fill: "#3b5dae", tone: none}
+          - {p: path, d: "M302 112 H308.1 V156 H302 Z", fill: "#3c5fb1", tone: none}
+          - {p: path, d: "M307.5 112 H313.6 V156 H307.5 Z", fill: "#3d60b3", tone: none}
+          - {p: path, d: "M313 112 H319.1 V156 H313 Z", fill: "#3e62b6", tone: none}
+          - {p: path, d: "M318.5 112 H324 V156 H318.5 Z", fill: "#3f63b8", tone: none}
+      - {p: path, d: "M93 90 L93 78 M170 90 L170 78 M247 90 L247 78", tone: red, head: true, anim: {preset: blink}}
+
+- id: opacity-vs-alpha
+  term: opacity vs alpha
+  def: Opacity fades a whole element and everything inside it. Alpha is part of a single color, so only that color becomes see-through.
+  scenario: You make a panel half see-through so the photo behind it shows. The text and buttons on the panel fade too, and nobody can read them.
+  long: Make only the panel's background see-through, and leave the text and icons on it fully solid.
+  prompt: '"Use an alpha value on the panel''s background color instead of opacity on the panel, so the text stays solid."'
+  contrast: "<b>Opacity:</b> set on the element, and its children can't undo it. <b>Alpha:</b> set inside a color, such as 40% black, and nothing else is affected."
+  related: [scrim, contrast-ratio, elevation]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "opacity 40%"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M20 20 L320 180 M20 80 L210 180 M20 140 L95 180 M95 20 L320 140 M210 20 L320 80", tone: accent, sw: 5}
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0, 1], [25, 0, 0, 0.4], [90, 0, 0, 0.4], [100, 0, 0, 1]]}
+            els:
+              - {p: box, x: 60, y: 40, w: 220, h: 120, fill: white}
+              - {p: path, d: "M84 72 h130 M84 96 h100", tone: ink, sw: 11}
+              - {p: box, x: 84, y: 118, w: 80, h: 28, fill: ink}
+      - kind: scene
+        title: "background alpha 40%"
+        h: 200
+        L: 4
+        els:
+          - {p: path, d: "M20 20 L320 180 M20 80 L210 180 M20 140 L95 180 M95 20 L320 140 M210 20 L320 80", tone: accent, sw: 5}
+          - {p: box, x: 60, y: 40, w: 220, h: 120, fill: white, anim: {preset: keys, frames: [[0, 0, 0, 1], [25, 0, 0, 0.4], [90, 0, 0, 0.4], [100, 0, 0, 1]]}}
+          - {p: path, d: "M84 72 h130 M84 96 h100", tone: ink, sw: 11}
+          - {p: box, x: 84, y: 118, w: 80, h: 28, fill: ink}
+
+- id: scrim
+  term: scrim
+  def: A see-through dark (or light) layer between a photo and the text on top of it, so the text stays readable whatever the photo shows.
+  scenario: The white headline looks great on the forest photo and disappears on the snowy one. A soft shadow layer behind the text fixes both.
+  long: Put a half see-through dark fade between the photo and the words, so you can read them on any picture.
+  prompt: '"Add a scrim under the card titles, clear at the top to about 60% black at the bottom, and test it with a white photo."'
+  contrast: "<b>vs modal backdrop:</b> the same kind of layer, but a backdrop dims the whole page to hold attention on a dialog. Many design systems call both a scrim."
+  related: [opacity-vs-alpha, contrast-ratio, modal-dialog]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "white on snow"
+        h: 210
+        els:
+          - p: group
+            keep: true
+            clip: [30, 20, 280, 170]
+            rx: 12
+            els:
+              - {p: path, d: "M30 20 H310 V190 H30 Z", fill: "#b9d6ee", tone: none}
+              - {p: path, d: "M30 130 L110 60 L170 112 L230 50 L310 126 V190 H30 Z", fill: "#eef3f7", tone: none}
+              - {p: path, d: "M54 146 h150 M54 168 h96", tone: white, sw: 13}
+      - kind: scene
+        title: "with a dark layer"
+        h: 210
+        L: 5
+        els:
+          - p: group
+            keep: true
+            clip: [30, 20, 280, 170]
+            rx: 12
+            els:
+              - {p: path, d: "M30 20 H310 V190 H30 Z", fill: "#b9d6ee", tone: none}
+              - {p: path, d: "M30 130 L110 60 L170 112 L230 50 L310 126 V190 H30 Z", fill: "#eef3f7", tone: none}
+              - p: group
+                anim: {preset: fadein, at: 0.12, fade: 12}
+                els:
+                  - {p: path, d: "M30 70 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 74 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 78 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 82 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 86 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 90 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 94 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 98 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 102 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 106 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 110 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 114 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 118 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 122 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 126 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 130 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 134 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 138 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 142 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+                  - {p: path, d: "M30 146 H310 V190 H30 Z", fill: "rgba(12,18,34,.055)", tone: none}
+              - {p: path, d: "M54 146 h150 M54 168 h96", tone: white, sw: 13}
+
+- id: x-height
+  term: x-height
+  def: How tall a font's lowercase letters are, measured on the letter x. At the same font size, a taller one looks bigger and is easier to read when small.
+  scenario: Both labels are set to 12 px, yet one font looks tiny next to the other. Its capitals are the same height, but its small letters are much shorter.
+  long: Choose a font whose small letters are tall compared with its capitals, so it still reads well at small sizes.
+  prompt: '"Suggest three fonts with a large x-height for our 12 px table text, and show them next to the current one."'
+  contrast: "<b>vs cap height:</b> cap height measures the capitals. Center icons on the cap height next to capitals, and on the x-height next to lowercase."
+  related: [baseline, optical-size, type-scale, readability-score]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: line, x: 14, y: 94, x2: 200, y2: 94, tone: muted}
+      - {p: line, x: 14, y: 39.4, x2: 200, y2: 39.4, tone: accent, sw: 2.5, anim: {preset: pulse}}
+      - {p: line, x: 14, y: 21.3, x2: 200, y2: 21.3, tone: muted, dashed: true}
+      - {p: text, x: 20, y: 94, label: "Hxa", tone: ink, size: 100, weight: 600}
+      - {p: path, d: "M208 39 h8 v55 h-8", tone: accent, sw: 2.5}
+      - {p: text, x: 224, y: 71, label: "x-height", tone: accent, size: 13, weight: 700}
+      - {p: text, x: 208, y: 25, label: "capitals", tone: muted, size: 11}
+      - {p: text, x: 20, y: 144, label: "N", tone: ink, size: 28}
+      - {p: text, x: 42, y: 144, label: "ova", tone: ink, size: 28}
+      - {p: text, x: 20, y: 164, label: "tall: easier to read", tone: accent, size: 11}
+      - {p: text, x: 184, y: 144, label: "N", tone: ink, size: 28}
+      - {p: text, x: 206, y: 144, label: "ova", tone: ink, size: 20}
+      - {p: text, x: 184, y: 164, label: "short: looks smaller", tone: muted, size: 11}
+
+- id: baseline
+  term: baseline
+  def: The invisible line that letters sit on. Text of different sizes looks right side by side when it shares this line.
+  scenario: Next to the big price, the small "per month" floats at half height and looks like a mistake. Drop it to where the big digits stand and it looks right.
+  long: Line up the bottoms of the letters, not the middles of the boxes around them.
+  prompt: '"Align the price and ''/month'' on their baseline, not their centers. In flexbox that''s align-items: baseline."'
+  contrast: "<b>vs centering:</b> centering lines up the middles of the boxes. That works for an icon beside text, and looks off for two sizes of text."
+  related: [x-height, vertical-rhythm, alignment, line-height]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "centered"
+        h: 190
+        els:
+          - {p: text, x: 30, y: 128, label: "$49", tone: ink, size: 84, weight: 800}
+          - {p: text, x: 206, y: 108, label: "/month", tone: ink, size: 32, weight: 600}
+      - kind: scene
+        title: "on one line"
+        h: 190
+        L: 4
+        els:
+          - {p: text, x: 30, y: 128, label: "$49", tone: ink, size: 84, weight: 800}
+          - {p: text, x: 206, y: 128, label: "/month", tone: ink, size: 32, weight: 600, anim: {preset: keys, frames: [[0, 0, -20], [20, 0, -20], [35, 0, 0], [95, 0, 0], [100, 0, -20]]}}
+          - {p: line, x: 20, y: 134, x2: 320, y2: 134, tone: accent, sw: 5}
+
+- id: tabular-figures
+  term: tabular figures
+  def: Digits that all take up the same width, so numbers line up in columns and don't jump about when they change.
+  scenario: The timer wobbles left and right every second, because a 1 is narrower than an 8.
+  long: Make every digit equally wide, so the columns line up and a ticking number stays put.
+  prompt: '"Use tabular figures for the timer and every number column: font-variant-numeric: tabular-nums."'
+  contrast: "<b>vs monospace font:</b> monospace makes every character the same width. This changes only the digits and keeps the font you have."
+  related: [alignment, layout-shift, kerning]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "each its own width"
+        h: 200
+        els:
+          - {p: text, x: 40, y: 70, label: "1:11.17", tone: ink, size: 48, weight: 600}
+          - {p: text, x: 40, y: 122, label: "8:08.86", tone: ink, size: 48, weight: 600}
+          - {p: text, x: 40, y: 174, label: "1:41.10", tone: ink, size: 48, weight: 600}
+      - kind: scene
+        title: "all the same width"
+        h: 200
+        L: 4
+        els:
+          - {p: text, x: 55.5, y: 70, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 79.5, y: 70, label: ":", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 103.5, y: 70, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 134.5, y: 70, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 158.5, y: 70, label: ".", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 182.5, y: 70, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 213.5, y: 70, label: "7", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 55.5, y: 122, label: "8", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 79.5, y: 122, label: ":", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 103.5, y: 122, label: "0", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 134.5, y: 122, label: "8", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 158.5, y: 122, label: ".", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 182.5, y: 122, label: "8", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 213.5, y: 122, label: "6", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 55.5, y: 174, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 79.5, y: 174, label: ":", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 103.5, y: 174, label: "4", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 134.5, y: 174, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 158.5, y: 174, label: ".", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 182.5, y: 174, label: "1", tone: ink, size: 48, weight: 600, anchor: middle}
+          - {p: text, x: 213.5, y: 174, label: "0", tone: ink, size: 48, weight: 600, anchor: middle}
+
+- id: variable-font
+  term: variable font
+  def: One font file that holds a whole range of weights or widths, so you can use any value in between instead of loading a file for each.
+  scenario: The page loads five font files, from light to extra bold. One file could replace all five and also give you weight 550.
+  long: Load a single font file that can do every thickness, instead of a separate file for each one.
+  prompt: '"Swap our five font files for one variable font, map the existing weights to it, and compare the total download size."'
+  related: [font-weight, optical-size, compression]
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: text, x: 48, y: 72, label: "a", tone: ink, size: 62, weight: 100, anchor: middle}
+      - {p: text, x: 109, y: 72, label: "a", tone: ink, size: 62, weight: 300, anchor: middle}
+      - {p: text, x: 170, y: 72, label: "a", tone: ink, size: 62, weight: 500, anchor: middle}
+      - {p: text, x: 231, y: 72, label: "a", tone: ink, size: 62, weight: 700, anchor: middle}
+      - {p: text, x: 292, y: 72, label: "a", tone: ink, size: 62, weight: 900, anchor: middle}
+      - {p: line, x: 48, y: 104, x2: 292, y2: 104, tone: line, sw: 5}
+      - {p: dot, x: 48, y: 104, r: 9, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [45, 244, 0], [55, 244, 0], [100, 0, 0]]}}
+      - {p: text, x: 48, y: 130, label: "100", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 292, y: 130, label: "900", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 156, label: "one file, every weight between", tone: accent, size: 12, weight: 700, anchor: middle}
+
+- id: font-fallback
+  term: font fallback
+  def: The next font in the list, used when the first one hasn't loaded or doesn't have the character.
+  scenario: Your brand font has no Polish letters. In Łódź, two of the four letters come out in a different font, and the name looks patched together.
+  long: Name the font to use when ours is missing a letter or hasn't loaded, and choose one that looks close to it.
+  prompt: '"Set a font fallback with matching metrics so nothing shifts when the web font arrives, and check it covers Polish and Greek."'
+  contrast: "<b>vs flash of unstyled content:</b> there, the whole stylesheet is late. Here, the styles are in place and only the font is missing or late."
+  related: [fallback, internationalization, layout-shift, flash-of-unstyled-content]
+  art:
+    kind: flow
+    order: true
+    h: 172
+    nodes:
+      - {id: a, x: 10, y: 44, w: 88, h: 48, label: "brand font", tone: accent, stroke: accent}
+      - {id: b, x: 126, y: 44, w: 88, h: 48, label: "similar\nsystem font"}
+      - {id: c, x: 242, y: 44, w: 88, h: 48, label: "any plain\nfont"}
+    edges:
+      - {from: a, to: b, dots: 1}
+      - {from: b, to: c, dots: 1}
+    notes:
+      - {x: 170, y: 26, text: "tried from left to right", anchor: middle, size: 11}
+      - {x: 54, y: 116, text: "no Ł in here", anchor: middle, size: 11, tone: red, weight: 700}
+      - {x: 170, y: 116, text: "has it: used", anchor: middle, size: 11, tone: green, weight: 700}
+      - {x: 286, y: 116, text: "last resort", anchor: middle, size: 11}
+      - {x: 170, y: 154, text: "font-family: Brand, System, sans-serif", anchor: middle, size: 11}
+
+- id: optical-size
+  term: optical size
+  def: 'Drawing a letter differently for small and large text: sturdier and looser when small, finer and tighter when big.'
+  scenario: The elegant headline font looks lovely at 60 px. Used for the caption at 11 px, its thin strokes almost vanish.
+  long: Use the version of the font that was drawn for small text down here, not the headline version shrunk.
+  prompt: '"Turn on automatic optical sizing for this font, and use the text cut instead of the display cut below 20 px."'
+  contrast: "<b>vs font weight:</b> weight makes text bolder on purpose. This adjusts the drawing so that every size looks like the same weight."
+  related: [x-height, variable-font, optical-alignment, letter-spacing]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "one drawing, shrunk"
+        h: 210
+        els:
+          - {p: text, x: 30, y: 104, label: "Large", tone: ink, size: 92, weight: 200}
+          - {p: text, x: 34, y: 160, label: "and the small caption", tone: ink, size: 23, weight: 200}
+          - {p: text, x: 34, y: 196, label: "too thin to read well", tone: red, size: 20}
+      - kind: scene
+        title: "drawn for each size"
+        h: 210
+        L: 4
+        els:
+          - {p: text, x: 30, y: 104, label: "Large", tone: ink, size: 92, weight: 200}
+          - {p: text, x: 34, y: 160, label: "and the small caption", tone: ink, size: 24, weight: 500, anim: {preset: pulse}}
+          - {p: text, x: 34, y: 196, label: "sturdier when small", tone: accent, size: 20}
+
+- id: faux-bold
+  term: faux bold
+  def: A fake bold the browser makes by thickening the regular letters, because the real bold font was never loaded.
+  scenario: Headings look smeared and slightly blurry. The page asks for weight 700, but only the 400 file is loaded.
+  long: The browser is faking the bold by smearing the normal letters, so load the real bold file.
+  prompt: '"The headings look like faux bold. Check which weights we actually load, add 700, and set font-synthesis: none so this can''t hide again."'
+  contrast: "<b>Same trick, other style:</b> faux italic is the regular letters pushed over at an angle, where a real italic is drawn separately."
+  related: [font-weight, variable-font, font-fallback]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: "smeared by the browser"
+        h: 180
+        els:
+          - {p: text, x: 34, y: 118, label: "Bage", tone: ink, size: 110, weight: 400}
+          - {p: text, x: 38, y: 118, label: "Bage", tone: ink, size: 110, weight: 400, anim: {preset: keys, frames: [[0, -4, 0], [15, -4, 0], [35, 0, 0], [92, 0, 0], [100, -4, 0]], L: 5}}
+          - {p: text, x: 42, y: 118, label: "Bage", tone: ink, size: 110, weight: 400, anim: {preset: keys, frames: [[0, -8, 0], [15, -8, 0], [35, 0, 0], [92, 0, 0], [100, -8, 0]], L: 5}}
+      - kind: scene
+        title: "real bold, drawn bold"
+        h: 180
+        els:
+          - {p: text, x: 30, y: 118, label: "Bage", tone: ink, size: 110, weight: 800}
+
+- id: ragged-vs-justified
+  term: ragged vs justified text
+  def: Ragged text keeps even spaces between words and lets lines end where they end. Justified text stretches the spaces so both edges are straight.
+  scenario: Someone wants the article to have straight edges like a newspaper. In the narrow phone column, wide white gaps open up between the words.
+  long: Leave the right edge uneven, because making it straight stretches the gaps between words and is harder to read.
+  prompt: '"Set body text ragged right (left-aligned), not justified. Our columns are too narrow, and justifying opens rivers of white space."'
+  contrast: "<b>Ragged:</b> even gaps and an uneven edge, safe for screens. <b>Justified:</b> a straight edge, but it needs wide columns and hyphenation to avoid gaps."
+  related: [line-length, alignment, whitespace, widows-and-orphans]
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: scene
+        title: "ragged: even gaps"
+        h: 180
+        els:
+          - {p: path, d: "M40 30 h70 M121 30 h40 M172 30 h52 M40 52 h34 M85 52 h86 M40 74 h96 M147 74 h60 M40 96 h50 M101 96 h30 M142 96 h64 M40 118 h110 M161 118 h44 M40 140 h28 M79 140 h72 M162 140 h58", tone: ink, sw: 9}
+      - kind: scene
+        title: "justified: big holes"
+        h: 180
+        L: 3
+        els:
+          - {p: path, d: "M40 30 h70 M124 30 h40 M178 30 h52 M40 52 h34 M144 52 h86 M40 74 h96 M170 74 h60 M40 96 h50 M113 96 h30 M166 96 h64 M40 118 h110 M186 118 h44 M40 140 h28 M84 140 h72 M172 140 h58", tone: ink, sw: 9}
+          - {p: line, x: 236, y: 20, x2: 236, y2: 150, tone: red, sw: 3, dashed: true, anim: {preset: pulse}}
+
+- id: font-pairing
+  term: font pairing
+  def: Choosing two fonts that work together, usually one with character for headings and a quiet one for reading.
+  scenario: Headings and body text use two fonts that are almost the same. It looks like a mistake, not a choice.
+  long: Use two clearly different fonts with clear jobs, one that gets noticed in headings and one that's easy to read in paragraphs.
+  prompt: '"Suggest three font pairings for a calm finance app. Give the headings some personality, and keep numbers easy to read in the body font."'
+  related: [type-scale, visual-hierarchy, visual-consistency]
+  art:
+    kind: scene
+    h: 176
+    L: 4
+    els:
+      - {p: text, x: 24, y: 58, label: "Slow mornings", tone: ink, size: 34, weight: 800, font: heading}
+      - {p: text, x: 24, y: 88, label: "Good coffee takes time. So does a good", tone: ink, size: 12, weight: 400}
+      - {p: text, x: 24, y: 105, label: "page: two fonts, each with its own job.", tone: ink, size: 12, weight: 400}
+      - {p: path, d: "M284 28 h8 v36 h-8", tone: accent, sw: 2.5}
+      - {p: path, d: "M284 78 h8 v28 h-8", tone: muted, sw: 2.5}
+      - {p: text, x: 24, y: 142, label: "headings: character", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 24, y: 160, label: "body: quiet and easy to read", tone: muted, size: 12, weight: 700}

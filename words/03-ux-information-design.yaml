@@ -450,7 +450,7 @@ words:
   scenario: The current section is highlighted in the sidebar, the page title matches it, and breadcrumbs show the path back.
   long: Give people clear cues about where they are in the app and how to move around, so they never feel lost.
   prompt: '"Improve wayfinding: highlight the active nav item and add a page title."'
-  related: [breadcrumbs, information-scent, information-architecture]
+  related: [breadcrumbs, information-scent, information-architecture, scrollspy]
   art:
     kind: scene
     h: 170
@@ -462,6 +462,73 @@ words:
       - {p: box, x: 50, y: 80, w: 70, h: 18, fill: white, stroke: white, label: Settings, size: 9}
       - {p: text, x: 136, y: 50, label: "You are here: Reports", tone: accent, size: 12}
       - {p: bars, x: 136, y: 64, w: 150, h: 70, n: 4}
+
+- id: sticky-header
+  term: sticky header
+  def: A heading that scrolls with its content until it reaches the top, then stays pinned there while you read on.
+  scenario: Deep in a list of 1,200 words, you have no idea which topic you're in. Its name scrolled away long ago.
+  long: Keep the section's title stuck to the top of the screen for as long as I'm scrolling through that section.
+  prompt: '"Give each topic a sticky header under the search bar, and have the next one push it out. Mind the height when you jump to a word."'
+  contrast: "<b>vs fixed header:</b> a fixed bar is in the same place all the time. A sticky one starts in the flow of the page and only then stays."
+  related: [wayfinding, scrollspy, information-density]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - p: group
+        clip: [90, 18, 160, 140]
+        rx: 8
+        els:
+          - {p: box, x: 90, y: 18, w: 160, h: 140, fill: white, stroke: none}
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [75, 0, -90], [92, 0, -90], [100, 0, 0]], ease: linear}
+            els:
+              - {p: row, x: 98, y: 52, w: 144, h: 26}
+              - {p: row, x: 98, y: 82, w: 144, h: 26}
+              - {p: row, x: 98, y: 112, w: 144, h: 26}
+              - {p: row, x: 98, y: 142, w: 144, h: 26}
+              - {p: row, x: 98, y: 172, w: 144, h: 26}
+              - {p: row, x: 98, y: 202, w: 144, h: 26}
+              - {p: row, x: 98, y: 232, w: 144, h: 26}
+          - {p: path, d: "M90 18 H250 V48 H90 Z", fill: accent, tone: accent}
+          - {p: text, x: 102, y: 38, label: "Security", tone: ink, size: 13, weight: 700}
+      - {p: box, x: 90, y: 18, w: 160, h: 140, fill: none}
+      - {p: text, x: 260, y: 30, label: "stays", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 260, y: 45, label: "pinned", tone: accent, size: 12, weight: 700}
+      - {p: arrow, x: 70, y: 140, x2: 70, y2: 70, tone: muted}
+
+- id: scrollspy
+  term: scrollspy
+  def: A menu that highlights the section you're currently looking at and updates as you scroll.
+  scenario: You scroll through a long guide. In the side menu, the highlight moves from "Install" to "Set up" to "Deploy" as you go.
+  long: As I scroll the page, keep marking in the side menu which section I'm in.
+  prompt: '"Add scrollspy to the table of contents: highlight the section at the top of the screen, and keep the active link visible in the menu."'
+  contrast: "<b>vs sticky header:</b> a sticky header pins the title of the section you're in. This marks it in a separate menu that shows all the others too."
+  related: [sticky-header, wayfinding, scroll-into-view]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: box, x: 20, y: 16, w: 300, h: 144, fill: white}
+      - {p: line, x: 118, y: 16, x2: 118, y2: 160, tone: line}
+      - {p: box, x: 28, y: 28, w: 82, h: 28, fill: accent, stroke: accent, anim: {preset: keys, frames: [[0, 0, 0], [25, 0, 0], [33, 0, 40], [58, 0, 40], [66, 0, 80], [94, 0, 80], [100, 0, 0]]}}
+      - {p: text, x: 69, y: 46, label: "Install", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 69, y: 86, label: "Set up", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 69, y: 126, label: "Deploy", tone: ink, size: 12, anchor: middle}
+      - p: group
+        clip: [122, 20, 194, 136]
+        els:
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [33, 0, -120], [53, 0, -120], [66, 0, -240], [94, 0, -240], [100, 0, 0]]}
+            els:
+              - {p: text, x: 134, y: 48, label: "Install", tone: accent, size: 17, weight: 800}
+              - {p: bars, x: 134, y: 62, w: 170, h: 70, n: 5}
+              - {p: text, x: 134, y: 168, label: "Set up", tone: accent, size: 17, weight: 800}
+              - {p: bars, x: 134, y: 182, w: 170, h: 70, n: 5}
+              - {p: text, x: 134, y: 288, label: "Deploy", tone: accent, size: 17, weight: 800}
+              - {p: bars, x: 134, y: 302, w: 170, h: 70, n: 5}
 
 - id: breadcrumbs
   term: breadcrumbs
@@ -689,6 +756,51 @@ words:
       - {p: row, x: 208, y: 72, w: 94, h: 26, avatar: accent, fill: accent, anim: {preset: pulse}}
       - {p: row, x: 208, y: 104, w: 94, h: 26}
       - {p: text, x: 255, y: 150, label: "invoice #1042", tone: accent, anchor: middle, size: 10}
+
+- id: incremental-search
+  term: incremental search (search as you type)
+  def: Search that updates its results with every letter, so you can stop typing as soon as you see what you want.
+  scenario: You type "h", then "hu", then "hun". The list shrinks each time, and three letters are enough to find "hunk".
+  long: Start showing results from the first letter and keep narrowing them, without making me press Enter.
+  prompt: '"Make the library use incremental search: update on every keystroke, match inside words too, and highlight the letters that matched."'
+  contrast: "<b>vs autocomplete:</b> autocomplete suggests how to finish what you're typing. This shows the actual results."
+  related: [debounce, immediate-feedback, information-scent]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: field, x: 80, y: 14, w: 180, h: 30, fill: white, stroke: accent}
+      - {p: text, x: 94, y: 34, label: "h", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 104, y: 34, label: "u", tone: ink, size: 15, weight: 700, anim: {preset: fadein, at: 0.22}}
+      - {p: text, x: 114, y: 34, label: "n", tone: ink, size: 15, weight: 700, anim: {preset: fadein, at: 0.45}}
+      - {p: box, x: 80, y: 52, w: 180, h: 24, fill: accent, stroke: accent, label: "hunk"}
+      - {p: box, x: 80, y: 80, w: 180, h: 24, fill: accent, stroke: accent, label: "chunking"}
+      - {p: box, x: 80, y: 108, w: 180, h: 24, stroke: muted, label: "hub", anim: {preset: fadeout, at: 0.45}}
+      - {p: box, x: 80, y: 136, w: 180, h: 24, stroke: muted, label: "heading", anim: {preset: fadeout, at: 0.22}}
+
+- id: list-detail-layout
+  term: list-detail layout (master-detail)
+  def: A list on one side and the selected item in full on the other, so you can go through items without leaving the page.
+  scenario: Your mail app shows all messages on the left and the open one on the right. You read ten in a row without pressing Back once.
+  long: Show the list on the left, and open whatever I pick on the right, without going to a new page.
+  prompt: '"Use a list-detail layout on wide screens, and on phones open the detail as its own screen with a way back to the same spot."'
+  related: [information-density, breakpoint, scroll-restoration]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: window, x: 24, y: 10, w: 292, h: 154}
+      - {p: line, x: 136, y: 26, x2: 136, y2: 164, tone: line}
+      - {p: box, x: 30, y: 34, w: 100, h: 28, fill: accent, stroke: accent, anim: {preset: keys, frames: [[0, 0, 0], [28, 0, 0], [33, 0, 32], [61, 0, 32], [66, 0, 64], [94, 0, 64], [100, 0, 0]]}}
+      - {p: text, x: 80, y: 52, label: "Ana", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 80, y: 84, label: "Ben", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 80, y: 116, label: "Chi", tone: ink, size: 12, anchor: middle}
+      - {p: bars, x: 152, y: 72, w: 146, h: 74, n: 5}
+      - {p: text, x: 152, y: 56, label: "Ana", tone: accent, size: 18, weight: 800, anim: {preset: keys, ease: step-end, frames: [[0, 0, 0, 1], [33, 0, 0, 0], [98, 0, 0, 1], [100, 0, 0, 1]]}}
+      - {p: text, x: 152, y: 56, label: "Ben", tone: accent, size: 18, weight: 800, anim: {preset: keys, ease: step-end, frames: [[0, 0, 0, 0], [33, 0, 0, 1], [66, 0, 0, 0], [100, 0, 0, 0]]}}
+      - {p: text, x: 152, y: 56, label: "Chi", tone: accent, size: 18, weight: 800, anim: {preset: keys, ease: step-end, frames: [[0, 0, 0, 0], [66, 0, 0, 1], [98, 0, 0, 0], [100, 0, 0, 0]]}}
 
 - id: inline-editing
   term: inline editing
