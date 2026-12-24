@@ -323,6 +323,7 @@ def pulled(page, size):
 
 def surprise(page, size):
     page.click("#l-tools [data-lucky]")
+    landed(page)  # the topic at the side is marked when the slide ends, which takes longer on a busy computer
     settle(page)
     yield from word(page, size)
 
