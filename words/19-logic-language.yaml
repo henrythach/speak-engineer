@@ -128,12 +128,11 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
     els:
       - {p: chip, x: 14, y: 40, w: 110, h: 34, label: user exists, size: 12}
       - {p: text, x: 140, y: 62, label: "&&", tone: ink, anchor: middle, size: 16, weight: 800}
-      - {p: chip, x: 160, y: 40, w: 166, h: 34, label: user.isAdmin(), size: 12, dashed: true, anim: {preset: fadeout, at: 0.3}}
-      - {p: cross, x: 69, y: 98, anim: {preset: pop}}
+      - {p: chip, x: 160, y: 40, w: 166, h: 34, label: user.isAdmin(), size: 12, dashed: true, fill: muted, stroke: muted, text_tone: muted}
+      - {p: cross, x: 69, y: 98}
       - {p: text, x: 69, y: 128, label: "false → stop", tone: red, anchor: middle, size: 11}
       - {p: text, x: 243, y: 104, label: never runs, tone: muted, anchor: middle, size: 12}
       - {p: text, x: 243, y: 120, label: (no null crash), anchor: middle, size: 10}
@@ -249,18 +248,20 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
     els:
-      - {p: box, x: 20, y: 40, w: 300, h: 50, fill: none, stroke: ink}
-      - {p: box, x: 20, y: 40, w: 75, h: 50, fill: accent, stroke: ink, label: free, anim: {preset: fadein, at: 0.0}}
-      - {p: box, x: 95, y: 40, w: 75, h: 50, fill: white, stroke: ink, label: trial, anim: {preset: fadein, at: 0.15}}
-      - {p: box, x: 170, y: 40, w: 75, h: 50, fill: accent, stroke: ink, label: paid, anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 245, y: 40, w: 75, h: 50, fill: white, stroke: ink, label: churned, anim: {preset: fadein, at: 0.45}}
+      - {p: box, x: 20, y: 40, w: 300, h: 50, fill: white, stroke: none}
+      - {p: path, d: "M95 40 L28 40 Q20 40 20 48 L20 82 Q20 90 28 90 L95 90 Z M170 40 L245 40 L245 90 L170 90 Z", fill: accent, tone: none, sw: 0}
       - {p: text, x: 20, y: 26, label: all users, tone: ink, size: 11, weight: 700}
       - {p: text, x: 20, y: 118, label: "no overlaps", tone: green, size: 11, weight: 700}
       - {p: check, x: 104, y: 114, r: 8, tone: green}
       - {p: text, x: 180, y: 118, label: "no gaps", tone: green, size: 11, weight: 700}
       - {p: check, x: 240, y: 114, r: 8, tone: green}
+      - {p: path, d: "M95 40 L95 90 M170 40 L170 90 M245 40 L245 90", tone: ink, sw: 1.8}
+      - {p: box, x: 20, y: 40, w: 300, h: 50, fill: none, stroke: ink}
+      - {p: text, x: 57, y: 69, label: "free", tone: ink, size: 11, anchor: middle, weight: 600}
+      - {p: text, x: 132, y: 69, label: "trial", tone: ink, size: 11, anchor: middle, weight: 600}
+      - {p: text, x: 207, y: 69, label: "paid", tone: ink, size: 11, anchor: middle, weight: 600}
+      - {p: text, x: 282, y: 69, label: "churned", tone: ink, size: 11, anchor: middle, weight: 600}
 
 - id: edge-case
   term: edge case
@@ -453,19 +454,18 @@ words:
   art:
     kind: scene
     h: 170
-    L: 3
     els:
       - {p: text, x: 20, y: 24, label: "WHERE age > 30", tone: ink, size: 13, weight: 700}
       - {p: box, x: 20, y: 38, w: 90, h: 30, fill: white, stroke: ink, label: "45", size: 12}
       - {p: box, x: 20, y: 78, w: 90, h: 30, fill: white, stroke: ink, label: "20", size: 12}
-      - {p: box, x: 20, y: 118, w: 90, h: 30, fill: muted, stroke: muted, label: "NULL", size: 12, anim: {preset: fadeout, at: 0.5}}
+      - {p: box, x: 20, y: 118, w: 90, h: 30, fill: muted, stroke: muted, label: "NULL", size: 12}
       - {p: text, x: 130, y: 58, label: "true", tone: green, size: 12, weight: 700}
       - {p: text, x: 130, y: 98, label: "false", tone: red, size: 12, weight: 700}
       - {p: text, x: 130, y: 138, label: "unknown", tone: muted, size: 12, weight: 700}
       - {p: check, x: 220, y: 53, tone: green}
       - {p: text, x: 236, y: 57, label: kept, tone: ink, size: 11}
       - {p: text, x: 210, y: 98, label: dropped, tone: ink, size: 11}
-      - {p: text, x: 210, y: 138, label: silently dropped, tone: red, size: 11, weight: 700, anim: {preset: pulse}}
+      - {p: text, x: 210, y: 138, label: silently dropped, tone: red, size: 11, weight: 700}
 
 - id: monotonic
   term: monotonic

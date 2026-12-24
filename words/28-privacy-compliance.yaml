@@ -17,13 +17,14 @@ words:
     els:
       - {p: box, x: 16, y: 16, w: 170, h: 150, fill: white, stroke: line}
       - {p: text, x: 28, y: 36, label: user record, size: 11, tone: muted}
-      - {p: chip, x: 28, y: 46, w: 110, h: 22, fill: accent, stroke: accent, label: name, size: 11, anim: {preset: fadein, at: 0.05}}
-      - {p: chip, x: 28, y: 74, w: 110, h: 22, fill: accent, stroke: accent, label: email, size: 11, anim: {preset: fadein, at: 0.15}}
-      - {p: chip, x: 28, y: 102, w: 110, h: 22, fill: accent, stroke: accent, label: IP address, size: 11, anim: {preset: fadein, at: 0.25}}
-      - {p: chip, x: 28, y: 130, w: 110, h: 22, fill: accent, stroke: accent, label: device id, size: 11, anim: {preset: fadein, at: 0.35}}
-      - {p: arrow, x: 196, y: 90, x2: 262, y2: 90, tone: accent, anim: {preset: fadein, at: 0.45}}
-      - {p: person, x: 292, y: 64, tone: ink}
-      - {p: text, x: 292, y: 130, label: one real person, size: 11, tone: ink, anchor: middle}
+      - {p: chip, x: 28, y: 46, w: 110, h: 22, fill: accent, stroke: accent, label: name, size: 11}
+      - {p: chip, x: 28, y: 74, w: 110, h: 22, fill: accent, stroke: accent, label: email, size: 11}
+      - {p: chip, x: 28, y: 102, w: 110, h: 22, fill: accent, stroke: accent, label: IP address, size: 11}
+      - {p: chip, x: 28, y: 130, w: 110, h: 22, fill: accent, stroke: accent, label: device id, size: 11}
+      - {p: arrow, x: 196, y: 90, x2: 262, y2: 90, tone: accent}
+      - {p: person, x: 286, y: 64, tone: ink}
+      - {p: text, x: 286, y: 130, label: one real person, size: 11, tone: ink, anchor: middle}
+      - {p: dot, x: 198, y: 90, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [12, 0, 0, 1], [55, 56, 0, 1], [88, 56, 0, 1], [95, 56, 0, 0], [100, 0, 0, 0]]}}
 
 - id: sensitive-data
   term: sensitive data
@@ -426,16 +427,21 @@ words:
   related: [data-tokenization, log-redaction, need-to-know]
   art:
     kind: scene
-    h: 160
-    L: 3
+    h: 152
     els:
-      - {p: field, x: 40, y: 30, w: 260, h: 36, label: "", size: 14}
-      - {p: text, x: 52, y: 53, label: 4111 1111 1111 4242, size: 14, tone: red, anim: {preset: fadeout, at: 0.35}}
-      - {p: text, x: 52, y: 53, label: "•••• •••• •••• 4242", size: 14, tone: ink, anim: {preset: fadein, at: 0.4}}
-      - {p: field, x: 40, y: 88, w: 260, h: 36, label: "", size: 14}
-      - {p: text, x: 52, y: 111, label: "jane@example.com", size: 14, tone: red, anim: {preset: fadeout, at: 0.35}}
-      - {p: text, x: 52, y: 111, label: "j•••@example.com", size: 14, tone: ink, anim: {preset: fadein, at: 0.4}}
-      - {p: text, x: 170, y: 148, label: "usable, but the secret part is hidden", size: 10, tone: accent, anchor: middle}
+      - {p: text, x: 12, y: 24, label: "stored", tone: red, size: 11, anchor: start, weight: 600}
+      - {p: text, x: 182, y: 24, label: "shown on screen", tone: accent, size: 11, anchor: start, weight: 600}
+      - {p: field, x: 12, y: 34, w: 146, h: 34}
+      - {p: text, x: 20, y: 55.5, label: "4111 1111 1111 4242", tone: red, size: 12, anchor: start, weight: 600}
+      - {p: field, x: 182, y: 34, w: 146, h: 34}
+      - {p: text, x: 190, y: 55.5, label: "•••• •••• •••• 4242", tone: ink, size: 12, anchor: start, weight: 600}
+      - {p: arrow, x: 162, y: 51, x2: 178, y2: 51, tone: muted}
+      - {p: field, x: 12, y: 80, w: 146, h: 34}
+      - {p: text, x: 20, y: 101.5, label: "jane@example.com", tone: red, size: 12, anchor: start, weight: 600}
+      - {p: field, x: 182, y: 80, w: 146, h: 34}
+      - {p: text, x: 190, y: 101.5, label: "j•••@example.com", tone: ink, size: 12, anchor: start, weight: 600}
+      - {p: arrow, x: 162, y: 97, x2: 178, y2: 97, tone: muted}
+      - {p: text, x: 170, y: 140, label: "usable, but the secret part is hidden", tone: accent, size: 10.5, anchor: middle, weight: 600}
 
 - id: log-redaction
   term: log redaction
@@ -498,12 +504,11 @@ words:
   art:
     kind: scene
     h: 190
-    L: 4
     els:
-      - {p: group, anim: {preset: fadein, at: 0.05}, els: [{p: chip, x: 20, y: 14, w: 300, h: 34, fill: white, stroke: line, label: Public, size: 13}, {p: doc, x: 36, y: 20, w: 18, h: 22, tone: muted}]}
-      - {p: group, anim: {preset: fadein, at: 0.18}, els: [{p: chip, x: 20, y: 56, w: 300, h: 34, fill: accent, stroke: accent, label: Internal, size: 13}]}
-      - {p: group, anim: {preset: fadein, at: 0.31}, els: [{p: chip, x: 20, y: 98, w: 300, h: 34, fill: "#bfd2fb", stroke: accent, label: Confidential, size: 13}]}
-      - {p: group, anim: {preset: fadein, at: 0.44}, els: [{p: chip, x: 20, y: 140, w: 300, h: 34, fill: red, stroke: red, label: Restricted, size: 13}, {p: lock, x: 290, y: 153, tone: red}, {p: doc, x: 36, y: 146, w: 18, h: 22, tone: red}]}
+      - {p: group, els: [{p: chip, x: 20, y: 14, w: 300, h: 34, fill: white, stroke: line, label: Public, size: 13}, {p: doc, x: 36, y: 20, w: 18, h: 22, tone: muted}]}
+      - {p: group, els: [{p: chip, x: 20, y: 56, w: 300, h: 34, fill: accent, stroke: accent, label: Internal, size: 13}]}
+      - {p: group, els: [{p: chip, x: 20, y: 98, w: 300, h: 34, fill: "#bfd2fb", stroke: accent, label: Confidential, size: 13}]}
+      - {p: group, els: [{p: chip, x: 20, y: 140, w: 300, h: 34, fill: red, stroke: red, label: Restricted, size: 13}, {p: lock, x: 290, y: 153, tone: red}, {p: doc, x: 36, y: 146, w: 18, h: 22, tone: red}]}
 
 - id: data-residency
   term: data residency
@@ -752,23 +757,22 @@ words:
   art:
     kind: scene
     h: 190
-    L: 3
     els:
       - {p: box, x: 10, y: 10, w: 320, h: 170, fill: white, stroke: line}
       - {p: text, x: 22, y: 32, label: where, size: 10, tone: muted, weight: 700}
       - {p: text, x: 120, y: 32, label: what, size: 10, tone: muted, weight: 700}
       - {p: text, x: 220, y: 32, label: why · how long, size: 10, tone: muted, weight: 700}
       - {p: line, x: 18, y: 40, x2: 322, y2: 40, tone: line}
-      - {p: text, x: 22, y: 64, label: users DB, size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
-      - {p: text, x: 120, y: 64, label: "name, email", size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
-      - {p: text, x: 220, y: 64, label: "account · 2 yr", size: 11, tone: ink, anim: {preset: fadein, at: 0.05}}
-      - {p: text, x: 22, y: 98, label: logs, size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
-      - {p: text, x: 120, y: 98, label: IP address, size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
-      - {p: text, x: 220, y: 98, label: "security · 30 d", size: 11, tone: ink, anim: {preset: fadein, at: 0.2}}
-      - {p: text, x: 22, y: 132, label: email vendor, size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
-      - {p: text, x: 120, y: 132, label: email, size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
-      - {p: text, x: 220, y: 132, label: "receipts · 1 yr", size: 11, tone: ink, anim: {preset: fadein, at: 0.35}}
-      - {p: text, x: 22, y: 166, label: "old bucket?", size: 11, tone: red, anim: {preset: blink}}
+      - {p: text, x: 22, y: 64, label: users DB, size: 11, tone: ink}
+      - {p: text, x: 120, y: 64, label: "name, email", size: 11, tone: ink}
+      - {p: text, x: 220, y: 64, label: "account · 2 yr", size: 11, tone: ink}
+      - {p: text, x: 22, y: 98, label: logs, size: 11, tone: ink}
+      - {p: text, x: 120, y: 98, label: IP address, size: 11, tone: ink}
+      - {p: text, x: 220, y: 98, label: "security · 30 d", size: 11, tone: ink}
+      - {p: text, x: 22, y: 132, label: email vendor, size: 11, tone: ink}
+      - {p: text, x: 120, y: 132, label: email, size: 11, tone: ink}
+      - {p: text, x: 220, y: 132, label: "receipts · 1 yr", size: 11, tone: ink}
+      - {p: text, x: 22, y: 166, label: "old bucket?", size: 11, tone: red}
 
 - id: privacy-impact-assessment
   term: privacy impact assessment

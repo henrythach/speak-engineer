@@ -542,14 +542,17 @@ words:
   alt: A tiny class fades out and its one field moves into the class that used it
   art:
     kind: flow
-    h: 150
-    pace: 1.6
+    h: 156
     nodes:
-      - {id: a, label: "Shipment\nid, weight", x: 14, y: 46, w: 120, h: 56}
-      - {id: t, label: "TrackingInfo\ntrackingNo", x: 200, y: 50, w: 126, h: 50, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.55}}
-      - {id: c, label: "Shipment\nid, weight\ntrackingNo", x: 14, y: 40, w: 120, h: 68, tone: accent, stroke: accent, anim: {preset: fadein, at: 0.55}}
+      - {id: a, label: "Shipment\nid, weight", x: 14, y: 34, w: 118, h: 44}
+      - {id: t, label: "TrackingInfo\ntrackingNo", x: 14, y: 98, w: 118, h: 44, dashed: true, stroke: muted}
+      - {id: c, label: "Shipment\nid, weight\ntrackingNo", x: 208, y: 54, w: 118, h: 68, tone: accent, stroke: accent}
     edges:
-      - {from: t, to: c, dots: 1, step: 1, anim: {preset: fadeout, at: 0.55}}
+      - {from: a, to: c, dots: 1, dur: 3}
+      - {from: t, to: c, dots: 1, dur: 3}
+    notes:
+      - {x: 14, y: 22, text: before, size: 11, weight: 700}
+      - {x: 208, y: 22, text: after, size: 11, weight: 700, tone: accent}
 
 - id: hide-delegate
   term: hide delegate

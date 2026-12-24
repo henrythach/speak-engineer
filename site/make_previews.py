@@ -26,10 +26,11 @@ JOBS = min(4, os.cpu_count() or 1)
 AT = {
     # a story told in steps: show the end of it
     "binary-search": .85, "bloom-filter": .85, "breadth-first-search": .42, "cascading-failure": .85, "depth-first-search": .42, "hash-map": .85,
-    "linked-list": .85, "list-detail-layout": .45, "slots": .85, "trie": .45, "two-pointers": .85, "user-interview": .85,
+    "linked-list": .85, "list-detail-layout": .45, "slots": .85, "trie": .45, "two-pointers": .85,
     # one of two states is the word
-    "active-state": .5, "confirmshaming": .2, "pagination": .2, "rubber-banding": .35,
+    "active-state": .5, "pagination": .2, "rubber-banding": .35,
     # things that move: where they are furthest apart
+    "big-o-notation": .7,
     "anticipation": .25, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,
     "ease-in": .4, "ease-out": .35, "easing-curve": .2, "fill-mode": .7, "first-mover-advantage": .35, "follow-through": .25, "frame-rate": .45,
     "interruptible-animation": .35, "iterator-pattern": .35, "jank": .45, "keyframe": .25, "knockback": .35, "lerp": .2, "livelock": .25,
