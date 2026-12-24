@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import make_site  # noqa: E402  (also puts lib/ on the path)
 import art  # noqa: E402
+import logo  # noqa: E402
 
 W, H = 1200, 630
 JOBS = min(4, os.cpu_count() or 1)
@@ -103,7 +104,7 @@ body{{width:{W}px;height:{H}px;padding:32px;display:flex;flex-direction:column;g
 h1{{font:800 88px/1 Bricolage;letter-spacing:-.015em;text-wrap:balance}}
 h1.long{{font-size:58px}}
 p{{font-weight:500;font-size:34px;line-height:1.2;margin-top:4px;color:#dbe6fd}}
-.logo{{flex:none;width:84px;height:84px;border-radius:20px;background:#fff;color:#1d4ed8;font:800 44px/84px Bricolage;text-align:center}}"""
+.logo{{flex:none;width:104px;height:104px;margin:-10px 0}}"""
 
 
 def body(word):
@@ -111,7 +112,7 @@ def body(word):
     term, extra = re.fullmatch(r"(.*?)(?: \((.*)\))?", word["term"]).groups()
     long = ' class="long"' if len(term) > 24 else ""
     return (f'<div class="pic">{word["svg"]}</div><div class="word"><div><h1{long}>{html.escape(term)}</h1>'
-            f'{f"<p>{html.escape(extra)}</p>" if extra else ""}</div><span class="logo">Se</span></div>')
+            f'{f"<p>{html.escape(extra)}</p>" if extra else ""}</div><svg class="logo" viewBox="0 0 64 64">{logo.mark("#1d4ed8")}</svg></div>')
 
 
 def draw(job):
