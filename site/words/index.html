@@ -22,7 +22,8 @@ __LIBRARY_CSS__
 <h1 class="sr">__N_WORDS__ words for engineers, drawn and explained</h1>
 <header id="l-tools">
   <a class="logo" href="../" aria-label="Speak Engineer, front page"><img src="../favicon.svg" alt="" width="36" height="36"><span>Speak Engineer</span></a>
-  <div class="find"><label class="sr" for="l-q">Search words</label><input id="l-q" type="search" placeholder="Search" autocomplete="off" enterkeyhint="go"><button type="button" class="wipe" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></svg></button></div>
+  <!-- Safari ignores autocomplete="off" and guesses what a box is for. The name and the form tell it this is a search, so it doesn't offer your contacts. -->
+  <form class="find" role="search" onsubmit="return false"><label class="sr" for="l-q">Search words</label><input id="l-q" name="search" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" writingsuggestions="false" enterkeyhint="go"><button type="button" class="wipe" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></svg></button></form>
   <label class="jump"><span class="sr">Jump to</span><select id="l-jump"></select></label>
   <!-- On a phone this is the bar at the bottom. -->
   <div class="acts">
