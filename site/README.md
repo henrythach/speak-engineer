@@ -1,15 +1,16 @@
 # Speak Engineer site
 
-Two pages, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
+Two pages, and one more for each word, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
 
 - **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
-- **Word library** (`words/index.html`): every word on one page. `words/#debounce` opens a word and `words/#topic-security` goes to a topic, so both can be shared. "Surprise me", or the R key, opens a random word. On a phone or tablet it is also between Previous and Next under an open word, and Previous then leads back to that word. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a desktop the list slides to the open word's card when it is out of sight, also on Back and Forward (`reveal` in `library.js`). On a phone, pulling a word down from its top closes it, like the X.
+- **Word library** (`words/index.html`): every word on one page. `words/debounce/` opens a word and `words/#topic-security` goes to a topic, so both can be shared. Older links such as `words/#debounce` still work. "Surprise me", or the R key, opens a random word. On a phone or tablet it is also between Previous and Next under an open word, and Previous then leads back to that word. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a desktop the list slides to the open word's card when it is out of sight, also on Back and Forward (`reveal` in `library.js`). On a phone, pulling a word down from its top closes it, like the X.
 
 The library is laid out like an app: one bar with search, no header and no footer. On a phone the toggles and Surprise me are in a second bar at the bottom. The logo leads to the front page. The Anki deck, GitHub and the word count are under the topics, or behind the info button on a phone (`#l-about`). The X in the search box clears it, puts the list back where it was and keeps the cursor there.
 
 | File | What it is |
 | --- | --- |
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
+| `make_previews.py` | Draws the link-preview picture of every word. See "A page for each word" below. |
 | `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
@@ -18,9 +19,24 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `make_icons.py`, `icons/` | The home screen icons, and the script that draws them. |
 | `check_app.py` | Checks the home screen app: offline, and never an old version. |
 | `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
-| `og.png` | Link-preview image (1200×630). Re-shoot it if the headline or the line under it changes. |
+| `og.png` | Link-preview image (1200×630) of the front page and the library. Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text), `art/<topic>.json` (illustrations, loaded only for topics on screen) and `wall.json` (the wall behind the headline).
+
+## A page for each word
+
+`words/debounce/index.html` is the library with that word already open. Browsers never send what comes after a `#`, so only a page of its own can give a word its own preview in Slack, and its own result in a search engine.
+
+- **It is one app.** Going from word to word changes the address without loading a page. The address bar and the `canonical` link, which an iPhone's Share button uses, always hold the link of the open word.
+- **The word is in the page itself**, so it shows before any script and search engines can read it. `entry` and `word_page` in `make_site.py` and `entry` and `open` in `library.js` write the same HTML: change them together. `check.py` fails when they differ.
+- **`sitemap.xml`** lists every page.
+- **The pictures** (`previews/debounce.png`) are drawn when the site is deployed, not by `make_site.py`. They show the illustration without motion. When that puts words on top of each other, the script picks a clearer moment by itself; `AT` in `make_previews.py` sets the moment by hand. After adding or changing words, draw theirs and look at them:
+
+```bash
+python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute
+```
+
+Chats keep a preview for a while after they first see a link, so a changed picture shows up later there.
 
 ## Speed
 
@@ -38,7 +54,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 
 - Write plain names in the source (`library.js`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
 - Don't use `words.json?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
-- The two HTML pages, `og.png`, `manifest.webmanifest` and `sw.js` keep their names, so they can still be up to 10 minutes old.
+- The HTML pages, `og.png`, `sitemap.xml`, `previews/`, `manifest.webmanifest` and `sw.js` keep their names, so they can still be up to 10 minutes old.
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, so a new topic needs no setup.
 
@@ -56,6 +72,7 @@ The site can be added to a phone's home screen (iPhone: Share, then Add to Home 
 - **A normal browser tab gets none of this.** `app.js`, and the offline copy it starts (`sw.js`), only load when the page was opened from the home screen.
 - **Never an old page while there is a connection.** Pages always come from the internet, and the saved copy is used only when that fails. An app left open checks for a new version when you come back to it after a minute.
 - **Saved as a whole.** Each build has its own copy of everything, about 1 MB to download, and replaces the last one only when it is complete.
+- **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.
 - **Don't delete `sw.js` to turn this off.** Installed apps would keep the last one. Publish one that deletes the `se-` caches and unregisters itself.
 - **Never change `id` in `manifest()`** in `make_site.py`. It is how phones know the app.
 

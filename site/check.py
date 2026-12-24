@@ -215,6 +215,58 @@ def word(page, size):
         yield "the topic marked at the side is not the open word's"
 
 
+def own_page(page, size):
+    """The page of a word shows the same before library.js arrives as after. Otherwise it jumps while it opens."""
+    parts = "[...document.querySelectorAll('dialog[open] .bar span, dialog[open] .entry, dialog[open] .turn, #l-pane .entry')].filter(e => e.checkVisibility()).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.replace(/\\s+/g, ' ').replace(/> </g, '><').trim(), ...[r.x, r.y, r.width, r.height].map(Math.round)].join('|'); })"
+    after = page.evaluate(parts)
+    page.route("**/library.*.js", lambda r: r.abort())
+    page.reload()
+    page.wait_for_function("document.fonts.status === 'loaded' && document.querySelector('.entry .pic svg')")
+    page.wait_for_timeout(300)
+    yield from page.evaluate(WORD, size == "Phone")
+    before = page.evaluate(parts)
+    squash = lambda l: [x.replace(" ", "") for x in l]
+    if squash(before) != squash(after):
+        yield f"the page of a word jumps while it opens: {before} becomes {after}"
+    page.unroute("**/library.*.js")
+    page.reload()
+
+
+def old_link(page, size):
+    """Links from before each word had a page of its own still open the word, and turn into its new address."""
+    yield from word(page, size)
+    if page.evaluate("location.pathname + location.hash") != "/words/debounce/":
+        yield f"the old link did not turn into the new address: {page.url}"
+
+
+def links(page, size):
+    """The address follows the word that is open, together with what the Share button sends. The links that came with the page keep leading to the right place."""
+    for want in ("throttle", "input-buffering"):
+        page.locator(f"{'#l-pane' if size == 'Desktop' else 'dialog[open]'} .entry a[href$='/{want}/'], dialog[open] .turn a[href$='/{want}/']").first.click()
+        settle(page)
+        now = page.evaluate("[location.pathname, new URL(document.querySelector('link[rel=canonical]').href).pathname.slice(-want.length - 2), document.title].join()".replace("want", f"'{want}'"))
+        if not now.startswith(f"/words/{want}/,/{want}/,"):
+            yield f"after a click on {want}, the page is at {now}"
+        page.go_back()
+        settle(page)
+        if page.evaluate("location.pathname") != "/words/debounce/":
+            yield f"Back from {want} leads to {page.url}"
+    page.reload()
+    settle(page)
+    yield from word(page, size)
+    if page.evaluate("new URL(document.querySelector('#l-tools .logo').href).pathname") != "/":
+        yield "the logo does not lead to the front page"
+
+
+def to_topic(page, size):
+    """The topic above an open word leads to that topic in the list."""
+    page.locator(".in-topic a").first.click()
+    settle(page)
+    landed(page)
+    if page.evaluate("location.pathname + location.hash") != "/words/#topic-interaction-game-feel" or page.locator("dialog[open]").count():
+        yield f"the link to the topic leads to {page.url}"
+
+
 def next_word(page, size):
     page.locator("dialog[open] [data-turn='1']").click()
     settle(page)
@@ -230,7 +282,7 @@ def closed(page, size):
     page.evaluate("window.steps = history.length")
     page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
     page.wait_for_function("!document.querySelector('#l-word').open")
-    if page.evaluate("[location.hash, scrollY, history.length - steps].join()") != ",1500,1":
+    if page.evaluate("[location.pathname, scrollY, history.length - steps].join()") != "/words/,1500,1":
         yield "closing a word does not bring back the list as it was"
 
 
@@ -242,7 +294,7 @@ PULL = """async by => { const at = document.querySelector("dialog .scen"), tick 
 
 def pulled(page, size):
     """A short pull springs back, a pull inside a scrolled word does nothing, and a long pull from the top closes it."""
-    still_open = "document.querySelector('#l-word').open && !location.hash.indexOf('#debounce')"
+    still_open = "document.querySelector('#l-word').open && location.pathname === '/words/debounce/'"
     page.evaluate(PULL, 60)
     settle(page)
     if not page.evaluate(still_open) or page.evaluate("document.querySelector('#l-word').getBoundingClientRect().top"):
@@ -255,7 +307,7 @@ def pulled(page, size):
     page.evaluate("document.querySelector('#l-word').scrollTop = 0")
     page.evaluate(PULL, 240)
     settle(page)
-    if page.evaluate("document.querySelector('#l-word').open || location.hash"):
+    if page.evaluate("document.querySelector('#l-word').open || location.pathname !== '/words/'"):
         yield "a long pull does not close the word"
 
 
@@ -288,7 +340,7 @@ def follows(page, size):
         if home is not None:
             if abs(page.evaluate("scrollY") - home) > 1:
                 yield f"{what}: the list is at {page.evaluate('scrollY'):.0f}px and was at {home}px"
-        elif not card or not card["seen"] or card["id"] != page.evaluate("location.hash.slice(1)"):
+        elif not card or not card["seen"] or card["id"] != page.evaluate("location.pathname.split('/')[2]"):
             yield f"{what}: the word's card is not on screen: {card}"
     press = lambda: page.click("#l-tools [data-lucky]")
     page.evaluate("scrollTo(0, 1500)")
@@ -305,7 +357,7 @@ def follows(page, size):
 
 def surprise_from_word(page, size):
     """Surprise me sits in the middle under an open word, a second tap in the same place gives another word, and Previous leads back to where you were."""
-    at = lambda: page.evaluate("location.hash")
+    at = lambda: page.evaluate("location.pathname")
     b, bar = page.locator("dialog[open] [data-lucky]").bounding_box(), page.locator("dialog[open] .turn").bounding_box()
     x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
     if abs(x - bar["x"] - bar["width"] / 2) > 1:
@@ -331,14 +383,18 @@ def surprise_from_word(page, size):
 
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 SCREENS = {
-    "A word": ("words/#debounce", word, {}),
-    "A word, dark": ("words/#debounce", word, {"dark": True}),
-    "The next word": ("words/#debounce", next_word, {"skip": "Desktop"}),
+    "A word": ("words/debounce/", word, {}),
+    "A word, dark": ("words/debounce/", word, {"dark": True}),
+    "A word, before its script": ("words/debounce/", own_page, {}),
+    "A word, old link": ("words/#debounce", old_link, {}),
+    "A word, its links": ("words/debounce/", links, {}),
+    "A word, to its topic": ("words/debounce/", to_topic, {}),
+    "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
-    "A word pulled down": ("words/#debounce", pulled, {"only": "Phone"}),
+    "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
     "Random words, back and forward": ("words/", follows, {"only": "Desktop"}),
-    "A random word, from a word": ("words/#debounce", surprise_from_word, {"skip": "Desktop"}),
+    "A random word, from a word": ("words/debounce/", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
     "Library, both bars": ("words/", bars, {}),

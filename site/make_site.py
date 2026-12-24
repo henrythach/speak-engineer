@@ -74,11 +74,11 @@ def front_page(by_id, page):
             f'<div class="swap" data-id="{w["id"]}"{" hidden" if i else ""}>'
             f'<div class="long"><h3>Without the word, {words_in(w["long"])} words</h3><p>{w["long"]}</p></div>'
             f'<div class="short"><div class="pic frame">{w["svg"]}</div><h3>With it, {words_in(w["prompt"])} words</h3><p>{w["prompt"]}</p>'
-            f'<a href="words/#{w["id"]}">See “{term}”</a></div></div>')
-    strip = [f'<a href="words/#{w["id"]}"><div class="pic frame">{w["svg"]}</div><b>{html.escape(w["term"])}</b></a>' for w in (by_id[x] for x in STRIP)]
+            f'<a href="words/{w["id"]}/">See “{term}”</a></div></div>')
+    strip = [f'<a href="words/{w["id"]}/"><div class="pic frame">{w["svg"]}</div><b>{html.escape(w["term"])}</b></a>' for w in (by_id[x] for x in STRIP)]
     for i in re.findall(r'data-w="([^"]+)"', page):
         assert i in by_id, f"the front page links to {i}, which is not in the deck"
-    page = re.sub(r'<a data-w="([^"]+)">', r'<a href="words/#\1">', page)
+    page = re.sub(r'<a data-w="([^"]+)">', r'<a href="words/\1/">', page)
     swap = f'<div class="chips" role="group" aria-label="Pick a word">{"".join(chips)}</div>\n  <div aria-live="polite">{"".join(swaps)}</div>'
     return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip))
 
@@ -91,10 +91,71 @@ def wall(by_id):
 def first_topic(cat, words):
     """The library's first topic as HTML, so there are words to read before any script or data has arrived.
     library.js (item, section) draws the same HTML for the other topics. Change both together."""
-    items = [f'<a class="it" href="#{w["id"]}" data-id="{w["id"]}"><div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}"></div>'
+    items = [f'<a class="it" href="{w["id"]}/" data-id="{w["id"]}"><div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}"></div>'
              f'<b>{html.escape(w["term"])}</b><span>{w["def"]}</span></a>' for w in words if w["c"] == cat["slug"]]
     return (f'<section data-k="{cat["slug"]}"><div class="hd"><h2>{html.escape(cat["name"])}</h2><span>{len(items)}</span></div>'
             f'<div class="items">{"".join(items)}</div></section>')
+
+
+def entry(w, by_id, topic):
+    """One word as HTML. library.js (entry) draws the same. Change both together."""
+    rel = "".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in w["rel"])
+    return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
+            f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>'
+            f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
+            f'<div class="say"><h3>Say it like</h3><p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
+            f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>'
+            + (f'<div><h3>Easy to mix up</h3><p>{w["contrast"]}</p></div>' if w["contrast"] else "")
+            + (f'<div class="rel"><h3>Goes with</h3><p>{rel}</p></div>' if rel else "") + "</article>")
+
+
+# On a wide screen the word belongs in the panel beside the list. Runs before the first paint.
+PLACE = ('<script>if(matchMedia("(min-width:1240px)").matches){var d=document.getElementById("l-word"),p=document.getElementById("l-pane"),e=d.querySelector(".entry");'
+         'p.dataset.id=e.querySelector(".pic").dataset.art;p.append(e);d.removeAttribute("open");d.replaceChildren()}</script>')
+
+
+def word_page(library, w, by_id, topic, in_order, i):
+    """words/<id>/index.html: the library with this word already open, and a title, text and picture of its own for link previews and search engines.
+
+    `library` is the finished words/index.html and `in_order` all words as the list has them, with this one at `i`."""
+    plain = lambda s: html.escape(html.unescape(re.sub(r"<[^>]*>", "", s)))
+    term, meaning, url = plain(html.escape(w["term"])), plain(w["def"]), f"{SITE_URL}words/{w['id']}/"
+    about = f"""<meta charset="utf-8">
+<title>{term} · Speak Engineer</title>
+<meta name="description" content="{meaning}">
+<meta property="og:site_name" content="Speak Engineer">
+<meta property="og:title" content="{term}">
+<meta property="og:description" content="{meaning}">
+<meta property="og:type" content="article">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{SITE_URL}previews/{w['id']}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{term}, drawn">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{url}" data-root="{SITE_URL}words/">
+"""
+    near = lambda k: in_order[(i + k) % len(in_order)]
+    turn = lambda k, name, arrow: (f'<a data-turn="{k}" href="../{near(k)["id"]}/" aria-label="{name} word: {html.escape(near(k)["term"])}"><i aria-hidden="true">{arrow}</i>'
+                                   f'<span><small>{name}</small><b>{html.escape(near(k)["term"])}</b></span></a>')
+    die = re.search(r'<svg class="die".*?</svg>', library).group(0)
+    nav = (f'<nav class="turn" aria-label="Previous and next word">{turn(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">{die}</button>'
+           f'{turn(1, "Next", "→")}</nav>')
+    sheet = (f'<div class="sheet"><div class="bar"><span>{i + 1} of {len(in_order)}</span><button type="button" data-x aria-label="Close">×</button></div>'
+             f'<div class="track">{entry(w, by_id, topic)}</div>{nav}</div>')
+    parts = [(r"<!-- about this page.*?<!-- /about this page -->\n", about), (r'(?<=<main id="l-list" aria-busy="true">).*?(?=</main>)', ""),
+             (r'<dialog id="l-word" aria-label="Word"></dialog>', f'<dialog id="l-word" aria-label="Word" open>{sheet}</dialog>{PLACE}'), (r"<noscript>.*?</noscript>\n", "")]
+    page = re.sub(r"""(["'(])\.\./""", r"\1../../", library)  # one folder deeper; what is put in below has its own way back
+    for find, new in parts:
+        page, n = re.subn(find, lambda m: new, page, flags=re.S)
+        assert n == 1, f"word page: {find} found {n} times"
+    return page
+
+
+def sitemap(words):
+    """Every address, for search engines."""
+    urls = [SITE_URL, f"{SITE_URL}words/", *(f"{SITE_URL}words/{w['id']}/" for w in words)]
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
 
 
 def slim(code):
@@ -240,6 +301,15 @@ def main():
         # A second copy under a name of its own, so the installed app never saves a page from one version with files from another.
         folder = name.removesuffix("index.html")
         saved[folder] = files.add(f"{folder}offline.html", page)
+    # One page per word. The pictures that chats show with them come from make_previews.py.
+    library = pages["words/index.html"].replace("__BUILD__", build)
+    in_order = [w for c in cats for w in words if w["c"] == c["slug"]]  # as in the list
+    for c in cats:
+        base = library.replace(cats[0]["art"], c["art"])  # fetches the pictures of its own topic early
+        for i, w in enumerate(in_order):
+            if w["c"] == c["slug"]:
+                write(os.path.join(a.out, "words", w["id"], "index.html"), word_page(base, w, by_id, c["name"], in_order, i))
+    write(os.path.join(a.out, "sitemap.xml"), sitemap(words))
     write(os.path.join(a.out, "sw.js"), sw.replace("__BUILD__", build).replace("__PAGES__", to_json(saved)).replace("__FILES__", to_json([*saved.values(), *offline])))
 
     write(os.path.join(a.out, ".nojekyll"), "")

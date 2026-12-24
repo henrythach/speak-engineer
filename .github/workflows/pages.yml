@@ -39,7 +39,9 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt -r site/check-requirements.txt
+          playwright install --with-deps chromium
 
       - name: Download the newest released deck
         id: deck
@@ -58,6 +60,9 @@ jobs:
 
       - name: Build the site
         run: python site/make_site.py --version "${{ steps.deck.outputs.version }}" --apkg "${{ steps.deck.outputs.apkg }}"
+
+      - name: Draw the link-preview picture of every word
+        run: python site/make_previews.py --out site/_site/previews
 
       - name: Keep the files of recent versions, for pages still cached somewhere
         run: bash site/keep_recent.sh

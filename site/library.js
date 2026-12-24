@@ -1,24 +1,33 @@
 /* The word library. Every word is drawn once; Words / Both / Pictures only changes how much of each you see.
-   Links: words/#<word id> opens a word, words/#topic-<slug> goes to a topic.
+   Links: words/<word id>/ opens a word, words/#topic-<slug> goes to a topic. Older links, words/#<word id>, still work.
+   Every word has a page of its own (word_page in make_site.py), so a shared link has a preview and search engines can list it.
+   It is this same library with the word already open. From there on the address changes without loading another page.
    words.json holds the text, art/<topic>.json the illustrations, loaded only for topics on screen.
    The build adds a fingerprint to both names; words.json says what each topic's file is called. */
 "use strict";
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.title, calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const body = document.body, wide = matchMedia("(min-width:1240px)"), narrow = matchMedia("(max-width:860px)"), title = document.body.dataset.title, calm = matchMedia("(prefers-reduced-motion: reduce)");
   const list = $("#l-list"), side = $("#l-index"), tools = $("#l-tools"), pane = $("#l-pane"), dlg = $("#l-word"), box = $("#l-q");
+  /* The address changes while you go through words, so nothing here may depend on it: links that came with the page are made absolute. */
+  const ROOT = new URL("./", document.currentScript.src).href, BASE = ROOT + "words/", canon = $("link[rel=canonical]");
+  $$("a[href], link[rel~=icon], link[rel=manifest], link[rel=apple-touch-icon]").forEach(e => { e.href = e.href; }); $$("img[src]").forEach(e => { e.src = e.src; });
+  const url = id => `${BASE}${id}/`;
   let words = [], topics = [], byId = {}, topicBy = {};
   let view = "both", sort = "topic", q = "", shown = [], current = null, before = 0, items = [];
   try { const v = localStorage.getItem("se-view"); if (/^(words|both|pictures)$/.test(v)) view = v; } catch { }
 
   /* ---------- illustrations ---------- */
   const cache = {};
-  const loadArt = c => cache[c] ||= fetch(`../${topicBy[c].art}`).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete cache[c]; throw e; });
+  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete cache[c]; throw e; });
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
+  /* The picture of the word this page was made for is already here. */
+  const g = $(".entry .pic[data-art]"), given = g ? { id: g.dataset.art, svg: g.innerHTML } : {};
   const fill = root => $$("[data-art]", root).forEach(el => {
     if (el.firstChild) return;
     const id = el.dataset.art;
+    if (id === given.id) { el.innerHTML = given.svg; return; }
     loadArt(byId[id].c).then(m => { if (!el.firstChild) el.innerHTML = m[id]; }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load. Try reloading the page."; });
   });
   /* Only pictures near the screen exist, so a phone never animates a thousand at once. */
@@ -31,7 +40,7 @@
   const inTopic = c => words.filter(w => w.c === c);
   const same = s => s.toLowerCase().replace(/[\s-]+/g, " ");
   const letter = w => /[a-z]/i.test(w.term[0]) ? w.term[0].toUpperCase() : "#";
-  const item = w => `<a class="it" href="#${w.id}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
+  const item = w => `<a class="it" href="${url(w.id)}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
   const sections = () => {
     if (q) { const found = search(words, q); return [{ key: "found", name: found.length ? `${found.length === 80 ? "Top 80" : found.length} for “${q}”` : `Nothing for “${q}” yet`, list: found }]; }
     if (sort === "topic") return topics.map(t => ({ key: t.slug, name: t.name, list: inTopic(t.slug) }));
@@ -58,7 +67,7 @@
   /* Draws what is still missing right now, for anything that needs the whole list. */
   const finish = () => { add(later.splice(0)); list.removeAttribute("aria-busy"); };
   const start = done => {
-    body.classList.add("settling"); later = sections(); shown = later.flatMap(s => s.list); later.shift(); watch(list); index(); mark(); spy();
+    body.classList.add("settling"); later = sections(); shown = later.flatMap(s => s.list); const first = later.shift(); if ($("section", list)) watch(list); else add([first]); index(); mark(); spy();
     const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
     idle(next);
   };
@@ -145,13 +154,14 @@
   };
 
   /* ---------- one word: beside the list when there is room, over it when there isn't ---------- */
+  /* make_site.py (entry, word_page) writes the same HTML for the page of one word. Change both together. */
   const entry = w => `<article class="entry">
-    <p class="in-topic"><a href="#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>
+    <p class="in-topic"><a href="${BASE}#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>
     <h2 class="term">${esc(w.term)}</h2><p class="def">${w.def}</p>${art(w)}<p class="scen">${w.scen}</p>
     <div class="say"><h3>Say it like</h3><p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>
     <div><h3>The long way, without the word</h3><p>${w.long}</p></div>
     ${w.contrast ? `<div><h3>Easy to mix up</h3><p>${w.contrast}</p></div>` : ""}
-    ${w.rel.length ? `<div class="rel"><h3>Goes with</h3><p>${w.rel.map(i => `<a href="#${i}">${esc(byId[i].term)}</a>`).join("")}</p></div>` : ""}</article>`;
+    ${w.rel.length ? `<div class="rel"><h3>Goes with</h3><p>${w.rel.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p></div>` : ""}</article>`;
   const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };
   /* near holds the words either side of the open one: near[-1] is the previous, near[1] the next. */
@@ -165,22 +175,22 @@
   const open = w => {
     const l = shown.includes(w) ? shown : inTopic(w.c), i = l.indexOf(w), at = k => l[(i + k + l.length) % l.length];
     const kept = dlg.contains(document.activeElement) && document.activeElement.dataset.turn;
-    const link = (k, name, arrow) => `<a data-turn="${k}" href="#${near[k].id}" aria-label="${name} word: ${esc(near[k].term)}"><i aria-hidden="true">${arrow}</i><span><small>${name}</small><b>${esc(near[k].term)}</b></span></a>`;
+    const link = (k, name, arrow) => `<a data-turn="${k}" href="${url(near[k].id)}" aria-label="${name} word: ${esc(near[k].term)}"><i aria-hidden="true">${arrow}</i><span><small>${name}</small><b>${esc(near[k].term)}</b></span></a>`;
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">${die(up)}</button>${link(1, "Next", "→")}</nav>` : "") + "</div>";
-    still(); fill(dlg); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
+    still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); dlg.showModal(); } dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
-  const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(null, "", "#" + near[k].id); route(slid); };
+  const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(null, "", url(near[k].id)); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
-    history.pushState(null, "", location.pathname + location.search);
+    history.pushState(null, "", BASE);
     if (calm.matches) return route();
     dlg.classList.add("out");
   };
@@ -198,16 +208,25 @@
   };
   /* last: the word or topic in the address before this one, null while the page opens. home: the way back to where the list was before a word was opened. */
   let last = null, home = null;
-  /* slid: a swipe already brought the word in. */
-  const route = slid => {
+  /* The word or topic in the address. */
+  const target = () => {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { }
-    const opening = last === null, from = last; last = h;
+    const path = location.origin + location.pathname;
+    return h || (path.startsWith(BASE) ? path.slice(BASE.length).replace(/(^|\/)(index\.html)?$/, "") : "");
+  };
+  /* routed: the address the page shows now. slid: a swipe already brought the word in. */
+  let routed = "";
+  const route = slid => {
+    const h = target(), opening = last === null, from = last; last = h;
     if (h && from === "") home = q ? null : place();
     const w = byId[h]; if (R && R.trail[R.i]?.id !== h) R = null;
+    if (w && location.hash) history.replaceState(null, "", url(w.id));  // an older link
+    routed = location.href;
     document.title = w ? `${w.term} · Speak Engineer` : title;
+    canon.href = canon.dataset.root + (w ? `${w.id}/` : "");  // what an iPhone's Share button sends
     if (!w) { close(); if (h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6), wide.matches && !opening); } else if (!h && from && home && !q && wide.matches) slideTo(home, 400); return; }
     current = w; mark();
-    if (!wide.matches) { open(w); if (slid !== true) rise(dlg); return; }
+    if (!wide.matches) { open(w); if (slid !== true && !(opening && w.id === given.id)) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
     if (R) clear();  // a random word comes from the whole list, so a search would hide its card
     reveal(w, !opening);
@@ -223,7 +242,7 @@
   const openRandom = () => {
     const from = !R && dlg.open && current, w = R?.trail[R.i + 1] || pick(from), trail = R ? [...R.trail.slice(0, R.i + 1), w] : from ? [from, w] : [w];
     R = { trail, home: R ? R.home : !!from, i: trail.length - 1, near() { const n = { 1: this.trail[this.i + 1] ||= pick() }; if (this.i) n[-1] = this.trail[this.i - 1]; return n; } };
-    history[dlg.open ? "replaceState" : "pushState"](null, "", "#" + w.id); route();
+    history[dlg.open ? "replaceState" : "pushState"](null, "", url(w.id)); route();
   };
   /* The button for the next press: under the word when it covers the list, in the toolbar when it doesn't. */
   const luckyButton = () => dlg.open && $("[data-lucky]", dlg) || $("[data-lucky]", tools);
@@ -384,7 +403,13 @@
   const restoring = () => { history.scrollRestoration = wide.matches ? "manual" : "auto"; };
 
   /* ---------- controls ---------- */
+  const go = to => { if (to !== location.href) history.pushState(null, "", to); route(); };
   const listen = () => {
+    /* Links to words and topics stay on this page. With a key held down they open a new tab, as anywhere. */
+    document.addEventListener("click", e => {
+      const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.href.startsWith(BASE)) { e.preventDefault(); go(a.href); }
+    });
     document.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.viewTo && b.dataset.viewTo !== view) { setView(b.dataset.viewTo); ripple(); }
@@ -408,7 +433,7 @@
       scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
       /* Beside the list, the only result, or the word you typed in full, opens by itself. Over the list it would get in the way of typing. */
       const w = q && wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
-      if (w && w !== current) { history.replaceState(null, "", "#" + w.id); route(); }
+      if (w && w !== current) { history.replaceState(null, "", url(w.id)); route(); }
     };
     box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
     /* The X in the box: everything goes, the list is back where it was, and the cursor stays for the next word. */
@@ -418,7 +443,7 @@
       if (e.key !== "Enter" || e.isComposing) return;
       find(); if (!q) return;
       if (matchMedia("(pointer:coarse)").matches) box.blur();
-      if (shown[0]) location.hash = shown[0].id;
+      if (shown[0]) go(url(shown[0].id));
     });
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     /* With only words on screen, pointing at one plays its picture beside the list. */
@@ -438,13 +463,13 @@
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
-    addEventListener("hashchange", route); addEventListener("popstate", () => { if (!location.hash) route(); });
+    ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(); }));  // typing an address with # sends both
   };
 
-  fetch("../words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
+  fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    fit(); current = inTopic(topics[0].slug)[0];
+    fit(); current = byId[target()] || inTopic(topics[0].slug)[0];
     setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); }, 300))); show(current); listen(); route();
   }).catch(e => { console.error(e); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
