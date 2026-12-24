@@ -77,6 +77,7 @@ def load():
         svg = art.render(w["id"], w["art"], w.get("alt", w["term"]))
         out.append({
             "id": w["id"], "term": w["term"], "c": slug, "def": w["def"], "scen": w["scenario"], "long": w["long"],
+            # contrast is not shown on the site, but search looks in it
             "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": rel[w["id"]],
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
@@ -138,7 +139,6 @@ def entry(w, by_id, topic):
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
             f'<div class="say"><h3>Say it like</h3><p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
             f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>'
-            + (f'<div><h3>The difference</h3><p>{w["contrast"]}</p></div>' if w["contrast"] else "")
             + (f'<div class="rel">{rel}</div>' if rel else "") + "</article>")
 
 
