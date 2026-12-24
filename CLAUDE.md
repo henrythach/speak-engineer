@@ -12,7 +12,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
-| `preview.py` | Renders a contact sheet PNG of one category's illustrations for visual checking. |
+| `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
@@ -26,14 +26,22 @@ A library of the words engineers need to think clearly and be understood, by AI 
 ```bash
 pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
-python preview.py words/06-accessibility.yaml final 1500   # -> /tmp/prev_06-accessibility_1500.png (needs google-chrome)
+python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
+python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
 python check_art.py                                   # every word in every picture is readable, light and dark
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
 Before you ask the owner to look at a change to `site/`, run `site/check.py --against origin/main` (add `--browsers chromium` if WebKit is not installed). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
 
-Release: bump the number in `VERSION` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
+## Sign-off and releases
+
+- Merging to `main` is going live: site and deck changes reach the website at once, and a new `VERSION` publishes a deck. Merge only when the owner says to ship that change ("ship it", "merge it", "go live"). "Looks good" is praise, not a go-ahead: ask. v1.1.1 went out too early this way.
+- Deck content or card design changed: bump `VERSION`, a patch for fixes, a minor for new words or a big round of fixes. Only the website or tooling changed: no bump.
+- Before asking for sign-off, try the change in a browser and show before and after pictures. Say what you did not test, such as real Safari or importing into Anki.
+- The owner often describes a bug by how it feels ("looks off", "flashing"). Reproduce it frame by frame first, then look for the same fault in every other card or screen and fix those too.
+
+How to release: bump the number in `VERSION` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
 
 ## Update-safety rules (do not break)
 
@@ -81,6 +89,27 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
 
+## Checking pictures
+
+`check_art.py` only measures whether words are readable. Look at every new or changed picture yourself with `preview.py`:
+
+- **All four modes:** `light`, `dark`, `question` and `dark-question`. The question side must not give the answer away, in words or in the drawing.
+- **At least three moments**, such as 500, 1500 and 3000 ms. Most animation bugs (a part left behind, a dot off its path, something that never moves) do not show in a single frame.
+- **As a learner:** does the picture show what this word means, and do the numbers, clock hands and counts in it agree with the labels?
+- **As a picky designer:**
+  - Text stays inside its box with room to spare, also at its widest.
+  - One object is one outline. The iceberg was drawn in two parts that did not meet at the waterline.
+  - Round parts share one centre (a knob and its tick marks).
+  - Labels do not decide the shape. If one does not fit, put it beside the drawing, as on the conversion funnel.
+- **Is the motion calm?** It loops for as long as the card is open. Nothing flashes, large areas such as an overlay stay still, and results do not jump in. If motion adds nothing to the lesson, leave the picture still.
+
+## Site design rules
+
+- `site.css` is loaded by both pages, `library.css` only by the library. Scope front page styles to their section, and search both files before you name a class or a variable. A front page `.sheet` rule once tilted the library's word screen on phones, and a reused `--head` broke its heading font.
+- Design and check light and dark, on phone and on desktop. A new screen gets a dark version in `SCREENS` too.
+- Nothing jumps: content that changes (search results, a carousel) must not push the rest of the page around.
+- Effects the user triggers often stay small: about a quarter of a second, one movement, no wobble, no movement on hover. Desktop is calmer than phone. Respect `prefers-reduced-motion`.
+
 ## YAML gotchas
 
 Inside a `'...'` value, write `"` as is and `'` as `''`. A backslash is not an escape there and shows on the card (`build.py` refuses `\"` and `\'`).
@@ -94,6 +123,7 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 ## Content and style rules
 
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
+- Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colours in `style.css` are variables. Illustrations are recoloured by attribute selectors at the bottom of `style.css`, so a new colour in `art.py` or a recipe needs a matching dark entry there (`build.py` refuses one without).
@@ -101,4 +131,4 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.py` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py`, then run `preview.py` and look at the sheet for clipped or overlapping text.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py`, then go through "Checking pictures" above.
