@@ -258,6 +258,16 @@ def links(page, size):
         yield "the logo does not lead to the front page"
 
 
+def linked_words(page, size):
+    """Every kind of linked word shows under its own heading, once, and never without words."""
+    end = "document.querySelector('#l-pane .rel, dialog[open] .rel')"
+    page.evaluate(f"{end}.scrollIntoView({{ block: 'end' }})")
+    settle(page)
+    heads = page.evaluate(f"[...{end}.querySelectorAll('h3')].map(h => h.textContent + (h.nextElementSibling.querySelector('a') ? '' : ' (empty)')).join()")
+    if heads != "Easily confused with,Similar,Part of,Goes with":
+        yield f"the words linked to debounce are under: {heads}"
+
+
 def to_topic(page, size):
     """The topic above an open word leads to that topic in the list."""
     page.locator(".in-topic a").first.click()
@@ -388,6 +398,8 @@ SCREENS = {
     "A word, before its script": ("words/debounce/", own_page, {}),
     "A word, old link": ("words/#debounce", old_link, {}),
     "A word, its links": ("words/debounce/", links, {}),
+    "A word, linked words": ("words/debounce/", linked_words, {}),
+    "A word, linked words, dark": ("words/debounce/", linked_words, {"dark": True}),
     "A word, to its topic": ("words/debounce/", to_topic, {}),
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),

@@ -31,6 +31,39 @@ WALL = [
 ]
 
 
+# The lists of words under a word, in the order they are shown. The file has a key for each, except the last.
+KINDS = {"confused": "Easily confused with", "opposite": "Opposite", "similar": "Similar", "part": "Part of", "with": "Goes with"}
+
+
+def links(words):
+    """For every word, which words are listed under it: {id: [[heading, [ids]], ...]}, without empty lists.
+
+    site/links.yaml says how two words are linked. Every kind counts both ways, except that `part` shows only on the part.
+    What a word's `related` names and has no such label here goes under "Goes with"."""
+    terms = {w["id"]: w["term"] for w in words}
+    related = {w["id"]: [r for r in w.get("related", []) if r in terms] for w in words}
+    named = yaml.safe_load(open(os.path.join(HERE, "links.yaml")))
+    assert set(named) == set(KINDS) - {"with"}, f"links.yaml: the keys must be {', '.join(k for k in KINDS if k != 'with')}"
+    kind, seen = {}, set()
+    for k, pairs in named.items():
+        for pair in pairs:
+            a, b = pair.split(" > " if k == "part" else " = ")
+            assert a in terms and b in terms and a != b, f"links.yaml, {k}: no such words: {pair}"
+            assert frozenset((a, b)) not in seen, f"links.yaml, {k}: these two are already linked: {pair}"
+            seen.add(frozenset((a, b)))
+            kind[a, b] = k
+            if k != "part":
+                kind[b, a] = k
+    out = {i: {k: [] for k in KINDS} for i in terms}
+    for i in terms:  # the deck's own order first, then what only links.yaml or the other word names
+        for r in related[i]:
+            out[i][kind.get((i, r), "with")].append(r)
+    for (a, b), k in sorted(kind.items(), key=lambda x: terms[x[0][1]].lower()):
+        if b not in out[a][k]:
+            out[a][k].append(b)
+    return {i: [[KINDS[k], ids] for k, ids in ks.items() if ids] for i, ks in out.items()}
+
+
 def load():
     cats, words = [], []
     for path in sorted(glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
@@ -39,13 +72,12 @@ def load():
         cats.append({"slug": slug, "name": d["category"], "n": len(d["words"])})
         for w in d["words"]:
             words.append((slug, d["category"], w))
-    terms = {w["id"]: w["term"] for _, _, w in words}
-    out = []
+    rel, out = links([w for _, _, w in words]), []
     for slug, cat, w in words:
         svg = art.render(w["id"], w["art"], w.get("alt", w["term"]))
         out.append({
             "id": w["id"], "term": w["term"], "c": slug, "def": w["def"], "scen": w["scenario"], "long": w["long"],
-            "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": [r for r in w.get("related", []) if r in terms],
+            "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": rel[w["id"]],
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
     return sorted(cats, key=lambda c: c["name"].lower()), out
@@ -99,14 +131,14 @@ def first_topic(cat, words):
 
 def entry(w, by_id, topic):
     """One word as HTML. library.js (entry) draws the same. Change both together."""
-    rel = "".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in w["rel"])
+    rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
     return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
             f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>'
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
             f'<div class="say"><h3>Say it like</h3><p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
             f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>'
-            + (f'<div><h3>Easy to mix up</h3><p>{w["contrast"]}</p></div>' if w["contrast"] else "")
-            + (f'<div class="rel"><h3>Goes with</h3><p>{rel}</p></div>' if rel else "") + "</article>")
+            + (f'<div><h3>The difference</h3><p>{w["contrast"]}</p></div>' if w["contrast"] else "")
+            + (f'<div class="rel">{rel}</div>' if rel else "") + "</article>")
 
 
 # On a wide screen the word belongs in the panel beside the list. Runs before the first paint.
