@@ -4,11 +4,12 @@
     python site/make_previews.py debounce circuit-breaker   # -> site/_previews/<id>.png
     python site/make_previews.py                            # every word
 
-A preview is a still picture, so it shows the illustration as people with reduced motion see it.
+A preview is a still picture. It shows the illustration as people with reduced motion see it, unless parts that take turns
+would then lie on top of each other. In that case it shows the clearest moment of the animation (HOLD).
 Chats shrink it to about 360 px wide. That is why the drawing gets nearly all the room and the definition
 is left out: chats print it as text above or below the picture.
 """
-import argparse, base64, html, os, re, sys
+import argparse, base64, concurrent.futures, html, os, re, sys
 
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +19,71 @@ import make_site  # noqa: E402  (also puts lib/ on the path)
 import art  # noqa: E402
 
 W, H = 1200, 630
+JOBS = min(4, os.cpu_count() or 1)
+
+# Pictures whose point is only clear at one moment, as a part of the loop (0 to 1). Found by looking at every preview.
+AT = {
+    # a story told in steps: show the end of it
+    "binary-search": .85, "bloom-filter": .85, "breadth-first-search": .42, "cascading-failure": .85, "depth-first-search": .42, "hash-map": .85,
+    "linked-list": .85, "list-detail-layout": .45, "slots": .85, "trie": .45, "two-pointers": .85, "user-interview": .85,
+    # one of two states is the word
+    "active-state": .5, "confirmshaming": .2, "pagination": .2, "rubber-banding": .35,
+    # things that move: where they are furthest apart
+    "anticipation": .25, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,
+    "ease-in": .4, "ease-out": .35, "easing-curve": .2, "fill-mode": .7, "first-mover-advantage": .35, "follow-through": .25, "frame-rate": .45,
+    "interruptible-animation": .35, "iterator-pattern": .35, "jank": .45, "keyframe": .25, "knockback": .35, "lerp": .2, "livelock": .25,
+    "magnetism": .35, "momentum-scrolling": .4, "overshoot": .35, "parallax": .35, "ping-pong-loop": .35, "render-interpolation": .15,
+    "round-trip-time": .45, "scroll-snapping": .15, "smooth-scrolling": .45, "spring-physics": .2, "squash-and-stretch": .44, "stagger": .2,
+}
+
+# Stops the picture on the page at the given moment (AT) or at its clearest one. Returns that in ms, or null when the picture just rests.
+# A fault is a word that lies on another word, or is hidden by something drawn over it.
+HOLD = r"""set => {
+  const root = document.querySelector(".pic svg"), moving = root.getAnimations({ subtree: true }), moments = 24;
+  const opacity = e => { let o = 1; for (; e !== root; e = e.parentNode) o *= getComputedStyle(e).opacity; return o; };
+  const words = [...root.querySelectorAll("text")].filter(e => e.textContent.trim() && getComputedStyle(e).display !== "none");
+  const parts = [...root.querySelectorAll("text, rect, circle, ellipse, path, line, polygon")].slice(1);
+  const look = () => {
+    const seen = words.map(e => [e, e.getBoundingClientRect(), opacity(e)]).filter(([, r, o]) => o > .15 && r.width > 1);
+    let faults = 0;
+    seen.forEach(([a, r, o], i) => {
+      seen.slice(i + 1).forEach(([, q]) => {
+        const w = Math.min(r.right, q.right) - Math.max(r.left, q.left), h = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+        if (w > 4 && h > .35 * Math.min(r.height, q.height)) faults++;
+      });
+      let hidden = 0;
+      for (let k = 0; k < 9; k++) {
+        for (const e of document.elementsFromPoint(r.left + r.width * (k + .5) / 9, r.top + r.height * .5)) {
+          if (e === a || !(a.compareDocumentPosition(e) & 4)) break;
+          const s = getComputedStyle(e), fill = s.fill.match(/[\d.]+/g);
+          if (e instanceof SVGGeometryElement && s.fill !== "none" && (fill?.[3] ?? 1) * s.fillOpacity * opacity(e) > .5) { hidden++; break; }
+        }
+      }
+      if (hidden > 1) faults++;
+    });
+    const o = parts.map(opacity), half = o.filter(v => v > .1 && v < .85).length;
+    return { faults, half, shown: o.reduce((a, b) => a + b, 0) };
+  };
+  const rest = () => moving.forEach(a => a.cancel());
+  rest();
+  if (set === null && (!moving.length || !look().faults)) return null;
+  const loop = Math.max(...moving.map(a => { const t = a.effect.getTiming(); return t.duration + Math.max(0, t.delay); }));
+  let best = null;  // of equally good moments the last one, because an animation ends with its point
+  if (set !== null) best = { at: loop * set };
+  else for (let m = 0; m < moments; m++) {
+    const at = loop * (m + .5) / moments; moving.forEach(a => { a.currentTime = at; });
+    const l = look(), bad = 20 * l.faults + l.half - l.shown;
+    if (!best || bad <= best.bad + .01) best = { bad, at, faults: l.faults };
+  }
+  if (best.faults >= (rest(), look().faults)) return null;
+  /* Written into the picture as plain styles: a screenshot can miss an animation that was just moved to another moment. */
+  moving.forEach(a => { a.currentTime = best.at; });
+  const keep = moving.flatMap(a => { const e = a.effect.target, s = getComputedStyle(e);
+    return [...new Set(a.effect.getKeyframes().flatMap(Object.keys))].filter(k => !/^(offset|computedOffset|easing|composite)$/.test(k)).map(k => [e, k, s[k]]); });
+  rest();
+  keep.forEach(([e, k, v]) => { e.style[k] = v; });
+  return Math.round(best.at);
+}"""
 
 
 def font(name):
@@ -48,6 +114,23 @@ def body(word):
             f'{f"<p>{html.escape(extra)}</p>" if extra else ""}</div><span class="logo">Se</span></div>')
 
 
+def draw(job):
+    words, out = job
+    held = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        page = browser.new_page(viewport={"width": W, "height": H}, reduced_motion="no-preference")
+        page.set_content(f"<style>{css()}</style>")
+        for w in words:
+            page.evaluate("html => { document.body.innerHTML = html; return document.fonts.ready.then(() => 0) }", body(w))
+            over = page.evaluate(f"document.documentElement.scrollHeight > {H} || [...document.querySelectorAll('h1,p')].some(e => e.scrollWidth > e.clientWidth)")
+            assert not over, f"{w['id']}: the word does not fit"
+            held[w["id"]] = page.evaluate(HOLD, AT.get(w["id"]))
+            page.screenshot(path=os.path.join(out, f"{w['id']}.png"))
+        browser.close()
+    return held
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*", help="word ids (default: all)")
@@ -56,18 +139,15 @@ def main():
     words = {w["id"]: w for w in make_site.load()[1]}
     unknown = set(a.ids) - set(words)
     assert not unknown, f"not in the deck: {sorted(unknown)}"
+    assert set(AT) <= set(words), f"in AT but not in the deck: {sorted(set(AT) - set(words))}"
     os.makedirs(a.out, exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": W, "height": H}, reduced_motion="reduce")
-        page.set_content(f"<style>{css()}</style>")
-        for i in a.ids or words:
-            page.evaluate("html => { document.body.innerHTML = html; return document.fonts.ready.then(() => 0) }", body(words[i]))
-            over = page.evaluate(f"document.documentElement.scrollHeight > {H} || [...document.querySelectorAll('h1,p')].some(e => e.scrollWidth > e.clientWidth)")
-            assert not over, f"{i}: the word does not fit"
-            page.screenshot(path=os.path.join(a.out, f"{i}.png"))
-        browser.close()
-    print(f"{a.out}: {len(a.ids or words)} previews")
+    todo = [words[i] for i in a.ids or words]
+    held = {}
+    with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
+        for h in pool.map(draw, [(todo[k::JOBS], a.out) for k in range(JOBS) if todo[k::JOBS]]):
+            held |= h
+    moved = sorted(f"{i} ({t / 1000:.1f} s)" for i, t in held.items() if t is not None)
+    print(f"{a.out}: {len(held)} previews, {len(moved)} of them stopped at a clearer moment: {', '.join(moved)}")
 
 
 if __name__ == "__main__":

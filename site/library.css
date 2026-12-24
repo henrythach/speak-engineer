@@ -104,6 +104,8 @@
 #l-word{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;color:var(--ink);overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
 #l-word.zoomed{touch-action:auto}
 #l-word::backdrop{background:rgba(10,12,24,.62)}
+/* On a word's own page it is open before library.js arrives and makes it a real dialog. */
+#l-word[open]:not(:modal){z-index:30;background:rgba(10,12,24,.62)}
 .sheet{display:flex;flex-direction:column;width:min(600px,100%);min-height:100%;margin-left:auto;padding:0 24px;overflow-x:clip;background:var(--surf)}
 /* Closing with the X: a fade. On a phone the shade behind it goes first, or the list would darken on the way. */
 #l-word.out{pointer-events:none;animation:fade .2s ease-out forwards}#l-word.out::backdrop{animation:unshade .2s ease-out forwards}

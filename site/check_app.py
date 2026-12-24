@@ -56,7 +56,7 @@ def build(tmp, name, change=False):
     if change:
         path = os.path.join(src, "site", "words", "index.html")
         text = open(path).read()
-        open(path, "w").write(text.replace("<title>", "<title>New: ", 1))
+        open(path, "w").write(text.replace("<title>", "<title>New: ", 1).replace('data-title="', 'data-title="New: ', 1))
         path = os.path.join(src, "site", "library.js")
         open(path, "a").write("\ndocument.documentElement.dataset.newScript = 1;\n")
     out = os.path.join(tmp, name)
@@ -118,6 +118,9 @@ def run(browser, url, old, new):
     page.evaluate("document.querySelector('#l-list [data-k=visual-design]').scrollIntoView()")
     page.wait_for_function("(() => { const s = document.querySelector('#l-list [data-k=visual-design] .pic'); return s && s.querySelector('svg'); })()")
     yield "offline: every word is there, with its picture", page.locator("#l-list .it").count() > 1000
+    page.goto(url + "words/debounce/")
+    page.wait_for_function("document.querySelector('dialog[open] .entry .pic svg')")
+    yield "offline: the page of a word opens that word", page.locator("dialog[open] .term").inner_text() == "debounce" and page.url.endswith("/words/debounce/")
     page.goto(url)
     yield "offline: the front page opens", page.locator(".hero h1").count() == 1
 

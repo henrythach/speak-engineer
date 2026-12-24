@@ -24,6 +24,9 @@ addEventListener("fetch", e => {
   if (request.method !== "GET" || !url.startsWith(root)) return;
   const path = url.slice(root.length);
   /* "no-cache" also asks the server again when the browser still holds a page from a few minutes ago. */
-  if (request.mode === "navigate" && path in PAGES) e.respondWith(fetch(new Request(request, { cache: "no-cache" })).catch(async err => { const page = await caches.match(root + PAGES[path]); if (page) return page; throw err; }));
+  const word = /^words\/([\w-]+)\/$/.exec(path);
+  /* The page of one word is not saved. Without a connection the saved library opens that word. */
+  if (request.mode === "navigate" && word) e.respondWith(fetch(new Request(request, { cache: "no-cache" })).catch(() => Response.redirect(`${root}words/#${word[1]}`)));
+  else if (request.mode === "navigate" && path in PAGES) e.respondWith(fetch(new Request(request, { cache: "no-cache" })).catch(async err => { const page = await caches.match(root + PAGES[path]); if (page) return page; throw err; }));
   else if (saved.has(path)) e.respondWith(caches.match(url).then(r => r || fetch(request)));
 });
