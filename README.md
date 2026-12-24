@@ -38,7 +38,7 @@ Each word makes up to three cards:
 ```bash
 pip install -r requirements.txt
 python build.py 0.1          # writes dist/speak-engineer-v0.1.apkg
-python preview.py words/01-interaction-feel.yaml   # contact sheet of illustrations
+python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illustrations (light or dark)
 ```
 
 - `words/*.yaml` – one file per category. Every word has a permanent `id`.
