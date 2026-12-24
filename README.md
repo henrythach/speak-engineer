@@ -25,13 +25,14 @@ The same words come as an Anki deck. Get the newest `.apkg` from [Releases](http
 
 ## How the deck works
 
-Each word makes up to three cards:
+Each word makes two cards:
 
 | Card | Front | Back |
 | --- | --- | --- |
 | Name it | Illustration + situation | The word, definition, how to say it |
 | Explain it | The word | Meaning, the long way you'd say it without the word |
-| Tell them apart | The word | How it differs from a look-alike (only when there is one) |
+
+Up to v1.4 there was a third card, "Tell them apart". After importing a newer release over an older one, those cards say they are retired. To remove them, open Anki on a computer and choose **Tools**, then **Empty Cards**. Your other cards and their history stay.
 
 ## Build it yourself
 
