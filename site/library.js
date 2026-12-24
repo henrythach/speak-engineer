@@ -90,10 +90,10 @@
      gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way. */
   let gliding = 0;
   const halt = () => { if (gliding) { cancelAnimationFrame(gliding); gliding = 0; spy(); } };
-  const slideTo = gap => {
+  const slideTo = (gap, T = 240) => {
     cancelAnimationFrame(gliding); gliding = 0;
     if (calm.matches) return scrollBy(0, gap());
-    const T = 240, d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7), start = performance.now();
+    const d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7), start = performance.now();
     scrollBy(0, d - from);
     const step = () => {
       const t = Math.min(1, (performance.now() - start) / T);  // counted from the click, so a slow computer lands at once instead of late
@@ -102,17 +102,22 @@
     };
     gliding = requestAnimationFrame(step);
   };
+  /* The part of a scroll that the page has room for, at the very top and the very bottom. */
+  const room = d => Math.max(-scrollY, Math.min(d, document.documentElement.scrollHeight - innerHeight - scrollY));
   const jump = (k, slide) => {
     clear(); halt(); finish(); const s = $$("section", list).find(s => s.dataset.k === k); if (!s) return;
-    const gap = () => Math.min(s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0), document.documentElement.scrollHeight - innerHeight - scrollY);
+    const gap = () => room(s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0));
     if (slide) slideTo(gap); else scrollBy(0, gap());
     spy(gliding ? s : undefined);
   };
-  /* Changing the view, or the width of a panel, keeps the word you were looking at in place: call anchor() before, and what it returns after. */
-  const anchor = () => {
-    const a = scrollY > 0 && items.find(i => i.getBoundingClientRect().bottom > under() + 10), y = a && a.getBoundingClientRect().top;
-    return () => { if (a) scrollBy(0, a.getBoundingClientRect().top - y); };
+  /* Remembers the word you are looking at and its place on screen. What it returns says how far to scroll to get it back there, even in another view. */
+  const place = () => {
+    if (!scrollY) return () => -scrollY;
+    const a = items.find(i => i.getBoundingClientRect().bottom > under() + 10), id = a?.dataset.id, y = a?.getBoundingClientRect().top;
+    return () => { const i = items.find(i => i.dataset.id === id); return i ? room(i.getBoundingClientRect().top - y) : 0; };
   };
+  /* Changing the view, or the width of a panel, keeps that word in place: call anchor() before, and what it returns after. */
+  const anchor = () => { const gap = place(); return () => scrollBy(0, gap()); };
   const setView = v => {
     const hold = anchor();
     view = body.dataset.view = v; try { localStorage.setItem("se-view", v); } catch { }
@@ -181,18 +186,31 @@
   };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
+  /* Beside the list, the open word's card is always in sight. If it isn't, the list slides to it from the side it was on, so you see
+     whether you went up or down. It stops in the middle, or higher near the start of a topic, so that the topic marked at the side is the word's own. */
+  const reveal = (w, slide) => {
+    const find = () => items.find(i => i.dataset.id === w.id); if (!find()) finish();
+    const i = find(); if (!i) return;  // a search that doesn't have this word
+    const off = () => { const r = i.getBoundingClientRect(); return r.top + r.height / 2 - under(); }, high = innerHeight - under();
+    if (off() > 0 && off() < high) return;
+    const gap = () => room(Math.max(off() - high / 2, i.closest("section").getBoundingClientRect().top - under()));
+    if (slide) slideTo(gap, 400); else scrollBy(0, gap());
+  };
+  /* last: the word or topic in the address before this one, null while the page opens. home: the way back to where the list was before a word was opened. */
+  let last = null, home = null;
   /* slid: a swipe already brought the word in. */
   const route = slid => {
     let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch { }
+    const opening = last === null, from = last; last = h;
+    if (h && from === "") home = q ? null : place();
     const w = byId[h]; if (R && R.trail[R.i]?.id !== h) R = null;
     document.title = w ? `${w.term} · Speak Engineer` : title;
-    if (!w) { close(); if (h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6)); } return; }
+    if (!w) { close(); if (h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6), wide.matches && !opening); } else if (!h && from && home && !q && wide.matches) slideTo(home, 400); return; }
     current = w; mark();
     if (!wide.matches) { open(w); if (slid !== true) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
-    const at = () => items.find(i => i.dataset.id === w.id); if (!at()) finish();
-    const r = at()?.getBoundingClientRect();
-    if (r && !R && (r.bottom < under() || r.top > innerHeight)) scrollBy(0, r.top - under() - 60);
+    if (R) clear();  // a random word comes from the whole list, so a search would hide its card
+    reveal(w, !opening);
   };
 
   /* ---------- Surprise me: a random word, from a button that is fun to press ---------- */
@@ -361,6 +379,10 @@
     addEventListener("resize", fit);
   };
 
+  /* Beside the list, Back and Forward slide to the word instead of letting the browser jump. The browser gets the job back
+     when you leave the page, so a reload still opens where you were. */
+  const restoring = () => { history.scrollRestoration = wide.matches ? "manual" : "auto"; };
+
   /* ---------- controls ---------- */
   const listen = () => {
     document.addEventListener("click", async e => {
@@ -414,7 +436,8 @@
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); } });
     $("[data-lucky]", tools).disabled = false;
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
-    wide.addEventListener("change", () => { close(); show(current); mark(); });
+    wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
+    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
     addEventListener("hashchange", route); addEventListener("popstate", () => { if (!location.hash) route(); });
   };
 
@@ -422,6 +445,6 @@
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
     fit(); current = inTopic(topics[0].slug)[0];
-    setView(view); start(() => buildIndex(words, () => setTimeout(() => body.classList.remove("settling"), 300))); show(current); listen(); route();
+    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); }, 300))); show(current); listen(); route();
   }).catch(e => { console.error(e); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
