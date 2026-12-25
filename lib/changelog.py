@@ -1,0 +1,144 @@
+"""What changed in every version of the deck: the facts from git, the words around them from changelog.yaml.
+
+    python lib/changelog.py        # a line per version, to check that changelog.yaml is complete
+
+Two versions are compared word by word, using the tags that a release puts on its commit. So nobody lists new words or redrawn
+pictures by hand. The version in VERSION counts as the newest: until it is released, that is the working tree.
+A picture counts as redrawn when its recipe (`art:`) changed. A change to lib/art.py can move a label by a few pixels in hundreds
+of pictures; when readers should know, say it in the summary.
+Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
+"""
+import datetime, glob, importlib.util, io, os, re, subprocess, tarfile, tempfile
+
+import yaml
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.environ.get("SPEAK_ENGINEER_REPO", ROOT)  # where the git history is, for a copy of these files outside it (site/check_app.py)
+TEXT = {"def": "Meaning", "scenario": "Example", "long": "The long way", "prompt": "Say it like"}
+KEYS = {"version": {"version", "title", "summary", "show", "todo", "corrections", "thanks"}, "site": {"site", "title", "changes"}}
+Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def git(*args, **how):
+    return subprocess.run(["git", "-C", REPO, *args], check=True, stdout=subprocess.PIPE, **how).stdout
+
+
+def entries():
+    """changelog.yaml, checked: newest first, and nothing misspelled or left out."""
+    out = yaml.safe_load(open(os.path.join(ROOT, "changelog.yaml")))
+    for e in out:
+        kind = "version" if "version" in e else "site"
+        name = f"changelog.yaml, {e.get('version') or e.get('site')}"
+        need = {"title", "summary"} if kind == "version" else KEYS["site"]
+        assert not set(e) - KEYS[kind], f"{name}: unknown {sorted(set(e) - KEYS[kind])}"
+        assert not need - set(e), f"{name}: write {sorted(need - set(e))}"
+        assert isinstance(e[kind], str if kind == "version" else datetime.date), f'{name}: write version: "1.7" with quotes, and site: 2026-12-24 without'
+    now, listed = open(os.path.join(ROOT, "VERSION")).read().strip(), [e["version"] for e in out if "version" in e]
+    assert listed[0] == now, f"changelog.yaml starts with version {listed[0]}, but VERSION says {now}. Every version needs an entry: a title and a sentence or two."
+    assert listed == sorted(set(listed), key=lambda v: [int(n) for n in v.split(".")], reverse=True), "changelog.yaml: versions must be newest first, each once"
+    return out
+
+
+def words_in(folder):
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, "words", "*.yaml"))):
+        d = yaml.load(open(path), Loader)
+        out |= {w["id"]: (d["category"], w) for w in d["words"]}
+    return out
+
+
+def drawing(folder, name):
+    """The lib/art.py of one version, so that old pictures are drawn as they were."""
+    spec = importlib.util.spec_from_file_location(f"art_{re.sub(r'[^0-9]', '_', name)}", os.path.join(folder, "lib", "art.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class Version:
+    """The deck as it was in one version."""
+
+    def __init__(self, name, tmp, tags):
+        self.name, tag = name, f"v{name}"
+        if tag in tags:
+            self.folder = os.path.join(tmp, name)
+            with tarfile.open(fileobj=io.BytesIO(git("archive", tag, "words", "lib"))) as tar:
+                tar.extractall(self.folder, filter="data")
+            self.date = datetime.date.fromisoformat(git("log", "-1", "--format=%cd", "--date=format-local:%Y-%m-%d", tag, env={**os.environ, "TZ": "UTC"}, text=True).strip())
+        else:
+            assert name == open(os.path.join(ROOT, "VERSION")).read().strip(), f"there is no git tag {tag}. Fetch them with: git fetch --tags --unshallow"
+            self.folder, self.date = ROOT, datetime.datetime.now(datetime.timezone.utc).date()
+        self.words, self.art = words_in(self.folder), drawing(self.folder, name)
+
+    def svg(self, i):
+        w = self.words[i][1]
+        return self.art.render(f"{i}@{self.name}", w["art"], w.get("alt", w["term"]))  # a name of its own: before and after are on one page
+
+
+def topics(ids, words):
+    """[[topic, [ids]], ...], both A to Z."""
+    out = {}
+    for i in sorted(ids, key=lambda i: words[i][1]["term"].casefold()):
+        out.setdefault(words[i][0], []).append(i)
+    return sorted(out.items(), key=lambda t: t[0].lower())
+
+
+def compare(old, new):
+    """The facts between two versions."""
+    a, b = old.words, new.words
+    both = [i for i in b if i in a]
+    known = {topic for topic, _ in a.values()}
+    added = topics([i for i in b if i not in a], b)
+    return {
+        "new_topics": [t for t in added if t[0] not in known], "added": [t for t in added if t[0] in known],
+        "redrawn": topics([i for i in both if a[i][1]["art"] != b[i][1]["art"]], b),
+        "text": [(i, name, a[i][1][k], b[i][1][k]) for i in both for k, name in TEXT.items() if a[i][1][k] != b[i][1][k]],
+        "renamed": [(i, a[i][1]["term"], b[i][1]["term"]) for i in both if a[i][1]["term"] != b[i][1]["term"]],
+        "moved": [(i, a[i][0], b[i][0]) for i in both if a[i][0] != b[i][0]],
+        "retired": [(i, a[i][1]["term"]) for i in a if i not in b],
+    }
+
+
+NOTHING = {k: [] for k in ("new_topics", "added", "redrawn", "text", "renamed", "moved", "retired")}
+
+
+def ids(groups):
+    return [i for _, some in groups for i in some]
+
+
+def load(only=None):
+    """changelog.yaml with the facts filled in, newest first. `only` is one version, to save time.
+
+    A version gets: v (its Version), old (the one before, or None), date, what compare() found, and `new`, the ids of all its new words."""
+    out, tags = entries(), set(git("tag", text=True).split())
+    names = [e["version"] for e in out if "version" in e]
+    assert only is None or only in names, f"changelog.yaml has no version {only}"
+    need = names if only is None else names[names.index(only):][:2]
+    with tempfile.TemporaryDirectory() as tmp:
+        made = {n: Version(n, tmp, tags) for n in need}
+    result = []
+    for e in out:
+        if "site" in e:
+            result += [] if only else [e | {"date": e["site"]}]
+            continue
+        if e["version"] not in need or only and e["version"] != only:
+            continue
+        k = names.index(e["version"])
+        v, old = made[e["version"]], made.get(names[k + 1]) if k + 1 < len(names) else None
+        e = {"show": {}, "corrections": {}} | e | {"v": v, "old": old, "date": v.date} | (compare(old, v) if old else NOTHING)
+        e["new"] = ids(e["new_topics"] + e["added"])
+        for i in e["show"]:
+            assert i in ids(e["redrawn"]), f"changelog.yaml, {v.name}: show names {i}, whose picture did not change in this version"
+        for i in e["corrections"]:
+            assert i in v.words, f"changelog.yaml, {v.name}: corrections names {i}, which is not in the deck"
+        result.append(e)
+    return result
+
+
+def day(date):
+    return f"{date.day} {date:%B %Y}"
+
+
+if __name__ == "__main__":
+    for e in load():
+        print(day(e["date"]), *([f"v{e['version']}:", e["title"]] + [f"{len(ids(v) if k in ('new_topics', 'added', 'redrawn') else v)} {k}" for k, v in e.items() if k in NOTHING and v] if "v" in e else ["website:", e["title"]]), sep="  ")

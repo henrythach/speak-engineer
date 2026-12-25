@@ -16,6 +16,9 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `evals/` | The test behind the line about 24 coding tasks on the front page: tasks, answers and checks. Change that line only together with a new test. |
+| `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
+| `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
+| `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
@@ -29,12 +32,15 @@ A library of the words engineers need to think clearly and be understood, by AI 
 ## Commands
 
 ```bash
+git fetch --tags --unshallow                          # once, in a shallow clone: the site and the release notes need every version's tag
 pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
 python check_art.py                                   # every word in every picture is readable, light and dark
 python check_hidden.py                                # no picture hides a part you need
+python lib/changelog.py                               # what changed in every version; fails when an entry is missing
+python release_notes.py                               # -> dist/notes-v1.7.md and dist/changes-v1.7.png
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
@@ -44,10 +50,13 @@ Before you ask the owner to look at a change to `site/`, run `site/check.py --ag
 
 - Merging to `main` is going live: site and deck changes reach the website at once, and a new `VERSION` publishes a deck. Merge only when the owner says to ship that change ("ship it", "merge it", "go live"). "Looks good" is praise, not a go-ahead: ask. v1.1.1 went out too early this way.
 - Deck content or card design changed: bump `VERSION`, a patch for fixes, a minor for new words or a big round of fixes. Only the website or tooling changed: no bump.
+- Every new `VERSION` needs an entry in `changelog.yaml`, in the same pull request; the build fails without one. Write what is better for the reader, not what you did. Don't list words or count pictures: the page does that. For redrawn pictures, pick up to three under `show` whose before and after differ at a glance. A meaning that was wrong goes under `corrections`.
+- A website change that a visitor notices gets a `site:` entry with its date, or a line in the newest one. Checks, scripts and refactors get none.
+- Show the owner the "What's new" page and the release notes with the rest. On a pull request with a new version, the notes are in the `release-notes` artifact.
 - Before asking for sign-off, try the change in a browser and show before and after pictures. Say what you did not test, such as real Safari or importing into Anki.
 - The owner often describes a bug by how it feels ("looks off", "flashing"). Reproduce it frame by frame first, then look for the same fault in every other card or screen and fix those too.
 
-How to release: bump the number in `VERSION` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
+How to release: bump the number in `VERSION`, add its entry to `changelog.yaml` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
 
 ## Update-safety rules (do not break)
 

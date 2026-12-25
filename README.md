@@ -17,7 +17,7 @@ Learning the right word turns a paragraph of explaining into a phrase. That help
 
 ## Browse
 
-See every word on one page at [henrythach.com/speak-engineer/words](https://henrythach.com/speak-engineer/words/).
+See every word on one page at [henrythach.com/speak-engineer/words](https://henrythach.com/speak-engineer/words/). [What's new](https://henrythach.com/speak-engineer/changes/) lists the new words and redrawn pictures of every version.
 
 ## Study with Anki
 
@@ -45,6 +45,7 @@ python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illus
 - `words/*.yaml` – one file per category. Every word has a permanent `id`.
 - `lib/art.py` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
 - `templates/` – card HTML and CSS.
+- `changelog.yaml` – what is new in every version. The website and the release notes are made from it.
 - `readme/` – the banner above. `make_banner.py` redraws it.
 - `site/` – the website. See [site/README.md](site/README.md).
 
@@ -56,7 +57,7 @@ python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illus
 
 ## Releasing
 
-Packages are built by GitHub Actions, never committed. To publish a new release, change the number in `VERSION` (for example `1.0` to `1.1`) and push to `main`. The workflow builds `speak-engineer-v1.1.apkg`, tags the commit `v1.1`, and publishes a GitHub Release with the package attached. Pushes that don't change `VERSION` only check that the deck still builds.
+Packages are built by GitHub Actions, never committed. To publish a new release, change the number in `VERSION` (for example `1.0` to `1.1`), say what is better in `changelog.yaml`, and push to `main`. The workflow builds `speak-engineer-v1.1.apkg`, tags the commit `v1.1`, and publishes a GitHub Release with the package attached. Pushes that don't change `VERSION` only check that the deck still builds.
 
 ## License
 

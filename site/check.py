@@ -392,6 +392,37 @@ def surprise_from_word(page, size):
     settle(page)
 
 
+def changes(page, size):
+    """Every version has its words: a tap shows one, with before and now when it was redrawn. Next goes on, and Escape closes it."""
+    page.click("#v1-7 details summary")
+    page.locator("#v1-7 .rows a").nth(1).click()
+    page.wait_for_function("document.querySelector('#one[open] .ba')")
+    first = page.locator("#one h2").inner_text()
+    page.locator("#one [data-to]").nth(1).click()
+    page.wait_for_function("t => document.querySelector('#one h2').textContent !== t", arg=first)
+    if page.locator("#one .ba svg.art").count() != 2 or not page.evaluate("document.activeElement.textContent.startsWith('Next')"):
+        yield "Next does not show the next word before and now, with the cursor still on Next"
+    page.keyboard.press("Escape")
+    if page.locator("#one[open]").count():
+        yield "Escape does not close the word"
+    page.click("[data-show=site]")
+    if page.locator(".log>section:not(.site)").evaluate_all("l => l.some(s => s.checkVisibility())") or not page.locator(".log>.site").first.is_visible():
+        yield "Website does not show only the website's changes"
+    page.click("[data-show=all]")
+    page.locator("#v1-7 .rows a").nth(1).click()
+    page.wait_for_function("document.querySelector('#one[open] .ba')")
+
+
+def new_words(page, size):
+    """A link to one version lands on it, and every new word is there."""
+    top = page.evaluate("document.querySelector('#v1-4').getBoundingClientRect().top")
+    if abs(top) > 2:
+        yield f"the link to v1.4 lands {top:.0f}px off"
+    n = page.locator("#v1-4 a[data-id]").count()
+    if n != 80:
+        yield f"v1.4 shows {n} of its 80 new words"
+
+
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 SCREENS = {
     "A word": ("words/debounce/", word, {}),
@@ -420,6 +451,11 @@ SCREENS = {
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
     "Library, dark": ("words/", None, {"dark": True}),
+    "What's new": ("changes/", None, {}),
+    "What's new, dark": ("changes/", None, {"dark": True}),
+    "What's new, new words": ("changes/#v1-4", new_words, {}),
+    "What's new, a word": ("changes/", changes, {}),
+    "What's new, a word, dark": ("changes/", changes, {"dark": True}),
     "Front page": ("", None, {"full": True}),
     "Front page, dark": ("", None, {"dark": True}),
 }
