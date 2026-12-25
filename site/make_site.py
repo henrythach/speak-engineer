@@ -18,7 +18,7 @@ import yaml  # noqa: E402
 REPO_URL = "https://github.com/henrythach/speak-engineer"
 SITE_URL = "https://henrythach.com/speak-engineer/"  # where GitHub Pages serves this repo (custom domain)
 
-# "One word replaces a paragraph" on the front page.
+# "There's probably a word for it" on the front page.
 SWAP = ["debounce", "layout-shift", "race-condition", "skeleton-screen", "blast-radius"]
 # The strip of pictures above "Browse the library".
 STRIP = ["throttle", "optimistic-ui", "props", "coupling", "derived-data", "n-plus-one-query", "circuit-breaker", "feature-flag",
@@ -95,10 +95,6 @@ def art_css():
     return avars, rules
 
 
-def words_in(s):
-    return len(re.findall(r"[\w'’-]+", re.sub(r"<[^>]*>", " ", html.unescape(s))))
-
-
 def front_page(by_id, page):
     """Fills in the parts of the front page that come from the deck."""
     chips, swaps = [], []
@@ -107,12 +103,13 @@ def front_page(by_id, page):
         chips.append(f'<button type="button" data-id="{w["id"]}" aria-pressed="{str(i == 0).lower()}">{term}</button>')
         swaps.append(
             f'<div class="swap" data-id="{w["id"]}"{" hidden" if i else ""}>'
-            f'<div class="long"><h3>Without the word, {words_in(w["long"])} words</h3><p>{w["long"]}</p></div>'
-            f'<div class="short"><div class="pic frame">{w["svg"]}</div><h3>With it, {words_in(w["prompt"])} words</h3><p>{w["prompt"]}</p>'
+            f'<div class="long"><h3>What you’re picturing</h3><p>{w["long"]}</p></div>'
+            f'<div class="short"><div class="pic frame">{w["svg"]}</div><h3>How to say it exactly</h3><p>{w["prompt"]}</p>'
             f'<a href="words/{w["id"]}/">See “{term}”</a></div></div>')
     strip = [f'<a href="words/{w["id"]}/"><div class="pic frame">{w["svg"]}</div><b>{html.escape(w["term"])}</b></a>' for w in (by_id[x] for x in STRIP)]
     for i in re.findall(r'data-w="([^"]+)"', page):
         assert i in by_id, f"the front page links to {i}, which is not in the deck"
+    page = re.sub(r"<!--pic:([a-z0-9-]+)-->", lambda m: by_id[m[1]]["svg"], page)
     page = re.sub(r'<a data-w="([^"]+)">', r'<a href="words/\1/">', page)
     swap = f'<div class="chips" role="group" aria-label="Pick a word">{"".join(chips)}</div>\n  <div aria-live="polite">{"".join(swaps)}</div>'
     return page.replace("__SWAP__", swap).replace("__STRIP__", "".join(strip))

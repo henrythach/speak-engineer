@@ -15,7 +15,6 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `check_hidden.py` | Fails when a picture hides a part of itself for some of its loop. `art-check.yml` runs it too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
-| `evals/` | The test behind the line about 24 coding tasks on the front page: tasks, answers and checks. Change that line only together with a new test. |
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
 | `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
 | `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
