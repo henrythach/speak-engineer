@@ -6,7 +6,7 @@ and pictures as the deck. It only reads deck files; it never changes them. "What
     python site/make_site.py                       # version from VERSION, download links to Releases
     python site/make_site.py --version 2.1 --apkg speak-engineer-v2.1.apkg   # what the Pages workflow runs
 """
-import argparse, glob, hashlib, html, json, os, re, shutil, sys
+import argparse, glob, hashlib, html, json, os, re, shutil, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -358,7 +358,7 @@ def main():
     partials = open(os.path.join(HERE, "partials.html")).read()
     part = {k: re.search(rf"<!-- {k} -->\n(.*?)\n<!-- /{k} -->", partials, re.S).group(1) for k in ("head", "theme", "foot")}
     pages = {}
-    for name, root in (("index.html", ""), ("words/index.html", "../"), ("changes/index.html", "../")):
+    for name, root in (("index.html", ""), ("words/index.html", "../"), ("changes/index.html", "../"), ("404.html", "")):
         page = open(os.path.join(HERE, name)).read()
         if name == "index.html":
             page = front_page(by_id, page)
@@ -374,7 +374,7 @@ def main():
             "__DOWNLOAD__": f"download/{a.apkg}" if a.apkg else f"{REPO_URL}/releases/latest",
             "__DOWNLOAD_ATTR__": "download" if a.apkg else "",
             "__REPO__": REPO_URL,
-            "__SITE_URL__": SITE_URL,
+            "__SITE_URL__": SITE_URL, "__BASE__": urllib.parse.urlparse(SITE_URL).path,
         }.items():
             page = page.replace(k, v)
         left = set(re.findall(r"__[A-Z_]+__", page)) - {"__BUILD__"}
@@ -384,7 +384,7 @@ def main():
             page = files.link(page, "words.json", "search.js", "library.js")
         elif name == "changes/index.html":
             page = files.link(page, "changes.js")
-        else:
+        elif name == "index.html":
             page = files.link(page, "wall.json")
         pages[name] = page
 
@@ -395,6 +395,8 @@ def main():
     for name, page in pages.items():
         page = page.replace("__BUILD__", build)
         write(os.path.join(a.out, name), page)
+        if name == "404.html":
+            continue  # GitHub Pages picks it by its name; without a connection there is nothing to look up
         # A second copy under a name of its own, so the installed app never saves a page from one version with files from another.
         folder = name.removesuffix("index.html")
         saved[folder] = files.add(f"{folder}offline.html", page)

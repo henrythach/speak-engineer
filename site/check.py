@@ -284,16 +284,127 @@ def next_word(page, size):
 
 
 def closed(page, size):
-    """Closing a word brings back the list where it was, even when the X is tapped twice."""
+    """Closing a word brings back the list where it was, even when the X is tapped twice, and Back does not open the word again."""
     page.evaluate("scrollTo(0, 1500)")
     page.wait_for_timeout(200)
     page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
     settle(page)
-    page.evaluate("window.steps = history.length")
+    page.locator("dialog[open] .rel a").first.click()  # one step further: the X still leads to the list
+    settle(page)
     page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
     page.wait_for_function("!document.querySelector('#l-word').open")
-    if page.evaluate("[location.pathname, scrollY, history.length - steps].join()") != "/words/,1500,1":
-        yield "closing a word does not bring back the list as it was"
+    page.wait_for_timeout(300)
+    if page.evaluate("[location.pathname, scrollY].join()") != "/words/,1500":
+        yield f"closing a word does not bring back the list as it was: {page.evaluate('[location.pathname, scrollY].join()')}"
+    page.go_back()
+    if "/words/" in page.url:
+        yield f"Back after closing a word leads to {page.url} and not to the page before the library"
+    page.go_forward()
+    page.wait_for_selector("#l-list .it")
+
+
+def closed_link(page, size):
+    """A word opened by its own link has no list to go back to. Closing it still shows the list, and does not lead off the site."""
+    page.click("[data-x]")
+    page.wait_for_function("!document.querySelector('#l-word').open")
+    settle(page)
+    if page.evaluate("location.pathname") != "/words/":
+        yield f"closing a word that was opened by its link leads to {page.url}"
+
+
+def closed_in_topic(page, size):
+    """Closing a word opened from a link to a topic keeps the list where it was, instead of at the start of the topic."""
+    page.evaluate("scrollBy(0, 700)")
+    page.wait_for_timeout(200)
+    was = page.evaluate("scrollY")
+    page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
+    settle(page)
+    page.click("[data-x]")
+    page.wait_for_function("!document.querySelector('#l-word').open")
+    page.wait_for_timeout(300)
+    if abs(page.evaluate("scrollY") - was) > 1 or "#topic-security" not in page.url:
+        yield f"the list was at {was} and is at {page.evaluate('scrollY')}, {page.url}"
+
+
+def back_to_results(page, size):
+    """A search is in the address, survives a reload, and is one step: Back from a word returns to the results, and Back again to the whole list where it was."""
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    state = lambda: page.evaluate("[location.pathname + location.search, document.querySelector('#l-q').value, document.querySelector('#l-list h2').textContent.includes('“'), Math.round(scrollY)].join()")
+    page.locator("#l-q").press_sequentially("slow", delay=250)
+    page.wait_for_function("location.search === '?q=slow'")
+    settle(page)
+    if "?q=slow" not in page.evaluate("document.querySelector('link[rel=canonical]').href"):
+        yield "an iPhone's Share button leaves out the search"
+    page.locator("#l-list .it").nth(2).click()
+    settle(page)
+    page.go_back()
+    page.wait_for_timeout(300)
+    if not state().startswith("/words/?q=slow,slow,true"):
+        yield f"Back from a word does not return to the results: {state()}"
+    page.go_back()
+    page.wait_for_timeout(300)
+    if state() != "/words/,,false,1500":
+        yield f"Back from the results does not return to the list as it was: {state()}"
+    page.go_forward()
+    page.wait_for_timeout(300)
+    page.reload()
+    settle(page)
+    if not state().startswith("/words/?q=slow,slow,true"):
+        yield f"a reload loses the search: {state()}"
+    if size != "Phone":
+        page.locator("#l-index button").nth(3).click()
+        landed(page)
+        if "?" in page.url:
+            yield "the address keeps the search after a jump to a topic"
+        page.go_back()
+        page.go_forward()
+        page.goto(page.url.split("?")[0] + "?q=slow")
+        settle(page)
+
+
+def from_front(page, size):
+    """The search box on the front page leads to the results in the library, and Back returns to the front page."""
+    page.fill("#ask", "two people edit")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#l-list .it")
+    settle(page)
+    if page.evaluate("document.querySelector('#l-q').value") != "two people edit" or not page.evaluate("document.querySelector('#l-list h2').textContent.includes('“two people edit”')"):
+        yield f"the front page search does not show its results: {page.url}"
+    page.go_back()
+    if not page.locator("#ask").count():
+        yield f"Back from the results leads to {page.url} and not to the front page"
+    page.go_forward()
+    page.wait_for_selector("#l-list .it")
+
+
+def not_found(page, size):
+    """An address that doesn't exist, however deep, shows our own page. It searches for the mistyped word."""
+    if page.locator(".lost h1").count() != 1 or page.locator("#ask").input_value() != "debouncing":
+        yield "a wrong address does not show our own page with the word in the search box"
+        return
+    page.click(".ask button")
+    page.wait_for_selector("#l-list .it")
+    settle(page)
+    if page.locator("#l-list .it").first.get_attribute("data-id") != "debounce":
+        yield "the search for debouncing does not find debounce"
+    page.go_back()
+    page.wait_for_selector(".lost")
+
+
+def back_from_search(page, size):
+    """A word that opens by itself during a search is one step: Back returns to the whole list, where it was before the search."""
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    page.locator("#l-q").press_sequentially("retry", delay=250)  # slow enough to open more than one word on the way
+    page.wait_for_function("location.pathname === '/words/retry/'")
+    settle(page)
+    page.go_back()
+    page.wait_for_timeout(300)
+    settle(page)
+    state = page.evaluate("[location.pathname, document.querySelector('#l-q').value, document.body.classList.contains('searching'), scrollY].join()")
+    if state != "/words/,,false,1500":
+        yield f"Back after a search does not return to the list as it was: {state}"
 
 
 # One finger that moves down by `by` in small steps. Made by hand, because WebKit's test browser has no touch gestures.
@@ -435,6 +546,12 @@ SCREENS = {
     "A word, to its topic": ("words/debounce/", to_topic, {}),
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
+    "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
+    "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
+    "A search and back": ("words/", back_to_results, {}),
+    "A search, from its link": ("words/?q=slow", None, {}),
+    "A search, from the front page": ("", from_front, {}),
+    "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
     "Random words, back and forward": ("words/", follows, {"only": "Desktop"}),
@@ -456,6 +573,8 @@ SCREENS = {
     "What's new, new words": ("changes/#v1-4", new_words, {}),
     "What's new, a word": ("changes/", changes, {}),
     "What's new, a word, dark": ("changes/", changes, {"dark": True}),
+    "Not found": ("words/debouncing/", not_found, {"missing": True}),
+    "Not found, dark": ("words/debouncing/", not_found, {"missing": True, "dark": True}),
     "Front page": ("", None, {"full": True}),
     "Front page, dark": ("", None, {"dark": True}),
 }
@@ -496,7 +615,7 @@ def visit(engine, size, screen, base):
     page, wrong = context.new_page(), []
     page.set_default_timeout(15000)
     page.on("pageerror", lambda e: wrong.append(f"script error: {e}"))
-    page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 else None)
+    page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 and not (opt.get("missing") and r.request.is_navigation_request()) else None)
     try:
         page.goto(base + path)
         settle(page)
@@ -528,6 +647,14 @@ def serve(folder):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
+
+        def send_error(self, code, *a):  # as GitHub Pages does, but here the site is at the root
+            body = open(os.path.join(folder, "404.html")).read().replace('<base href="/speak-engineer/">', '<base href="/">').encode() if os.path.exists(os.path.join(folder, "404.html")) else b""
+            self.send_response(code)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}/"
