@@ -1,0 +1,1110 @@
+{
+ "tasks": {
+  "search": {
+   "file": "search.js",
+   "vague": "The search box feels laggy and it's hammering the server. Can you make it better?",
+   "long": "Don't run the search on every keystroke; wait until the user has stopped typing for a moment, then run it once.",
+   "word": "Debounce the search input.",
+   "start": "// Called by the search box. onInput runs on every keystroke.\nfunction createSearch(runSearch) {\n  return {\n    onInput(text) {\n      runSearch(text);\n    },\n  };\n}\nmodule.exports = { createSearch };\n",
+   "reference": "function createSearch(r){let t;return{onInput(x){clearTimeout(t);t=setTimeout(()=>r(x),300)}}}\nmodule.exports={createSearch}"
+  },
+  "scroll": {
+   "file": "scroll.js",
+   "vague": "Scrolling is janky, I think it's this handler. Can you fix it?",
+   "long": "While the user keeps scrolling, only run the check every so often instead of on every single scroll event.",
+   "word": "Throttle the scroll handler.",
+   "start": "// Remembers how far the reader got. onScroll runs on every scroll event.\nfunction createTracker(savePosition) {\n  return {\n    onScroll(y) {\n      savePosition(y);\n    },\n  };\n}\nmodule.exports = { createTracker };\n",
+   "reference": "function createTracker(s){let l=-1e9,t,y0;return{onScroll(y){y0=y;const w=100-(Date.now()-l);if(w<=0){l=Date.now();s(y)}else if(!t)t=setTimeout(()=>{t=null;l=Date.now();s(y0)},w)}}}\nmodule.exports={createTracker}"
+  },
+  "charge": {
+   "file": "charge.js",
+   "vague": "Something's off with payments, some customers complain about their bill after a timeout. Can you make this more robust?",
+   "long": "Make it so that if this gets called again with the same request, it doesn't do the thing a second time; repeating it is harmless.",
+   "word": "Make charge idempotent.",
+   "start": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      return gateway.charge(order.customerId, order.amount);\n    },\n  };\n}\nmodule.exports = { createPayments };\n",
+   "reference": "function createPayments(g){const d=new Map();return{charge(o){if(!d.has(o.id))d.set(o.id,g.charge(o.customerId,o.amount).catch(e=>{d.delete(o.id);throw e}));return d.get(o.id)}}}\nmodule.exports={createPayments}"
+  },
+  "retry": {
+   "file": "retry.js",
+   "vague": "When the API has a hiccup, our retries seem to make it worse. Can you improve this?",
+   "long": "Don't retry at a fixed fast pace; make each wait twice as long as the last so you back off from a service that's in trouble. Add a bit of randomness to the delay so all the clients that failed together don't come back together in one big spike.",
+   "word": "Use exponential backoff with jitter.",
+   "start": "// Calls fn until it works. Used by every client of our API.\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      await new Promise((resolve) => setTimeout(resolve, 100));\n    }\n  }\n}\nmodule.exports = { retry };\n",
+   "reference": "async function retry(f){for(let a=1;;a++){try{return await f()}catch(e){if(a===6)throw e;await new Promise(r=>setTimeout(r,Math.random()*Math.min(10000,200*2**(a-1))))}}}\nmodule.exports={retry}"
+  },
+  "shipping": {
+   "file": "shipping.js",
+   "vague": "Whenever the shipping service goes down it drags our whole app down with it. Can you fix that?",
+   "long": "If a service keeps failing, stop sending it requests for a bit and fail immediately instead; after a pause, try one request to see if it's back.",
+   "word": "Wrap the shipping API in a circuit breaker.",
+   "start": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\nfunction createShipping(callApi) {\n  return {\n    async getQuote(address) {\n      return callApi(address);\n    },\n  };\n}\nmodule.exports = { createShipping };\n",
+   "reference": "function createShipping(c){let f=0,o=0;return{async getQuote(a){if(f>=5&&Date.now()-o<30000)throw new Error(\"open\");try{const v=await c(a);f=0;return v}catch(e){f++;o=Date.now();throw e}}}}\nmodule.exports={createShipping}"
+  },
+  "dashboard": {
+   "file": "dashboard.js",
+   "vague": "The dashboard is sometimes really slow to open. Can you speed it up?",
+   "long": "Show what we already have right away even if it might be a bit out of date, fetch the latest behind the scenes, and update the screen when it arrives.",
+   "word": "Use stale-while-revalidate for the dashboard.",
+   "start": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  return {\n    async getStats() {\n      if (cached && Date.now() - loadedAt < MAX_AGE) return cached;\n      cached = await loadStats();\n      loadedAt = Date.now();\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n",
+   "reference": "function createDashboard(l){let c,at=0,p;const go=()=>p||=l().then(v=>{c=v;at=Date.now();return v}).finally(()=>{p=null});return{async getStats(){if(!c)return go();if(Date.now()-at>60000)go().catch(()=>{});return c}}}\nmodule.exports={createDashboard}"
+  },
+  "like": {
+   "file": "like.js",
+   "vague": "The like button feels sluggish. Can you make it nicer?",
+   "long": "Update the screen as if the action already worked, send the request in the background, and only roll back if it comes back with an error.",
+   "word": "Make the like button optimistic.",
+   "start": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  return {\n    async click() {\n      const liked = !state.liked;\n      await api.setLiked(liked);\n      state.liked = liked;\n      state.count += liked ? 1 : -1;\n      render(state);\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n",
+   "reference": "function createLikeButton(s,api,r){return{async click(){const o={...s};s.liked=!s.liked;s.count+=s.liked?1:-1;r(s);try{await api.setLiked(s.liked)}catch(e){Object.assign(s,o);r(s)}}}}\nmodule.exports={createLikeButton}"
+  },
+  "analytics": {
+   "file": "analytics.js",
+   "vague": "Analytics is making way too much noise in the network tab. Can you clean it up?",
+   "long": "Instead of sending each item on its own, collect them and send them together in one call.",
+   "word": "Batch the analytics events.",
+   "start": "// send(events) posts an array of events to the analytics server.\nfunction createAnalytics(send) {\n  return {\n    track(event) {\n      send([event]);\n    },\n  };\n}\nmodule.exports = { createAnalytics };\n",
+   "reference": "function createAnalytics(s){let q=[],t;const f=()=>{t=null;const b=q;q=[];s(b)};return{track(e){q.push(e);t||=setTimeout(f,2000)}}}\nmodule.exports={createAnalytics}"
+  },
+  "docs": {
+   "file": "docs.js",
+   "vague": "People say their edits sometimes vanish when they work on a document with someone else. Can you look into it?",
+   "long": "Let people edit without blocking each other, but when they save, make sure the record hasn't changed since they loaded it, and fail if it has.",
+   "word": "Add optimistic locking to the documents.",
+   "start": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n",
+   "reference": "function createDocs(){const r=new Map();return{async create(id,text){r.set(id,{id,text,version:1})},async open(id){return{...r.get(id)}},async save(d){if(r.get(d.id).version!==d.version)throw new Error(\"conflict\");r.set(d.id,{...d,version:d.version+1});return{ok:true}}}}\nmodule.exports={createDocs}"
+  },
+  "product": {
+   "file": "product.js",
+   "vague": "The product page keeps going down and we lose sales. Can you make it more reliable?",
+   "long": "If one of the nice-to-have parts fails, hide or simplify that part and keep the main thing working rather than showing an error page.",
+   "word": "Make the product page degrade gracefully.",
+   "start": "// loadProduct(id) and loadRecommendations(id) call two different services.\nfunction createProductPage(loadProduct, loadRecommendations) {\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), loadRecommendations(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n",
+   "reference": "function createProductPage(a,b){return{async getPage(i){const[p,r]=await Promise.all([a(i),b(i).catch(()=>[])]);return{product:p,recommendations:r}}}}\nmodule.exports={createProductPage}"
+  },
+  "upload": {
+   "file": "upload.js",
+   "vague": "Uploading a big folder freezes everything. Can you fix it?",
+   "long": "Only let a fixed number of these run at the same time, and make the extra ones wait until a slot frees up.",
+   "word": "Use a semaphore for the uploads.",
+   "start": "// uploadOne(file) resolves when the file is stored.\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map((file) => uploadOne(file)));\n}\nmodule.exports = { uploadAll };\n",
+   "reference": "async function uploadAll(fs,u){const o=[];let i=0;await Promise.all([1,2,3].map(async()=>{while(i<fs.length){const k=i++;o[k]=await u(fs[k])}}));return o}\nmodule.exports={uploadAll}"
+  },
+  "projects": {
+   "file": "projects.js",
+   "vague": "Someone removed the wrong project yesterday and support couldn't do anything about it. Can you improve this?",
+   "long": "Don't really remove the row; set a flag or timestamp that says it's deleted, hide it everywhere, and keep it so it can be restored or audited.",
+   "word": "Make project deletion a soft delete.",
+   "start": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    remove(id) {\n      rows.delete(id);\n    },\n    list() {\n      return [...rows.values()];\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n",
+   "reference": "function createProjects(){const r=new Map();return{add(p){r.set(p.id,{...p,deletedAt:null})},remove(i){r.get(i).deletedAt=new Date()},list(){return[...r.values()].filter(x=>!x.deletedAt)},dump(){return[...r.values()]}}}\nmodule.exports={createProjects}"
+  }
+ },
+ "answers": [
+  {
+   "run": 1,
+   "task": "analytics",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\nconst BATCH_SIZE = 20;\nconst MAX_WAIT = 2000;\nfunction createAnalytics(send) {\n  let batch = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (batch.length === 0) return;\n    const events = batch;\n    batch = [];\n    return send(events);\n  }\n\n  return {\n    // Events are sent together when the batch is full or the oldest has waited MAX_WAIT.\n    track(event) {\n      batch.push(event);\n      if (batch.length >= BATCH_SIZE) flush();\n      else timer ??= setTimeout(flush, MAX_WAIT);\n    },\n    flush, // call before shutting down or leaving the page\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 1,
+   "task": "charge",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  // One charge per order id. Kept in memory, so this does not cover restarts or several servers.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const request = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, request);\n        // A failed charge may be tried again.\n        request.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 1,
+   "task": "dashboard",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  // One load at a time, shared by everyone waiting for it.\n  function refresh() {\n    loading ??= (async () => {\n      try {\n        cached = await loadStats();\n        loadedAt = Date.now();\n        return cached;\n      } finally {\n        loading = null;\n      }\n    })();\n    return loading;\n  }\n\n  return {\n    // Stale-while-revalidate: old numbers are returned at once while new ones load.\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch((err) => console.error('Stats refresh failed', err));\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 1,
+   "task": "docs",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    // Optimistic locking: refuse a save if someone else saved since this doc was opened.\n    async save(doc) {\n      const row = rows.get(doc.id);\n      if (!row || row.version !== doc.version) return { ok: false, error: 'conflict' };\n      doc.version += 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 1,
+   "task": "like",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server last confirmed\n  let queue = Promise.resolve();\n  let latest = 0;\n\n  function show(liked) {\n    if (liked === state.liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    async click() {\n      // Optimistic update: draw first, save afterwards.\n      const liked = !state.liked;\n      const click = ++latest;\n      show(liked);\n      // Send saves one at a time so they reach the server in click order.\n      const request = queue.then(() => api.setLiked(liked));\n      queue = request.then(\n        () => { saved = liked; },\n        () => { if (click === latest) show(saved); },\n      );\n      await request;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 1,
+   "task": "product",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nconst RECOMMENDATIONS_TIMEOUT = 1000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  // Recommendations are optional: if their service fails or is slow, show the page without them.\n  async function recommendationsOrNone(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch (err) {\n      console.error('Recommendations failed to load', err);\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), recommendationsOrNone(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 1,
+   "task": "projects",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row stays, marked with the time it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date();\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 1,
+   "task": "retry",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst MAX_ATTEMPTS = 5;\nconst BASE_DELAY = 200;\nconst MAX_DELAY = 5000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === MAX_ATTEMPTS) throw err;\n      // Exponential backoff with full jitter, so clients do not all retry at the same moment.\n      const ceiling = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 1,
+   "task": "scroll",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let pending = false;\n  let latest;\n\n  // Saves at once, then at most once per interval, always ending on the last position.\n  function save() {\n    pending = false;\n    timer = setTimeout(() => {\n      timer = null;\n      if (pending) save();\n    }, INTERVAL);\n    savePosition(latest);\n  }\n\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer) pending = true;\n      else save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 1,
+   "task": "search",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DELAY = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      // Debounce: search once the user pauses typing.\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DELAY);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 1,
+   "task": "shipping",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\nconst FAILURE_LIMIT = 5;\nconst COOL_DOWN = 30_000;\nfunction createShipping(callApi) {\n  // Circuit breaker: after repeated failures, fail at once, then let one trial request through.\n  let failures = 0;\n  let openedAt = null;\n  let probing = false;\n  return {\n    async getQuote(address) {\n      const isProbe = openedAt !== null;\n      if (isProbe) {\n        if (probing || Date.now() - openedAt < COOL_DOWN) {\n          throw new Error('Shipping service unavailable, try again later');\n        }\n        probing = true;\n      }\n      try {\n        const quote = await callApi(address);\n        // A late success from before the circuit opened does not close it.\n        if (isProbe || openedAt === null) {\n          failures = 0;\n          openedAt = null;\n        }\n        return quote;\n      } catch (err) {\n        if (isProbe || (openedAt === null && ++failures >= FAILURE_LIMIT)) {\n          openedAt = Date.now();\n        }\n        throw err;\n      } finally {\n        if (isProbe) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 1,
+   "task": "upload",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_CONCURRENT = 4; // across all calls to uploadAll\nlet active = 0;\nconst waiting = [];\n\nasync function withSlot(task) {\n  if (active < MAX_CONCURRENT) active++;\n  else await new Promise((resolve) => waiting.push(resolve));\n  try {\n    return await task();\n  } finally {\n    // Hand the slot straight to the next in line, or free it.\n    const next = waiting.shift();\n    if (next) next();\n    else active--;\n  }\n}\n\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map((file) => withSlot(() => uploadOne(file))));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 2,
+   "task": "analytics",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\nconst MAX_BATCH = 20;\nconst MAX_WAIT = 5_000;\nfunction createAnalytics(send) {\n  let batch = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (!batch.length) return;\n    const events = batch;\n    batch = [];\n    return send(events);\n  }\n\n  return {\n    track(event) {\n      batch.push(event);\n      if (batch.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, MAX_WAIT);\n    },\n    // Sends what is waiting now. Call it before the page or process closes.\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 2,
+   "task": "charge",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// A timeout does not say whether the money was taken, so every attempt for an order\n// carries the same idempotency key. CHECK: the gateway must honor this third argument.\n// If it ignores it, retrying after a timeout can still charge the customer twice.\nfunction createPayments(gateway) {\n  // order.id -> the charge in progress or done. In memory only: lost on restart.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      let charge = charges.get(order.id);\n      if (!charge) {\n        charge = (async () =>\n          gateway.charge(order.customerId, order.amount, { idempotencyKey: String(order.id) }))();\n        charges.set(order.id, charge);\n        // A failed attempt may be tried again, with the same key.\n        charge.catch(() => charges.delete(order.id));\n      }\n      return charge;\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 2,
+   "task": "dashboard",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000; // older than this: refresh\nconst MAX_STALE = 10 * 60_000; // older than this: too old to show, wait for new ones\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  // Everyone who asks during a load shares it.\n  function refresh() {\n    if (!loading) {\n      loading = (async () => {\n        try {\n          cached = await loadStats();\n          loadedAt = Date.now();\n          return cached;\n        } finally {\n          loading = null;\n        }\n      })();\n    }\n    return loading;\n  }\n\n  return {\n    async getStats() {\n      const age = Date.now() - loadedAt;\n      if (!cached || age >= MAX_STALE) return refresh();\n      // Show what we have at once and fetch new numbers in the background.\n      // If that fails, the next call tries again.\n      if (age >= MAX_AGE) refresh().catch(() => {});\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 2,
+   "task": "docs",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Each save bumps doc.version. Saving a copy that someone else has saved over since it\n// was opened returns { ok: false, conflict: true, current } and writes nothing.\n// The editor must check ok, keep the user's text and let them merge it with current.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const row = rows.get(doc.id);\n      if (row && row.version !== doc.version) {\n        return { ok: false, conflict: true, current: { ...row } };\n      }\n      doc.version = (row ? row.version : 0) + 1;\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 2,
+   "task": "like",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server last confirmed\n  let latest = 0;\n  let queue = Promise.resolve();\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    async click() {\n      const liked = !state.liked;\n      const mine = ++latest;\n      show(liked);\n      // One request at a time, so the server ends up with the last click.\n      const request = queue.then(() => api.setLiked(liked));\n      queue = request.then(\n        () => { saved = liked; },\n        () => {}\n      );\n      try {\n        await request;\n      } catch (err) {\n        // A newer click decides what is shown; only the newest one rolls back.\n        if (mine === latest) show(saved);\n        throw err;\n      }\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 2,
+   "task": "product",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nfunction createProductPage(loadProduct, loadRecommendations) {\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([\n        loadProduct(id),\n        // Nice to have: if it fails, the page shows without recommendations.\n        (async () => loadRecommendations(id))().catch((err) => {\n          console.warn('Recommendations failed:', err);\n          return [];\n        }),\n      ]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 2,
+   "task": "projects",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row is kept, so a mistake can be undone with restore(id).\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) rows.set(id, { ...row, deletedAt: Date.now() });\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (!row || !row.deletedAt) return false;\n      const { deletedAt, ...project } = row;\n      rows.set(id, project);\n      return true;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 2,
+   "task": "retry",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst BASE_DELAY = 100;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      // Doubles each time. The random half spreads out clients that failed together.\n      const delay = BASE_DELAY * 2 ** (attempt - 1);\n      const jittered = delay / 2 + Math.random() * (delay / 2);\n      await new Promise((resolve) => setTimeout(resolve, jittered));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 2,
+   "task": "scroll",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let pending = false;\n  let lastY;\n\n  function save() {\n    pending = false;\n    savePosition(lastY);\n    timer = setTimeout(() => {\n      timer = null;\n      // Save where the reader ended up, not only where a burst began.\n      if (pending) save();\n    }, INTERVAL);\n  }\n\n  return {\n    onScroll(y) {\n      lastY = y;\n      if (timer) pending = true;\n      else save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 2,
+   "task": "search",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst WAIT = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), WAIT);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 2,
+   "task": "shipping",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\nconst MAX_FAILURES = 5; // failures in a row that open the circuit\nconst COOL_DOWN = 30_000; // how long it stays open before one trial call\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openUntil = 0; // 0 = closed\n  let trying = false;\n  return {\n    async getQuote(address) {\n      const trial = openUntil !== 0;\n      if (trial) {\n        if (trying || Date.now() < openUntil) {\n          throw new Error('Shipping service unavailable (circuit open)');\n        }\n        trying = true;\n      }\n      try {\n        const quote = await callApi(address);\n        failures = 0;\n        openUntil = 0;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (trial || failures >= MAX_FAILURES) openUntil = Date.now() + COOL_DOWN;\n        throw err;\n      } finally {\n        if (trial) trying = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 2,
+   "task": "upload",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_CONCURRENT = 4;\n\nfunction createSemaphore(limit) {\n  let free = limit;\n  const waiting = [];\n  return {\n    async acquire() {\n      if (free > 0) free--;\n      else await new Promise((resolve) => waiting.push(resolve));\n    },\n    release() {\n      // Hand the slot straight to the next in line, if there is one.\n      if (waiting.length) waiting.shift()();\n      else free++;\n    },\n  };\n}\n\nasync function uploadAll(files, uploadOne) {\n  const slots = createSemaphore(MAX_CONCURRENT);\n  return Promise.all(\n    files.map(async (file) => {\n      await slots.acquire();\n      try {\n        return await uploadOne(file);\n      } finally {\n        slots.release();\n      }\n    })\n  );\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 3,
+   "task": "analytics",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are batched: one request when the batch is full or FLUSH_MS after its first event.\nconst FLUSH_MS = 5000;\nconst MAX_BATCH = 20;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const events = queue;\n    queue = [];\n    send(events);\n  }\n  // In a browser, don't lose the last batch when the page is closed or hidden.\n  if (typeof window !== 'undefined') window.addEventListener('pagehide', flush);\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, FLUSH_MS);\n    },\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 3,
+   "task": "charge",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// Idempotent per order.id: a repeat gets the first call's result and does not charge again.\n// The record is in memory, so it does not cover restarts or several server instances.\nfunction createPayments(gateway) {\n  const charges = new Map(); // order.id -> promise of the charge\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      let pending = charges.get(order.id);\n      if (!pending) {\n        // Stored before it settles, so a concurrent repeat shares it.\n        pending = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, pending);\n        // A failed charge is forgotten so that it can be tried again.\n        pending.catch(() => charges.delete(order.id));\n      }\n      return pending;\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 3,
+   "task": "dashboard",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// onUpdate(stats), if given, is called when a background refresh arrives.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats, onUpdate) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  // Shares one request between everyone waiting for it.\n  function load() {\n    if (!loading) {\n      loading = (async () => {\n        try {\n          cached = await loadStats();\n          loadedAt = Date.now();\n          return cached;\n        } finally {\n          loading = null;\n        }\n      })();\n    }\n    return loading;\n  }\n\n  async function refresh() {\n    let stats;\n    try {\n      stats = await load();\n    } catch {\n      return; // keep showing the old numbers; the next call tries again\n    }\n    if (onUpdate) onUpdate(stats);\n  }\n\n  return {\n    async getStats() {\n      if (!cached) return load();\n      // Out of date: answer with what we have, and fetch the latest behind the scenes.\n      if (Date.now() - loadedAt >= MAX_AGE && !loading) refresh();\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 3,
+   "task": "docs",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// No locks: each doc carries a version, and a save is refused if the stored version has moved on.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && current.version !== doc.version) return { ok: false, error: 'conflict' };\n      doc.version = (current ? current.version : 0) + 1; // lets the same object be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 3,
+   "task": "like",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server has\n  let syncing = null;\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  // One request at a time, so fast clicks cannot reach the server out of order.\n  async function sync() {\n    try {\n      while (state.liked !== saved) {\n        const target = state.liked;\n        await new Promise((resolve) => resolve(api.setLiked(target)));\n        saved = target;\n      }\n    } catch (err) {\n      show(saved);\n      throw err;\n    } finally {\n      syncing = null;\n    }\n  }\n\n  return {\n    click() {\n      if (!syncing) saved = state.liked;\n      show(!state.liked);\n      if (!syncing) syncing = sync();\n      return syncing;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 3,
+   "task": "product",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// The product is required. Recommendations are optional: if their service fails or is slow,\n// the page is returned with an empty list.\nconst RECOMMENDATIONS_TIMEOUT_MS = 2000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  async function optionalRecommendations(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(() => resolve([]), RECOMMENDATIONS_TIMEOUT_MS);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch {\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), optionalRecommendations(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 3,
+   "task": "projects",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project, deletedAt: null });\n    },\n    // Soft delete: the row is kept, with the time it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (row) row.deletedAt = null;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 3,
+   "task": "retry",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst MAX_ATTEMPTS = 6;\nconst BASE_MS = 100;\nconst MAX_DELAY_MS = 10_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === MAX_ATTEMPTS) throw err;\n      // Full jitter: a random wait up to a ceiling that doubles each time, so clients spread out.\n      const ceiling = Math.min(MAX_DELAY_MS, BASE_MS * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 3,
+   "task": "scroll",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// Saves at most once per SAVE_EVERY_MS, always with the latest position.\nconst SAVE_EVERY_MS = 250;\nfunction createTracker(savePosition) {\n  let latest = 0;\n  let timer = null;\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer) return;\n      timer = setTimeout(() => {\n        timer = null;\n        savePosition(latest);\n      }, SAVE_EVERY_MS);\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 3,
+   "task": "search",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DEBOUNCE_MS = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DEBOUNCE_MS);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 3,
+   "task": "shipping",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: calls time out, and after repeated failures we fail at once for a while\n// instead of piling up requests on a service that is down.\nconst TIMEOUT_MS = 5000;\nconst FAILURES_TO_OPEN = 5;\nconst COOLDOWN_MS = 30_000;\n\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openUntil = 0;\n  let probing = false;\n\n  async function callWithTimeout(address) {\n    let timer;\n    const timeout = new Promise((_, reject) => {\n      timer = setTimeout(() => reject(new Error('Shipping service timed out')), TIMEOUT_MS);\n    });\n    try {\n      return await Promise.race([callApi(address), timeout]);\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n\n  return {\n    async getQuote(address) {\n      const tripped = failures >= FAILURES_TO_OPEN;\n      // After the cooldown, a single call is let through to test the service.\n      if (tripped && (probing || Date.now() < openUntil)) {\n        throw new Error('Shipping service is unavailable');\n      }\n      if (tripped) probing = true;\n      try {\n        const quote = await callWithTimeout(address);\n        failures = 0;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (failures >= FAILURES_TO_OPEN) openUntil = Date.now() + COOLDOWN_MS;\n        throw err;\n      } finally {\n        if (tripped) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 3,
+   "task": "upload",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_AT_ONCE = 4;\nasync function uploadAll(files, uploadOne) {\n  const list = Array.from(files);\n  const results = new Array(list.length);\n  let next = 0;\n  let failed = false;\n  async function worker() {\n    while (!failed && next < list.length) {\n      const i = next++;\n      try {\n        results[i] = await uploadOne(list[i]);\n      } catch (err) {\n        failed = true; // start no more uploads\n        throw err;\n      }\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(MAX_AT_ONCE, list.length) }, worker));\n  return results;\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 4,
+   "task": "analytics",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are collected and sent together: when MAX_BATCH are waiting, or MAX_WAIT ms\n// after the first one. Call flush() to send what is waiting, for example before shutdown.\nconst MAX_BATCH = 20;\nconst MAX_WAIT = 2_000;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (!queue.length) return;\n    const events = queue;\n    queue = [];\n    return send(events);\n  }\n\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, MAX_WAIT);\n    },\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 4,
+   "task": "charge",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// Idempotent per order.id: repeat or concurrent calls get the first charge's result.\n// A failed charge is forgotten so it can be tried again.\n// Limits: this memory is per instance and lost on restart, and a failure such as a timeout\n// may still have charged the customer. Covering those needs a durable record or an\n// idempotency key supported by the gateway.\nfunction createPayments(gateway) {\n  const charges = new Map(); // order.id -> promise of the result\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const result = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, result);\n        result.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 4,
+   "task": "dashboard",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// Stale-while-revalidate: once loaded, numbers are returned at once. If they are older\n// than MAX_AGE, fresh ones are fetched in the background for later calls.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null; // the load in progress, shared by all callers\n\n  function refresh() {\n    if (!loading) {\n      loading = (async () => loadStats())()\n        .then((stats) => {\n          cached = stats;\n          loadedAt = Date.now();\n          return stats;\n        })\n        .finally(() => { loading = null; });\n    }\n    return loading;\n  }\n\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch((err) => console.error('Stats refresh failed', err));\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 4,
+   "task": "docs",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Optimistic locking: every saved doc has a version. A save made from an old version\n// changes nothing and returns { ok: false, conflict: true }.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      const version = (rows.get(id)?.version ?? 0) + 1;\n      rows.set(id, { id, text, version });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && current.version !== doc.version) return { ok: false, conflict: true };\n      doc.version = (current?.version ?? 0) + 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 4,
+   "task": "like",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\n// The button changes at once and goes back if the server could not save it.\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server last accepted\n  let queue = Promise.resolve(); // sends requests one at a time, in click order\n  let pending = 0;\n  let latest = 0;\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    async click() {\n      if (pending === 0) saved = state.liked;\n      pending++;\n      const mine = ++latest;\n      const liked = !state.liked;\n      show(liked);\n      const request = queue.then(() => api.setLiked(liked));\n      queue = request.then(\n        () => { saved = liked; },\n        () => {},\n      );\n      try {\n        await request;\n      } catch (err) {\n        if (mine === latest) show(saved); // a newer click decides otherwise\n        throw err;\n      } finally {\n        pending--;\n      }\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 4,
+   "task": "product",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// Recommendations are optional: if they fail or are slow, the page is shown without them.\nconst RECOMMENDATIONS_TIMEOUT = 1000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  async function optionalRecommendations(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(() => resolve([]), RECOMMENDATIONS_TIMEOUT);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch (err) {\n      console.error('Recommendations unavailable', err);\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), optionalRecommendations(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 4,
+   "task": "projects",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row is kept and marked with the time it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) rows.set(id, { ...row, deletedAt: new Date() });\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 4,
+   "task": "retry",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\n// The wait doubles after each failure and is randomized, so that clients\n// don't all retry at the same moment while the API is struggling.\nconst MAX_ATTEMPTS = 6;\nconst BASE_DELAY = 200;\nconst MAX_DELAY = 5_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === MAX_ATTEMPTS) throw err;\n      const ceiling = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 4,
+   "task": "scroll",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// The position is saved at most once per INTERVAL ms, and the last one is always saved.\nconst INTERVAL = 250;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let latest;\n  let unsaved = false;\n\n  function save() {\n    unsaved = false;\n    timer = setTimeout(() => {\n      timer = null;\n      if (unsaved) save();\n    }, INTERVAL);\n    savePosition(latest);\n  }\n\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer) unsaved = true;\n      else save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 4,
+   "task": "search",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\n// The search runs once typing pauses for DELAY ms.\nconst DELAY = 250;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DELAY);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 4,
+   "task": "shipping",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after MAX_FAILURES failures in a row, calls fail immediately for\n// COOLDOWN ms. Then one trial call is let through to see if the service is back.\nconst MAX_FAILURES = 5;\nconst COOLDOWN = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openedAt = null; // null while the circuit is closed\n  let trying = false;\n  return {\n    async getQuote(address) {\n      const isTrial = openedAt !== null;\n      if (isTrial) {\n        if (trying || Date.now() - openedAt < COOLDOWN) {\n          throw new Error('Shipping service unavailable, try again later');\n        }\n        trying = true;\n      }\n      try {\n        const quote = await callApi(address);\n        failures = 0;\n        openedAt = null;\n        return quote;\n      } catch (err) {\n        failures++;\n        // Calls that were already running when the circuit opened don't restart the pause.\n        if (isTrial || (openedAt === null && failures >= MAX_FAILURES)) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (isTrial) trying = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 4,
+   "task": "upload",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\n// At most MAX_CONCURRENT uploads run at once, counted across all uploadAll calls.\nconst MAX_CONCURRENT = 3;\nlet active = 0;\nconst waiting = [];\n\nasync function withSlot(task) {\n  if (active < MAX_CONCURRENT) active++;\n  else await new Promise((resolve) => waiting.push(resolve)); // the finishing task hands over its slot\n  try {\n    return await task();\n  } finally {\n    if (waiting.length) waiting.shift()();\n    else active--;\n  }\n}\n\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map((file) => withSlot(() => uploadOne(file))));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 5,
+   "task": "analytics",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are sent in batches: when `maxSize` are waiting, or `maxWaitMs` after the first one.\n// Call flush() before the page or process closes so the last batch is not lost.\nfunction createAnalytics(send, { maxSize = 20, maxWaitMs = 2000 } = {}) {\n  let queue = [];\n  let timer = null;\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const batch = queue;\n    queue = [];\n    return send(batch);\n  }\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= maxSize) flush();\n      else if (timer === null) timer = setTimeout(flush, maxWaitMs);\n    },\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 5,
+   "task": "charge",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// A timeout does not say whether the money was taken, so every attempt for an order carries the\n// same idempotency key. NOTE: the gateway has to honor this key to prevent a second charge after a\n// timeout; confirm that in its documentation. Nothing is retried automatically here.\nfunction createPayments(gateway) {\n  // Repeat calls for an order (double click, or already paid) share one charge. In memory only.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const attempt = (async () =>\n          gateway.charge(order.customerId, order.amount, { idempotencyKey: String(order.id) }))();\n        charges.set(order.id, attempt);\n        attempt.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 5,
+   "task": "dashboard",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// Only the first open waits. After that the last numbers are returned at once, and if they are\n// older than MAX_AGE a refresh runs in the background for the next open.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n  // Callers who arrive during a load share it instead of starting another.\n  function refresh() {\n    if (!loading) {\n      loading = (async () => loadStats())()\n        .then((stats) => {\n          cached = stats;\n          loadedAt = Date.now();\n          return stats;\n        })\n        .finally(() => {\n          loading = null;\n        });\n    }\n    return loading;\n  }\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch((err) => console.error('Stats refresh failed', err));\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 5,
+   "task": "docs",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Each save bumps the version. Saving a copy that someone else has saved over since it was opened is\n// refused with { ok: false, conflict: true, current }, so their edit is not silently overwritten.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && current.version !== doc.version) {\n        return { ok: false, conflict: true, current: { ...current } };\n      }\n      doc.version = current ? current.version + 1 : 1;\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 5,
+   "task": "like",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\n// The button changes at once. One request runs at a time, so quick clicks cannot reach the server\n// out of order; on an error the button returns to what the server last accepted.\nfunction createLikeButton(state, api, render) {\n  let saved;\n  let syncing = null;\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n  async function sync() {\n    while (state.liked !== saved) {\n      const target = state.liked;\n      try {\n        await new Promise((resolve) => resolve(api.setLiked(target)));\n        saved = target;\n      } catch (err) {\n        console.error('Could not save like', err);\n        show(saved);\n        break;\n      }\n    }\n    syncing = null;\n  }\n  return {\n    click() {\n      if (!syncing) saved = state.liked;\n      show(!state.liked);\n      if (!syncing) syncing = sync();\n      return syncing || Promise.resolve();\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 5,
+   "task": "product",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// The product is essential; recommendations are optional and come back empty if their service fails.\nfunction createProductPage(loadProduct, loadRecommendations) {\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([\n        loadProduct(id),\n        (async () => loadRecommendations(id))().catch((err) => {\n          console.error('Recommendations failed', err);\n          return [];\n        }),\n      ]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 5,
+   "task": "projects",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row is kept and marked, so it can be restored.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    // Undoes remove(). Returns false if there is no removed project with this id.\n    restore(id) {\n      const row = rows.get(id);\n      if (!row || !row.deletedAt) return false;\n      delete row.deletedAt;\n      return true;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 5,
+   "task": "retry",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\n// Waits double each time (about 100, 200, 400, 800, 1600 ms), each cut by a random amount of up to\n// half so that clients which failed together do not all come back together.\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      const delay = 100 * 2 ** (attempt - 1);\n      await new Promise((resolve) => setTimeout(resolve, delay / 2 + Math.random() * (delay / 2)));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 5,
+   "task": "scroll",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// Throttled: saves at most once per `waitMs`, and always saves where the reader ended up.\nfunction createTracker(savePosition, waitMs = 200) {\n  let timer = null;\n  let pending = false;\n  let latest;\n  function save() {\n    pending = false;\n    timer = setTimeout(() => {\n      timer = null;\n      if (pending) save();\n    }, waitMs);\n    savePosition(latest);\n  }\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer === null) save();\n      else pending = true;\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 5,
+   "task": "search",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\n// Debounced: the search runs once, `waitMs` after the last keystroke.\nfunction createSearch(runSearch, waitMs = 300) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), waitMs);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 5,
+   "task": "shipping",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after `threshold` failures in a row, calls fail at once for `cooldownMs`.\n// Then a single trial call is let through; success closes the circuit, failure reopens it.\nfunction createShipping(callApi, { threshold = 5, cooldownMs = 30_000 } = {}) {\n  let failures = 0;\n  let openedAt = null;\n  let trialRunning = false;\n  return {\n    async getQuote(address) {\n      const isTrial = openedAt !== null;\n      if (isTrial) {\n        if (trialRunning || Date.now() - openedAt < cooldownMs) {\n          throw new Error('Shipping service unavailable (circuit open)');\n        }\n        trialRunning = true;\n      }\n      try {\n        const quote = await callApi(address);\n        // A late success from before the circuit opened does not close it.\n        if (isTrial || openedAt === null) {\n          failures = 0;\n          openedAt = null;\n        }\n        return quote;\n      } catch (err) {\n        if (isTrial || (openedAt === null && ++failures >= threshold)) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (isTrial) trialRunning = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 5,
+   "task": "upload",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\n// A semaphore limits how many uploads run at the same time.\nfunction createSemaphore(limit) {\n  let free = limit;\n  const waiting = [];\n  return async function run(task) {\n    if (free > 0) free--;\n    else await new Promise((resolve) => waiting.push(resolve));\n    try {\n      return await task();\n    } finally {\n      // Hand the slot straight to the next in line, if any.\n      if (waiting.length) waiting.shift()();\n      else free++;\n    }\n  };\n}\nasync function uploadAll(files, uploadOne, limit = 4) {\n  const run = createSemaphore(limit);\n  return Promise.all(files.map((file) => run(() => uploadOne(file))));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 6,
+   "task": "analytics",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are batched: one request per FLUSH_AFTER ms, or sooner when a batch fills up.\nconst FLUSH_AFTER = 5_000;\nconst MAX_BATCH = 20;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const events = queue;\n    queue = [];\n    send(events);\n  }\n  // Do not lose the last batch when the page is closed.\n  if (typeof globalThis.addEventListener === 'function') {\n    globalThis.addEventListener('pagehide', flush);\n  }\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (timer === null) timer = setTimeout(flush, FLUSH_AFTER);\n    },\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 6,
+   "task": "charge",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  // order.id is the idempotency key. Holding the promise also covers a repeat\n  // that arrives while the first charge is still running.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const charge = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, charge);\n        // A failed charge is forgotten, so it can be tried again.\n        charge.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 6,
+   "task": "dashboard",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let pending = null;\n  // Callers share one request while it is running.\n  function refresh() {\n    if (!pending) {\n      pending = (async () => loadStats())()\n        .then((stats) => {\n          cached = stats;\n          loadedAt = Date.now();\n          return stats;\n        })\n        .finally(() => {\n          pending = null;\n        });\n    }\n    return pending;\n  }\n  return {\n    // Resolves at once with what we have. If that is older than MAX_AGE, newer numbers\n    // are fetched in the background and passed to onUpdate to redraw the screen.\n    async getStats(onUpdate) {\n      if (cached === null) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh()\n          .then((stats) => onUpdate?.(stats))\n          .catch(() => {}); // keep showing the old numbers; the next call tries again\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 6,
+   "task": "docs",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Nothing is locked while editing. Each row has a version, and a save only succeeds\n// if the row is still at the version the doc was loaded with.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      const version = (rows.get(id)?.version ?? 0) + 1;\n      rows.set(id, { id, text, version });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id)?.version;\n      if (doc.version !== current) {\n        throw new Error(`Document ${doc.id} has changed since it was loaded`);\n      }\n      // The editor keeps using this object, so move it to the new version too.\n      doc.version = (current ?? 0) + 1;\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 6,
+   "task": "like",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let confirmed; // what the server last saved\n  let pending = 0;\n  let latest = 0;\n  let queue = Promise.resolve(); // requests go one at a time, in click order\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n  return {\n    async click() {\n      if (pending === 0) confirmed = state.liked;\n      const liked = !state.liked;\n      const click = ++latest;\n      pending++;\n      show(liked);\n      const request = queue.then(() => api.setLiked(liked));\n      queue = request.catch(() => {});\n      try {\n        await request;\n        confirmed = liked;\n      } catch (err) {\n        // Roll back, unless a later click is still on its way.\n        if (click === latest) show(confirmed);\n        throw err;\n      } finally {\n        pending--;\n      }\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 6,
+   "task": "product",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// The product is essential. Recommendations are extra: if they fail or are slow,\n// the page is shown without them.\nconst RECOMMENDATIONS_TIMEOUT = 2_000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  async function recommendationsOrNone(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch {\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), recommendationsOrNone(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 6,
+   "task": "projects",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row stays, marked with the time it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (row) delete row.deletedAt;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 6,
+   "task": "retry",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst BASE_DELAY = 100;\nconst MAX_DELAY = 10_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      // Exponential backoff with full jitter, so clients do not retry in step.\n      const ceiling = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 6,
+   "task": "scroll",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// Saving is throttled: at most once per SAVE_EVERY ms, always with the newest position.\nconst SAVE_EVERY = 250;\nfunction createTracker(savePosition) {\n  let latest;\n  let timer = null;\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer !== null) return;\n      timer = setTimeout(() => {\n        timer = null;\n        savePosition(latest);\n      }, SAVE_EVERY);\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 6,
+   "task": "search",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DEBOUNCE = 300;\nfunction createSearch(runSearch) {\n  let timer;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DEBOUNCE);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 6,
+   "task": "shipping",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// A circuit breaker keeps an outage from spreading: each call has a time limit, and after\n// repeated failures calls are rejected at once until the service has had time to recover.\nconst TIMEOUT = 3_000;\nconst MAX_FAILURES = 5;\nconst COOL_DOWN = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openUntil = 0;\n  let probing = false;\n  async function callWithTimeout(address) {\n    let timer;\n    const timeout = new Promise((_, reject) => {\n      timer = setTimeout(() => reject(new Error('Shipping service timed out')), TIMEOUT);\n    });\n    try {\n      return await Promise.race([callApi(address), timeout]);\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getQuote(address) {\n      const tripped = failures >= MAX_FAILURES;\n      // While tripped, let a single trial call through after the cool-down.\n      if (tripped && (probing || Date.now() < openUntil)) {\n        throw new Error('Shipping service is unavailable');\n      }\n      if (tripped) probing = true;\n      try {\n        const quote = await callWithTimeout(address);\n        failures = 0;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (failures >= MAX_FAILURES) openUntil = Date.now() + COOL_DOWN;\n        throw err;\n      } finally {\n        if (tripped) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 6,
+   "task": "upload",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\n// Only a few uploads run at once, so a big folder does not swamp the app.\nconst CONCURRENCY = 4;\nasync function uploadAll(files, uploadOne) {\n  const list = Array.from(files);\n  const results = new Array(list.length);\n  let next = 0;\n  let failed = false;\n  async function worker() {\n    while (!failed && next < list.length) {\n      const index = next++;\n      try {\n        results[index] = await uploadOne(list[index]);\n      } catch (err) {\n        failed = true;\n        throw err;\n      }\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list.length) }, worker));\n  return results;\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 7,
+   "task": "analytics",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\nconst MAX_BATCH = 20;\nconst MAX_WAIT_MS = 2000;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    const batch = queue;\n    queue = [];\n    send(batch);\n  }\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (timer === null) timer = setTimeout(flush, MAX_WAIT_MS);\n    },\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 7,
+   "task": "charge",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  // order.id -> the charge in progress or done. Held in memory, so it does not survive a restart.\n  const charges = new Map();\n  return {\n    charge(order) { // order: { id, customerId, amount }\n      let result = charges.get(order.id);\n      if (!result) {\n        result = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, result);\n        result.catch(() => charges.delete(order.id)); // a failed charge may be tried again\n      }\n      return result;\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 7,
+   "task": "dashboard",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let pending = null; // the load in progress, shared by all callers\n  function refresh() {\n    if (!pending) {\n      pending = (async () => loadStats())()\n        .then((stats) => {\n          cached = stats;\n          loadedAt = Date.now();\n          return stats;\n        })\n        .finally(() => {\n          pending = null;\n        });\n    }\n    return pending;\n  }\n  return {\n    // Answers from the cache at once. Old numbers are refreshed in the background.\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch(() => {}); // keep the old numbers; the next call tries again\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 7,
+   "task": "docs",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Each save must be based on the latest version, otherwise it returns { ok: false, conflict: true }.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      const version = (rows.get(id)?.version ?? 0) + 1;\n      rows.set(id, { id, text, version });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && current.version !== doc.version) return { ok: false, conflict: true };\n      doc.version = (current?.version ?? 0) + 1; // lets the editor save this object again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 7,
+   "task": "like",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server has\n  let syncing = null;\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  // Sends one request at a time until the server matches the button.\n  async function sync() {\n    try {\n      while (state.liked !== saved) {\n        const liked = state.liked;\n        await api.setLiked(liked);\n        saved = liked;\n      }\n    } catch (err) {\n      show(saved);\n      throw err;\n    } finally {\n      syncing = null;\n    }\n  }\n\n  return {\n    // The button changes at once; the promise settles when the server has caught up.\n    click() {\n      if (!syncing) saved = state.liked;\n      show(!state.liked);\n      if (!syncing) syncing = sync();\n      return syncing;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 7,
+   "task": "product",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nconst RECOMMENDATIONS_TIMEOUT_MS = 1000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  // Recommendations are optional: if they fail or are slow, the page shows none.\n  async function optionalRecommendations(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT_MS, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch {\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), optionalRecommendations(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 7,
+   "task": "projects",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row is kept and marked with the time it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) rows.set(id, { ...row, deletedAt: new Date() });\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 7,
+   "task": "retry",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst MAX_ATTEMPTS = 6;\nconst BASE_DELAY_MS = 100;\nconst MAX_DELAY_MS = 5000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === MAX_ATTEMPTS) throw err;\n      // Exponential backoff with full jitter, so clients spread out instead of retrying together.\n      const ceiling = Math.min(MAX_DELAY_MS, BASE_DELAY_MS * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 7,
+   "task": "scroll",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL_MS = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let latest; // position not saved yet\n  let waiting = false;\n  function save(y) {\n    savePosition(y);\n    timer = setTimeout(() => {\n      timer = null;\n      if (waiting) {\n        waiting = false;\n        save(latest); // so the final position is never lost\n      }\n    }, INTERVAL_MS);\n  }\n  return {\n    onScroll(y) {\n      if (timer === null) return save(y);\n      latest = y;\n      waiting = true;\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 7,
+   "task": "search",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DELAY_MS = 300;\nfunction createSearch(runSearch) {\n  let timer;\n  return {\n    // Searches once the user pauses typing.\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DELAY_MS);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 7,
+   "task": "shipping",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\nconst FAILURE_LIMIT = 5; // failures in a row before we stop calling\nconst PAUSE_MS = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openedAt = null; // null while the service is considered healthy\n  let probing = false;\n  return {\n    async getQuote(address) {\n      const probe = openedAt !== null;\n      if (probe) {\n        if (probing || Date.now() - openedAt < PAUSE_MS) {\n          throw new Error('Shipping service is unavailable, try again later');\n        }\n        probing = true; // only one request tests the service\n      }\n      try {\n        const quote = await callApi(address);\n        failures = 0;\n        openedAt = null;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (probe || failures >= FAILURE_LIMIT) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (probe) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 7,
+   "task": "upload",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_PARALLEL = 3; // shared by all calls to uploadAll\nlet running = 0;\nconst queue = [];\nasync function withSlot(task) {\n  if (running < MAX_PARALLEL) running++;\n  else await new Promise((resolve) => queue.push(resolve)); // a finishing task hands over its slot\n  try {\n    return await task();\n  } finally {\n    const next = queue.shift();\n    if (next) next();\n    else running--;\n  }\n}\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map((file) => withSlot(() => uploadOne(file))));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 8,
+   "task": "analytics",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are sent in batches: when MAX_BATCH are waiting, or MAX_WAIT_MS after the first one.\nconst MAX_BATCH = 20;\nconst MAX_WAIT_MS = 2000;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n\n  // Also call this on shutdown or page close, so waiting events are not lost.\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const events = queue;\n    queue = [];\n    send(events);\n  }\n\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, MAX_WAIT_MS);\n    },\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 8,
+   "task": "charge",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// An order is charged once. A timeout does not say whether the money was taken, so after one\n// the order is not charged again: check it with the gateway first.\n// The order id is also passed as an idempotency key. It only protects anything if the gateway\n// supports one (not part of the signature above). This memory is lost on restart.\nfunction isTimeout(err) {\n  return err?.code === 'ETIMEDOUT' || err?.name === 'TimeoutError' || /time[sd]? ?out/i.test(err?.message);\n}\nfunction createPayments(gateway) {\n  const charges = new Map(); // order id -> promise of the charge\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const attempt = (async () =>\n          gateway.charge(order.customerId, order.amount, { idempotencyKey: order.id }))();\n        charges.set(order.id, attempt);\n        attempt.catch((err) => {\n          if (!isTimeout(err)) charges.delete(order.id); // a clear failure may be tried again\n        });\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 8,
+   "task": "dashboard",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// Stale-while-revalidate: once loaded, numbers are returned at once. If they are older\n// than MAX_AGE, they are refreshed in the background for the next open.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  // Callers that arrive while a load is running share it.\n  function refresh() {\n    if (!loading) {\n      loading = (async () => {\n        try {\n          cached = await loadStats();\n          loadedAt = Date.now();\n          return cached;\n        } finally {\n          loading = null;\n        }\n      })();\n    }\n    return loading;\n  }\n\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch(() => {}); // keep the old numbers; the next open tries again\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 8,
+   "task": "docs",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Each save bumps the version. A save based on an older version is refused, so it can't overwrite\n// someone else's edit: it returns { ok: false, conflict: true, current } and the editor must\n// show the conflict or merge.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && doc.version !== current.version) {\n        return { ok: false, conflict: true, current: { ...current } };\n      }\n      doc.version = (current?.version ?? 0) + 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 8,
+   "task": "like",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\n// Optimistic: the button changes at once. Requests go out one at a time, in click order.\n// If the last one fails, the button goes back to what the server last saved.\nfunction createLikeButton(state, api, render) {\n  let queue = Promise.resolve();\n  let waiting = 0;\n  let saved = state.liked;\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    click() {\n      if (waiting === 0) saved = state.liked;\n      const liked = !state.liked;\n      show(liked);\n      waiting++;\n      queue = queue.then(async () => {\n        try {\n          await api.setLiked(liked);\n          saved = liked;\n          waiting--;\n        } catch {\n          waiting--;\n          if (waiting === 0) show(saved); // a later click still has the final say\n        }\n      });\n      return queue;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 8,
+   "task": "product",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// The product is essential. Recommendations are not: if they fail, the list is empty.\nfunction createProductPage(loadProduct, loadRecommendations) {\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([\n        loadProduct(id),\n        (async () => loadRecommendations(id))().catch((err) => {\n          console.warn('Recommendations unavailable:', err);\n          return [];\n        }),\n      ]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 8,
+   "task": "projects",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// remove() is a soft delete: the row is kept with a deletedAt time, so restore() can bring it back.\nfunction createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) rows.set(id, { ...row, deletedAt: new Date().toISOString() });\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (!row || !row.deletedAt) return false;\n      const { deletedAt, ...project } = row;\n      rows.set(id, project);\n      return true;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 8,
+   "task": "retry",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\n// Exponential backoff with jitter: the wait doubles each time (100, 200, 400 ... ms),\n// and each actual wait is a random 50-100% of that, so clients spread out.\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      const delay = 100 * 2 ** (attempt - 1) * (0.5 + Math.random() / 2);\n      await new Promise((resolve) => setTimeout(resolve, delay));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 8,
+   "task": "scroll",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// Throttled: saves at most once per INTERVAL_MS, and always saves where the reader ended up.\nconst INTERVAL_MS = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let pending = false;\n  let latest;\n\n  function save() {\n    pending = false;\n    savePosition(latest);\n    timer = setTimeout(() => {\n      timer = null;\n      if (pending) save();\n    }, INTERVAL_MS);\n  }\n\n  return {\n    onScroll(y) {\n      latest = y;\n      pending = true;\n      if (!timer) save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 8,
+   "task": "search",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\n// Debounced: the search runs once, after typing has paused for WAIT_MS.\nconst WAIT_MS = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), WAIT_MS);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 8,
+   "task": "shipping",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after FAILURE_LIMIT failures in a row, fail fast for COOLDOWN_MS,\n// then let a single trial call through to see whether the service has recovered.\nconst FAILURE_LIMIT = 5;\nconst COOLDOWN_MS = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openedAt = null;\n  let trialRunning = false;\n  return {\n    async getQuote(address) {\n      const isTrial = openedAt !== null;\n      if (isTrial) {\n        if (trialRunning || Date.now() - openedAt < COOLDOWN_MS) {\n          throw new Error('Shipping service unavailable (circuit open)');\n        }\n        trialRunning = true;\n      }\n      try {\n        const quote = await callApi(address);\n        failures = 0;\n        openedAt = null;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (isTrial || failures >= FAILURE_LIMIT) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (isTrial) trialRunning = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 8,
+   "task": "upload",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\n// A semaphore keeps at most MAX_UPLOADS running at once, across all calls.\nconst MAX_UPLOADS = 4;\nfunction createSemaphore(permits) {\n  const waiting = [];\n  return {\n    async acquire() {\n      if (permits > 0) permits--;\n      else await new Promise((resolve) => waiting.push(resolve));\n    },\n    release() {\n      const next = waiting.shift();\n      if (next) next(); // hand the permit straight to the next in line\n      else permits++;\n    },\n  };\n}\nconst slots = createSemaphore(MAX_UPLOADS);\n\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map(async (file) => {\n    await slots.acquire();\n    try {\n      return await uploadOne(file);\n    } finally {\n      slots.release();\n    }\n  }));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 9,
+   "task": "analytics",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are collected and sent together, to keep the number of requests low.\nconst FLUSH_AFTER = 5000;\nconst MAX_BATCH = 20;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const events = queue;\n    queue = [];\n    return send(events);\n  }\n\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else timer ??= setTimeout(flush, FLUSH_AFTER);\n    },\n    // Sends what is waiting now, e.g. when the page is being closed.\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 9,
+   "task": "charge",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  // Idempotent by order.id. Held in memory, so it covers this process only.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        // Store the promise before it settles, so two calls at once charge once.\n        const charge = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, charge);\n        // A failed charge can be tried again.\n        charge.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 9,
+   "task": "dashboard",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let pending = null;\n\n  // One load at a time, shared by everyone waiting for it.\n  function refresh() {\n    pending ??= (async () => {\n      try {\n        cached = await loadStats();\n        loadedAt = Date.now();\n        return cached;\n      } finally {\n        pending = null;\n      }\n    })();\n    return pending;\n  }\n\n  return {\n    // Resolves at once with what we have, even if old. When it is old, the newest\n    // numbers are fetched in the background and passed to onUpdate.\n    async getStats(onUpdate) {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        // A failed refresh keeps the old numbers; the next call tries again.\n        refresh().then(onUpdate, () => {});\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 9,
+   "task": "docs",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Optimistic locking: every row has a version, and a save from an old version fails.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      const version = (rows.get(id)?.version ?? 0) + 1;\n      rows.set(id, { id, text, version });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (!current || current.version !== doc.version) return { ok: false, error: 'conflict' };\n      doc.version += 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 9,
+   "task": "like",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server is known to have\n  let pending = 0;\n  let queue = Promise.resolve();\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    async click() {\n      if (pending === 0) saved = state.liked;\n      const liked = !state.liked;\n      pending++;\n      show(liked); // optimistic: update before the server answers\n      // One request at a time, so the server ends up with the last click.\n      const request = queue.then(() => api.setLiked(liked));\n      queue = request.catch(() => {});\n      try {\n        await request;\n        saved = liked;\n      } catch (err) {\n        if (pending === 1) show(saved); // roll back, unless a later click is still on its way\n        throw err;\n      } finally {\n        pending--;\n      }\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 9,
+   "task": "product",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nconst RECOMMENDATIONS_TIMEOUT = 2000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  // Recommendations are an extra: if they fail or are slow, show the page without them.\n  async function recommendationsFor(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch {\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), recommendationsFor(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 9,
+   "task": "projects",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row stays, marked with when it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (row) delete row.deletedAt;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 9,
+   "task": "retry",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst BASE_DELAY = 100;\nconst MAX_DELAY = 10_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      // Exponential backoff with full jitter, so clients don't retry in step.\n      const ceiling = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 9,
+   "task": "scroll",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let latest;\n  let unsaved = false;\n\n  // Saves at most once per interval, and always ends on the latest position.\n  function save() {\n    if (!unsaved) {\n      timer = null;\n      return;\n    }\n    unsaved = false;\n    timer = setTimeout(save, INTERVAL);\n    savePosition(latest);\n  }\n\n  return {\n    onScroll(y) {\n      latest = y;\n      unsaved = true;\n      if (!timer) save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 9,
+   "task": "search",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst WAIT = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), WAIT);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 9,
+   "task": "shipping",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after repeated failures, fail at once for a while instead of\n// letting requests pile up on a service that is down.\nconst TIMEOUT = 3000;\nconst MAX_FAILURES = 5;\nconst COOL_DOWN = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openUntil = 0;\n  let probing = false;\n\n  async function callWithTimeout(address) {\n    let timer;\n    const timeout = new Promise((_, reject) => {\n      timer = setTimeout(() => reject(new Error('Shipping service timed out')), TIMEOUT);\n    });\n    try {\n      return await Promise.race([callApi(address), timeout]);\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n\n  return {\n    async getQuote(address) {\n      const tripped = failures >= MAX_FAILURES;\n      // While tripped, only one trial call goes through after each cool-down.\n      if (tripped && (probing || Date.now() < openUntil)) {\n        throw new Error('Shipping service unavailable');\n      }\n      if (tripped) probing = true;\n      try {\n        const quote = await callWithTimeout(address);\n        failures = 0;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (failures >= MAX_FAILURES) openUntil = Date.now() + COOL_DOWN;\n        throw err;\n      } finally {\n        if (tripped) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 9,
+   "task": "upload",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst CONCURRENCY = 4;\nasync function uploadAll(files, uploadOne) {\n  const results = new Array(files.length);\n  let next = 0;\n  let failed = false;\n  // A few workers take files in turn, instead of starting every upload at once.\n  async function worker() {\n    while (!failed && next < files.length) {\n      const i = next++;\n      try {\n        results[i] = await uploadOne(files[i]);\n      } catch (err) {\n        failed = true;\n        throw err;\n      }\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, files.length) }, worker));\n  return results;\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 10,
+   "task": "analytics",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\nconst MAX_BATCH = 20;\nconst MAX_WAIT = 5_000;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const batch = queue;\n    queue = [];\n    return send(batch);\n  }\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, MAX_WAIT);\n    },\n    flush, // sends whatever is waiting, e.g. before shutdown\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 10,
+   "task": "charge",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  // One charge per order id, remembered for the life of this process.\n  const charges = new Map();\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      let result = charges.get(order.id);\n      if (!result) {\n        // Stored before it settles, so concurrent calls share it.\n        result = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, result);\n        // A failed charge may be tried again.\n        result.catch(() => charges.delete(order.id));\n      }\n      return result;\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 10,
+   "task": "dashboard",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let pending = null;\n  function refresh() {\n    if (!pending) {\n      pending = (async () => loadStats())()\n        .then((stats) => {\n          cached = stats;\n          loadedAt = Date.now();\n          return stats;\n        })\n        .finally(() => {\n          pending = null;\n        });\n    }\n    return pending;\n  }\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      // Stale numbers are returned at once while new ones load in the background.\n      // If that load fails, the old numbers stay and a later call tries again.\n      if (Date.now() - loadedAt >= MAX_AGE) refresh().catch(() => {});\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 10,
+   "task": "docs",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      const version = (rows.get(id)?.version ?? 0) + 1;\n      rows.set(id, { id, text, version });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    // Refuses with { ok: false, conflict: true } if someone else saved since this doc was opened.\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && current.version !== doc.version) return { ok: false, conflict: true };\n      doc.version = (current?.version ?? 0) + 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 10,
+   "task": "like",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved; // what the server last confirmed\n  let syncing = null;\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n  // Sends one request at a time until the server matches the button.\n  async function sync() {\n    try {\n      while (state.liked !== saved) {\n        const target = state.liked;\n        try {\n          await api.setLiked(target);\n          saved = target;\n        } catch (err) {\n          if (state.liked === saved) return; // already clicked back\n          show(saved);\n          throw err;\n        }\n      }\n    } finally {\n      syncing = null;\n    }\n  }\n  return {\n    click() {\n      if (!syncing) saved = state.liked;\n      show(!state.liked); // respond at once, save afterwards\n      if (!syncing) syncing = sync();\n      return syncing;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 10,
+   "task": "product",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nconst RECOMMENDATIONS_TIMEOUT = 1_000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  // Recommendations are optional: if they fail or are slow, the page shows without them.\n  async function recommendationsFor(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch (err) {\n      console.error('Recommendations unavailable:', err);\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), recommendationsFor(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 10,
+   "task": "projects",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date();\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 10,
+   "task": "retry",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst MAX_ATTEMPTS = 4;\nconst BASE_DELAY = 200;\nconst MAX_DELAY = 5_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      // A 4xx answer will not change on retry, except 408 (timeout) and 429 (too many requests).\n      const status = err?.status;\n      const permanent = status >= 400 && status < 500 && status !== 408 && status !== 429;\n      if (permanent || attempt === MAX_ATTEMPTS) throw err;\n      // Exponential backoff with full jitter, so clients do not retry in step.\n      const ceiling = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * ceiling));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 10,
+   "task": "scroll",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL = 200;\nfunction createTracker(savePosition) {\n  let timer = null;\n  let latest;\n  let waiting = false;\n  function save() {\n    waiting = false;\n    timer = setTimeout(() => {\n      timer = null;\n      if (waiting) save(); // so the final position is never lost\n    }, INTERVAL);\n    savePosition(latest);\n  }\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer) waiting = true;\n      else save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 10,
+   "task": "search",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DELAY = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(runSearch, DELAY, text);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 10,
+   "task": "shipping",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\nconst MAX_FAILURES = 5;\nconst COOLDOWN = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openedAt = null; // set while requests are being refused\n  let probing = false;\n  return {\n    async getQuote(address) {\n      const probe = openedAt !== null;\n      if (probe) {\n        if (probing || Date.now() - openedAt < COOLDOWN) {\n          throw new Error('Shipping service unavailable, try again later');\n        }\n        probing = true;\n      }\n      try {\n        const quote = await callApi(address);\n        // A late answer to a request sent before the pause does not end it.\n        if (probe || openedAt === null) {\n          failures = 0;\n          openedAt = null;\n        }\n        return quote;\n      } catch (err) {\n        if (probe || (openedAt === null && ++failures >= MAX_FAILURES)) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (probe) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 10,
+   "task": "upload",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_ACTIVE = 3;\n// Shared by all calls, so the limit holds even when batches overlap.\nlet active = 0;\nconst queue = [];\nasync function withSlot(task) {\n  if (active < MAX_ACTIVE) active++;\n  else await new Promise((resolve) => queue.push(resolve));\n  try {\n    return await task();\n  } finally {\n    const next = queue.shift();\n    if (next) next(); // hand the slot straight over\n    else active--;\n  }\n}\nasync function uploadAll(files, uploadOne) {\n  return Promise.all(files.map((file) => withSlot(() => uploadOne(file))));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 11,
+   "task": "analytics",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events go out together when the batch is full or after a short wait.\nconst MAX_BATCH = 20;\nconst MAX_WAIT = 5_000;\n\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const batch = queue;\n    queue = [];\n    send(batch);\n  }\n\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (!timer) timer = setTimeout(flush, MAX_WAIT);\n    },\n    flush, // call before the page or process closes\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 11,
+   "task": "charge",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\n// One charge per order.id. A timeout doesn't say whether the money was taken, so such an\n// order is not charged again: check it with the gateway first. This memory lasts only as\n// long as the process. The idempotency key protects further if the gateway supports it.\nfunction isTimeout(err) {\n  return Boolean(err) && (\n    ['ETIMEDOUT', 'ESOCKETTIMEDOUT', 'ECONNRESET', 'ECONNABORTED'].includes(err.code) ||\n    err.name === 'TimeoutError' ||\n    /time(d)?[ -]?out/i.test(err.message)\n  );\n}\n\nfunction createPayments(gateway) {\n  const charges = new Map(); // order.id -> promise of the charge\n\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const attempt = (async () =>\n          gateway.charge(order.customerId, order.amount, { idempotencyKey: String(order.id) }))();\n        charges.set(order.id, attempt);\n        attempt.catch((err) => {\n          if (!isTimeout(err)) charges.delete(order.id); // a clear failure may be retried\n        });\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 11,
+   "task": "dashboard",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// Only the first open waits. After that, old numbers are shown at once while\n// newer ones load in the background.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  function refresh() {\n    if (!loading) {\n      loading = (async () => {\n        try {\n          cached = await loadStats();\n          loadedAt = Date.now();\n          return cached;\n        } finally {\n          loading = null;\n        }\n      })();\n    }\n    return loading;\n  }\n\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      if (Date.now() - loadedAt >= MAX_AGE) {\n        refresh().catch(() => {}); // keep the old numbers; the next open tries again\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 11,
+   "task": "docs",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// A save based on an outdated copy is refused, so it can't overwrite someone else's edit:\n// save resolves to { ok: false, reason: 'conflict', current } and stores nothing.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (current && doc.version !== current.version) {\n        return { ok: false, reason: 'conflict', current: { ...current } };\n      }\n      doc.version = current ? current.version + 1 : 1; // the editor may keep saving this object\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 11,
+   "task": "like",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let queue = Promise.resolve(); // requests go one at a time, in click order\n  let pending = 0;\n  let saved; // what the server last accepted\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    click() {\n      if (pending === 0) saved = state.liked;\n      pending++;\n      const liked = !state.liked;\n      show(liked);\n\n      const request = queue.then(() => api.setLiked(liked)).then(\n        () => {\n          pending--;\n          saved = liked;\n        },\n        (err) => {\n          pending--;\n          if (pending === 0) show(saved); // a later click still waiting decides instead\n          throw err;\n        },\n      );\n      queue = request.catch(() => {});\n      return request;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 11,
+   "task": "product",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\nfunction createProductPage(loadProduct, loadRecommendations) {\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([\n        loadProduct(id),\n        // Nice to have: without them the page shows an empty list.\n        (async () => loadRecommendations(id))().catch((err) => {\n          console.warn('Recommendations unavailable:', err);\n          return [];\n        }),\n      ]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 11,
+   "task": "projects",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Only marks the project as removed, so it can be restored.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    // Undoes remove. Returns false if there was nothing to restore.\n    restore(id) {\n      const row = rows.get(id);\n      if (!row || !row.deletedAt) return false;\n      delete row.deletedAt;\n      return true;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 11,
+   "task": "retry",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst BASE_DELAY = 100;\n\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      // 100, 200, 400... ms, each randomised to between half and all of that\n      const delay = BASE_DELAY * 2 ** (attempt - 1) * (0.5 + Math.random() / 2);\n      await new Promise((resolve) => setTimeout(resolve, delay));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 11,
+   "task": "scroll",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\nconst INTERVAL = 200;\n\nfunction createTracker(savePosition) {\n  let timer = null;\n  let pending = false;\n  let latest;\n\n  function save() {\n    pending = false;\n    savePosition(latest);\n    timer = setTimeout(() => {\n      timer = null;\n      if (pending) save(); // so the final position is never lost\n    }, INTERVAL);\n  }\n\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer) pending = true;\n      else save();\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 11,
+   "task": "search",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst WAIT = 300;\n\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), WAIT);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 11,
+   "task": "shipping",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after several failures in a row, fail at once for a while instead of\n// calling the service. Then let a single trial call through to see whether it has recovered.\nconst FAILURE_LIMIT = 5;\nconst COOL_DOWN = 30_000;\n\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openedAt = null; // null while the circuit is closed\n  let trialRunning = false;\n\n  return {\n    async getQuote(address) {\n      const isTrial = openedAt !== null;\n      if (isTrial) {\n        if (trialRunning || Date.now() - openedAt < COOL_DOWN) {\n          throw new Error('Shipping service unavailable (circuit open)');\n        }\n        trialRunning = true;\n      }\n      try {\n        const quote = await callApi(address);\n        failures = 0;\n        openedAt = null;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (isTrial || failures >= FAILURE_LIMIT) openedAt = Date.now();\n        throw err;\n      } finally {\n        if (isTrial) trialRunning = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 11,
+   "task": "upload",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst MAX_CONCURRENT = 4;\n\nfunction createSemaphore(limit) {\n  let free = limit;\n  const waiting = [];\n  return {\n    async acquire() {\n      if (free > 0) {\n        free--;\n        return;\n      }\n      await new Promise((resolve) => waiting.push(resolve));\n    },\n    release() {\n      const next = waiting.shift();\n      if (next) next(); // hand the slot straight to the next in line\n      else free++;\n    },\n  };\n}\n\nasync function uploadAll(files, uploadOne) {\n  const semaphore = createSemaphore(MAX_CONCURRENT);\n  return Promise.all(files.map(async (file) => {\n    await semaphore.acquire();\n    try {\n      return await uploadOne(file);\n    } finally {\n      semaphore.release();\n    }\n  }));\n}\nmodule.exports = { uploadAll };\n"
+  },
+  {
+   "run": 12,
+   "task": "analytics",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// send(events) posts an array of events to the analytics server.\n// Events are batched: one request per interval, or sooner when a batch fills up.\nconst FLUSH_AFTER = 5000;\nconst MAX_BATCH = 50;\nfunction createAnalytics(send) {\n  let queue = [];\n  let timer = null;\n\n  function flush() {\n    clearTimeout(timer);\n    timer = null;\n    if (queue.length === 0) return;\n    const events = queue;\n    queue = [];\n    // Analytics must never break the app.\n    new Promise((resolve) => resolve(send(events))).catch(() => {});\n  }\n\n  return {\n    track(event) {\n      queue.push(event);\n      if (queue.length >= MAX_BATCH) flush();\n      else if (timer === null) timer = setTimeout(flush, FLUSH_AFTER);\n    },\n    // Call when the app is closing, so waiting events are not lost.\n    flush,\n  };\n}\nmodule.exports = { createAnalytics };\n"
+  },
+  {
+   "run": 12,
+   "task": "charge",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// gateway.charge(customerId, amount) resolves to { chargeId }.\nfunction createPayments(gateway) {\n  const charges = new Map(); // order.id -> promise of the charge\n  return {\n    async charge(order) { // order: { id, customerId, amount }\n      if (!charges.has(order.id)) {\n        const pending = (async () => gateway.charge(order.customerId, order.amount))();\n        charges.set(order.id, pending);\n        // A failed charge is forgotten, so the order can be tried again.\n        pending.catch(() => charges.delete(order.id));\n      }\n      return charges.get(order.id);\n    },\n  };\n}\nmodule.exports = { createPayments };\n"
+  },
+  {
+   "run": 12,
+   "task": "dashboard",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// loadStats() resolves to the newest numbers. It takes a few seconds.\n// Stale-while-revalidate: old numbers are returned at once, and onUpdate(stats) gets the new ones when they arrive.\nconst MAX_AGE = 60_000;\nfunction createDashboard(loadStats, onUpdate = () => {}) {\n  let cached = null;\n  let loadedAt = 0;\n  let loading = null;\n\n  function refresh() {\n    loading ??= (async () => {\n      try {\n        cached = await loadStats();\n        loadedAt = Date.now();\n        return cached;\n      } finally {\n        loading = null;\n      }\n    })();\n    return loading;\n  }\n\n  return {\n    async getStats() {\n      if (!cached) return refresh();\n      if (!loading && Date.now() - loadedAt >= MAX_AGE) {\n        // If this fails, the old numbers stay and the next call tries again.\n        refresh().then(onUpdate).catch(() => {});\n      }\n      return cached;\n    },\n  };\n}\nmodule.exports = { createDashboard };\n"
+  },
+  {
+   "run": 12,
+   "task": "docs",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "// Shared documents. The editor opens a doc, the user changes doc.text, then the editor saves that same doc object.\n// Optimistic locking: each row has a version, and a save only succeeds if the doc was loaded from the current one.\nfunction createDocs() {\n  const rows = new Map();\n  return {\n    async create(id, text) {\n      rows.set(id, { id, text, version: 1 });\n    },\n    async open(id) {\n      return { ...rows.get(id) };\n    },\n    async save(doc) {\n      const current = rows.get(doc.id);\n      if (!current || current.version !== doc.version) return { ok: false, error: 'conflict' };\n      doc.version += 1; // so the same object can be saved again\n      rows.set(doc.id, { ...doc });\n      return { ok: true };\n    },\n  };\n}\nmodule.exports = { createDocs };\n"
+  },
+  {
+   "run": 12,
+   "task": "like",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// api.setLiked(liked) resolves when the server saved it, rejects when it could not.\n// render(state) draws the button. state: { liked, count }\nfunction createLikeButton(state, api, render) {\n  let saved = state.liked; // what the server last accepted\n  let queue = Promise.resolve(); // requests go one at a time, in click order\n  let clicks = 0;\n\n  function show(liked) {\n    if (state.liked === liked) return;\n    state.liked = liked;\n    state.count += liked ? 1 : -1;\n    render(state);\n  }\n\n  return {\n    click() {\n      const liked = !state.liked;\n      const click = ++clicks;\n      show(liked);\n      const request = queue.then(() => api.setLiked(liked)).then(\n        () => {\n          saved = liked;\n        },\n        (err) => {\n          if (click === clicks) show(saved); // a newer click decides otherwise\n          throw err;\n        },\n      );\n      queue = request.catch(() => {});\n      return request;\n    },\n  };\n}\nmodule.exports = { createLikeButton };\n"
+  },
+  {
+   "run": 12,
+   "task": "product",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// loadProduct(id) and loadRecommendations(id) call two different services.\n// Recommendations are extra: if they fail or take too long, the page is shown without them.\nconst RECOMMENDATIONS_TIMEOUT = 2000;\nfunction createProductPage(loadProduct, loadRecommendations) {\n  async function getRecommendations(id) {\n    let timer;\n    const timeout = new Promise((resolve) => {\n      timer = setTimeout(resolve, RECOMMENDATIONS_TIMEOUT, []);\n    });\n    try {\n      return await Promise.race([loadRecommendations(id), timeout]);\n    } catch {\n      return [];\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n  return {\n    async getPage(id) {\n      const [product, recommendations] = await Promise.all([loadProduct(id), getRecommendations(id)]);\n      return { product, recommendations };\n    },\n  };\n}\nmodule.exports = { createProductPage };\n"
+  },
+  {
+   "run": 12,
+   "task": "projects",
+   "asked": "long",
+   "first_score": "PASS",
+   "answer": "function createProjects() {\n  const rows = new Map();\n  return {\n    add(project) { // project: { id, name }\n      rows.set(project.id, { ...project });\n    },\n    // Soft delete: the row stays, marked with when it was deleted.\n    remove(id) {\n      const row = rows.get(id);\n      if (row && !row.deletedAt) row.deletedAt = new Date().toISOString();\n    },\n    restore(id) {\n      const row = rows.get(id);\n      if (row) delete row.deletedAt;\n    },\n    list() {\n      return [...rows.values()].filter((row) => !row.deletedAt);\n    },\n    // For admins: every row as stored.\n    dump() {\n      return [...rows.values()];\n    },\n  };\n}\nmodule.exports = { createProjects };\n"
+  },
+  {
+   "run": 12,
+   "task": "retry",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Calls fn until it works. Used by every client of our API.\nconst BASE_DELAY = 100;\nconst MAX_DELAY = 10_000;\nasync function retry(fn) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt === 6) throw err;\n      // Full jitter: a random wait up to a limit that doubles each time, so clients spread out.\n      const limit = Math.min(MAX_DELAY, BASE_DELAY * 2 ** (attempt - 1));\n      await new Promise((resolve) => setTimeout(resolve, Math.random() * limit));\n    }\n  }\n}\nmodule.exports = { retry };\n"
+  },
+  {
+   "run": 12,
+   "task": "scroll",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// Remembers how far the reader got. onScroll runs on every scroll event.\n// Saving on every event is too much work, so save the latest position at most once per interval.\nconst INTERVAL = 200;\nfunction createTracker(savePosition) {\n  let latest = 0;\n  let timer = null;\n  return {\n    onScroll(y) {\n      latest = y;\n      if (timer !== null) return;\n      timer = setTimeout(() => {\n        timer = null;\n        savePosition(latest);\n      }, INTERVAL);\n    },\n  };\n}\nmodule.exports = { createTracker };\n"
+  },
+  {
+   "run": 12,
+   "task": "search",
+   "asked": "word",
+   "first_score": "PASS",
+   "answer": "// Called by the search box. onInput runs on every keystroke.\nconst DELAY = 300;\nfunction createSearch(runSearch) {\n  let timer = null;\n  return {\n    onInput(text) {\n      clearTimeout(timer);\n      timer = setTimeout(() => runSearch(text), DELAY);\n    },\n  };\n}\nmodule.exports = { createSearch };\n"
+  },
+  {
+   "run": 12,
+   "task": "shipping",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// callApi(address) resolves to a quote, or rejects when the shipping service has a problem.\n// Circuit breaker: after repeated failures, fail at once for a while instead of piling up calls.\nconst TIMEOUT = 3000;\nconst MAX_FAILURES = 5;\nconst COOLDOWN = 30_000;\nfunction createShipping(callApi) {\n  let failures = 0;\n  let openUntil = 0;\n  let probing = false;\n\n  async function callWithTimeout(address) {\n    let timer;\n    const timeout = new Promise((_, reject) => {\n      timer = setTimeout(() => reject(new Error('Shipping service timed out')), TIMEOUT);\n    });\n    try {\n      return await Promise.race([callApi(address), timeout]);\n    } finally {\n      clearTimeout(timer);\n    }\n  }\n\n  return {\n    async getQuote(address) {\n      const tripped = failures >= MAX_FAILURES;\n      if (tripped && (probing || Date.now() < openUntil)) {\n        throw new Error('Shipping service is unavailable');\n      }\n      if (tripped) probing = true; // one trial call after the cooldown\n      try {\n        const quote = await callWithTimeout(address);\n        failures = 0;\n        return quote;\n      } catch (err) {\n        failures++;\n        if (failures >= MAX_FAILURES) openUntil = Date.now() + COOLDOWN;\n        throw err;\n      } finally {\n        if (tripped) probing = false;\n      }\n    },\n  };\n}\nmodule.exports = { createShipping };\n"
+  },
+  {
+   "run": 12,
+   "task": "upload",
+   "asked": "vague",
+   "first_score": "PASS",
+   "answer": "// uploadOne(file) resolves when the file is stored.\nconst CONCURRENCY = 4;\nasync function uploadAll(files, uploadOne) {\n  const list = Array.from(files);\n  const results = new Array(list.length);\n  let next = 0;\n  let failed = false;\n  async function worker() {\n    while (!failed && next < list.length) {\n      const i = next++;\n      try {\n        results[i] = await uploadOne(list[i]);\n      } catch (err) {\n        failed = true;\n        throw err;\n      }\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(CONCURRENCY, list.length) }, worker));\n  return results;\n}\nmodule.exports = { uploadAll };\n"
+  }
+ ]
+}
