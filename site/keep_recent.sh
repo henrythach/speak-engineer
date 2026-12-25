@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 old="$(mktemp -d)"
 trap 'rm -rf "$old"; git worktree prune' EXIT
 
-commits="$(git log -n 6 --first-parent --format=%H -- site words lib templates/style.css media)"
+commits="$(git log -n 6 --first-parent --format=%H -- site words lib templates/style.css media changelog.yaml)"
 for commit in $commits; do
   git worktree add --quiet --detach "$old/$commit" "$commit"
   python "$old/$commit/site/make_site.py" --out "$old/$commit/out" > /dev/null &  # all at once, to keep the deploy quick

@@ -1,0 +1,49 @@
+/* What's new (changes/). Colours, header and footer come from site.css. */
+/* A link to one version goes straight there: sliding past ten others takes a second. */
+html:has(.log){scroll-behavior:auto}
+.nav [aria-current]{text-decoration:underline;text-decoration-thickness:2px}
+.log{max-width:1160px;margin-inline:auto;padding:40px 24px 80px}
+.intro{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px 32px;padding-bottom:28px}
+.intro h1{font-size:clamp(40px,6vw,68px)}.intro p{margin-top:10px;font-size:18px;color:var(--muted)}
+.pick{display:flex;padding:3px;border-radius:12px;background:var(--chip)}
+.pick button{min-height:44px;padding:0 16px;border:0;border-radius:9px;background:none;font-size:15px;font-weight:600}.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.log>section{display:grid;grid-template-columns:190px minmax(0,1fr);gap:16px 48px;padding-block:40px;border-top:1px solid var(--hair)}
+.when{position:sticky;top:20px;align-self:start;color:var(--muted);font-size:15px;line-height:1.5}.when b{display:block;margin-bottom:6px;font:800 26px/1.1 var(--head);color:var(--ink)}
+.when>*{display:block}.when a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.log>section h2{font-size:clamp(26px,3vw,36px)}.sum{max-width:44em;margin-top:10px;font-size:18px}
+.what h3{margin:32px 0 12px;font-size:18px;font-weight:700}.what h3 small{margin-left:8px;font-size:15px;font-weight:500;color:var(--muted)}
+.what ul{max-width:44em;margin:12px 0 0;padding-left:20px}.what li{margin:4px 0}
+.log>.site h2{font-size:24px}.site .when b{font-size:20px}
+.todo{max-width:44em;margin-top:18px;padding:16px 18px;border-radius:12px;background:var(--tint)}.todo b{display:block}
+/* Before and now. Off screen the pictures rest. */
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ba figure{display:block;padding:0;border:0;border-radius:0}
+.ba figcaption{margin-bottom:6px;font-size:14px;color:var(--muted)}.ba figure+figure figcaption{color:var(--acct)}
+.log .frame{content-visibility:auto}
+.feat{margin-top:14px;padding:20px;border-radius:16px;background:var(--surf)}.sum+.feat,.todo+.feat{margin-top:28px}
+.feat>p{margin-bottom:14px}.feat b{display:block;font-size:20px;line-height:1.25}
+/* New words: three with their picture, the others by name. */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px;margin-bottom:12px}
+.cards a{color:inherit;line-height:1.35;text-decoration:none}.cards b{display:block;padding:10px 0 2px;font-size:17px}.cards span{font-size:15px;color:var(--muted)}.cards a:hover b{color:var(--acct)}
+.names{display:flex;flex-wrap:wrap;gap:0 18px}.names>*{display:inline-flex;align-items:center;min-height:44px;font-weight:600}.names a{text-decoration:none}.names a:hover{text-decoration:underline}
+.rows{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 20px}.rows>*{padding:4px 0;border-top:1px solid var(--hair)}.rows h4{margin:0;padding-top:15px;font-size:15px;font-weight:650}
+details{margin-top:18px;border-block:1px solid var(--hair)}summary{display:flex;align-items:center;gap:10px;min-height:56px;font-weight:650;color:var(--acct);cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:"▸"}[open]>summary::before{content:"▾"}
+.fix{max-width:44em;margin-top:18px;padding:18px 20px;border-radius:16px;background:var(--surf)}.fix b{font-size:18px}.fix b+span{margin-left:10px;font-size:15px;color:var(--muted)}.fix p{margin-top:8px}
+del{color:var(--muted);text-decoration-thickness:1px}ins{padding:2px 4px;border-radius:4px;background:var(--tint);font-weight:600;text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* One word, opened from the page. */
+#one{width:min(860px,100% - 24px);max-height:calc(100dvh - 24px);padding:0 24px;border:0;border-radius:18px;background:var(--surf);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+#one::backdrop{background:rgba(10,12,24,.62)}
+.top,.step{position:sticky;z-index:1;display:flex;align-items:center;justify-content:space-between;background:var(--surf)}
+.top{top:0;padding:6px 0;font-size:15px;color:var(--muted)}.step{bottom:0;margin-top:16px;padding:8px 0;border-top:1px solid var(--hair)}
+.top button,.step button{min-width:44px;min-height:44px;padding:0 10px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:600}.top button{margin-right:-10px;font-size:22px}
+@media (hover:hover){.top button:hover,.step button:hover{background:var(--chip)}}
+.one{display:grid;gap:12px}.one h2{font-size:36px;overflow-wrap:break-word}.one .tag{font-size:15px;font-weight:600;color:var(--acct)}.one .def{font-size:19px;line-height:1.4}.one .why{color:var(--muted)}
+.one>a{justify-self:start;display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+@media (max-width:760px){
+  .log{padding:24px 16px 56px}
+  .log>section{grid-template-columns:minmax(0,1fr);padding-block:28px}.when{position:static;display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.when b{margin:0}
+  .cards{grid-template-columns:minmax(0,1fr);gap:0}.cards a{display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-rows:auto 1fr;gap:2px 12px;padding:10px 0;border-top:1px solid var(--hair)}.cards .pic{grid-row:1/3;align-self:start}.cards b{padding:0}
+  .ba{grid-template-columns:minmax(0,1fr)}.feat{padding:16px}
+  .rows{grid-template-columns:minmax(0,1fr)}.rows h4{padding:12px 0 0}.rows .names{padding:0 0 8px;border:0}
+  #one{padding-inline:16px}
+}
