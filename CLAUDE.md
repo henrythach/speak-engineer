@@ -75,7 +75,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 
 ## Illustration recipes (`art:`)
 
-Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`), walk (a highlight frame that steps through `stops: [[x, y, w, h], ...]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
+Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
 
 Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, tip, pull, fill, extend, follow, keys.
 
@@ -90,10 +90,12 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
 - Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
 - `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
-- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. This holds when the order is the lesson too: show every step from the start and let a highlight (`walk`) or a dot step through them (`event-sourcing`: the changes, the running total and the balance stay put, and a frame steps along). Test: stop the loop at any moment, and nothing is missing.
+- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. When the order is the lesson, show it with opacity (next points), never with a frame that moves around: the owner found those frames distracting. Test: stop the loop at any moment, and nothing is missing.
   - Two things to compare, or a before and an after, sit side by side: never swap one for the other in place (`stable-sort` once did), and never bring the second one in late.
   - Nothing that a label talks about fades away: cross it out or grey it.
-  - Marks on a `timeline` are the one exception: they start faint and fill in as the line reaches them. You can still see them from the start, so nothing is missing. The owner likes this; do not extend it to other pictures.
+  - Steps start faint and fill in one by one, then all stay (`step: 1`, `step: 2` on scene elements; `given-when-then`, `arcs`). Faint is readable (`FAINT` in `art.py`), so nothing is missing. Marks on a `timeline` work the same way.
+  - What gets ruled out starts full and goes faint (`drop: 2`; `binary-search`, `brute-force`). Mix both in one picture when a step decides and the next one discards. `steps: 4` on both halves of a `split` keeps them in time.
+  - Only for steps in time. Two things to compare, and single labels, stay full.
   - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement.
   - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.

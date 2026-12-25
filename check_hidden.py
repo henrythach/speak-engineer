@@ -3,10 +3,9 @@
     python check_hidden.py              # every word
     python check_hidden.py stable-sort  # only these words
 
-Plays each picture's loop in Chrome and fails when a word or a shape is nearly invisible for part of it. Highlight frames
-(`walk`), travelling dots and other small dots are markers, so they may come and go. So may the marks on a timeline, which
-start faint but can be seen. A picture where something may fade
-for a good reason goes in one of the lists below.
+Plays each picture's loop in Chrome and fails when a word or a shape is nearly invisible for part of it. Faint steps
+(`step`, `drop`) can still be read, so they pass. Travelling dots, other small dots and the marks on a timeline may come and
+go. A picture where something may fade for a good reason goes in one of the lists below.
 """
 import glob
 import sys

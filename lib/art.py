@@ -527,6 +527,7 @@ def motion(r, cx):
 def scene(r, cx):
     H = r.get("h", 180)
     L = r.get("L", 2.4)
+    cx.steps = r.get("steps") or last_step(r["els"])
     s = []
     for el in r["els"]:
         s.append(prim(el, cx, L))
@@ -538,20 +539,22 @@ def keep_colors(svg):
     return re.sub(r'"#([0-9a-f]{3}|[0-9a-f]{6})"', lambda m: '"rgb({},{},{})"'.format(*(int(x, 16) for x in re.findall("..", m[1] if len(m[1]) == 6 else "".join(c * 2 for c in m[1])))), svg)
 
 
-def walk(el, cx, L):
-    stops, col = el["stops"], tone(el.get("tone", "accent"))
-    n = len(stops)
-    slot = 100 / (n + el.get("rest", .6))  # the last stop holds a little longer
-    out = ""
-    for k, (x, y, w, h) in enumerate(stops):
-        a, b = k * slot, (k + 1) * slot if k < n - 1 else 98
-        on, off = "opacity:1", "opacity:0"
-        fr = [(0, on)] if k == 0 else [(0, off), (a, off), (a + 2, on)]
-        fr += [(b, on), (b + 2, off)] + ([(98, off), (100, on)] if k == 0 else [(100, off)] if b < 98 else [])
-        c = cx.anim(fr, L)
-        rest = "" if k == n - 1 else ' opacity="0"'  # with reduced motion, only the last stop is framed
-        out += f'<rect data-mark="" class="{c}"{rest} x="{x}" y="{y}" width="{w}" height="{h}" rx="{el.get("r", 9)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2.5)}"/>'
-    return out
+FAINT = .4  # what is still to come, or already thrown away: pale, but readable
+
+
+def last_step(els):
+    return max((max(e.get("step", 0), e.get("drop", 0), last_step(e.get("els", []))) for e in els), default=0)
+
+
+def in_steps(el, cx, L):
+    """`step: 2` starts an element faint and fills it in at step 2. `drop: 2` fades a full one at step 2, for what is ruled out."""
+    slot = min(62 / cx.steps, 20)  # the finished picture then stays for at least a third of the loop
+    kind = "step" if el.get("step") else "drop"
+    before, after = (FAINT, 1) if kind == "step" else (1, FAINT)
+    t = 6 + (el[kind] - 1) * slot
+    c = cx.anim([(0, f"opacity:{before}"), (t, f"opacity:{before}"), (t + 3, f"opacity:{after}"), (96, f"opacity:{after}"), (100, f"opacity:{before}")], L)
+    rest = f' opacity="{FAINT}"' if kind == "drop" else ""  # with reduced motion the finished picture shows
+    return f'<g class="{c}"{rest}>{prim({k: v for k, v in el.items() if k != kind}, cx, L)}</g>'
 
 
 def runner(el, cx, L, col):
@@ -564,6 +567,8 @@ def runner(el, cx, L, col):
 
 
 def prim(el, cx, L):
+    if el.get("step") or el.get("drop"):
+        return in_steps(el, cx, L)
     if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
         return keep_colors(prim({**el, "keep": False}, cx, L))
     p = el["p"]
@@ -578,8 +583,6 @@ def prim(el, cx, L):
             i, (a, b, c, d) = f"{cx.p}{cx.n}", el["clip"]
             body = f'<clipPath id="{i}"><rect x="{a}" y="{b}" width="{c}" height="{d}" rx="{el.get("rx", 0)}"/></clipPath><g clip-path="url(#{i})">{body}</g>'
         return body
-    if p == "walk":  # a highlight frame that steps through `stops` ([x, y, w, h] each), so the steps themselves can stay visible
-        return walk(el, cx, el.get("L", L))
     x, y = el.get("x", 0), el.get("y", 0)
     w, h = el.get("w", 40), el.get("h", 20)
     cls = ""

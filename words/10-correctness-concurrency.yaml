@@ -222,15 +222,14 @@ words:
     L: 5
     els:
       - {p: box, x: 16, y: 26, w: 60, h: 32, label: x = 5, size: 12}
-      - {p: arrow, x: 46, y: 62, x2: 46, y2: 82, tone: accent}
-      - {p: box, x: 16, y: 86, w: 60, h: 32, label: x = 6, size: 12, fill: accent, stroke: accent}
-      - {p: text, x: 108, y: 34, label: "A: if 5, set 6", tone: ink, size: 11}
-      - {p: check, x: 312, y: 30}
-      - {p: text, x: 108, y: 70, label: "B: if 5, set 7", tone: ink, size: 11}
-      - {p: text, x: 200, y: 70, label: "too late, it's 6", tone: red, size: 11}
-      - {p: cross, x: 312, y: 66}
-      - {p: text, x: 108, y: 106, label: "B re-reads 6, retries", tone: accent, size: 11}
-      - {p: walk, stops: [[98, 14, 232, 32], [98, 50, 232, 32], [98, 86, 232, 32]]}
+      - {p: arrow, x: 46, y: 62, x2: 46, y2: 82, tone: accent, step: 1}
+      - {p: box, x: 16, y: 86, w: 60, h: 32, label: x = 6, size: 12, fill: accent, stroke: accent, step: 1}
+      - {p: text, x: 108, y: 34, label: "A: if 5, set 6", tone: ink, size: 11, step: 1}
+      - {p: check, x: 312, y: 30, step: 1}
+      - {p: text, x: 108, y: 70, label: "B: if 5, set 7", tone: ink, size: 11, step: 2}
+      - {p: text, x: 200, y: 70, label: "too late, it's 6", tone: red, size: 11, step: 2}
+      - {p: cross, x: 312, y: 66, step: 2}
+      - {p: text, x: 108, y: 106, label: "B re-reads 6, retries", tone: accent, size: 11, step: 3}
 
 - id: lock-free
   term: lock-free
@@ -274,10 +273,9 @@ words:
       - {p: line, x: 12, y: 78, x2: 140, y2: 78, tone: accent, sw: 3}
       - {p: text, x: 146, y: 82, label: barrier, tone: accent, weight: 700}
       - {p: box, x: 20, y: 94, w: 100, h: 30, label: ready = true, size: 11}
-      - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true}
-      - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11}
-      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11}
-      - {p: walk, stops: [[203, 89, 124, 40], [203, 129, 124, 40]]}
+      - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true, step: 1}
+      - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11, step: 1}
+      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, step: 2}
 
 - id: happens-before
   term: happens-before
@@ -365,17 +363,16 @@ words:
     h: 175
     L: 4
     els:
-      - {p: box, x: 30, y: 20, w: 154, h: 32, fill: accent, stroke: accent, label: A 70}
-      - {p: box, x: 184, y: 20, w: 66, h: 32, label: B 30}
-      - {p: check, x: 286, y: 36}
-      - {p: box, x: 30, y: 64, w: 88, h: 32, fill: accent, stroke: accent, label: A 40}
-      - {p: box, x: 118, y: 64, w: 132, h: 32, label: B 60}
-      - {p: check, x: 286, y: 80}
-      - {p: box, x: 30, y: 108, w: 110, h: 32, fill: accent, stroke: accent, label: A 50}
-      - {p: box, x: 140, y: 108, w: 110, h: 32, label: B 50}
-      - {p: check, x: 286, y: 124}
+      - {p: box, x: 30, y: 20, w: 154, h: 32, fill: accent, stroke: accent, label: A 70, step: 1}
+      - {p: box, x: 184, y: 20, w: 66, h: 32, label: B 30, step: 1}
+      - {p: check, x: 286, y: 36, step: 1}
+      - {p: box, x: 30, y: 64, w: 88, h: 32, fill: accent, stroke: accent, label: A 40, step: 2}
+      - {p: box, x: 118, y: 64, w: 132, h: 32, label: B 60, step: 2}
+      - {p: check, x: 286, y: 80, step: 2}
+      - {p: box, x: 30, y: 108, w: 110, h: 32, fill: accent, stroke: accent, label: A 50, step: 3}
+      - {p: box, x: 140, y: 108, w: 110, h: 32, label: B 50, step: 3}
+      - {p: check, x: 286, y: 124, step: 3}
       - {p: text, x: 170, y: 166, label: A + B = 100 always, tone: accent, anchor: middle, weight: 700}
-      - {p: walk, stops: [[22, 13, 286, 46], [22, 57, 286, 46], [22, 101, 286, 46]]}
 
 - id: precondition
   term: precondition

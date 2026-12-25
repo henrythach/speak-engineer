@@ -22,10 +22,9 @@ words:
       - {p: text, x: 296, y: 38, label: "it failed", tone: red, anchor: middle}
       - {p: path, d: "M284 74 C240 104 110 104 52 74", tone: accent, head: true, dashed: true}
       - {p: text, x: 168, y: 88, label: "why?", tone: accent, size: 13, anchor: middle, weight: 800}
-      - {p: chip, x: 14, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "no rollback", size: 10}
-      - {p: chip, x: 122, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "bad data", size: 10}
-      - {p: chip, x: 230, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "one expert", size: 10}
-      - {p: walk, stops: [[9, 119, 106, 38], [117, 119, 106, 38], [225, 119, 106, 38]]}
+      - {p: chip, x: 14, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "no rollback", size: 10, step: 1}
+      - {p: chip, x: 122, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "bad data", size: 10, step: 2}
+      - {p: chip, x: 230, y: 124, w: 96, h: 28, fill: red, stroke: red, label: "one expert", size: 10, step: 3}
 
 - id: second-order-effect
   term: second-order effect
@@ -162,12 +161,11 @@ words:
     h: 184
     L: 6
     els:
-      - {p: box, x: 10, y: 10, w: 130, h: 26, fill: red, stroke: red, label: "email failed", size: 10}
-      - {p: group, els: [{p: text, x: 150, y: 28, label: "why?", tone: accent, size: 10}, {p: box, x: 48, y: 44, w: 130, h: 26, label: "address empty", size: 10}]}
-      - {p: group, els: [{p: text, x: 188, y: 62, label: "why?", tone: accent, size: 10}, {p: box, x: 86, y: 78, w: 130, h: 26, label: "form allowed it", size: 10}]}
-      - {p: group, els: [{p: text, x: 226, y: 96, label: "why?", tone: accent, size: 10}, {p: box, x: 124, y: 112, w: 130, h: 26, label: "check removed", size: 10}]}
-      - {p: group, els: [{p: text, x: 264, y: 130, label: "why?", tone: accent, size: 10}, {p: box, x: 162, y: 146, w: 166, h: 28, fill: accent, stroke: accent, label: "nobody reviews forms", size: 10}]}
-      - {p: walk, stops: [[5, 5, 140, 36], [43, 39, 140, 36], [81, 73, 140, 36], [119, 107, 140, 36], [157, 141, 176, 38]]}
+      - {p: box, x: 10, y: 10, w: 130, h: 26, fill: red, stroke: red, label: "email failed", size: 10, step: 1}
+      - {p: group, els: [{p: text, x: 150, y: 28, label: "why?", tone: accent, size: 10}, {p: box, x: 48, y: 44, w: 130, h: 26, label: "address empty", size: 10}], step: 2}
+      - {p: group, els: [{p: text, x: 188, y: 62, label: "why?", tone: accent, size: 10}, {p: box, x: 86, y: 78, w: 130, h: 26, label: "form allowed it", size: 10}], step: 3}
+      - {p: group, els: [{p: text, x: 226, y: 96, label: "why?", tone: accent, size: 10}, {p: box, x: 124, y: 112, w: 130, h: 26, label: "check removed", size: 10}], step: 4}
+      - {p: group, els: [{p: text, x: 264, y: 130, label: "why?", tone: accent, size: 10}, {p: box, x: 162, y: 146, w: 166, h: 28, fill: accent, stroke: accent, label: "nobody reviews forms", size: 10}], step: 5}
 
 - id: inversion
   term: inversion (thinking backwards)
@@ -673,13 +671,12 @@ words:
       - {p: person, x: 46, y: 76}
       - {p: loop, x: 46, y: 90, r: 38, start: -60, sweep: 290, tone: muted, anim: {preset: spin, L: 5}}
       - {p: doc, x: 118, y: 100, w: 40, h: 50}
-      - {p: doc, x: 128, y: 84, w: 40, h: 50}
-      - {p: doc, x: 138, y: 68, w: 40, h: 50}
-      - {p: doc, x: 148, y: 52, w: 40, h: 50}
-      - {p: doc, x: 158, y: 36, w: 40, h: 50}
+      - {p: doc, x: 128, y: 84, w: 40, h: 50, step: 1}
+      - {p: doc, x: 138, y: 68, w: 40, h: 50, step: 2}
+      - {p: doc, x: 148, y: 52, w: 40, h: 50, step: 3}
+      - {p: doc, x: 158, y: 36, w: 40, h: 50, step: 4}
       - {p: box, x: 238, y: 76, w: 86, h: 36, fill: none, stroke: muted, dashed: true, label: "decision", size: 11, text_tone: muted}
       - {p: text, x: 281, y: 134, label: "week 5", tone: red, size: 11, anchor: middle, weight: 700}
-      - {p: walk, stops: [[123, 79, 50, 60], [133, 63, 50, 60], [143, 47, 50, 60], [153, 31, 50, 60]]}
 
 - id: back-of-the-envelope-estimate
   term: back-of-the-envelope estimate
@@ -695,6 +692,5 @@ words:
     els:
       - {p: box, x: 40, y: 18, w: 260, h: 134, fill: white}
       - {p: path, d: "M40 24 L170 76 L300 24", tone: line}
-      - {p: text, x: 170, y: 96, label: "1M users × 10 photos × 2 MB", tone: ink, size: 13, anchor: middle}
-      - {p: text, x: 170, y: 130, label: "≈ 20 TB", tone: accent, size: 22, anchor: middle, weight: 800}
-      - {p: walk, stops: [[75, 78, 189, 26], [123, 104, 93, 37]]}
+      - {p: text, x: 170, y: 96, label: "1M users × 10 photos × 2 MB", tone: ink, size: 13, anchor: middle, step: 1}
+      - {p: text, x: 170, y: 130, label: "≈ 20 TB", tone: accent, size: 22, anchor: middle, weight: 800, step: 2}

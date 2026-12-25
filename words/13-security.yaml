@@ -14,12 +14,11 @@ words:
     h: 190
     L: 5.5
     els:
-      - {p: chip, x: 20, y: 14, w: 250, h: 30, fill: white, stroke: line, label: "1. What are we building?", size: 12}
-      - {p: chip, x: 20, y: 56, w: 250, h: 30, fill: red, stroke: red, label: "2. What can go wrong?", size: 12}
-      - {p: chip, x: 20, y: 98, w: 250, h: 30, fill: accent, stroke: accent, label: "3. What will we do about it?", size: 12}
-      - {p: chip, x: 20, y: 140, w: 250, h: 30, fill: white, stroke: line, label: "4. Did we do a good job?", size: 12}
-      - {p: check, x: 300, y: 155, r: 12}
-      - {p: walk, stops: [[15, 9, 260, 40], [15, 51, 260, 40], [15, 93, 260, 40], [15, 135, 304, 40]]}
+      - {p: chip, x: 20, y: 14, w: 250, h: 30, fill: white, stroke: line, label: "1. What are we building?", size: 12, step: 1}
+      - {p: chip, x: 20, y: 56, w: 250, h: 30, fill: red, stroke: red, label: "2. What can go wrong?", size: 12, step: 2}
+      - {p: chip, x: 20, y: 98, w: 250, h: 30, fill: accent, stroke: accent, label: "3. What will we do about it?", size: 12, step: 3}
+      - {p: chip, x: 20, y: 140, w: 250, h: 30, fill: white, stroke: line, label: "4. Did we do a good job?", size: 12, step: 4}
+      - {p: check, x: 300, y: 155, r: 12, step: 4}
 
 - id: attack-surface
   term: attack surface
@@ -252,11 +251,10 @@ words:
       - {p: text, x: 30, y: 76, label: "SELECT * FROM users", tone: ink, size: 11}
       - {p: text, x: 30, y: 94, label: "WHERE name = 'x'", tone: ink, size: 11}
       - {p: text, x: 128, y: 94, label: "OR '1'='1'", tone: red, size: 11, weight: 800, anim: {preset: pulse}}
-      - {p: row, x: 20, y: 118, w: 140, h: 20, fill: red}
-      - {p: row, x: 20, y: 140, w: 140, h: 20, fill: red}
-      - {p: row, x: 20, y: 162, w: 140, h: 20, fill: red}
+      - {p: row, x: 20, y: 118, w: 140, h: 20, fill: red, step: 1}
+      - {p: row, x: 20, y: 140, w: 140, h: 20, fill: red, step: 2}
+      - {p: row, x: 20, y: 162, w: 140, h: 20, fill: red, step: 3}
       - {p: text, x: 176, y: 146, label: every row returned, tone: red, size: 11}
-      - {p: walk, stops: [[15, 113, 150, 30], [15, 135, 150, 30], [15, 157, 150, 30]]}
 
 - id: cross-site-scripting
   term: cross-site scripting (XSS)
@@ -595,11 +593,10 @@ words:
       - {p: check, x: 190, y: 45, r: 9}
       - {p: text, x: 20, y: 80, label: something you know, size: 10}
       - {p: phone, x: 230, y: 14, w: 80, h: 150}
-      - {p: text, x: 270, y: 90, label: 482 913, tone: accent, size: 16, anchor: middle, weight: 800}
+      - {p: text, x: 270, y: 90, label: 482 913, tone: accent, size: 16, anchor: middle, weight: 800, step: 1}
       - {p: text, x: 20, y: 130, label: + something you have, tone: accent, size: 11}
-      - {p: field, x: 20, y: 140, w: 150, h: 30, label: 482 913, size: 14}
-      - {p: check, x: 190, y: 155, r: 9}
-      - {p: walk, stops: [[233, 69, 73, 29], [15, 135, 160, 40], [176, 141, 28, 28]]}
+      - {p: field, x: 20, y: 140, w: 150, h: 30, label: 482 913, size: 14, step: 2}
+      - {p: check, x: 190, y: 155, r: 9, step: 3}
 
 - id: brute-force-attack
   term: brute-force attack
@@ -614,20 +611,19 @@ words:
     h: 180
     L: 7
     els:
-      - {p: field, x: 20, y: 10, w: 130, h: 26, label: password1, size: 10}
-      - {p: cross, x: 166, y: 23, r: 8}
-      - {p: field, x: 20, y: 42, w: 130, h: 26, label: "123456", size: 10}
-      - {p: cross, x: 166, y: 55, r: 8}
-      - {p: field, x: 20, y: 74, w: 130, h: 26, label: qwerty, size: 10}
-      - {p: cross, x: 166, y: 87, r: 8}
-      - {p: field, x: 20, y: 106, w: 130, h: 26, label: letmein, size: 10}
-      - {p: cross, x: 166, y: 119, r: 8}
-      - {p: field, x: 20, y: 138, w: 130, h: 26, label: dragon, size: 10}
-      - {p: cross, x: 166, y: 151, r: 8}
-      - {p: lock, x: 256, y: 70, tone: accent}
-      - {p: text, x: 256, y: 110, label: 5 failures, tone: accent, size: 11, anchor: middle}
-      - {p: text, x: 256, y: 126, label: wait 15 min, tone: accent, size: 11, anchor: middle}
-      - {p: walk, stops: [[14, 6, 166, 34], [14, 38, 166, 34], [14, 70, 166, 34], [14, 102, 166, 34], [14, 134, 166, 34], [212, 52, 88, 82]]}
+      - {p: field, x: 20, y: 10, w: 130, h: 26, label: password1, size: 10, step: 1}
+      - {p: cross, x: 166, y: 23, r: 8, step: 1}
+      - {p: field, x: 20, y: 42, w: 130, h: 26, label: "123456", size: 10, step: 2}
+      - {p: cross, x: 166, y: 55, r: 8, step: 2}
+      - {p: field, x: 20, y: 74, w: 130, h: 26, label: qwerty, size: 10, step: 3}
+      - {p: cross, x: 166, y: 87, r: 8, step: 3}
+      - {p: field, x: 20, y: 106, w: 130, h: 26, label: letmein, size: 10, step: 4}
+      - {p: cross, x: 166, y: 119, r: 8, step: 4}
+      - {p: field, x: 20, y: 138, w: 130, h: 26, label: dragon, size: 10, step: 5}
+      - {p: cross, x: 166, y: 151, r: 8, step: 5}
+      - {p: lock, x: 256, y: 70, tone: accent, step: 6}
+      - {p: text, x: 256, y: 110, label: 5 failures, tone: accent, size: 11, anchor: middle, step: 6}
+      - {p: text, x: 256, y: 126, label: wait 15 min, tone: accent, size: 11, anchor: middle, step: 6}
 
 - id: idor
   term: IDOR (insecure direct object reference)
