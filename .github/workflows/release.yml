@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the tags of older versions say what changed
 
       - uses: actions/setup-python@v5
         with:
@@ -39,17 +41,41 @@ jobs:
           version="$(tr -d '[:space:]' < VERSION)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if gh release view "v$version" >/dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"
             echo "release=false" >> "$GITHUB_OUTPUT"
             echo "v$version already released; build only."
           elif [[ "$GITHUB_EVENT_NAME" == "push" && "$GITHUB_REF" == "refs/heads/main" ]]; then
+            echo "new=true" >> "$GITHUB_OUTPUT"
             echo "release=true" >> "$GITHUB_OUTPUT"
             echo "v$version is new; this run will publish it."
           else
+            echo "new=true" >> "$GITHUB_OUTPUT"
             echo "release=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Build the .apkg
-        run: python build.py "${{ steps.version.outputs.version }}" | tee build.log
+        run: python build.py "${{ steps.version.outputs.version }}"
+
+      # Fails when changelog.yaml has no entry for this version.
+      - name: Work out what changed
+        run: python lib/changelog.py
+
+      # Also on a pull request, so the notes can be read before the release.
+      - name: Write the release notes
+        if: steps.version.outputs.new == 'true'
+        run: |
+          pip install -r site/check-requirements.txt
+          playwright install --with-deps chromium
+          python release_notes.py
+          cat "dist/notes-v${{ steps.version.outputs.version }}.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.new == 'true'
+        with:
+          name: release-notes
+          path: |
+            dist/notes-*.md
+            dist/changes-*.png
 
       - name: Keep the build as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -63,15 +89,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          {
-            echo "$(tail -1 build.log | sed 's|.*/||')"
-            echo
-            echo "**Install:** download the .apkg below and open it with Anki."
-            echo "Importing a newer release updates your cards in place: no duplicates, and your review history is kept."
-            echo "Coming from v1.4 or older? The \"Tell them apart\" cards are retired. To remove them, open Anki on a computer and choose Tools, then Empty Cards."
-            echo "Anki replaces everything else on an updated note, so copy out anything you typed in MyNotes and any tags you added before importing."
-          } > notes.md
-          gh release create "v$VERSION" dist/*.apkg \
+          files=(dist/*.apkg)
+          if [[ -f "dist/changes-v$VERSION.png" ]]; then files+=("dist/changes-v$VERSION.png"); fi  # the picture in the notes
+          gh release create "v$VERSION" "${files[@]}" \
             --target "$GITHUB_SHA" \
             --title "Speak Engineer v$VERSION" \
-            --notes-file notes.md
+            --notes-file "dist/notes-v$VERSION.md"

@@ -1,7 +1,7 @@
-"""Build the Speak Engineer site into site/_site/: a front page and the browsable word library.
+"""Build the Speak Engineer site into site/_site/: a front page, the browsable word library and what's new.
 
 Reads words/*.yaml and renders the illustrations with lib/art.py, so the site always shows the same words
-and pictures as the deck. It only reads deck files; it never changes them.
+and pictures as the deck. It only reads deck files; it never changes them. "What's new" also needs the git tags (lib/changelog.py).
 
     python site/make_site.py                       # version from VERSION, download links to Releases
     python site/make_site.py --version 2.1 --apkg speak-engineer-v2.1.apkg   # what the Pages workflow runs
@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "lib"))
 import art  # noqa: E402
+import changelog  # noqa: E402
 import yaml  # noqa: E402
 
 REPO_URL = "https://github.com/henrythach/speak-engineer"
@@ -185,9 +186,70 @@ def word_page(library, w, by_id, topic, in_order, i):
     return page
 
 
+def changes_page(log, by_id, files):
+    """The entries of "What's new" as HTML. The pictures you see right away are in the page. Those behind the other words
+    are in one file per version, which changes.js gets on the first tap."""
+    esc, out = html.escape, []
+    for e in log:
+        when = f'<time datetime="{e["date"]}">{changelog.day(e["date"])}</time>'
+        if "site" in e:
+            out.append(f'<section class="site"><div class="when"><b>Website</b>{when}</div><div class="what"><h2>{esc(e["title"])}</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in e["changes"])}</ul></div></section>')
+            continue
+        v, old, redrawn = e["v"], e["old"], changelog.ids(e["redrawn"])
+        term = lambda i: esc(v.words[i][1]["term"])
+        # A word that a later version retired has no page to go to, but its pictures are still here.
+        link = lambda i, inside: f'<a data-id="{i}" href="../{f"words/{i}/" if i in by_id else ""}">{inside}</a>'
+        name = lambda i: link(i, term(i))
+        page_link = lambda i: f'<a href="../words/{i}/">{term(i)}</a>' if i in by_id else f"<span>{term(i)}</span>"
+        frame = lambda svg: f'<div class="pic frame">{svg}</div>'
+        rows = lambda groups: '<div class="rows">' + "".join(f'<h4>{esc(t)}</h4><div class="names">{"".join(map(name, some))}</div>' for t, some in groups) + "</div>"
+        counts = [f"{len(some)} {one if len(some) == 1 else many}" for some, one, many in (
+            (e["new"], "new word", "new words"), (redrawn, "picture redrawn", "pictures redrawn"), (e["text"], "text changed", "texts changed"),
+            (e["renamed"], "word renamed", "words renamed"), (e["moved"], "word moved", "words moved"), (e["retired"], "word retired", "words retired")) if some]
+        body = [f'<h2>{esc(e["title"])}</h2><p class="sum">{esc(e["summary"])}</p>']
+        if "todo" in e:
+            body.append(f'<div class="todo"><b>Do this once</b>{esc(e["todo"])}</div>')
+        for i, right in e["corrections"].items():
+            body.append(f'<div class="fix"><b>{term(i)}</b><span>Correction</span><p>If you learned this before v{v.name}, it was wrong. {esc(right)}</p></div>')
+        for t, some in e["new_topics"]:
+            cards = "".join(link(i, f'{frame(v.svg(i))}<b>{term(i)}</b><span>{v.words[i][1]["def"]}</span>') for i in some[:3])
+            body.append(f'<h3>{esc(t)}<small>New topic, {len(some)} words</small></h3><div class="cards">{cards}</div><div class="names">{"".join(map(name, some[3:]))}</div>')
+        if e["added"]:
+            some = changelog.ids(e["added"])
+            head = f'<h3>Added to topics that were already there<small>{len(some)} words</small></h3>' if e["new_topics"] else ""
+            cards = "" if e["new_topics"] else '<div class="cards" style="margin-top:28px">' + "".join(link(i, f'{frame(v.svg(i))}<b>{term(i)}</b><span>{v.words[i][1]["def"]}</span>') for i in some[:3]) + "</div>"
+            body.append(head + cards + rows(e["added"]))
+        for i, why in e["show"].items():
+            body.append(f'<div class="feat"><p><b>{term(i)}</b>{esc(why)}</p><div class="ba"><figure><figcaption>Before</figcaption>{frame(old.svg(i))}</figure>'
+                        f'<figure><figcaption>Now</figcaption>{frame(v.svg(i))}</figure></div></div>')
+        for i, part, was, now in e["text"]:
+            body.append(f'<div class="fix"><b>{term(i)}</b><span>{part}</span><p><del>{was}</del></p><p><ins>{now}</ins></p></div>')
+        lists = [("Renamed", [f"<del>{esc(was)}</del> is now {page_link(i)}" for i, was, _ in e["renamed"]]),
+                 ("Moved to another topic", [f"{page_link(i)}: from {esc(was)} to {esc(now)}" for i, was, now in e["moved"]]),
+                 ("Retired", [esc(was) for _, was in e["retired"]])]
+        for head, items in lists:
+            if items:
+                body.append(f'<h3>{head}</h3><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>')
+        if e["retired"]:
+            body.append("<p class=\"sum\">Anki keeps the cards of a retired word. To remove them, search for the word in Anki's browser and delete its note.</p>")
+        if redrawn:
+            every = f"See all {len(redrawn)} redrawn pictures, by topic" if len(redrawn) > 1 else "See the redrawn picture"
+            body.append(f"<details><summary>{every}</summary>{rows(e['redrawn'])}</details>")
+        if "thanks" in e:
+            body.append(f'<p class="sum">{esc(e["thanks"])}</p>')
+        art_file = ""
+        if e["new"] or redrawn:
+            pictures = {i: {"term": v.words[i][1]["term"], "def": v.words[i][1]["def"], "topic": v.words[i][0], "now": v.svg(i), "here": i in by_id,
+                            **({"before": old.svg(i)} if i in old.words else {}), **({"why": esc(e["show"][i])} if i in e["show"] else {})} for i in e["new"] + redrawn}
+            art_file = f' data-art="{files.add(f"changes/v{v.name}.json", to_json(pictures))}"'
+        out.append(f'<section id="v{v.name.replace(".", "-")}"{art_file}><div class="when"><b>v{v.name}</b>{when}{"".join(f"<span>{c}</span>" for c in counts)}'
+                   f'<a href="{REPO_URL}/releases/tag/v{v.name}" rel="noopener">On GitHub</a></div><div class="what">{"".join(body)}</div></section>')
+    return "\n".join(out)
+
+
 def sitemap(words):
     """Every address, for search engines."""
-    urls = [SITE_URL, f"{SITE_URL}words/", *(f"{SITE_URL}words/{w['id']}/" for w in words)]
+    urls = [SITE_URL, f"{SITE_URL}words/", f"{SITE_URL}changes/", *(f"{SITE_URL}words/{w['id']}/" for w in words)]
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n"
 
 
@@ -287,8 +349,10 @@ def main():
     text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
     files.add("words.json", to_json({"topics": cats, "words": text}))
     files.add("library.js", files.link(slim(read(HERE, "library.js").decode()), "words.json"))
+    files.add("changes.js", slim(read(HERE, "changes.js").decode()))
     files.add("app.js", slim(read(HERE, "app.js").decode()))
     offline = [n for n in files.names.values() if n.endswith((".js", ".json", ".woff2", ".svg", ".jpg"))]  # everything the installed app saves
+    log = changes_page(changelog.load(), by_id, files)  # its pictures are not saved: they would triple what a phone keeps
     for f in ICONS:
         files.add(f"icons/{f}", read(HERE, "icons", f))
     write(os.path.join(a.out, "manifest.webmanifest"), to_json(manifest(files)))
@@ -297,16 +361,17 @@ def main():
     partials = open(os.path.join(HERE, "partials.html")).read()
     part = {k: re.search(rf"<!-- {k} -->\n(.*?)\n<!-- /{k} -->", partials, re.S).group(1) for k in ("head", "theme", "foot")}
     pages = {}
-    for name, root in (("index.html", ""), ("words/index.html", "../")):
+    for name, root in (("index.html", ""), ("words/index.html", "../"), ("changes/index.html", "../")):
         page = open(os.path.join(HERE, name)).read()
         if name == "index.html":
             page = front_page(by_id, page)
         for k, v in {
             "__HEAD__": part["head"], "__CSS__": style(read(HERE, "site.css").decode().replace('url("', f'url("{root}') + art_rules),
             "__LIBRARY_CSS__": style(read(HERE, "library.css").decode()),
+            "__CHANGES_CSS__": style(read(HERE, "changes.css").decode()), "__CHANGES__": log,
             "__FIRST_ART__": cats[0]["art"], "__FIRST_TOPIC__": first_topic(cats[0], words), "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
-            "__FIT__": ", viewport-fit=cover" if root else "",  # the library keeps clear of the notch and the home bar itself
+            "__FIT__": ", viewport-fit=cover" if name == "words/index.html" else "",  # the library keeps clear of the notch and the home bar itself
             "__VERSION__": a.version,
             "__N_WORDS__": f"{len(words):,}",
             "__DOWNLOAD__": f"download/{a.apkg}" if a.apkg else f"{REPO_URL}/releases/latest",
@@ -320,6 +385,8 @@ def main():
         page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "henry.jpg", "icons/apple-180.png", "app.js")
         if name == "words/index.html":
             page = files.link(page, "words.json", "search.js", "library.js")
+        elif name == "changes/index.html":
+            page = files.link(page, "changes.js")
         else:
             page = files.link(page, "wall.json")
         pages[name] = page

@@ -1,9 +1,11 @@
 # Speak Engineer site
 
-Two pages, and one more for each word, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
+Three pages, and one more for each word, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
 
 - **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
 - **Word library** (`words/index.html`): every word on one page. `words/debounce/` opens a word and `words/#topic-security` goes to a topic, so both can be shared. Older links such as `words/#debounce` still work. "Surprise me", or the R key, opens a random word. On a phone or tablet it is also between Previous and Next under an open word, and Previous then leads back to that word. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a desktop the list slides to the open word's card when it is out of sight, also on Back and Forward (`reveal` in `library.js`). On a phone, pulling a word down from its top closes it, like the X.
+
+- **What's new** (`changes/index.html`): every version with its new words, and its redrawn pictures before and after. `changes/#v1-7` goes to a version.
 
 The library is laid out like an app: one bar with search, no header and no footer. On a phone the toggles and Surprise me are in a second bar at the bottom. The logo leads to the front page. The Anki deck, GitHub and the word count are under the topics, or behind the info button on a phone (`#l-about`). The X in the search box clears it, puts the list back where it was and keeps the cursor there.
 
@@ -12,6 +14,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
 | `make_previews.py` | Draws the link-preview picture of every word. See "A page for each word" below. |
 | `links.yaml` | How two words are linked: easily confused, opposite, similar or part of. See "Linked words" below. |
+| `changes.css`, `changes.js` | What's new. See below. |
 | `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
@@ -48,6 +51,15 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **"Goes with" is the rest** of a word's `related` in `words/*.yaml`, so a new word needs nothing here to work.
 - **The deck does not use this file.** Its cards show `related` as before.
 - **`contrast` is not shown anywhere** ("vs throttle: ..."). The site links the look-alike instead of explaining it; only search reads the text. When you write a contrast with a word in the library, link the two here.
+
+## What's new
+
+`changes_page` in `make_site.py` writes the page from `changelog.yaml` (the words around it) and `lib/changelog.py` (the facts, from the git tags). There is nothing to keep up to date here.
+
+- **It needs the tags of all versions.** In a shallow clone, run `git fetch --tags --unshallow` first. The workflows check out the whole history.
+- **Old pictures are drawn by the `lib/art.py` of their own version**, so "before" is what people really saw.
+- **The page works without a script.** Every word is a link to the library. `changes.js` opens it in place instead, and gets the pictures of that version (`changes/v1.7.json`) on the first tap.
+- **The installed app saves the page but not those files.** Without a connection, a word opens in the library.
 
 ## Speed
 

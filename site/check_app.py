@@ -52,7 +52,8 @@ def build(tmp, name, change=False):
     src = os.path.join(tmp, "src-" + name)
     for d in ("words", "lib", "templates", "media", "site"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(src, d), ignore=shutil.ignore_patterns("_*site", "_check", "__pycache__"))
-    shutil.copy(os.path.join(ROOT, "VERSION"), src)
+    for f in ("VERSION", "changelog.yaml"):
+        shutil.copy(os.path.join(ROOT, f), src)
     if change:
         path = os.path.join(src, "site", "words", "index.html")
         text = open(path).read()
@@ -60,7 +61,7 @@ def build(tmp, name, change=False):
         path = os.path.join(src, "site", "library.js")
         open(path, "a").write("\ndocument.documentElement.dataset.newScript = 1;\n")
     out = os.path.join(tmp, name)
-    subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL, env={**os.environ, "SPEAK_ENGINEER_REPO": ROOT})
     return out
 
 
@@ -123,6 +124,10 @@ def run(browser, url, old, new):
     yield "offline: the page of a word opens that word", page.locator("dialog[open] .term").inner_text() == "debounce" and page.url.endswith("/words/debounce/")
     page.goto(url)
     yield "offline: the front page opens", page.locator(".hero h1").count() == 1
+    page.goto(url + "changes/")
+    page.locator("a[data-id=event-sourcing]").first.dispatch_event("click")
+    page.wait_for_function("document.querySelector('dialog[open] .entry .pic svg')")
+    yield "offline: what's new opens, and a word on it opens in the library", page.url.endswith("/words/event-sourcing/")
 
     SITE.update(online=True, folder=new)
     page.goto(url + "words/")
