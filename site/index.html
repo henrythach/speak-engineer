@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <title>Speak Engineer: you can only ask for what you can imagine</title>
-<meta name="claude:search" content="Landing page for Speak Engineer, a library of words that help engineers think clearly and be understood, with animated illustrations. It explains why a precise word gets better results from an AI agent, a team and the business, shows a paragraph shrinking to one sentence, then leads to the browsable word library and a free Anki deck. Cream and cobalt blue design with a dark mode.">
+<meta name="claude:search" content="Landing page for Speak Engineer, a library of words that help engineers think clearly and be understood, with animated illustrations. It explains how a precise word says exactly what you mean to an AI agent, a team and the business, shows one vague wish that could mean three different things, then leads to the browsable word library and a free Anki deck. Cream and cobalt blue design with a dark mode.">
 <meta name="description" content="The words engineers need to think clearly and be understood, by AI agents and by people. Browse __N_WORDS__ of them, each illustrated and explained in plain language.">
 <meta property="og:title" content="Speak Engineer: you can only ask for what you can imagine">
 <meta property="og:description" content="The words engineers need to think clearly and be understood, by AI agents and by people. __N_WORDS__ of them, illustrated and explained in plain language.">
@@ -32,31 +32,21 @@ __HEAD__
 
 <section class="agents" id="agents">
   <div class="in">
-    <h2>Your coding agent does what you say, not what you meant.</h2>
-    <div class="pair">
-      <figure>
-        <figcaption>Without the words</figcaption>
-        <blockquote>The search box feels laggy and it's hammering the server. Can you make it better?</blockquote>
-        <p>The agent has to guess what “better” means.</p>
-      </figure>
-      <figure class="good">
-        <figcaption>With the words</figcaption>
-        <blockquote><a data-w="debounce">Debounce</a> the search input by 300 ms and <a data-w="cancellation">cancel</a> any request still in flight. Show a <a data-w="skeleton-screen">skeleton screen</a> while results load. Keep it a <a data-w="minimal-diff">minimal diff</a>.</blockquote>
-        <p>Nothing left to guess. Tap an underlined word to see it.</p>
-      </figure>
-    </div>
+    <h2>Say exactly what you're picturing.</h2>
+    <p class="wish">“Make deleting safer” could mean any of these. Which one do you see?</p>
+    <ul class="meant"><li><div class="pic frame"><!--pic:undo-window--></div><blockquote>Give deleting an <a data-w="undo-window">undo window</a>.</blockquote><p>It goes right away, and you have a few seconds to take it back.</p></li><li><div class="pic frame"><!--pic:soft-delete--></div><blockquote>Make it a <a data-w="soft-delete">soft delete</a>.</blockquote><p>It looks gone, but it is kept and can be restored later.</p></li><li><div class="pic frame"><!--pic:confirmation-dialog--></div><blockquote>Ask with a <a data-w="confirmation-dialog">confirmation dialog</a>.</blockquote><p>Nothing happens until you say you are sure.</p></li></ul>
   </div>
 </section>
 
 <section class="in">
-  <h2>One word replaces a paragraph.</h2>
+  <h2>There's probably a word for it.</h2>
   __SWAP__
 </section>
 
 <section class="in team" id="team">
   <div>
     <h2>It works on people too.</h2>
-    <p>With teammates, reviews get shorter and incidents get calmer, because everyone means the same thing by the same word. With the business, you can explain a hard choice without explaining the code.</p>
+    <p>With teammates, reviews get clearer and incidents get calmer, because everyone means the same thing by the same word. With the business, you can explain a hard choice without explaining the code.</p>
   </div>
   <div class="said">
     <blockquote>This is a <a data-w="check-then-act">check-then-act</a> race. Two signups can both pass the check before either one saves. Add a <a data-w="unique-constraint">unique constraint</a> instead.<cite>To a teammate, in a code review</cite></blockquote>
@@ -85,7 +75,7 @@ __HEAD__
 </main>
 __FOOT__
 <script>
-/* "One word replaces a paragraph": every example is already in the page, the buttons choose which one shows. */
+/* "There's probably a word for it": every example is already in the page, the buttons choose which one shows. */
 document.querySelector(".chips").addEventListener("click", function (e) {
   var id = e.target.dataset.id; if (!id) return;
   this.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.id === id); });
