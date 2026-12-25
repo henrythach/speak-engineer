@@ -9,7 +9,7 @@
 
 The words engineers need to think clearly and be understood, by AI agents and by people. Each one is illustrated and explained in plain language.
 
-Learning the right word turns a paragraph of explaining into a phrase. That helps when you:
+Learning the right word lets you say exactly what you're picturing. That helps when you:
 
 - **Prompt an AI agent.** "Debounce the search input by 300 ms" leaves nothing to guess.
 - **Talk to teammates.** "That's a check-then-act race" is a whole review comment.
