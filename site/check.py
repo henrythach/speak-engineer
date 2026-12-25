@@ -378,6 +378,20 @@ def from_front(page, size):
     page.wait_for_selector("#l-list .it")
 
 
+def not_found(page, size):
+    """An address that doesn't exist, however deep, shows our own page. It searches for the mistyped word."""
+    if page.locator(".lost h1").count() != 1 or page.locator("#ask").input_value() != "debouncing":
+        yield "a wrong address does not show our own page with the word in the search box"
+        return
+    page.click(".ask button")
+    page.wait_for_selector("#l-list .it")
+    settle(page)
+    if page.locator("#l-list .it").first.get_attribute("data-id") != "debounce":
+        yield "the search for debouncing does not find debounce"
+    page.go_back()
+    page.wait_for_selector(".lost")
+
+
 def back_from_search(page, size):
     """A word that opens by itself during a search is one step: Back returns to the whole list, where it was before the search."""
     page.evaluate("scrollTo(0, 1500)")
@@ -559,6 +573,8 @@ SCREENS = {
     "What's new, new words": ("changes/#v1-4", new_words, {}),
     "What's new, a word": ("changes/", changes, {}),
     "What's new, a word, dark": ("changes/", changes, {"dark": True}),
+    "Not found": ("words/debouncing/", not_found, {"missing": True}),
+    "Not found, dark": ("words/debouncing/", not_found, {"missing": True, "dark": True}),
     "Front page": ("", None, {"full": True}),
     "Front page, dark": ("", None, {"dark": True}),
 }
@@ -599,7 +615,7 @@ def visit(engine, size, screen, base):
     page, wrong = context.new_page(), []
     page.set_default_timeout(15000)
     page.on("pageerror", lambda e: wrong.append(f"script error: {e}"))
-    page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 else None)
+    page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 and not (opt.get("missing") and r.request.is_navigation_request()) else None)
     try:
         page.goto(base + path)
         settle(page)
@@ -631,6 +647,14 @@ def serve(folder):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
             pass
+
+        def send_error(self, code, *a):  # as GitHub Pages does, but here the site is at the root
+            body = open(os.path.join(folder, "404.html")).read().replace('<base href="/speak-engineer/">', '<base href="/">').encode() if os.path.exists(os.path.join(folder, "404.html")) else b""
+            self.send_response(code)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=folder))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return f"http://127.0.0.1:{server.server_port}/"
