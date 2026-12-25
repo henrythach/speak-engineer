@@ -219,16 +219,17 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
+    L: 5
     els:
-      - {p: box, x: 16, y: 34, w: 86, h: 50, fill: white}
-      - {p: text, x: 59, y: 64, label: x = 5, tone: ink, size: 14, anchor: middle, anim: {preset: fadeout, at: 0.35}}
-      - {p: text, x: 59, y: 64, label: x = 6, tone: accent, size: 14, anchor: middle, anim: {preset: fadein, at: 0.35}}
-      - {p: text, x: 120, y: 46, label: "A: if 5, set 6", tone: ink, size: 11}
-      - {p: check, x: 305, y: 42, anim: {preset: fadein, at: 0.3}}
-      - {p: text, x: 120, y: 82, label: "B: if 5, set 7", tone: ink, size: 11}
-      - {p: cross, x: 305, y: 78, anim: {preset: fadein, at: 0.55}}
-      - {p: text, x: 120, y: 118, label: "B re-reads 6, retries", tone: accent, size: 11, anim: {preset: fadein, at: 0.75}}
+      - {p: box, x: 16, y: 26, w: 60, h: 32, label: x = 5, size: 12}
+      - {p: arrow, x: 46, y: 62, x2: 46, y2: 82, tone: accent, step: 1}
+      - {p: box, x: 16, y: 86, w: 60, h: 32, label: x = 6, size: 12, fill: accent, stroke: accent, step: 1}
+      - {p: text, x: 108, y: 34, label: "A: if 5, set 6", tone: ink, size: 11, step: 1}
+      - {p: check, x: 312, y: 30, step: 1}
+      - {p: text, x: 108, y: 70, label: "B: if 5, set 7", tone: ink, size: 11, step: 2}
+      - {p: text, x: 200, y: 70, label: "too late, it's 6", tone: red, size: 11, step: 2}
+      - {p: cross, x: 312, y: 66, step: 2}
+      - {p: text, x: 108, y: 106, label: "B re-reads 6, retries", tone: accent, size: 11, step: 3}
 
 - id: lock-free
   term: lock-free
@@ -272,9 +273,9 @@ words:
       - {p: line, x: 12, y: 78, x2: 140, y2: 78, tone: accent, sw: 3}
       - {p: text, x: 146, y: 82, label: barrier, tone: accent, weight: 700}
       - {p: box, x: 20, y: 94, w: 100, h: 30, label: ready = true, size: 11}
-      - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true}
-      - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11, anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, anim: {preset: fadein, at: 0.55}}
+      - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true, step: 1}
+      - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11, step: 1}
+      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, step: 2}
 
 - id: happens-before
   term: happens-before
@@ -360,17 +361,17 @@ words:
   art:
     kind: scene
     h: 175
-    L: 3
+    L: 4
     els:
-      - {p: box, x: 30, y: 20, w: 154, h: 32, fill: accent, stroke: accent, label: A 70, anim: {preset: fadein, at: 0.0}}
-      - {p: box, x: 184, y: 20, w: 66, h: 32, label: B 30, anim: {preset: fadein, at: 0.0}}
-      - {p: check, x: 286, y: 36, anim: {preset: fadein, at: 0.05}}
-      - {p: box, x: 30, y: 64, w: 88, h: 32, fill: accent, stroke: accent, label: A 40, anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 118, y: 64, w: 132, h: 32, label: B 60, anim: {preset: fadein, at: 0.3}}
-      - {p: check, x: 286, y: 80, anim: {preset: fadein, at: 0.35}}
-      - {p: box, x: 30, y: 108, w: 110, h: 32, fill: accent, stroke: accent, label: A 50, anim: {preset: fadein, at: 0.6}}
-      - {p: box, x: 140, y: 108, w: 110, h: 32, label: B 50, anim: {preset: fadein, at: 0.6}}
-      - {p: check, x: 286, y: 124, anim: {preset: fadein, at: 0.65}}
+      - {p: box, x: 30, y: 20, w: 154, h: 32, fill: accent, stroke: accent, label: A 70, step: 1}
+      - {p: box, x: 184, y: 20, w: 66, h: 32, label: B 30, step: 1}
+      - {p: check, x: 286, y: 36, step: 1}
+      - {p: box, x: 30, y: 64, w: 88, h: 32, fill: accent, stroke: accent, label: A 40, step: 2}
+      - {p: box, x: 118, y: 64, w: 132, h: 32, label: B 60, step: 2}
+      - {p: check, x: 286, y: 80, step: 2}
+      - {p: box, x: 30, y: 108, w: 110, h: 32, fill: accent, stroke: accent, label: A 50, step: 3}
+      - {p: box, x: 140, y: 108, w: 110, h: 32, label: B 50, step: 3}
+      - {p: check, x: 286, y: 124, step: 3}
       - {p: text, x: 170, y: 166, label: A + B = 100 always, tone: accent, anchor: middle, weight: 700}
 
 - id: precondition
@@ -460,8 +461,8 @@ words:
       - {p: path, d: "M20 110 Q60 30 110 80 Q160 130 200 70 Q250 120 290 60", tone: muted, dashed: true}
       - {p: dot, x: 20, y: 110, r: 4, tone: muted}
       - {p: dot, x: 0, y: 0, r: 7, tone: accent, anim: {preset: follow, at: [2, 72], d: "M20 110 Q60 30 110 80 Q160 130 200 70 Q250 120 290 60"}}
-      - {p: check, x: 292, y: 58, r: 13, tone: green, anim: {preset: fadein, at: 0.72}}
-      - {p: text, x: 292, y: 36, label: answered, tone: green, anchor: middle, weight: 700, anim: {preset: fadein, at: 0.72}}
+      - {p: check, x: 292, y: 58, r: 13, tone: green}
+      - {p: text, x: 292, y: 36, label: answered, tone: green, anchor: middle, weight: 700}
       - {p: text, x: 20, y: 142, label: "may take a while, but it gets there", tone: ink}
 
 - id: check-then-act

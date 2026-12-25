@@ -65,9 +65,9 @@ words:
       - {p: box, x: 20, y: 102, w: 130, h: 30, label: "#3  customer 7", size: 10.5}
       - {p: text, x: 210, y: 52, label: customers, tone: muted}
       - {p: box, x: 210, y: 60, w: 112, h: 36, fill: accent, stroke: accent, label: "7  Ada Lee", size: 12}
-      - {p: arrow, x: 152, y: 45, x2: 206, y2: 72, tone: accent, anim: {preset: blink}}
-      - {p: arrow, x: 152, y: 81, x2: 206, y2: 78, tone: accent, anim: {preset: blink, delay: 0.3}}
-      - {p: arrow, x: 152, y: 117, x2: 206, y2: 86, tone: accent, anim: {preset: blink, delay: 0.6}}
+      - {p: arrow, x: 152, y: 45, x2: 206, y2: 72, tone: accent, dot: true}
+      - {p: arrow, x: 152, y: 81, x2: 206, y2: 78, tone: accent, dot: true}
+      - {p: arrow, x: 152, y: 117, x2: 206, y2: 86, tone: accent, dot: true}
 
 - id: denormalization
   term: denormalization
@@ -205,16 +205,20 @@ words:
   source: Popularized by Martin Fowler, "Event Sourcing" (2005)
   art:
     kind: scene
-    h: 150
-    L: 3
+    h: 164
+    L: 6
     els:
-      - {p: chip, x: 14, y: 50, w: 56, h: 30, label: "+50", anim: {preset: fadein, at: 0.05}}
-      - {p: chip, x: 78, y: 50, w: 56, h: 30, label: "-20", anim: {preset: fadein, at: 0.2}}
-      - {p: chip, x: 142, y: 50, w: 56, h: 30, label: "+10", anim: {preset: fadein, at: 0.35}}
-      - {p: arrow, x: 208, y: 65, x2: 236, y2: 65, tone: accent}
-      - {p: box, x: 244, y: 44, w: 84, h: 42, fill: accent, stroke: accent, label: balance 40, size: 12, anim: {preset: fadein, at: 0.5}}
-      - {p: text, x: 14, y: 106, label: "events (stored)", tone: ink}
-      - {p: text, x: 244, y: 106, label: "state (replayed)", tone: accent}
+      - {p: text, x: 14, y: 24, label: "stored: every change", tone: ink, weight: 700}
+      - {p: chip, x: 15, y: 40, w: 54, h: 30, label: "+50", step: 1}
+      - {p: chip, x: 83, y: 40, w: 54, h: 30, label: "-20", step: 2}
+      - {p: chip, x: 151, y: 40, w: 54, h: 30, label: "+10", step: 3}
+      - {p: text, x: 42, y: 100, label: "50", tone: accent, size: 14, weight: 700, anchor: middle, step: 1}
+      - {p: text, x: 110, y: 100, label: "30", tone: accent, size: 14, weight: 700, anchor: middle, step: 2}
+      - {p: text, x: 178, y: 100, label: "40", tone: accent, size: 14, weight: 700, anchor: middle, step: 3}
+      - {p: text, x: 14, y: 140, label: "replayed: add them up in order", tone: accent}
+      - {p: arrow, x: 216, y: 95, x2: 238, y2: 95, tone: accent, step: 4}
+      - {p: box, x: 244, y: 74, w: 84, h: 42, fill: accent, stroke: accent, label: balance 40, size: 12, step: 4}
+      - {p: text, x: 286, y: 140, label: "worked out", tone: accent, anchor: middle, step: 4}
 
 - id: projection
   term: projection (read model)
@@ -283,13 +287,13 @@ words:
   art:
     kind: scene
     h: 160
-    L: 3
+    L: 4
     els:
       - {p: row, x: 20, y: 20, w: 200, h: 34, fill: white}
-      - {p: row, x: 20, y: 62, w: 200, h: 34, fill: white, anim: {preset: fadeout, at: 0.3}}
       - {p: box, x: 20, y: 62, w: 200, h: 34, fill: none, stroke: muted, dashed: true}
+      - {p: row, x: 20, y: 62, w: 200, h: 34, fill: white, anim: {preset: fadeout, at: 0.25}}
       - {p: row, x: 20, y: 104, w: 200, h: 34, fill: white}
-      - {p: chip, x: 230, y: 66, w: 100, h: 26, fill: red, stroke: red, label: "deleted_at set", size: 9.5, anim: {preset: fadein, at: 0.3}}
+      - {p: chip, x: 230, y: 66, w: 100, h: 26, fill: red, stroke: red, label: "deleted_at set", size: 9.5}
       - {p: text, x: 236, y: 112, label: hidden, tone: muted}
       - {p: text, x: 236, y: 126, label: but still stored, tone: muted}
 
@@ -309,7 +313,7 @@ words:
       - {p: server, x: 252, y: 40, w: 64, h: 76, label: copy B}
       - {p: line, x: 96, y: 78, x2: 244, y2: 78, tone: line, dashed: true}
       - {p: chip, x: 98, y: 64, w: 82, h: 28, fill: ink, stroke: ink, label: "deleted #42", size: 9.5, anim: {preset: move, dx: 60}}
-      - {p: cross, x: 300, y: 32, anim: {preset: fadein, at: 0.8}}
+      - {p: cross, x: 300, y: 32}
 
 - id: append-only-log
   term: append-only log
@@ -327,7 +331,7 @@ words:
       - {p: box, x: 70, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "2"}
       - {p: box, x: 126, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "3"}
       - {p: box, x: 182, y: 40, w: 50, h: 40, fill: muted, stroke: line, label: "4"}
-      - {p: box, x: 238, y: 40, w: 50, h: 40, fill: accent, stroke: accent, label: "5", anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 238, y: 40, w: 50, h: 40, fill: accent, stroke: accent, label: "5"}
       - {p: lock, x: 95, y: 104, tone: muted}
       - {p: text, x: 112, y: 116, label: never edited, tone: muted}
       - {p: text, x: 263, y: 30, label: append, tone: accent, anchor: middle}
@@ -423,7 +427,7 @@ words:
   art:
     kind: scene
     h: 150
-    L: 3
+    L: 5.1
     els:
       - {p: text, x: 20, y: 22, label: "old rows", tone: muted}
       - {p: text, x: 230, y: 22, label: "new column", tone: accent}
@@ -435,10 +439,10 @@ words:
       - {p: box, x: 230, y: 60, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
       - {p: box, x: 230, y: 90, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
       - {p: box, x: 230, y: 120, w: 90, h: 24, fill: none, stroke: accent, dashed: true}
-      - {p: box, x: 230, y: 30, w: 90, h: 24, fill: accent, stroke: accent, label: "812", anim: {preset: fadein, at: 0.1}}
-      - {p: box, x: 230, y: 60, w: 90, h: 24, fill: accent, stroke: accent, label: "1,240", anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 230, y: 90, w: 90, h: 24, fill: accent, stroke: accent, label: "95", anim: {preset: fadein, at: 0.5}}
-      - {p: box, x: 230, y: 120, w: 90, h: 24, fill: accent, stroke: accent, label: "2,003", anim: {preset: fadein, at: 0.7}}
+      - {p: box, x: 230, y: 30, w: 90, h: 24, fill: accent, stroke: accent, label: "812", step: 1}
+      - {p: box, x: 230, y: 60, w: 90, h: 24, fill: accent, stroke: accent, label: "1,240", step: 2}
+      - {p: box, x: 230, y: 90, w: 90, h: 24, fill: accent, stroke: accent, label: "95", step: 3}
+      - {p: box, x: 230, y: 120, w: 90, h: 24, fill: accent, stroke: accent, label: "2,003", step: 4}
 
 - id: dual-write
   term: dual write
@@ -567,9 +571,10 @@ words:
   art:
     kind: flow
     h: 170
-    L: 3
+    L: 4
     nodes:
-      - {id: p, label: "project 12", x: 120, y: 12, w: 100, dashed: true, stroke: muted, anim: {preset: fadeout, at: 0.2}}
+      - {id: g, label: "project 12", x: 120, y: 12, w: 100, dashed: true, stroke: muted, tone: none}
+      - {id: p, label: "project 12", x: 120, y: 12, w: 100, anim: {preset: fadeout, at: 0.25}}
       - {id: a, label: task, x: 20, y: 110, w: 70}
       - {id: b, label: task, x: 135, y: 110, w: 70}
       - {id: c, label: task, x: 250, y: 110, w: 70}

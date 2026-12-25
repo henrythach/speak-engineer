@@ -425,8 +425,8 @@ words:
     els:
       - {p: doc, x: 30, y: 20, w: 90, h: 120, tone: ink}
       - {p: chip, x: 140, y: 30, w: 170, h: 30, fill: white, stroke: ink, label: "promise: 99.5% uptime", size: 11}
-      - {p: chip, x: 140, y: 72, w: 170, h: 30, fill: red, stroke: red, label: "actual: 99.2%", size: 11, anim: {preset: pop, delay: 0.6}}
-      - {p: chip, x: 140, y: 114, w: 170, h: 30, fill: accent, stroke: accent, label: "10% credit to customer", size: 11, anim: {preset: fadein, at: 0.5}}
+      - {p: chip, x: 140, y: 72, w: 170, h: 30, fill: red, stroke: red, label: "actual: 99.2%", size: 11, step: 1}
+      - {p: chip, x: 140, y: 114, w: 170, h: 30, fill: accent, stroke: accent, label: "10% credit to customer", size: 11, step: 2}
 
 - id: error-budget
   term: error budget
@@ -604,15 +604,15 @@ words:
   art:
     kind: scene
     h: 170
-    L: 3.6
+    L: 4
     els:
       - {p: doc, x: 24, y: 16, w: 100, h: 140, tone: ink}
       - {p: chip, x: 144, y: 22, w: 140, h: 28, fill: white, stroke: ink, label: 1 check lag graph, size: 10}
-      - {p: check, x: 304, y: 36, r: 9, anim: {preset: fadein, at: 0.2}}
+      - {p: check, x: 304, y: 36, r: 9, step: 1}
       - {p: chip, x: 144, y: 62, w: 140, h: 28, fill: white, stroke: ink, label: 2 restart replica, size: 10}
-      - {p: check, x: 304, y: 76, r: 9, anim: {preset: fadein, at: 0.4}}
+      - {p: check, x: 304, y: 76, r: 9, step: 2}
       - {p: chip, x: 144, y: 102, w: 140, h: 28, fill: white, stroke: ink, label: 3 verify recovery, size: 10}
-      - {p: check, x: 304, y: 116, r: 9, anim: {preset: fadein, at: 0.6}}
+      - {p: check, x: 304, y: 116, r: 9, step: 3}
       - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
 
 - id: on-call
@@ -725,11 +725,11 @@ words:
   art:
     kind: scene
     h: 170
-    L: 4
+    L: 5
     els:
-      - {p: box, x: 20, y: 14, w: 270, h: 28, fill: white, stroke: line, label: "09:02  user 12  viewed  invoice 81", size: 10}
-      - {p: box, x: 20, y: 48, w: 270, h: 28, fill: white, stroke: line, label: "11:40  user 7  exported  report", size: 10}
-      - {p: box, x: 20, y: 82, w: 270, h: 28, fill: red, stroke: red, label: "02:14  admin  role -> owner", size: 10, anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 20, y: 116, w: 270, h: 28, fill: white, stroke: line, dashed: true, label: next entry appended..., size: 10, anim: {preset: blink}}
+      - {p: box, x: 20, y: 14, w: 270, h: 28, fill: white, stroke: line, label: "09:02  user 12  viewed  invoice 81", size: 10, step: 1}
+      - {p: box, x: 20, y: 48, w: 270, h: 28, fill: white, stroke: line, label: "11:40  user 7  exported  report", size: 10, step: 2}
+      - {p: box, x: 20, y: 82, w: 270, h: 28, fill: red, stroke: red, label: "02:14  admin  role -> owner", size: 10, step: 3}
+      - {p: box, x: 20, y: 116, w: 270, h: 28, fill: white, stroke: line, dashed: true, label: next entry appended..., size: 10, step: 4}
       - {p: lock, x: 312, y: 70, tone: accent}
       - {p: text, x: 20, y: 162, label: "who, what, when; never edited", tone: muted, size: 10}

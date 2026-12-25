@@ -90,16 +90,16 @@ words:
   art:
     kind: scene
     h: 170
-    L: 4
+    L: 6.2
     els:
-      - {p: chip, x: 14, y: 14, w: 130, h: 26, label: .url(...), fill: white, anim: {preset: fadein, at: 0.05}}
-      - {p: chip, x: 14, y: 48, w: 130, h: 26, label: .timeout(5s), fill: white, anim: {preset: fadein, at: 0.2}}
-      - {p: chip, x: 14, y: 82, w: 130, h: 26, label: .retries(3), fill: white, anim: {preset: fadein, at: 0.35}}
-      - {p: chip, x: 14, y: 116, w: 130, h: 26, label: .build(), fill: accent, stroke: accent, anim: {preset: fadein, at: 0.5}}
-      - {p: arrow, x: 156, y: 129, x2: 196, y2: 100, tone: accent, anim: {preset: fadein, at: 0.6}}
-      - {p: box, x: 206, y: 46, w: 120, h: 82, fill: white, stroke: accent, anim: {preset: fadein, at: 0.65}}
-      - {p: text, x: 266, y: 70, label: Request, tone: ink, size: 13, anchor: middle, anim: {preset: fadein, at: 0.65}}
-      - {p: bars, x: 220, y: 82, w: 92, h: 36, n: 3, anim: {preset: fadein, at: 0.65}}
+      - {p: chip, x: 14, y: 14, w: 130, h: 26, label: .url(...), fill: white, step: 1}
+      - {p: chip, x: 14, y: 48, w: 130, h: 26, label: .timeout(5s), fill: white, step: 2}
+      - {p: chip, x: 14, y: 82, w: 130, h: 26, label: .retries(3), fill: white, step: 3}
+      - {p: chip, x: 14, y: 116, w: 130, h: 26, label: .build(), fill: accent, stroke: accent, step: 4}
+      - {p: arrow, x: 156, y: 129, x2: 196, y2: 100, tone: accent, step: 5}
+      - {p: box, x: 206, y: 46, w: 120, h: 82, fill: white, stroke: accent, step: 5}
+      - {p: text, x: 266, y: 70, label: Request, tone: ink, size: 13, anchor: middle, step: 5}
+      - {p: bars, x: 220, y: 82, w: 92, h: 36, n: 3, step: 5}
 
 - id: singleton
   term: singleton
@@ -141,9 +141,9 @@ words:
       - {p: text, x: 75, y: 156, label: original, anchor: middle}
       - {p: arrow, x: 132, y: 80, x2: 200, y2: 80, tone: accent}
       - {p: text, x: 166, y: 70, label: clone(), tone: accent, anchor: middle}
-      - {p: doc, x: 214, y: 26, w: 90, h: 110, tone: accent, anim: {preset: fadein, at: 0.25}}
-      - {p: box, x: 220, y: 92, w: 78, h: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.55}}
-      - {p: text, x: 259, y: 156, label: copy + one change, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.25}}
+      - {p: doc, x: 214, y: 26, w: 90, h: 110, tone: accent}
+      - {p: box, x: 220, y: 92, w: 78, h: 14, fill: accent, stroke: accent}
+      - {p: text, x: 259, y: 156, label: copy + one change, tone: accent, anchor: middle}
 
 - id: adapter-pattern
   term: adapter
@@ -213,10 +213,10 @@ words:
     h: 180
     L: 3.6
     els:
-      - {p: box, x: 20, y: 14, w: 300, h: 150, fill: white, stroke: accent, anim: {preset: fadein, at: 0.5}}
-      - {p: text, x: 32, y: 32, label: + logging, tone: accent, anim: {preset: fadein, at: 0.5}}
-      - {p: box, x: 50, y: 42, w: 240, h: 108, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25}}
-      - {p: text, x: 62, y: 60, label: + retry, tone: accent, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 20, y: 14, w: 300, h: 150, fill: white, stroke: accent, step: 2}
+      - {p: text, x: 32, y: 32, label: + logging, tone: accent, step: 2}
+      - {p: box, x: 50, y: 42, w: 240, h: 108, fill: accent, stroke: accent, step: 1}
+      - {p: text, x: 62, y: 60, label: + retry, tone: accent, step: 1}
       - {p: box, x: 90, y: 72, w: 160, h: 62, fill: ink, stroke: ink}
       - {p: text, x: 170, y: 108, label: "client.send()", tone: white, size: 13, anchor: middle}
 
@@ -345,9 +345,9 @@ words:
     L: 3
     nodes:
       - {id: c, label: "shipping\ncost()", x: 6, y: 62, w: 96, h: 46, tone: ink}
-      - {id: a, label: flat rate, x: 214, y: 8, w: 120, h: 36, anim: {preset: blink, L: 3, delay: 0}}
+      - {id: a, label: flat rate, x: 214, y: 8, w: 120, h: 36}
       - {id: b, label: by weight, x: 214, y: 67, w: 120, h: 36, tone: accent}
-      - {id: d, label: free over 50, x: 214, y: 126, w: 120, h: 36, anim: {preset: blink, L: 3, delay: 1.5}}
+      - {id: d, label: free over 50, x: 214, y: 126, w: 120, h: 36}
     edges:
       - {from: c, to: a, dashed: true, tone: muted}
       - {from: c, to: b, dots: 1, tone: accent}
@@ -427,10 +427,10 @@ words:
       - {p: text, x: 286, y: 20, label: history, anchor: middle}
       - {p: box, x: 246, y: 128, w: 80, h: 24, fill: white, stroke: line, label: type "hi", size: 10}
       - {p: box, x: 246, y: 100, w: 80, h: 24, fill: white, stroke: line, label: delete, size: 10}
-      - {p: box, x: 246, y: 72, w: 80, h: 24, fill: accent, stroke: accent, label: bold, size: 10, anim: {preset: fadein, at: 0.25}}
-      - {p: arrow, x: 228, y: 50, x2: 260, y2: 68, tone: accent, anim: {preset: fadein, at: 0.2}}
-      - {p: path, d: "M240 84 Q190 120 120 120", head: true, tone: red, dashed: true, anim: {preset: fadein, at: 0.65}}
-      - {p: text, x: 80, y: 124, label: "undo()", tone: red, anim: {preset: fadein, at: 0.65}}
+      - {p: box, x: 246, y: 72, w: 80, h: 24, fill: accent, stroke: accent, label: bold, size: 10, step: 1}
+      - {p: arrow, x: 228, y: 50, x2: 260, y2: 68, tone: accent, step: 1}
+      - {p: path, d: "M240 84 Q190 120 120 120", head: true, tone: red, dashed: true, step: 2}
+      - {p: text, x: 80, y: 124, label: "undo()", tone: red, step: 2}
 
 - id: iterator-pattern
   term: iterator
@@ -466,9 +466,9 @@ words:
     L: 3
     nodes:
       - {id: o, label: "order.ship()", x: 6, y: 62, w: 104, h: 44, tone: ink}
-      - {id: d, label: Draft, x: 214, y: 8, w: 110, h: 36, anim: {preset: blink, L: 3, delay: 0}}
-      - {id: p, label: Paid, x: 214, y: 67, w: 110, h: 36, tone: accent, anim: {preset: blink, L: 3, delay: 1}}
-      - {id: s, label: Shipped, x: 214, y: 126, w: 110, h: 36, anim: {preset: blink, L: 3, delay: 2}}
+      - {id: d, label: Draft, x: 214, y: 8, w: 110, h: 36}
+      - {id: p, label: Paid, x: 214, y: 67, w: 110, h: 36, tone: accent}
+      - {id: s, label: Shipped, x: 214, y: 126, w: 110, h: 36}
     edges:
       - {from: o, to: d, dashed: true, tone: muted}
       - {from: o, to: p, dots: 1, tone: accent, label: delegates}

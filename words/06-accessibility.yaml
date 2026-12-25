@@ -40,7 +40,7 @@ words:
       - {p: field, x: 34, y: 46, w: 132, h: 24, label: Search, size: 10}
       - {p: button, x: 34, y: 82, w: 80, h: 26, label: Submit, size: 10}
       - {p: box, x: 30, y: 78, w: 88, h: 34, fill: none, stroke: accent, anim: {preset: pulse}}
-      - {p: path, d: "M200 70 Q210 80 200 90 M210 62 Q226 80 210 98", tone: accent, sw: 2.5, anim: {preset: blink, L: 1}}
+      - {p: path, d: "M200 70 Q210 80 200 90 M210 62 Q226 80 210 98", tone: accent, sw: 2.5}
       - {p: text, x: 230, y: 76, label: '"Submit,', tone: ink, size: 12}
       - {p: text, x: 230, y: 92, label: ' button"', tone: ink, size: 12}
 
@@ -58,7 +58,7 @@ words:
     els:
       - {p: box, x: 100, y: 20, w: 140, h: 100, fill: white, stroke: line}
       - {p: path, d: "M110 110 L140 90 L170 96 L200 60 L230 40", tone: accent, sw: 3}
-      - {p: chip, x: 58, y: 130, w: 268, h: 28, fill: accent, stroke: accent, label: '"Sales doubled from March to June"', size: 10.5, anim: {preset: fadein, at: 0.3}}
+      - {p: chip, x: 58, y: 130, w: 268, h: 28, fill: accent, stroke: accent, label: '"Sales doubled from March to June"', size: 10.5}
       - {p: text, x: 16, y: 148, label: "alt =", tone: muted, size: 13}
 
 - id: decorative-image
@@ -159,10 +159,14 @@ words:
     h: 170
     L: 3
     els:
-      - {p: box, x: 60, y: 20, w: 220, h: 34, fill: white, stroke: ink, label: "Shipping ▾", size: 12}
-      - {p: chip, x: 80, y: 66, w: 180, h: 24, fill: muted, stroke: line, label: 'aria-expanded="false"', size: 10, anim: {preset: fadeout, at: 0.4}}
-      - {p: chip, x: 80, y: 66, w: 180, h: 24, fill: accent, stroke: accent, label: 'aria-expanded="true"', size: 10, anim: {preset: fadein, at: 0.4}}
-      - {p: bars, x: 74, y: 104, w: 190, h: 46, n: 3, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 10, y: 20, w: 148, h: 34, label: "Shipping ▸", size: 12}
+      - {p: chip, x: 10, y: 64, w: 148, h: 24, fill: muted, stroke: line, label: 'aria-expanded="false"', size: 10}
+      - {p: text, x: 84, y: 156, label: "\"collapsed\"", tone: muted, anchor: middle}
+      - {p: line, x: 170, y: 16, x2: 170, y2: 160, tone: line}
+      - {p: box, x: 182, y: 20, w: 148, h: 34, label: "Shipping ▾", size: 12}
+      - {p: chip, x: 182, y: 64, w: 148, h: 24, fill: accent, stroke: accent, label: 'aria-expanded="true"', size: 10}
+      - {p: bars, x: 190, y: 98, w: 130, h: 40, n: 3}
+      - {p: text, x: 256, y: 156, label: "\"expanded\"", tone: accent, anchor: middle}
 
 - id: first-rule-of-aria
   term: first rule of ARIA
@@ -322,14 +326,19 @@ words:
   related: [focus-trap, keyboard-navigation]
   art:
     kind: scene
-    h: 160
+    h: 164
     L: 3
     els:
-      - {p: button, x: 30, y: 100, w: 100, h: 32, label: Settings, size: 11}
-      - {p: box, x: 160, y: 20, w: 150, h: 110, fill: white, stroke: ink, anim: {preset: fadeout, at: 0.4}}
-      - {p: box, x: 24, y: 94, w: 112, h: 44, fill: none, stroke: accent, anim: {preset: fadein, at: 0.45}}
-      - {p: arrow, x: 160, y: 120, x2: 140, y2: 118, tone: accent}
-      - {p: text, x: 80, y: 156, label: "focus comes back here", tone: accent, anchor: middle, size: 10}
+      - {p: text, x: 86, y: 18, label: "dialog open", tone: muted, size: 11, anchor: middle}
+      - {p: button, x: 14, y: 112, w: 80, h: 28, label: Settings, size: 11}
+      - {p: box, x: 44, y: 30, w: 110, h: 68, fill: white, stroke: ink}
+      - {p: bars, x: 56, y: 42, w: 80, h: 28, n: 2}
+      - {p: button, x: 104, y: 74, w: 40, h: 16, label: Close, size: 9}
+      - {p: arrow, x: 160, y: 84, x2: 208, y2: 112, tone: accent, dot: true}
+      - {p: text, x: 262, y: 18, label: "dialog closed", tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 216, y: 106, w: 92, h: 40, fill: none, stroke: accent}
+      - {p: button, x: 222, y: 112, w: 80, h: 28, label: Settings, size: 11}
+      - {p: text, x: 262, y: 88, label: "focus comes back here", tone: accent, anchor: middle, size: 10}
 
 - id: skip-link
   term: skip link
@@ -346,8 +355,8 @@ words:
       - {p: window, x: 40, y: 10, w: 260, h: 160}
       - {p: bars, x: 54, y: 36, w: 60, h: 120, n: 8}
       - {p: bars, x: 130, y: 70, w: 150, h: 80, n: 4, fill: accent}
-      - {p: chip, x: 54, y: 32, w: 150, h: 24, fill: ink, stroke: ink, label: Skip to main content, size: 10, anim: {preset: fadein, at: 0.1}}
-      - {p: path, d: "M204 44 Q240 44 240 66", head: true, tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.4}}
+      - {p: chip, x: 54, y: 32, w: 150, h: 24, fill: ink, stroke: ink, label: Skip to main content, size: 10}
+      - {p: path, d: "M204 44 Q240 44 240 66", head: true, tone: accent, sw: 2.5, dot: true}
 
 - id: roving-tabindex
   term: roving tabindex
@@ -381,8 +390,8 @@ words:
     L: 3
     els:
       - {p: button, x: 40, y: 50, w: 120, h: 34, label: Add to cart, size: 11, anim: {preset: press}}
-      - {p: chip, x: 180, y: 52, w: 140, h: 30, fill: accent, stroke: accent, label: Added · 3 items, size: 11, anim: {preset: fadein, at: 0.25}}
-      - {p: path, d: "M310 100 Q318 110 310 120 M318 94 Q330 110 318 126", tone: accent, sw: 2.5, anim: {preset: fadein, at: 0.3}}
+      - {p: chip, x: 180, y: 52, w: 140, h: 30, fill: accent, stroke: accent, label: Added · 3 items, size: 11}
+      - {p: path, d: "M310 100 Q318 110 310 120 M318 94 Q330 110 318 126", tone: accent, sw: 2.5}
       - {p: text, x: 296, y: 114, label: "announced", tone: accent, anchor: end}
 
 - id: visually-hidden-text
@@ -474,7 +483,7 @@ words:
       - {p: arrow, x: 180, y: 85, x2: 214, y2: 85, tone: muted}
       - {p: box, x: 224, y: 10, w: 96, h: 164, fill: white, stroke: accent}
       - {p: box, x: 232, y: 18, w: 80, h: 22, fill: muted, stroke: none}
-      - {p: bars, x: 234, y: 48, w: 76, h: 118, n: 7, fill: accent, anim: {preset: fadein, at: 0.2}}
+      - {p: bars, x: 234, y: 48, w: 76, h: 118, n: 7, fill: accent}
       - {p: text, x: 94, y: 160, label: "400% zoom", tone: muted, anchor: middle}
 
 - id: captions
@@ -491,7 +500,7 @@ words:
     els:
       - {p: box, x: 40, y: 14, w: 260, h: 140, keep: true, fill: ink, stroke: muted}
       - {p: path, d: "M155 60 L155 100 L190 80 Z", keep: true, fill: white, tone: white}
-      - {p: chip, x: 70, y: 118, w: 200, h: 24, keep: true, fill: "#000000", stroke: "#000000", label: '"Click the blue button."', size: 11, text_tone: white, anim: {preset: fadein, at: 0.2}}
+      - {p: chip, x: 70, y: 118, w: 200, h: 24, keep: true, fill: "#000000", stroke: "#000000", label: '"Click the blue button."', size: 11, text_tone: white}
 
 - id: flashing-threshold
   term: flashing threshold (three flashes)
@@ -528,7 +537,7 @@ words:
       - {p: text, x: 80, y: 30, label: Phone, tone: ink}
       - {p: field, x: 80, y: 38, w: 180, h: 32, label: "555-01", stroke: red}
       - {p: cross, x: 92, y: 90, r: 8}
-      - {p: text, x: 106, y: 94, label: Enter a 10-digit number, tone: red, anim: {preset: fadein, at: 0.2}}
+      - {p: text, x: 106, y: 94, label: Enter a 10-digit number, tone: red}
       - {p: path, d: "M266 54 Q300 70 268 92", head: true, tone: accent, dashed: true}
       - {p: text, x: 170, y: 130, label: "message is linked to the field", tone: accent, anchor: middle, size: 10}
 

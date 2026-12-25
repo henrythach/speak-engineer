@@ -12,6 +12,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
+| `check_hidden.py` | Fails when a picture hides a part of itself for some of its loop. `art-check.yml` runs it too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
@@ -32,6 +33,7 @@ python build.py 1.0                                   # -> dist/speak-engineer-v
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
 python check_art.py                                   # every word in every picture is readable, light and dark
+python check_hidden.py                                # no picture hides a part you need
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
@@ -84,11 +86,20 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - An edge can take its own `anim`, for lines that come and go with their node. Leave at least 22 px between boxes so the arrow shows.
 - `keys: {frames: [[pct, dx, dy, opacity, sx, sy], ...]}` moves an element by hand; `fadein` / `fadeout` take `fade` (percent) for a slow blend; `morph` turns `from` polygons into `to` polygons with the same number of corners.
 - The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card. `hide: ["apex", "subdomain"]` blanks more words. Use it when the labels are parts of the answer, as on most "X vs Y" cards. A drawing can give the answer away too: no runway on the "runway" card.
+- `dot: true` on an `arrow`, `line` or `path` sends a small dot along it. Use it to show a direction, never a blinking arrow.
 - Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
 - Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
 - `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
-- Never make the learner wait for the lesson. Two things to compare are both on screen for the whole loop: never swap one for the other in place, and never fade the second one in late. A list whose order means nothing is shown whole. Nothing that a label talks about fades away: cross it out or grey it. Reveal parts one by one only when the order or the wait is the lesson (debounce, recursion, given-when-then). Test: stop the loop at any moment, and the picture still makes its point. `stable-sort` once hid both results in turn, so there was nothing to compare.
+- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. When the order is the lesson, show it with opacity (next points), never with a frame that moves around: the owner found those frames distracting. Test: stop the loop at any moment, and nothing is missing.
+  - Two things to compare, or a before and an after, sit side by side: never swap one for the other in place (`stable-sort` once did), and never bring the second one in late.
+  - Nothing that a label talks about fades away: cross it out or grey it.
+  - Steps start faint and fill in one by one, then all stay (`step: 1`, `step: 2` on scene elements; `given-when-then`, `arcs`). Faint is readable (`FAINT` in `art.py`), so nothing is missing. Marks on a `timeline` work the same way.
+  - What gets ruled out starts full and goes faint (`drop: 2`; `binary-search`, `brute-force`). Mix both in one picture when a step decides and the next one discards. `steps: 4` on both halves of a `split` keeps them in time.
+  - Only for steps in time. Two things to compare, and single labels, stay full.
+  - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement.
+  - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
+- `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `python check_hidden.py` fails on a picture that hides a part; the few allowed ones are listed in that file.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
@@ -137,4 +148,4 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.py` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py`, then go through "Checking pictures" above.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py` and `check_hidden.py`, then go through "Checking pictures" above.
