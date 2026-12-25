@@ -213,7 +213,7 @@
   /* Closing a word goes back to the list instead of adding a step, so that Back doesn't open the word again. */
   let going = false;
   const left = () => {
-    if (going || !dlg.classList.contains("out") && !calm.matches) return;  // the end of the fade can be reported twice, or after the list is back
+    if (going || !dlg.classList.contains("out") && !calm.matches) return;  // Safari also reports the end of the shade's fade, even when the list is already back
     const n = history.state?.n; if (n) { going = true; return history.go(-n); }
     history.replaceState(null, "", BASE); route();
   };
