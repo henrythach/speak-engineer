@@ -58,4 +58,14 @@ python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illus
 
 Packages are built by GitHub Actions, never committed. To publish a new release, change the number in `VERSION` (for example `1.0` to `1.1`) and push to `main`. The workflow builds `speak-engineer-v1.1.apkg`, tags the commit `v1.1`, and publishes a GitHub Release with the package attached. Pushes that don't change `VERSION` only check that the deck still builds.
 
-License: to be decided.
+## License
+
+| What | License |
+| --- | --- |
+| Code (everything not listed below) | [MIT](LICENSE) |
+| Words and pictures: `words/`, the illustrations, the deck, and the text and images of the website and this README | [CC BY 4.0](LICENSE-CONTENT) |
+| Fonts in `media/`: Inter and Bricolage Grotesque, by their own authors | [SIL Open Font License 1.1](media/OFL.txt) |
+
+You may use, change and share the words and pictures, also at work, as long as you give credit. For example: "From [Speak Engineer](https://henrythach.com/speak-engineer/) by Henry Thach, CC BY 4.0."
+
+Directed and curated by Henry Thach, made with Claude. The licenses cover whatever rights exist in work made this way. The photo of Henry (`site/henry.jpg`) is not licensed for reuse.
