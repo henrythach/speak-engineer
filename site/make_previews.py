@@ -24,11 +24,14 @@ JOBS = min(4, os.cpu_count() or 1)
 
 # Pictures whose point is only clear at one moment, as a part of the loop (0 to 1). Found by looking at every preview.
 AT = {
-    # a story told in steps: show the end of it
-    "binary-search": .85, "bloom-filter": .85, "breadth-first-search": .42, "cascading-failure": .85, "depth-first-search": .42, "hash-map": .85,
-    "linked-list": .85, "list-detail-layout": .45, "slots": .85, "trie": .45, "two-pointers": .85,
+    # a highlight that spreads: show it near the end
+    "breadth-first-search": .42, "trie": .45,
     # one of two states is the word
-    "active-state": .5, "pagination": .2, "rubber-banding": .35,
+    "active-state": .5, "rubber-banding": .35,
+    # removal is the lesson: the part is gone and its outline is left
+    "bus-factor": .8, "cattle-not-pets": .8, "compaction": .8, "container-orchestration": .8, "crypto-shredding": .8, "force-push": .7,
+    "git-reset": .8, "hedging": .8, "immutable-infrastructure": .8, "orphaned-record": .8, "price-elasticity": .8, "remove-dead-code": .8,
+    "soft-delete": .8, "squash-merge": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # things that move: where they are furthest apart
     "big-o-notation": .7,
     "anticipation": .25, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,

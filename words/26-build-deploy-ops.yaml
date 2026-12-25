@@ -340,12 +340,13 @@ words:
     h: 170
     L: 4
     els:
-      - {p: server, x: 50, y: 30, w: 80, h: 90, anim: {preset: fadeout, at: 0.55}}
-      - {p: text, x: 90, y: 140, label: v1 (never edited), anchor: middle, anim: {preset: fadeout, at: 0.55}}
-      - {p: arrow, x: 150, y: 75, x2: 192, y2: 75, tone: accent}
-      - {p: text, x: 171, y: 64, label: new image, tone: accent, anchor: middle, size: 9}
-      - {p: server, x: 210, y: 30, w: 80, h: 90, tone: accent, anim: {preset: fadein, at: 0.25}}
-      - {p: text, x: 250, y: 140, label: v2 replaces it, tone: accent, anchor: middle, anim: {preset: fadein, at: 0.25}}
+      - {p: box, x: 50, y: 30, w: 80, h: 90, fill: none, stroke: muted, dashed: true}
+      - {p: server, x: 50, y: 30, w: 80, h: 90, anim: {preset: fadeout, at: 0.4}}
+      - {p: text, x: 90, y: 140, label: v1 (never edited), anchor: middle}
+      - {p: arrow, x: 150, y: 75, x2: 192, y2: 75, tone: accent, dot: true}
+      - {p: text, x: 171, y: 62, label: new image, tone: accent, anchor: middle, size: 9}
+      - {p: server, x: 210, y: 30, w: 80, h: 90, tone: accent}
+      - {p: text, x: 250, y: 140, label: v2 replaces it, tone: accent, anchor: middle}
       - {p: text, x: 170, y: 162, label: "replace, never patch in place", tone: ink, anchor: middle}
 
 - id: containers-vs-virtual-machines
@@ -416,22 +417,23 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 178
     L: 4
     nodes:
       - {id: s, label: "want 3\ncopies", x: 6, y: 63, w: 76, h: 44}
       - {id: o, label: orchestrator, x: 104, y: 60, w: 96, h: 50, tone: accent}
-      - {id: c1, label: copy 1, x: 240, y: 10, w: 94, h: 36}
-      - {id: c2, label: copy 2, x: 240, y: 67, w: 94, h: 36, tone: red, anim: {preset: fadeout, at: 0.25}}
-      - {id: c2b, label: copy 2, x: 240, y: 67, w: 94, h: 36, tone: accent, anim: {preset: fadein, at: 0.6}}
-      - {id: c3, label: copy 3, x: 240, y: 124, w: 94, h: 36}
+      - {id: c1, label: copy 1, x: 240, y: 6, w: 94, h: 34}
+      - {id: g, label: "copy 2, died", x: 240, y: 138, w: 94, h: 34, tone: none, stroke: red, dashed: true}
+      - {id: c2, label: "copy 2, died", x: 240, y: 138, w: 94, h: 34, tone: red, anim: {preset: fadeout, at: 0.25}}
+      - {id: c3, label: copy 3, x: 240, y: 50, w: 94, h: 34}
+      - {id: c2b, label: "new copy 2", x: 240, y: 94, w: 94, h: 34, tone: accent}
     edges:
       - {from: s, to: o, dots: 1}
       - {from: o, to: c1}
-      - {from: o, to: c2b, dots: 1}
       - {from: o, to: c3}
+      - {from: o, to: c2b, dots: 1}
     notes:
-      - {x: 152, y: 132, text: restarts what dies, anchor: middle, tone: accent, weight: 600}
+      - {x: 100, y: 146, text: restarts what dies, anchor: middle, tone: accent, weight: 600}
 
 - id: blue-green-deployment
   term: blue-green deployment
@@ -444,15 +446,15 @@ words:
   art:
     kind: scene
     h: 180
-    L: 5
+    L: 3
     els:
       - {p: box, x: 14, y: 70, w: 84, h: 40, label: router}
       - {p: box, x: 218, y: 20, w: 110, h: 44, label: blue (v1), fill: accent, stroke: accent}
       - {p: box, x: 218, y: 116, w: 110, h: 44, label: green (v2), fill: green, stroke: green}
-      - {p: arrow, x: 100, y: 84, x2: 214, y2: 44, tone: accent, anim: {preset: fadeout, at: 0.45}}
-      - {p: arrow, x: 100, y: 96, x2: 214, y2: 136, tone: green, anim: {preset: fadein, at: 0.5}}
-      - {p: text, x: 150, y: 52, label: "100%", tone: accent, anchor: middle, anim: {preset: fadeout, at: 0.45}}
-      - {p: text, x: 150, y: 138, label: "100%", tone: green, anchor: middle, anim: {preset: fadein, at: 0.5}}
+      - {p: arrow, x: 100, y: 84, x2: 214, y2: 44, tone: muted, dashed: true}
+      - {p: arrow, x: 100, y: 96, x2: 214, y2: 136, tone: green, dot: true}
+      - {p: text, x: 146, y: 48, label: "before: 100%", tone: muted, anchor: middle}
+      - {p: text, x: 140, y: 140, label: "now: 100%", tone: green, anchor: middle}
       - {p: text, x: 170, y: 176, label: all traffic flips at once, tone: muted, anchor: middle}
 
 - id: canary-release
@@ -488,18 +490,36 @@ words:
   related: [canary-release, zero-downtime-deployment, readiness-probe]
   art:
     kind: scene
-    h: 140
-    L: 5
+    h: 184
+    L: 5.5
     els:
-      - {p: box, x: 20, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.15}}
-      - {p: box, x: 20, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.2}}
-      - {p: box, x: 100, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.35}}
-      - {p: box, x: 100, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.4}}
-      - {p: box, x: 180, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.55}}
-      - {p: box, x: 180, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.6}}
-      - {p: box, x: 260, y: 40, w: 66, h: 50, label: v1, size: 14, anim: {preset: fadeout, at: 0.75}}
-      - {p: box, x: 260, y: 40, w: 66, h: 50, label: v2, size: 14, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.8}}
-      - {p: text, x: 170, y: 120, label: one at a time; the rest keep serving, anchor: middle}
+      - {p: text, x: 14, y: 26, label: "start", tone: muted}
+      - {p: box, x: 80, y: 10, w: 54, h: 24, label: v1}
+      - {p: box, x: 142, y: 10, w: 54, h: 24, label: v1}
+      - {p: box, x: 204, y: 10, w: 54, h: 24, label: v1}
+      - {p: box, x: 266, y: 10, w: 54, h: 24, label: v1}
+      - {p: text, x: 14, y: 58, label: "1 updated", tone: muted}
+      - {p: box, x: 80, y: 42, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 142, y: 42, w: 54, h: 24, label: v1}
+      - {p: box, x: 204, y: 42, w: 54, h: 24, label: v1}
+      - {p: box, x: 266, y: 42, w: 54, h: 24, label: v1}
+      - {p: text, x: 14, y: 90, label: "2 updated", tone: muted}
+      - {p: box, x: 80, y: 74, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 142, y: 74, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 204, y: 74, w: 54, h: 24, label: v1}
+      - {p: box, x: 266, y: 74, w: 54, h: 24, label: v1}
+      - {p: text, x: 14, y: 122, label: "3 updated", tone: muted}
+      - {p: box, x: 80, y: 106, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 142, y: 106, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 204, y: 106, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 266, y: 106, w: 54, h: 24, label: v1}
+      - {p: text, x: 14, y: 154, label: "done", tone: accent}
+      - {p: box, x: 80, y: 138, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 142, y: 138, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 204, y: 138, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: box, x: 266, y: 138, w: 54, h: 24, label: v2, fill: accent, stroke: accent}
+      - {p: text, x: 200, y: 179, label: "one at a time, the rest keep serving", tone: muted, size: 10, anchor: middle}
+      - {p: walk, stops: [[74, 5, 252, 34], [74, 37, 252, 34], [74, 69, 252, 34], [74, 101, 252, 34], [74, 133, 252, 34]]}
 
 - id: feature-flag
   term: feature flag (feature toggle)
@@ -511,17 +531,18 @@ words:
   related: [deploy-vs-release, dark-launch, kill-switch]
   art:
     kind: scene
-    h: 170
-    L: 4
+    h: 178
     els:
-      - {p: text, x: 20, y: 70, label: new_checkout, tone: ink, size: 10}
-      - {p: toggle, x: 20, y: 80, "on": false, anim: {preset: fadeout, at: 0.5}}
-      - {p: toggle, x: 20, y: 80, anim: {preset: fadein, at: 0.5}}
-      - {p: arrow, x: 70, y: 90, x2: 140, y2: 90, tone: muted}
-      - {p: window, x: 150, y: 20, w: 175, h: 125, label: app (same deploy)}
-      - {p: box, x: 166, y: 62, w: 143, h: 50, label: old checkout, fill: muted, stroke: line, anim: {preset: fadeout, at: 0.5}}
-      - {p: box, x: 166, y: 62, w: 143, h: 50, label: new checkout, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.5}}
-      - {p: text, x: 237, y: 162, label: no new code shipped, anchor: middle}
+      - {p: text, x: 14, y: 27, label: new_checkout, tone: ink, size: 11}
+      - {p: toggle, x: 116, y: 13, "on": false}
+      - {p: window, x: 14, y: 44, w: 144, h: 104, label: app}
+      - {p: box, x: 26, y: 72, w: 120, h: 60, label: old checkout, fill: muted, stroke: line}
+      - {p: line, x: 170, y: 12, x2: 170, y2: 148, tone: line}
+      - {p: text, x: 182, y: 27, label: new_checkout, tone: ink, size: 11}
+      - {p: toggle, x: 284, y: 13}
+      - {p: window, x: 182, y: 44, w: 144, h: 104, label: app}
+      - {p: box, x: 194, y: 72, w: 120, h: 60, label: new checkout, fill: accent, stroke: accent}
+      - {p: text, x: 170, y: 170, label: "same deploy, no new code shipped", anchor: middle}
 
 - id: dark-launch
   term: dark launch
@@ -781,15 +802,15 @@ words:
       - kind: scene
         title: cattle
         h: 200
-        L: 3
+        L: 4
         els:
           - {p: server, x: 30, y: 20, w: 70, h: 70}
-          - {p: server, x: 135, y: 20, w: 70, h: 70, tone: red, anim: {preset: fadeout, at: 0.35}}
-          - {p: server, x: 135, y: 20, w: 70, h: 70, tone: accent, anim: {preset: fadein, at: 0.45}}
+          - {p: box, x: 135, y: 20, w: 70, h: 70, fill: none, stroke: red, dashed: true}
+          - {p: server, x: 135, y: 20, w: 70, h: 70, tone: red, anim: {preset: fadeout, at: 0.3}}
           - {p: server, x: 240, y: 20, w: 70, h: 70}
           - {p: server, x: 30, y: 105, w: 70, h: 70}
           - {p: server, x: 135, y: 105, w: 70, h: 70}
-          - {p: server, x: 240, y: 105, w: 70, h: 70}
+          - {p: server, x: 240, y: 105, w: 70, h: 70, tone: accent}
           - {p: text, x: 170, y: 196, label: "sick? replace it", tone: accent, size: 20, anchor: middle}
 
 - id: graceful-shutdown

@@ -12,6 +12,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
+| `check_hidden.py` | Fails when a picture hides a part of itself for some of its loop. `art-check.yml` runs it too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
@@ -32,6 +33,7 @@ python build.py 1.0                                   # -> dist/speak-engineer-v
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
 python check_art.py                                   # every word in every picture is readable, light and dark
+python check_hidden.py                                # no picture hides a part you need
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
@@ -73,7 +75,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 
 ## Illustration recipes (`art:`)
 
-Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
+Kinds: `timeline` (tracks, dots, windows, playhead), `flow` (nodes + edges with travelling dots; `"\n"` breaks node labels), `motion` (rows of keyframes `[pct, x0..1, y, sx, sy, rot]`), `scene` (primitives: phone, window, box, button, field, chip, row, bars, text, line, arrow, path, dot, ring, check, cross, finger, cursor, person, server, cloud, heart, toast, spinner, toggle, lock, key, doc, thought (bubble; `tail: [x, y]`), loop (circular arrow; `start`, `sweep` in degrees), group (elements that move as one; optional `clip: [x, y, w, h]`), walk (a highlight frame that steps through `stops: [[x, y, w, h], ...]`)), `chart` (bars, optional `limit`, `limit_at: start`), `code` (abstract code bars), `frames` (animation frame strip), `split` (two sub-recipes side by side; content is scaled to about half, so use larger sizes inside).
 
 Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadein, fadeout, grow, shrink, rise, spin, press, ripple, shimmer, flash, swing, tip, pull, fill, extend, follow, keys.
 
@@ -84,16 +86,18 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - An edge can take its own `anim`, for lines that come and go with their node. Leave at least 22 px between boxes so the arrow shows.
 - `keys: {frames: [[pct, dx, dy, opacity, sx, sy], ...]}` moves an element by hand; `fadein` / `fadeout` take `fade` (percent) for a slow blend; `morph` turns `from` polygons into `to` polygons with the same number of corners.
 - The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card. `hide: ["apex", "subdomain"]` blanks more words. Use it when the labels are parts of the answer, as on most "X vs Y" cards. A drawing can give the answer away too: no runway on the "runway" card.
+- `dot: true` on an `arrow`, `line` or `path` sends a small dot along it. Use it to show a direction, never a blinking arrow.
 - Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
 - Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
 - `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
-- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. This holds when the order is the lesson too: show every step from the start and let a highlight or a dot walk through them (`event-sourcing`: the changes, the running total and the balance stay put, and a frame steps along). Test: stop the loop at any moment, and nothing is missing.
+- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. This holds when the order is the lesson too: show every step from the start and let a highlight (`walk`) or a dot step through them (`event-sourcing`: the changes, the running total and the balance stay put, and a frame steps along). Test: stop the loop at any moment, and nothing is missing.
   - Two things to compare, or a before and an after, sit side by side: never swap one for the other in place (`stable-sort` once did), and never bring the second one in late.
   - Nothing that a label talks about fades away: cross it out or grey it.
+  - Marks on a `timeline` are the one exception: they start faint and fill in as the line reaches them. You can still see them from the start, so nothing is missing. The owner likes this; do not extend it to other pictures.
   - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement.
-  - Undecided: words where disappearing is the point (`git-reset`, `orphaned-record`). Ask the owner before you draw or redraw one.
-  - Many older pictures still break this rule. Follow the rule, not those pictures.
+  - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
+- `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `python check_hidden.py` fails on a picture that hides a part; the few allowed ones are listed in that file.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
@@ -142,4 +146,4 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.py` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py`, then go through "Checking pictures" above.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run `check_art.py` and `check_hidden.py`, then go through "Checking pictures" above.

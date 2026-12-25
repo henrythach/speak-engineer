@@ -10,15 +10,18 @@ words:
   related: [fallback, kill-switch, load-shedding]
   art:
     kind: scene
-    h: 180
-    L: 4
+    h: 176
     els:
-      - {p: window, x: 70, y: 10, w: 200, h: 160, label: product page}
-      - {p: box, x: 84, y: 36, w: 172, h: 34, fill: muted, stroke: line}
-      - {p: text, x: 94, y: 57, label: Product photo + price, tone: ink, size: 10}
-      - {p: box, x: 84, y: 78, w: 172, h: 38, fill: accent, stroke: accent, label: You may also like, size: 10, anim: {preset: fadeout, at: 0.4}}
-      - {p: box, x: 84, y: 78, w: 172, h: 38, fill: none, stroke: line, dashed: true, label: "(hidden, service down)", size: 9.5, anim: {preset: fadein, at: 0.45}}
-      - {p: button, x: 84, y: 126, w: 172, h: 30, label: Checkout still works, size: 11}
+      - {p: text, x: 86, y: 16, label: "all services up", tone: muted, size: 11, anchor: middle}
+      - {p: window, x: 12, y: 24, w: 148, h: 142}
+      - {p: box, x: 22, y: 46, w: 128, h: 28, fill: muted, stroke: line, label: "Photo + price", size: 10}
+      - {p: box, x: 22, y: 82, w: 128, h: 36, fill: accent, stroke: accent, label: You may also like, size: 10}
+      - {p: button, x: 22, y: 128, w: 128, h: 28, label: Checkout, size: 11}
+      - {p: text, x: 254, y: 16, label: "suggestions down", tone: red, size: 11, anchor: middle}
+      - {p: window, x: 180, y: 24, w: 148, h: 142}
+      - {p: box, x: 190, y: 46, w: 128, h: 28, fill: muted, stroke: line, label: "Photo + price", size: 10}
+      - {p: box, x: 190, y: 82, w: 128, h: 36, fill: none, stroke: muted, dashed: true, label: "left out", size: 10}
+      - {p: button, x: 190, y: 128, w: 128, h: 28, label: Still works, size: 11}
 
 - id: fail-fast
   term: fail fast
@@ -312,7 +315,7 @@ words:
       - {p: box, x: 254, y: 40, w: 80, h: 44, label: slow consumer, size: 10}
       - {p: arrow, x: 92, y: 62, x2: 126, y2: 62}
       - {p: arrow, x: 222, y: 62, x2: 250, y2: 62}
-      - {p: arrow, x: 175, y: 112, x2: 52, y2: 112, tone: accent, dashed: true, anim: {preset: blink}}
+      - {p: arrow, x: 175, y: 112, x2: 52, y2: 112, tone: accent, dashed: true, dot: true}
       - {p: text, x: 112, y: 134, label: '"slow down"', anchor: middle, tone: accent, size: 13}
 
 - id: thundering-herd
@@ -379,21 +382,22 @@ words:
   related: [bulkhead, circuit-breaker, blast-radius]
   art:
     kind: scene
-    h: 130
-    L: 4
+    h: 140
+    L: 5
     els:
-      - {p: box, x: 14, y: 40, w: 62, h: 40, label: db}
-      - {p: box, x: 98, y: 40, w: 62, h: 40, label: api}
-      - {p: box, x: 182, y: 40, w: 62, h: 40, label: web}
-      - {p: box, x: 266, y: 40, w: 62, h: 40, label: app}
-      - {p: arrow, x: 96, y: 60, x2: 80, y2: 60}
-      - {p: arrow, x: 180, y: 60, x2: 164, y2: 60}
-      - {p: arrow, x: 264, y: 60, x2: 248, y2: 60}
-      - {p: box, x: 14, y: 40, w: 62, h: 40, fill: red, stroke: red, label: slow, text_tone: red, anim: {preset: fadein, at: 0.1}}
-      - {p: box, x: 98, y: 40, w: 62, h: 40, fill: red, stroke: red, label: stuck, text_tone: red, anim: {preset: fadein, at: 0.3}}
-      - {p: box, x: 182, y: 40, w: 62, h: 40, fill: red, stroke: red, label: stuck, text_tone: red, anim: {preset: fadein, at: 0.5}}
-      - {p: box, x: 266, y: 40, w: 62, h: 40, fill: red, stroke: red, label: down, text_tone: red, anim: {preset: fadein, at: 0.7}}
-      - {p: text, x: 170, y: 112, label: each one waits on the one before it, anchor: middle}
+      - {p: box, x: 14, y: 30, w: 62, h: 40, label: db, fill: red, stroke: red}
+      - {p: box, x: 98, y: 30, w: 62, h: 40, label: api, fill: red, stroke: red}
+      - {p: box, x: 182, y: 30, w: 62, h: 40, label: web, fill: red, stroke: red}
+      - {p: box, x: 266, y: 30, w: 62, h: 40, label: app, fill: red, stroke: red}
+      - {p: arrow, x: 96, y: 50, x2: 80, y2: 50}
+      - {p: arrow, x: 180, y: 50, x2: 164, y2: 50}
+      - {p: arrow, x: 264, y: 50, x2: 248, y2: 50}
+      - {p: text, x: 45, y: 90, label: "1. slow", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 129, y: 90, label: "2. stuck", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 213, y: 90, label: "3. stuck", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 90, label: "4. down", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 124, label: each one waits on the one before it, anchor: middle}
+      - {p: walk, tone: ink, stops: [[8, 24, 74, 76], [92, 24, 74, 76], [176, 24, 74, 76], [260, 24, 74, 76]]}
 
 - id: blast-radius
   term: blast radius
@@ -659,7 +663,7 @@ words:
     els:
       - {p: window, x: 150, y: 14, w: 176, h: 110, label: dashboard}
       - {p: bars, x: 164, y: 40, w: 140, h: 40, n: 3}
-      - {p: chip, x: 164, y: 90, w: 140, h: 22, fill: red, stroke: red, label: db down (drill), size: 10, anim: {preset: blink}}
+      - {p: chip, x: 164, y: 90, w: 140, h: 22, fill: red, stroke: red, label: db down (drill), size: 10}
       - {p: person, x: 30, y: 50}
       - {p: person, x: 66, y: 50}
       - {p: person, x: 102, y: 50}
@@ -675,16 +679,16 @@ words:
   related: [graceful-degradation, fallback]
   art:
     kind: scene
-    h: 150
-    L: 4
+    h: 172
     els:
-      - {p: window, x: 150, y: 14, w: 176, h: 110, label: app}
-      - {p: box, x: 166, y: 40, w: 144, h: 66, fill: accent, stroke: accent, label: new feature, anim: {preset: fadeout, at: 0.5}}
-      - {p: box, x: 166, y: 40, w: 144, h: 66, fill: none, stroke: line, dashed: true, label: (off), anim: {preset: fadein, at: 0.52}}
-      - {p: toggle, x: 50, y: 58, "on": true, anim: {preset: fadeout, at: 0.45}}
-      - {p: toggle, x: 50, y: 58, "on": false, anim: {preset: fadein, at: 0.45}}
-      - {p: text, x: 68, y: 104, label: no deploy, anchor: middle, tone: ink}
-      - {p: arrow, x: 96, y: 68, x2: 140, y2: 68, tone: accent}
+      - {p: toggle, x: 68, y: 12, "on": true}
+      - {p: window, x: 14, y: 42, w: 144, h: 100, label: app}
+      - {p: box, x: 26, y: 68, w: 120, h: 60, fill: accent, stroke: accent, label: new feature}
+      - {p: line, x: 170, y: 14, x2: 170, y2: 142, tone: line}
+      - {p: toggle, x: 236, y: 12, "on": false}
+      - {p: window, x: 182, y: 42, w: 144, h: 100, label: app}
+      - {p: box, x: 194, y: 68, w: 120, h: 60, fill: none, stroke: muted, dashed: true, label: "gone in seconds"}
+      - {p: text, x: 170, y: 163, label: "flip it, no deploy", anchor: middle, tone: ink}
 
 - id: crash-only-software
   term: crash-only software

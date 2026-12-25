@@ -301,7 +301,7 @@ def timeline(r, cx):
         for t in tr.get("dots", []):
             x = tx(t)
             c = cx.appear(t, L) if r.get("animate", True) else ""
-            ca = f' class="{c}"' if c else ""
+            ca = f' data-mark="" class="{c}"' if c else ""  # faint at first is fine here: check_hidden.py skips it
             if kind == "check":
                 s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{col}"/><path d="M{x - 4:.1f} {y} L{x - 1:.1f} {y + 4} L{x + 4.5:.1f} {y - 4}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
             elif kind == "cross":
@@ -538,6 +538,31 @@ def keep_colors(svg):
     return re.sub(r'"#([0-9a-f]{3}|[0-9a-f]{6})"', lambda m: '"rgb({},{},{})"'.format(*(int(x, 16) for x in re.findall("..", m[1] if len(m[1]) == 6 else "".join(c * 2 for c in m[1])))), svg)
 
 
+def walk(el, cx, L):
+    stops, col = el["stops"], tone(el.get("tone", "accent"))
+    n = len(stops)
+    slot = 100 / (n + el.get("rest", .6))  # the last stop holds a little longer
+    out = ""
+    for k, (x, y, w, h) in enumerate(stops):
+        a, b = k * slot, (k + 1) * slot if k < n - 1 else 98
+        on, off = "opacity:1", "opacity:0"
+        fr = [(0, on)] if k == 0 else [(0, off), (a, off), (a + 2, on)]
+        fr += [(b, on), (b + 2, off)] + ([(98, off), (100, on)] if k == 0 else [(100, off)] if b < 98 else [])
+        c = cx.anim(fr, L)
+        rest = "" if k == n - 1 else ' opacity="0"'  # with reduced motion, only the last stop is framed
+        out += f'<rect data-mark="" class="{c}"{rest} x="{x}" y="{y}" width="{w}" height="{h}" rx="{el.get("r", 9)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2.5)}"/>'
+    return out
+
+
+def runner(el, cx, L, col):
+    """`dot: true` on an arrow, a line or a path: a small dot travels along each stroke, to show the direction."""
+    out = ""
+    for d in re.findall(r"M[^M]*", el.get("d") or f'M{el["x"]} {el["y"]} L{el["x2"]} {el["y2"]}'):
+        c = cx.preset("follow", el.get("dot_L", L), d=d.strip(), fade=True, at=[5, 85], steps=24 if el.get("d") else 1)
+        out += f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{el.get("dot_r", 4)}" fill="{col}"/>'
+    return out
+
+
 def prim(el, cx, L):
     if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
         return keep_colors(prim({**el, "keep": False}, cx, L))
@@ -553,6 +578,8 @@ def prim(el, cx, L):
             i, (a, b, c, d) = f"{cx.p}{cx.n}", el["clip"]
             body = f'<clipPath id="{i}"><rect x="{a}" y="{b}" width="{c}" height="{d}" rx="{el.get("rx", 0)}"/></clipPath><g clip-path="url(#{i})">{body}</g>'
         return body
+    if p == "walk":  # a highlight frame that steps through `stops` ([x, y, w, h] each), so the steps themselves can stay visible
+        return walk(el, cx, el.get("L", L))
     x, y = el.get("x", 0), el.get("y", 0)
     w, h = el.get("w", 40), el.get("h", 20)
     cls = ""
@@ -725,6 +752,8 @@ def prim(el, cx, L):
         cls = ""
     else:
         raise ValueError(f"unknown primitive {p}")
+    if el.get("dot") and p in ("arrow", "line", "path"):
+        out += runner(el, cx, L, col)
     if cls:
         out = f'<g class="{cls}">{out}</g>'
     if lab:

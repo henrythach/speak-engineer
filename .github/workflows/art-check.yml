@@ -3,7 +3,7 @@ name: Check illustration contrast
 # Measures every word in every illustration, on light and on dark cards. Fails when one is too faint to read.
 on:
   pull_request:
-    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", ".github/workflows/art-check.yml"]
+    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", "check_hidden.py", ".github/workflows/art-check.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,3 +35,6 @@ jobs:
 
       - name: Check the contrast
         run: python check_art.py
+
+      - name: Check that no picture hides a part
+        run: python check_hidden.py

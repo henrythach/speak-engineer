@@ -92,10 +92,11 @@ words:
     els:
       - {p: box, x: 20, y: 12, w: 300, h: 36, fill: accent, stroke: accent, label: "System: be brief, cite files, never push", size: 11}
       - {p: line, x: 30, y: 54, x2: 30, y2: 158, tone: accent, sw: 2, dashed: true}
-      - {p: chip, x: 160, y: 62, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10, anim: {preset: fadein, at: 0.1, L: 4}}
-      - {p: chip, x: 44, y: 94, w: 150, h: 24, fill: white, stroke: accent, label: brief reply, size: 10, anim: {preset: fadein, at: 0.3, L: 4}}
-      - {p: chip, x: 160, y: 126, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10, anim: {preset: fadein, at: 0.5, L: 4}}
+      - {p: chip, x: 160, y: 62, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10}
+      - {p: chip, x: 44, y: 94, w: 150, h: 24, fill: white, stroke: accent, label: brief reply, size: 10}
+      - {p: chip, x: 160, y: 126, w: 150, h: 24, fill: muted, stroke: line, label: user message, size: 10}
       - {p: text, x: 44, y: 166, label: "applies to every turn", tone: accent, size: 10}
+      - {p: walk, stops: [[155, 57, 160, 34], [39, 89, 160, 34], [155, 121, 160, 34]]}
 
 - id: few-shot-prompting
   term: few-shot prompting
@@ -179,8 +180,8 @@ words:
       - {p: text, x: 20, y: 26, label: "agent wrote, confidently", size: 10}
       - {p: box, x: 20, y: 34, w: 180, h: 36, fill: accent, stroke: accent, label: lib.parseAll(data), size: 13}
       - {p: doc, x: 236, y: 22, w: 64, h: 76, tone: ink, label: library docs}
-      - {p: cross, x: 300, y: 26, r: 12, anim: {preset: pop, delay: 0.6}}
-      - {p: text, x: 170, y: 144, label: "no such function. Sounds right, isn't.", tone: red, size: 12, weight: 700, anchor: middle, anim: {preset: fadein, at: 0.25}}
+      - {p: cross, x: 300, y: 26, r: 12}
+      - {p: text, x: 170, y: 144, label: "no such function. Sounds right, isn't.", tone: red, size: 12, weight: 700, anchor: middle}
 
 - id: grounding
   term: grounding
@@ -478,8 +479,8 @@ words:
     els:
       - {p: person, x: 36, y: 30, tone: ink}
       - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
-      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12, anim: {preset: pop, delay: 0.3}}
-      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle, anim: {preset: fadein, at: 0.45}}
+      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12}
+      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}
 
 - id: reward-hacking
   term: reward hacking
@@ -547,13 +548,14 @@ words:
   related: [context-window, handoff-note, agent-memory]
   art:
     kind: scene
-    h: 160
-    L: 3.2
+    h: 170
+    L: 4
     els:
-      - {p: bars, x: 20, y: 14, w: 120, h: 136, n: 12, anim: {preset: fadeout, at: 0.4}}
-      - {p: text, x: 80, y: 158, label: 3 hours of chat, size: 10, anchor: middle}
-      - {p: arrow, x: 152, y: 80, x2: 196, y2: 80, tone: accent}
-      - {p: doc, x: 214, y: 46, w: 90, h: 70, tone: accent, label: summary, anim: {preset: fadein, at: 0.4}}
+      - {p: box, x: 14, y: 10, w: 130, h: 138, fill: none, stroke: muted, dashed: true}
+      - {p: bars, x: 22, y: 18, w: 116, h: 128, n: 12, anim: {preset: fadeout, at: 0.35}}
+      - {p: text, x: 79, y: 164, label: 3 hours of chat, size: 10, anchor: middle}
+      - {p: arrow, x: 154, y: 80, x2: 200, y2: 80, tone: accent, dot: true}
+      - {p: doc, x: 214, y: 46, w: 90, h: 70, tone: accent, label: summary}
 
 - id: agent-memory
   term: agent memory
