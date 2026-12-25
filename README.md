@@ -64,7 +64,7 @@ Packages are built by GitHub Actions, never committed. To publish a new release,
 | --- | --- |
 | Code (everything not listed below) | [MIT](LICENSE) |
 | Words and pictures: `words/`, the illustrations, the deck, and the text and images of the website and this README | [CC BY 4.0](LICENSE-CONTENT) |
-| Fonts in `media/`: Inter and Bricolage Grotesque, by their own authors | [SIL Open Font License 1.1](media/OFL.txt) |
+| Fonts in `media/`: Inter and Bricolage Grotesque, by their own authors | [SIL Open Font License 1.1](LICENSE-FONTS) |
 
 You may use, change and share the words and pictures, also at work, as long as you give credit. For example: "From [Speak Engineer](https://henrythach.com/speak-engineer/) by Henry Thach, CC BY 4.0."
 
