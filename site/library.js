@@ -211,8 +211,10 @@
     dlg.classList.add("out");
   };
   /* Closing a word goes back to the list instead of adding a step, so that Back doesn't open the word again. */
+  let going = false;
   const left = () => {
-    const n = history.state?.n; if (n) return history.go(-n);
+    if (going || !dlg.classList.contains("out") && !calm.matches) return;  // the end of the fade can be reported twice, or after the list is back
+    const n = history.state?.n; if (n) { going = true; return history.go(-n); }
     history.replaceState(null, "", BASE); route();
   };
   /* The parts of a word slide up and fade in one after another. */
@@ -238,7 +240,7 @@
   /* routed: the address the page shows now. slid: a swipe already brought the word in. popped: the browser's Back or Forward brought us here. */
   let routed = "";
   const route = (slid, popped) => {
-    const h = target(), opening = last === null, from = last, w = byId[h]; last = h;
+    const h = target(), opening = last === null, from = last, w = byId[h]; last = h; going = false;
     if (w && from !== null && !byId[from]) home = q ? null : place();
     const back = popped && !w && byId[from];
     if (popped && !w && asked() !== q) { box.value = asked(); look(); } if (R && R.trail[R.i]?.id !== h) R = null;
