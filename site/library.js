@@ -53,7 +53,7 @@
   const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
     const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = [];
-    list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
+    body.classList.remove("asked"); list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
     body.classList.toggle("searching", !!q);
     watch(list); index(); mark(); spy();
   };
@@ -67,6 +67,7 @@
   /* Draws what is still missing right now, for anything that needs the whole list. */
   const finish = () => { add(later.splice(0)); list.removeAttribute("aria-busy"); };
   const start = done => {
+    if (q) { body.classList.add("settling"); draw(); return idle(done); }
     body.classList.add("settling"); later = sections(); shown = later.flatMap(s => s.list); const first = later.shift(); if ($("section", list)) watch(list); else add([first]); index(); mark(); spy();
     const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
     idle(next);
@@ -94,8 +95,7 @@
       if (r.top < n.top + 60 || r.bottom > n.bottom - 20) side.scrollTop += r.top - n.top - n.height / 2;
     });
   };
-  /* at: where to put the list, when it is not about to move anyway. */
-  const clear = at => { if (!q) return; q = ""; box.value = ""; draw(); if (at !== undefined) scrollTo(0, at); };
+  const clear = () => { if (!q) return; q = ""; box.value = ""; unask(); draw(); };
   /* A quick slide that takes the same short time however far away the target is: it skips to within a screen of it first.
      gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way. */
   let gliding = 0;
@@ -187,9 +187,23 @@
   const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(history.state, "", url(near[k].id)); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
-  /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to.
-     typed marks a word that opened by itself during a search. */
-  const step = typed => { const n = byId[target()] ? history.state?.n : 0; return n === undefined ? null : { n: n + 1, typed }; };
+  /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to. */
+  const step = () => { const n = byId[target()] ? history.state?.n : 0; return n === undefined ? {} : { n: n + 1 }; };
+  /* ---------- the search in the address: words/?q=slow ---------- */
+  const asked = () => byId[target()] ? "" : (new URLSearchParams(location.search).get("q") || "").trim();
+  const unask = () => { if (location.search) { history.replaceState(null, "", BASE); routed = location.href; canon.href = canon.dataset.root; } };
+  /* A whole search is one step, marked live: what you type next takes its place, so Back returns to the list and not through every letter.
+     The step is made before the results are drawn, because the browser remembers how far the list was scrolled at that moment. */
+  const ask = to => history[history.state?.live ? "replaceState" : "pushState"](history.state?.live ? history.state : { ...step(), live: true }, "", to);
+  /* Shows what is in the search box, or the whole list where it was before the search. */
+  const look = () => {
+    const had = q; q = box.value.trim(); if (q === had) return false;
+    if (!had) before = scrollY;
+    draw();
+    /* Rounded up: any less and the toolbar comes unstuck from the top, which shows as a jump. */
+    scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
+    return true;
+  };
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
@@ -222,16 +236,17 @@
     return h || (path.startsWith(BASE) ? path.slice(BASE.length).replace(/(^|\/)(index\.html)?$/, "") : "");
   };
   /* routed: the address the page shows now. slid: a swipe already brought the word in. popped: the browser's Back or Forward brought us here. */
-  let routed = "", typed = false;
+  let routed = "";
   const route = (slid, popped) => {
     const h = target(), opening = last === null, from = last, w = byId[h]; last = h;
     if (w && from !== null && !byId[from]) home = q ? null : place();
-    const back = popped && !w && byId[from]; if (back && typed) clear(before); typed = !!w && !!history.state?.typed; if (R && R.trail[R.i]?.id !== h) R = null;
+    const back = popped && !w && byId[from];
+    if (popped && !w && asked() !== q) { box.value = asked(); look(); } if (R && R.trail[R.i]?.id !== h) R = null;
     if (w && location.hash) history.replaceState(history.state, "", url(w.id));  // an older link
     routed = location.href;
     document.title = w ? `${w.term} · Speak Engineer` : title;
-    canon.href = canon.dataset.root + (w ? `${w.id}/` : "");  // what an iPhone's Share button sends
-    if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400); return; }
+    canon.href = canon.dataset.root + (w ? `${w.id}/` : location.search);  // what an iPhone's Share button sends
+    if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; clear(); draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400); return; }
     current = w; mark();
     if (!wide.matches) { open(w); if (slid !== true && !(opening && w.id === given.id)) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
@@ -421,7 +436,7 @@
     document.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b) return;
       if (b.dataset.viewTo && b.dataset.viewTo !== view) { setView(b.dataset.viewTo); ripple(); }
-      if (b.dataset.sort && b.dataset.sort !== sort) { sort = b.dataset.sort; q = box.value = ""; draw(); jump($("section", list).dataset.k); ripple(); }
+      if (b.dataset.sort && b.dataset.sort !== sort) { sort = b.dataset.sort; q = box.value = ""; unask(); draw(); jump($("section", list).dataset.k); ripple(); }
       if (b.dataset.k) jump(b.dataset.k, true);
       if (b.id === "l-top") { slideTo(() => -scrollY); const h = $("h1"); h.tabIndex = -1; h.focus({ preventScroll: true }); }
       if ("lucky" in b.dataset) lucky();
@@ -434,18 +449,13 @@
     $("#l-jump").addEventListener("change", e => jump(e.target.value));
     let t; const find = () => {
       clearTimeout(t); halt();
-      const had = q; q = box.value.trim(); if (q === had) return;
-      if (!had) before = scrollY;
-      draw();
-      /* Rounded up: any less and the toolbar comes unstuck from the top, which shows as a jump. */
-      scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
+      const text = box.value.trim(); if (text && text !== q) ask(`${BASE}?${new URLSearchParams({ q: text })}`);
+      if (!look()) return;
+      if (!q) { if (history.state?.live) history.back(); else unask(); return; }
       /* Beside the list, the only result, or the word you typed in full, opens by itself. Over the list it would get in the way of typing. */
-      const w = q && wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
-      if (w && w !== current) {
-        /* The first one is a step of its own, so Back returns to the list. The next ones take its place, or Back would go through all you typed. */
-        if (byId[target()]) history.replaceState({ ...history.state, typed: true }, "", url(w.id)); else history.pushState(step(true), "", url(w.id));
-        route();
-      }
+      const w = wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
+      if (w) ask(url(w.id));
+      route();
     };
     box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
     /* The X in the box: everything goes, the list is back where it was, and the cursor stays for the next word. */
@@ -481,7 +491,7 @@
   fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    fit(); current = byId[target()] || inTopic(topics[0].slug)[0];
-    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); }, 300))); show(current); listen(); route();
-  }).catch(e => { console.error(e); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
+    fit(); q = box.value = asked(); if (!q) unask();
+    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+  }).catch(e => { console.error(e); body.classList.remove("asked"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }

@@ -326,6 +326,58 @@ def closed_in_topic(page, size):
         yield f"the list was at {was} and is at {page.evaluate('scrollY')}, {page.url}"
 
 
+def back_to_results(page, size):
+    """A search is in the address, survives a reload, and is one step: Back from a word returns to the results, and Back again to the whole list where it was."""
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    state = lambda: page.evaluate("[location.pathname + location.search, document.querySelector('#l-q').value, document.querySelector('#l-list h2').textContent.includes('“'), Math.round(scrollY)].join()")
+    page.locator("#l-q").press_sequentially("slow", delay=250)
+    page.wait_for_function("location.search === '?q=slow'")
+    settle(page)
+    if "?q=slow" not in page.evaluate("document.querySelector('link[rel=canonical]').href"):
+        yield "an iPhone's Share button leaves out the search"
+    page.locator("#l-list .it").nth(2).click()
+    settle(page)
+    page.go_back()
+    page.wait_for_timeout(300)
+    if not state().startswith("/words/?q=slow,slow,true"):
+        yield f"Back from a word does not return to the results: {state()}"
+    page.go_back()
+    page.wait_for_timeout(300)
+    if state() != "/words/,,false,1500":
+        yield f"Back from the results does not return to the list as it was: {state()}"
+    page.go_forward()
+    page.wait_for_timeout(300)
+    page.reload()
+    settle(page)
+    if not state().startswith("/words/?q=slow,slow,true"):
+        yield f"a reload loses the search: {state()}"
+    if size != "Phone":
+        page.locator("#l-index button").nth(3).click()
+        landed(page)
+        if "?" in page.url:
+            yield "the address keeps the search after a jump to a topic"
+        page.go_back()
+        page.go_forward()
+        page.goto(page.url.split("?")[0] + "?q=slow")
+        settle(page)
+
+
+def from_front(page, size):
+    """The search box on the front page leads to the results in the library, and Back returns to the front page."""
+    page.fill("#ask", "two people edit")
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#l-list .it")
+    settle(page)
+    if page.evaluate("document.querySelector('#l-q').value") != "two people edit" or not page.evaluate("document.querySelector('#l-list h2').textContent.includes('“two people edit”')"):
+        yield f"the front page search does not show its results: {page.url}"
+    page.go_back()
+    if not page.locator("#ask").count():
+        yield f"Back from the results leads to {page.url} and not to the front page"
+    page.go_forward()
+    page.wait_for_selector("#l-list .it")
+
+
 def back_from_search(page, size):
     """A word that opens by itself during a search is one step: Back returns to the whole list, where it was before the search."""
     page.evaluate("scrollTo(0, 1500)")
@@ -482,6 +534,9 @@ SCREENS = {
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
+    "A search and back": ("words/", back_to_results, {}),
+    "A search, from its link": ("words/?q=slow", None, {}),
+    "A search, from the front page": ("", from_front, {}),
     "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
