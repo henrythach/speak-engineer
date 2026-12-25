@@ -284,16 +284,61 @@ def next_word(page, size):
 
 
 def closed(page, size):
-    """Closing a word brings back the list where it was, even when the X is tapped twice."""
+    """Closing a word brings back the list where it was, even when the X is tapped twice, and Back does not open the word again."""
     page.evaluate("scrollTo(0, 1500)")
     page.wait_for_timeout(200)
     page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
     settle(page)
-    page.evaluate("window.steps = history.length")
+    page.locator("dialog[open] .rel a").first.click()  # one step further: the X still leads to the list
+    settle(page)
     page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
     page.wait_for_function("!document.querySelector('#l-word').open")
-    if page.evaluate("[location.pathname, scrollY, history.length - steps].join()") != "/words/,1500,1":
-        yield "closing a word does not bring back the list as it was"
+    page.wait_for_timeout(300)
+    if page.evaluate("[location.pathname, scrollY].join()") != "/words/,1500":
+        yield f"closing a word does not bring back the list as it was: {page.evaluate('[location.pathname, scrollY].join()')}"
+    page.go_back()
+    if "/words/" in page.url:
+        yield f"Back after closing a word leads to {page.url} and not to the page before the library"
+    page.go_forward()
+    page.wait_for_selector("#l-list .it")
+
+
+def closed_link(page, size):
+    """A word opened by its own link has no list to go back to. Closing it still shows the list, and does not lead off the site."""
+    page.click("[data-x]")
+    page.wait_for_function("!document.querySelector('#l-word').open")
+    settle(page)
+    if page.evaluate("location.pathname") != "/words/":
+        yield f"closing a word that was opened by its link leads to {page.url}"
+
+
+def closed_in_topic(page, size):
+    """Closing a word opened from a link to a topic keeps the list where it was, instead of at the start of the topic."""
+    page.evaluate("scrollBy(0, 700)")
+    page.wait_for_timeout(200)
+    was = page.evaluate("scrollY")
+    page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
+    settle(page)
+    page.click("[data-x]")
+    page.wait_for_function("!document.querySelector('#l-word').open")
+    page.wait_for_timeout(300)
+    if abs(page.evaluate("scrollY") - was) > 1 or "#topic-security" not in page.url:
+        yield f"the list was at {was} and is at {page.evaluate('scrollY')}, {page.url}"
+
+
+def back_from_search(page, size):
+    """A word that opens by itself during a search is one step: Back returns to the whole list, where it was before the search."""
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    page.locator("#l-q").press_sequentially("retry", delay=250)  # slow enough to open more than one word on the way
+    page.wait_for_function("location.pathname === '/words/retry/'")
+    settle(page)
+    page.go_back()
+    page.wait_for_timeout(300)
+    settle(page)
+    state = page.evaluate("[location.pathname, document.querySelector('#l-q').value, document.body.classList.contains('searching'), scrollY].join()")
+    if state != "/words/,,false,1500":
+        yield f"Back after a search does not return to the list as it was: {state}"
 
 
 # One finger that moves down by `by` in small steps. Made by hand, because WebKit's test browser has no touch gestures.
@@ -435,6 +480,9 @@ SCREENS = {
     "A word, to its topic": ("words/debounce/", to_topic, {}),
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
+    "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
+    "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
+    "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
     "Random words, back and forward": ("words/", follows, {"only": "Desktop"}),

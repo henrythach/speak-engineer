@@ -94,7 +94,8 @@
       if (r.top < n.top + 60 || r.bottom > n.bottom - 20) side.scrollTop += r.top - n.top - n.height / 2;
     });
   };
-  const clear = () => { if (!q) return; q = ""; box.value = ""; draw(); };
+  /* at: where to put the list, when it is not about to move anyway. */
+  const clear = at => { if (!q) return; q = ""; box.value = ""; draw(); if (at !== undefined) scrollTo(0, at); };
   /* A quick slide that takes the same short time however far away the target is: it skips to within a screen of it first.
      gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way. */
   let gliding = 0;
@@ -183,15 +184,22 @@
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
-  const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(null, "", url(near[k].id)); route(slid); };
+  const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(history.state, "", url(near[k].id)); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
+  /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to.
+     typed marks a word that opened by itself during a search. */
+  const step = typed => { const n = byId[target()] ? history.state?.n : 0; return n === undefined ? null : { n: n + 1, typed }; };
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
-    history.pushState(null, "", BASE);
-    if (calm.matches) return route();
+    if (calm.matches) return left();
     dlg.classList.add("out");
+  };
+  /* Closing a word goes back to the list instead of adding a step, so that Back doesn't open the word again. */
+  const left = () => {
+    const n = history.state?.n; if (n) return history.go(-n);
+    history.replaceState(null, "", BASE); route();
   };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
@@ -213,17 +221,17 @@
     const path = location.origin + location.pathname;
     return h || (path.startsWith(BASE) ? path.slice(BASE.length).replace(/(^|\/)(index\.html)?$/, "") : "");
   };
-  /* routed: the address the page shows now. slid: a swipe already brought the word in. */
-  let routed = "";
-  const route = slid => {
-    const h = target(), opening = last === null, from = last; last = h;
-    if (h && from === "") home = q ? null : place();
-    const w = byId[h]; if (R && R.trail[R.i]?.id !== h) R = null;
-    if (w && location.hash) history.replaceState(null, "", url(w.id));  // an older link
+  /* routed: the address the page shows now. slid: a swipe already brought the word in. popped: the browser's Back or Forward brought us here. */
+  let routed = "", typed = false;
+  const route = (slid, popped) => {
+    const h = target(), opening = last === null, from = last, w = byId[h]; last = h;
+    if (w && from !== null && !byId[from]) home = q ? null : place();
+    const back = popped && !w && byId[from]; if (back && typed) clear(before); typed = !!w && !!history.state?.typed; if (R && R.trail[R.i]?.id !== h) R = null;
+    if (w && location.hash) history.replaceState(history.state, "", url(w.id));  // an older link
     routed = location.href;
     document.title = w ? `${w.term} · Speak Engineer` : title;
     canon.href = canon.dataset.root + (w ? `${w.id}/` : "");  // what an iPhone's Share button sends
-    if (!w) { close(); if (h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6), wide.matches && !opening); } else if (!h && from && home && !q && wide.matches) slideTo(home, 400); return; }
+    if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; q = box.value = ""; draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400); return; }
     current = w; mark();
     if (!wide.matches) { open(w); if (slid !== true && !(opening && w.id === given.id)) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
@@ -241,7 +249,8 @@
   const openRandom = () => {
     const from = !R && dlg.open && current, w = R?.trail[R.i + 1] || pick(from), trail = R ? [...R.trail.slice(0, R.i + 1), w] : from ? [from, w] : [w];
     R = { trail, home: R ? R.home : !!from, i: trail.length - 1, near() { const n = { 1: this.trail[this.i + 1] ||= pick() }; if (this.i) n[-1] = this.trail[this.i - 1]; return n; } };
-    history[dlg.open ? "replaceState" : "pushState"](null, "", url(w.id)); route();
+    if (dlg.open) history.replaceState(history.state, "", url(w.id)); else history.pushState(step(), "", url(w.id));
+    route();
   };
   /* The button for the next press: under the word when it covers the list, in the toolbar when it doesn't. */
   const luckyButton = () => dlg.open && $("[data-lucky]", dlg) || $("[data-lucky]", tools);
@@ -402,7 +411,7 @@
   const restoring = () => { history.scrollRestoration = wide.matches ? "manual" : "auto"; };
 
   /* ---------- controls ---------- */
-  const go = to => { if (to !== location.href) history.pushState(null, "", to); route(); };
+  const go = to => { if (to !== location.href) history.pushState(to.startsWith(BASE + "#") || to === BASE ? null : step(), "", to); route(); };
   const listen = () => {
     /* Links to words and topics stay on this page. With a key held down they open a new tab, as anywhere. */
     document.addEventListener("click", e => {
@@ -432,7 +441,11 @@
       scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
       /* Beside the list, the only result, or the word you typed in full, opens by itself. Over the list it would get in the way of typing. */
       const w = q && wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
-      if (w && w !== current) { history.replaceState(null, "", url(w.id)); route(); }
+      if (w && w !== current) {
+        /* The first one is a step of its own, so Back returns to the list. The next ones take its place, or Back would go through all you typed. */
+        if (byId[target()]) history.replaceState({ ...history.state, typed: true }, "", url(w.id)); else history.pushState(step(true), "", url(w.id));
+        route();
+      }
     };
     box.addEventListener("input", () => { clearTimeout(t); t = setTimeout(find, 160); });
     /* The X in the box: everything goes, the list is back where it was, and the cursor stays for the next word. */
@@ -448,7 +461,7 @@
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
-    dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) route(); });
+    dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) left(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
       if (e.target === dlg || e.target.closest("[data-x]")) return leave();
@@ -462,7 +475,7 @@
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
-    ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(); }));  // typing an address with # sends both
+    ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
   fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
