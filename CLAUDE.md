@@ -87,7 +87,12 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
 - Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
 - `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
-- Never make the learner wait for the lesson. Two things to compare are both on screen for the whole loop: never swap one for the other in place, and never fade the second one in late. A list whose order means nothing is shown whole. Nothing that a label talks about fades away: cross it out or grey it. Reveal parts one by one only when the order or the wait is the lesson (debounce, recursion, given-when-then). Test: stop the loop at any moment, and the picture still makes its point. `stable-sort` once hid both results in turn, so there was nothing to compare.
+- Everything needed to understand the picture is on screen for the whole loop. Motion may point, highlight or move something along; it never hides or reveals content. This holds when the order is the lesson too: show every step from the start and let a highlight or a dot walk through them (`event-sourcing`: the changes, the running total and the balance stay put, and a frame steps along). Test: stop the loop at any moment, and nothing is missing.
+  - Two things to compare, or a before and an after, sit side by side: never swap one for the other in place (`stable-sort` once did), and never bring the second one in late.
+  - Nothing that a label talks about fades away: cross it out or grey it.
+  - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement.
+  - Undecided: words where disappearing is the point (`git-reset`, `orphaned-record`). Ask the owner before you draw or redraw one.
+  - Many older pictures still break this rule. Follow the rule, not those pictures.
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
