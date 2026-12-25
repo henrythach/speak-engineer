@@ -718,6 +718,8 @@ def photograph(engine, path, short):
 
 
 def main():
+    if os.environ.get("CI"):
+        subprocess.run([sys.executable, os.path.join(HERE, "probe.py")])  # temporary
     ap = argparse.ArgumentParser()
     ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
     ap.add_argument("--browsers", nargs="+", default=["webkit", "chromium"], choices=["webkit", "chromium"])
