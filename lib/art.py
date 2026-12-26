@@ -489,8 +489,9 @@ def flow(r, cx):
 
 # ---------------------------------------------------------------- motion
 def motion(r, cx):
-    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]"""
-    L = r.get("L", 2.4)
+    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop"""
+    move, pause = r.get("L", 2.4), r.get("rest", 0)
+    L, lead = move + pause, min(.5, pause)  # a short wait at the start, the rest at the end
     rows = r["rows"]
     rowh = r.get("rowh", 50)
     x0, x1 = r.get("x0", 96), W - 24
@@ -516,6 +517,8 @@ def motion(r, cx):
             sy = f[4] if len(f) > 4 else 1
             rot = f[5] if len(f) > 5 else 0
             frs.append((pct, f"transform:translate({x * span:.1f}px,{yy}px) scale({sx},{sy}) rotate({rot}deg)"))
+        if pause:
+            frs = [(0, frs[0][1])] + [(100 * (lead + pct / 100 * move) / L, d) for pct, d in frs] + [(100, frs[-1][1])]
         c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"))
         col = tone(row.get("tone", "accent"))
         shp = row.get("shape", "ball")

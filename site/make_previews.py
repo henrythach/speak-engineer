@@ -34,11 +34,11 @@ AT = {
     "soft-delete": .8, "squash-merge": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # things that move: where they are furthest apart
     "big-o-notation": .7,
-    "anticipation": .25, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,
-    "ease-in": .4, "ease-out": .35, "easing-curve": .2, "fill-mode": .7, "first-mover-advantage": .35, "follow-through": .25, "frame-rate": .45,
-    "interruptible-animation": .35, "iterator-pattern": .35, "jank": .45, "keyframe": .25, "knockback": .35, "lerp": .2, "livelock": .25,
-    "magnetism": .35, "momentum-scrolling": .4, "overshoot": .35, "parallax": .35, "ping-pong-loop": .35, "render-interpolation": .15,
-    "round-trip-time": .45, "scroll-snapping": .15, "smooth-scrolling": .45, "spring-physics": .2, "squash-and-stretch": .44, "stagger": .2,
+    "anticipation": .20, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .29, "damping": .16, "delta-time": .29, "duration": .18,
+    "ease-in": .27, "ease-out": .24, "easing-curve": .18, "fill-mode": .41, "first-mover-advantage": .35, "follow-through": .20, "frame-rate": .29,
+    "interruptible-animation": .25, "iterator-pattern": .35, "jank": .29, "keyframe": .21, "knockback": .35, "lerp": .2, "livelock": .25,
+    "magnetism": .25, "momentum-scrolling": .28, "overshoot": .25, "parallax": .25, "ping-pong-loop": .25, "render-interpolation": .16,
+    "round-trip-time": .45, "scroll-snapping": .15, "smooth-scrolling": .45, "spring-physics": .18, "squash-and-stretch": .44, "stagger": .2,
 }
 
 # Stops the picture on the page at the given moment (AT) or at its clearest one. Returns that in ms, or null when the picture just rests.
