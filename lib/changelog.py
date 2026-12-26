@@ -167,7 +167,7 @@ def load(only=None):
 
 
 def day(date):
-    return f"{date.day} {date:%B %Y}"
+    return f"{date:%B} {date.day}, {date.year}"
 
 
 if __name__ == "__main__":
