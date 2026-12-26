@@ -34,7 +34,7 @@ AT = {
     "soft-delete": .8, "squash-merge": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # things that move: where they are furthest apart
     "big-o-notation": .7,
-    "anticipation": .25, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,
+    "anticipation": .25, "churn": .7, "autonomy-level": .4, "compositor-friendly-properties": .45, "damping": .15, "delta-time": .45, "duration": .2,
     "ease-in": .4, "ease-out": .35, "easing-curve": .2, "fill-mode": .7, "first-mover-advantage": .35, "follow-through": .25, "frame-rate": .45,
     "interruptible-animation": .35, "iterator-pattern": .35, "jank": .45, "keyframe": .25, "knockback": .35, "lerp": .2, "livelock": .25,
     "magnetism": .35, "momentum-scrolling": .4, "overshoot": .35, "parallax": .35, "ping-pong-loop": .35, "render-interpolation": .15,
