@@ -444,6 +444,11 @@ words:
   long: Bring up a complete second copy with the new version, test it, then point all users at it in one switch, and keep the old copy around so we can point back instantly.
   prompt: '"Use blue-green for this release: deploy to the idle environment, smoke test it, then switch the load balancer and keep blue for an hour."'
   contrast: "<b>vs canary:</b> blue-green switches 100% at once with an instant way back. A canary moves a small slice first and grows it while watching metrics."
+  story:
+    kind: origin
+    text: 'Around 2005, Dan North and Jez Humble wanted names that did not make one environment sound best, so they picked colors. They avoided red because it "just sounded dangerous". Of all the colors, they only ever needed blue and green.'
+    source: 'Origin Story: The Blue-Green Deployment Method, nodramadevops.com, 2019'
+    url: https://nodramadevops.com/2019/04/origin-story-the-blue-green-deployment-method/
   related: [canary-release, deploy-rollback, zero-downtime-deployment]
   art:
     kind: scene
@@ -465,6 +470,11 @@ words:
   scenario: The new version gets 5% of users. Error rate and latency match the old version for 30 minutes, so it goes to 25%, then 100%.
   long: Don't give the new version to everyone at once; let a few users hit it first, compare how it behaves with the old one, and roll it out further only if it's fine.
   prompt: '"Canary the release at 5% for 30 minutes and auto-rollback if the error rate is more than 1 point above baseline."'
+  story:
+    kind: origin
+    text: 'Coal miners carried canaries because the birds reacted to toxic gas before people did. Miners whistled to them and treated them as pets, and some cages had an oxygen tank to revive a bird that passed out. British mines still used them in the 1980s.'
+    source: 'Smithsonian Magazine, The Story of the Real Canary in the Coal Mine'
+    url: https://www.smithsonianmag.com/smart-news/story-real-canary-coal-mine-180961570/
   related: [blue-green-deployment, rolling-deployment, feature-flag]
   source: Named after the canaries miners carried to detect gas early.
   art:

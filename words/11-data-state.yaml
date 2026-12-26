@@ -741,6 +741,11 @@ words:
   scenario: Adding 0.1 and 0.2 gives 0.30000000000000004, so the check "total equals 0.3" fails even though the math looks right.
   long: Computers keep decimals as rounded binary fractions, so tiny bits of rounding creep in and add up; don't compare them for exact equality or use them for money.
   prompt: '"The totals are off by a cent, which looks like floating-point error. Store amounts as whole cents, and compare other decimals within a small tolerance."'
+  story:
+    kind: fact
+    text: 'In 1991, a Patriot battery had been running for about 100 hours. Its clock counted tenths of a second, and the software multiplied by 0.1, which binary cannot store exactly. The time was off by about 0.34 seconds. It missed an incoming Scud missile, and 28 soldiers died.'
+    source: 'Douglas N. Arnold, The Patriot Missile Failure'
+    url: https://www-users.cse.umn.edu/~arnold/disasters/patriot.html
   related: [integer-overflow, edge-case, boundary-value, serialization]
   source: David Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic (1991)
   alt: A strongly zoomed number line. 0.3 is stored on one mark and the sum of 0.1 and 0.2 lands on the next one, with nothing in between
@@ -800,6 +805,11 @@ words:
   long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
   prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'
   contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16 and UTF-32 are different ways to store those numbers as bytes."
+  story:
+    kind: origin
+    text: 'According to Rob Pike, UTF-8 was designed "on a placemat in a New Jersey diner one night in September or so 1992", by Ken Thompson as Pike watched. By that Friday, their Plan 9 operating system was running on it.'
+    source: 'Rob Pike, UTF-8 history, email, 2003'
+    url: https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt
   related: [serialization, character-escaping, internationalization, string-externalization]
   alt: "Four characters with their number and their bytes: A takes one byte, é two, the euro sign three and a smiley four"
   art:
@@ -841,6 +851,11 @@ words:
   long: The number got too big for the space we gave it, so instead of going up by one it jumped back to the bottom of the range.
   prompt: '"The orders id is a 32-bit integer and passed 1.9 billion. Migrate it to 64 bits before it hits integer overflow."'
   contrast: "<b>vs floating-point error:</b> overflow is a number that doesn't fit and comes out badly wrong. Floating-point error is a tiny rounding difference."
+  story:
+    kind: fact
+    text: 'In 1996, a new Ariane 5 rocket exploded about 40 seconds into its flight sequence. A number too big for a 16-bit integer had shut down both guidance units. The failing code served no purpose after lift-off: it was a leftover from Ariane 4.'
+    source: 'Ariane 5 Flight 501 Inquiry Board, report, 1996'
+    url: https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html
   related: [floating-point-error, boundary-value, edge-case, input-validation]
   alt: Eight boxes all filled with ones hold 255. Adding one more needs a ninth box that isn't there, so the eight boxes read 0
   art:

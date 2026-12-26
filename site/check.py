@@ -268,6 +268,18 @@ def linked_words(page, size):
         yield f"the words linked to debounce are under: {heads}"
 
 
+def story(page, size):
+    """The word's story, or its "when to use which", is there with a heading and, for a story, a link to the source."""
+    box = "[...document.querySelectorAll('#l-pane .entry h3, dialog[open] .entry h3')].find(h => h.checkVisibility() && ['Where the word comes from', 'Did you know?', 'When to use which'].includes(h.textContent))?.parentNode"
+    if not page.evaluate(f"!!{box}"):
+        yield "no story or \"when to use which\" on this word"
+        return
+    if page.evaluate(f"{box}.matches('.story') && !{box}.querySelector('.src a[href^=https]')"):
+        yield "the story has no link to its source"
+    page.evaluate(f"{box}.scrollIntoView({{ block: 'center' }})")
+    settle(page)
+
+
 def to_topic(page, size):
     """The topic above an open word leads to that topic in the list."""
     page.locator(".in-topic a").first.click()
@@ -538,6 +550,9 @@ def new_words(page, size):
 SCREENS = {
     "A word": ("words/debounce/", word, {}),
     "A word, dark": ("words/debounce/", word, {"dark": True}),
+    "A word with a story": ("words/accordion/", story, {}),
+    "A word with a story, dark": ("words/accordion/", story, {"dark": True}),
+    "A word, when to use which": ("words/continuous-delivery-vs-deployment/", story, {}),
     "A word, before its script": ("words/debounce/", own_page, {}),
     "A word, old link": ("words/#debounce", old_link, {}),
     "A word, its links": ("words/debounce/", links, {}),
