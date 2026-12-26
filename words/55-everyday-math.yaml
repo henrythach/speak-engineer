@@ -90,12 +90,12 @@ words:
   def: How fast something is going up or down, as opposed to how high it is right now.
   scenario: The disk is only 40% full, so nobody worries. But it was 20% full yesterday, and at that speed it runs out in three days.
   long: Don't only tell me where the number is; tell me how quickly it is moving and in which direction.
-  prompt: '"Alert on the rate of change of disk use, not only on the level: page me if it grows more than 5% in an hour."'
+  prompt: '"Alert on the rate of change of disk use, not only on the level: page me if it goes up more than 5 percentage points in an hour."'
   contrast: "<b>vs level:</b> the level is where you are, the rate of change is your speed. In math it is called the derivative, or the slope of the line."
   details: ["<b>Over how long you measure it:</b> a minute, a day, or a week."]
   catch: "Measured over a short time it jumps around, so a single spike can look like a trend."
   related: [gradient-descent, burn-rate-alert, leading-vs-lagging-indicator, moving-average]
-  alt: Two disks that are both 40% full now. One line is nearly flat, the other climbs steeply and reaches full on day 4
+  alt: Two disks that are both 40% full today. One line is nearly flat, the other climbs steeply and reaches full in 3 days
   art:
     kind: scene
     h: 186
@@ -112,8 +112,8 @@ words:
       - {p: path, d: "M112 102 L298 30", tone: accent, sw: 3, dashed: true, dot: true, dot_r: 5}
       - {p: dot, x: 112, y: 102, r: 6, tone: ink}
       - {p: text, x: 104, y: 92, label: "both 40%", tone: ink, size: 11, anchor: end}
-      - {p: text, x: 170, y: 52, label: "+20% a day", tone: accent, size: 12, anchor: middle, weight: 700}
-      - {p: text, x: 236, y: 118, label: "+2% a day", tone: muted, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 167, y: 52, label: "+20 points a day", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 236, y: 118, label: "+2 points a day", tone: muted, size: 12, anchor: middle, weight: 700}
 
 - id: inflection-point
   term: inflection point
@@ -147,10 +147,8 @@ words:
   long: It doesn't creep up with every user; it stays the same for a long stretch and then suddenly jumps.
   prompt: '"Is our database cost a step function? List the sizes where the price jumps, and how close we are to the next one."'
   contrast: "<b>vs linear growth:</b> a line climbs a little with every user. A step function waits, then jumps. People also use it for a sudden big improvement: 'a step-function change'."
-  details: ["<b>Where the next jump is,</b> and how close you are to it."]
-  aka: ["step change"]
+  catch: "One more user can cost you a lot, so look for the next jump before you reach it."
   related: [marginal-cost, capacity-planning, runway, exponential-growth]
-  source: "Merriam-Webster labels \"step change\" as chiefly British"
   alt: The cost stays flat at $50, jumps to $200 after 1,000 users, stays flat, and jumps again to $400
   art:
     kind: scene
@@ -159,6 +157,7 @@ words:
     els:
       - {p: line, x: 44, y: 150, x2: 322, y2: 150, tone: line}
       - {p: line, x: 44, y: 150, x2: 44, y2: 24, tone: line}
+      - {p: text, x: 44, y: 15, label: "monthly cost", tone: muted, size: 10}
       - {p: text, x: 183, y: 171, label: "users", tone: muted, size: 10, anchor: middle}
       - {p: line, x: 134, y: 134, x2: 134, y2: 87, tone: accent, dashed: true}
       - {p: line, x: 226, y: 87, x2: 226, y2: 24, tone: accent, dashed: true}
@@ -169,7 +168,7 @@ words:
       - {p: text, x: 180, y: 77, label: "$200", tone: accent, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 272, y: 46, label: "$400", tone: accent, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 142, y: 118, label: "user 1,001", tone: ink, size: 11}
-      - {p: text, x: 234, y: 74, label: "user 5,001", tone: ink, size: 11}
+      - {p: text, x: 234, y: 74, label: "user 2,001", tone: ink, size: 11}
 
 - id: extrapolation
   term: extrapolation
@@ -190,7 +189,7 @@ words:
       - {p: box, x: 28, y: 20, w: 138, h: 130, fill: accent, stroke: none}
       - {p: line, x: 28, y: 150, x2: 320, y2: 150, tone: line}
       - {p: path, d: "M36 136 L158 104", tone: accent, sw: 3}
-      - {p: path, d: "M158 104 L312 63.6", tone: accent, sw: 3, dashed: true, dot: true, dot_r: 5}
+      - {p: path, d: "M158 104 L312 63.6", tone: accent, sw: 3, dashed: true}
       - {p: path, d: "M158 104 C200 93 228 82 246 24", tone: red, sw: 3}
       - {p: dot, x: 44, y: 134, r: 5, tone: accent}
       - {p: dot, x: 82, y: 124, r: 5, tone: accent}
@@ -205,9 +204,9 @@ words:
 
 - id: independent-events
   term: independent events
-  def: Things that don't affect each other's odds, so one of them happening tells you nothing about the other.
-  scenario: 'Each server is down 1% of the time, so two at once should be 1 in 10,000. But both hang on one power strip, and when it fails, both go.'
-  long: Does one failing make the other more likely to fail? Only if the answer is no may we multiply the two chances.
+  def: Things where one happening tells you nothing about whether the other will, because neither causes the other and they share no cause.
+  scenario: 'Each server is down 1% of the time, so two at once should be 1 in 10,000. But both are plugged into one power strip, and when it fails, both go down.'
+  long: If one is down, is the other any more likely to be down too? Only if the answer is no may we multiply the two chances.
   prompt: '"You multiplied the failure rates of both servers. Are those independent events? List everything the two share, such as power, network, and deploys."'
   contrast: "The odds of independent events multiply. If two things share a cause, both happening together is far more likely than that."
   catch: "Real failures are rarely fully independent. A shared network, a shared deploy, or a shared mistake can take out both at once."
@@ -396,24 +395,24 @@ words:
   def: Playing something out thousands of times with random inputs, and counting how often each result comes up.
   scenario: Nobody can say when the project ends, because every task could run long. You let a script roll the dice for each task, 10,000 times over, and most of the runs finish by June.
   long: Instead of working out the answer with a formula, try it thousands of times with random luck and see what usually happens.
-  prompt: '"Run a Monte Carlo simulation of this release plan: 10,000 runs, a random duration for each task from its best to its worst case, and show the date we hit in 85% of them."'
+  prompt: '"Run a Monte Carlo simulation of this release plan: 10,000 runs, a random duration for each task from its best to its worst case, and show the date by which 85% of the runs are finished."'
   contrast: "<b>vs three-point estimate:</b> that gives one number per task. A simulation combines many tasks and shows the whole range of results."
   details: ["<b>Which inputs depend on each other,</b> such as two tasks that wait for the same person."]
   catch: "Ten thousand runs of a bad guess are still a bad guess. The result is only as good as the ranges you put in."
   story:
     kind: origin
-    text: "It is named after the casino town. Stanislaw Ulam came up with the method in 1946 while playing solitaire, wondering how often a hand works out. His colleague Nick Metropolis picked the name, partly because Ulam had an uncle who borrowed money from relatives because he \"just had to go to Monte Carlo\"."
+    text: "It is named after the casino town. Stanislaw Ulam came up with the idea in 1946 while playing solitaire, wondering how often a hand works out. His colleague Nick Metropolis picked the name, partly because Ulam had an uncle who borrowed money from relatives because he \"just had to go to Monte Carlo\"."
     source: "Los Alamos National Laboratory, Hitting the jackpot, 2023"
     url: https://discover.lanl.gov/publications/actinide-research-quarterly/first-quarter-2023/hitting-the-jackpot-the-birth-of-the-monte-carlo-method/
   aka: ["Monte Carlo method"]
   related: [three-point-estimate, cone-of-uncertainty, distribution, random-seed]
-  alt: Bars show how often each finish date came up in 10,000 tries. 85% of the tries are done before a dashed line at the end of June
+  alt: Bars show how often each finish date came up in 10,000 runs. 85% of the runs are finished before a dashed line at the end of June
   art:
     kind: scene
     h: 184
     L: 6
     els:
-      - {p: text, x: 28, y: 22, label: "10,000 tries", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 28, y: 22, label: "10,000 runs, random task lengths", tone: ink, size: 12, weight: 700}
       - {p: line, x: 22, y: 140, x2: 318, y2: 140, tone: line}
       - {p: path, d: "M28 139 L28 134 L47 134 L47 139 Z", fill: accent, tone: accent, anim: {preset: rise}}
       - {p: path, d: "M52 139 L52 126 L71 126 L71 139 Z", fill: accent, tone: accent, anim: {preset: rise}}
@@ -428,7 +427,7 @@ words:
       - {p: path, d: "M268 139 L268 130 L287 130 L287 139 Z", fill: muted, tone: muted, anim: {preset: rise}}
       - {p: path, d: "M292 139 L292 134 L311 134 L311 139 Z", fill: muted, tone: muted, anim: {preset: rise}}
       - {p: line, x: 217.5, y: 30, x2: 217.5, y2: 148, tone: ink, dashed: true}
-      - {p: text, x: 209, y: 40, label: "85% done", tone: accent, size: 13, anchor: end, weight: 700}
+      - {p: text, x: 209, y: 40, label: "85% of runs", tone: accent, size: 13, anchor: end, weight: 700}
       - {p: text, x: 226, y: 40, label: "15% later", tone: muted, size: 13}
       - {p: text, x: 48, y: 158, label: "April", tone: muted, size: 10, anchor: middle}
       - {p: text, x: 217, y: 162, label: "end of June", tone: ink, size: 11, anchor: middle}
@@ -438,16 +437,17 @@ words:
 - id: random-seed
   term: random seed
   def: The starting number for a random generator; the same one gives the same "random" results every time.
-  scenario: A test with made-up data fails once, then passes ten times in a row. Nobody can bring the failure back, because each run invents new data.
+  scenario: A test makes up new random data on every run. Last night it failed once, and nobody can bring back the data that broke it.
   long: Give the random generator a fixed starting number and write it down, so we can replay exactly the same run later.
   prompt: '"Print the random seed at the start of every test run, and let me pass it back in to replay a failure."'
   contrast: "<b>vs seed data:</b> seed data is the example rows you fill a database with. A random seed is one number that makes chance repeatable."
-  details: ["<b>Fixed or new each time:</b> one seed for good, or a fresh one per run that gets logged."]
+  details: ["<b>Where to keep it,</b> such as in the test log or the bug report."]
   catch: "Never use a fixed or guessable seed for passwords, tokens, or keys. Anyone who knows it can produce the same ones."
   related: [determinism, flaky-test, fuzzing, monte-carlo-simulation]
   alt: Two runs that start from 42 both give 7, 2, 9, 4. A run that starts from 43 gives other numbers
   art:
     kind: scene
+    hide: [seed, random]
     h: 176
     els:
       - {p: text, x: 69, y: 24, label: "seed", tone: ink, size: 12, anchor: middle, weight: 700}
@@ -479,9 +479,9 @@ words:
 - id: bell-curve
   term: bell curve
   def: The hump shape you get when most values sit near the middle and fewer and fewer lie further out, evenly on both sides.
-  scenario: You time the same build 500 times. Most runs take about 60 seconds, a few take 50 or 70, and hardly any take 40 or 80.
+  scenario: You time the same build 500 times. Most runs take 50 to 70 seconds, a few take 40 or 80, and hardly any take 30 or 90.
   long: Most of them land close to the average, and the further you go from it in either direction, the fewer you find.
-  prompt: '"Plot the build times. If they don''t follow a bell curve, don''t give me the average and standard deviation, give me the median and p95."'
+  prompt: '"Plot the build times. If they don''t follow a bell curve, don''t give me the average and standard deviation, give me the median and the 95th percentile (p95)."'
   contrast: "<b>vs long tail:</b> a bell curve drops off quickly on both sides. A long tail goes on and on to one side, as response times do."
   catch: "Many things in software don't follow it. Response times, file sizes, and incident costs have a few huge values that it says should almost never happen."
   aka: ["normal distribution", "Gaussian distribution"]
@@ -508,7 +508,7 @@ words:
 - id: percentage-point
   term: percentage point
   def: The plain difference between two percentages; going from 4% to 5% is one percentage point.
-  scenario: Conversion went from 4% to 5%. One slide says "up 1%", another says "up 25%", and the meeting is spent arguing about who is wrong.
+  scenario: 'Conversion went from 4% to 5%. The slide says "up 1%", and someone objects that it is up 25%. What should the slide say after the 1, instead of "%"?'
   long: Subtract one percentage from the other and say that number, instead of saying how much bigger one is than the other.
   prompt: '"Report changes in conversion rate in percentage points, and always show the before and after, such as 4% to 5%."'
   contrast: "<b>vs percent:</b> from 4% to 5% is up 1 percentage point, and also up 25 percent, because 1 is a quarter of 4."
@@ -525,7 +525,7 @@ words:
       - {p: path, d: "M40 150 L40 58 L90 58 L90 150 Z", fill: muted, tone: muted}
       - {p: path, d: "M108 150 L108 58 L158 58 L158 150 Z", fill: muted, tone: muted}
       - {p: path, d: "M108 58 L108 35 L158 35 L158 58 Z", fill: accent, tone: accent}
-      - {p: line, x: 40, y: 58, x2: 176, y2: 58, tone: muted, dashed: true}
+      - {p: line, x: 90, y: 58, x2: 108, y2: 58, tone: muted, dashed: true}
       - {p: text, x: 65, y: 168, label: "4%", tone: ink, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 133, y: 168, label: "5%", tone: ink, size: 13, anchor: middle, weight: 700}
       - {p: path, d: "M166 36 L174 36 L174 57 L166 57", tone: accent, sw: 2}
@@ -537,14 +537,14 @@ words:
 - id: false-precision
   term: false precision
   def: Giving a number more digits than you really know, so a rough guess looks like a measurement.
-  scenario: Someone multiplies three guesses and reports that the project will take 47.3 days. The guesses could each be off by half.
+  scenario: Someone adds up three guesses and reports that the project will take 47.3 days. Each guess could be off by a week.
   long: You can't know this to the decimal, so round it, or give me a range that shows how unsure you are.
   prompt: '"Avoid false precision: round estimates to whole weeks and give a range, not one exact number."'
   contrast: "<b>vs precision vs recall:</b> that is about how well something finds matches. This is about digits that mean nothing."
   catch: "Don't round while you calculate, only when you show the result. Small roundings add up."
   aka: ["spurious precision"]
   related: [order-of-magnitude, back-of-the-envelope-estimate, confidence-interval, cone-of-uncertainty]
-  alt: An estimate of 47.3 days crossed out as looking exact, next to 6 to 10 weeks, which is honest
+  alt: An estimate of 47.3 days, which looks exact, next to 4 to 10 weeks, which is honest
   art:
     kind: split
     title_tones: [red, accent]
@@ -555,13 +555,13 @@ words:
         els:
           - {p: text, x: 170, y: 92, label: "47.3 days", tone: red, size: 48, anchor: middle, weight: 800}
           - {p: line, x: 40, y: 150, x2: 300, y2: 150, tone: muted, sw: 3}
-          - {p: line, x: 150, y: 134, x2: 150, y2: 166, tone: red, sw: 6}
+          - {p: line, x: 165, y: 134, x2: 165, y2: 166, tone: red, sw: 6}
           - {p: text, x: 170, y: 208, label: "built from three guesses", tone: muted, size: 22, anchor: middle}
       - kind: scene
         title: "says what you know"
         h: 230
         els:
-          - {p: text, x: 170, y: 92, label: "6 to 10 weeks", tone: accent, size: 42, anchor: middle, weight: 800}
+          - {p: text, x: 170, y: 92, label: "4 to 10 weeks", tone: accent, size: 42, anchor: middle, weight: 800}
           - {p: line, x: 40, y: 150, x2: 300, y2: 150, tone: muted, sw: 3}
           - {p: line, x: 110, y: 150, x2: 230, y2: 150, tone: accent, sw: 16}
           - {p: text, x: 170, y: 208, label: "shows how unsure it is", tone: muted, size: 22, anchor: middle}
@@ -571,24 +571,25 @@ words:
   def: An average where some values count more than others, because they stand for more or matter more.
   scenario: Server A answers 900 requests in 100 ms each. Server B answers 100 requests in 500 ms each. The dashboard says the average is 300 ms, but most users wait far less.
   long: Don't just add the two numbers and halve them; let the one with more requests behind it pull the result toward itself.
-  prompt: '"Combine the regions into one latency number with a weighted average, by request count, not a plain average of the averages."'
+  prompt: '"Combine the average latency of each region into one number with a weighted average, by request count, not a plain average of the averages."'
   contrast: "<b>vs plain average:</b> a plain average treats every value the same. (900 × 100 + 100 × 500) / 1,000 is 140, not 300."
-  catch: "Whoever picks the weights shapes the result, so show them next to the number."
+  catch: "It works for averages, not for percentiles. To get the 95th percentile of all regions together, go back to the raw data."
   aka: ["weighted mean"]
   related: [mean-vs-median, expected-value, decision-matrix, three-point-estimate]
   alt: A scale from 100 to 500 ms. A big circle of 900 requests at 100 and a small one of 100 at 500. The plain average is at 300, the weighted one at 140
   art:
     kind: scene
+    hide: [average]
     h: 186
     els:
       - {p: line, x: 50, y: 100, x2: 290, y2: 100, tone: muted}
-      - {p: dot, x: 50, y: 100, r: 30, tone: accent}
-      - {p: dot, x: 290, y: 100, r: 10, tone: accent}
-      - {p: text, x: 14, y: 22, label: "900 requests", tone: ink, size: 12, weight: 700}
-      - {p: text, x: 14, y: 38, label: "100 ms", tone: muted, size: 11}
-      - {p: text, x: 326, y: 62, label: "100 requests", tone: ink, size: 12, anchor: end, weight: 700}
-      - {p: text, x: 326, y: 78, label: "500 ms", tone: muted, size: 11, anchor: end}
-      - {p: line, x: 74, y: 119, x2: 74, y2: 142, tone: ink, sw: 3}
+      - {p: dot, x: 50, y: 100, r: 18, tone: accent}
+      - {p: dot, x: 290, y: 100, r: 6, tone: accent}
+      - {p: text, x: 14, y: 58, label: "900 requests", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 74, label: "100 ms", tone: muted, size: 11}
+      - {p: text, x: 326, y: 58, label: "100 requests", tone: ink, size: 12, anchor: end, weight: 700}
+      - {p: text, x: 326, y: 74, label: "500 ms", tone: muted, size: 11, anchor: end}
+      - {p: line, x: 74, y: 92, x2: 74, y2: 142, tone: ink, sw: 3}
       - {p: line, x: 170, y: 92, x2: 170, y2: 142, tone: red, sw: 3, dashed: true}
       - {p: text, x: 74, y: 158, label: "140", tone: ink, size: 14, anchor: middle, weight: 800}
       - {p: text, x: 74, y: 174, label: "weighted average", tone: ink, size: 11, anchor: middle}
@@ -609,6 +610,7 @@ words:
   alt: A gray line jumps up and down from day to day. A smooth blue line through it climbs steadily
   art:
     kind: scene
+    hide: [average]
     h: 180
     L: 7
     els:
@@ -616,8 +618,57 @@ words:
       - {p: path, d: "M26 116 L45.4 100 L64.8 128 L84.2 92 L103.6 120 L123 86 L142.4 114 L161.8 98 L181.2 76 L200.6 106 L220 68 L239.4 94 L258.8 60 L278.2 88 L297.6 72 L317 54", tone: muted, sw: 1.8}
       - {p: path, d: "M142.4 108 L161.8 105.4 L181.2 102 L200.6 98.9 L220 95.4 L239.4 91.7 L258.8 88 L278.2 84.3 L297.6 80.6 L317 77.4", tone: accent, sw: 4, dot: true, dot_r: 6}
       - {p: text, x: 26, y: 36, label: "average of the last 7 days", tone: accent, size: 12, weight: 700}
-      - {p: text, x: 26, y: 54, label: "each day", tone: muted, size: 12}
+      - {p: text, x: 26, y: 54, label: "errors each day", tone: muted, size: 12}
       - {p: text, x: 171, y: 167, label: "days", tone: muted, size: 10, anchor: middle}
+
+- id: running-total
+  term: running total
+  def: Everything so far added up, so each new amount goes on top of all the earlier ones.
+  scenario: The sign-up chart goes up every single week, and everyone is pleased. Then someone plots the new sign-ups per week, and they have been falling for a month.
+  long: Don't show me only what came in this week; show me the sum of everything from the start until now.
+  prompt: '"Show a running total of migrated accounts, so we can see how close we are to all 5,000."'
+  contrast: "<b>vs moving average:</b> a moving average looks at the latest few values only. A running total never forgets the first one."
+  details: ["<b>When it starts again from zero:</b> every month, every year, or never."]
+  catch: "It goes up even when things get worse. To see a slowdown, show the amount per week next to it."
+  aka: ["cumulative total"]
+  related: [vanity-metric, burndown-chart, rate-of-change, moving-average]
+  alt: The same sign-ups shown twice. Per week they fall from 40 to 5, while added up they rise from 40 to 105
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "new each week"
+        h: 290
+        els:
+          - {p: line, x: 20, y: 240, x2: 320, y2: 240, tone: line, sw: 3}
+          - {p: path, d: "M34 240 L34 168 L76 168 L76 240 Z", fill: muted, tone: muted, sw: 3}
+          - {p: text, x: 55, y: 160, label: "40", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M92 240 L92 186 L134 186 L134 240 Z", fill: muted, tone: muted, sw: 3}
+          - {p: text, x: 113, y: 178, label: "30", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M150 240 L150 204 L192 204 L192 240 Z", fill: muted, tone: muted, sw: 3}
+          - {p: text, x: 171, y: 196, label: "20", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M208 240 L208 222 L250 222 L250 240 Z", fill: muted, tone: muted, sw: 3}
+          - {p: text, x: 229, y: 214, label: "10", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M266 240 L266 231 L308 231 L308 240 Z", fill: muted, tone: muted, sw: 3}
+          - {p: text, x: 287, y: 223, label: "5", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 170, y: 276, label: "slowing down", tone: muted, size: 24, anchor: middle}
+      - kind: scene
+        title: "added up so far"
+        h: 290
+        els:
+          - {p: line, x: 20, y: 240, x2: 320, y2: 240, tone: line, sw: 3}
+          - {p: path, d: "M34 240 L34 168 L76 168 L76 240 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 55, y: 160, label: "40", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M92 240 L92 114 L134 114 L134 240 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 113, y: 106, label: "70", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M150 240 L150 78 L192 78 L192 240 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 171, y: 70, label: "90", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M208 240 L208 60 L250 60 L250 240 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 229, y: 52, label: "100", tone: ink, size: 22, anchor: middle}
+          - {p: path, d: "M266 240 L266 51 L308 51 L308 240 Z", fill: accent, tone: accent, sw: 3}
+          - {p: text, x: 287, y: 43, label: "105", tone: ink, size: 22, anchor: middle}
+          - {p: text, x: 170, y: 276, label: "still going up", tone: accent, size: 24, anchor: middle}
 
 - id: combinatorial-explosion
   term: combinatorial explosion
@@ -636,16 +687,16 @@ words:
       - {p: text, x: 106, y: 20, label: "on/off settings", tone: muted, size: 11, anchor: end}
       - {p: text, x: 140, y: 20, label: "mixes to test", tone: muted, size: 11}
       - {p: text, x: 106, y: 48, label: "1", tone: ink, size: 14, anchor: end, weight: 700}
-      - {p: path, d: "M140 38 L142 38 L142 48 L140 48 Z", fill: accent, tone: accent, sw: 1.8}
+      - {p: line, x: 141, y: 38, x2: 141, y2: 48, tone: accent, sw: 1.4}
       - {p: text, x: 152, y: 48, label: "2", tone: accent, size: 13, weight: 700}
       - {p: text, x: 106, y: 78, label: "2", tone: ink, size: 14, anchor: end, weight: 700}
-      - {p: path, d: "M140 68 L144 68 L144 78 L140 78 Z", fill: accent, tone: accent, sw: 1.8}
+      - {p: line, x: 141, y: 68, x2: 141, y2: 78, tone: accent, sw: 1.4}
       - {p: text, x: 154, y: 78, label: "4", tone: accent, size: 13, weight: 700}
       - {p: text, x: 106, y: 108, label: "3", tone: ink, size: 14, anchor: end, weight: 700}
-      - {p: path, d: "M140 98 L148 98 L148 108 L140 108 Z", fill: accent, tone: accent, sw: 1.8}
+      - {p: line, x: 141, y: 98, x2: 141, y2: 108, tone: accent, sw: 1.4}
       - {p: text, x: 158, y: 108, label: "8", tone: accent, size: 13, weight: 700}
       - {p: text, x: 106, y: 144, label: "10", tone: ink, size: 14, anchor: end, weight: 700}
-      - {p: box, x: 140, y: 126, w: 126, h: 26, fill: accent, stroke: accent, label: "1,024", size: 14}
+      - {p: box, x: 140, y: 126, w: 184, h: 26, fill: accent, stroke: accent, label: "1,024", size: 14}
       - {p: text, x: 106, y: 182, label: "20", tone: ink, size: 14, anchor: end, weight: 700}
       - {p: path, d: "M340 162 L148 162 Q140 162 140 170 L140 182 Q140 190 148 190 L340 190", fill: accent, tone: accent, sw: 1.8}
       - {p: text, x: 236, y: 181, label: "over 1 million →", tone: accent, size: 14, anchor: middle, weight: 700}
@@ -654,7 +705,7 @@ words:
   term: modulo
   def: The remainder after dividing, which makes counting start over at 0 each time it reaches a limit.
   scenario: Jobs are numbered 0, 1, 2, and so on, and there are 4 workers. Job 10 goes to worker 2, because 10 divided by 4 leaves 2.
-  long: Count up to the limit, then start again from zero, the way a clock goes from 12 back to 1.
+  long: Count up, and start again from zero when you reach the limit, the way the minutes on a clock go from 59 back to 0.
   prompt: '"Pick the avatar color with user ID modulo the number of colors, so each user always gets the same one."'
   contrast: "<b>vs division:</b> 10 divided by 4 is 2 with 2 left over. Modulo is the part left over."
   details: ["<b>What should happen with negative numbers.</b> In some languages -1 modulo 4 is 3, in others it is -1."]
@@ -670,7 +721,7 @@ words:
       - {p: text, x: 140, y: 24, label: "worker 1", tone: muted, size: 11, anchor: middle}
       - {p: text, x: 202, y: 24, label: "worker 2", tone: accent, size: 11, anchor: middle, weight: 700}
       - {p: text, x: 264, y: 24, label: "worker 3", tone: muted, size: 11, anchor: middle}
-      - {p: box, x: 174, y: 34, w: 56, h: 114, fill: white, stroke: accent}
+      - {p: box, x: 174, y: 34, w: 56, h: 110, fill: white, stroke: accent}
       - {p: chip, x: 58, y: 42, w: 40, h: 26, label: "0", size: 13, stroke: line}
       - {p: chip, x: 120, y: 42, w: 40, h: 26, label: "1", size: 13, stroke: line}
       - {p: chip, x: 182, y: 42, w: 40, h: 26, label: "2", size: 13, fill: accent, stroke: accent}
@@ -683,11 +734,11 @@ words:
       - {p: chip, x: 120, y: 110, w: 40, h: 26, label: "9", size: 13, stroke: line}
       - {p: chip, x: 182, y: 110, w: 40, h: 26, label: "10", size: 13, fill: accent, stroke: accent}
       - {p: chip, x: 244, y: 110, w: 40, h: 26, label: "11", size: 13, stroke: line}
-      - {p: text, x: 170, y: 170, label: "10 ÷ 4 = 2, with 2 left over", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 170, label: "10 divided by 4 leaves 2", tone: accent, size: 12, anchor: middle, weight: 700}
 
 - id: upper-and-lower-bounds
   term: upper and lower bounds
-  def: The highest and lowest a value can possibly be, even when you don't know the exact number.
+  def: Two limits a value can't go past, one above it and one below it, even when you don't know the exact number.
   scenario: Nobody knows how long the import will take. But reading the file alone takes 10 minutes, and the job is stopped after 60.
   long: I don't need the exact answer; tell me what it can't go below and what it can't go above.
   prompt: '"Give me upper and lower bounds for the storage we need next year, and the assumption behind each one."'
@@ -722,8 +773,9 @@ words:
   contrast: "<b>vs validation:</b> validation refuses a bad value and says so. Clamping quietly swaps it for the nearest good one."
   details: ["<b>Whether to tell anyone</b> when a value was changed."]
   catch: "It hides mistakes. If 130 should never happen, show an error or log it as well."
+  aka: ["clip"]
   related: [input-validation, boundary-value, overshoot, upper-and-lower-bounds]
-  alt: Three values go in, minus 20, 40, and 130. With limits of 0 and 100, they come out as 0, 40, and 100
+  alt: Three values go in, minus 40, 40, and 130. With limits of 0 and 100, they come out as 0, 40, and 100
   art:
     kind: scene
     h: 176
@@ -735,7 +787,7 @@ words:
       - {p: text, x: 100, y: 20, label: "min 0", tone: accent, size: 12, anchor: middle, weight: 700}
       - {p: text, x: 240, y: 20, label: "max 100", tone: accent, size: 12, anchor: middle, weight: 700}
       - {p: dot, x: 44, y: 54, r: 6, tone: muted}
-      - {p: text, x: 34, y: 58, label: "-20", tone: muted, size: 12, anchor: end}
+      - {p: text, x: 34, y: 58, label: "-40", tone: muted, size: 12, anchor: end}
       - {p: arrow, x: 54, y: 54, x2: 90, y2: 54, tone: ink}
       - {p: dot, x: 100, y: 54, r: 8, tone: ink}
       - {p: text, x: 116, y: 58, label: "0", tone: ink, size: 14, weight: 700}
@@ -756,7 +808,7 @@ words:
   prompt: '"When someone picks two tags, show the intersection, posts that have both, not the union."'
   choose: "<b>Union</b> to collect everything that fits at least one group. <b>Intersection</b> to narrow down to what fits all of them."
   contrast: "<b>Union:</b> either or both, OR. <b>Intersection:</b> both, AND. In everyday English \"red and large items\" can mean either one."
-  catch: "Every extra filter makes an intersection smaller, so people end up with no results. Show how many are left."
+  catch: "Every extra filter can only shrink an intersection, never grow it, so people can end up with no results. Show how many are left."
   related: [venn-diagram, inclusive-vs-exclusive-or, faceted-search, inner-join]
   alt: Two pairs of overlapping circles, red and large. For the union, both circles are filled. For the intersection, only the overlap is
   art:
@@ -771,8 +823,8 @@ words:
           - {p: path, d: "M170 74 A78 78 0 1 0 170 194 A78 78 0 1 0 170 74 Z", fill: accent, tone: accent, sw: 0}
           - {p: ring, x: 120, y: 134, r: 78, tone: accent, sw: 5}
           - {p: ring, x: 220, y: 134, r: 78, tone: accent, sw: 5}
-          - {p: text, x: 84, y: 141, label: "red", tone: ink, size: 24, anchor: middle}
-          - {p: text, x: 250, y: 141, label: "large", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 92, y: 141, label: "red", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 249, y: 141, label: "large", tone: ink, size: 24, anchor: middle}
           - {p: text, x: 170, y: 262, label: "red or large, or both", tone: accent, size: 24, anchor: middle, weight: 700}
       - kind: scene
         title: "intersection"
@@ -784,8 +836,8 @@ words:
           - {p: ring, x: 120, y: 134, r: 78, tone: muted, sw: 5}
           - {p: ring, x: 220, y: 134, r: 78, tone: muted, sw: 5}
           - {p: path, d: "M170 74 A78 78 0 0 1 170 194 A78 78 0 0 1 170 74 Z", tone: accent, sw: 6}
-          - {p: text, x: 84, y: 141, label: "red", tone: ink, size: 24, anchor: middle}
-          - {p: text, x: 256, y: 141, label: "large", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 92, y: 141, label: "red", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 249, y: 141, label: "large", tone: ink, size: 24, anchor: middle}
           - {p: text, x: 170, y: 262, label: "only red and large", tone: accent, size: 24, anchor: middle, weight: 700}
 
 - id: vector
@@ -793,8 +845,9 @@ words:
   def: A list of numbers that belong together and describe one thing, such as a movement, a position, or the meaning of a text.
   scenario: 'You press right and up at the same time. The game stores the push as two numbers, 3 to the right and 2 up, and draws it as one arrow.'
   long: Don't pass the numbers around one by one; keep them together as one thing that says how far and in which direction.
-  prompt: '"Store the player''s speed as a vector, and scale it so that moving diagonally isn''t faster than moving straight."'
+  prompt: '"Store the player''s velocity as a vector, and scale it so that moving diagonally isn''t faster than moving straight."'
   contrast: "<b>vs a single number:</b> \"5 miles an hour\" says how fast. A vector also says which way. An embedding is a vector with hundreds of numbers that stands for meaning."
+  catch: "In some languages, such as C++ and Rust, a vector is just a list that can grow. Say which one you mean."
   related: [embedding, semantic-search, vectorization, raster-vs-vector]
   alt: An arrow on a grid goes 3 squares right and 2 squares up. Next to it, the same arrow is written as the list 3, 2
   art:
@@ -802,7 +855,7 @@ words:
     h: 180
     L: 6
     els:
-      - {p: path, d: "M30 30 L190 30 M30 62 L190 62 M30 94 L190 94 M30 126 L190 126 M30 30 L30 158 M62 30 L62 158 M94 30 L94 158 M126 30 L126 158 M158 30 L158 158 M190 30 L190 158 M30 158 L190 158", tone: line, sw: 1}
+      - {p: path, d: "M30 30 L158 30 M30 62 L158 62 M30 94 L158 94 M30 126 L158 126 M30 30 L30 126 M62 30 L62 126 M94 30 L94 126 M126 30 L126 126 M158 30 L158 126", tone: line, sw: 1}
       - {p: path, d: "M62 126 L158 126", tone: muted, sw: 2.5, dashed: true}
       - {p: path, d: "M158 126 L158 62", tone: muted, sw: 2.5, dashed: true}
       - {p: path, d: "M62 126 L158 62", tone: accent, sw: 4, head: true, head_size: 12, dot: true, dot_r: 5}
