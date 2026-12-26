@@ -43,7 +43,7 @@
   const item = w => `<a class="it" href="${url(w.id)}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
   const sections = () => {
     meant = q && guess(words, q);
-    if (meant) return [{ key: "found", name: `Showing matches for “${meant}”`, note: `You typed “${q}”`, list: search(words, meant) }];
+    if (meant) return [{ key: "found", name: `Matches for “${meant}”`, note: `You typed “${q}”`, list: search(words, meant) }];
     if (q) { const found = search(words, q); return [{ key: "found", name: found.length ? `${found.length === 80 ? "Top 80" : found.length} for “${q}”` : `Nothing for “${q}” yet`, list: found }]; }
     if (sort === "topic") return topics.map(t => ({ key: t.slug, name: t.name, list: inTopic(t.slug) }));
     const by = {};
