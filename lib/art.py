@@ -708,10 +708,16 @@ def prim(el, cx, L):
     elif p == "cursor":
         out = f'<path{ca} d="M{x} {y} L{x} {y + 16} L{x + 4.5} {y + 12} L{x + 8} {y + 19} L{x + 10.5} {y + 18} L{x + 7} {y + 11} L{x + 12} {y + 11} Z" fill="{INK}" stroke="#fff" stroke-width="1"/>'
         cls = ""
-    elif p == "person":
-        c2 = col
-        out = (f'<g{ca}><circle cx="{x}" cy="{y}" r="7" fill="none" stroke="{c2}" stroke-width="2"/>'
-               f'<path d="M{x} {y + 7} L{x} {y + 26} M{x} {y + 13} L{x - 9} {y + 20} M{x} {y + 13} L{x + 9} {y + 20} M{x} {y + 26} L{x - 7} {y + 38} M{x} {y + 26} L{x + 7} {y + 38}" stroke="{c2}" stroke-width="2" fill="none" stroke-linecap="round"/></g>')
+    elif p == "person":  # (x, y) is the centre of the head. `s` is the size; `pose: sit` bends the knees, `pose: desk` leaves the legs out
+        k = el.get("s", 1)
+        n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
+        X, Y = (lambda d: n(x + d * k)), (lambda d: n(y + d * k))
+        legs = {"desk": "",
+                "sit": f" M{X(-8)} {Y(42)} L{X(-8)} {Y(29)} L{X(0)} {Y(26)} L{X(8)} {Y(29)} L{X(8)} {Y(42)}",
+                }.get(el.get("pose"), f" M{X(0)} {Y(26)} L{X(-7)} {Y(38)} M{X(0)} {Y(26)} L{X(7)} {Y(38)}")
+        sw = n(el.get("sw", max(1.3, 2 * k ** .5)))
+        out = (f'<g{ca}><circle cx="{n(x)}" cy="{n(y)}" r="{n(7 * k)}" fill="none" stroke="{col}" stroke-width="{sw}"/>'
+               f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{X(-9)} {Y(20)} M{X(0)} {Y(13)} L{X(9)} {Y(20)}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
         cls = ""
     elif p == "server":
         out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>'
