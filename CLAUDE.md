@@ -105,7 +105,7 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
   - Steps start faint and fill in one by one, then all stay (`step: 1`, `step: 2` on scene elements; `given-when-then`, `arcs`). Faint is readable (`FAINT` in `art.py`), so nothing is missing. Marks on a `timeline` work the same way.
   - What gets ruled out starts full and goes faint (`drop: 2`; `binary-search`, `brute-force`). Mix both in one picture when a step decides and the next one discards. `steps: 4` on both halves of a `split` keeps them in time.
   - Only for steps in time. Two things to compare, and single labels, stay full.
-  - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement. When it starts from a different look, keep that look still beside it (`accordion`).
+  - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement. When it starts from a different look, keep that look still beside it (`accordion`, `toast`, `drawer`).
   - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
 - `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `python check_hidden.py` fails on a picture that hides a part; the few allowed ones are listed in that file.

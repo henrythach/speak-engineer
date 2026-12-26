@@ -12,24 +12,37 @@ words:
   art:
     kind: scene
     h: 200
-    L: 5
+    L: 8
     els:
-      - {p: window, x: 20, y: 10, w: 300, h: 158, label: Orders}
-      - {p: row, x: 28, y: 34, w: 150, h: 28}
-      - {p: row, x: 28, y: 66, w: 150, h: 28, fill: accent}
-      - {p: row, x: 28, y: 98, w: 150, h: 28}
-      - {p: row, x: 28, y: 130, w: 150, h: 28}
-      - {p: path, d: "M186 27 L319 27 L319 160 Q319 167 312 167 L186 167 Z", fill: accent, tone: accent}
-      - {p: text, x: 198, y: 47, label: "Order 1042", tone: ink, size: 12, weight: 700}
-      - {p: path, d: "M301 38 L309 46 M309 38 L301 46", tone: ink, sw: 1.8}
-      - {p: field, x: 198, y: 60, w: 110, h: 24, label: "Status: paid", size: 10}
-      - {p: field, x: 198, y: 92, w: 110, h: 24, label: "Total: $48", size: 10}
-      - {p: button, x: 198, y: 130, w: 110, h: 26, label: Refund}
-      - {p: cursor, x: 158, y: 80}
-      - {p: arrow, x: 319, y: 184, x2: 270, y2: 184, tone: accent, dot: true}
-      - {p: text, x: 262, y: 188, label: slides in from the edge, tone: accent, size: 10, anchor: end}
-      - {p: text, x: 24, y: 188, label: list stays in view, size: 10}
-  alt: An orders table with one row selected. A panel with the details of that order is attached to the right edge of the window, over part of the page.
+      - {p: text, x: 86, y: 18, label: click an order, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: window, x: 10, y: 26, w: 152, h: 146}
+      - {p: row, x: 18, y: 50, w: 136, h: 24}
+      - {p: row, x: 18, y: 78, w: 136, h: 24, fill: accent}
+      - {p: row, x: 18, y: 106, w: 136, h: 24}
+      - {p: row, x: 18, y: 134, w: 136, h: 24}
+      - {p: cursor, x: 112, y: 88}
+      - {p: text, x: 254, y: 18, label: a panel slides in, tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: window, x: 178, y: 26, w: 152, h: 146}
+      - {p: row, x: 186, y: 50, w: 136, h: 24}
+      - {p: row, x: 186, y: 78, w: 136, h: 24, fill: accent}
+      - {p: row, x: 186, y: 106, w: 136, h: 24}
+      - {p: row, x: 186, y: 134, w: 136, h: 24}
+      - p: group
+        clip: [179, 27, 150, 144]
+        rx: 9
+        els:
+          - p: group
+            anim: {preset: keys, L: 8, frames: [[0, 94, 0], [6, 94, 0], [13, 0, 0], [88, 0, 0], [95, 94, 0], [100, 94, 0]]}
+            els:
+              - {p: box, x: 238, y: 43, w: 100, h: 140, fill: accent, stroke: none}
+              - {p: line, x: 238, y: 43, x2: 238, y2: 172, tone: accent}
+              - {p: text, x: 247, y: 62, label: Order 42, tone: ink, size: 12, weight: 700}
+              - {p: path, d: "M312 54 L320 62 M320 54 L312 62", tone: ink, sw: 1.8}
+              - {p: field, x: 246, y: 72, w: 76, h: 22, label: Paid, size: 10}
+              - {p: field, x: 246, y: 100, w: 76, h: 22, label: "$48", size: 10}
+              - {p: button, x: 246, y: 138, w: 76, h: 24, label: Refund, size: 11}
+      - {p: text, x: 254, y: 190, label: the list stays in view, size: 11, anchor: middle}
+  alt: Two copies of an orders table. On the left someone clicks an order. On the right a panel with its details slides in from the edge, over part of the page, and the list stays in view.
 
 - id: toast
   term: toast (snackbar)
@@ -42,21 +55,32 @@ words:
   art:
     kind: scene
     h: 200
-    L: 6
+    L: 8
     els:
-      - {p: window, x: 40, y: 10, w: 260, h: 160, label: Inbox}
-      - {p: row, x: 50, y: 34, w: 240, h: 26}
-      - {p: box, x: 50, y: 64, w: 240, h: 26, fill: none, stroke: line, dashed: true, label: archived, size: 10, text_tone: muted}
-      - {p: row, x: 50, y: 94, w: 240, h: 26}
-      - {p: toast, x: 62, y: 126, w: 216, h: 34, label: Message archived, action: Undo}
-      - {p: box, x: 58, y: 122, w: 224, h: 42, fill: none, stroke: accent}
+      - {p: text, x: 86, y: 18, label: click Archive, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: window, x: 10, y: 26, w: 152, h: 146}
+      - {p: row, x: 18, y: 50, w: 136, h: 24}
+      - {p: row, x: 18, y: 78, w: 136, h: 24, fill: accent}
+      - {p: button, x: 98, y: 80, w: 52, h: 20, label: Archive, size: 10}
+      - {p: row, x: 18, y: 106, w: 136, h: 24}
+      - {p: cursor, x: 140, y: 96}
+      - {p: text, x: 254, y: 18, label: a note slides in, tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: window, x: 178, y: 26, w: 152, h: 146}
+      - {p: row, x: 186, y: 50, w: 136, h: 24}
+      - {p: box, x: 186, y: 78, w: 136, h: 24, fill: none, stroke: line, dashed: true}
+      - {p: row, x: 186, y: 106, w: 136, h: 24}
+      # the outline keeps its place while the message is away
+      - {p: box, x: 187.5, y: 137.5, w: 133, h: 25, fill: none, stroke: muted, dashed: true}
       - p: group
-        anim: {preset: spin, L: 6}
+        clip: [179, 27, 150, 144]
+        rx: 9
         els:
-          - {p: ring, x: 98, y: 185, r: 7, tone: accent}
-          - {p: line, x: 98, y: 185, x2: 98, y2: 181, tone: accent}
-      - {p: text, x: 112, y: 189, label: "leaves by itself after 6 s", tone: accent, size: 11}
-  alt: An inbox where one message was just archived. A small strip at the bottom says "Message archived" with an Undo link, and leaves by itself after 6 seconds.
+          - p: group
+            anim: {preset: keys, L: 8, frames: [[0, 0, 38], [6, 0, 38], [11, 0, 0], [84, 0, 0], [89, 0, 38], [100, 0, 38]]}
+            els:
+              - {p: toast, x: 186, y: 136, w: 136, h: 28, label: Archived, action: Undo}
+      - {p: text, x: 254, y: 190, label: and leaves by itself, tone: accent, size: 11, anchor: middle}
+  alt: Two inboxes. On the left someone clicks Archive on a message. On the right a small strip that says "Archived", with an Undo link, slides in at the bottom and leaves again by itself.
 
 - id: popover
   term: popover
