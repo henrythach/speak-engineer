@@ -522,6 +522,9 @@ def surprise_from_word(page, size):
 
 def changes(page, size):
     """Every version has its words: a tap shows one, with before and now when it was redrawn. Next goes on, and Escape closes it."""
+    tall = page.evaluate("[...document.querySelectorAll('.log>section')].filter(s => s.getBoundingClientRect().height > 10 * innerHeight).map(s => s.id)")
+    if tall:  # v1.8 once took 51 phone screens to get past
+        yield f"{tall} take more than ten screens each: fold the long lists"
     page.click("#v1-7 details summary")
     page.locator("#v1-7 .rows a").nth(1).click()
     page.wait_for_function("document.querySelector('#one[open] .ba')")

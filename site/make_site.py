@@ -197,6 +197,9 @@ def word_page(library, w, by_id, topic, in_order, i):
     return page
 
 
+MANY, FEW = 100, 40  # "What's new" folds more new words than this, and more changed texts or moved words than this
+
+
 def changes_page(log, by_id, files):
     """The entries of "What's new" as HTML. The pictures you see right away are in the page. Those behind the other words
     are in one file per version, which changes.js gets on the first tap."""
@@ -217,30 +220,34 @@ def changes_page(log, by_id, files):
         counts = [f"{len(some)} {one if len(some) == 1 else many}" for some, one, many in (
             (e["new"], "new word", "new words"), (redrawn, "picture redrawn", "pictures redrawn"), (e["text"], "text changed", "texts changed"),
             (e["renamed"], "word renamed", "words renamed"), (e["moved"], "word moved", "words moved"), (e["retired"], "word retired", "words retired")) if some]
+        cards = lambda some: '<div class="cards">' + "".join(link(i, f'{frame(v.svg(i))}<b>{term(i)}</b><span>{v.words[i][1]["def"]}</span>') for i in some) + "</div>"
+        fold = lambda label, inside: f"<details><summary>{label}</summary>{inside}</details>"
         body = [f'<h2>{esc(e["title"])}</h2><p class="sum">{esc(e["summary"])}</p>']
         if "todo" in e:
             body.append(f'<div class="todo"><b>Do this once</b>{esc(e["todo"])}</div>')
         for i, right in e["corrections"].items():
             body.append(f'<div class="fix"><b>{term(i)}</b><span>Correction</span><p>If you learned this before v{v.name}, it was wrong. {esc(right)}</p></div>')
-        for t, some in e["new_topics"]:
-            cards = "".join(link(i, f'{frame(v.svg(i))}<b>{term(i)}</b><span>{v.words[i][1]["def"]}</span>') for i in some[:3])
-            body.append(f'<h3>{esc(t)}<small>New topic, {len(some)} words</small></h3><div class="cards">{cards}</div><div class="names">{"".join(map(name, some[3:]))}</div>')
+        new = [f'<h3>{esc(t)}<small>New topic, {len(some)} words</small></h3>{cards(some[:3])}<div class="names">{"".join(map(name, some[3:]))}</div>' for t, some in e["new_topics"]]
         if e["added"]:
             some = changelog.ids(e["added"])
-            head = f'<h3>Added to topics that were already there<small>{len(some)} words</small></h3>' if e["new_topics"] else ""
-            cards = "" if e["new_topics"] else '<div class="cards" style="margin-top:28px">' + "".join(link(i, f'{frame(v.svg(i))}<b>{term(i)}</b><span>{v.words[i][1]["def"]}</span>') for i in some[:3]) + "</div>"
-            body.append(head + cards + rows(e["added"]))
+            head = f'<h3>Added to topics that were already there<small>{len(some)} words</small></h3>' if e["new_topics"] else f'<div style="margin-top:28px">{cards(some[:3])}</div>'
+            new.append(head + rows(e["added"]))
+        if len(e["new"]) > MANY:  # one word from each of three topics, and the rest behind a tap
+            some = [some[0] for _, some in (e["new_topics"] + e["added"])[:3]]
+            new = [f'<div style="margin-top:28px">{cards(some)}</div>', fold(f"See all {len(e['new'])} new words, by topic", "".join(new))]
+        body += new
         for i, why in e["show"].items():
             body.append(f'<div class="feat"><p><b>{term(i)}</b>{esc(why)}</p><div class="ba"><figure><figcaption>Before</figcaption>{frame(old.svg(i))}</figure>'
                         f'<figure><figcaption>Now</figcaption>{frame(v.svg(i))}</figure></div></div>')
-        for i, part, was, now in e["text"]:
-            body.append(f'<div class="fix"><b>{term(i)}</b><span>{part}</span><p><del>{was}</del></p><p><ins>{now}</ins></p></div>')
+        texts = "".join(f'<div class="fix"><b>{term(i)}</b><span>{part}</span><p><del>{was}</del></p><p><ins>{now}</ins></p></div>' for i, part, was, now in e["text"])
+        body.append(fold(f"See all {len(e['text'])} changed texts", texts) if len(e["text"]) > FEW else texts)
         lists = [("Renamed", [f"<del>{esc(was)}</del> is now {page_link(i)}" for i, was, _ in e["renamed"]]),
                  ("Moved to another topic", [f"{page_link(i)}: from {esc(was)} to {esc(now)}" for i, was, now in e["moved"]]),
                  ("Retired", [esc(was) for _, was in e["retired"]])]
         for head, items in lists:
             if items:
-                body.append(f'<h3>{head}</h3><ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>')
+                items_html = f'<ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>'
+                body.append(fold(f"{head} ({len(items)})", items_html) if len(items) > FEW else f"<h3>{head}</h3>{items_html}")
         if e["retired"]:
             body.append("<p class=\"sum\">Anki keeps the cards of a retired word. To remove them, search for the word in Anki's browser and delete its note.</p>")
         if redrawn:
