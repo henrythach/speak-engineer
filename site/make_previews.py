@@ -3,13 +3,14 @@
     pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium
     python site/make_previews.py debounce circuit-breaker   # -> site/_previews/<id>.png
     python site/make_previews.py                            # every word
+    python site/make_previews.py --cache <folder>           # every word, but draws only those that are not in the folder yet
 
 A preview is a still picture. It shows the illustration as people with reduced motion see it, unless parts that take turns
 would then lie on top of each other. In that case it shows the clearest moment of the animation (HOLD).
 Chats shrink it to about 360 px wide. That is why the drawing gets nearly all the room and the definition
 is left out: chats print it as text above or below the picture.
 """
-import argparse, base64, concurrent.futures, html, os, re, sys
+import argparse, base64, concurrent.futures, hashlib, html, importlib.metadata, inspect, os, re, shutil, sys
 
 from playwright.sync_api import sync_playwright
 
@@ -119,6 +120,18 @@ def body(word):
             f'{f"<p>{html.escape(extra)}</p>" if extra else ""}</div><svg class="logo" viewBox="0 0 64 64">{logo.mark("#1d4ed8")}</svg></div>')
 
 
+def fingerprints(words):
+    """A name for every picture that changes when anything it is drawn from does: {word id: name}."""
+    same = [css(), HOLD, inspect.getsource(draw), importlib.metadata.version("playwright")]  # playwright stands for the browser it brings
+    start = hashlib.sha256("\0".join(same).encode())
+    out = {}
+    for w in words:
+        h = start.copy()
+        h.update(f"{body(w)}\0{AT.get(w['id'])}".encode())
+        out[w["id"]] = h.hexdigest()[:20]
+    return out
+
+
 def draw(job):
     words, out = job
     held = {}
@@ -140,6 +153,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ids", nargs="*", help="word ids (default: all)")
     ap.add_argument("--out", default=os.path.join(HERE, "_previews"))
+    ap.add_argument("--cache", default="", help="folder that keeps the pictures between runs")
     a = ap.parse_args()
     words = {w["id"]: w for w in make_site.load()[1]}
     unknown = set(a.ids) - set(words)
@@ -147,12 +161,25 @@ def main():
     assert set(AT) <= set(words), f"in AT but not in the deck: {sorted(set(AT) - set(words))}"
     os.makedirs(a.out, exist_ok=True)
     todo = [words[i] for i in a.ids or words]
-    held = {}
+    held, every = {}, todo
+    if a.cache:
+        os.makedirs(a.cache, exist_ok=True)
+        name = fingerprints(todo)
+        kept = set(os.listdir(a.cache))
+        todo = [w for w in every if f"{name[w['id']]}.png" not in kept]
+        for w in every:
+            if f"{name[w['id']]}.png" in kept:
+                shutil.copy(os.path.join(a.cache, f"{name[w['id']]}.png"), os.path.join(a.out, f"{w['id']}.png"))
     with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
         for h in pool.map(draw, [(todo[k::JOBS], a.out) for k in range(JOBS) if todo[k::JOBS]]):
             held |= h
+    if a.cache:  # only pictures that passed get here
+        for w in todo:
+            shutil.copy(os.path.join(a.out, f"{w['id']}.png"), os.path.join(a.cache, f"{name[w['id']]}.png"))
+        for old in kept - {f"{n}.png" for n in name.values()}:
+            os.remove(os.path.join(a.cache, old))
     moved = sorted(f"{i} ({t / 1000:.1f} s)" for i, t in held.items() if t is not None)
-    print(f"{a.out}: {len(held)} previews, {len(moved)} of them stopped at a clearer moment: {', '.join(moved)}")
+    print(f"{a.out}: {len(every)} previews, {len(todo)} of them drawn now, {len(moved)} of those stopped at a clearer moment: {', '.join(moved)}")
 
 
 if __name__ == "__main__":

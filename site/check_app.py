@@ -6,7 +6,7 @@
 Serves the site the way GitHub Pages does (browsers may keep every file for 10 minutes), publishes a new version
 half way, and cuts the connection. The browser is told that it was opened from the home screen.
 """
-import argparse, hashlib, http.server, os, shutil, subprocess, sys, tempfile, threading
+import argparse, concurrent.futures, hashlib, http.server, os, shutil, subprocess, sys, tempfile, threading
 
 from playwright.sync_api import Error, sync_playwright
 
@@ -166,7 +166,8 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     bad = 0
     with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
-        old, new = build(tmp, "old"), build(tmp, "new", change=True)
+        with concurrent.futures.ThreadPoolExecutor() as both:
+            old, new = both.map(lambda b: build(tmp, *b), [("old",), ("new", True)])
         for engine in a.browsers:
             browser = getattr(p, engine).launch()
             try:

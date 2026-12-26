@@ -38,7 +38,7 @@ The build also writes `words.json` (all text), `art/<topic>.json` (illustrations
 - **The pictures** (`previews/debounce.png`) are drawn when the site is deployed, not by `make_site.py`. They show the illustration without motion. When that puts words on top of each other, the script picks a clearer moment by itself; `AT` in `make_previews.py` sets the moment by hand. After adding or changing words, draw theirs and look at them:
 
 ```bash
-python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute
+python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute, and with --cache <folder> only the changed ones are drawn
 ```
 
 Chats keep a preview for a while after they first see a link, so a changed picture shows up later there.
@@ -81,7 +81,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, and the words inside each topic too, so a new topic or word needs no setup. The deck keeps the order of the files.
 
-`.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly.
+`.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly. When a push releases a new deck, the same run waits for `release.yml` to publish it, so one push is one deploy.
 
 ```bash
 python site/make_site.py                      # -> site/_site/ (download button links to Releases)
@@ -116,6 +116,11 @@ python site/check.py --against origin/main --browsers chromium   # when WebKit i
 - **Rules** fail the check: something is tilted, runs off the screen, scrolls sideways or lies on top of a button, an open word does not fill the screen, the toolbar jumps during a search, a file is missing, or a script breaks.
 - **Pictures** never fail it. `site/_check/report.html` shows each screen that looks different, before and after, with a red box around the change. `report.png` is the same as one picture. If a screen is listed that you did not mean to change, that is the bug.
 
-`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari. The report is attached to the run. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari. The report is attached to the run, under `report`. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+
+The workflow is built to answer in under two minutes:
+
+- **Several computers each open a part of the screens** (`--shard 2/8`), and one more puts the results together (`--merge`). It fails when a screen was never opened. WebKit needs the most computers: it keeps the processor busy all the time. When the check gets slow, add a part in the workflow. The log shows the seconds of every screen, and `cost` in `check.py` is what divides them.
+- **What stays the same is kept between runs**: the browsers, the pictures of the site as it is on `main` (`--keep`), and the link previews. The workflow also runs on `main` after a merge, to have them ready. Anything missing is made on the spot, so a first run takes about a minute longer and gives the same answer.
 
 A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.

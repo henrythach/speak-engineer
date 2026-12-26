@@ -70,7 +70,7 @@ def hidden_parts(words):
 
 
 if __name__ == "__main__":
-    words = [w for f in sorted(glob.glob("words/*.yaml")) for w in yaml.safe_load(open(f, encoding="utf-8"))["words"]]
+    words = [w for f in sorted(glob.glob("words/*.yaml")) for w in yaml.load(open(f, encoding="utf-8"), getattr(yaml, "CSafeLoader", yaml.SafeLoader))["words"]]
     if sys.argv[1:]:
         words = [w for w in words if w["id"] in sys.argv[1:]]
     with ProcessPoolExecutor(4) as pool:
