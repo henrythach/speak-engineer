@@ -95,7 +95,7 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
 - An edge can take its own `anim`, for lines that come and go with their node. Leave at least 22 px between boxes so the arrow shows.
 - `keys: {frames: [[pct, dx, dy, opacity, sx, sy], ...]}` moves an element by hand; `fadein` / `fadeout` take `fade` (percent) for a slow blend; `morph` turns `from` polygons into `to` polygons with the same number of corners.
 - The question side blanks out the card's own word in the picture and the scenario (`hide_pattern` in `art.py`). `show_term: true` in a recipe turns that off for one card. `hide: ["apex", "subdomain"]` blanks more words. Use it when the labels are parts of the answer, as on most "X vs Y" cards. A drawing can give the answer away too: no runway on the "runway" card.
-- `dot: true` on an `arrow`, `line` or `path` sends a small dot along it. Use it to show a direction, never a blinking arrow.
+- `dot: true` on an `arrow`, `line` or `path` sends a small dot along it. Use it to show a direction, never a blinking arrow. Leave it off a pointer from a label to the thing it names: it adds nothing there. A typed field gets a blinking text cursor instead (`combobox`).
 - Curved arrows: add `head: true` to a `path`. Write such a path with `M L Q C S` only; `H`, `V` and `Z` are ignored when the arrowhead is aimed.
 - Text in a `scene` is Inter. `font: heading` draws it in Bricolage Grotesque, for cards about type.
 - `{p: gradient, stops: [[0, "#000000"], [100, "#ffffff", 0.5]], dir: y}` is a smooth blend (percent, color, opacity). Don't build one from strips: the seams show.
