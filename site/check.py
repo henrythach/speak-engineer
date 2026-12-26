@@ -369,7 +369,8 @@ def first_screen(page, size):
     page.wait_for_timeout(300)
     if page.evaluate("window.shown") != "with its fonts":
         yield "the page appears before its fonts are there"
-    before = look_at()
+    card = "document.querySelector('#l-list .it[aria-current]')?.getBoundingClientRect().top"
+    before, was = look_at(), page.evaluate(card)
     page.unroute(re.compile(r"\.(js|json|svg)$"), late)
     page.reload()
     settle(page)
@@ -379,7 +380,7 @@ def first_screen(page, size):
         os.makedirs(os.path.join(HERE, "_check"), exist_ok=True)
         name = os.path.join(HERE, "_check", re.sub(r"[^a-z0-9]+", "-", f"first {size} {page.url.split('/', 3)[3]}".lower()))
         before.save(name + "-1.png"), after.save(name + "-2.png")
-        yield f"the first screen changes while it loads, inside {box} of {after.size}"
+        yield f"the first screen changes while it loads, inside {box} of {after.size}" + (f". The open word's card was at {was:.2f}px and is at {page.evaluate(card):.2f}px" if was else "")
     jumps = page.evaluate("window.jumps")
     if jumps:
         yield f"something moves while the page loads: {jumps[:3]}"

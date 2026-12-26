@@ -88,7 +88,8 @@
     if (beside) {
       list.innerHTML = later.splice(0).map(section).join(""); watch(list); finish();
       const off = () => card().getBoundingClientRect().top - y; scrollBy(0, Math.ceil(off()));
-      if (off() > 0) { list.style.paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) + 1 + "px"; scrollBy(0, 1); }  // at the very end of the page
+      const short = Math.ceil(off());  // at the very end of the page, which browsers round in different ways, there can be a pixel or two too little to scroll
+      if (short > 0) { list.style.paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) + short + 1 + "px"; scrollBy(0, short); }
       if (off() > -1 && off() < 0) list.style.paddingTop = -off() + "px";  // a page scrolls by whole pixels, and letters show the rest
       if (view !== "words") inSight(items).forEach(i => fill(i));
     } else {
