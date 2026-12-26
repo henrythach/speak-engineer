@@ -1,6 +1,6 @@
 name: Check site layout
 
-# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine).
+# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
 # Fails on a broken layout rule. The report shows, before and after, every screen the pull request changes.
 #
 # Built to answer quickly: several computers each open a part of the screens, and what stays the same between runs is kept
@@ -45,6 +45,7 @@ jobs:
           - { browser: chromium, part: 1/3 }
           - { browser: chromium, part: 2/3 }
           - { browser: chromium, part: 3/3 }
+          - { browser: firefox, part: 1/1 }  # only the screens about keys
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
@@ -106,7 +107,7 @@ jobs:
         run: |
           jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100"
           for _ in $(seq 150); do
-            left="$(gh api "$jobs" --jq '[.jobs[] | select(.name | test("^(webkit|chromium) ")) | select(.status != "completed" and ([.steps[]? | select(.name == "Hand in the results" and .status == "completed")] | length) == 0)] | length')" || left="?"
+            left="$(gh api "$jobs" --jq '[.jobs[] | select(.name | test("^(webkit|chromium|firefox) ")) | select(.status != "completed" and ([.steps[]? | select(.name == "Hand in the results" and .status == "completed")] | length) == 0)] | length')" || left="?"
             if [[ "$left" == 0 ]]; then break; fi
             sleep 5
           done

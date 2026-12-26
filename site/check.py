@@ -1,6 +1,6 @@
 """Check the site's layout at phone, tablet and desktop size, and photograph every screen.
 
-    pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit
+    pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
     python site/check.py                            # rules only, plus pictures of every screen
     python site/check.py --against origin/main      # also shows which screens look different from main
     python site/check.py --shard 2/7                # a seventh of it, for one of seven computers; then, with all their results:
@@ -24,12 +24,13 @@ ROOT = os.path.dirname(HERE)
 SIZES = {
     "Phone": {"webkit": "iPhone 15", "chromium": "Pixel 7"},
     "Tablet": {"webkit": "iPad (gen 7) landscape", "chromium": "iPad (gen 7) landscape"},
-    "Desktop": {"webkit": "Desktop Safari", "chromium": "Desktop Chrome"},
+    "Desktop": {"webkit": "Desktop Safari", "chromium": "Desktop Chrome", "firefox": "Desktop Firefox"},
 }
 DESKTOP = {"width": 1440, "height": 900}
 
+NAMES = {"firefox": "Firefox", "webkit": "Safari", "chromium": "Chrome"}
 # How many screens to open at the same time. Chrome mostly waits, while WebKit keeps a processor core busy.
-WORKERS = {"webkit": os.cpu_count(), "chromium": 3 * os.cpu_count()}
+WORKERS = {"webkit": os.cpu_count(), "firefox": os.cpu_count(), "chromium": 3 * os.cpu_count()}
 CLEAR = .02  # a picture with more than this part changed really is different: what the browser draws differently by chance is smaller
 MOST = 4  # one mistake can break a rule for everything on a screen, so list only the first few
 
@@ -145,6 +146,90 @@ def one_result(page, size):
     page.keyboard.press("Enter")
     settle(page)
     yield from word(page, size)
+
+
+def keys(page, start, steps):
+    """Presses keys one after another. Each step is (key, where the cursor should be): a word whose card has it and is open beside the list, "search", or "" for nowhere."""
+    if start:
+        page.locator("#l-q").press_sequentially(start, delay=30)
+        page.wait_for_function("q => document.querySelector('#l-list section').dataset.k === 'found' && document.querySelector('#l-q').value === q", arg=start)
+        settle(page)
+    for key, want in steps:
+        page.keyboard.press(key)
+        page.wait_for_timeout(250)
+        settle(page)
+        at, opened, seen = page.evaluate("""() => { const a = document.activeElement, c = a.closest(".it"), r = c?.getBoundingClientRect();
+          return [c ? c.dataset.id : a.id === "l-q" ? "search" : "", document.querySelector("#l-pane").dataset.id, !r || r.top >= document.querySelector("#l-tools").offsetHeight && r.bottom <= innerHeight]; }""")
+        if at != want or want not in ("search", "") and (opened != want or not seen):
+            yield f"{key} leads to “{at}” with “{opened}” open{'' if seen else ', out of sight'}, and not to “{want}”"
+            return
+
+
+def card_keys(page, size):
+    """Down goes from the search to the cards. There the arrows, or H J K L, move by position and open each card. /, Escape or Up from the first row goes back."""
+    yield from keys(page, "index", [
+        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "covering-index"), ("ArrowDown", "partial-index"), ("ArrowUp", "covering-index"),
+        ("h", "composite-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "covering-index"), ("/", "search"),
+        ("Enter", "database-index"), ("ArrowUp", "search"), ("ArrowDown", "database-index")])
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(300)
+    if page.evaluate("document.querySelector('#l-pane').dataset.id") != "database-index":
+        yield "Tab opens a word, and it should only move on to the next link"
+    page.locator("#l-q").focus()
+    page.keyboard.type("jk")
+    if page.locator("#l-q").input_value() != "indexjk":
+        yield "H, J, K and L do not type in the search box"
+    page.fill("#l-q", "index")
+    page.wait_for_function("document.querySelectorAll('#l-list .it').length === 5")
+    yield from keys(page, "", [("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity")])
+
+
+def escape(page, size):
+    """Escape takes one step at a time: from a card to the search, then it clears it, then it leaves the box."""
+    first = page.evaluate("document.querySelector('#l-list .it').dataset.id")
+    yield from keys(page, "index", [("ArrowDown", "database-index"), ("Escape", "search")])
+    if page.locator("#l-q").input_value() != "index":
+        yield "Escape on a card clears the search"
+    yield from keys(page, "", [("Escape", "search")])
+    if page.locator("#l-q").input_value() or page.evaluate("document.body.classList.contains('searching')"):
+        yield "Escape in the search box does not clear it"
+    yield from keys(page, "", [("Escape", "")])
+    page.reload()
+    settle(page)
+    yield from keys(page, "", [("/", "search"), ("Escape", first), ("Escape", ""), ("j", "")])
+
+
+def long_way(page, size):
+    """The arrows go on through the topics, and Back returns to the list in one step."""
+    first = page.locator("#l-list .it").nth(1)
+    first.click()
+    seen = []
+    for _ in range(24):
+        page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(40)
+        seen.append(page.evaluate("(c => { const r = c?.getBoundingClientRect(); return r && r.top >= document.querySelector('#l-tools').offsetHeight && r.bottom <= innerHeight ? c.dataset.id : ''; })(document.activeElement.closest('.it'))"))
+    if len(set(seen)) < 24 or "" in seen:
+        yield f"24 times Down does not show 24 different cards: {seen}"
+    settle(page)
+    page.go_back()
+    page.wait_for_timeout(300)
+    if page.evaluate("location.pathname") != "/words/":
+        yield f"Back after the arrows leads to {page.evaluate('location.pathname')} and not to the list"
+    page.go_forward()
+    page.wait_for_timeout(300)
+    settle(page)
+
+
+def misspelled(page, size):
+    """A slip still finds the word, and says so. What is spelled right is left alone."""
+    for typed, meant in {"debounse": "debounce", "race conditon": "race condition", "back pressure": "backpressure", "rubberduck": "rubber duck debugging", "retry": "", "slow query": "", "xyzzyq": ""}.items():
+        got = page.evaluate("async t => { window.all ||= (await (await fetch(document.querySelector('link[rel=preload][href*=words]').href)).json()).words; return guess(window.all, t); }", typed)
+        if got != meant:
+            yield f"“{typed}” is read as “{got}” and not as “{meant}”"
+    page.fill("#l-q", "debounse")
+    page.wait_for_function("document.querySelector('#l-list h2').textContent.includes('“debounce”')")
+    if page.locator("#l-list .it").first.get_attribute("data-id") != "debounce":
+        yield "the search for debounse does not find debounce"
 
 
 def landed(page):
@@ -589,6 +674,7 @@ def new_words(page, size):
 
 
 # name: (address, what to do there, options). Add a screen here when the site gets one.
+# Browsers differ most in what keys do, so the screens about keys also run in Firefox ("firefox": True).
 SCREENS = {
     "A word": ("words/debounce/", word, {}),
     "A word, dark": ("words/debounce/", word, {"dark": True}),
@@ -624,6 +710,11 @@ SCREENS = {
     "Library, searching": ("words/", search, {}),
     "Library, search cleared": ("words/", cleared, {}),
     "Library, one result": ("words/", one_result, {}),
+    "Library, a misspelled search": ("words/", misspelled, {}),
+    "Library, card keys": ("words/", card_keys, {"only": "Desktop", "firefox": True}),
+    "Library, card keys, dark": ("words/", card_keys, {"only": "Desktop", "dark": True}),
+    "Library, Escape": ("words/", escape, {"only": "Desktop", "firefox": True}),
+    "Library, arrows through the topics": ("words/", long_way, {"only": "Desktop", "firefox": True}),
     "Library, far down": ("words/", far_down, {}),
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
@@ -647,7 +738,7 @@ def settle(page):
     """Waits until fonts and the pictures on screen are there, and everything that moves once has finished moving."""
     page.wait_for_function("""() => document.fonts.status === "loaded" && (!document.querySelector("#l-list") || document.querySelector("#l-list:not([aria-busy]) .it")) && !document.querySelector(".hero:not(.ready), .settling")
       && [...document.querySelectorAll("[data-art]")].every(p => { const r = p.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || p.closest("[inert]") || p.firstChild; })
-      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""", polling=100)  # on every frame it would slow down what it waits for
+      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""")  # asked on every frame. Asked by the clock, WebKit on a busy computer says that a movement is over before it has drawn its end
     page.wait_for_timeout(150)
 
 
@@ -853,16 +944,17 @@ def unpack(result):
 
 def every_job(browsers):
     return [(engine, size, screen) for engine in browsers for size in SIZES for screen in SCREENS
-            if SCREENS[screen][2].get("skip") != size and SCREENS[screen][2].get("only", size) == size]
+            if SCREENS[screen][2].get("skip") != size and SCREENS[screen][2].get("only", size) == size
+            and (engine != "firefox" or size == "Desktop" and SCREENS[screen][2].get("firefox"))]
 
 
-ORDER = lambda job: every_job(["webkit", "chromium"]).index(job)
+ORDER = lambda job: every_job(NAMES).index(job)
 
 
 def visit_all(a, which, count):
     """Opens the screens of this shard: {(engine, size, screen): (picture or None, rules it breaks, old picture or None)}."""
     jobs = share(every_job(a.browsers), which, count)
-    show = lambda engine, size: len(a.browsers) == 1 and count == 1 or shown(engine, size)
+    show = lambda engine, size: len(a.browsers) == 1 and not a.shard or shown(engine, size)
     if a.keep:
         os.makedirs(a.keep, exist_ok=True)
     start = time.time()
@@ -891,12 +983,12 @@ def visit_all(a, which, count):
 
 def shown(engine, size):
     """One set of pictures for the report: phone and tablet as Safari draws them, desktop as Chrome does."""
-    return (engine == "chromium") == (size == "Desktop")
+    return engine == ("chromium" if size == "Desktop" else "webkit")
 
 
 def cost(engine, size, screen):
     """About how much work a screen is, to give every computer as much to do. Measured on GitHub; a wrong guess only costs time."""
-    slow = {links: 3, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2}
+    slow = {links: 3, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
     return slow.get(SCREENS[screen][1], 1) * (2 if shown(engine, size) else 1)  # these are opened again when they look different
 
 
@@ -913,14 +1005,14 @@ def share(jobs, which, count):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
-    ap.add_argument("--browsers", nargs="+", default=["webkit", "chromium"], choices=["webkit", "chromium"])
+    ap.add_argument("--browsers", nargs="+", default=list(NAMES), choices=list(NAMES))
     ap.add_argument("--out", default=os.path.join(HERE, "_check"))
-    ap.add_argument("--shard", default="1/1", help="which part of the screens to open, such as 2/7. Leaves its results in --out for --merge")
+    ap.add_argument("--shard", default="", help="which part of the screens to open, such as 2/7. Leaves its results in --out for --merge")
     ap.add_argument("--merge", default="", help="opens nothing: makes the report from the results of every shard, somewhere in this folder")
     ap.add_argument("--keep", default="", help="folder for the pictures of the old site, so that a next run with the same old site need not take them again")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    which, count = map(int, a.shard.split("/"))
+    which, count = map(int, (a.shard or "1/1").split("/"))
 
     if a.merge:
         results = {}
@@ -931,23 +1023,23 @@ def main():
             results = dict(zip(results, pool.map(unpack, results.values())))
     else:
         results = visit_all(a, which, count)
-        if count > 1:
+        if a.shard:
             with open(os.path.join(a.out, f"{a.browsers[0]}-{which}.part"), "wb") as f:
                 pickle.dump({job: pack(result) for job, result in results.items()}, f)
 
     faults, shots = [], {}
     for (engine, size, screen), (shot, wrong, before) in sorted(results.items(), key=lambda r: ORDER(r[0])):
-        where = f"{screen}, {size.lower()}, {'Safari' if engine == 'webkit' else 'Chrome'}"
+        where = f"{screen}, {size.lower()}, {NAMES[engine]}"
         wrong = wrong[:MOST] + ([f"and {len(wrong) - MOST} more"] if len(wrong) > MOST else [])
         faults += [(where, wrong)] if wrong else []
         if wrong or not a.merge:
             print("FAIL" if wrong else "ok  ", where, *(f"\n       {w}" for w in wrong), flush=True)
         if shot:
             shots[screen, size] = shot, before
-    if count > 1:
+    if a.shard:
         sys.exit(bool(faults))
     if a.merge:  # a computer that never finished must not look like a pass
-        missing = [k for k in every_job(["webkit", "chromium"]) if k not in results]
+        missing = [k for k in every_job(NAMES) if k not in results]
         faults += [(", ".join(k), ["was not checked"]) for k in missing]
     path = os.path.join(a.out, "report.html")
     page_html, diffs = report(shots, faults, a.against or a.merge)

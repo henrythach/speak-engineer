@@ -39,3 +39,60 @@ const search = (words, q, max = 80) => {
   const top = out[0]?.[0] || 0;
   return out.filter(x => x[0] > top * .18).slice(0, max).map(x => x[1]);
 };
+
+/* ---------- misspellings ---------- */
+/* How many slips (a letter missing, extra, wrong, or two swapped) turn a into b. Anything over max comes back as 9. */
+const slips = (a, b, max) => {
+  if (Math.abs(a.length - b.length) > max) return 9;
+  let older, old = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i]; let least = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(old[j] + 1, row[j - 1] + 1, old[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], older[j - 2] + 1);
+      least = Math.min(least, row[j]);
+    }
+    if (least > max) return 9;
+    older = old; old = row;
+  }
+  return old[b.length] > max ? 9 : old[b.length];
+};
+const allowed = t => t.length < 4 ? 0 : t.length < 8 ? 1 : 2;
+const bare = s => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, "");
+/* Every word the library uses, with 0 for a word in a title and .3 for one that is only in the text. */
+let known = null;
+const learn = words => {
+  known = new Map();
+  for (const w of words) for (const [k, n] of [["term", 0], ["def", .3], ["long", .3], ["scen", .3]])
+    for (const t of plain(w[k] || "").toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
+};
+/* What you probably meant, or "" when what you typed can be found as it is. A word the library knows is never "corrected". */
+const guess = (words, q) => {
+  q = q.trim().toLowerCase(); const b = bare(q); if (b.length < 4) return "";
+  if (words.some(w => w.term.toLowerCase().includes(q))) return "";
+  todo ||= [...words]; indexUntil(Infinity); if (!known) learn(words);
+  const strange = t => t.length > 3 && /^[a-z]+$/.test(t) && !df[stem(t)], ts = tokens(q);
+  /* The title written with other spaces: "back pressure", "rubberduck". */
+  const glued = words.find(w => bare(w.term) === b) || ts.length === 1 && strange(ts[0]) && words.find(w => bare(w.term).startsWith(b));
+  if (glued) return glued.term;
+  if (!ts.some(strange)) return "";
+  /* The whole title with a slip or two. */
+  let best = 9, title = "";
+  for (const w of words) { const t = bare(w.term), d = slips(b, t, allowed(b)) + (t[0] === b[0] ? 0 : .5) + w.term.length / 1e3; if (d < best) { best = d; title = w.term; } }
+  if (best < 9) return title;
+  /* Otherwise word by word. The last one may be half typed. */
+  let changed = false;
+  const fixed = q.replace(/[a-z]+/g, (t, at) => {
+    if (!strange(t)) return t;
+    const max = allowed(t), last = at + t.length === q.length; let low = 9, to = t;
+    for (const [k, n] of known) {
+      const p = n + (k[0] === t[0] ? 0 : .5);
+      let d = slips(t, k, max) + p + Math.abs(k.length - t.length) * .35;
+      if (last && k.length > t.length) d = Math.min(d, k.startsWith(t) ? p + .3 : t.length > 4 ? slips(t, k.slice(0, t.length), 1) + p + .4 : 9);
+      if (d < low) { low = d; to = k; }
+    }
+    if (low < 9 && to !== t) changed = true;
+    return low < 9 ? to : t;
+  });
+  return changed ? fixed : "";
+};

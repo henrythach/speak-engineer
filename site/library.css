@@ -80,6 +80,8 @@
 [data-view=both] .it .pic{grid-row:1/3;align-self:start}
 [data-view=both] .it b{padding-top:2px;font-size:17px;line-height:1.2}[data-view=both] .it span{font-size:14px;line-height:1.4}
 [data-view=both] .it[aria-current]{background:var(--tint)}
+/* The card the arrow keys move from. */
+[data-view] .it:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:7px}[data-view=pictures] .it:focus-visible{outline-offset:4px}[data-view=pictures] .it[aria-current]:focus-visible .pic{outline:none}
 
 /* pictures: a wall, in rows so the order still reads left to right */
 [data-view=pictures] .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:18px 14px}
@@ -212,3 +214,5 @@
   [data-view=pictures] .items{grid-template-columns:1fr 1fr;gap:12px 8px}
   [data-view=words] .items{columns:2;column-gap:8px}[data-view=words] .it{padding:9px 6px;font-size:15px;overflow-wrap:break-word}
 }
+/* After a misspelling the box still shows what you typed, so on a phone the heading gets the room. */
+@media (max-width:860px){.searching .hd span{display:none}}
