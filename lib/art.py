@@ -351,6 +351,19 @@ def edge_order(edges):
     return {id(e): [level(e)] for e in live}
 
 
+def cylinder(x, y, w, h, fl, stroke, cls=""):
+    return f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fl}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fl}" stroke="{stroke}" stroke-width="2"/></g>'
+
+
+DEVICES = ("server", "laptop", "mobile", "tablet", "browser")
+
+
+def tower(x, w, h):
+    """Where a server stands in its space: a tower is narrower than the space, and in the middle of it."""
+    tw = min(w, h * .62)
+    return x + (w - tw) / 2, tw
+
+
 def flow(r, cx):
     """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards."""
     nodes = {n["id"]: n for n in r["nodes"]}
@@ -372,7 +385,8 @@ def flow(r, cx):
         dx, dy = tx_ - cx_, ty_ - cy_
         if dx == 0 and dy == 0:
             return cx_, cy_
-        sx = (n["w"] / 2) / abs(dx) if dx else 1e9
+        w = tower(n["x"], n["w"], n["h"])[1] if n.get("shape") == "server" else n["w"]
+        sx = (w / 2) / abs(dx) if dx else 1e9
         sy = (n["h"] / 2) / abs(dy) if dy else 1e9
         k = min(sx, sy)
         return cx_ + dx * k, cy_ + dy * k
@@ -451,7 +465,7 @@ def flow(r, cx):
             cls = ""
         x, y, w, h = n["x"], n["y"], n["w"], n["h"]
         if shape == "db":
-            s.append(f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/></g>')
+            s.append(cylinder(x, y, w, h, fill(st), stroke, cls))
         elif shape == "circle":
             s.append(f'<circle{cls} cx="{x + w / 2}" cy="{y + h / 2}" r="{min(w, h) / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
         elif shape == "pill":
@@ -463,6 +477,9 @@ def flow(r, cx):
             col = "ink" if st == "white" else st
             for j in range(many):
                 s.append(prim({"p": "person", "x": x + w / 2 + (j - (many - 1) / 2) * 21 * k, "y": y + 8 * k, "s": k, "tone": n.get("stroke", col)}, cx, L))
+        elif shape in DEVICES:  # drawn as itself, with its label below
+            col = n.get("stroke", "ink" if st == "white" else st)
+            s.append(f'<g{cls}>{prim({"p": shape, "x": x, "y": y, "w": w, "h": h, "tone": col, "fill": st}, cx, L)}</g>')
         else:
             dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
@@ -471,19 +488,23 @@ def flow(r, cx):
         fs = n.get("size", 11)
         masked = blank("\n".join(lines)).split("\n")
         mid = y + h / 2 + (6 if shape == "db" and len(lines) > 1 else 0)  # below a database's lid
-        if shape == "person":
+        below = shape == "person" or shape in DEVICES
+        if below:
             tc, mid = tone(col), y + h + fs - 1 + (len(lines) - 1) / 2 * (fs + 2)
+            if n.get("label_at") == "top":  # when an arrow leaves from the bottom
+                mid = y - 10 - (len(lines) - 1) / 2 * (fs + 2)
         for j, ln in enumerate(lines):
             yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
             s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
         if n.get("sub"):
-            s.append(text(x + w / 2, y + h + 13, n["sub"], 9, MUTED, 500, "middle"))
+            s.append(text(x + w / 2, y + h + 13 + (len(lines) * (fs + 2) if below else 0), n["sub"], 9, MUTED, 500, "middle"))
         if whole:
             s.append("</g>")
         if n.get("keep"):
             s[first:] = [keep_colors("".join(s[first:]))]
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
+    s += [prim(el, cx, L) for el in r.get("els", [])]  # scene elements on top, such as a lock on a server
     return H, "".join(s)
 
 
@@ -779,10 +800,33 @@ def prim(el, cx, L):
         out = (f'<g{ca}><circle cx="{n(x)}" cy="{n(y)}" r="{n(7 * k)}" fill="none" stroke="{col}" stroke-width="{sw}"/>'
                f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{n(hands[0][0])} {n(hands[0][1])} M{X(0)} {Y(13)} L{n(hands[1][0])} {n(hands[1][1])}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
         cls = ""
-    elif p == "server":
-        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>'
-               + "".join(f'<line x1="{x + 6}" y1="{y + (k + 1) * h / 4}" x2="{x + w - 6}" y2="{y + (k + 1) * h / 4}" stroke="{LINE}" stroke-width="1.5"/><circle cx="{x + w - 10}" cy="{y + (k + .5) * h / 4 + 1}" r="2" fill="{ACCENT}"/>' for k in range(3)) + "</g>")
+    elif p == "server":  # a tower: two drive slots, a light, and air vents
+        x, w = tower(x, w, h)
+        sw, lit = max(1.3, min(2.4, h * .037)), col if el.get("tone") in ("red", "muted") else ACCENT
+        out = (f'<g{ca}><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h * .065:.1f}" fill="{fl}" stroke="{col}" stroke-width="2"/>'
+               + "".join(f'<rect x="{x + w * .18:.1f}" y="{y + h * k:.1f}" width="{w * .64:.1f}" height="{h * .13:.1f}" rx="1" fill="{fl}" stroke="{col}" stroke-width="{sw:.1f}"/>' for k in (.12, .31))
+               + f'<circle cx="{x + w / 2:.1f}" cy="{y + h * .58:.1f}" r="{max(2, h * .06):.1f}" fill="{lit}"/>'
+               + "".join(f'<line x1="{x + w * .24:.1f}" y1="{y + h * k:.1f}" x2="{x + w * .76:.1f}" y2="{y + h * k:.1f}" stroke="{col}" stroke-width="{sw:.1f}" stroke-linecap="round"/>' for k in (.74, .82, .9)) + "</g>")
         cls = ""
+    elif p == "laptop":  # the screen, and a wider base under it; (x, y, w, h) holds both
+        b, i = max(4, h * .13), w * .11
+        out = (f'<g{ca}><rect x="{x + i:.1f}" y="{y}" width="{w - 2 * i:.1f}" height="{h - b:.1f}" rx="4" fill="{fl}" stroke="{col}" stroke-width="2"/>'
+               f'<path d="M{x} {y + h - b:.1f} L{x + w} {y + h - b:.1f} L{x + w - b:.1f} {y + h} L{x + b:.1f} {y + h} Z" fill="{col}" stroke="{col}" stroke-width="2" stroke-linejoin="round"/></g>')
+        cls = ""
+    elif p in ("mobile", "tablet"):  # small devices; `phone` is the big one that holds a screen design
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{min(w, h) * .16:.1f}" fill="{fl}" stroke="{col}" stroke-width="2"/>'
+               + (f'<line x1="{x + w * .36:.1f}" y1="{y + h - 5:.1f}" x2="{x + w * .64:.1f}" y2="{y + h - 5:.1f}" stroke="{col}" stroke-width="2" stroke-linecap="round"/>' if p == "mobile" else
+                  f'<circle cx="{x + w / 2}" cy="{y + h - 5:.1f}" r="1.8" fill="{col}"/>') + "</g>")
+        cls = ""
+    elif p == "browser":  # a small browser window, for a browser as a thing; `window` is the big one with a page in it
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="5" fill="{fl}" stroke="{col}" stroke-width="2"/>'
+               f'<line x1="{x}" y1="{y + 11}" x2="{x + w}" y2="{y + 11}" stroke="{col}" stroke-width="1.5"/>'
+               + "".join(f'<circle cx="{x + 7 + 6 * k}" cy="{y + 5.8}" r="1.8" fill="{LINE}"/>' for k in range(3))
+               + "".join(f'<line x1="{x + 8}" y1="{y + 19 + 7 * k}" x2="{x + w * f:.1f}" y2="{y + 19 + 7 * k}" stroke="{LINE}" stroke-width="2.5" stroke-linecap="round"/>' for k, f in enumerate((.8, .55)[:max(0, int((h - 14) / 8))])) + "</g>")
+        cls = ""
+    elif p == "db":  # a database, with its label inside
+        out = cylinder(x, y, w, h, fl, col, ca) + (text(x + w / 2, y + h / 2 + 7, lab, el.get("size", 11), INK, 600, "middle") if lab else "")
+        lab = cls = ""
     elif p == "cloud":
         out = f'<path{ca} d="{cloud_path(x, y, el.get("w", 62), el.get("h", 42))}" fill="#fff" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>'
         cls = ""
