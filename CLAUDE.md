@@ -24,7 +24,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `python site/make_site.py` builds `site/_site/` from the deck; see `site/README.md`. |
 | `site/links.yaml` | How words are linked on the site (easily confused, opposite, similar, part of). Add the pairs of a new word here; the rest of its `related` shows under "Goes with". The deck does not use it. |
-| `site/phrases/` | What people type when they can't think of a word's name. Only search reads them. One file per topic, named like the one in `words/`: a new word there needs 3 to 8 phrases, or the build fails. Rules in `site/README.md`. |
+| `site/phrases/` | What people type when they can't think of a word's name. Only search reads them. One file per topic, named like the one in `words/`: a new word there needs phrases and loose words, or the build fails. Rules in `site/README.md`. |
 | `site/make_previews.py` | Draws the link-preview picture of every word. The Pages workflow runs it. |
 | `site/logo.py` | The logo. After changing it, run `python site/make_icons.py` and commit the icons. |
 | `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |

@@ -22,33 +22,37 @@ const indexUntil = end => {
 };
 const buildIndex = (words, done) => { todo ||= [...words]; indexUntil(performance.now() + 6); if (todo.length) idle(() => buildIndex(words, done)); else done(); };
 /* ---------- search phrases: ways to say a word when you can't think of its name (site/phrases) ----------
-   They arrive after the page is ready, so search has to work without them too. heard lists, for each word stem, the phrases it is in. */
+   They arrive after the page is ready, so search has to work without them too. heard lists, for each word stem, the phrases it is in,
+   and the words that have it anywhere: in a phrase, or among the loose words after the |. */
 let heard = null;
+const BEST = 1.5, LOOSE = 2, MORE = 1.2;  // how much a phrase, a loose word, and each further typed word that fits count, tuned with searches by someone who had not seen the phrases
 const hear = (words, phrases, done) => {
   const map = new Map(), left = words.filter(w => phrases[w.id]);
   const some = () => {
     const end = performance.now() + 6;
     while (left.length && performance.now() < end) {
-      const w = left.pop(); w.say = phrases[w.id];
-      for (const text of w.say.split(";")) {
-        const ts = new Set(terms(text)), p = { w, n: ts.size };
-        for (const t of ts) if (map.has(t)) map.get(t).push(p); else map.set(t, [p]);
-      }
+      const w = left.pop(), add = (ts, p) => { for (const t of ts) if (map.has(t)) map.get(t).push(p); else map.set(t, [p]); };
+      w.say = phrases[w.id]; add(new Set(terms(w.say)), { w, n: 0 });
+      for (const text of w.say.split("|")[0].split(";")) { const ts = new Set(terms(text)); add(ts, { w, n: ts.size }); }
     }
     if (left.length) idle(some); else { heard = map; known = null; done(); }
   };
   some();
 };
-/* How well the best phrase of each word fits. Part of a phrase counts too, because people type two or three loose words. */
+/* How well each word fits what people call it: its best phrase, and its loose words, because people type two or three words that only
+   roughly fit. hits are the typed words found this way. */
 const fit = (words, qs) => {
-  const got = new Map(), best = new Map(); if (!heard) return best;
+  const got = new Map(), said = new Map(); if (!heard) return said;
   for (const [t, k] of qs) {
     const ps = heard.get(t); if (!ps) continue;
-    const rare = Math.log(1 + words.length / (ps.length + (df[t] || 0))) * k;
-    for (const p of ps) { const g = got.get(p) || { s: 0, hit: 0 }; g.s += rare; g.hit++; got.set(p, g); }
+    const rare = Math.log(1 + words.length / (ps.filter(p => !p.n).length + (df[t] || 0))) * k;
+    for (const p of ps) { const g = got.get(p) || { s: 0, hits: [] }; g.s += rare; g.hits.push(t); got.set(p, g); }
   }
-  for (const [p, g] of got) best.set(p.w, Math.max(best.get(p.w) || 0, 4 * g.s * (.4 + .6 * g.hit / p.n) * (1 + .35 * (g.hit - 1))));
-  return best;
+  for (const [p, g] of got) {
+    const w = said.get(p.w) || { best: 0, loose: 0, hits: [] }; said.set(p.w, w);
+    if (p.n) w.best = Math.max(w.best, g.s * (.4 + .6 * g.hits.length / p.n)); else { w.loose = g.s; w.hits = g.hits; }
+  }
+  return said;
 };
 const search = (words, q, max = 80) => {
   q = q.trim().toLowerCase(); if (!q) return [];
@@ -57,10 +61,10 @@ const search = (words, q, max = 80) => {
   const qs = new Map(); tokens(q).forEach(t => { qs.set(stem(t), 1); if (SAME[t]) qs.set(stem(SAME[t]), .8); });
   const said = fit(words, qs), out = [];
   for (const w of words) {
-    const n = w.term.toLowerCase(); let s = 0, hit = 0, named = 1;
-    for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; hit++; }
-    if (hit) s *= 1 + .35 * (hit - 1);
-    s += said.get(w) || 0;
+    const n = w.term.toLowerCase(); const p = said.get(w); let s = 0, hit = p ? p.hits.length : 0, named = 1;
+    for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; if (!p?.hits.includes(t)) hit++; }
+    if (p) s += BEST * p.best + LOOSE * p.loose;
+    if (hit) s *= 1 + MORE * (hit - 1);
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
     if (s > 0) out.push([s, w, named]);
   }

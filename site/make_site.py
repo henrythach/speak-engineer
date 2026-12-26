@@ -282,7 +282,7 @@ def style(css):
 
 
 def phrases(words):
-    """site/phrases/<file of the topic>.yaml: other ways to say each word, which only search reads. {id: "one; two; three"}."""
+    """site/phrases/<file of the topic>.yaml: other ways to say each word, which only search reads. {id: "one; two; three | loose words"}."""
     found = {}
     for path in sorted(glob.glob(os.path.join(HERE, "phrases", "*.yaml"))):
         name = os.path.basename(path)
@@ -290,9 +290,11 @@ def phrases(words):
         ids = {w["id"] for w in yaml.load(open(os.path.join(ROOT, "words", name)), changelog.Loader)["words"]}
         assert set(said) == ids, f"site/phrases/{name}: these words need phrases, or are not in this topic: {sorted(set(said) ^ ids)}"
         for i, text in said.items():
-            each = [p.strip() for p in text.split(";")]
+            text, _, loose = text.partition("|")
+            each, loose = [p.strip() for p in text.split(";")], loose.split()
             assert 3 <= len(each) <= 8 and all(each) and len(set(each)) == len(each), f"site/phrases/{name}, {i}: give 3 to 8 different phrases, with a semicolon between them"
-            found[i] = ";".join(each)
+            assert 5 <= len(loose) <= 20 and len(set(loose)) == len(loose), f"site/phrases/{name}, {i}: give 5 to 20 different loose words after a |, with spaces between them"
+            found[i] = ";".join(each) + "|" + " ".join(loose)
     return found
 
 

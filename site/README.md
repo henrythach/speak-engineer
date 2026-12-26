@@ -55,12 +55,12 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 
 ## Search phrases
 
-`phrases/<topic>.yaml` lists what people type when they can't think of a word's name: `debounce: double click sends the form twice; only the last event counts`. The site and the deck never show them.
+`phrases/<topic>.yaml` lists what people type when they can't think of a word's name: `debounce: double click sends the form twice; only the last event counts | typing pause burst spam`. The site and the deck never show them.
 
-- **Every word of a topic needs them**, 3 to 8 each, with semicolons in between. The build refuses a file that misses a word of its topic, so a new word gets its phrases in the same change. A topic without a file still works, only without phrases.
+- **Every word of a topic needs them**: 3 to 8 phrases with semicolons in between, then a `|` and 5 to 20 loose words, such as looks, feelings, places you see it, and neighboring ideas. The loose words matter most, because people type two or three words that only roughly fit. The build refuses a file that misses a word of its topic, so a new word gets its phrases in the same change. A topic without a file still works, only without phrases.
 - **Mix plain and technical words**, for people new to a topic and for working engineers. Keep them short and specific: people type two or three loose words. American English. Two words may share a phrase when it fits both.
 - **A name always wins.** Words whose title holds what was typed come before words that only match a phrase (`named` in `search.js`). `check.py` tests it.
-- **Never write a phrase to pass a test search.** Test with searches someone else wrote, or the result says nothing.
+- **Never write a phrase to pass a test search.** Test with searches written by someone who has not seen the phrases, or the result says nothing.
 - **They load last**, in a file of their own (`phrases.json`), after the page is ready, or at once when you go to the search box or open the link of a search. Until then, and when loading fails, search works without them.
 
 ## What's new
