@@ -75,13 +75,13 @@ words:
           - {x: 170, y: 170, text: live, size: 22, anchor: middle, tone: accent}
 
 - id: build-pipeline
-  term: build pipeline
-  def: The automated chain of stages a change goes through, from checkout to build, test, package, and deploy.
+  term: CI/CD pipeline
+  def: The automated chain of stages a change goes through, from checkout to build, test, package, and deploy. Short for continuous integration and continuous delivery.
   scenario: A commit lands. A machine checks it out, compiles it, runs the tests, packages it, and deploys it to staging, stopping at the first stage that fails.
   long: The series of automatic steps that take a code change, build it, test it, package it, and push it out, where any failing step stops the rest.
-  prompt: '"Add a security scan stage to the pipeline between test and package, and fail the build on high findings."'
+  prompt: '"Add a security scan stage to the CI/CD pipeline between test and package, and fail the build on high findings."'
   catch: "Every check makes it slower, and a slow one makes people save up big changes."
-  aka: ["CI/CD pipeline"]
+  aka: ["build pipeline"]
   related: [continuous-integration, build-artifact]
   art:
     kind: flow
@@ -132,13 +132,14 @@ words:
       - {x: 266, y: 94, text: everywhere, tone: accent, weight: 700}
 
 - id: asset-fingerprinting
-  term: asset fingerprinting (cache busting)
+  term: cache busting
   def: Putting a short code made from a file's content into its name, so a changed file gets a new name and no cache can serve the old one.
   scenario: You fix the styles, but visitors keep the old look for days. Their browser saved style.css and has no reason to ask again.
   long: Give the file a new name every time its content changes, so browsers have to fetch it and can keep everything else.
-  prompt: '"Use asset fingerprinting in the build, cache those files for a year, and keep the HTML itself on a short cache."'
-  contrast: "<b>vs browser fingerprinting:</b> the same word, but unrelated. That is recognizing a person by their device's settings, usually to track them."
+  prompt: '"Add cache busting to the build: put a content hash in each file name, cache those files for a year, and keep the HTML itself on a short cache."'
+  contrast: "<b>vs browser fingerprinting:</b> cache busting is also called asset fingerprinting, but the two are unrelated. Browser fingerprinting is recognizing a person by their device's settings, usually to track them."
   catch: "Keep the old files on the server for a while too, because a page that someone already has open still asks for them."
+  aka: ["asset fingerprinting"]
   related: [cache-invalidation, cache-control, etag, build-artifact]
   art:
     kind: flow
@@ -270,15 +271,17 @@ words:
       - {p: text, x: 270, y: 108, label: bug fix only, anchor: middle, size: 9.5}
 
 - id: environment-parity
-  term: environment parity (dev/prod parity)
+  term: dev/prod parity
   def: Keeping development, staging, and production as alike as possible, so what works in one works in the others.
   scenario: Tests pass locally on SQLite but fail in production on Postgres. After the change, every environment runs the same database version in a container.
   long: Make the developer setup and the test servers run the same kinds and versions of things as production, so we don't get "works on my machine" surprises.
   prompt: '"Improve dev/prod parity: run the same Postgres 16 and Redis versions locally via containers instead of SQLite and an in-memory fake."'
   catch: "You can never fully copy real traffic and real messy data, so some bugs still show up only in production."
+  aka: ["environment parity"]
   related: [twelve-factor-app, container-image, configuration-drift]
   art:
     kind: scene
+    show_term: true
     h: 188
     els:
       - {p: text, x: 54, y: 18, label: "dev", tone: muted, size: 11, anchor: middle, weight: 600}
@@ -959,7 +962,7 @@ words:
       - {p: text, x: 170, y: 196, label: "your own way: allowed, but you build it all", size: 11, anchor: middle}
 
 - id: recovery-point-vs-recovery-time
-  term: recovery point vs recovery time (RPO vs RTO)
+  term: RPO vs RTO
   def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down. RPO and RTO are short for recovery point objective and recovery time objective."
   scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the store is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
   long: Agree on two numbers up front, how old the restored data may be, and how quickly we must be running again.

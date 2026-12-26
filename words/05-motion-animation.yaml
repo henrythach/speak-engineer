@@ -517,7 +517,7 @@ words:
           - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: grow}}
 
 - id: compositor-friendly-properties
-  term: compositor-friendly properties (transform, opacity)
+  term: compositor-only properties (transform, opacity)
   def: Properties the browser can animate cheaply on the GPU without recalculating layout.
   scenario: 'Animating "left" makes the browser redo the layout every frame and the motion stutters. Animating "transform: translateX" stays smooth.'
   long: Animate only transform and opacity when you can, because changing size or position properties forces expensive layout work every frame.
@@ -701,12 +701,13 @@ words:
       - {label: overshoot, timing: ease-out, frames: [[0, 0], [40, 0.92], [55, 0.76], [68, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
 
 - id: spring-physics
-  term: spring physics
+  term: spring animation
   def: Motion driven by a simulated spring (stiffness and damping) instead of a fixed duration.
   scenario: Drag the sheet and let go. It springs to its spot with a natural little wobble, and fast flicks feel faster.
   long: Instead of a fixed-time animation, move it like it's attached to a spring so it reacts to how hard you flick it and wobbles a bit before settling.
   prompt: '"Use a spring (stiffness 300, damping 25) for the sheet instead of a duration."'
   catch: "You can't say exactly when it ends, which makes it hard to line up with something else."
+  aka: ["spring physics"]
   related: [overshoot, easing-curve, momentum-scrolling]
   art:
     kind: motion

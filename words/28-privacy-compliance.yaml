@@ -251,13 +251,13 @@ words:
       - {label: invoices, windows: [{from: 0.3, to: 5.6, label: kept 7 years}], kind: cross, dots: [5.6]}
 
 - id: right-to-erasure
-  term: right to erasure
-  def: A person's right to have their personal data deleted, everywhere you keep it, when they ask (also called the right to be forgotten).
+  term: right to be forgotten
+  def: A person's right to have their personal data deleted, everywhere you keep it, when they ask.
   scenario: A user asks to be deleted. Their row goes from the main database, but their email is still in the analytics warehouse, the support tool, and last week's backups.
   long: When someone asks us to delete their data, we have to find and remove it from every system and copy we have, not just the main user table.
-  prompt: '"Build the erasure flow: one request fans out to the DB, search index, analytics, and the support tool, and records completion."'
+  prompt: '"Support the right to be forgotten: one request fans out to the DB, search index, analytics, and the support tool, and records completion."'
   catch: "It isn't absolute. Invoices, for example, often have to be kept by law."
-  aka: ["right to be forgotten"]
+  aka: ["right to erasure"]
   related: [access-request, crypto-shredding, data-inventory]
   art:
     kind: flow
@@ -276,14 +276,14 @@ words:
       - {from: r, to: d, dots: 1}
 
 - id: access-request
-  term: access request
+  term: data subject access request (DSAR)
   def: A person's request to see all the personal data you hold about them, which you must answer completely within a deadline.
   scenario: A customer writes "Send me everything you have on me." The team needs a report from the account DB, order history, support tickets, and marketing lists within a month.
   long: When someone asks what data we have about them, gather it from every system and send it to them in a readable form, on time.
-  prompt: '"Add an access request export: gather the user''s data from all services into one readable file."'
-  contrast: "<b>vs data portability:</b> an access request is about <i>seeing</i> your data (a readable report). Portability is about <i>taking it with you</i> in a machine-readable format another service can import."
+  prompt: '"Add an export for data subject access requests: gather the user''s data from all services into one readable file."'
+  contrast: "<b>vs data portability:</b> a data subject access request is about <i>seeing</i> your data (a readable report). Portability is about <i>taking it with you</i> in a machine-readable format another service can import."
   details: ["<b>How you make sure who is asking.</b> Sending it to the wrong person is a leak."]
-  aka: ["data subject access request", "DSAR"]
+  aka: ["access request"]
   related: [right-to-erasure, data-portability, data-inventory]
   art:
     kind: flow

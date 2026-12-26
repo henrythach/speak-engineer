@@ -893,19 +893,20 @@ words:
       - {from: s, to: d, dots: 1}
 
 - id: parallel-change
-  term: parallel change (expand/contract)
+  term: expand and contract
   def: Change an interface in three safe steps, adding the new form beside the old, moving every user over, then removing the old.
   scenario: You want to rename a column used by three services. First add the new column and write both, then switch each reader to it, then drop the old column once nothing uses it.
   long: Don't change it in one breaking step. Add the new version alongside the old, move everyone over, and only then delete the old one.
-  prompt: '"Use parallel change: add the new field next to the old one, migrate callers, and remove the old field in a later PR."'
+  prompt: '"Use expand and contract: add the new field next to the old one, migrate callers, and remove the old field in a later PR."'
   details: ["<b>How you know that nobody uses the old one anymore.</b>"]
   catch: "The last step gets forgotten, and then you have two of everything."
-  aka: ["expand and contract"]
+  aka: ["parallel change"]
   related: [online-schema-migration, change-function-signature, preparatory-refactoring]
   source: Danilo Sato, "ParallelChange" (martinfowler.com, 2014)
   alt: The old form and new form overlap during a migrate phase between expand and contract
   art:
     kind: timeline
+    hide: ["expand", "contract"]
     L: 6
     rowh: 48
     tracks:

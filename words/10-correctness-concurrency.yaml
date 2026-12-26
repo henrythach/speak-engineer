@@ -590,12 +590,13 @@ words:
       - {p: text, x: 263, y: 116, label: new copy, tone: accent, anchor: middle}
 
 - id: idempotence
-  term: idempotence
+  term: idempotency
   def: Doing an operation twice has the same effect as doing it once.
   scenario: The payment request times out and the client retries twice. The customer is still charged exactly once.
   long: Make it so that if this gets called again with the same request, it doesn't do the thing a second time; repeating it is harmless.
   prompt: '"Make the charge endpoint idempotent using an idempotency key, so retries are safe."'
   catch: "Same effect doesn't mean same answer. The second delete may say \"not found\", and that is fine."
+  aka: ["idempotence"]
   related: [determinism, cancellation]
   art:
     kind: timeline

@@ -58,7 +58,7 @@ words:
   scenario: Halfway through creating an order, the inventory check fails. The order row and its line items that were already inserted must disappear.
   long: Something failed partway, so throw away everything this unit of work did and put the data back exactly how it was before.
   prompt: '"If the payment call fails, roll back the transaction so no order rows are left behind."'
-  contrast: "<b>vs compensating action:</b> a rollback undoes uncommitted work inside the database. A compensating action is a new, forward step that reverses something already committed or done elsewhere."
+  contrast: "<b>vs compensating transaction:</b> a rollback undoes uncommitted work inside the database. A compensating transaction is a new, forward step that reverses something already committed or done elsewhere."
   catch: "Numbers that were handed out aren't given back, so gaps in the order numbers are normal."
   related: [transaction, compensating-action, orphaned-record]
   art:
