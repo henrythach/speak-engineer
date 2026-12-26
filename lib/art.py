@@ -694,8 +694,9 @@ def prim(el, cx, L):
     elif p == "ring":
         out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 12)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2)}"{" stroke-dasharray=\"4 3\"" if el.get("dashed") else ""}/>'
         cls = ""
-    elif p in ("check", "cross"):  # the mark grows with its circle
-        k = max(1, el.get("r", 10) / 10)
+    elif p in ("check", "cross"):  # the mark grows with its circle, and shrinks when it would run off a small one
+        k = el.get("r", 10) / 10
+        k = k if k < .8 else max(1, k)
         strokes = [[(-4.5, 0), (-1, 4.5), (5, -4.5)]] if p == "check" else [[(-4, -4), (4, 4)], [(4, -4), (-4, 4)]]
         d = " ".join("M" + " L".join(f"{x + a * k:g} {y + b * k:g}" for a, b in pts) for pts in strokes)
         c = tone(el.get("tone", "accent")) if p == "check" else RED
