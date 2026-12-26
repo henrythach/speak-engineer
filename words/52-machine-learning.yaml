@@ -99,8 +99,8 @@ words:
     - {p: box, x: 151, y: 122, w: 80, h: 20, fill: white, stroke: red, label: sent, size: 10.5}
     - {p: box, x: 242, y: 122, w: 84, h: 20, fill: accent, stroke: accent, label: 'yes', size: 10.5}
     - {p: path, d: M284 150 C282 170 192 172 191 154, tone: red, head: true}
-    - {p: text, x: 14, y: 170, label: only sent after, tone: red, size: 10.5}
-    - {p: text, x: 14, y: 183, label: someone cancels, tone: red, size: 10.5}
+    - {p: text, x: 184, y: 172, label: only sent after, tone: red, size: 10.5, anchor: end}
+    - {p: text, x: 184, y: 185, label: someone cancels, tone: red, size: 10.5, anchor: end}
     - {p: text, x: 14, y: 212, label: 'in testing: 99% right', tone: ink, size: 12, weight: 700}
     - {p: text, x: 180, y: 212, label: 'in real use: 61%', tone: red, size: 12, weight: 700}
 
@@ -169,8 +169,8 @@ words:
     - {p: text, x: 14, y: 116, label: 'your model, after six weeks of work', tone: accent, size: 12, weight: 700}
     - {p: box, x: 14, y: 124, w: 230, h: 30, fill: accent, stroke: accent}
     - {p: text, x: 260, y: 144, label: 92% right, tone: accent, size: 13, weight: 700}
-    - {p: line, x: 239, y: 56, x2: 239, y2: 176, tone: red, dashed: true}
-    - {p: text, x: 231, y: 173, label: the bar to beat, tone: red, size: 11, anchor: end}
+    - {p: line, x: 239, y: 56, x2: 239, y2: 176, tone: ink, dashed: true}
+    - {p: text, x: 231, y: 173, label: the bar to beat, tone: ink, size: 11, anchor: end}
     - {p: text, x: 14, y: 196, label: '92% sounds great, but the gain is only 2 points', tone: ink, size: 11}
 
 - id: supervised-vs-unsupervised-learning
@@ -218,7 +218,7 @@ words:
   scenario: 'For each new ticket you want two guesses: whether it is a bug, a billing issue or a question, and how many hours it will take to fix.'
   long: Do we want the model to choose one of a few names, or to come up with an amount, like a price or a number of hours?
   prompt: '"Treat this as classification, not regression: I need late or on time, not the exact number of minutes."'
-  choose: '<b>Classification</b> when the answer is one of a few labels. <b>Regression</b> when it is a number on a scale.'
+  choose: '<b>Classification</b> when the answer is one label from a fixed list. <b>Regression</b> when it is a number on a scale.'
   contrast: This regression has nothing to do with a regression in testing, where something that used to work broke.
   related: [supervised-vs-unsupervised-learning, precision-vs-recall, loss-function, baseline-model]
   alt: One ticket gets two predictions. On the left the model picks bug from a list of three kinds. On the right it points at 3.5 on a scale of hours.
@@ -379,7 +379,7 @@ words:
   def: Training a model in many small steps, each time nudging its settings in the direction that lowers the error most.
   scenario: 'The error starts at 9.0. Each round, training works out which way is downhill from where the model stands and takes a step that way: 6.1, 4.4, 3.5, until it stops getting lower.'
   long: Feel which way the ground slopes, take a step down, and repeat until you are at the bottom of a valley.
-  prompt: '"The error jumps up and down instead of falling. Lower the learning rate so gradient descent takes smaller steps, and plot the loss again."'
+  prompt: '"The error jumps up and down instead of falling. Lower the learning rate, the size of each step, so gradient descent settles, and plot the loss again."'
   contrast: It finds a low point near where it started, which is not always the lowest one there is.
   related: [loss-function, model-weights, local-maximum, greedy-algorithm]
   source: The idea goes back to Augustin-Louis Cauchy, 1847 (Lemaréchal, "Cauchy and the Gradient Method", 2012)
@@ -767,7 +767,7 @@ words:
 - id: model-drift
   term: model drift
   def: When a model slowly gets worse in use because the world has moved away from the examples it learned from.
-  scenario: The spam filter caught 92% in January and 71% in November. Nobody touched the model. Spammers moved on from cash prizes to fake parcel messages.
+  scenario: The spam filter was right 92% of the time in January and 71% in November. Nobody touched the model. Spammers moved on from cash prizes to fake parcel messages.
   long: The model stayed the same while everything around it changed, so what it learned back then is less and less true.
   prompt: '"Add an alert for model drift: score a fresh sample of 200 labeled emails every week, and tell me when accuracy drops 5 points below launch."'
   contrast: <b>vs overfitting:</b> an overfitted model is bad on new data from day one. Drift starts well and gets worse with time.

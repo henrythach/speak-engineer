@@ -660,7 +660,9 @@ def prim(el, cx, L):
         if el.get("head"):  # arrowhead at the end of each stroke in the path
             for sub in re.findall(r"M[^M]*", el["d"]):
                 sp = sample_path(sub)
-                (ax, ay), (bx, by) = sp[max(-4, -len(sp))], sp[-1]
+                (bx, by) = sp[-1]
+                near = len(sp) > 1 and math.dist(sp[-2], sp[-1]) >= 8  # a straight last leg: aim along it, not across its corner
+                ax, ay = sp[-2] if near else sp[max(-4, -len(sp))]
                 out += arrow_head(bx, by, math.atan2(by - ay, bx - ax), col, el.get("head_size", 8))
         if cls:
             out = f'<g{ca}>{out}</g>'
@@ -717,7 +719,7 @@ def prim(el, cx, L):
     elif p == "cursor":
         out = f'<path{ca} d="M{x} {y} L{x} {y + 16} L{x + 4.5} {y + 12} L{x + 8} {y + 19} L{x + 10.5} {y + 18} L{x + 7} {y + 11} L{x + 12} {y + 11} Z" fill="{INK}" stroke="#fff" stroke-width="1"/>'
         cls = ""
-    elif p == "person":  # (x, y) is the centre of the head. `s` is the size; `pose: sit` bends the knees, `pose: desk` leaves the legs out
+    elif p == "person":  # (x, y) is the centre of the head. `s` is the size; `pose: sit` bends the knees, `pose: desk` leaves the legs out; `reach: [x, y]` puts a hand there
         k = el.get("s", 1)
         n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
         X, Y = (lambda d: n(x + d * k)), (lambda d: n(y + d * k))
@@ -725,8 +727,11 @@ def prim(el, cx, L):
                 "sit": f" M{X(-8)} {Y(42)} L{X(-8)} {Y(29)} L{X(0)} {Y(26)} L{X(8)} {Y(29)} L{X(8)} {Y(42)}",
                 }.get(el.get("pose"), f" M{X(0)} {Y(26)} L{X(-7)} {Y(38)} M{X(0)} {Y(26)} L{X(7)} {Y(38)}")
         sw = n(el.get("sw", max(1.3, 2 * k ** .5)))
+        hands = [(x - 9 * k, y + 20 * k), (x + 9 * k, y + 20 * k)]
+        if el.get("reach"):  # the hand on that side goes to this point
+            hands[el["reach"][0] > x] = el["reach"]
         out = (f'<g{ca}><circle cx="{n(x)}" cy="{n(y)}" r="{n(7 * k)}" fill="none" stroke="{col}" stroke-width="{sw}"/>'
-               f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{X(-9)} {Y(20)} M{X(0)} {Y(13)} L{X(9)} {Y(20)}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
+               f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{n(hands[0][0])} {n(hands[0][1])} M{X(0)} {Y(13)} L{n(hands[1][0])} {n(hands[1][1])}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
         cls = ""
     elif p == "server":
         out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>'

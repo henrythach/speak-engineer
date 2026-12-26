@@ -278,7 +278,7 @@ words:
 
 - id: c4-model
   term: C4 model
-  def: A way to draw software at four zoom levels, from the whole system and its users down to the code. The four Cs are context, containers, components and code.
+  def: 'A way to draw software at four zoom levels, from the whole system and its users down to the code. The four Cs are context, containers (here: apps and databases that run), components and code.'
   scenario: Your architecture picture mixes customers, servers and class names, and nobody can follow it. You redraw it as a set, like zooming in on a map, and show the business only the first one.
   long: Don't put everything in one picture. Draw the system and its users first, then the apps and databases inside it, then the parts of one app, and go down to the code only if it helps.
   prompt: '"Document this repo with the C4 model. Do the context and container diagrams, and skip the code level."'
@@ -295,10 +295,10 @@ words:
       - {p: box, x: 176, y: 36, w: 72, h: 128, stroke: accent}
       - {p: box, x: 261, y: 36, w: 72, h: 128, stroke: accent}
       - {p: path, d: "M72 88 L91 40 M72 112 L91 160 M157 88 L176 40 M157 112 L176 160 M242 88 L261 40 M242 112 L261 160", tone: accent, sw: 1.5, dashed: true}
-      - {p: text, x: 42, y: 24, label: 1 context, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 127, y: 24, label: 2 containers, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 212, y: 24, label: 3 components, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 297, y: 24, label: 4 code, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 42, y: 24, label: 1 context, tone: ink, size: 10, weight: 700, anchor: middle}
+      - {p: text, x: 127, y: 24, label: 2 containers, tone: ink, size: 10, weight: 700, anchor: middle}
+      - {p: text, x: 212, y: 24, label: 3 components, tone: ink, size: 10, weight: 700, anchor: middle}
+      - {p: text, x: 297, y: 24, label: 4 code, tone: ink, size: 10, weight: 700, anchor: middle}
       - {p: person, x: 42, y: 51, s: 0.6}
       - {p: arrow, x: 42, y: 77, x2: 42, y2: 87, tone: muted}
       - {p: box, x: 12, y: 88, w: 60, h: 24, label: shop, fill: accent, stroke: accent}
@@ -330,7 +330,7 @@ words:
   def: Writing a diagram as plain text that a tool turns into a picture, so it can live and be reviewed next to the code.
   scenario: The architecture picture is two years out of date, and the person who drew it has left with the original file. Now the picture is a few lines in the repo, and the PR that adds the email service updates it too.
   long: Describe the picture in a text file in the repo and let a tool draw it, so we can change it in a pull request like anything else.
-  prompt: '"Write this as diagrams as code in the docs folder, and update it in the same PR whenever a service is added."'
+  prompt: '"Use diagrams as code for this: keep the text in the docs folder, and update it in the same PR whenever a service is added."'
   related: [c4-model, sequence-diagram, infrastructure-as-code, design-doc]
   alt: Three lines of text on the left, one of them new, and the picture they draw on the right, with the new part in blue
   art:
@@ -349,12 +349,12 @@ words:
       - {p: arrow, x: 270, y: 48, x2: 270, y2: 69}
       - {p: box, x: 208, y: 72, w: 124, h: 26, label: server}
       - {p: arrow, x: 237, y: 98, x2: 237, y2: 117}
-      - {p: arrow, x: 303, y: 98, x2: 303, y2: 117, tone: accent}
+      - {p: arrow, x: 300, y: 98, x2: 300, y2: 117, tone: accent}
       - {p: box, x: 208, y: 120, w: 58, h: 26, label: orders}
       - {p: box, x: 274, y: 120, w: 58, h: 26, label: email, fill: accent, stroke: accent}
       - {p: text, x: 278, y: 63, label: order, size: 10.5}
       - {p: text, x: 229, y: 108, label: save, size: 10.5, anchor: end}
-      - {p: text, x: 311, y: 108, label: send, tone: accent, size: 10.5}
+      - {p: text, x: 307, y: 108, label: send, tone: accent, size: 10.5}
 
 - id: mind-map
   term: mind map
@@ -409,7 +409,7 @@ words:
       - {p: path, d: "M240 122 L240 136 L284 136", tone: ink}
       - {p: arrow, x: 284, y: 136, x2: 284, y2: 157, tone: ink}
       - {p: box, x: 106, y: 10, w: 128, h: 34, label: "users affected?", size: 12, fill: accent, stroke: accent}
-      - {p: box, x: 176, y: 88, w: 128, h: 34, label: "new release today?", size: 11, fill: accent, stroke: accent}
+      - {p: box, x: 176, y: 88, w: 128, h: 34, label: "recent release?", size: 11, fill: accent, stroke: accent}
       - {p: chip, x: 26, y: 88, w: 104, h: 32, label: fix it tomorrow}
       - {p: chip, x: 122, y: 160, w: 92, h: 32, label: roll back, fill: green, stroke: green}
       - {p: chip, x: 238, y: 160, w: 92, h: 32, label: call for help}
@@ -446,9 +446,9 @@ words:
       - {p: text, x: 42, y: 49, label: no cache, size: 10.5}
       - {p: text, x: 56, y: 73, label: big loop, size: 10.5}
       - {p: text, x: 148, y: 49, label: no index, size: 10.5}
-      - {p: text, x: 155, y: 73, label: more rows, size: 10.5}
+      - {p: text, x: 162, y: 73, label: too big, size: 10.5}
       - {p: text, x: 56, y: 121, label: disk full, size: 10.5}
-      - {p: text, x: 42, y: 145, label: too small, size: 10.5}
+      - {p: text, x: 42, y: 145, label: too few, size: 10.5}
       - {p: text, x: 160, y: 121, label: no owner, size: 10.5}
       - {p: text, x: 148, y: 145, label: new team, size: 10.5}
 
@@ -526,7 +526,7 @@ words:
   prompt: '"Turn this project plan into a Gantt chart by week, show which task waits for which, and mark the launch date."'
   contrast: "<b>vs roadmap:</b> a roadmap shows goals and direction. This shows tasks with dates."
   related: [critical-path, product-roadmap, burndown-chart]
-  source: Named after Henry Gantt, who used it around 1910 to 1915. Karol Adamiecki had drawn a similar chart in 1896.
+  source: Named after Henry Gantt, who used it around 1910 to 1915. Karol Adamiecki had worked on a similar chart in Poland years earlier.
   alt: Rows for design, build, docs, test and launch, with bars across eight weeks and a line at today
   art:
     kind: scene
