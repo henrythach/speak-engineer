@@ -607,12 +607,19 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
+  /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final: a card would be put
+     back in a place that is a pixel or two off. So first let the page appear. */
+  const seen = () => new Promise(done => {
+    const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();
+    new MutationObserver((_, o) => { if (!held()) { o.disconnect(); setTimeout(done, 20); } }).observe(root, { attributeFilter: ["class"] });
+  });
   /* The results of a search in the address show once, so they wait for the phrases too. */
   const early = asked() && fetch(ROOT + "phrases.json").catch(() => { });
   fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(async d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
     if (early) { await early; await loadPhrases(); }
+    await seen();
     first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
     start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
     if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
