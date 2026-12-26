@@ -19,7 +19,7 @@
 #l-tools .theme{margin:0 -10px 0 -4px;border-radius:10px}
 @media (hover:hover){#l-tools .theme:hover,.info:hover{background:var(--chip)}}
 /* On a wide screen the search box starts where the words start. */
-@media (min-width:1240px){#l-tools .logo{width:calc(var(--side,220px) - 16px)}}
+@media (min-width:1240px){#l-tools .logo{width:calc(var(--side,226px) - 16px)}}
 /* Surprise me: a random word. The press gives under your finger, then library.js plays the effect. */
 .lucky,.turn button{display:flex;flex:none;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:650;white-space:nowrap}
 .lucky{margin-right:auto}.lucky kbd{padding:1px 7px;border:1px solid currentColor;border-radius:5px;font:600 13px/1.4 Inter,sans-serif;opacity:.75}
@@ -39,15 +39,20 @@
 .seg svg,.seg span{position:relative;z-index:1}.seg span{display:inline-block}
 
 /* library.js sets --side and --pane when a panel is resized, and keeps them within its limits. */
-.cols{display:grid;grid-template-columns:var(--side,220px) minmax(0,1fr) var(--pane,400px)}
+.cols{display:grid;grid-template-columns:var(--side,226px) minmax(0,1fr) var(--pane,400px)}
 #l-side,#l-pane{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
 #l-index,#l-pane{overflow:auto;scrollbar-width:thin}
 #l-side{display:flex;flex-direction:column;font-size:15px}
-#l-index{flex:1;align-content:start;padding:14px 8px 20px calc(14px + var(--l))}
+#l-index{flex:1;align-content:start;padding:14px 4px 20px calc(14px + var(--l))}
 #l-side footer{flex:none;padding:12px 8px 12px calc(24px + var(--l));border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}
 #l-side footer nav{display:flex;flex-wrap:wrap;gap:0 16px}#l-side footer a{display:inline-flex;align-items:center;min-height:32px;font-weight:600}
 #l-side button{display:block;width:100%;padding:5px 10px;border:0;border-radius:7px;background:none;line-height:1.4;text-align:left}
 #l-side button:hover{background:var(--chip)}#l-side button[aria-current]{background:var(--accent);color:var(--on);font-weight:600}
+/* How many words a topic has, in a column of its own at the right. */
+#l-index:not(.abc) button{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding-right:8px}
+#l-index small{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}#l-index [aria-current] small{color:inherit}
+/* The topic you are in is thickened by an outline, because real bold is wider: some names would wrap, and the list would jump as you scroll. */
+#l-index:not(.abc) button[aria-current]{font-weight:inherit;-webkit-text-stroke:.45px}
 #l-side .abc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#l-side .abc button{min-height:40px;font-weight:650;text-align:center}
 /* The edge you drag, laid over the gap beside the list so it never covers a scrollbar. The short bar shows it is there. */
 .grip{position:sticky;top:61px;z-index:1;grid-row:1;grid-column:2;justify-self:start;width:14px;height:calc(100vh - 61px);height:calc(100dvh - 61px);cursor:col-resize;touch-action:none;outline-offset:-3px}
@@ -163,7 +168,7 @@
 .by{display:flex;align-items:center;gap:12px;margin-top:12px;padding-top:14px;border-top:1px solid var(--hair);font-size:14px;color:var(--muted)}.by img{border-radius:50%}
 .shut{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:10px;background:none;font-size:22px}
 
-@media (max-width:1239px){.cols{grid-template-columns:var(--side,220px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}#l-top{right:20px}}
+@media (max-width:1239px){.cols{grid-template-columns:var(--side,226px) minmax(0,1fr)}#l-pane,.grip[data-panel=pane]{display:none}#l-top{right:20px}}
 @media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}#l-side,.grip{display:none}#l-list{grid-column:1;padding:0 calc(20px + var(--r)) calc(93px + env(safe-area-inset-bottom)) calc(20px + var(--l))}
   /* The heading of the topic you are in stays under the toolbar. The jump menu lies over it, so tapping the heading picks another. */
   .lib{--bar:61px;--hd:48px}
