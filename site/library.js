@@ -72,13 +72,14 @@
     const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
     idle(next);
   };
+  /* The number beside a topic is all its words, also during a search: pressing a topic leaves the search and shows them all. */
   const index = () => {
     const keys = sort === "az" && [...new Set(words.map(letter))].sort((a, b) => a.localeCompare(b));
     $("#l-index").className = keys ? "abc" : "";
     $("#l-index").innerHTML = keys ? keys.map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")
-      : topics.map(t => `<button type="button" data-k="${t.slug}">${esc(t.name)}</button>`).join("");
+      : topics.map(t => `<button type="button" data-k="${t.slug}"><span>${esc(t.name)}</span> <small>${inTopic(t.slug).length}<span class="sr"> words</span></small></button>`).join("");
     $("#l-jump").innerHTML = keys ? keys.map(k => `<option>${k}</option>`).join("")
-      : topics.map(t => `<option value="${t.slug}">${esc(t.name)}</option>`).join("");
+      : topics.map(t => `<option value="${t.slug}">${esc(t.name)} (${inTopic(t.slug).length})</option>`).join("");
     $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort)); pill();
   };
   /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
@@ -388,7 +389,7 @@
 
   /* ---------- side panels you can drag wider or narrower ----------
      want is the width you chose; fit() shows as much of it as the window has room for, so a small window never loses your choice. */
-  const LIST = 370, PANELS = { side: { min: 180, max: 360, start: 220, dir: 1 }, pane: { min: 340, max: 1000, start: 400, dir: -1 } };  // LIST: always left for the words
+  const LIST = 370, PANELS = { side: { min: 180, max: 360, start: 226, dir: 1 }, pane: { min: 340, max: 1000, start: 400, dir: -1 } };  // LIST: always left for the words
   const want = {}, now = {};
   try { const v = JSON.parse(localStorage.getItem("se-panels")) || {}; for (const k in PANELS) if (Number.isFinite(v[k])) want[k] = v[k]; } catch { }
   const limit = k => Math.min(PANELS[k].max, document.documentElement.clientWidth - LIST - (k === "pane" ? now.side : wide.matches ? PANELS.pane.min : 0));
