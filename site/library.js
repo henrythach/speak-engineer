@@ -161,8 +161,8 @@
     <p class="in-topic"><a href="${BASE}#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>
     <h2 class="term">${esc(w.term)}</h2><p class="def">${w.def}</p>${art(w)}<p class="scen">${w.scen}</p>
     <div class="say"><h3>Say it like</h3><p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>
-    <div><h3>The long way, without the word</h3><p>${w.long}</p></div>${w.choose ? `<div><h3>When to use which</h3><p>${w.choose}</p></div>` : ""}${w.story ? story(w.story) : ""}
-    ${w.rel.length ? `<div class="rel">${w.rel.map(([name, ids]) => `<h3>${name}</h3><p>${ids.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p>`).join("")}</div>` : ""}</article>`;
+    <div><h3>The long way, without the word</h3><p>${w.long}</p></div>${w.choose ? `<div><h3>When to use which</h3><p>${w.choose}</p></div>` : ""}
+    ${w.rel.length ? `<div class="rel">${w.rel.map(([name, ids]) => `<h3>${name}</h3><p>${ids.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p>`).join("")}</div>` : ""}${w.story ? story(w.story) : ""}</article>`;
   const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };
   /* near holds the words either side of the open one: near[-1] is the previous, near[1] the next. */
