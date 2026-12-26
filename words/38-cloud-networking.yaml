@@ -319,33 +319,56 @@ words:
       - {p: text, x: 208, y: 138, label: "apex: the bare name you register", tone: accent, size: 11, anchor: middle, weight: 700}
 
 - id: a-record-vs-cname
-  term: A record vs CNAME
-  def: Two kinds of DNS entry. An A record points a name straight at an IP address, and a CNAME points it at another name. DNS is short for Domain Name System, and CNAME for canonical name.
-  scenario: The hosting company moves its servers to new addresses. Sites that pointed at the company's name keep working, and sites that pointed at the old address go down.
+  term: A record
+  def: A DNS entry that points a name straight at an IP address. The A stands for address, and DNS is short for Domain Name System.
+  scenario: You rent a server at 192.0.2.10 and buy the domain shop.example. One entry in the domain settings ties the two together, and from then on the name opens your shop.
+  long: Add an entry that says this name lives at this exact number, and change it yourself if the number ever changes.
+  prompt: '"Add an A record that points shop.example to 192.0.2.10."'
+  choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
+  related: [cname, apex-domain, dns-lookup, dns-propagation]
+  source: RFC 1035 (1987)
+  alt: The name shop.example points straight at a server with the address 192.0.2.10.
+  art:
+    kind: scene
+    h: 172
+    L: 4
+    els:
+    - {p: box, x: 14, y: 40, w: 120, h: 46, label: shop.example, fill: white, stroke: ink, size: 13}
+    - {p: arrow, x: 140, y: 63, x2: 206, y2: 63, tone: accent, dot: true}
+    - {p: server, x: 214, y: 16, w: 112, h: 62, tone: ink}
+    - {p: box, x: 214, y: 84, w: 112, h: 26, label: 192.0.2.10, fill: accent, stroke: accent, size: 12.5}
+    - {p: text, x: 74, y: 104, label: a name, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 270, y: 126, label: an address, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 158, label: 'new server, new address: you change the entry', tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: cname
+  term: CNAME
+  def: A DNS entry that points one name at another name, so it always ends up at whatever address that other name has. Short for canonical name; DNS is the Domain Name System.
+  scenario: Another company hosts your help pages at docs.example. Your entry points at that company's name. When it moves to new servers with new addresses, your site keeps working and you change nothing.
   long: Point our name at their name instead of at a fixed number, so it still works when they change the number.
-  prompt: '"Use a CNAME to the host''s name for docs.example.com, not an A record, so we don''t have to change it when their addresses do."'
-  choose: '<b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn''t allowed. <b>CNAME</b> when a provider gives you a name whose address may change.'
-  contrast: "<b>A record:</b> name to address, and it breaks if the address changes. <b>CNAME:</b> name to name, and it follows along. A CNAME can't be used on the bare domain."
-  related: [apex-domain, dns-lookup, dns-propagation]
+  prompt: '"Point docs.example to our host''s name with a CNAME, so we don''t have to change anything when their address does."'
+  choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
+  related: [a-record-vs-cname, apex-domain, dns-lookup, dns-propagation]
   source: RFC 1034 (1987)
+  alt: docs.example points to host.example, and host.example points to the address 192.0.2.10. The first step is yours, the second belongs to the hosting company.
   art:
     kind: flow
-    hide: ["A record", "CNAME"]
-    h: 180
+    h: 150
+    order: true
     nodes:
-      - {id: a, x: 10, y: 28, w: 92, h: 38, label: "shop.example"}
-      - {id: b, x: 240, y: 28, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
-      - {id: c, x: 10, y: 116, w: 92, h: 38, label: "docs.example"}
-      - {id: d, x: 134, y: 116, w: 76, h: 38, label: "host.example", size: 10}
-      - {id: e, x: 240, y: 116, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
+    - {id: c, x: 8, y: 48, w: 94, h: 42, label: docs.example}
+    - {id: d, x: 128, y: 48, w: 92, h: 42, label: host.example, tone: accent, stroke: accent}
+    - {id: e, x: 246, y: 48, w: 86, h: 42, label: 192.0.2.10}
     edges:
-      - {from: a, to: b, dots: 1, step: 1, tone: accent}
-      - {from: c, to: d, dots: 1, step: 1, tone: accent}
-      - {from: d, to: e, dots: 1, step: 2}
+    - {from: c, to: d}
+    - {from: d, to: e}
     notes:
-      - {x: 10, y: 18, text: "A record: straight to the address", weight: 700, tone: ink}
-      - {x: 10, y: 106, text: "CNAME: to another name first", weight: 700, tone: ink}
-      - {x: 285, y: 172, text: "their job to update", anchor: middle}
+    - {x: 55, y: 36, text: your name, anchor: middle}
+    - {x: 174, y: 36, text: their name, anchor: middle}
+    - {x: 289, y: 36, text: their address, anchor: middle}
+    - {x: 114, y: 112, text: your entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 234, y: 112, text: their entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 170, y: 138, text: 'they move servers: you change nothing', anchor: middle, tone: accent, weight: 700, size: 11.5}
 
 - id: dns-propagation
   term: DNS propagation
