@@ -105,10 +105,10 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 180
     nodes:
-      - {id: a, x: 12, y: 24, w: 88, h: 42, label: "app server", tone: accent, stroke: accent}
-      - {id: b, x: 12, y: 106, w: 88, h: 42, label: "laptop"}
+      - {id: a, shape: server, x: 28, y: 14, w: 56, h: 46, label: "app server", tone: accent}
+      - {id: b, shape: laptop, x: 22, y: 104, w: 68, h: 46, label: "laptop"}
       - {id: d, x: 236, y: 58, w: 92, h: 56, label: "database", shape: db}
     edges:
       - {from: a, to: d, dots: 1, tone: green, dot_tone: green, step: 1, label: "port 5432", ly: -12, lx: 6, label_tone: green}
@@ -230,20 +230,23 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 178
     nodes:
-      - {id: p, shape: person, x: 30, y: 59, w: 34, h: 46, label: "engineer"}
-      - {id: b, x: 124, y: 52, w: 80, h: 60, label: "one\nguarded\ndoor", tone: accent, stroke: accent}
-      - {id: x, x: 250, y: 12, w: 78, h: 36, label: "server"}
-      - {id: y, x: 250, y: 64, w: 78, h: 36, label: "server"}
-      - {id: z, x: 250, y: 116, w: 78, h: 36, label: "server"}
+      - {id: p, shape: person, x: 22, y: 58, w: 34, h: 46, label: "engineer"}
+      - {id: b, shape: server, x: 132, y: 50, w: 60, h: 62, label: "one guarded door", tone: accent}
+      - {id: x, shape: server, x: 264, y: 10, w: 48, h: 38}
+      - {id: y, shape: server, x: 264, y: 62, w: 48, h: 38}
+      - {id: z, shape: server, x: 264, y: 114, w: 48, h: 38}
     edges:
       - {from: p, to: b, dots: 1, step: 1, tone: accent}
       - {from: b, to: x, tone: muted}
       - {from: b, to: y, dots: 1, step: 2, tone: accent}
       - {from: b, to: z, tone: muted}
     notes:
-      - {x: 164, y: 132, text: "every visit logged", anchor: middle}
+      - {x: 162, y: 142, text: "every visit logged", anchor: middle}
+      - {x: 288, y: 169, text: "private servers", anchor: middle, size: 11, tone: ink, weight: 600}
+    els:
+      - {p: lock, x: 162, y: 32, tone: accent}
 
 - id: availability-zone
   term: availability zone (AZ)
