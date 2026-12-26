@@ -85,10 +85,10 @@ words:
       - {p: text, x: 272, y: 129, label: "private", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: text, x: 272, y: 144, label: "subnet", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: box, x: 126, y: 26, w: 92, h: 40, stroke: accent, label: "load balancer"}
-      - {p: box, x: 126, y: 112, w: 92, h: 40, label: "database"}
+      - {p: db, x: 126, y: 110, w: 92, h: 44, label: "database"}
       - {p: chip, x: 10, y: 28, w: 70, h: 36, label: "internet"}
       - {p: arrow, x: 84, y: 46, x2: 122, y2: 46, tone: accent}
-      - {p: arrow, x: 172, y: 70, x2: 172, y2: 108, tone: accent}
+      - {p: arrow, x: 172, y: 70, x2: 172, y2: 106, tone: accent}
       - {p: path, d: "M45 68 L45 132 L122 132", tone: red, dashed: true, head: true}
       - {p: cross, x: 74, y: 132, r: 11}
       - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M84 46 L122 46", at: [2, 30], fade: true}}
@@ -126,20 +126,20 @@ words:
   related: [subnet, ingress-vs-egress, port-exhaustion, ip-allowlist]
   art:
     kind: flow
-    h: 176
+    h: 200
     nodes:
-      - {id: a, x: 10, y: 14, w: 80, h: 32, label: "10.0.1.7"}
-      - {id: b, x: 10, y: 66, w: 80, h: 32, label: "10.0.1.8"}
-      - {id: c, x: 10, y: 118, w: 80, h: 32, label: "10.0.1.9"}
-      - {id: n, x: 134, y: 56, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
-      - {id: w, x: 262, y: 60, w: 70, h: 44, label: "internet", shape: pill}
+      - {id: a, shape: server, x: 28, y: 8, w: 46, h: 34, label: "10.0.1.7"}
+      - {id: b, shape: server, x: 28, y: 66, w: 46, h: 34, label: "10.0.1.8"}
+      - {id: c, shape: server, x: 28, y: 124, w: 46, h: 34, label: "10.0.1.9"}
+      - {id: n, x: 134, y: 57, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
+      - {id: w, x: 262, y: 61, w: 70, h: 44, label: "internet", shape: pill}
     edges:
       - {from: a, to: n, dots: 1, step: 1}
       - {from: b, to: n, dots: 1, step: 1}
       - {from: c, to: n, dots: 1, step: 1}
       - {from: n, to: w, dots: 1, step: 2, tone: accent}
     notes:
-      - {x: 50, y: 168, text: "private addresses", anchor: middle}
+      - {x: 50, y: 192, text: "private addresses", anchor: middle}
       - {x: 236, y: 40, text: "all seen as 203.0.113.5", anchor: middle, tone: accent, weight: 700}
 
 - id: ingress-vs-egress
@@ -439,7 +439,7 @@ words:
     order: true
     h: 166
     nodes:
-      - {id: u, x: 10, y: 58, w: 70, h: 44, label: "browser", shape: pill}
+      - {id: u, x: 14, y: 57, w: 64, h: 46, label: "browser", shape: browser}
       - {id: l, x: 134, y: 50, w: 82, h: 60, label: "load\nbalancer", tone: accent, stroke: accent}
       - {id: a, x: 264, y: 22, w: 66, h: 38, label: "app 1"}
       - {id: b, x: 264, y: 100, w: 66, h: 38, label: "app 2"}

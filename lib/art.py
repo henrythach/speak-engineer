@@ -351,6 +351,10 @@ def edge_order(edges):
     return {id(e): [level(e)] for e in live}
 
 
+def cylinder(x, y, w, h, fl, stroke, cls=""):
+    return f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fl}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fl}" stroke="{stroke}" stroke-width="2"/></g>'
+
+
 DEVICES = ("server", "laptop", "mobile", "tablet", "browser")
 
 
@@ -454,7 +458,7 @@ def flow(r, cx):
             cls = ""
         x, y, w, h = n["x"], n["y"], n["w"], n["h"]
         if shape == "db":
-            s.append(f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/></g>')
+            s.append(cylinder(x, y, w, h, fill(st), stroke, cls))
         elif shape == "circle":
             s.append(f'<circle{cls} cx="{x + w / 2}" cy="{y + h / 2}" r="{min(w, h) / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
         elif shape == "pill":
@@ -480,6 +484,8 @@ def flow(r, cx):
         below = shape == "person" or shape in DEVICES
         if below:
             tc, mid = tone(col), y + h + fs - 1 + (len(lines) - 1) / 2 * (fs + 2)
+            if n.get("label_at") == "top":  # when an arrow leaves from the bottom
+                mid = y - 10 - (len(lines) - 1) / 2 * (fs + 2)
         for j, ln in enumerate(lines):
             yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
             s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
@@ -810,6 +816,9 @@ def prim(el, cx, L):
                + "".join(f'<circle cx="{x + 7 + 6 * k}" cy="{y + 5.8}" r="1.8" fill="{LINE}"/>' for k in range(3))
                + "".join(f'<line x1="{x + 8}" y1="{y + 19 + 7 * k}" x2="{x + w * f:.1f}" y2="{y + 19 + 7 * k}" stroke="{LINE}" stroke-width="2.5" stroke-linecap="round"/>' for k, f in enumerate((.8, .55)[:max(0, int((h - 14) / 8))])) + "</g>")
         cls = ""
+    elif p == "db":  # a database, with its label inside
+        out = cylinder(x, y, w, h, fl, col, ca) + (text(x + w / 2, y + h / 2 + 7, lab, el.get("size", 11), INK, 600, "middle") if lab else "")
+        lab = cls = ""
     elif p == "cloud":
         out = f'<path{ca} d="{cloud_path(x, y, el.get("w", 62), el.get("h", 42))}" fill="#fff" stroke="{col}" stroke-width="2" stroke-linejoin="round"/>'
         cls = ""

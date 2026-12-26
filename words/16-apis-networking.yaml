@@ -83,7 +83,8 @@ words:
     h: 170
     L: 2.6
     els:
-      - {p: box, x: 10, y: 46, w: 70, h: 64, label: Client}
+      - {p: laptop, x: 10, y: 54, w: 70, h: 46}
+      - {p: text, x: 45, y: 116, label: Client, tone: ink, anchor: middle}
       - {p: server, x: 270, y: 38, w: 60, h: 80}
       - {p: arrow, x: 86, y: 62, x2: 262, y2: 62, tone: accent}
       - {p: text, x: 174, y: 54, label: "Accept: application/json", tone: accent, size: 10.5, anchor: middle}
@@ -255,12 +256,12 @@ words:
     h: 150
     L: 2.4
     nodes:
-      - {id: p, label: "Payment\nprovider", x: 10, y: 44, w: 96, h: 48, anim: {preset: pulse}}
-      - {id: y, label: "Your server\n/hooks/payment", x: 214, y: 44, w: 118, h: 48, tone: accent}
+      - {id: p, label: "Payment\nprovider", x: 10, y: 30, w: 96, h: 48, anim: {preset: pulse}}
+      - {id: y, shape: server, label: "Your server\n/hooks/payment", x: 244, y: 28, w: 60, h: 52, tone: accent}
     edges:
       - {from: p, to: y, dots: 1, label: POST on event, ly: -9}
     notes:
-      - {x: 170, y: 128, text: "you don't ask; they call you", anchor: middle, size: 11, weight: 600}
+      - {x: 170, y: 134, text: "you don't ask; they call you", anchor: middle, size: 11, weight: 600}
 
 - id: long-polling
   term: long polling
@@ -317,16 +318,16 @@ words:
   source: RFC 6455.
   art:
     kind: flow
-    h: 140
+    h: 146
     L: 2.4
     nodes:
-      - {id: c, label: Client, x: 10, y: 36, w: 84, h: 48}
-      - {id: s, label: Server, x: 246, y: 36, w: 84, h: 48}
+      - {id: c, shape: laptop, label: Client, x: 14, y: 30, w: 72, h: 50}
+      - {id: s, shape: server, label: Server, x: 260, y: 30, w: 58, h: 50}
     edges:
       - {from: c, to: s, dots: 2, offset: 9, dur: 1.8}
       - {from: s, to: c, dots: 2, offset: 9, dur: 2.2, dot_tone: ink}
     notes:
-      - {x: 170, y: 118, text: "one open connection, both ways", anchor: middle, size: 11, weight: 600}
+      - {x: 170, y: 130, text: "one open connection, both ways", anchor: middle, size: 11, weight: 600}
 
 - id: rpc
   term: RPC (remote procedure call)
@@ -342,12 +343,12 @@ words:
     h: 150
     L: 2.6
     nodes:
-      - {id: a, label: getUser(42), x: 8, y: 44, w: 104, h: 44}
-      - {id: b, label: "runs on\nanother machine", x: 222, y: 44, w: 110, h: 44, tone: accent}
+      - {id: a, label: getUser(42), x: 8, y: 27, w: 104, h: 44}
+      - {id: b, shape: server, label: "runs on\nanother machine", x: 248, y: 24, w: 58, h: 50, tone: accent}
     edges:
       - {from: a, to: b, dots: 2, dashed: true, label: over the network, ly: -9}
     notes:
-      - {x: 170, y: 128, text: "looks like a local call; it isn't", anchor: middle, size: 11, weight: 600}
+      - {x: 170, y: 134, text: "looks like a local call; it isn't", anchor: middle, size: 11, weight: 600}
 
 - id: grpc
   term: gRPC
@@ -461,12 +462,12 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 184
     L: 2.6
     nodes:
-      - {id: b, label: Browser, x: 8, y: 20, w: 84}
-      - {id: d, label: DNS resolver, x: 226, y: 20, w: 106, tone: accent}
-      - {id: s, label: 203.0.113.7, x: 226, y: 112, w: 106}
+      - {id: b, shape: browser, label: Browser, x: 18, y: 22, w: 64, h: 46}
+      - {id: d, shape: server, label: DNS resolver, x: 252, y: 22, w: 54, h: 46, tone: accent}
+      - {id: s, shape: server, label: 203.0.113.7, x: 252, y: 112, w: 54, h: 46}
     edges:
       - {from: b, to: d, dots: 1, both: true, label: "api.example.com = ?", ly: -10, step: [1, -2]}
       - {from: b, to: s, dots: 1, dashed: true, step: 3, label: then connect, lx: -44, ly: 4}
@@ -557,19 +558,19 @@ words:
   related: [cache-control, edge-computing, round-trip-time]
   art:
     kind: flow
-    h: 170
+    h: 178
     L: 2.4
     nodes:
       - {id: u1, shape: person, x: 26, y: 9, w: 34, h: 46, label: User A}
       - {id: u2, shape: person, x: 26, y: 103, w: 34, h: 46, label: User B}
-      - {id: e1, label: Edge cache, x: 118, y: 12, w: 96, tone: accent}
-      - {id: e2, label: Edge cache, x: 118, y: 106, w: 96, tone: accent}
-      - {id: o, label: Origin, x: 260, y: 59, w: 72}
+      - {id: e1, shape: server, label: Edge cache, x: 138, y: 10, w: 56, h: 44, tone: accent}
+      - {id: e2, shape: server, label: Edge cache, x: 138, y: 104, w: 56, h: 44, tone: accent}
+      - {id: o, shape: server, label: Origin, x: 268, y: 57, w: 56, h: 44}
     edges:
       - {from: u1, to: e1, dots: 2, dur: 1.2}
       - {from: u2, to: e2, dots: 2, dur: 1.2}
       - {from: e1, to: o, dashed: true, tone: muted}
-      - {from: e2, to: o, dashed: true, tone: muted, label: misses only, lx: 24, ly: 18}
+      - {from: e2, to: o, dashed: true, tone: muted, label: misses only, lx: 4, ly: 30}
 
 - id: edge-computing
   term: edge computing
@@ -580,12 +581,12 @@ words:
   related: [cdn, round-trip-time]
   art:
     kind: flow
-    h: 160
+    h: 184
     L: 2.4
     nodes:
       - {id: u, shape: person, x: 24, y: 57, w: 34, h: 46, label: User}
-      - {id: e, label: "Edge code\n20 ms", x: 140, y: 8, w: 100, h: 46, tone: accent}
-      - {id: r, label: "Far region\n180 ms", x: 232, y: 106, w: 100, h: 46}
+      - {id: e, shape: server, label: "Edge code\n20 ms", x: 162, y: 10, w: 56, h: 44, tone: accent}
+      - {id: r, shape: server, label: "Far region\n180 ms", x: 260, y: 104, w: 56, h: 44}
     edges:
       - {from: u, to: e, dots: 3, dur: 0.9, both: true}
       - {from: u, to: r, dots: 1, dur: 3.6, dashed: true, tone: muted}
@@ -650,7 +651,8 @@ words:
     h: 150
     L: 2.6
     els:
-      - {p: box, x: 10, y: 40, w: 70, h: 70, label: Client}
+      - {p: laptop, x: 10, y: 50, w: 70, h: 46}
+      - {p: text, x: 45, y: 112, label: Client, tone: ink, anchor: middle}
       - {p: server, x: 270, y: 34, w: 60, h: 80}
       - {p: arrow, x: 86, y: 58, x2: 262, y2: 58, tone: ink}
       - {p: text, x: 174, y: 50, label: 'If-None-Match: "v7"', tone: ink, size: 10.5, anchor: middle}
@@ -672,8 +674,8 @@ words:
     h: 160
     L: 2.4
     nodes:
-      - {id: a, label: Client, x: 6, y: 14, w: 68}
-      - {id: b, label: Client, x: 6, y: 96, w: 68}
+      - {id: a, shape: laptop, label: Client, x: 10, y: 14, w: 60, h: 40}
+      - {id: b, shape: laptop, label: Client, x: 10, y: 98, w: 60, h: 40}
       - {id: p, label: "Reverse\nproxy", x: 120, y: 52, w: 96, h: 48, tone: accent, sub: "TLS, gzip, cache"}
       - {id: s, label: App, x: 262, y: 56, w: 70}
     edges:
@@ -717,8 +719,8 @@ words:
     h: 186
     L: 2.4
     nodes:
-      - {id: w, label: Web, x: 6, y: 20, w: 64}
-      - {id: m, label: Mobile, x: 6, y: 104, w: 64}
+      - {id: w, shape: browser, label: Web, x: 10, y: 16, w: 58, h: 42}
+      - {id: m, shape: mobile, label: Mobile, x: 26, y: 98, w: 27, h: 44}
       - {id: g, label: "API\ngateway", x: 106, y: 56, w: 96, h: 52, tone: accent}
       - {id: u, label: Users, x: 252, y: 4, w: 80}
       - {id: o, label: Orders, x: 252, y: 62, w: 80}
