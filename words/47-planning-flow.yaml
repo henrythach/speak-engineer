@@ -37,7 +37,7 @@ words:
   scenario: Three tickets are already in progress and three is the cap. Noor is free, so they help finish one instead of opening a fourth.
   long: Only this many things may be open at the same time; if we're at the maximum, help finish one first.
   prompt: '"Set a WIP limit of two open pull requests. If two are waiting for review, stop and tell me instead of starting a third."'
-  related: [kanban-vs-scrum, littles-law, context-switching, swarming]
+  related: [kanban, littles-law, context-switching, swarming]
   art:
     kind: scene
     h: 184
@@ -288,53 +288,81 @@ words:
       - {p: text, x: 264, y: 132, label: "old newsletters", tone: muted, size: 11, anchor: middle}
       - {p: text, x: 264, y: 152, label: "drop it", tone: ink, size: 12, anchor: middle, weight: 700}
 
-- id: kanban-vs-scrum
-  term: kanban vs scrum
-  def: Kanban is a steady flow of tasks with a cap on how many are open; scrum plans and reviews work in fixed periods called sprints.
-  scenario: The support team pulls the next ticket whenever someone is free. The product team plans two weeks of work every other Monday.
-  long: Do we take tasks one by one as there's room, or plan a batch for a fixed period and look back at the end of it?
-  prompt: '"Half our work is unplanned. Compare kanban vs scrum for a team of four, and tell me what we''d lose with each."'
-  choose: '<b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.'
-  contrast: "Many teams mix the two, with sprints and a work-in-progress cap."
-  related: [wip-limit, story-points-and-velocity, burndown-chart, product-backlog]
-  source: "The Scrum Guide: a sprint has a fixed length"
+- id: kanban
+  term: kanban
+  def: A way of working where tasks move one by one across a board, with a cap on how many may be open at once.
+  scenario: The support team has room for three open tickets. As soon as one is solved, someone pulls the next from the list. Nobody plans the week ahead.
+  long: Take the next task only when there's room for it, and keep the work flowing instead of planning it in batches.
+  prompt: '"Set up a kanban board for support with to do, doing and done, and at most three tickets in doing."'
+  choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
+  related: [scrum, wip-limit, bottleneck, littles-law]
+  alt: 'A board with three columns: to do, doing with room for three, and done. Doing has one free place, and the next task moves into it.'
   art:
     kind: scene
-    h: 208
-    hide: ["kanban", "scrum", "sprint 1", "sprint 2"]
+    h: 186
     els:
-      - {p: text, x: 14, y: 22, label: "kanban", tone: accent, size: 12, weight: 800}
-      - {p: text, x: 326, y: 22, label: "start the next when there's room, max 3", tone: muted, size: 10, anchor: end}
-      - {p: box, x: 14, y: 32, w: 54, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 74, y: 32, w: 96, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 176, y: 32, w: 66, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 248, y: 32, w: 60, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 14, y: 50, w: 94, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 114, y: 50, w: 40, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 160, y: 50, w: 124, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 14, y: 68, w: 34, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 54, y: 68, w: 78, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 138, y: 68, w: 74, h: 12, fill: accent, stroke: accent}
-      - {p: box, x: 218, y: 68, w: 84, h: 12, fill: accent, stroke: accent}
-      - {p: line, x: 14, y: 94, x2: 326, y2: 94, tone: line, sw: 1.5}
-      - {p: text, x: 14, y: 114, label: "scrum", tone: ink, size: 12, weight: 800}
-      - {p: text, x: 326, y: 114, label: "plan a batch, then look back", tone: muted, size: 10, anchor: end}
-      - {p: box, x: 14, y: 122, w: 152, h: 56, stroke: ink}
-      - {p: box, x: 174, y: 122, w: 152, h: 56, stroke: ink}
-      - {p: box, x: 22, y: 130, w: 60, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 88, y: 130, w: 68, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 22, y: 145, w: 92, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 120, y: 145, w: 36, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 22, y: 160, w: 44, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 72, y: 160, w: 84, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 182, y: 130, w: 60, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 248, y: 130, w: 68, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 182, y: 145, w: 92, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 280, y: 145, w: 36, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 182, y: 160, w: 44, h: 10, fill: muted, stroke: muted}
-      - {p: box, x: 232, y: 160, w: 84, h: 10, fill: muted, stroke: muted}
-      - {p: text, x: 90, y: 195, label: "sprint 1", tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 250, y: 195, label: "sprint 2", tone: ink, size: 11, anchor: middle}
+    - {p: box, x: 10, y: 30, w: 100, h: 122, fill: white, stroke: line}
+    - {p: text, x: 60, y: 22, label: to do, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 120, y: 30, w: 100, h: 122, fill: white, stroke: line}
+    - {p: text, x: 170, y: 22, label: 'doing, max 3', tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 230, y: 30, w: 100, h: 122, fill: white, stroke: line}
+    - {p: text, x: 280, y: 22, label: done, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 20, y: 40, w: 80, h: 20, fill: white, stroke: ink}
+    - {p: box, x: 20, y: 67, w: 80, h: 20, fill: white, stroke: ink}
+    - {p: box, x: 20, y: 94, w: 80, h: 20, fill: white, stroke: ink}
+    - {p: box, x: 20, y: 121, w: 80, h: 20, fill: white, stroke: ink}
+    - {p: box, x: 130, y: 40, w: 80, h: 20, fill: accent, stroke: accent}
+    - {p: box, x: 130, y: 67, w: 80, h: 20, fill: accent, stroke: accent}
+    - {p: box, x: 240, y: 40, w: 80, h: 20, fill: muted, stroke: muted}
+    - {p: box, x: 240, y: 67, w: 80, h: 20, fill: muted, stroke: muted}
+    - {p: box, x: 240, y: 94, w: 80, h: 20, fill: muted, stroke: muted}
+    - {p: box, x: 130, y: 94, w: 80, h: 20, fill: none, stroke: accent, dashed: true, label: free, size: 10}
+    - {p: path, d: M102 50 C120 50 104 104 126 104, tone: accent, head: true}
+    - {p: text, x: 170, y: 175, label: 'one place is free, so the next task moves in', tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: scrum
+  term: scrum
+  def: 'A way of working in short, fixed periods called sprints: the team plans each one at the start, and shows and reviews the result at the end.'
+  scenario: Every other Monday the team picks what it will finish in the next two weeks. On the last Friday it shows the result, talks about how it went, and starts over.
+  long: Plan a batch of work for a fixed period, show what came out of it at the end, learn from it, and do it again.
+  prompt: '"We use scrum with two-week sprints. Split this project so that every sprint ends with something we can show."'
+  choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
+  related: [kanban, story-points-and-velocity, burndown-chart, product-backlog]
+  source: Schwaber and Sutherland, The Scrum Guide, 2020
+  alt: Two sprints of the same length side by side. Each starts with a plan, then work, and ends with a review.
+  art:
+    kind: scene
+    h: 186
+    els:
+    - {p: box, x: 12, y: 34, w: 150, h: 96, fill: white, stroke: ink}
+    - {p: text, x: 87, y: 26, label: sprint 1, tone: ink, size: 11.5, anchor: middle, weight: 700}
+    - {p: box, x: 20, y: 44, w: 26, h: 76, fill: accent, stroke: accent}
+    - {p: box, x: 128, y: 44, w: 26, h: 76, fill: accent, stroke: accent}
+    - {p: box, x: 52, y: 44, w: 42, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 98, y: 44, w: 24, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 52, y: 64, w: 26, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 82, y: 64, w: 40, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 52, y: 84, w: 70, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 52, y: 104, w: 34, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 90, y: 104, w: 32, h: 16, fill: muted, stroke: muted}
+    - {p: text, x: 33, y: 146, label: plan, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 87, y: 146, label: work, tone: muted, size: 11, anchor: middle}
+    - {p: text, x: 141, y: 146, label: review, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 178, y: 34, w: 150, h: 96, fill: white, stroke: ink}
+    - {p: text, x: 253, y: 26, label: sprint 2, tone: ink, size: 11.5, anchor: middle, weight: 700}
+    - {p: box, x: 186, y: 44, w: 26, h: 76, fill: accent, stroke: accent}
+    - {p: box, x: 294, y: 44, w: 26, h: 76, fill: accent, stroke: accent}
+    - {p: box, x: 218, y: 44, w: 42, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 264, y: 44, w: 24, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 218, y: 64, w: 26, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 248, y: 64, w: 40, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 218, y: 84, w: 70, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 218, y: 104, w: 34, h: 16, fill: muted, stroke: muted}
+    - {p: box, x: 256, y: 104, w: 32, h: 16, fill: muted, stroke: muted}
+    - {p: text, x: 199, y: 146, label: plan, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 253, y: 146, label: work, tone: muted, size: 11, anchor: middle}
+    - {p: text, x: 307, y: 146, label: review, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 170, y: 175, label: 'same length every time: plan, work, review', tone: accent, size: 11.5, anchor: middle, weight: 700}
 
 - id: theory-of-constraints
   term: theory of constraints
@@ -373,7 +401,7 @@ words:
   long: Compare tasks by size instead of guessing hours, and use what you really finished lately to say when the rest will be done.
   prompt: '"Use our velocity over the last three sprints to say how many sprints the remaining 60 story points will take. Give a range."'
   contrast: "Points are each team's own scale, so comparing two teams' velocity says nothing."
-  related: [kanban-vs-scrum, burndown-chart, three-point-estimate, goodharts-law]
+  related: [scrum, burndown-chart, three-point-estimate, goodharts-law]
   source: "Ron Jeffries, who may have invented story points, later wrote that he regrets how they are used (2019)"
   art:
     kind: scene
@@ -462,7 +490,7 @@ words:
   long: Show me day by day how much is left, and whether that will reach zero by the end.
   prompt: '"Draw a burndown chart for this sprint from the ticket history, and tell me if we''re ahead of or behind the ideal line."'
   contrast: "A <b>burnup chart</b> draws finished work and total scope as two lines, so added scope shows."
-  related: [story-points-and-velocity, kanban-vs-scrum, scope-creep, leading-vs-lagging-indicator]
+  related: [story-points-and-velocity, scrum, scope-creep, leading-vs-lagging-indicator]
   source: Credited to Ken Schwaber (2000)
   art:
     kind: scene
