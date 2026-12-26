@@ -134,7 +134,7 @@ Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `
   - One object is one outline. The iceberg was drawn in two parts that did not meet at the waterline.
   - Round parts share one centre (a knob and its tick marks).
   - Labels do not decide the shape. If one does not fit, put it beside the drawing, as on the conversion funnel.
-- **Is the motion calm?** It loops for as long as the card is open. Nothing flashes, large areas such as an overlay stay still, and results do not jump in. If motion adds nothing to the lesson, leave the picture still.
+- **Is the motion calm?** It loops for as long as the card is open. Nothing flashes, nothing shoots back and forth every few seconds (`knockback` moves once in 7 s, rests, and returns by a fade, not a slide), large areas such as an overlay stay still, and results do not jump in. If motion adds nothing to the lesson, leave the picture still.
 
 A new or changed picture is also the word's link preview, as a still. Draw it with `python site/make_previews.py <id>` and look at it. If it stops at a bad moment, set a better one in `AT` in that file.
 
