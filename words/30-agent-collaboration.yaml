@@ -5,7 +5,7 @@ words:
   term: context window
   def: The maximum amount of text, in tokens, a model can take in at once, including the conversation, files, and its own reply.
   scenario: After pasting three big log files and two hours of chat, the agent starts forgetting the instructions you gave at the start.
-  long: There's a hard cap on how much the model can see in one go; everything (instructions, files, history, answer) has to fit inside it.
+  long: There's a hard cap on how much the model can see at once; everything (instructions, files, history, answer) has to fit inside it.
   prompt: '"Don''t paste the whole log into context; grep for the error and include 50 lines around it."'
   catch: "That it fits doesn't mean that it is all used well. Less, but the right part, often works better."
   related: [token, context-rot, compaction]
@@ -25,7 +25,7 @@ words:
 - id: context-rot
   term: context rot
   def: The way a model's answers get worse as its context fills with long, stale, or noisy material, even before it hits the limit.
-  scenario: Hours into a session the agent repeats a fix you already rejected and mixes up two files' names. A fresh session with a short brief gets it right at once.
+  scenario: Hours into a session the agent repeats a fix you already rejected and mixes up two files' names. A fresh session with a short brief gets it right away.
   long: The longer and messier the conversation gets, the less reliably the model pays attention to what matters, so quality drifts down over time.
   prompt: '"This session has drifted; write a handoff note and we''ll start a fresh one."'
   catch: "You don't get a warning. The answers just get a little worse each time."
@@ -111,7 +111,7 @@ words:
   scenario: You write "Classify this ticket as bug, billing, or praise" and give it the ticket, nothing else. It usually works for simple, well-known tasks.
   long: Just describe the task and hand over the input, trusting the model to know how without showing it any samples.
   prompt: '"Try it zero-shot first; if the labels come back inconsistent, we''ll add examples."'
-  contrast: "<b>Zero-shot</b> gives only instructions. <b>Few-shot</b> adds a few worked examples, which helps when the format or judgement is unusual."
+  contrast: "<b>Zero-shot</b> gives only instructions. <b>Few-shot</b> adds a few worked examples, which helps when the format or judgment is unusual."
   catch: "The answer may be right, but in a different shape every time."
   related: [few-shot-prompting, chain-of-thought]
   art:
@@ -180,7 +180,7 @@ words:
   term: retrieval-augmented generation (RAG)
   def: Searching a store of documents for the passages relevant to a question and adding them to the prompt before the model answers.
   scenario: Asked about the refund policy, the system first fetches the three most relevant policy paragraphs and hands them to the model along with the question.
-  long: Look up the relevant bits from our own documents first, paste them in with the question, and have the model answer from those.
+  long: Look up the relevant parts of our own documents first, paste them in with the question, and have the model answer from those.
   prompt: '"Add a retrieval step: embed the docs, fetch the top 5 chunks and include them in the prompt."'
   catch: "If the right piece isn't found, the model can't know, and answers anyway."
   source: Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (2020).
@@ -230,7 +230,7 @@ words:
   term: agent loop
   def: The repeating cycle where a model decides on an action, takes it with a tool, looks at the result, and decides again until the goal is met.
   scenario: The agent edits a file, runs the tests, sees one failure, reads the stack trace, edits again, reruns, and stops when everything is green.
-  long: Instead of one answer, the model keeps going round (think, do something, check what happened) on its own until the job is done or it gets stuck.
+  long: Instead of one answer, the model keeps repeating the same cycle (think, do something, check what happened) on its own until the job is done or it gets stuck.
   prompt: '"Run the agent loop with a cap of 20 steps and stop if the same test fails three times."'
   catch: "Every round reads everything again, so a long run gets expensive quickly."
   related: [tool-use, self-verification, autonomy-level]
@@ -305,7 +305,7 @@ words:
   term: human in the loop
   def: Designing the workflow so a person reviews or approves key steps instead of the agent acting entirely alone.
   scenario: The agent prepares the database migration and the pull request, but nothing runs against production until an engineer clicks approve.
-  long: Have the automation stop at the important points and wait for a person to check and say yes before it carries on.
+  long: Have the automation stop at the important points and wait for a person to check and say yes before it continues.
   prompt: '"Keep a human in the loop for anything that deletes data or touches production."'
   catch: "After fifty times \"yes\", nobody reads anymore. Ask only for what matters."
   related: [permission-prompt, autonomy-level, plan-first]
@@ -376,7 +376,7 @@ words:
   term: LLM-as-judge
   def: Using a language model with a scoring guide to grade another model's outputs, when exact-match checks can't capture quality. LLM is short for large language model.
   scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity, and next steps.
-  long: Have a model mark the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
+  long: Have a model grade the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
   prompt: '"Add an LLM-as-judge step with a rubric, and spot-check 20 of its grades by hand."'
   catch: "It likes long answers, and answers that sound like its own."
   source: Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023).
@@ -426,7 +426,7 @@ words:
   term: compaction
   def: Replacing a long conversation history with a short summary of what matters, to free up the context window and keep working.
   scenario: 'Near the limit, the session condenses three hours of back-and-forth into a page: decisions made, files changed, what''s left. Work continues from that.'
-  long: Squash the old chat into a short recap of the important decisions and state, and carry on from the recap instead of the full transcript.
+  long: Squash the old chat into a short recap of the important decisions and state, and continue from the recap instead of the full transcript.
   prompt: '"Compact the conversation: keep decisions, open questions, and file paths; drop the exploration."'
   details: ["<b>What must survive word for word,</b> such as rules and exact numbers."]
   catch: "What looked unimportant is gone, and you notice when you need it."
@@ -769,7 +769,7 @@ words:
 - id: vibe-coding
   term: vibe coding
   def: Building software by telling an AI what you want and judging only whether the result seems to work, without reading the code.
-  scenario: On a weekend you describe a tip calculator to an agent, paste back whatever errors show up, and ship it to friends. You never open a single source file.
+  scenario: One weekend you describe a tip calculator to an agent, paste back whatever errors show up, and ship it to friends. You never open a single source file.
   long: Letting the AI write everything and steering only by what you see on the screen, as if the code weren't there.
   prompt: '"This prototype was vibe coding, and that was fine. Before real users touch it, review it line by line and add tests."'
   contrast: "<b>vs AI-assisted coding:</b> if you review, test, and understand the code, it is ordinary engineering with a faster typist."
@@ -798,7 +798,7 @@ words:
   term: comprehension debt
   def: The growing gap between how much code a team has and how much of it anyone on the team really understands.
   scenario: Agents tripled the pace of merged code this quarter. Now a billing bug appears, and nobody can say how the billing module works or what is safe to change.
-  long: We've shipped code faster than we've understood it, and we'll pay for that later, when we have to work it out before we can change it.
+  long: We've shipped code faster than we've understood it, and we'll pay for that later, when we have to figure it out before we can change it.
   prompt: '"We''re building up comprehension debt here. Walk me through this module and quiz me on it before we add more."'
   contrast: "<b>vs technical debt:</b> technical debt is in the code. Comprehension debt is in people's heads: the code may be clean, yet nobody knows it."
   catch: "You don't notice it while things go well, only when something has to change quickly."
@@ -885,7 +885,7 @@ words:
   term: reasoning effort
   def: A setting that controls how much a model thinks before it answers, trading time and cost for a better chance on hard problems.
   scenario: Renaming a variable takes the agent two minutes of deliberation, so you turn the setting down. For a rare race condition you turn it all the way up and wait.
-  long: The knob for how long the model works on a problem in its head before it replies, from a quick answer to a long, expensive think.
+  long: The knob for how long the model works on a problem in its head before it replies, from a quick answer to long, expensive thinking.
   prompt: '"Use low reasoning effort for the formatting pass, and high effort for the concurrency bug."'
   contrast: "<b>vs temperature:</b> temperature changes how varied the wording and choices are. Effort changes how much thinking is spent."
   catch: "More thinking doesn't help if it lacks the facts."

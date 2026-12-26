@@ -30,7 +30,7 @@ words:
   scenario: A link prefetcher follows every GET link on a page. One of them was GET /delete?id=7, and records vanish.
   long: Requests of this kind must not change data, so browsers, crawlers, and caches can send them freely; anything that changes state has to use POST, PUT, PATCH, or DELETE.
   prompt: '"That GET endpoint deletes things. Make it a POST; GETs must be safe methods."'
-  contrast: "<b>vs idempotent:</b> safe means no change at all (GET). Idempotent means repeating it changes nothing more than doing it once (PUT, DELETE). Every safe method is idempotent, not the other way round."
+  contrast: "<b>vs idempotent:</b> safe means no change at all (GET). Idempotent means repeating it changes nothing more than doing it once (PUT, DELETE). Every safe method is idempotent, not the other way around."
   catch: "Browsers and robots may repeat these on their own, so one that deletes something will do it by surprise."
   related: [idempotence, rest]
   source: RFC 9110, HTTP Semantics.
@@ -129,7 +129,7 @@ words:
 - id: breaking-change
   term: breaking change
   def: A change to an API that makes existing, correct callers fail.
-  scenario: A field is renamed from name to full_name in a tidy-up, and every older mobile app shows blank profiles the next morning.
+  scenario: A field is renamed from name to full_name in a cleanup, and every older mobile app shows blank profiles the next morning.
   long: Removing or renaming fields, changing types, tightening validation, or changing meanings will break people already using it, so it needs a new version or a migration plan.
   prompt: '"Check this diff for breaking changes to the public API before we merge."'
   contrast: "<b>Breaking:</b> remove, rename, retype, or make something required. <b>Non-breaking:</b> add an optional field, a new endpoint, or a new enum value callers are told to expect."
@@ -151,7 +151,7 @@ words:
   term: deprecation and sunset
   def: Announcing that an API will go away (deprecation) and the date after which it stops working (sunset).
   scenario: The v1 endpoint keeps working for six months, but every response warns that it's going away and names the shutdown date.
-  long: Mark the old thing as on its way out, tell callers in docs and response headers what to use instead and by when, and only switch it off after that date.
+  long: Mark the old thing as on its way out, tell callers in docs and response headers what to use instead and by when, and only shut it off after that date.
   prompt: '"Deprecate /v1/search: add Deprecation and Sunset headers with a date 6 months out and a link to v2."'
   details: ["<b>How you find out who still uses it,</b> so you can reach them."]
   catch: "Many people only notice on the day it stops."
@@ -232,7 +232,7 @@ words:
   def: The "too many requests" status, with a header telling the caller how long to wait before trying again.
   scenario: The client gets rate-limited and immediately hammers the server again, ten times a second, making things worse.
   long: When you're told you've sent too much, read how many seconds the server asked you to wait, and don't retry before then.
-  prompt: '"On 429, honour Retry-After before retrying; fall back to exponential backoff if it is missing."'
+  prompt: '"On 429, honor Retry-After before retrying; fall back to exponential backoff if it is missing."'
   related: [rate-limiting, exponential-backoff, retry]
   source: RFC 6585 (429) and RFC 9110 (Retry-After).
   art:
@@ -581,7 +581,7 @@ words:
 - id: cdn
   term: CDN (content delivery network)
   def: A network of servers around the world that cache and serve your content from a location near each user.
-  scenario: Images load in 50 ms for users near the data centre and in 900 ms for users on the other side of the planet.
+  scenario: Images load in 50 ms for users near the data center and in 900 ms for users on the other side of the planet.
   long: Put copies of the static files on servers close to where people are, so most requests are answered nearby and only misses travel to the main server.
   prompt: '"Serve the static assets through the CDN with long cache lifetimes and hashed file names."'
   details: ["<b>How to clear an old version</b> when you change something in a hurry."]
@@ -607,8 +607,8 @@ words:
 - id: edge-computing
   term: edge computing
   def: Running code on servers close to the user, at the network's edge, instead of in one central region.
-  scenario: A redirect based on the user's language takes a 300 ms round trip to a distant region, when a server a few kilometres away could answer it.
-  long: Move small, latency-sensitive pieces of logic out to the many locations near users, so they answer without travelling to the main servers.
+  scenario: A redirect based on the user's language takes a 300 ms round trip to a distant region, when a server a few miles away could answer it.
+  long: Move small, latency-sensitive pieces of logic out to the many locations near users, so they answer without traveling to the main servers.
   prompt: '"Move the auth-cookie check and redirects to an edge function; keep the rest in the region."'
   catch: "It is close to the user but often far from your database, so every query to it takes longer."
   related: [cdn, round-trip-time]
@@ -677,9 +677,9 @@ words:
 - id: conditional-request
   term: conditional request
   def: A request that only does its work if a condition on the resource's version holds, using headers like If-None-Match or If-Match.
-  scenario: The app re-downloads a 2 MB catalogue every launch even though it changes once a week.
+  scenario: The app re-downloads a 2 MB catalog every launch even though it changes once a week.
   long: Send the version you already have; the server replies "not modified" with no body if it's unchanged, or (for writes) refuses if someone else changed it first.
-  prompt: '"Make the catalogue fetch a conditional request with If-None-Match and handle 304."'
+  prompt: '"Make the catalog fetch a conditional request with If-None-Match and handle 304."'
   contrast: "<b>If-None-Match</b> on reads: skip the download if unchanged (304). <b>If-Match</b> on writes: only save if nobody changed it (else 412)."
   catch: "You save the download, not the trip."
   related: [etag, cache-control, lost-update]
@@ -805,7 +805,7 @@ words:
   scenario: The frontend team waits two weeks for the backend to exist before they can find out what the responses look like.
   long: Write and review the API description first, generate types and mocks from it, and let client and server teams build against that agreed contract in parallel.
   prompt: '"Go schema-first: draft the spec for the new endpoints, I review it, then generate types and implement."'
-  contrast: "<b>vs code-first:</b> code-first writes the server and generates the spec from it afterwards, so the contract is whatever the code happened to do."
+  contrast: "<b>vs code-first:</b> code-first writes the server and generates the spec from it afterward, so the contract is whatever the code happened to do."
   catch: "You decide before you know how it feels to use, so make a small test with it early."
   aka: ["design-first"]
   related: [openapi-spec, grpc]

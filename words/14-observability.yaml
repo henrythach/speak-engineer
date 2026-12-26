@@ -266,7 +266,7 @@ words:
   scenario: Someone adds user_id as a metric label and the metrics bill grows 1000x, because every user now makes a separate time series.
   long: That field has so many different values that using it as a metric label explodes the number of series; keep it in logs or traces instead.
   prompt: '"Remove the user_id label from the latency metric; it is high cardinality. Put it on the span instead."'
-  catch: "It costs a fortune in metrics, but it is exactly what you want in traces and logs."
+  catch: "It often sneaks in later: a page address is fine as a label until it contains an ID."
   related: [counter-metric, structured-logging]
   art:
     kind: split
@@ -325,7 +325,7 @@ words:
   term: histogram
   def: A metric that counts observations into value buckets, so you can compute percentiles and see the distribution.
   scenario: Instead of only an average response time, you record how many requests took under 50 ms, under 100 ms, under 250 ms, and so on.
-  long: Record how many requests fell into each time range, so we can see the spread and work out p95 and p99, not just the average.
+  long: Record how many requests fell into each time range, so we can see the spread and calculate p95 and p99, not just the average.
   prompt: '"Record request duration as a histogram with buckets from 10 ms to 5 s."'
   catch: "The answer is only as exact as your buckets, so put borders near the values you care about."
   related: [percentile, counter-metric, tail-latency]
@@ -373,7 +373,7 @@ words:
   scenario: A page makes 50 backend calls. Each call is slow only 1% of the time, yet more than a third of page loads hit at least one slow call.
   long: The slowest requests at the far end of the distribution, which matter a lot when one user action fans out into many calls.
   prompt: '"Find what causes the tail latency on /feed; p99 is 10x the median."'
-  catch: "A page that makes 50 requests has about a 40% chance of hitting at least one that is slower than the p99."
+  catch: "An average hides it, so show the p99 next to it."
   source: '"The Tail at Scale", Dean and Barroso, 2013.'
   related: [percentile, histogram-metric, trace-sampling]
   art:

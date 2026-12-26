@@ -71,9 +71,9 @@ words:
 - id: pacelc
   term: PACELC
   def: An extension of CAP that says if there's a Partition choose Availability or Consistency, Else choose Latency or Consistency.
-  scenario: Even on a perfectly healthy network, waiting for every replica to confirm a write makes it slower. You can answer fast from one copy or answer slower but surely up to date.
+  scenario: Even on a perfectly healthy network, waiting for every replica to confirm a write makes it slower. You can answer fast from one copy or answer more slowly but with data that is sure to be up to date.
   long: Besides the partition trade-off, there's an everyday trade-off between being fast and being consistent, because keeping copies in sync takes round trips.
-  prompt: '"Note the PACELC choice in the design doc: in normal operation we favour latency over consistency for reads."'
+  prompt: '"Note the PACELC choice in the design doc: in normal operation we favor latency over consistency for reads."'
   related: [cap-theorem, strong-consistency, replication-lag]
   source: Daniel Abadi (2010, 2012).
   art:
@@ -92,7 +92,7 @@ words:
   term: strong consistency
   def: Every read sees the latest successful write, as if there were only one copy of the data.
   scenario: You change your password and log in from your phone a second later. Every server, wherever the request lands, already knows the new password.
-  long: Make it so that once a write is confirmed, nobody anywhere can read the old value any more, no matter which copy they hit.
+  long: Make it so that once a write is confirmed, nobody anywhere can read the old value anymore, no matter which copy they hit.
   prompt: '"Permissions need strong consistency: a revoked role must be gone on every read after the revoke returns."'
   contrast: "<b>vs eventual consistency:</b> strong means no stale reads after a write is confirmed. Eventual allows stale reads for a while, then all copies agree."
   catch: "The copies have to agree first, so it is slower, and it may refuse to answer when they can't."
@@ -158,7 +158,7 @@ words:
   term: monotonic reads
   def: A guarantee that once you've seen a value, later reads never show you an older one.
   scenario: You refresh a thread and see 5 comments, refresh again and see 3, because the second request hit a replica further behind.
-  long: Don't let a user's view jump backwards in time between requests; keep them on copies at least as fresh as what they've already seen.
+  long: Don't let a user's view jump backward in time between requests; keep them on copies at least as fresh as what they've already seen.
   prompt: '"Pin each session to one replica so the feed has monotonic reads."'
   catch: "If that one copy goes down, the person moves to another, and may jump back in time."
   related: [read-your-writes, replication-lag, causal-consistency]
@@ -182,7 +182,7 @@ words:
   scenario: In a group chat, someone sees the reply "Yes, sure!" before the question "Lunch at 12?" it was answering.
   long: Things that depend on each other must show up in cause-then-effect order for everyone, even if unrelated things can arrive in any order.
   prompt: '"Comments need causal consistency: a reply must never be visible before its parent."'
-  catch: "Things that are unrelated can still show in a different order for everyone."
+  catch: "The system has to keep track of what depends on what, and that costs extra data in every message."
   related: [happens-before, vector-clock, message-ordering]
   art:
     kind: split
@@ -208,7 +208,7 @@ words:
   term: consensus
   def: Getting a group of machines to agree on one value, even if some of them crash or messages are delayed.
   scenario: Five servers must decide which one holds the lock. Two of them proposed A, three proposed B, one is slow, and they still must all end up agreeing.
-  long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail mid-way.
+  long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
   prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
   catch: "Every decision takes a few messages back and forth, and more than half have to be up."
   related: [leader-election, quorum, byzantine-fault]
@@ -308,7 +308,7 @@ words:
   scenario: A worker pauses for 30 seconds, its lock expires, another worker takes over, then the first one wakes and tries to write. The storage sees its older token and refuses.
   long: Give each new lock holder a higher number, send it with every write, and have the storage reject any write with a number lower than one it has already seen.
   prompt: '"Pass a fencing token with every write and reject stale tokens in the storage layer."'
-  catch: "It only works if the storage checks it. The lock can't do it alone."
+  catch: "Many storage systems can't check a number like this, so find that out first."
   related: [split-brain, leader-election, clock-skew]
   source: Described by Martin Kleppmann, "How to do distributed locking" (2016).
   art:
@@ -422,7 +422,7 @@ words:
   term: consistent hashing
   def: A way to map keys to servers on a ring so that adding or removing a server moves only a small share of the keys.
   scenario: With plain "hash mod 4", adding a fifth cache server reshuffles almost every key. You want adding one server to move only about a fifth of them.
-  long: Place servers and keys on a circle and give each key to the next server clockwise, so a new server only takes keys from its neighbour.
+  long: Place servers and keys on a circle and give each key to the next server clockwise, so a new server only takes keys from its neighbor.
   prompt: '"Use consistent hashing for the cache cluster so scaling out doesn''t invalidate everything."'
   catch: "With few servers the load can be uneven, so each one usually gets many places on the ring."
   related: [sharding, hot-partition]
@@ -444,7 +444,7 @@ words:
       - {p: text, x: 206, y: 70, label: key goes to the next, tone: ink, size: 10.5}
       - {p: text, x: 206, y: 85, label: server clockwise, tone: ink, size: 10.5}
       - {p: text, x: 206, y: 112, label: a new server takes, tone: muted, size: 10.5}
-      - {p: text, x: 206, y: 127, label: keys from one neighbour, tone: muted, size: 10.5}
+      - {p: text, x: 206, y: 127, label: keys from one neighbor, tone: muted, size: 10.5}
 
 - id: hot-partition
   term: hot partition
@@ -472,7 +472,7 @@ words:
 - id: lamport-clock
   term: Lamport clock
   def: A counter each process increases and attaches to messages, giving events an order consistent with cause and effect.
-  scenario: Two servers have no shared clock. Each keeps a counter, and when one receives a message it jumps its counter past the sender's, so the reply always numbers after the request.
+  scenario: Two servers have no shared clock. Each keeps a counter, and when one receives a message it jumps its counter past the sender's, so the reply always gets a higher number than the request.
   long: Instead of wall clock times, use a simple number that each machine bumps on every event and on every message it receives, taking the higher of its own and the sender's.
   prompt: '"Order the log entries with a Lamport clock instead of server timestamps."'
   contrast: "<b>vs vector clock:</b> a Lamport clock is one number, so it can order events but can't tell you two events were concurrent. A vector clock can."
@@ -582,7 +582,7 @@ words:
 - id: saga
   term: saga
   def: A long business transaction split into local steps, where each step has a compensating step that undoes it if a later step fails.
-  scenario: Booking a trip reserves a flight, then a hotel, then charges the card. The charge fails, so the hotel and flight reservations are cancelled in reverse order.
+  scenario: Booking a trip reserves a flight, then a hotel, then charges the card. The charge fails, so the hotel and flight reservations are canceled in reverse order.
   long: Run the steps one by one, each committing on its own, and if one fails, run undo actions for the steps that already succeeded.
   prompt: '"Implement checkout as a saga with a compensation for each step."'
   contrast: "<b>vs two-phase commit:</b> a saga never holds locks across services and is only eventually consistent. Two-phase commit gives one atomic commit but blocks everyone while it waits."
@@ -610,7 +610,7 @@ words:
   term: outbox pattern
   def: Writing an outgoing event into an "outbox" table in the same database transaction as the data change, then publishing it from there.
   scenario: An order is saved but the service crashes before telling the email service. With an outbox, the "order placed" event was saved in the same transaction and gets sent after restart.
-  long: Don't save to the database and send the message separately; save the message in the database in the same transaction, and have a separate process send it on.
+  long: Don't save to the database and send the message separately; save the message in the database in the same transaction, and have a separate process forward it.
   prompt: '"Fix the dual write with the outbox pattern: insert the event in the same transaction and relay it to the queue."'
   catch: "The same event can be sent twice, so whoever receives it has to cope with that."
   aka: ["transactional outbox"]
@@ -636,7 +636,7 @@ words:
 - id: at-most-once-delivery
   term: at-most-once delivery
   def: Each message is delivered once or not at all; nothing is retried, so messages can be lost but never duplicated.
-  scenario: Metrics samples are sent with no acknowledgement. If one gets dropped on the network it's simply gone, and nobody notices a missing point.
+  scenario: Metrics samples are sent with no acknowledgment. If one gets dropped on the network it's simply gone, and nobody notices a missing point.
   long: Send it once and don't retry; losing an occasional message is fine, but we must never process it twice.
   prompt: '"Telemetry can be at-most-once delivery; drop on failure instead of retrying."'
   contrast: "<b>vs at-least-once:</b> at-most-once may lose messages but never duplicates. At-least-once never loses them but may deliver duplicates."
@@ -653,7 +653,7 @@ words:
   term: at-least-once delivery
   def: Messages are retried until acknowledged, so none are lost but some may arrive more than once.
   scenario: The consumer processes a payment message, then crashes before acknowledging it. The queue redelivers it, and the payment would run twice unless the handler checks.
-  long: Keep resending until the receiver confirms, which means it might get the same message twice and has to cope with that.
+  long: Keep resending until the receiver confirms, which means it might get the same message twice and has to handle that.
   prompt: '"The queue is at-least-once delivery, so make the handler idempotent."'
   contrast: "<b>vs at-most-once:</b> at-least-once retries, so no loss but possible duplicates. At-most-once never retries, so no duplicates but possible loss."
   catch: "Duplicates are rare, so the bug they cause shows up late."
@@ -717,7 +717,7 @@ words:
 
 - id: fan-out
   term: fan-out
-  def: One message or request being sent on to many receivers or downstream calls.
+  def: One message or request being sent out to many receivers or downstream calls.
   scenario: One "order placed" event goes to email, search indexing, the warehouse, and analytics, each getting its own copy.
   long: Take one incoming thing and send a copy to every interested consumer, instead of each consumer asking for it separately.
   prompt: '"Fan out the order event to the four consumers through the topic, not with direct calls."'
@@ -742,7 +742,7 @@ words:
 
 - id: gossip-protocol
   term: gossip protocol
-  def: Nodes periodically share what they know with a few random peers, so information spreads through the whole cluster like a rumour.
+  def: Nodes periodically share what they know with a few random peers, so information spreads through the whole cluster like a rumor.
   scenario: In a cluster of 500 nodes, one notices a member died. It tells three random nodes, they each tell three more, and within a few rounds everyone knows.
   long: Instead of a central server telling everyone, have each node pass news to a few random others, which spreads it quickly and with no single point of failure.
   prompt: '"Use a gossip protocol for cluster membership instead of a central registry."'

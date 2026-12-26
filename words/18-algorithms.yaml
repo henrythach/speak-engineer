@@ -80,7 +80,7 @@ words:
 
 - id: brute-force
   term: brute force
-  def: Solving a problem by trying every possibility, which is simple and certainly correct but often too slow.
+  def: Solving a problem by trying every possibility, which is simple and guaranteed to be correct but often too slow.
   scenario: To find the best 3 of 40 items you check all 9,880 combinations. It works, it's easy to verify, and it's fine until there are 4,000 items.
   long: Just try every option and keep the best, without anything clever; we can optimize later if it's too slow.
   prompt: '"Write the brute-force version first as a reference, then use it to test the fast one."'
@@ -164,7 +164,7 @@ words:
 - id: hash-collision
   term: hash collision
   def: Two different keys hash to the same slot, so the structure has to store both there and tell them apart.
-  scenario: '''alice'' and ''zed'' both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
+  scenario: '"alice" and "zed" both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
   long: Two keys ended up with the same hash, so they share a slot; we need a way to keep both and check which one we actually want.
   prompt: '"Check how the custom hash handles collisions; I suspect lots of keys land in the same bucket."'
   catch: "Someone who knows how it works can cause them on purpose to slow you down."
@@ -349,7 +349,7 @@ words:
   catch: "It throws away the oldest without asking, even if nobody has read it yet."
   aka: ["circular buffer"]
   related: [queue, sliding-window, backpressure]
-  alt: Eight slots in a circle; a pointer goes round filling them, then overwrites the oldest.
+  alt: Eight slots in a circle; a pointer goes around filling them, then overwrites the oldest.
   art:
     kind: scene
     h: 180
@@ -375,7 +375,7 @@ words:
 - id: lru-cache
   term: LRU cache
   def: A fixed-size cache that, when full, evicts the entry that hasn't been used for the longest time. LRU is short for least recently used.
-  scenario: The thumbnail cache holds 500 images. Viewing one moves it to the front; when a new one arrives, the image nobody has looked at for longest gets dropped.
+  scenario: The thumbnail cache holds 500 images. Viewing one moves it to the front; when a new one arrives, the image nobody has looked at for the longest time gets dropped.
   long: Cache with a size limit that throws out whatever was used least recently when it needs room for something new.
   prompt: '"Wrap the resolver in an LRU cache capped at 1,000 entries so memory stays bounded."'
   contrast: <b>vs LFU:</b> LRU evicts what was used longest ago. LFU (least frequently used) evicts what was used the fewest times.
@@ -640,7 +640,7 @@ words:
 
 - id: breadth-first-search
   term: breadth-first search (BFS)
-  def: 'Exploring a graph level by level: first all neighbours, then their neighbours, so the first time you reach a node is by the fewest steps.'
+  def: 'Exploring a graph level by level: first all neighbors, then their neighbors, so the first time you reach a node is by the fewest steps.'
   scenario: 'Finding the fewest clicks between two pages on a site: check every page one click away, then every page two clicks away, and so on.'
   long: 'Search outward in rings: everything one step away, then everything two steps away, so the first match is the closest one.'
   prompt: '"Use BFS to find the fewest hops between the two users in the follow graph."'
@@ -800,7 +800,7 @@ words:
 - id: base-case
   term: base case
   def: The simplest input a recursive function answers directly, without calling itself, so the recursion stops.
-  scenario: factorial(0) returns 1 straight away. Without that line, factorial keeps calling itself with -1, -2, ... until the program crashes.
+  scenario: factorial(0) returns 1 right away. Without that line, factorial keeps calling itself with -1, -2, ... until the program crashes.
   long: The stopping condition where the function returns an answer directly instead of recursing again.
   prompt: '"Add a base case for empty input; right now the recursion never stops on an empty list."'
   related: [recursion, tail-recursion, invariant]

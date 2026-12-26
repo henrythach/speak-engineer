@@ -73,6 +73,21 @@ def hide_word(s, term):
     return art.blank(s, pattern) if pattern else s
 
 
+BRITISH = re.compile(r"\b(\w*(?:behaviour|colour|favour|flavour|honour|neighbour|rumour|armour|labour|catalogue|sceptic)\w*|(?:data-?)?centres?|greys?|greyed|cheques?|maths|"
+                     r"licences?|judgements?|acknowledgements?|kilomet\w+|litres?|whilst|amongst|learnt|spelt|programmes?|(?:cancel|label|model|travel|signal)l(?:ed|ing)|practis(?:e[sd]?|ing)|"
+                     r"(?:organ|recogn|optim|normal|summar|prior\w+|minim|maxim|real|custom|categor|general|serial|synchron|initial|emphas|critic|author|standard|visual|final|apolog)is(?:e[sdr]?|ing|ations?|able)|"
+                     r"analys(?:e[sd]?|ing)|fortnights?|postcodes?|satnav|timetables?|(?:pre-|un)?ticked|parcels?)\b", re.I)
+
+
+def british(w):
+    """British spellings and words on a card. The deck is in American English; quotes and sources keep their own."""
+    def texts(o):
+        if isinstance(o, dict):
+            return [x for k, v in o.items() if k not in ("id", "source", "url", "related", "story") for x in texts(v)]
+        return [x for v in o for x in texts(v)] if isinstance(o, list) else [o] if isinstance(o, str) else []
+    return sorted({m[0] for t in texts(w) for m in BRITISH.finditer(t)})
+
+
 def light_only(svg, css):
     """Colours in a picture that style.css has no dark version of. They would stay light on a dark card."""
     return sorted({f"{a} {c}" for a, c in re.findall(r'(fill|stroke)="(#[0-9a-fA-F]+)"', svg) if f'svg.art [{a}="{c.lower()}" i]' not in css})
@@ -103,6 +118,7 @@ def notes(cats, m):
             assert w["id"] not in seen, f"duplicate id {w['id']}"
             seen.add(w["id"])
             assert "art" in w, f"{w['id']} has no illustration"
+            assert not british(w), f"{w['id']} has British wording {british(w)}; the deck is in American English"
             for k in ("term", "def", "scenario", "long", "prompt", "contrast", "choose", "catch", "details", "aka", "source", "alt"):
                 text = " ".join(w[k]) if isinstance(w.get(k), list) else str(w.get(k, ""))
                 bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", text)

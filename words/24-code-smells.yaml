@@ -32,7 +32,7 @@ words:
   scenario: A team keeps adding retries with a fixed one-second sleep to fix flaky calls. It helps today, then the retries pile up and take the whole service down.
   long: This is a well-known kind of fix that seems fine and people use it a lot, but it reliably backfires later, so don't do it.
   prompt: '"Is this sleep-and-retry loop a known anti-pattern? If so, name it and replace it with the usual fix."'
-  contrast: "<b>vs code smell:</b> an anti-pattern is a recognised bad solution with a known better alternative. A smell is only a symptom that might or might not be a problem."
+  contrast: "<b>vs code smell:</b> an anti-pattern is a recognized bad solution with a known better alternative. A smell is only a symptom that might or might not be a problem."
   catch: "What is wrong in one place can be right in another, so say why, not only the name."
   related: [code-smell, golden-hammer, cargo-cult-programming]
   source: Andrew Koenig (1995); Brown et al., AntiPatterns (1998)
@@ -130,7 +130,7 @@ words:
   scenario: A call reads send(a, b, null, null, true, false, 3, "x"). Two strings got swapped last week and nobody noticed for a month.
   long: This function takes too many arguments; it's easy to pass them in the wrong order, so group them or cut them down.
   prompt: '"createUser has a long parameter list. Replace the eight arguments with one options object."'
-  contrast: "<b>vs data clumps:</b> a long parameter list is about one function taking too much. Data clumps are the same few values travelling together through many functions."
+  contrast: "<b>vs data clumps:</b> a long parameter list is about one function taking too much. Data clumps are the same few values traveling together through many functions."
   catch: "Putting them all in one object hides the number, not the problem."
   related: [introduce-parameter-object, data-clumps, boolean-trap]
   source: Martin Fowler, Refactoring (2nd ed.)
@@ -220,7 +220,7 @@ words:
   scenario: setStatus("actve") compiles, ships, and silently does nothing because the code only checks for "active".
   long: Stop passing these values around as free-form text; use an enum or a proper type so typos and invalid values are caught before running.
   prompt: '"status is stringly typed. Replace the strings with a Status enum and fix every caller."'
-  contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavour of primitive obsession, often used for things like states, keys, and commands."
+  contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavor of primitive obsession, often used for things like states, keys, and commands."
   catch: "At the edges, such as in files and web requests, it is still text, so convert it there."
   related: [primitive-obsession, make-illegal-states-unrepresentable, magic-number]
   alt: A typo in a status string slips through, while an enum value is checked
@@ -332,7 +332,7 @@ words:
 - id: divergent-change
   term: divergent change
   def: One module keeps getting edited for many unrelated reasons.
-  scenario: Report.js changes when the tax law changes, when the database moves, and when marketing wants a new chart colour. Three teams keep colliding in it.
+  scenario: Report.js changes when the tax law changes, when the database moves, and when marketing wants a new chart color. Three teams keep colliding in it.
   long: This one file changes for lots of different, unrelated reasons; split it so each reason to change lives in its own module.
   prompt: '"Report.js shows divergent change. Split the tax rules, the data access, and the formatting into separate modules."'
   contrast: "<b>vs shotgun surgery:</b> divergent change is many reasons converging on one module. Shotgun surgery is one reason spreading across many modules."
@@ -347,7 +347,7 @@ words:
     nodes:
       - {id: r1, x: 6, y: 8, w: 98, h: 34, label: tax law, shape: pill}
       - {id: r2, x: 121, y: 8, w: 98, h: 34, label: new database, shape: pill}
-      - {id: r3, x: 236, y: 8, w: 98, h: 34, label: chart colours, shape: pill}
+      - {id: r3, x: 236, y: 8, w: 98, h: 34, label: chart colors, shape: pill}
       - {id: m, x: 110, y: 108, w: 120, h: 40, label: Report.js, tone: red, anim: {preset: shake}}
     edges:
       - {from: r1, to: m, dots: 1}
@@ -385,7 +385,7 @@ words:
   term: inappropriate intimacy
   def: Two classes that reach into each other's private details and can't change apart.
   scenario: Order reads Cart's internal item array directly, and Cart pokes Order's private status field. Renaming either field breaks the other class.
-  long: These two classes know too much about each other's insides; give them a proper interface and stop them touching each other's private parts.
+  long: These two classes know too much about each other's insides; give them a proper interface and stop them from touching each other's private fields.
   prompt: '"Order and Cart have inappropriate intimacy. Hide their internals behind methods and remove the cross-access."'
   contrast: "<b>vs feature envy:</b> feature envy is one-way use of another object's data. Inappropriate intimacy is a two-way tangle through private internals."
   related: [feature-envy, encapsulation, coupling]
@@ -685,7 +685,7 @@ words:
 
 - id: big-ball-of-mud
   term: big ball of mud
-  def: A system with no recognisable structure, where everything depends on everything.
+  def: A system with no recognizable structure, where everything depends on everything.
   scenario: Any module can call any other, the database is shared by all of them, and nobody can draw the architecture on a whiteboard.
   long: This whole codebase has no real structure; everything is connected to everything, so start drawing boundaries and enforcing them.
   prompt: '"The app is a big ball of mud. Map the actual dependencies and propose three module boundaries we can enforce."'
@@ -735,7 +735,7 @@ words:
   term: cargo cult programming
   def: Copying code or rituals without understanding why they work, hoping for the same result.
   scenario: Every handler starts with sleep(200) and a try/catch that swallows errors, because the first handler had them. Nobody remembers why.
-  long: We keep including this bit of code everywhere just because other code has it; find out whether it actually does anything and drop it if not.
+  long: We keep including this piece of code everywhere just because other code has it; find out whether it actually does anything and drop it if not.
   prompt: '"Every handler has the same sleep and empty catch. Check whether any of it is needed; this looks like cargo cult code."'
   catch: "Everyone does this sometimes. \"Do we know why this is here?\" works better than the label."
   story:
@@ -769,22 +769,22 @@ words:
   term: golden hammer
   def: Using one familiar tool or technique for every problem, whether it fits or not.
   scenario: The team knows regular expressions well, so they parse HTML, validate dates, and do arithmetic on version numbers with them.
-  long: We're forcing our favourite tool onto problems it wasn't made for; pick the tool that fits this problem instead.
+  long: We're forcing our favorite tool onto problems it wasn't made for; pick the tool that fits this problem instead.
   prompt: '"Before reaching for the same queue again, compare it with two simpler options for this job. Avoid a golden hammer."'
   catch: "A tool that the whole team knows well has real value too."
   aka: ["law of the instrument", "Maslow's hammer"]
   related: [anti-pattern, not-invented-here, cargo-cult-programming]
   source: "Abraham Maslow (1966): if all you have is a hammer, everything looks like a nail"
-  alt: One favourite tool pointed at every different problem
+  alt: One favorite tool pointed at every different problem
   art:
     kind: flow
     h: 145
     L: 2
     nodes:
-      - {id: t, x: 10, y: 64, w: 104, h: 44, label: "our favourite\ntool", tone: accent, stroke: accent}
+      - {id: t, x: 10, y: 64, w: 104, h: 44, label: "our favorite\ntool", tone: accent, stroke: accent}
       - {id: a, x: 220, y: 8, w: 112, h: 34, label: parse HTML, tone: red}
       - {id: b, x: 220, y: 54, w: 112, h: 34, label: validate dates, tone: red}
-      - {id: c, x: 220, y: 100, w: 112, h: 34, label: do maths, tone: red}
+      - {id: c, x: 220, y: 100, w: 112, h: 34, label: do math, tone: red}
     edges:
       - {from: t, to: a, dots: 1}
       - {from: t, to: b, dots: 1}

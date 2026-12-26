@@ -255,7 +255,7 @@ words:
   scenario: You hack a clickable fake of the new dashboard with hard-coded data in an afternoon to show stakeholders, then rebuild it properly once they agree.
   long: Build it fast and dirty just to see or show the idea; no tests, no error handling, and we promise to delete it instead of shipping it.
   prompt: '"This is a throwaway prototype: hard-code the data, skip tests and error handling, put it in a scratch folder."'
-  contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimises for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
+  contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimizes for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
   catch: "People who see it think that it is nearly done, so make it look rough."
   related: [spike, tracer-bullet, technical-debt]
   art:
@@ -265,7 +265,7 @@ words:
     els:
       - {p: arrow, x: 186, y: 76, x2: 236, y2: 76, tone: muted, dashed: true}
       - {p: box, x: 244, y: 40, w: 74, h: 74, fill: red, stroke: red, dashed: true}
-      - {p: text, x: 281, y: 32, label: bin, tone: red, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 281, y: 32, label: trash, tone: red, size: 12, anchor: middle, weight: 700}
       - {p: text, x: 281, y: 132, label: never shipped, tone: red, size: 10, anchor: middle}
       - {p: box, x: 24, y: 20, w: 150, h: 110, fill: none, stroke: muted, dashed: true}
       - {p: text, x: 99, y: 78, label: "prototype", tone: muted, size: 11, anchor: middle}
@@ -276,8 +276,8 @@ words:
   term: timebox
   def: A fixed amount of time given to a task, after which you stop and decide what to do next no matter how far you got.
   scenario: '"Give the flaky test 45 minutes. If it''s not fixed by then, quarantine it and write up what you found."'
-  long: Spend at most this much time on it; when the time is up, stop and report back instead of quietly carrying on.
-  prompt: '"Timebox this to 30 minutes. If the root cause isn''t clear by then, stop and summarise what you''ve ruled out."'
+  long: Spend at most this much time on it; when the time is up, stop and report back instead of quietly continuing.
+  prompt: '"Timebox this to 30 minutes. If the root cause isn''t clear by then, stop and summarize what you''ve ruled out."'
   details: ["<b>What you want to have at the end,</b> even if there is no answer."]
   catch: "It works best when stopping is really allowed."
   related: [spike, stop-condition, rabbit-hole]
@@ -411,7 +411,7 @@ words:
 
 - id: stub-it-out
   term: stub it out (placeholder)
-  def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behaviour, so the rest can proceed.
+  def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behavior, so the rest can proceed.
   scenario: The payment provider isn't chosen yet, so the checkout calls a chargeCard function that just returns "success" and is clearly marked as a placeholder.
   long: Put in a fake version that has the right name, inputs, and outputs but doesn't really do the work yet, so everything around it can be built and tested.
   prompt: '"Stub out the email sender: same interface, log the message instead of sending, and mark it with a TODO."'
@@ -436,7 +436,7 @@ words:
 - id: todo-marker
   term: TODO marker
   def: A standard searchable comment (TODO, FIXME) that flags known unfinished work right where it lives in the code.
-  scenario: 'The agent leaves "TODO: handle currencies other than EUR" above the conversion function, so anyone searching for TODO finds the gap.'
+  scenario: 'The agent leaves "TODO: handle currencies other than USD" above the conversion function, so anyone searching for TODO finds the gap.'
   long: Put a consistent, greppable comment at the exact spot that's incomplete, saying what's missing, so it isn't forgotten.
   prompt: '"Where you take a shortcut, leave a TODO with a one-line reason. List all TODOs you added in your summary."'
   catch: "Without a name or a ticket, it will still be there in five years."
@@ -447,7 +447,7 @@ words:
       - title: converter
         lines:
           - {w: .5}
-          - {w: .45, hl: accent, tone: accent, label: "TODO: non-EUR currencies", label_tone: accent, anim: {preset: blink}}
+          - {w: .45, hl: accent, tone: accent, label: "TODO: non-USD currencies", label_tone: accent, anim: {preset: blink}}
           - {w: .6, i: 1}
           - {w: .45, i: 1}
           - {w: .3}
@@ -617,7 +617,7 @@ words:
 - id: sanity-check
   term: sanity check
   def: A quick, rough test that a result is plausible before trusting it or doing anything more careful.
-  scenario: The report says revenue grew 4,000% overnight. Before anything else, you check whether it's counting cents as euros.
+  scenario: The report says revenue grew 4,000% overnight. Before anything else, you check whether it's counting cents as dollars.
   long: Do a fast "does this even make sense?" check, like an order of magnitude, a count, or one known case, before going further.
   prompt: '"After the migration, sanity check it: row counts should match and the five newest orders should look the same."'
   catch: "It catches what is clearly wrong. A number that is 5% off slips through."
@@ -683,7 +683,7 @@ words:
       - {from: p, to: ok, dots: 1}
       - {from: ok, to: c, dots: 1}
     notes:
-      - {x: 170, y: 128, text: "agree the approach, then build", anchor: middle}
+      - {x: 170, y: 128, text: "agree on the approach, then build", anchor: middle}
 
 - id: design-doc
   term: design doc
@@ -691,7 +691,7 @@ words:
   scenario: "The new upload flow touches three teams. You spend a day writing down the goals, what you won't do, a sketch of the parts, and the options you turned down. A reviewer finds the missing virus scan before anyone has coded it."
   long: Write out the plan and its trade-offs first, so people can agree or object before we build it.
   prompt: '"Write a design doc for the upload flow before you touch the code: goals, non-goals, how it works, alternatives, risks. Two pages at most."'
-  contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a wide group about one. Many teams use the names for the same document."
+  contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a broad group about one. Many teams use the names for the same document."
   catch: "It gets old quickly. Say on top whether it still matches what was built."
   related: [request-for-comments, architecture-decision-record, non-goal, trade-off]
   alt: A document with goals, non-goals, a sketch of three parts, other options, and risks, with an arrow to code that is still only an outline.
@@ -729,7 +729,7 @@ words:
   scenario: "You want to split search into its own service. Before writing code, you share two pages with every team it touches and give them until Friday to raise problems."
   long: Write the plan down, send it around, and ask people to poke holes in it by a certain date.
   prompt: '"Draft an RFC for moving search to its own service: problem, proposal, options we rejected, open questions. Leave the decision blank."'
-  contrast: "<b>vs architecture decision record:</b> an RFC asks before the decision. An ADR records it afterwards."
+  contrast: "<b>vs architecture decision record:</b> an RFC asks before the decision. An ADR records it afterward."
   details: ["<b>By when you want an answer,</b> and who decides in the end."]
   catch: "It works best when you say which parts are still open, and answer every comment, even when the answer is no."
   source: "The name comes from the notes of the early internet's builders. RFC 1 is Steve Crocker, \"Host Software\" (1969)."

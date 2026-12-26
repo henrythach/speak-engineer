@@ -181,7 +181,7 @@ words:
 - id: facade-pattern
   term: facade
   def: One simple front door that hides a tangle of subsystems behind a few easy calls.
-  scenario: Placing an order touches cart, stock, payment, and email. Callers just want to call checkout(cart) and not know about the other four.
+  scenario: Placing an order touches cart, inventory, payment, and email. Callers just want to call checkout(cart) and not know about the other four.
   long: Put one simple function or class in front of all these parts that does the common job, so callers don't have to coordinate them themselves.
   prompt: '"Add a facade with a single checkout() so the controllers stop calling five services directly."'
   contrast: "<b>vs adapter:</b> a facade simplifies many things into one easy interface. An adapter makes one thing fit an interface that already exists."
@@ -197,7 +197,7 @@ words:
       - {id: c, label: caller, x: 6, y: 80, w: 66}
       - {id: f, label: "checkout()", x: 98, y: 76, w: 96, h: 48, tone: accent}
       - {id: a, label: cart, x: 246, y: 6, w: 88, h: 34}
-      - {id: b, label: stock, x: 246, y: 56, w: 88, h: 34}
+      - {id: b, label: inventory, x: 246, y: 56, w: 88, h: 34}
       - {id: p, label: payment, x: 246, y: 108, w: 88, h: 34}
       - {id: e, label: email, x: 246, y: 158, w: 88, h: 34}
     edges:
@@ -209,11 +209,11 @@ words:
 
 - id: decorator-pattern
   term: decorator
-  def: A wrapper with the same interface as the thing it wraps, adding behaviour before or after passing the call through.
+  def: A wrapper with the same interface as the thing it wraps, adding behavior before or after passing the call through.
   scenario: The HTTP client should also log every call and retry on failure, without editing the client. You wrap it in a logging layer and a retry layer that look exactly like a client.
   long: Wrap the object in another object that has the same methods, does a little extra like logging, and then calls the original; you can stack several.
   prompt: '"Add retries as a decorator around the HTTP client instead of editing the client itself."'
-  contrast: "<b>vs proxy:</b> both wrap with the same interface. A decorator <i>adds</i> behaviour and is often stacked. A proxy <i>controls access</i> to the real object (lazy load, cache, permission, remote)."
+  contrast: "<b>vs proxy:</b> both wrap with the same interface. A decorator <i>adds</i> behavior and is often stacked. A proxy <i>controls access</i> to the real object (lazy load, cache, permission, remote)."
   catch: "The order matters: retrying around a log isn't the same as logging around a retry."
   related: [proxy-pattern, middleware-pipeline, adapter-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -235,7 +235,7 @@ words:
   scenario: Loading a full-size image is slow, so the gallery holds a placeholder object that only fetches the real image the first time someone asks to draw it.
   long: Put an object in front of the real one that looks identical to callers but decides when and whether to call the real thing, for example only when it's first needed, or only if you're allowed.
   prompt: '"Put a caching proxy in front of the pricing client; same interface, cache reads for 60 s."'
-  contrast: "<b>vs decorator:</b> a proxy guards or delays access to one real object. A decorator adds extra behaviour, and you often stack several."
+  contrast: "<b>vs decorator:</b> a proxy guards or delays access to one real object. A decorator adds extra behavior, and you often stack several."
   catch: "It looks like the real thing, so people don't expect that it can be slow or out of date."
   related: [decorator-pattern, reverse-proxy, lazy-loading]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -290,7 +290,7 @@ words:
   scenario: You have Circle and Square, and want to draw them with SVG or Canvas. Without care you end up with SvgCircle, CanvasCircle, SvgSquare, CanvasSquare, and it doubles with every new shape.
   long: Keep the shapes and the drawing back-ends as two independent sets of classes, and have each shape hold a renderer it calls, so we don't need a class for every combination.
   prompt: '"Use a bridge: shapes hold a Renderer, so adding WebGL is one class, not one per shape."'
-  contrast: "<b>vs adapter:</b> a bridge is designed up front to keep two dimensions apart. An adapter is added afterwards to make existing pieces fit."
+  contrast: "<b>vs adapter:</b> a bridge is designed up front to keep two dimensions apart. An adapter is added afterward to make existing pieces fit."
   catch: "It only pays off when both sides really grow."
   related: [strategy-pattern, adapter-pattern, abstract-factory]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -349,7 +349,7 @@ words:
   scenario: Shipping cost is calculated three different ways (flat, by weight, free over a threshold), chosen per store, and the code is one long if/else.
   long: Make each way of calculating it its own small object with the same method, and have the caller just hold whichever one applies instead of branching.
   prompt: '"Turn the shipping if/else into strategies, one class per pricing rule, picked from store settings."'
-  contrast: "<b>vs state pattern:</b> with strategy the <i>caller</i> picks the behaviour and it rarely changes. With state, the object switches behaviour <i>itself</i> as its state changes."
+  contrast: "<b>vs state pattern:</b> with strategy the <i>caller</i> picks the behavior and it rarely changes. With state, the object switches behavior <i>itself</i> as its state changes."
   catch: "For two short cases, a plain \"if\" is easier to read."
   related: [state-pattern, template-method, bridge-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -472,7 +472,7 @@ words:
 
 - id: state-pattern
   term: state pattern
-  def: An object delegates its behaviour to a separate state object, and swaps that object when its state changes.
+  def: An object delegates its behavior to a separate state object, and swaps that object when its state changes.
   scenario: An order's cancel(), pay(), and ship() each have a growing switch on status. Every new status touches every method.
   long: Make each status its own class that knows how to handle pay, ship, and cancel, and have the order hand each call to whichever status object it currently has.
   prompt: '"Replace the status switch in Order with the state pattern: one class per status."'
@@ -703,9 +703,9 @@ words:
 - id: unit-of-work
   term: unit of work
   def: An object that tracks every change made during one business operation and writes them all at once, in one transaction.
-  scenario: Placing an order updates stock, creates the order, and adds a loyalty point. Each saves on its own, so a crash halfway leaves half an order.
+  scenario: Placing an order updates inventory, creates the order, and adds a loyalty point. Each saves on its own, so a crash halfway leaves half an order.
   long: Collect all the inserts and updates for this operation in memory, and only at the end write them together so they either all happen or none do.
-  prompt: '"Wrap the checkout in a unit of work so stock, order, and points commit together or not at all."'
+  prompt: '"Wrap the checkout in a unit of work so inventory, order, and points commit together or not at all."'
   contrast: "<b>vs repository:</b> a repository is where you get and add objects. The unit of work decides <i>when</i> all the pending changes are written."
   catch: "You can't see in the code when something is really saved."
   related: [repository-pattern, transaction, batching]
@@ -715,7 +715,7 @@ words:
     L: 5
     rowh: 58
     tracks:
-      - {label: changes, dots: [0.5, 1.3, 2.1], labels: [{t: 0.5, text: stock}, {t: 1.3, text: order}, {t: 2.1, text: points}]}
+      - {label: changes, dots: [0.5, 1.6, 2.5], labels: [{t: 0.5, text: inventory}, {t: 1.6, text: order}, {t: 2.5, text: points}]}
       - {label: tracked, windows: [{from: 0.5, to: 3.2, label: pending in memory}]}
       - {label: database, kind: check, tone: accent, dots: [3.2], labels: [{t: 3.2, text: one commit}]}
 
