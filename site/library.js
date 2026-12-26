@@ -15,7 +15,7 @@
   $$("a[href], link[rel~=icon], link[rel=manifest], link[rel=apple-touch-icon]").forEach(e => { e.href = e.href; }); $$("img[src]").forEach(e => { e.src = e.src; });
   const url = id => `${BASE}${id}/`;
   let words = [], topics = [], byId = {}, topicBy = {};
-  let view = "both", sort = "topic", q = "", shown = [], current = null, before = 0, items = [];
+  let view = "both", sort = "topic", q = "", meant = "", shown = [], current = null, before = 0, items = [];
   try { const v = localStorage.getItem("se-view"); if (/^(words|both|pictures)$/.test(v)) view = v; } catch { }
 
   /* ---------- illustrations ---------- */
@@ -42,6 +42,8 @@
   const letter = w => /[a-z]/i.test(w.term[0]) ? w.term[0].toUpperCase() : "#";
   const item = w => `<a class="it" href="${url(w.id)}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
   const sections = () => {
+    meant = q && guess(words, q);
+    if (meant) return [{ key: "found", name: `Showing matches for “${meant}”`, note: `You typed “${q}”`, list: search(words, meant) }];
     if (q) { const found = search(words, q); return [{ key: "found", name: found.length ? `${found.length === 80 ? "Top 80" : found.length} for “${q}”` : `Nothing for “${q}” yet`, list: found }]; }
     if (sort === "topic") return topics.map(t => ({ key: t.slug, name: t.name, list: inTopic(t.slug) }));
     const by = {};
@@ -49,7 +51,7 @@
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
   };
   /* make_site.py (first_topic) writes the same HTML for the first topic. Change both together. */
-  const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
+  const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${s.note ? `<span>${esc(s.note)}</span>` : q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
   const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
     const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = [];
@@ -431,11 +433,65 @@
 
   /* ---------- controls ---------- */
   const go = to => { if (to !== location.href) history.pushState(to.startsWith(BASE + "#") || to === BASE ? null : step(), "", to); route(); };
+  /* ---------- two modes on a desktop, as in Vim ----------
+     Search mode: the cursor is in the search box, and you type. Card mode: a card has the focus, and the arrow keys move from card to
+     card and open each one beside the list. Down or Enter goes from the search box to the cards; Up from the first row, / or Esc goes back.
+     Esc takes one step at a time: from a card to the search, then it clears the search, then it leaves the box, for the open card if that is in sight.
+     H, J, K and L work like the arrows, but only while a card has the focus, so they never get in the way elsewhere (WCAG 2.1.4).
+     Tab is left alone, so every button and link can still be reached. R is still Surprise me. */
+  const cards = i => {
+    halt();
+    /* The whole card in sight, and the heading above it when it is in the first row. */
+    const r = i.getBoundingClientRect(), s = i.closest("section").getBoundingClientRect().top, top = r.top - s < 90 ? s : r.top - 12, low = innerHeight - 12;
+    if (top < under()) scrollBy(0, top - under()); else if (r.bottom > low) scrollBy(0, r.bottom - low);
+    i.focus({ preventScroll: true });
+  };
+  /* Going through cards is one step, so Back returns to where you were before the first one. A key held down opens only the card it stops on. */
+  let resting;
+  const pickCard = (i, held) => {
+    keyed = true; cards(i); clearTimeout(resting);
+    const show = () => { const to = url(i.dataset.id); if (to === location.href) return; if (byId[target()]) { history.replaceState(history.state, "", to); route(); } else go(to); };
+    if (held) resting = setTimeout(show, 120); else show();
+  };
+  let keyed = false;  // the list scrolls under a mouse that lies still: that is not pointing
+  let aim = null;  // the column you started in, kept while you go up and down past shorter rows
+  const beside = (i, key) => {
+    const at = items.indexOf(i), boxOf = e => e.getBoundingClientRect(), r = boxOf(i), flows = view === "words";
+    if (key === "ArrowLeft" || key === "ArrowRight") {
+      aim = null; const d = key === "ArrowLeft" ? -1 : 1;
+      if (!flows) return items[at + d];
+      /* The words view runs down one column and on in the next. */
+      const to = $$(".it", i.closest("section")).map(e => [e, boxOf(e)]).filter(([, b]) => (b.left - r.left) * d > 9);
+      const x = Math.min(...to.map(([, b]) => Math.abs(b.left - r.left)));
+      return to.filter(([, b]) => Math.abs(b.left - r.left) < x + 9).sort((a, b) => Math.abs(a[1].top - r.top) - Math.abs(b[1].top - r.top))[0]?.[0];
+    }
+    const down = key === "ArrowDown", far = b => down ? b.top - r.bottom : r.top - b.bottom; aim ??= r.left;
+    let to = items.map(e => [e, boxOf(e)]).filter(([, b]) => far(b) > -2);
+    if (flows) { const same = to.filter(([e, b]) => Math.abs(b.left - r.left) < 9 && e.parentNode === i.parentNode); if (same.length) to = same; }
+    const first = Math.min(...to.map(([, b]) => far(b)));
+    return to.filter(([, b]) => far(b) < first + 12).sort((a, b) => Math.abs(a[1].left - aim) - Math.abs(b[1].left - aim))[0]?.[0];
+  };
+  const toSearch = () => { aim = null; box.focus({ preventScroll: true }); box.setSelectionRange(box.value.length, box.value.length); };
+  const VIM = { h: "ArrowLeft", j: "ArrowDown", k: "ArrowUp", l: "ArrowRight" };
+  const cardKeys = () => {
+    list.addEventListener("keydown", e => {
+      const i = e.target.closest(".it"); if (!i || !wide.matches || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key === "Escape") { e.preventDefault(); return q ? toSearch() : i.blur(); }
+      const key = VIM[e.key.toLowerCase()] || e.key; if (!/^Arrow/.test(key)) return;
+      e.preventDefault(); finish();
+      const to = beside(i, key); if (to) pickCard(to, e.repeat); else if (key === "ArrowUp" && !e.repeat) toSearch();
+    });
+    list.addEventListener("focusin", e => { if (!keyed) aim = null; });
+    addEventListener("pointermove", e => { if (e.movementX || e.movementY) keyed = false; }, { passive: true });
+    addEventListener("pointerdown", () => { keyed = false; aim = null; }, { passive: true });
+  };
+
   const listen = () => {
+    cardKeys();
     /* Links to words and topics stay on this page. With a key held down they open a new tab, as anywhere. */
     document.addEventListener("click", e => {
       const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (a.href.startsWith(BASE)) { e.preventDefault(); go(a.href); }
+      if (a.href.startsWith(BASE)) { e.preventDefault(); go(a.href); if (wide.matches && a.matches(".it")) a.focus({ preventScroll: true }); }  // Safari does not focus a link you click
     });
     document.addEventListener("click", async e => {
       const b = e.target.closest("button"); if (!b) return;
@@ -457,7 +513,7 @@
       if (!look()) return;
       if (!q) { if (history.state?.live) history.back(); else unask(); return; }
       /* Beside the list, the only result, or the word you typed in full, opens by itself. Over the list it would get in the way of typing. */
-      const w = wide.matches && (shown.find(w => same(w.term) === same(q)) || shown.length === 1 && shown[0]);
+      const w = wide.matches && (shown.find(w => same(w.term) === same(meant || q)) || shown.length === 1 && shown[0]);
       if (w) ask(url(w.id));
       route();
     };
@@ -466,14 +522,28 @@
     $(".wipe").addEventListener("click", () => { box.value = ""; box.focus({ preventScroll: true }); find(); });
     /* Enter, or Go on a phone's keyboard, opens the top result. Leaving the box puts that keyboard away, and keeps it away when the word is closed. */
     box.addEventListener("keydown", e => {
-      if (e.key !== "Enter" || e.isComposing) return;
+      if (e.isComposing) return;
+      if (e.key === "Escape") {
+        e.preventDefault(); if (box.value) return $(".wipe").click();
+        const i = wide.matches && items.find(i => i.dataset.id === current?.id), r = i && i.getBoundingClientRect();
+        box.blur(); if (r && r.top >= under() && r.bottom <= innerHeight) i.focus({ preventScroll: true });
+        return;
+      }
+      if (e.key === "ArrowDown" && wide.matches && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
+        e.preventDefault(); find(); finish();
+        const open = !q && items.find(i => i.dataset.id === current?.id), r = open && open.getBoundingClientRect();
+        const to = r && r.top >= under() && r.bottom <= innerHeight ? open : q ? items[0] : items.find(i => i.getBoundingClientRect().top >= under());
+        if (to) pickCard(to); return;
+      }
+      if (e.key !== "Enter") return;
       find(); if (!q) return;
+      if (wide.matches) { if (items[0]) { go(url(items[0].dataset.id)); cards(items[0]); } return; }
       if (matchMedia("(pointer:coarse)").matches) box.blur();
       if (shown[0]) go(url(shown[0].id));
     });
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     /* With only words on screen, pointing at one plays its picture beside the list. */
-    let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
+    let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
     dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) left(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
@@ -484,7 +554,7 @@
     dlg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) turn(k); });
     swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
-    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); } });
+    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
     $("[data-lucky]", tools).disabled = false;
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
