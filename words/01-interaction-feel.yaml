@@ -25,6 +25,8 @@ words:
   long: While the user keeps scrolling, only run the check every so often instead of on every single scroll event.
   prompt: '"Throttle the scroll handler to once every 100 ms."'
   contrast: "<b>vs debounce:</b> throttle keeps firing at a steady rate during a burst. Debounce waits until the burst ends."
+  details: ["<b>Whether the last event counts.</b> Without a final call at the end, the page can stop one step behind."]
+  catch: "Events in between are dropped, so it is wrong for anything where every single one matters, such as payments."
   related: [debounce]
   art:
     kind: timeline
@@ -40,6 +42,7 @@ words:
   scenario: The player runs off a ledge and presses jump a split second too late. The game still lets them jump.
   long: If the player presses jump a few frames after they've already walked off the edge of a platform, still let the jump happen as if they were on the ground.
   prompt: '"Add 100 ms of coyote time to the jump."'
+  catch: "Too much of it looks like walking on air. Players should feel it, not see it."
   related: [input-buffering, juice]
   alt: A character runs past a cliff edge and still jumps from mid-air
   art:
@@ -65,6 +68,7 @@ words:
   scenario: You press jump just before landing. The game remembers it and jumps the instant you touch the ground.
   long: If the player presses jump shortly before they land, don't drop that press; keep it for a moment and do the jump as soon as they're on the ground.
   prompt: '"Buffer jump input for 120 ms before landing."'
+  catch: "A long buffer makes the game do things people no longer want, because they pressed the button too long ago."
   related: [coyote-time, combo-window]
   art:
     kind: timeline
@@ -77,9 +81,12 @@ words:
 - id: hitstop
   term: hitstop
   def: A brief freeze of the action at the moment of impact, so a hit feels heavy.
-  scenario: The sword hits on frame 4. Frames 4, 5, and 6 are the same picture, then the swing carries on.
+  scenario: The sword hits on frame 4. Frames 4, 5, and 6 are the same picture, then the swing continues.
   long: When an attack connects, pause the animation for a few frames before continuing, so it feels like it really hit something solid.
   prompt: '"Add 3 frames of hitstop when an attack lands."'
+  details: ["<b>What freezes:</b> only the two characters, or the whole screen."]
+  catch: "On fast, repeated hits it adds up and the game starts to feel slow."
+  aka: ["hit pause", "hitlag"]
   related: [impact-frame, screen-shake, juice]
   art: {kind: frames, angles: [-70, -45, -20, 5, 5, 5, 40, 70], frozen: [3, 4, 5], frozen_label: "frozen on impact"}
 
@@ -89,6 +96,9 @@ words:
   scenario: When the boss slams the ground, the whole view jolts for a fraction of a second.
   long: When something big hits, quickly jiggle the whole view a few pixels in random directions for a moment, then settle.
   prompt: '"Add a 150 ms screen shake on heavy hits, small amplitude."'
+  details: ["<b>How to turn it off.</b> Some people get motion sick from it."]
+  catch: "If everything shakes the screen, nothing feels big anymore."
+  aka: ["camera shake"]
   related: [hitstop, juice]
   art:
     kind: scene
@@ -106,6 +116,7 @@ words:
   scenario: As the punch lands, a single frame flashes in stark black and white before the animation continues.
   long: Right when the hit connects, show one special frame that looks very different from the rest, like a flash, so the moment pops.
   prompt: '"Insert a one-frame impact flash when the punch connects."'
+  details: ["<b>A version without the flash,</b> for people who are sensitive to flashing light."]
   related: [hitstop, screen-shake]
   art: {kind: frames, angles: [-70, -45, -20, 5, 30, 55, 75, 85], flash: [3], flash_label: "impact frame"}
 
@@ -115,6 +126,7 @@ words:
   scenario: Same button, two versions. One just changes. The other bounces, sparkles, and clicks.
   long: Add lots of little reactions when the user does something, like a bounce, a sparkle, and a sound, so it feels good to do.
   prompt: '"Add some juice to the collect button: a pop, a few particles, and a soft click."'
+  catch: "It makes a good action feel better, but it can't save one that is boring or slow."
   related: [microinteraction, screen-shake, hitstop]
   art:
     kind: split
@@ -144,6 +156,7 @@ words:
   scenario: The fan turns on at 70 degrees but only turns off at 66. Temperatures bouncing around 69 to 70 don't make it click on and off.
   long: Don't use one cutoff for both on and off; turn it on at a higher value and off at a lower one, so it doesn't flip back and forth constantly.
   prompt: '"Add hysteresis to the sticky header: show after 80 px scroll, hide below 40 px."'
+  catch: "Between the two lines, the same value can mean on or off, which confuses people who don't know there are two."
   related: [debounce, dead-zone]
   art:
     kind: scene
@@ -166,6 +179,7 @@ words:
   scenario: A worn joystick rests slightly off-center. Small drifts inside the inner circle are ignored, so the character stands still.
   long: Ignore tiny stick movements near the middle so the character doesn't drift when nobody's touching the controller.
   prompt: '"Add a 15% radial dead zone to the stick input."'
+  catch: "Too large, and small, careful movements stop working."
   related: [hysteresis, drag-threshold]
   art:
     kind: scene
@@ -186,6 +200,7 @@ words:
   scenario: You keep pulling a list that's already at the top. It stretches down a little, then snaps back when you let go.
   long: When the user drags past the end of the content, let it move a bit with resistance and then bounce back instead of just stopping dead.
   prompt: '"Add rubber-band overscroll to the custom list."'
+  catch: "It feels wrong when it differs from what the phone does itself, so use the built-in version where there is one."
   related: [momentum-scrolling, spring-physics, scroll-snapping]
   art:
     kind: scene
@@ -209,6 +224,8 @@ words:
   long: When the user flicks and lets go, keep the content moving with the speed of the flick and let it slow down naturally, like it has weight.
   prompt: '"Add momentum scrolling with a gentle deceleration to the carousel."'
   contrast: "<b>vs rubber banding:</b> momentum is the glide after a flick. Rubber banding is the stretch-and-return when you go past the edge."
+  catch: "Building your own almost never matches what people's hands are used to. Use the browser's or the phone's first."
+  aka: ["inertial scrolling"]
   related: [rubber-banding, scroll-snapping, easing-curve]
   art:
     kind: motion
@@ -224,8 +241,10 @@ words:
   term: scroll snapping
   def: When scrolling stops, the content settles exactly on the nearest item boundary.
   scenario: You swipe a photo carousel and let go halfway between two photos. It glides the rest of the way so one photo sits perfectly centered.
-  long: When the user stops scrolling, don't leave it half way between items; move it to line up neatly with the nearest item.
+  long: When the user stops scrolling, don't leave it halfway between items; move it to line up neatly with the nearest item.
   prompt: '"Use scroll snapping so each card lands centered."'
+  details: ["<b>How strict it is:</b> always settle on an item, or only when one is close."]
+  catch: "If an item is taller than the screen, strict snapping can make part of it impossible to read."
   related: [momentum-scrolling, magnetism, smooth-scrolling]
   art:
     kind: motion
@@ -237,10 +256,11 @@ words:
 - id: scroll-into-view
   term: scroll into view
   def: Moving a list or page just far enough that a chosen item becomes visible.
-  scenario: You press Next and word 48 is selected, but the list still shows words 1 to 10. It looks as if nothing happened.
+  scenario: You press Next and word 48 is selected, but the list still shows words 1 to 10. It looks like nothing happened.
   long: When something gets selected outside the visible part of the list, move the list so people can see it.
   prompt: '"When the selection changes from the keyboard or a shortcut, scroll the selected row into view, and don''t move if it''s already visible."'
   contrast: "<b>vs deep link:</b> a deep link is an address that opens the right place. This is the movement that brings an item on screen once you're there."
+  details: ["<b>Where it should end up:</b> at the nearest edge, or in the middle."]
   related: [smooth-scrolling, wayfinding, deep-link, focus-restoration]
   art:
     kind: scene
@@ -271,7 +291,7 @@ words:
   def: Gliding to a new place on the page instead of jumping there, so people see which way they went.
   scenario: You click "Pricing" and the page is suddenly somewhere else. Was that up or down? With a short glide, you can tell.
   long: Slide the page to the new spot quickly rather than jumping, so people keep their sense of where they are.
-  prompt: '"Use smooth scrolling for links within the page, keep it under 300 ms however far it is, and jump instantly when reduced motion is on."'
+  prompt: '"Use smooth scrolling for links within the page, keep it under 300 ms no matter how far it is, and jump instantly when reduced motion is on."'
   contrast: "<b>vs momentum scrolling:</b> momentum is the glide after a person's own flick. This is the page moving by itself to a place it was sent."
   related: [scroll-into-view, momentum-scrolling, reduced-motion, wayfinding]
   art:
@@ -288,6 +308,7 @@ words:
   long: When someone goes back, put them exactly where they left off, not at the top.
   prompt: '"Going back from a product to the results loses the position. Add scroll restoration, and make sure it works once the list has loaded."'
   contrast: "<b>vs scroll anchoring:</b> this brings back your place after you leave and return. Scroll anchoring keeps your place while you stay and the page changes."
+  catch: "If the list changed in the meantime, the old position can show something else."
   related: [scroll-anchoring, infinite-scroll, focus-restoration]
   art:
     kind: flow
@@ -312,6 +333,7 @@ words:
   long: Let people drag the screen away to close it. It should follow the finger and spring back if they let go too early.
   prompt: '"Add swipe to dismiss to the bottom sheet: follow the finger, close past 30% or on a fast flick, otherwise spring back. Keep the X."'
   contrast: "<b>vs rubber banding:</b> rubber banding stretches and always comes back. Here, pulling far enough closes it."
+  catch: "People can't see that it is possible, and some can't do it, so there must be another way to close."
   related: [direct-manipulation, drag-threshold, rubber-banding, gesture-disambiguation]
   art:
     kind: scene
@@ -340,6 +362,8 @@ words:
   scenario: The close icon is only 16 px wide, but tapping anywhere in a 44 px square around it still closes the panel.
   long: Make the tappable area around small buttons big enough for a fingertip, even if the visible icon stays small.
   prompt: '"Give the close icon a 44 px touch target without making the icon bigger."'
+  details: ["<b>What happens when two are close together.</b> Their areas must not overlap."]
+  aka: ["tap target"]
   related: [active-state, haptic-feedback]
   alt: A tiny icon with a much larger dashed tappable square around it
   art:
@@ -360,6 +384,7 @@ words:
   scenario: Your mouse crosses the menu bar on the way to something else and nothing opens. When you pause over "Products", its submenu appears.
   long: Don't open the menu the instant the mouse touches it; wait until the mouse actually slows down or rests on it.
   prompt: '"Use hover intent on the nav: open the submenu only after the pointer rests 150 ms."'
+  catch: "The wait makes the menu feel a little slow to people who know exactly where they are going."
   related: [debounce, hysteresis]
   art:
     kind: scene
@@ -404,6 +429,7 @@ words:
   scenario: When you toggle silent mode, the phone gives a short tap you feel in your hand.
   long: Make the phone buzz briefly when something important happens, so the user feels that it worked.
   prompt: '"Add a light haptic when the item snaps into place."'
+  catch: "Not every device can do it, and people can turn it off, so it can't be the only sign that something worked."
   related: [juice, microinteraction]
   art:
     kind: scene
@@ -421,6 +447,7 @@ words:
   scenario: You press a key and the letter appears a noticeable moment later. That gap is the input latency.
   long: The time between when the user does something and when they first see anything change on screen.
   prompt: '"Measure input latency on the editor: keypress to first paint."'
+  aka: ["input lag"]
   related: [hitstop, debounce]
   art:
     kind: timeline
@@ -436,6 +463,8 @@ words:
   scenario: You hold your finger on a photo. A ring fills up, then a menu of extra options pops up.
   long: If the user keeps their finger down for about half a second instead of tapping, show the extra options.
   prompt: '"Long press on a message opens the reactions menu after 500 ms."'
+  catch: "Nothing on the screen shows that it exists, so don't hide the only way to do something behind it."
+  aka: ["touch and hold"]
   related: [gesture-disambiguation, haptic-feedback]
   art:
     kind: scene
@@ -458,6 +487,7 @@ words:
   scenario: Your finger wobbles 2 px while tapping a card. Nothing drags. Only after it moves past 8 px does the card start following.
   long: Don't start dragging the moment the finger moves; wait until it has moved a few pixels, so shaky taps stay taps.
   prompt: '"Use an 8 px drag threshold so taps on cards don''t start a drag."'
+  details: ["<b>Mouse and finger separately.</b> A finger wobbles more, so it needs a larger distance."]
   related: [dead-zone, gesture-disambiguation, pointer-capture]
   art:
     kind: scene
@@ -476,6 +506,7 @@ words:
   scenario: To resize a photo, you pinch the photo itself instead of typing a new width into a box.
   long: Let the user grab and move the thing itself, rather than making them change numbers or press buttons somewhere else.
   prompt: '"Make the crop box direct manipulation: drag its corners instead of editing numbers."'
+  catch: "It is hard to be exact with a finger or a mouse, so keep a way to type the number."
   related: [pointer-capture, drag-threshold]
   art:
     kind: split
@@ -504,6 +535,7 @@ words:
   scenario: You flip a settings toggle. It slides, changes color, and a tiny checkmark pops next to it.
   long: Design the little moments, like flipping a switch or liking a post, so each one gives clear and pleasant feedback.
   prompt: '"Polish the save microinteraction: spinner in the button, then a check."'
+  catch: "People see it hundreds of times, so what is charming the first day can be in the way by the second week."
   related: [juice, active-state, haptic-feedback]
   art:
     kind: scene
@@ -518,10 +550,11 @@ words:
 - id: cooldown
   term: cooldown
   def: A wait after using an action before it can be used again.
-  scenario: After you cast the fireball, its button greys out and a sweep fills back over 3 seconds before you can cast again.
+  scenario: After you cast the fireball, its button grays out and a sweep fills back over 3 seconds before you can cast again.
   long: After the user does this action, make them wait a set time before they can do it again, and show how long is left.
   prompt: '"Put the resend-code button on a 30-second cooldown with a countdown."'
   contrast: "<b>vs debounce:</b> a cooldown blocks repeats for a fixed time after an action. Debounce delays the action until input goes quiet."
+  details: ["<b>Where it is enforced.</b> A countdown on the screen alone can be skipped."]
   related: [throttle, debounce]
   art:
     kind: scene
@@ -539,6 +572,7 @@ words:
   scenario: Hit, then hit again within half a second, and you get the second move of the combo. Wait too long and it resets.
   long: If the next press comes within a short time after the last one, continue the combo; if it comes too late, start over.
   prompt: '"Open a 400 ms combo window after each hit."'
+  catch: "Short windows reward practice, but shut out beginners and people with slower hands."
   related: [input-buffering, cooldown]
   art:
     kind: timeline
@@ -555,6 +589,8 @@ words:
   scenario: After you take a hit, your character flickers for a second. Enemies pass right through you during the flicker.
   long: After the player gets hurt, make them immune for a brief moment so they don't get hit again and again instantly.
   prompt: '"Give the player 1 second of invincibility frames after damage, and flicker the sprite."'
+  catch: "If players can trigger them freely, dodging through everything becomes the best plan."
+  aka: ["i-frames"]
   related: [hitstop, knockback]
   art:
     kind: timeline
@@ -570,6 +606,8 @@ words:
   scenario: The enemy's punch sends your character sliding back a few steps.
   long: When something gets hit, shove it back in the direction of the hit so the impact feels physical.
   prompt: '"Apply knockback away from the attacker, scaled by damage."'
+  details: ["<b>What happens at a wall or a ledge.</b>"]
+  catch: "It takes control away for a moment, so a player who is hit again and again can feel stuck."
   related: [hitstop, screen-shake, invincibility-frames]
   art:
     kind: scene
@@ -599,6 +637,7 @@ words:
   scenario: Each frame the camera moves 10% of the remaining distance toward the player, so it follows smoothly and slows as it catches up.
   long: Instead of jumping straight to the target, move a fraction of the gap each frame so the motion is smooth.
   prompt: '"Lerp the camera toward the player with a factor of 0.1 per frame."'
+  catch: "Moving a fixed part of the way each frame depends on the frame rate, so it is faster on a faster screen."
   related: [easing-curve, spring-physics, render-interpolation]
   art:
     kind: motion
@@ -614,6 +653,7 @@ words:
   scenario: On a slow computer frames come less often, but each step is bigger, so the car still crosses the screen in 2 seconds.
   long: Multiply movement by how much time passed since the last frame, so things move at the same speed whether the game runs fast or slow.
   prompt: '"Scale movement by delta time so speed is the same at 30 and 120 fps."'
+  details: ["<b>The longest step you accept.</b> After a freeze, one huge step can push things through walls."]
   related: [fixed-timestep, render-interpolation]
   art:
     kind: motion
@@ -631,6 +671,7 @@ words:
   long: Update physics in steady, equal ticks and catch up with extra ticks when frames are late, so results are repeatable.
   prompt: '"Move physics to a fixed 60 Hz timestep with an accumulator."'
   contrast: "<b>vs delta time:</b> delta time scales each update by however long the frame took. A fixed timestep always uses the same step size, running more or fewer steps to catch up."
+  catch: "When one step takes longer to compute than it lasts, the game falls further and further behind."
   related: [delta-time, render-interpolation]
   art:
     kind: timeline
@@ -646,6 +687,8 @@ words:
   scenario: Physics only updates 30 times a second, but the screen draws at 120. The ball is drawn at in-between positions, so it glides instead of jumping.
   long: When the screen draws more often than the physics updates, blend between the previous and current positions so movement doesn't stutter.
   prompt: '"Interpolate render positions between physics steps using the leftover alpha."'
+  catch: "What you see is always a tiny bit behind what the game knows."
+  aka: ["physics interpolation"]
   related: [fixed-timestep, lerp, delta-time]
   art:
     kind: motion
@@ -676,6 +719,8 @@ words:
   scenario: You archive an email. It vanishes and a bar says "Archived · Undo" for 5 seconds before it's final.
   long: Do the action right away, but show an Undo option for a few seconds instead of a confirm dialog beforehand.
   prompt: '"Replace the delete confirmation with a 5-second undo window."'
+  details: ["<b>What happens if the page is closed</b> before the time is up."]
+  catch: "Some things can't be taken back, such as a sent payment. Those still need a question first."
   related: [cooldown]
   art:
     kind: scene
@@ -699,6 +744,7 @@ words:
   scenario: A finger moves on a photo in a scrolling feed. Mostly sideways means swipe to the next photo; mostly up means scroll the feed.
   long: When a touch could be a scroll, a swipe, or a tap, look at how it moves at first and pick the one the user most likely meant.
   prompt: '"Disambiguate horizontal swipe from vertical scroll by the angle of the first 10 px."'
+  catch: "The app has to wait for the first bit of movement before it can react, which adds a small delay."
   related: [drag-threshold, long-press]
   art:
     kind: scene
@@ -720,6 +766,7 @@ words:
   long: When the thing being moved gets close to a useful spot, pull it the rest of the way in so it's easy to line up.
   prompt: '"Add magnetism: snap the shape to guides within 6 px."'
   contrast: "<b>vs scroll snapping:</b> magnetism pulls while you're still dragging, once you're near. Scroll snapping settles after you let go."
+  details: ["<b>How to switch it off for a moment,</b> such as holding a key."]
   related: [scroll-snapping, dead-zone]
   art:
     kind: motion

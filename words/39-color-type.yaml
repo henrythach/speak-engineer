@@ -8,6 +8,7 @@ words:
   long: Keep it the same blue and just as light, but make it less strong. Don't make it paler and don't shift it to another color.
   prompt: '"Keep the hue. Drop the saturation by about 20% and leave the lightness alone, so it''s calmer but still our blue."'
   contrast: "<b>Which dial to ask for:</b> wrong color, change the hue. Too loud or too dull, change the saturation. Too light or too dark, change the lightness."
+  catch: "The numbers lie a little: yellow and blue with the same lightness don't look equally light."
   related: [chroma, tint-and-shade, perceptually-uniform-color, color-palette]
   art:
     kind: scene
@@ -30,11 +31,12 @@ words:
 
 - id: chroma
   term: chroma
-  def: How colorful a color really looks compared with a grey that is just as light. It is measured the same way for every color.
+  def: How colorful a color really looks compared with a gray that is just as light. It is measured the same way for every color.
   scenario: A barely blue background and a bright blue button both have "100% saturation" in the color picker. One is clearly far more colorful, and you need a number that says so.
   long: Go by how much color you can actually see in it, not by the saturation percentage in the color picker.
   prompt: '"Set the background tints in OKLCH with chroma around 0.02, and keep chroma above 0.15 for things people can click."'
   contrast: "<b>vs saturation:</b> in HSL, saturation is a percentage of the most that is possible at that lightness, so a nearly white tint can still say 100%. Chroma is the amount of color itself."
+  catch: "Not every color can go equally far. A light blue can never be as strong as a light yellow."
   related: [hue-saturation-lightness, perceptually-uniform-color, gamut]
   art:
     kind: scene
@@ -59,6 +61,7 @@ words:
   long: Pick the label colors so they all look equally light to a person, not just so they have the same number in the color picker.
   prompt: '"Rebuild the chart colors in OKLCH with the same lightness and only the hue changing, so no category stands out by accident."'
   contrast: "<b>vs HSL:</b> HSL is easy to calculate but ignores how eyes work, so its 50% yellow looks far lighter than its 50% blue."
+  catch: "Some of the colors you can write down don't exist on a screen, and get changed without a warning."
   related: [chroma, hue-saturation-lightness, contrast-ratio, design-token]
   source: OKLCH is the hue-based form of Oklab, by Björn Ottosson (2020)
   art:
@@ -67,9 +70,9 @@ words:
     L: 4
     els:
       - {p: text, x: 12, y: 42, label: "HSL", tone: ink, size: 12, weight: 700}
-      - {p: text, x: 12, y: 67, label: "in grey", tone: muted, size: 10}
+      - {p: text, x: 12, y: 67, label: "in gray", tone: muted, size: 10}
       - {p: text, x: 12, y: 118, label: "OKLCH", tone: accent, size: 12, weight: 700}
-      - {p: text, x: 12, y: 143, label: "in grey", tone: muted, size: 10}
+      - {p: text, x: 12, y: 143, label: "in gray", tone: muted, size: 10}
       - {p: box, x: 66, y: 24, w: 38, h: 28, keep: true, fill: "#ff0000", stroke: "#a8a29e"}
       - {p: box, x: 110, y: 24, w: 38, h: 28, keep: true, fill: "#ffea00", stroke: "#a8a29e"}
       - {p: box, x: 154, y: 24, w: 38, h: 28, keep: true, fill: "#00ff2b", stroke: "#a8a29e"}
@@ -104,6 +107,7 @@ words:
   long: Some screens can't show a color that strong, so choose one that still looks right on the screens that show less.
   prompt: '"Use the vivid P3 green where the display supports it, with an sRGB fallback for screens with a smaller gamut."'
   contrast: "<b>vs color palette:</b> a palette is the few colors you chose to use. A gamut is every color the device is able to show."
+  catch: "Your own screen may hide the problem, so check the colors on an ordinary one too."
   related: [chroma, color-palette, progressive-enhancement]
   art:
     kind: scene
@@ -132,6 +136,8 @@ words:
   long: Give the button the color from the opposite side of the color wheel, so it stands out as much as possible.
   prompt: '"Pick an accent that''s complementary to our blue, use it only on the main button, and never put text of one on the other."'
   contrast: "<b>vs analogous colors:</b> neighbors on the wheel, such as blue and teal, blend calmly. Opposites compete for attention, so one of them should stay small."
+  catch: "Next to each other at full strength, the edge seems to shake."
+  aka: ["opposite colors"]
   related: [hue-saturation-lightness, accent-color, simultaneous-contrast, sixty-thirty-ten-rule]
   art:
     kind: scene
@@ -160,11 +166,12 @@ words:
 
 - id: color-temperature
   term: color temperature (warm vs cool)
-  def: Whether a color leans toward orange and red (warm) or toward blue (cool). Even greys lean one way or the other.
-  scenario: Every grey in the app is neutral except one panel borrowed from another kit. Nobody can say why it looks dirty, but it leans yellow and the rest lean blue.
-  long: These greys don't match. One has a bit of yellow in it and the others have a bit of blue, so pick one side for all of them.
-  prompt: '"Our greys mix warm and cool. Shift them all slightly cool, and list every place a warm one was used."'
+  def: Whether a color leans toward orange and red (warm) or toward blue (cool). Even grays lean one way or the other.
+  scenario: Every gray in the app is neutral except one panel borrowed from another kit. Nobody can say why it looks dirty, but it leans yellow and the rest lean blue.
+  long: These grays don't match. One has a bit of yellow in it and the others have a bit of blue, so pick one side for all of them.
+  prompt: '"Our grays mix warm and cool. Shift them all slightly cool, and list every place a warm one was used."'
   contrast: "<b>vs white balance:</b> white balance corrects a photo so that white looks white. Here, you choose which way the colors lean."
+  catch: "Screens and lamps have their own, so it looks different in the evening."
   related: [hue-saturation-lightness, color-palette, visual-consistency]
   art:
     kind: scene
@@ -175,9 +182,9 @@ words:
       - {p: box, x: 16, y: 34, w: 96, h: 84, keep: true, fill: "#e6dac8", stroke: "#a8a29e"}
       - {p: box, x: 122, y: 34, w: 96, h: 84, keep: true, fill: "#dcdcdc", stroke: "#a8a29e"}
       - {p: box, x: 228, y: 34, w: 96, h: 84, keep: true, fill: "#cfdcec", stroke: "#a8a29e"}
-      - {p: text, x: 64, y: 80, keep: true, label: "warm grey", tone: ink, size: 12, anchor: middle}
-      - {p: text, x: 170, y: 80, keep: true, label: "neutral grey", tone: ink, size: 12, anchor: middle}
-      - {p: text, x: 276, y: 80, keep: true, label: "cool grey", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 64, y: 80, keep: true, label: "warm gray", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 80, keep: true, label: "neutral gray", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 276, y: 80, keep: true, label: "cool gray", tone: ink, size: 12, anchor: middle}
       - {p: arrow, x: 112, y: 140, x2: 40, y2: 140, tone: amber}
       - {p: arrow, x: 228, y: 140, x2: 300, y2: 140, tone: accent}
       - {p: text, x: 40, y: 160, label: "a bit of orange", tone: amber, size: 11}
@@ -186,10 +193,11 @@ words:
 - id: simultaneous-contrast
   term: simultaneous contrast
   def: The same color looks different depending on what is around it.
-  scenario: 'The grey icon looks fine on the white page and washed out on the navy sidebar. You check, and both have exactly the same color code.'
-  long: It is the same grey in both places, but the background changes how it looks, so it needs adjusting for each background.
-  prompt: '"Allow for simultaneous contrast: give the icons a lighter grey on the dark sidebar so they look the same as on white."'
+  scenario: 'The gray icon looks fine on the white page and washed out on the navy sidebar. You check, and both have exactly the same color code.'
+  long: It is the same gray in both places, but the background changes how it looks, so it needs adjusting for each background.
+  prompt: '"Allow for simultaneous contrast: give the icons a lighter gray on the dark sidebar so they look the same as on white."'
   contrast: "<b>vs contrast ratio:</b> that is a measured number for whether text can be read. This is about how the eye is fooled."
+  catch: "You correct it by eye, so the numbers no longer match, and someone will want to make them equal again."
   related: [contrast-ratio, optical-alignment, complementary-colors]
   source: Described by Michel Eugène Chevreul (1839)
   art:
@@ -204,7 +212,7 @@ words:
       - {p: path, d: "M182 24 H256 V110 H182 Z", keep: true, fill: "#262626", tone: "#a8a29e"}
       - {p: path, d: "M256 24 H330 V110 H256 Z", keep: true, fill: "#f2f2f2", tone: "#a8a29e"}
       - {p: path, d: "M204 52 H234 V60 H278 V52 H308 V82 H278 V74 H234 V82 H204 Z", keep: true, fill: "#8c8c8c", tone: none}
-      - {p: text, x: 256, y: 130, label: "joined up: same grey", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 256, y: 130, label: "joined: same gray", tone: accent, size: 11, anchor: middle}
       - {p: text, x: 170, y: 158, label: "the background fools your eye", tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: sixty-thirty-ten-rule
@@ -213,6 +221,7 @@ words:
   scenario: The page uses three nice colors in equal amounts and feels chaotic. With one of them covering most of it and the brightest one kept for buttons, it calms down.
   long: Let one quiet color cover most of the page, use a second one for panels, and save the bright one for the few things that matter.
   prompt: '"Rebalance this screen with the 60-30-10 rule: neutral background, tinted panels, and the accent only on the main action."'
+  catch: "It comes from decorating rooms. On a screen full of text, the accent can be far less than 10%."
   related: [accent-color, color-palette, visual-hierarchy]
   source: Borrowed from interior design
   art:
@@ -237,6 +246,7 @@ words:
   long: The fade looks like a staircase instead of a smooth blend, so add more steps or a little noise to hide the edges.
   prompt: '"The hero gradient shows banding on large screens. Add a subtle noise layer, and export the image with more color depth."'
   contrast: "<b>vs compression artifacts:</b> those are blocks and smudges from squeezing a file too hard. Banding can appear in a gradient drawn by the browser itself."
+  catch: "Making the file smaller can bring it back, so check the final one."
   related: [tint-and-shade, compression]
   art:
     kind: scene
@@ -268,6 +278,7 @@ words:
   prompt: '"Use an alpha value on the panel''s background color instead of opacity on the panel, so the text stays solid."'
   choose: '<b>Opacity</b> to fade a whole thing, text included. <b>Alpha</b> for a see-through background behind text that must stay sharp.'
   contrast: "<b>Opacity:</b> set on the element, and its children can't undo it. <b>Alpha:</b> set inside a color, such as 40% black, and nothing else is affected."
+  catch: "See-through text has no fixed contrast. It depends on what happens to be behind it."
   related: [scrim, contrast-ratio, elevation]
   art:
     kind: split
@@ -303,6 +314,7 @@ words:
   long: Put a half see-through dark fade between the photo and the words, so you can read them on any picture.
   prompt: '"Add a scrim under the card titles, clear at the top to about 60% black at the bottom, and test it with a white photo."'
   contrast: "<b>vs modal backdrop:</b> the same kind of layer, but a backdrop dims the whole page to hold attention on a dialog. Many design systems call both a scrim."
+  catch: "It makes the photo darker as well, so don't put more of it than the text needs."
   related: [opacity-vs-alpha, contrast-ratio, modal-dialog]
   art:
     kind: split
@@ -341,6 +353,7 @@ words:
   long: Choose a font whose small letters are tall compared with its capitals, so it still reads well at small sizes.
   prompt: '"Suggest three fonts with a large x-height for our 12 px table text, and show them next to the current one."'
   contrast: "<b>vs cap height:</b> cap height measures the capitals. Center icons on the cap height next to capitals, and on the x-height next to lowercase."
+  catch: "A tall one needs more space between the lines, or it looks crowded."
   story:
     kind: fact
     text: 'In a typical font, the letter o is slightly taller than the letter x, because round letters look too small when drawn at the same height. So they stick out a little at the top and bottom. Type designers call this overshoot.'
@@ -373,6 +386,7 @@ words:
   long: Line up the bottoms of the letters, not the middles of the boxes around them.
   prompt: '"Align the price and ''/month'' on their baseline, not their centers. In flexbox that''s align-items: baseline."'
   contrast: "<b>vs centering:</b> centering lines up the middles of the boxes. That works for an icon beside text, and looks off for two sizes of text."
+  catch: "Fonts leave different space above and below, so equal boxes don't mean equal lines."
   related: [x-height, vertical-rhythm, alignment, line-height]
   art:
     kind: split
@@ -395,11 +409,13 @@ words:
 
 - id: tabular-figures
   term: tabular figures
-  def: Digits that all take up the same width, so numbers line up in columns and don't jump about when they change.
+  def: Digits that all take up the same width, so numbers line up in columns and don't jump around when they change.
   scenario: The timer wobbles left and right every second, because a 1 is narrower than an 8.
   long: Make every digit equally wide, so the columns line up and a ticking number stays put.
   prompt: '"Use tabular figures for the timer and every number column: font-variant-numeric: tabular-nums."'
   contrast: "<b>vs monospace font:</b> monospace makes every character the same width. This changes only the digits and keeps the font you have."
+  catch: "Not every font has them, and in normal text the wide 1 looks odd."
+  aka: ["tabular numbers"]
   related: [alignment, layout-shift, kerning]
   art:
     kind: split
@@ -445,6 +461,7 @@ words:
   scenario: The page loads five font files, from light to extra bold. One file could replace all five and also give you weight 550.
   long: Load a single font file that can do every thickness, instead of a separate file for each one.
   prompt: '"Swap our five font files for one variable font, map the existing weights to it, and compare the total download size."'
+  catch: "If you use only one or two weights, two normal files are smaller."
   related: [font-weight, optical-size, compression]
   art:
     kind: scene
@@ -469,6 +486,7 @@ words:
   long: Name the font to use when ours is missing a letter or hasn't loaded, and choose one that looks close to it.
   prompt: '"Set a font fallback with matching metrics so nothing shifts when the web font arrives, and check it covers Polish and Greek."'
   contrast: "<b>vs flash of unstyled content:</b> there, the whole stylesheet is late. Here, the styles are in place and only the font is missing or late."
+  catch: "It may be all that some people ever see, so it has to look fine too."
   related: [fallback, internationalization, layout-shift, flash-of-unstyled-content]
   art:
     kind: flow
@@ -523,6 +541,7 @@ words:
   long: The browser is faking the bold by smearing the normal letters, so load the real bold file.
   prompt: '"The headings look like faux bold. Check which weights we actually load, add 700, and set font-synthesis: none so this can''t hide again."'
   contrast: "<b>Same trick, other style:</b> faux italic is the regular letters pushed over at an angle, where a real italic is drawn separately."
+  aka: ["synthetic bold"]
   related: [font-weight, variable-font, font-fallback]
   art:
     kind: split
@@ -549,6 +568,7 @@ words:
   prompt: '"Set body text ragged right (left-aligned), not justified. Our columns are too narrow, and justifying opens rivers of white space."'
   choose: '<b>Ragged</b> for screens and narrow columns. <b>Justified</b> for wide columns, as in books, with hyphenation turned on.'
   contrast: "<b>Ragged:</b> even gaps and an uneven edge, safe for screens. <b>Justified:</b> a straight edge, but it needs wide columns and hyphenation to avoid gaps."
+  catch: "Left-aligned can also look messy, when one very long word makes a hole at the end."
   related: [line-length, alignment, whitespace, widows-and-orphans]
   art:
     kind: split
@@ -574,6 +594,7 @@ words:
   scenario: Headings and body text use two fonts that are almost the same. It looks like a mistake, not a choice.
   long: Use two clearly different fonts with clear jobs, one that gets noticed in headings and one that's easy to read in paragraphs.
   prompt: '"Suggest three font pairings for a calm finance app. Give the headings some personality, and keep numbers easy to read in the body font."'
+  catch: "Every extra font is another file to load, so two are usually enough."
   related: [type-scale, visual-hierarchy, visual-consistency]
   art:
     kind: scene
@@ -594,6 +615,7 @@ words:
   scenario: The app only uses 12, 14, 16, 20, 25, and 31 px text. Every heading and label picks from those, so sizes never look random.
   long: Choose a short list of text sizes that step up evenly, and use only those for headings, body, and labels.
   prompt: '"Define a type scale with a 1.25 ratio from 14 px body."'
+  catch: "On a phone, the big steps are too big, so you often need a second one."
   related: [visual-hierarchy, design-token, spacing-scale]
   art:
     kind: scene
@@ -612,6 +634,7 @@ words:
   scenario: On a wide monitor, an article spanning 180 characters per line is tiring to read. Capping it at about 70 makes it easy.
   long: Don't let lines of text get too long or too short; keep paragraphs to a comfortable width.
   prompt: '"Cap the article body at 68ch for a comfortable line length."'
+  catch: "On a wide screen it leaves empty sides, and someone will want to fill them."
   related: [line-height, letter-spacing]
   art:
     kind: split
@@ -635,6 +658,7 @@ words:
   long: How much vertical space each line of text gets; give body text enough so lines don't crowd each other.
   prompt: '"Set body line height to 1.5 and headings to 1.2."'
   contrast: "<b>vs letter spacing:</b> line height is space between lines. Letter spacing is space between characters."
+  catch: "Long lines need more of it, short ones less."
   story:
     kind: origin
     text: 'The word from print is "leading", which rhymes with "wedding". In the days of metal type, printers made more room between lines by putting in thin strips of lead by hand.'
@@ -661,6 +685,7 @@ words:
   long: Spread or tighten every letter in a piece of text evenly; usually a bit wider for small capitals, a bit tighter for big headings.
   prompt: '"Add 0.06em letter spacing to the uppercase eyebrow labels."'
   contrast: "<b>vs kerning:</b> letter spacing changes all gaps evenly. Kerning adjusts the gap between one specific pair of letters."
+  catch: "It helps capitals. In small letters, it makes words fall apart."
   related: [kerning, line-height]
   art:
     kind: scene
@@ -686,6 +711,7 @@ words:
   long: Fix the gap between particular letter pairs that look too loose or too tight, mainly in large headings and logos.
   prompt: '"Kern the AV in the wordmark."'
   contrast: "<b>vs letter spacing:</b> kerning targets one pair; letter spacing changes every gap."
+  catch: "It is only worth your time in big letters, such as a logo."
   related: [letter-spacing, optical-alignment]
   art:
     kind: scene
@@ -699,9 +725,10 @@ words:
 - id: font-weight
   term: font weight
   def: How thick a typeface's strokes are, from thin to black.
-  scenario: The page title uses weight 800, the body text 400, and secondary labels 500 in grey.
+  scenario: The page title uses weight 800, the body text 400, and secondary labels 500 in gray.
   long: Use thicker or thinner versions of the font to show importance, instead of only making text bigger.
   prompt: '"Use font weight, not size, to emphasize the labels: 600 for labels, 400 for values."'
+  catch: "If half of it is bold, nothing is."
   related: [type-scale, visual-hierarchy]
   art:
     kind: scene
@@ -748,6 +775,8 @@ words:
   long: Pick a showy font for the big headings only, and something plain for the text people actually read.
   prompt: '"Use the display typeface for h1 and h2 only. Body, buttons, and forms stay in the text font."'
   contrast: <b>vs text typeface:</b> a text typeface is made to disappear, so long passages at small sizes are easy to read.
+  catch: "Small, its thin lines and tight spaces disappear."
+  aka: ["display font"]
   related: [font-pairing, type-scale, optical-size, hero-section]
   alt: The words Night Market in a big, heavy headline font. Below, a short paragraph in the same font is hard to read, and in a plain text font it is easy.
   art:
@@ -776,9 +805,10 @@ words:
 - id: color-palette
   term: color palette
   def: The limited set of colors a product uses, with defined roles for each.
-  scenario: The product uses one blue accent, five greys, and red, amber, and green only for status. No one-off colors.
+  scenario: The product uses one blue accent, five grays, and red, amber, and green only for status. No one-off colors.
   long: Pick a small set of colors and give each a job, so the product looks consistent and colors mean something.
   prompt: '"Limit the UI to the palette: neutrals, one accent, and three status colors."'
+  catch: "Every \"just this once\" color stays forever, so agree on how a new one gets in."
   related: [accent-color, semantic-color, tint-and-shade]
   art:
     kind: scene
@@ -799,9 +829,10 @@ words:
 - id: accent-color
   term: accent color
   def: One strong color reserved for the most important interactive elements.
-  scenario: Everything is neutral grey except the blue primary buttons, links, and the selected tab, so the eye goes right to them.
+  scenario: Everything is neutral gray except the blue primary buttons, links, and the selected tab, so the eye goes right to them.
   long: Keep most of the interface neutral and save one bright color for the things people should click or notice.
   prompt: '"Use the accent color only for primary actions and selection."'
+  catch: "Used for decoration too, it no longer says \"click here\"."
   related: [color-palette, primary-action]
   art:
     kind: scene
@@ -819,6 +850,7 @@ words:
   scenario: Code says color "danger" instead of "red", so if the brand changes the shade, every error updates together.
   long: Give colors names that describe their purpose, and use them consistently, so red always means a problem and green always means success.
   prompt: '"Replace hard-coded reds with the semantic danger color."'
+  catch: "Red doesn't mean danger everywhere, so don't let the color do all the talking."
   related: [color-palette, design-token]
   art:
     kind: scene
@@ -835,6 +867,7 @@ words:
   scenario: The brand blue has a pale tint for selected-row backgrounds and a darker shade for text on that background.
   long: Make lighter and darker versions of the main colors for backgrounds, borders, and text, instead of picking unrelated new colors.
   prompt: '"Generate tints and shades of the accent from 50 to 900."'
+  catch: "Mixing with white or black makes colors look gray, so the middle ones often need help."
   related: [color-palette, accent-color]
   art:
     kind: scene
@@ -857,6 +890,7 @@ words:
   scenario: 'The whole dashboard is green: pale green background, mid-green bars, near-black green text. Nothing clashes, because there is nothing to clash with.'
   long: Use a single color for everything and only change how light or dark it is.
   prompt: '"Try a monochromatic palette in our brand teal, with six steps, and check that text still passes contrast."'
+  catch: "There is no color left to say \"wrong\" or \"new\", so you still need a few others."
   related: [tint-and-shade, hue-saturation-lightness, duotone, accent-color]
   alt: A color wheel with one teal dot ringed, six shades of that teal, and a small storage card made only from those shades.
   art:

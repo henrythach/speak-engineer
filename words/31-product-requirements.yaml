@@ -8,6 +8,7 @@ words:
   long: Write the request as who wants it, what they want to do, and what it gets them, instead of describing the screen to build.
   prompt: '"Turn these bullet points into user stories, each with who, what, and why, plus acceptance tests."'
   contrast: "<b>vs use case:</b> a user story is a one-line promise to have a conversation about a need. A use case spells out the step-by-step interaction, including the alternate and failure paths."
+  catch: "It leaves out a lot on purpose. The talk about it is what counts."
   related: [use-case, epic, given-when-then]
   source: Kent Beck, Extreme Programming (1999); "As a … I want … so that …" template popularised by Mike Cohn
   art:
@@ -30,6 +31,7 @@ words:
   scenario: Nobody wants a drill. They want a hole in the wall, and really they want the shelf up so the books are off the floor.
   long: Figure out the actual progress the person is trying to make, then judge every idea by whether it helps with that, rather than by the feature they asked for.
   prompt: '"Before designing the export screen, write down the job to be done: what is the user trying to finish when they click Export?"'
+  catch: "People tell you what they wish they did, so ask about the last time they really did it."
   related: [user-story, xy-problem, user-interview]
   source: Clayton Christensen, Competing Against Luck (2016); drill quote attributed to Theodore Levitt
   art:
@@ -40,7 +42,7 @@ words:
     nodes:
       - {id: a, x: 10, y: 50, w: 88, h: 44, label: "a drill", tone: white, stroke: muted}
       - {id: b, x: 126, y: 50, w: 88, h: 44, label: "a hole", tone: white}
-      - {id: c, x: 242, y: 50, w: 88, h: 44, label: "shelf up,\nbooks tidy", tone: accent, stroke: accent, anim: {preset: pulse}}
+      - {id: c, x: 242, y: 50, w: 88, h: 44, label: "shelf up,\nbooks off floor", tone: accent, stroke: accent, anim: {preset: pulse}}
     edges:
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dots: 1, tone: accent}
@@ -54,6 +56,8 @@ words:
   scenario: 'In a design debate someone asks, "Would Priya, the night-shift nurse on a shared tablet with gloves on, find this button?"'
   long: Describe one realistic made-up person, with their goals, context, and limits, so the team designs for them instead of for itself.
   prompt: '"Check this flow against our persona: a first-time user on a small phone with a slow connection."'
+  catch: "Made up behind a desk, it only repeats what the team already believed."
+  aka: ["user persona"]
   related: [user-journey, jobs-to-be-done, user-interview]
   source: Alan Cooper, The Inmates Are Running the Asylum (1998)
   art:
@@ -74,10 +78,12 @@ words:
 - id: user-journey
   term: user journey (journey map)
   def: The whole path a person takes to reach a goal with your product, across steps, channels, and feelings, not just one screen.
-  scenario: 'The checkout page tests fine, but mapping every step from "sees an ad" to "gets the parcel" shows the real pain is the confirmation email that never arrives.'
+  scenario: 'The checkout page tests fine, but mapping every step from "sees an ad" to "gets the package" shows the real pain is the confirmation email that never arrives.'
   long: Lay out every step someone goes through from first hearing about it to getting what they wanted, and note where they get stuck or annoyed along the way.
   prompt: '"Map the user journey from invite email to first shared document and mark the steps where people drop off."'
   contrast: "<b>vs user flow:</b> a user flow is the screens and decisions inside the product for one task. A journey zooms out to the whole experience, including what happens outside the app."
+  catch: "The map on the wall gets old, and nobody dares to throw it away."
+  aka: ["customer journey"]
   related: [user-flow, persona, onboarding]
   art:
     kind: flow
@@ -109,6 +115,7 @@ words:
   long: Write out who is using the system, what they want, the normal sequence of steps, and what happens at each point where it can go differently.
   prompt: '"Write the use case for ''cancel subscription'', main path plus every alternate path, before touching the code."'
   contrast: "<b>vs user story:</b> the story says who wants what and why, in one line. The use case is the detailed script of the interaction, branches included."
+  catch: "Written out in full it is long, so keep it for the parts where mistakes are expensive."
   related: [user-story, happy-path, edge-case]
   source: Ivar Jacobson (1987); Alistair Cockburn, Writing Effective Use Cases (2000)
   art:
@@ -134,7 +141,9 @@ words:
   scenario: '"Users can export a report as CSV" is one kind. "The export finishes in under 3 seconds for 100k rows and works with a screen reader" is the other.'
   long: Separate the list of things it has to do from the list of qualities it has to have while doing them, like how fast, how safe, and how available.
   prompt: '"List the non-functional requirements for this endpoint too: p95 latency, rate limits, and what happens when the DB is down."'
-  contrast: "<b>Functional:</b> a behaviour you can tick off (it exports CSV). <b>Non-functional:</b> a quality with a threshold (in under 3 s, 99.9% of the time)."
+  contrast: "<b>Functional:</b> a behavior you can check off (it exports CSV). <b>Non-functional:</b> a quality with a threshold (in under 3 s, 99.9% of the time)."
+  catch: "The second kind is often forgotten until someone complains that it is slow."
+  aka: ["quality attributes"]
   related: [slo, performance-budget, acceptance-test]
   art:
     kind: split
@@ -158,10 +167,11 @@ words:
 
 - id: xy-problem
   term: XY problem
-  def: Asking for help with your attempted solution (Y) instead of the real problem (X), so everyone optimises the wrong thing.
+  def: Asking for help with your attempted solution (Y) instead of the real problem (X), so everyone optimizes the wrong thing.
   scenario: 'Someone asks how to grab the last three characters of a filename. What they really want is the file extension, and their approach breaks on ".jpeg".'
   long: You're asking about your workaround, not the thing you're actually trying to do; tell me the actual goal so I can suggest the right way.
   prompt: '"Before you implement this, check for an XY problem: what is the underlying goal, and is there a simpler way to reach it?"'
+  catch: "Answer the question too. Sometimes people really do need Y."
   related: [jobs-to-be-done, mental-model]
   source: Term common on Stack Exchange and in Eric S. Raymond's "How To Ask Questions The Smart Way"
   art:
@@ -184,6 +194,8 @@ words:
   long: Build the least you can that still works end to end for a real user, put it out, and learn from what happens before building more.
   prompt: '"Scope an MVP for the referral feature: one flow, no admin UI, manual payouts. What is the smallest thing that tests the idea?"'
   contrast: "<b>vs prototype:</b> a prototype is for showing and testing an idea, often fake. An MVP is a real, usable product (even if tiny) that real users rely on."
+  details: ["<b>What you want to learn,</b> and what result would make you stop."]
+  catch: "Everyone means something else by it, and what was meant as a test often stays for years."
   related: [build-measure-learn, yagni, iterative-vs-incremental]
   source: Frank Robinson (2001); popularised by Eric Ries, The Lean Startup (2011)
   art:
@@ -215,6 +227,7 @@ words:
   prompt: '"Work iteratively: get a rough end-to-end version running first, then refine each step, instead of perfecting step one."'
   choose: '<b>Incremental</b> when you know what to build and each piece is useful alone. <b>Iterative</b> when you are still finding out what good looks like. Most projects mix both.'
   contrast: "<b>Incremental:</b> add finished pieces (1/3, 2/3, all). <b>Iterative:</b> rework the whole thing (sketch, draft, final). Good teams usually do both."
+  catch: "Most teams need both, so say which one you mean for this part."
   related: [minimum-viable-product, build-measure-learn]
   source: Jeff Patton, "Don't Know What I Want, But I Know How to Get It" (2008)
   art:
@@ -248,6 +261,7 @@ words:
   long: A rough plan of the big things we'll work on and roughly when, so everyone knows what's coming and what isn't.
   prompt: '"Add this to the roadmap under ''Later'', not ''Now'' — note the dependency on the billing rewrite."'
   contrast: "<b>vs backlog:</b> the roadmap is the few big directions over months. The backlog is the long, ordered list of concrete work items."
+  catch: "People read dates as promises, so be careful with them."
   related: [product-backlog, okr, epic]
   art:
     kind: timeline
@@ -266,6 +280,7 @@ words:
   long: Keep one ranked list of everything we might do, and always work from the top of it.
   prompt: '"Turn these review comments into backlog items, ranked by user impact, with one-line descriptions."'
   contrast: "<b>vs roadmap:</b> the backlog is concrete and ordered item by item. The roadmap is the big picture of themes over time."
+  catch: "Nothing ever leaves it by itself, so throw away what has been at the bottom for a year."
   related: [product-roadmap, epic, rice-scoring]
   art:
     kind: scene
@@ -287,6 +302,7 @@ words:
   scenario: '"Guest checkout" is too big to finish in a week, so it becomes a parent ticket with children: checkout without account, email receipt, and claim order later.'
   long: This is one big goal that we'll break into several smaller tickets, each shippable on its own.
   prompt: '"Break this epic into stories that can each ship independently, and order them so the first one is already useful."'
+  catch: "Without a clear end it goes on forever, so say when it is done."
   related: [user-story, product-backlog, product-roadmap]
   art:
     kind: flow
@@ -307,11 +323,12 @@ words:
 
 - id: outcome-vs-output
   term: outcome vs output
-  def: Output is what the team produced (features, tickets, lines); outcome is the change in user behaviour or business results it caused.
+  def: Output is what the team produced (features, tickets, lines); outcome is the change in user behavior or business results it caused.
   scenario: The team shipped twelve features this quarter, yet support tickets about invoices didn't drop at all, which was the whole point of the work.
   long: Don't count how much we built; check whether it actually changed what users do or what the business gets.
   prompt: '"In the PR description, state the outcome we expect (fewer failed payments), not just the output (retry button added)."'
   contrast: "<b>Output:</b> we shipped the retry button. <b>Outcome:</b> failed payments fell 30%. Teams are judged on outputs but paid for outcomes."
+  catch: "Results show up late and have many causes, so you need both to steer."
   related: [north-star-metric, vanity-metric, okr]
   source: Joshua Seiden, Outcomes Over Output (2019)
   art:
@@ -338,6 +355,7 @@ words:
   scenario: A shared document tool stops celebrating signups and pageviews and rallies every team around "documents shared with a teammate each week".
   long: Pick one measure that best shows customers are actually getting value, and have every team check their work against it.
   prompt: '"Explain how this feature should move our north star metric (weekly active teams) and add tracking for it."'
+  catch: "One number can't see everything, so keep a few next to it that must not get worse."
   related: [outcome-vs-output, vanity-metric, kpi]
   art:
     kind: scene
@@ -360,6 +378,7 @@ words:
   long: Watch a number that changes right away and hints at where things are heading, not only the one that tells you months later what already happened.
   prompt: '"Revenue is a lagging indicator; add a leading indicator to the dashboard, like day-1 setup completion, so we see problems the same week."'
   contrast: "<b>Leading:</b> early, predictive, easier to act on (setup completion). <b>Lagging:</b> late, definitive, hard to change directly (churn, revenue)."
+  catch: "The early one is a guess. Check now and then if it really predicts the late one."
   related: [kpi, north-star-metric, slo]
   art:
     kind: timeline
@@ -377,6 +396,7 @@ words:
   long: The few important numbers we agreed to track all the time to tell whether we're doing well.
   prompt: '"Add the checkout KPIs (conversion rate, p95 load, refund rate) as tiles on the admin dashboard."'
   contrast: "<b>vs OKR:</b> a KPI is a health number you keep watching indefinitely. An OKR is a time-boxed goal to change something, with key results that measure it."
+  catch: "Pick five at most. With thirty, nobody watches any of them."
   related: [okr, north-star-metric, leading-vs-lagging-indicator]
   art:
     kind: scene
@@ -457,6 +477,7 @@ words:
   scenario: 'Before building one-click reorder, the ticket says: "We believe it will raise repeat orders; we''ll know we''re right if they go up 10% within four weeks."'
   long: Write down what we think this change will do and what number would prove it, so after shipping we can tell whether it worked instead of assuming.
   prompt: '"Add a hypothesis to this feature spec: expected change, metric, threshold, and how long we''ll wait before deciding."'
+  catch: "You need enough visitors to see a difference, and small products often don't have them."
   related: [a-b-test, build-measure-learn, outcome-vs-output]
   source: Barry O'Reilly, "How to Implement Hypothesis-Driven Development" (2013)
   art:
@@ -479,6 +500,7 @@ words:
   scenario: Every two weeks the team ships a small change, looks at what users actually did with it, and decides whether to push further or change direction.
   long: Make something small, see how people really use it, and use that to decide the next small thing, round and round, as quickly as you can.
   prompt: '"Shorten our build-measure-learn loop: ship the cheapest version behind a flag and wire up the metric before we build more."'
+  catch: "Building is the fun part, so the learning is what gets skipped."
   related: [minimum-viable-product, hypothesis-driven-development, painted-door-test]
   source: Eric Ries, The Lean Startup (2011)
   art:
@@ -502,6 +524,8 @@ words:
   long: Make ourselves use what we build for our actual daily work, so we hit the rough edges before customers do.
   prompt: '"Turn the new editor on for our internal workspace first so we can dogfood it for a week before rollout."'
   contrast: "<b>vs beta release:</b> dogfooding uses your own team as the first users. A beta release invites selected outside users."
+  catch: "You aren't your user. You know where everything is, and you forgive a lot."
+  aka: ["eating your own dog food"]
   related: [beta-release, dark-launch, feature-flag]
   source: '"Eating your own dog food", Microsoft memo by Paul Maritz (1988)'
   art:
@@ -526,10 +550,13 @@ words:
 - id: beta-release
   term: beta release (early access)
   def: Giving a near-finished version to a limited group of real users who opt in, to find problems and gather feedback before everyone gets it.
-  scenario: Two hundred customers who ticked "try new features" get the redesigned editor a month early, with a feedback button in the corner.
+  scenario: Two hundred customers who checked "try new features" get the redesigned editor a month early, with a feedback button in the corner.
   long: Let a small group of willing users try the new version early, knowing it may be rough, and collect what they tell us before the full launch.
   prompt: '"Gate the new reports page to customers in the beta program and add an in-page feedback link."'
   contrast: "<b>vs canary release:</b> a canary quietly routes a random slice of traffic to new code to catch technical failures. A beta is an opt-in group of users who know it's new and give feedback."
+  details: ["<b>When it ends,</b> and what happens then to the people who are in it."]
+  catch: "The people who sign up are the most patient ones you have."
+  aka: ["beta test"]
   related: [dogfooding, canary-release, feature-flag]
   art:
     kind: flow
@@ -547,10 +574,11 @@ words:
 
 - id: user-interview
   term: user interview
-  def: A one-on-one conversation with a real or potential user about their actual past behaviour and problems, to learn what to build.
+  def: A one-on-one conversation with a real or potential user about their actual past behavior and problems, to learn what to build.
   scenario: 'Instead of asking "Would you use a budgeting feature?" (everyone says yes), the researcher asks "Walk me through the last time you checked your spending."'
   long: Talk to real users one at a time and ask about specific things they actually did recently, not what they think they'd do or want.
   prompt: '"Write a user interview script for the export feature: open questions about the last time they needed the data, no leading questions."'
+  catch: "People are polite. \"I would use that\" means nothing until they do."
   related: [usability-test, persona, jobs-to-be-done]
   source: 'Rob Fitzpatrick, The Mom Test (2013)'
   art:
@@ -562,7 +590,7 @@ words:
       - {p: box, x: 60, y: 14, w: 220, h: 32, fill: red, stroke: red, label: "Would you use this?", size: 11}
       - {p: box, x: 60, y: 58, w: 220, h: 32, fill: accent, stroke: accent, label: "Tell me about the last time…", size: 11}
       - {p: box, x: 90, y: 104, w: 200, h: 32, fill: white, stroke: line, label: "…I copied it into a sheet", size: 11}
-      - {p: text, x: 170, y: 160, label: "past behaviour, not opinions", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 160, label: "past behavior, not opinions", tone: accent, size: 10, anchor: middle, weight: 700}
       - {p: cross, x: 280, y: 14, r: 8}
 
 - id: usability-test
@@ -572,6 +600,7 @@ words:
   long: Give a few actual users a task, sit back, and watch them do it, ideally thinking aloud, and note every place they hesitate or go wrong.
   prompt: '"Write a usability test plan for the new invite flow: five tasks, success criteria, and what we''ll observe."'
   contrast: "<b>vs user interview:</b> an interview asks people about their life and needs. A usability test watches them use the product to find where it fails them."
+  catch: "It shows where people get stuck, not whether they want the thing at all."
   related: [user-interview, friction, card-sorting]
   source: 'Jakob Nielsen, "Why You Only Need to Test with 5 Users" (2000)'
   art:
@@ -590,11 +619,12 @@ words:
 
 - id: discovery-vs-delivery
   term: discovery vs delivery
-  def: Discovery is working out what is worth building; delivery is building and shipping it well. Both run continuously, side by side.
+  def: Discovery is figuring out what is worth building; delivery is building and shipping it well. Both run continuously, side by side.
   scenario: 'Half the team''s week goes to prototypes and customer calls to kill bad ideas cheaply; the other half goes to building the one idea that survived.'
   long: Spend effort finding out which ideas are actually valuable and usable before committing engineers, separately from the work of building the chosen one properly.
   prompt: '"This is still discovery: give me a throwaway prototype to show users, not production code with tests."'
   contrast: "<b>Discovery:</b> cheap experiments to decide what to build, many ideas die. <b>Delivery:</b> production-quality work on the ideas that survived."
+  catch: "If two different groups do them, the ones who build never hear why."
   related: [minimum-viable-product, user-interview, build-measure-learn]
   source: Marty Cagan, Inspired (2nd ed., 2017)
   art:
@@ -635,7 +665,9 @@ words:
   def: The decision whether to write a capability yourself or use an existing product, library, or service, weighing total cost, control, and focus.
   scenario: 'The team is about to spend a quarter writing its own email-sending service, with bounces, unsubscribes, and reputation, when a hosted provider does it for a monthly fee.'
   long: Before we write this ourselves, compare the full cost of building and maintaining it against paying for something that already exists, and what each locks us into.
-  prompt: '"Do a quick build vs buy for PDF generation: three libraries or services, cost, licence, limits, and what we''d have to maintain."'
+  prompt: '"Do a quick build vs buy for PDF generation: three libraries or services, cost, license, limits, and what we''d have to maintain."'
+  catch: "Bought isn't finished: connecting it and keeping it up to date is work too."
+  aka: ["make or buy"]
   choose: '<b>Build</b> what sets you apart, or what nothing on the market does. <b>Buy</b> what everyone needs and nobody chooses you for, such as payroll or login.'
   related: [not-invented-here, opportunity-cost, technical-debt]
   art:
@@ -664,8 +696,9 @@ words:
   term: cost of delay
   def: How much value is lost for each week a piece of work is not yet delivered, used to decide what to do first.
   scenario: 'Two features take a month each. One brings in a large customer only if it ships before their contract renewal; the other can wait with little loss. Order matters.'
-  long: Work out how much it costs us for every week this isn't out yet, and do the things that lose the most by waiting first.
+  long: Figure out how much it costs us for every week this isn't out yet, and do the things that lose the most by waiting first.
   prompt: '"Re-rank the backlog by cost of delay divided by effort; flag anything with a hard deadline."'
+  catch: "The number is a guess, but talking about it together is worth a lot."
   related: [opportunity-cost, rice-scoring, product-backlog]
   source: 'Don Reinertsen, The Principles of Product Development Flow (2009); CD3 / WSJF'
   art:
@@ -679,11 +712,13 @@ words:
 
 - id: rice-scoring
   term: RICE scoring
-  def: A prioritisation score of Reach × Impact × Confidence ÷ Effort, used to compare unlike ideas on one scale.
+  def: A prioritization score of Reach × Impact × Confidence ÷ Effort, used to compare unlike ideas on one scale.
   scenario: 'The team argues for an hour about three ideas, then scores each: how many users per quarter, how much it helps, how sure we are, and how many weeks. The ranking settles it.'
   long: Rate each idea on how many people it reaches, how much it helps them, how confident we are, and how much work it is, then sort by the combined score.
   prompt: '"Score these eight feature requests with RICE in a table and sort by score; show your assumptions for reach and effort."'
   contrast: "<b>vs ICE:</b> ICE drops Reach and uses Impact × Confidence × Ease. RICE adds Reach so a niche fix doesn't outrank something everyone uses."
+  catch: "Four guesses in one formula look very exact. Use it to talk, not to decide for you."
+  aka: ["RICE framework"]
   related: [cost-of-delay, product-backlog, opportunity-cost]
   source: Sean McBride, Intercom (2016)
   art:
@@ -709,6 +744,7 @@ words:
   long: A number that makes us feel good but doesn't help us decide anything; show the one that would actually drop if we made things worse.
   prompt: '"Replace ''total signups'' on the dashboard with weekly active users and 4-week retention; total signups is a vanity metric."'
   contrast: "<b>vs actionable metric:</b> an actionable metric can go down and ties to a decision (weekly active, retention). A vanity metric is cumulative or easily inflated (total signups, pageviews)."
+  catch: "The same number can be useful for someone else, so ask which decision it is for."
   related: [north-star-metric, outcome-vs-output, kpi]
   source: Eric Ries, The Lean Startup (2011)
   art:
@@ -733,9 +769,11 @@ words:
 - id: painted-door-test
   term: painted door test (fake door)
   def: Showing a button or link for a feature that doesn't exist yet and counting how many people click it, to measure demand before building.
-  scenario: 'A "Export to PowerPoint" menu item appears for 5% of users. Clicking it shows "Coming soon, want early access?" After a week, almost nobody has clicked.'
+  scenario: 'An "Export to PowerPoint" menu item appears for 5% of users. Clicking it shows "Coming soon, want early access?" After a week, almost nobody has clicked.'
   long: Put up the entry point to the feature before building it, see how many people actually try to use it, and tell them honestly it's not ready yet.
   prompt: '"Add a painted door test for scheduled reports: a menu item for 5% of users that logs clicks and shows a ''coming soon, join the waitlist'' note."'
+  catch: "People who click feel let down, so take it away as soon as you have your answer."
+  aka: ["fake door test"]
   related: [hypothesis-driven-development, build-measure-learn, a-b-test]
   art:
     kind: scene
@@ -756,6 +794,8 @@ words:
   scenario: With a week left, the team marks login as Must, export as Should, dark mode as Could, and offline mode as Won't, so it's clear what gets cut first.
   long: Label each requirement by how essential it is, so if time runs short everyone knows what to drop first and what can't be dropped.
   prompt: '"Use MoSCoW: Must is the import itself, Should is progress reporting, Could is retry-on-error. Do the Musts first and stop to check in."'
+  catch: "Everything ends up in \"Must\", unless you say how much fits."
+  aka: ["MoSCoW method"]
   source: Dai Clegg (DSDM), 1994
   related: [trade-off, rfc-2119-keywords, non-goal]
   art:

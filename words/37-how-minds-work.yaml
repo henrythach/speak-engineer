@@ -7,6 +7,8 @@ words:
   scenario: She's sure the cache is to blame. She reads forty log lines, remembers the three that mention the cache, and skips the disk errors.
   long: You're only looking for proof that you're right, so go and look for something that would prove you wrong.
   prompt: '"I think it''s the cache. Guard against my confirmation bias: look for evidence that it isn''t, and show me the best of it."'
+  catch: "Knowing about it doesn't protect you. Ask someone who thinks differently to look."
+  aka: ["myside bias"]
   related: [motivated-reasoning, falsifiable, cherry-picking]
   source: Peter Wason (1960)
   art:
@@ -30,6 +32,7 @@ words:
   long: You decided what you wanted before you looked, and now you're collecting arguments for it.
   prompt: '"I really want to rewrite this. Check my reasons for motivated reasoning and tell me which ones a neutral person would reject."'
   contrast: "<b>vs confirmation bias:</b> confirmation bias is about what you notice. This is about building a case because you want the answer."
+  catch: "It helps to say first what would change your mind."
   related: [confirmation-bias, conflict-of-interest, steelman]
   source: Ziva Kunda (1990)
   art:
@@ -42,7 +45,7 @@ words:
     edges:
       - {from: c, to: r, dots: 1, tone: red}
     notes:
-      - {x: 171, y: 66, text: "backwards", anchor: middle, tone: red, weight: 700}
+      - {x: 171, y: 66, text: "backward", anchor: middle, tone: red, weight: 700}
       - {x: 271, y: 38, text: "1. decided", anchor: middle, tone: accent}
       - {x: 71, y: 38, text: "2. then found", anchor: middle}
 
@@ -52,6 +55,8 @@ words:
   scenario: '"Is it more than six weeks?" asks the manager. The engineer was about to say two. She says five.'
   long: That first figure is dragging our guesses toward it, so have everyone write down their own number before anyone speaks.
   prompt: '"Estimate this without seeing my number, so I don''t anchor you. Then compare it with mine and explain the gap."'
+  catch: "It works on you even when you know about it, so look up what is normal before the talk starts."
+  aka: ["anchoring bias"]
   related: [planning-fallacy, framing, reference-class-forecasting]
   source: Amos Tversky and Daniel Kahneman (1974)
   art:
@@ -73,9 +78,11 @@ words:
 - id: availability-heuristic
   term: availability heuristic
   def: Judging how likely something is by how easily examples come to mind.
-  scenario: After one dramatic data-centre fire in the news, the team plans for fires for a month. Nobody mentions expired certificates, which caused four outages.
+  scenario: After one dramatic data center fire in the news, the team plans for fires for a month. Nobody mentions expired certificates, which caused four outages.
   long: You remember that one because it was vivid, not because it happens often, so check the actual counts.
   prompt: '"Rank our risks by how often they actually happened, from the incident log, not by the ones we remember best."'
+  catch: "It helps to ask what you haven't heard about lately, because quiet problems don't come to mind."
+  aka: ["availability bias"]
   related: [recency-bias, base-rate, anecdotal-evidence]
   source: Amos Tversky and Daniel Kahneman (1973)
   art:
@@ -100,6 +107,7 @@ words:
   scenario: Eleven good months and one bad December. The yearly review is mostly about December.
   long: You're judging the whole period by the last bit of it, so go back and look at all of it.
   prompt: '"Help me avoid recency bias in this review: summarize their work month by month for the whole year before drawing conclusions."'
+  catch: "It helps to write things down during the year, so you don't have to remember them."
   related: [availability-heuristic, peak-end-rule, outlier]
   art:
     kind: scene
@@ -120,6 +128,7 @@ words:
   scenario: Nobody noticed the free export button for a year. The week it's removed, there are two hundred complaints.
   long: People will fight harder to keep what they have than to get something new, so plan for that when you take things away.
   prompt: '"We''re removing this feature. Write the notice with loss aversion in mind: what replaces it, how to keep their data, and by when."'
+  catch: "Its strength varies a lot, so ask the people affected what they would really miss."
   related: [endowment-effect, status-quo-bias, framing]
   source: Daniel Kahneman and Amos Tversky (1979); researchers still debate how strong it is when little is at stake
   art:
@@ -135,9 +144,10 @@ words:
 - id: endowment-effect
   term: endowment effect
   def: Valuing something more just because it's already yours.
-  scenario: Asked what the old reporting tool is worth, the team that owns it says 50,000. Asked what they'd pay to buy it today, they say 5,000.
+  scenario: Asked what the old reporting tool is worth, the team that owns it says $50,000. Asked what they'd pay to buy it today, they say $5,000.
   long: Pretend you didn't already have it and ask whether you'd choose it now.
   prompt: '"Watch for the endowment effect: if we didn''t already have this service, would we build it today? Argue it as an outsider."'
+  catch: "It helps to let someone who doesn't own it say what it is worth first, and then compare."
   related: [ikea-effect, loss-aversion, sunk-cost-fallacy]
   source: Richard Thaler (1980); some economists dispute the cause
   art:
@@ -151,7 +161,7 @@ words:
         els:
           - {p: person, x: 80, y: 70, tone: accent}
           - {p: path, d: "M170 70 L230 70 L230 130 L170 130 Z M230 84 C258 84 258 116 230 116", fill: accent, tone: accent, sw: 5}
-          - {p: text, x: 170, y: 182, label: "worth 10", tone: accent, size: 26, anchor: middle, weight: 800}
+          - {p: text, x: 170, y: 182, label: "worth $10", tone: accent, size: 26, anchor: middle, weight: 800}
       - kind: scene
         title: "it's yours"
         h: 200
@@ -159,7 +169,7 @@ words:
         els:
           - {p: person, x: 80, y: 70}
           - {p: path, d: "M170 70 L230 70 L230 130 L170 130 Z M230 84 C258 84 258 116 230 116", fill: white, tone: ink, sw: 5}
-          - {p: text, x: 170, y: 182, label: "worth 4", tone: ink, size: 26, anchor: middle, weight: 800}
+          - {p: text, x: 170, y: 182, label: "worth $4", tone: ink, size: 26, anchor: middle, weight: 800}
 
 - id: ikea-effect
   term: IKEA effect
@@ -168,6 +178,7 @@ words:
   long: You're fond of it because you made it; compare it with the alternatives as if someone else had.
   prompt: '"I built this tool myself, so allow for the IKEA effect. Compare it honestly with the two best off-the-shelf options."'
   contrast: "<b>vs endowment effect:</b> there, owning it is enough. Here, it's the work you put in that makes you love it."
+  catch: "It also has a good side: people who helped to build something look after it."
   story:
     kind: fact
     text: 'In one experiment behind the name, people folded origami and then bid on it. They offered 23 cents on average for their own work: nearly as much as others bid for experts'' origami (27 cents), and about five times what others offered for the same amateur pieces.'
@@ -185,7 +196,7 @@ words:
       - {p: heart, x: 30, y: 50, anim: {preset: pop, delay: 0.4}}
       - {p: text, x: 98, y: 160, label: "wobbly, but I made it", tone: accent, size: 11, anchor: middle, weight: 700}
       - {p: path, d: "M224 70 L300 70 M228 70 L228 134 M296 70 L296 134 M228 24 L228 70 M228 28 L262 28 L262 70", tone: muted, sw: 5}
-      - {p: text, x: 262, y: 160, label: "better, from a shop", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 262, y: 160, label: "better, from a store", tone: muted, size: 11, anchor: middle}
 
 - id: status-quo-bias
   term: status quo bias
@@ -193,6 +204,7 @@ words:
   scenario: Nobody would choose this approval process today. But changing it needs a meeting, so it has run for seven years.
   long: We keep doing it only because we already do it, so judge it as if it were a new proposal.
   prompt: '"Counter my status quo bias: list ''keep things as they are'' as an option with its own costs and risks, next to the others."'
+  catch: "Staying as you are is sometimes the best choice. Just make it a choice."
   related: [loss-aversion, chestertons-fence, sensible-defaults]
   source: William Samuelson and Richard Zeckhauser (1988)
   art:
@@ -215,6 +227,7 @@ words:
   scenario: '"Two days." It took six last time, and eight the time before. "But this time I know what I''m doing."'
   long: You're picturing it all going smoothly; look at how long it really took before and use that.
   prompt: '"Correct for the planning fallacy: compare my estimates with what actually happened on the last ten tickets and scale them."'
+  catch: "It helps to ask someone who won't do the work for an estimate too, because outsiders are often less hopeful."
   related: [reference-class-forecasting, optimism-bias, margin-of-safety]
   source: Daniel Kahneman and Amos Tversky (1979)
   art:
@@ -238,6 +251,7 @@ words:
   long: You assume we're the lucky ones; plan as if we have the same chance of trouble as everybody else.
   prompt: '"Read this launch plan with no optimism bias: which steps assume that nothing goes wrong, and what happens if it does?"'
   contrast: "<b>vs planning fallacy:</b> the planning fallacy is about time estimates. This is wider, the belief that things will go well for us in general."
+  catch: "You need some of it to start anything. Keep it for the goal, and leave it out of the plan."
   related: [planning-fallacy, pre-mortem, happy-path]
   source: Neil Weinstein (1980)
   art:
@@ -263,6 +277,8 @@ words:
   scenario: Asked for ranges they're 90% sure of, the experts give narrow ones. The real figure falls outside almost half of them.
   long: You sound certain, but people who sound this certain are often wrong, so widen the range or check.
   prompt: '"Allow for overconfidence: for each answer you''re over 90% sure of, tell me what you''d check first if it turned out wrong."'
+  catch: "It helps to write down how sure you are, and to look back later."
+  aka: ["overconfidence bias"]
   related: [calibration, dunning-kruger-effect, confidence-interval]
   art:
     kind: scene
@@ -286,6 +302,7 @@ words:
   long: They don't know enough yet to notice what they don't know, so check the work rather than the confidence.
   prompt: '"I''m new to cryptography, so assume the Dunning-Kruger effect: tell me what a beginner like me doesn''t know to ask."'
   contrast: "<b>Often misquoted:</b> it doesn't say that beginners feel more expert than experts do. Researchers also still argue over how much of it is a statistical effect."
+  catch: "It works best as a question to yourself, not as a label for someone else."
   story:
     kind: origin
     text: 'The 1999 paper opens with a bank robber. In 1995 McArthur Wheeler robbed two Pittsburgh banks in broad daylight, without a disguise. Shown the security tapes, Wheeler mumbled "But I wore the juice", apparently believing that lemon juice on the face hides you from cameras.'
@@ -314,6 +331,7 @@ words:
   scenario: Everyone says they know how the login flow works. Asked to draw it, three people stop at the second box.
   long: You feel like you get it, but try explaining it out loud from start to finish and see where you get stuck.
   prompt: '"I''ll explain how our auth works and you find the holes. Test me for the illusion of explanatory depth."'
+  catch: "It helps to draw it or write down the steps, because gaps are easier to see on paper."
   related: [dunning-kruger-effect, mental-model, curse-of-knowledge]
   source: Leonid Rozenblit and Frank Keil (2002)
   art:
@@ -336,6 +354,8 @@ words:
   scenario: '"Anyone could have seen that disk was going to fail." Nobody did, and Monday''s notes show five other things that looked worse.'
   long: It only looks obvious now; judge the decision by what people knew at the time.
   prompt: '"Write this incident timeline without hindsight bias: at each step, say what the on-call person could actually see then."'
+  catch: "It helps to write down what you expect before you know how it ends."
+  aka: ["knew-it-all-along effect"]
   related: [blameless-postmortem, survivorship-bias, counterfactual]
   source: Baruch Fischhoff and Ruth Beyth (1975)
   art:
@@ -363,9 +383,10 @@ words:
 - id: automation-bias
   term: automation bias
   def: Trusting what a machine suggests over your own eyes, even when it's wrong.
-  scenario: The satnav says turn left. There's a lake on the left. The driver turns left.
+  scenario: The GPS says turn left. There's a lake on the left. The driver turns left.
   long: Don't accept it just because the tool said so; look at it yourself as if a stranger had written it.
   prompt: '"To counter my automation bias, don''t just say it''s done. Show me the three places you''re least sure of so I check those myself."'
+  catch: "It helps to form your own idea first, and only then look at what the machine says."
   related: [human-in-the-loop, hallucination, alert-fatigue]
   art:
     kind: scene
@@ -386,6 +407,7 @@ words:
   scenario: The slides are gorgeous, so nobody asks where the numbers came from.
   long: Being good at one thing doesn't mean it's good at the rest, so judge each part separately.
   prompt: '"Ignore how polished this proposal looks. Score the reasoning, the data, and the cost separately, so the halo effect doesn''t win."'
+  catch: "It helps to decide what you will look at before you start, and to have two people judge on their own."
   related: [anchoring, appeal-to-authority, decision-matrix]
   source: Edward Thorndike (1920)
   art:
@@ -408,6 +430,8 @@ words:
   scenario: 'He missed the deadline, so he''s "unreliable". Nobody asked, so nobody heard that the build was broken and two people were sick.'
   long: Before you decide what kind of person they are, ask what was going on around them.
   prompt: '"Reword this feedback to avoid the fundamental attribution error: describe what happened and ask what got in the way."'
+  catch: "It helps to ask what would have made you do the same thing."
+  aka: ["correspondence bias"]
   related: [hanlons-razor, sbi-feedback, blameless-postmortem]
   source: Named by Lee Ross (1977)
   art:
@@ -436,9 +460,10 @@ words:
 - id: groupthink
   term: groupthink
   def: When a group wants agreement so much that nobody voices their doubts.
-  scenario: Everyone nods at the plan. In the corridor afterwards, four of the six say they thought it was a bad idea.
+  scenario: Everyone nods at the plan. In the hallway afterward, four of the six say they thought it was a bad idea.
   long: We all agreed too easily; have people write down their doubts on their own before anyone speaks.
   prompt: '"We all agree on this design, which worries me. Break the groupthink: argue against it as hard as you can."'
+  catch: "It helps when the most senior person speaks last."
   related: [psychological-safety, social-proof, steelman]
   source: William H. Whyte (1952); developed by Irving Janis (1972). Later studies support only parts of the theory
   art:
@@ -458,9 +483,10 @@ words:
 - id: social-proof
   term: social proof
   def: Taking other people's choices as a sign of the right one, especially when you're unsure.
-  scenario: Two cafés stand side by side. One has a queue. You join the queue without looking at either menu.
+  scenario: Two cafés stand side by side. One has a line out the door. You join the line without looking at either menu.
   long: People are copying what everyone else does, so show who already uses it, or check whether the crowd is actually right.
   prompt: '"Add honest social proof to the sign-up page: real customer counts and one named quote. No invented numbers."'
+  catch: "It works best when it is true and about people like the reader."
   related: [appeal-to-authority, groupthink, crossing-the-chasm]
   source: Robert Cialdini, Influence (1984)
   art:
@@ -484,6 +510,7 @@ words:
   scenario: The alert goes to a channel of forty people. Everyone sees it. After an hour, nobody has answered.
   long: When it's everybody's job it becomes nobody's, so ask one person by name.
   prompt: '"This alert goes to a whole channel, which invites the bystander effect. Change it to page one named person, with a backup."'
+  catch: "It helps to say \"I'll take this one\" out loud, so everyone knows that someone is on it."
   story:
     kind: fact
     text: 'The effect is often taught with Kitty Genovese''s murder, which 38 neighbors supposedly watched without helping. In 2016 the New York Times said its original story had "grossly exaggerated the number of witnesses". A neighbor, Sophia Farrar, held Genovese in her arms. The effect does show up in lab experiments.'
@@ -511,6 +538,7 @@ words:
   scenario: The setup took an hour and was mostly dull, but it finished with their first real report on screen. They tell friends it was great.
   long: Make the best moment really good and finish well, because that's what people will remember.
   prompt: '"Apply the peak-end rule to onboarding: where''s the high point, and what does the very last screen leave them with?"'
+  catch: "It works best as a finishing touch. First fix what makes the rest of it hard."
   related: [recency-bias, user-journey, narrative-arc]
   source: Daniel Kahneman and colleagues (1993); weaker for long experiences, such as a whole day
   art:
@@ -528,10 +556,12 @@ words:
 - id: choice-overload
   term: choice overload
   def: Having so many options that choosing becomes harder, or people give up.
-  scenario: The settings page offers 24 colour themes. Most people scroll, feel vaguely tired, and leave it as it was.
+  scenario: The settings page offers 24 color themes. Most people scroll, feel vaguely tired, and leave it as it was.
   long: Give people fewer options, or a good starting one, because too many makes them stall.
   prompt: '"This form has choice overload. Cut it to three options with one recommended, and move the rest behind ''More''."'
   contrast: "<b>vs Hick's law:</b> Hick's law says more options take longer to choose from. This says too many can stop people choosing at all, though studies find it only happens in some situations."
+  catch: "The research is mixed. Fewer options help most when people don't know yet what they want."
+  aka: ["overchoice", "paradox of choice"]
   related: [hicks-law, analysis-paralysis, sensible-defaults]
   source: Sheena Iyengar and Mark Lepper (2000); Alvin Toffler called it overchoice in 1970
   art:
@@ -561,6 +591,7 @@ words:
   scenario: By five o'clock she has approved thirty small things. The thirty-first is a big one, and she clicks "approve" without reading it.
   long: You've made too many choices today, so save the important one for when you're fresh.
   prompt: '"Spare me decision fatigue: decide the small reversible things yourself, and bring me only the three that really matter."'
+  catch: "You can use the advice even if the theory is wrong: do the hard ones when you are fresh."
   related: [choice-overload, cognitive-load, permission-prompt]
   source: Based on Roy Baumeister and colleagues (1998 onward); large repeat studies in 2016 and 2021 did not find the underlying effect
   art:
@@ -586,6 +617,7 @@ words:
   scenario: He joins the design review straight from an outage call. For ten minutes he hears the words and thinks about the outage.
   long: Switching isn't free; your head is still on the last thing, so finish it or write it down before you move on.
   prompt: '"Before I switch tasks, write me a short handoff note of where we stopped and what''s next, to cut the attention residue."'
+  catch: "It helps to finish a small step before you switch, because a half-done one often stays in your mind."
   related: [flow-state, makers-schedule, handoff-note]
   source: Sophie Leroy (2009)
   art:
@@ -606,6 +638,8 @@ words:
   scenario: She sits down after lunch to fix one thing. When she next looks up it's dark, and the whole module is done.
   long: That deep, uninterrupted focus where the work seems to carry itself; protect it from interruptions.
   prompt: '"I want to stay in flow. Collect your questions and ask them all at once at the end, unless you''re completely blocked."'
+  catch: "It works best when others know how to reach you for something urgent."
+  aka: ["the zone"]
   related: [makers-schedule, attention-residue, stretch-assignment]
   source: Mihaly Csikszentmihalyi, who named it in 1975 and wrote Flow (1990)
   art:
@@ -625,8 +659,9 @@ words:
   term: habituation
   def: Noticing something less and less because it keeps happening.
   scenario: The first "Are you sure?" made her stop and read. After two hundred of them, her finger clicks "Yes" before the box has finished opening.
-  long: They've seen it so many times that they don't see it any more, so show it only when it matters.
+  long: They've seen it so many times that they don't see it anymore, so show it only when it matters.
   prompt: '"Users have habituated to this confirmation box. Replace it with undo, and keep the warning for the one action that can''t be undone."'
+  catch: "It helps to show a warning less often, not bigger."
   related: [alert-fatigue, confirmation-dialog, permission-prompt]
   art:
     kind: chart
@@ -645,6 +680,7 @@ words:
   scenario: The build finishes with a ping, he checks his messages, and there's usually something nice. Now he checks at every ping.
   long: Find what sets the habit off and what people get from it, then keep those two and swap the middle.
   prompt: '"Use the habit loop to get people writing tests: what''s the cue, what''s the smallest routine, and what do they get right away?"'
+  catch: "It works best with one small habit at a time, tied to something you already do."
   related: [feedback-loop, microinteraction, onboarding]
   source: Popularised by Charles Duhigg, The Power of Habit (2012)
   art:
@@ -671,6 +707,7 @@ words:
   long: People can only keep a few things in their head at a time, so don't make them remember more than that.
   prompt: '"Refactor this so a reader needs to hold at most four things in working memory at any point."'
   contrast: "<b>vs cognitive load:</b> cognitive load is how much effort a task demands. This is the limited space that the effort has to fit into."
+  catch: "How much fits depends on what you already know, so for a beginner it is full sooner."
   related: [cognitive-load, chunking, recognition-over-recall]
   source: Term from George Miller and colleagues (1960); model by Alan Baddeley and Graham Hitch (1974); "about four" from Nelson Cowan (2001)
   art:
@@ -691,9 +728,10 @@ words:
   term: intrinsic vs extrinsic motivation
   def: Intrinsic motivation comes from enjoying the work itself; extrinsic comes from a reward or a threat outside it.
   scenario: He used to answer forum questions for fun. Then the site paid per answer, then it stopped paying, and he never went back.
-  long: Work out whether they do it because they like it or because of what they get, since rewards can sometimes spoil the first kind.
+  long: Figure out whether they do it because they like it or because of what they get, since rewards can sometimes spoil the first kind.
   prompt: '"Suggest ways to encourage code review that rely on intrinsic motivation, such as mastery and pride, not points or prizes."'
   contrast: "<b>Intrinsic:</b> \"I like doing this\". <b>Extrinsic:</b> \"I get something for doing this\"."
+  catch: "It works best when the pay is fair first. After that, the work itself does more."
   related: [perverse-incentive, flow-state, delegation]
   source: Edward Deci and Richard Ryan, self-determination theory (1985)
   art:
@@ -725,6 +763,7 @@ words:
   scenario: 'The banner says "You MUST update now". People who were about to click it close the window instead.'
   long: Push too hard and people push back, so give them a reason and a choice instead of an order.
   prompt: '"Rewrite this policy email so it doesn''t trigger reactance: explain why, offer two options, and drop the word ''must''."'
+  catch: "It helps to give a real choice. A fake one makes it worse."
   related: [buy-in, loss-aversion, confirmshaming]
   source: Jack Brehm, A Theory of Psychological Reactance (1966)
   art:
@@ -744,7 +783,8 @@ words:
   scenario: '"We''ve already put eight months into our own chart library, we can''t switch now", even though finishing it needs another six and a mature library takes two weeks.'
   long: Forget what we already spent; it's gone either way. Compare only what each option costs from today and what it gets us.
   prompt: '"Ignore the time already spent on the custom parser; compare the remaining effort of finishing it against switching to a standard library."'
-  contrast: "<b>vs opportunity cost:</b> sunk cost looks backwards at money already gone (ignore it). Opportunity cost looks forward at value you'd give up (count it)."
+  contrast: "<b>vs opportunity cost:</b> sunk cost looks backward at money already gone (ignore it). Opportunity cost looks forward at value you'd give up (count it)."
+  catch: "It helps to ask what you would do if you started today."
   related: [opportunity-cost, build-vs-buy, lava-flow]
   art:
     kind: scene
@@ -769,6 +809,7 @@ words:
   scenario: '"We just clicked," says the interviewer, who also grew up in a small town and also climbs. The stronger test result gets one line.'
   long: You may be rating them higher because they remind you of yourself; go back to what they showed us.
   prompt: '"Check my interview notes for affinity bias: mark every comment that is about what we have in common and not about the job."'
+  catch: "It helps to agree on the questions beforehand and to ask everyone the same ones."
   related: [culture-fit-vs-culture-add, halo-effect, structured-interview, confirmation-bias]
   source: "Lauren Rivera (2012) found interviewers favoring candidates whose background and hobbies matched their own"
   art:
@@ -826,6 +867,8 @@ words:
   scenario: 'The setup guide says "just configure the proxy as usual". Its author has done it a hundred times. The new hire has never heard of a proxy.'
   long: You know this so well that you left out the parts a newcomer needs; explain it as if I'm seeing it for the first time.
   prompt: '"Check this guide for the curse of knowledge: mark every step or term a first-week engineer wouldn''t understand."'
+  catch: "It helps to let someone new read it, and to watch where they stop."
+  aka: ["expert blind spot", "curse of expertise"]
   related: [jargon, know-your-audience, mental-model]
   source: Colin Camerer, George Loewenstein, and Martin Weber (1989)
   art:

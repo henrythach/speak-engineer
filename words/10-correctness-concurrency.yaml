@@ -8,6 +8,8 @@ words:
   long: When two things run at the same time, sometimes one overwrites the other's work depending on which happens to go first, and it's hard to reproduce.
   prompt: '"There''s a race condition in the like counter; make the increment safe when two requests overlap."'
   contrast: "<b>vs data race:</b> a race condition is any timing-dependent wrong result, even with locks everywhere. A data race is the narrower low-level bug: unsynchronized access to the same memory, with at least one write."
+  details: ["<b>How to make it happen again,</b> such as two clicks at once or a slow network."]
+  catch: "Adding a line of logging can change the timing and make it seem gone."
   related: [data-race, atomic-operation, check-then-act]
   alt: Two threads both read 5 and both write 6, so the counter ends at 6 instead of 7
   art:
@@ -25,6 +27,7 @@ words:
   long: Two threads are reading and writing the same variable at the same time with nothing coordinating them, so the value can be torn or garbage.
   prompt: '"Run the tests with the thread sanitizer and fix any data race it reports."'
   contrast: "<b>vs race condition:</b> a data race is about raw memory access without synchronization. A race condition is any bug caused by timing, which can happen even with no data race."
+  catch: "The tool only finds what happens during the run, so no report doesn't prove there is none."
   related: [race-condition, mutex, memory-barrier]
   art:
     kind: flow
@@ -46,6 +49,7 @@ words:
   scenario: The code that reads the balance, subtracts, and writes it back must never run in two threads at once. Everything else in the handler can.
   long: These few lines that update the shared thing need to be protected so only one thread is inside them at any moment.
   prompt: '"Keep the critical section small: only the read-modify-write of the balance should be under the lock."'
+  catch: "Too small is a risk too: if you leave out one step, another thread can slip in between."
   related: [mutex, race-condition, thread-safety]
   art:
     kind: scene
@@ -70,6 +74,7 @@ words:
   prompt: '"Guard the cache map with a mutex and release it before the network call."'
   source: '"Mutual exclusion"; the problem was first posed and solved by Edsger Dijkstra (1965).'
   contrast: "<b>vs semaphore:</b> a mutex lets exactly one holder in, and only the holder releases it. A semaphore lets up to N in at once."
+  catch: "One place that forgets to take the lock breaks it for everyone."
   related: [critical-section, semaphore, deadlock]
   art:
     kind: flow
@@ -91,6 +96,8 @@ words:
   prompt: '"Use a semaphore to cap concurrent uploads at 3."'
   source: Edsger Dijkstra (1962-65), with operations P and V.
   contrast: "<b>vs mutex:</b> a semaphore with N permits lets N in. A mutex is the one-at-a-time case, and only its owner may unlock it."
+  details: ["<b>What the rest should do:</b> wait, give up after a while, or get an error."]
+  catch: "Forget to give a permit back once, and you have one fewer for as long as the program runs."
   related: [mutex, starvation]
   art:
     kind: scene
@@ -111,11 +118,12 @@ words:
 - id: deadlock
   term: deadlock
   def: Two or more threads each hold something the other needs, so all of them wait forever.
-  scenario: Thread A holds the orders lock and wants the stock lock. Thread B holds the stock lock and wants the orders lock. Neither ever moves again.
+  scenario: Thread A holds the orders lock and wants the inventory lock. Thread B holds the inventory lock and wants the orders lock. Neither ever moves again.
   long: The program froze because each of these two things is waiting for the other to let go first, so nobody ever continues.
-  prompt: '"Fix the deadlock by always taking the orders lock before the stock lock."'
+  prompt: '"Fix the deadlock by always taking the orders lock before the inventory lock."'
   source: Coffman, Elphick, and Shoshani (1971) named the four conditions needed for deadlock.
   contrast: "<b>vs livelock:</b> in a deadlock everyone is stuck waiting and nothing runs. In a livelock everyone is busy reacting to each other, but still nothing gets done."
+  catch: "It can go well for months and then stop everything on one busy day."
   related: [livelock, mutex, starvation]
   alt: A holds lock 1 and wants lock 2; B holds lock 2 and wants lock 1, a cycle
   art:
@@ -142,6 +150,7 @@ words:
   long: Both sides keep backing off and retrying at the exact same moment, so they keep colliding and nothing finishes, even though they're not frozen.
   prompt: '"The two workers keep backing off in lockstep; add random jitter to break the livelock."'
   contrast: "<b>vs deadlock:</b> a deadlocked program sits idle. A livelocked one burns CPU while going nowhere."
+  catch: "It looks busy, so it is harder to spot than a program that hangs."
   related: [deadlock, starvation]
   art:
     kind: scene
@@ -160,6 +169,7 @@ words:
   scenario: The scheduler always picks the high-priority jobs. Low-priority reports sit in the queue for days and never run.
   long: This one job keeps getting skipped because the others always win, so it waits forever even though the system is not stuck.
   prompt: '"Add aging to the job queue so low-priority jobs can''t suffer starvation."'
+  catch: "Perfectly fair is usually slower in total, so you choose how much waiting is too long."
   related: [priority-inversion, semaphore, liveness-property]
   art:
     kind: timeline
@@ -173,7 +183,7 @@ words:
   term: priority inversion
   def: A high-priority task is stuck behind a low-priority one that holds a lock, while medium tasks keep running.
   scenario: The urgent task needs a lock held by a background task. The background task never gets CPU because medium tasks keep taking it, so the urgent task waits.
-  long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps pre-empting it.
+  long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps preempting it.
   prompt: '"Use priority inheritance on this lock to avoid priority inversion."'
   source: Lampson and Redell, "Experience with Processes and Monitors in Mesa" (1980).
   related: [starvation, mutex]
@@ -189,8 +199,9 @@ words:
   term: atomic operation
   def: An operation that happens all at once from every other thread's point of view; nobody can see it half done.
   scenario: '"count = count + 1" is really read, add, write, and another thread can sneak in between. An atomic increment does all three as one step.'
-  long: Make this update happen in one go, so no other thread can jump in between the read and the write.
+  long: Make this update happen all at once, so no other thread can jump in between the read and the write.
   prompt: '"Replace the counter with an atomic integer and use an atomic increment."'
+  catch: "Two of them in a row are not atomic together."
   related: [compare-and-swap, race-condition, lock-free]
   art:
     kind: code
@@ -217,6 +228,7 @@ words:
   scenario: Both threads read x as 5. A says "if x is still 5, make it 6" and wins. B says "if x is still 5, make it 7", fails, re-reads 6, and tries again.
   long: Only write the new value if nobody changed it since I read it; if someone did, tell me so I can re-read and retry.
   prompt: '"Update the pointer with compare-and-swap in a retry loop instead of taking a lock."'
+  catch: "If the value changed and changed back, it notices nothing. This is known as the ABA problem."
   related: [atomic-operation, lock-free, optimistic-locking]
   art:
     kind: scene
@@ -239,6 +251,7 @@ words:
   scenario: Three threads push onto the same queue using compare-and-swap loops. If one is paused mid-push, the other two keep going.
   long: Make this shared queue work without any locks, so one slow or paused thread can't hold everyone else up.
   prompt: '"Is there a lock-free queue we can use here instead of wrapping a list in a mutex?"'
+  catch: "It is very hard to get right, and with little traffic a plain lock is often just as fast."
   related: [compare-and-swap, atomic-operation, mutex]
   art:
     kind: flow
@@ -262,6 +275,8 @@ words:
   scenario: Core A writes the data, then sets "ready". Without a barrier, core B can see "ready" first and read stale data.
   long: Make sure the write to the data is visible to the other thread before it can see the flag that says the data is ready.
   prompt: '"Publish the flag with release semantics so the reader can''t see it before the data."'
+  catch: "It may seem to work without one on your computer and fail on another kind of processor."
+  aka: ["memory fence"]
   source: Also called a memory fence. Atomics with acquire/release ordering insert them for you.
   related: [happens-before, data-race]
   art:
@@ -309,10 +324,12 @@ words:
   term: linearizability
   def: Every operation appears to take effect at one instant between its start and its end, in an order consistent with real time.
   scenario: A write finishes. Any read that starts after that, from any client, must return the new value; never the old one.
-  long: Once a write has completed, everyone who reads afterwards should see it, as if there were a single copy and each operation happened at one exact moment.
+  long: Once a write has completed, everyone who reads afterward should see it, as if there were a single copy and each operation happened at one exact moment.
   prompt: '"Does this key-value store give linearizable reads, or can a read after a write return stale data?"'
   source: Herlihy and Wing, "Linearizability" (1990).
   contrast: "<b>vs serializability:</b> linearizability is about single operations on one object and respects real time. Serializability is about whole transactions over many objects and only promises some serial order."
+  catch: "Every answer has to be checked with others, so it is slower, and it can stop when the network breaks."
+  aka: ["atomic consistency"]
   related: [serializability, happens-before, atomic-operation]
   art:
     kind: timeline
@@ -330,6 +347,7 @@ words:
   prompt: '"Run the booking transaction at serializable isolation so two bookings can''t both take the last seat."'
   source: Eswaran, Gray, Lorie, and Traiger (1976); Papadimitriou (1979).
   contrast: "<b>vs linearizability:</b> serializability is about multi-step transactions and any serial order. Linearizability is about single operations and real-time order."
+  catch: "The database can refuse one of the two at the end, so your code has to be ready to try again."
   related: [linearizability, optimistic-locking, pessimistic-locking]
   art:
     kind: flow
@@ -359,6 +377,7 @@ words:
   scenario: Money moves between accounts A and B all day, but A + B must always equal 100. If it ever doesn't, something is broken.
   long: This rule should hold no matter what operation runs, so we should check that nothing can ever leave it broken.
   prompt: '"State the invariant for this cache in a comment and assert it after every mutation."'
+  catch: "It may be broken for a moment during a change, so nobody else should be able to look right then."
   related: [precondition, postcondition, safety-property]
   art:
     kind: scene
@@ -384,6 +403,7 @@ words:
   prompt: '"Add precondition checks at the top of transfer(): positive amount, different accounts."'
   source: Tony Hoare, "An Axiomatic Basis for Computer Programming" (1969); Bertrand Meyer's Design by Contract.
   contrast: "<b>vs postcondition:</b> a precondition is what must be true going in (the caller's job). A postcondition is what the function promises coming out (the function's job)."
+  catch: "Checks don't fix anything, they only make the mistake show earlier, at the caller."
   related: [postcondition, invariant]
   art:
     kind: flow
@@ -489,6 +509,7 @@ words:
   scenario: A shared object is created lazily. Most calls see it already exists and skip the lock; only the first few take the lock and re-check.
   long: Look first without locking to avoid the cost, then if it seems missing, lock and look again so two threads don't both create it.
   prompt: '"Use double-checked locking for the lazy client, and make the field volatile/atomic so it''s actually safe."'
+  catch: "Easy to write wrong in a way that no test shows. Most languages have a ready-made version."
   source: 'Known for being subtly broken without proper memory ordering; see "The Double-Checked Locking is Broken Declaration" (Pugh et al.).'
   related: [mutex, memory-barrier, check-then-act]
   art:
@@ -510,6 +531,7 @@ words:
   scenario: A method holds a lock and calls a helper that takes the same lock. With a plain lock the thread waits on itself forever; a reentrant lock lets it through.
   long: This function might end up calling itself (or be called again) before the first call finishes, so it needs to still work and not lock itself out.
   prompt: '"The callback re-enters the handler while it holds the lock; use a reentrant lock or restructure it."'
+  catch: "The lock lets you back in, but the data may still be halfway through a change."
   related: [mutex, deadlock, thread-safety]
   art:
     kind: flow
@@ -532,6 +554,7 @@ words:
   scenario: Four threads each add 1,000 to a shared counter. The thread-safe version ends at 4,000 every time; the unsafe one ends at a different number each run.
   long: Make sure this class still works if several threads use it at the same moment, without corrupting its data.
   prompt: '"Is this class thread-safe? If not, document it or make it thread-safe."'
+  catch: "Two safe calls after each other are not safe together."
   related: [race-condition, mutex, immutability]
   art:
     kind: chart
@@ -551,6 +574,7 @@ words:
   scenario: Moving a point to x = 5 doesn't edit it; it returns a new point. Any thread still holding the old one sees exactly what it saw before.
   long: Don't let anyone change this object after it's made; if you need a different value, create a new one instead.
   prompt: '"Make the config immutable and return a new copy from with_timeout()."'
+  catch: "Large things that change often cost extra memory and time to copy."
   related: [thread-safety, determinism]
   art:
     kind: scene
@@ -571,6 +595,7 @@ words:
   scenario: The payment request times out and the client retries twice. The customer is still charged exactly once.
   long: Make it so that if this gets called again with the same request, it doesn't do the thing a second time; repeating it is harmless.
   prompt: '"Make the charge endpoint idempotent using an idempotency key, so retries are safe."'
+  catch: "Same effect doesn't mean same answer. The second delete may say \"not found\", and that is fine."
   related: [determinism, cancellation]
   art:
     kind: timeline
@@ -586,6 +611,7 @@ words:
   scenario: The test passes on your machine and fails one time in fifty in CI. Thread timing and an unseeded random number make each run different.
   long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values, or the clock.
   prompt: '"Make the simulation deterministic: seed the random number generator (RNG) and inject the clock."'
+  catch: "Time, random numbers, and the order in which threads run all have to be under control, or it leaks away."
   related: [idempotence, immutability, race-condition]
   art:
     kind: flow
@@ -612,6 +638,7 @@ words:
   scenario: The handler starts a database query and pauses at that line. While it waits, the same thread serves other requests, then comes back to finish.
   long: Don't freeze the whole thread while waiting for the response; let it do other things and continue this function when the result arrives.
   prompt: '"Convert the file reads to async/await so the server isn''t blocked on disk."'
+  catch: "It spreads: once one function waits, everything that calls it has to wait as well."
   related: [event-loop, cancellation, structured-concurrency]
   art:
     kind: timeline
@@ -627,6 +654,7 @@ words:
   scenario: Clicks, timers, and network replies all wait in one queue. A single thread picks them up one by one, so a slow handler delays everything behind it.
   long: There's one thread that keeps pulling the next thing from a queue and running it; if one task takes long, everything else waits.
   prompt: '"Don''t block the event loop: move the image resize off the main thread."'
+  catch: "One slow piece of work holds up everybody, not just the person who asked for it."
   related: [async-await, cancellation]
   art:
     kind: flow
@@ -651,6 +679,7 @@ words:
   scenario: The user types a new search before the first one returns. The first request is stopped instead of finishing and overwriting the newer results.
   long: If the user moves on, stop the old request that's still running instead of letting it finish and waste work or show stale results.
   prompt: '"Pass a cancellation token through the search and cancel the previous request when a new one starts."'
+  catch: "Work only stops where it checks for the signal, and what is already sent can't be called back."
   related: [structured-concurrency, async-await]
   art:
     kind: timeline
@@ -658,15 +687,16 @@ words:
     L: 6
     tracks:
       - {label: user, tone: accent, dots: [0.6, 2.4], labels: [{t: 0.6, text: search "ca"}, {t: 2.4, text: search "cat"}]}
-      - {label: old request, kind: cross, dots: [2.4], windows: [{from: 0.6, to: 2.4, tone: muted, label: cancelled}]}
+      - {label: old request, kind: cross, dots: [2.4], windows: [{from: 0.6, to: 2.4, tone: muted, label: canceled}]}
       - {label: new request, kind: check, tone: accent, dots: [4.6], windows: [{from: 2.4, to: 4.6, label: runs}]}
 
 - id: structured-concurrency
   term: structured concurrency
   def: Concurrent tasks are started inside a scope that waits for all of them and cancels the rest if one fails, so no task outlives its parent.
-  scenario: A page loads profile, posts, and ads in parallel. If posts fails, the other two are cancelled and the error comes back to one place; nothing keeps running in the background.
+  scenario: A page loads profile, posts, and ads in parallel. If posts fails, the other two are canceled and the error comes back to one place; nothing keeps running in the background.
   long: Start these tasks together under the parent so it waits for all of them, and if one fails, stop the others and report the error, without leaving stray tasks behind.
   prompt: '"Use a task group so the three fetches are structured: if one fails, cancel the others."'
+  catch: "Work that should go on afterward, such as sending an email, needs a place outside the group."
   source: Martin Sústrik (2016) and Nathaniel J. Smith, "Notes on structured concurrency" (2018).
   related: [cancellation, async-await]
   art:
@@ -683,9 +713,9 @@ words:
       - {from: p, to: b, dots: 1}
       - {from: p, to: c, dots: 1}
     notes:
-      - {x: 57, y: 156, text: cancelled, anchor: middle}
+      - {x: 57, y: 156, text: canceled, anchor: middle}
       - {x: 170, y: 156, text: fails, tone: red, anchor: middle, weight: 700}
-      - {x: 283, y: 156, text: cancelled, anchor: middle}
+      - {x: 283, y: 156, text: canceled, anchor: middle}
       - {x: 170, y: 172, text: no task outlives its parent, tone: accent, anchor: middle, weight: 700}
 
 - id: optimistic-locking
@@ -696,6 +726,8 @@ words:
   prompt: '"Add optimistic locking with a version column; return 409 if the version doesn''t match."'
   source: Kung and Robinson, "On Optimistic Methods for Concurrency Control" (1981).
   contrast: "<b>vs pessimistic locking:</b> optimistic assumes conflicts are rare and checks at save time. Pessimistic assumes they're common and locks up front, making others wait."
+  details: ["<b>What the person sees</b> when their save is refused, and what happens to what they typed."]
+  aka: ["optimistic concurrency control"]
   related: [pessimistic-locking, compare-and-swap, serializability]
   art:
     kind: timeline
@@ -712,6 +744,8 @@ words:
   long: As soon as someone starts editing this, lock it so others have to wait, instead of finding out about the conflict later.
   prompt: '"Use pessimistic locking (SELECT ... FOR UPDATE) when reserving inventory."'
   contrast: "<b>vs optimistic locking:</b> pessimistic blocks others up front. Optimistic lets everyone proceed and rejects the loser at save time."
+  details: ["<b>How long someone may hold it,</b> and what happens if they walk away."]
+  catch: "Everyone else waits, even when nothing would have gone wrong."
   related: [optimistic-locking, mutex, deadlock]
   art:
     kind: timeline

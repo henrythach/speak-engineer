@@ -3,11 +3,12 @@ words:
 
 - id: pre-mortem
   term: pre-mortem
-  def: An exercise done before starting, where you imagine the project has already failed and work out why.
+  def: An exercise done before starting, where you imagine the project has already failed and figure out why.
   scenario: 'The week before launch, the lead says, "It is six months from now and this was a disaster. Everyone write down what went wrong." The answers become the fix list.'
   long: Before we begin, pretend it already went badly, list the most likely reasons, and deal with those reasons now while it is still cheap.
   prompt: '"Run a pre-mortem on this migration plan: assume it failed, give me the five most likely causes, and add a guard for each."'
   contrast: "<b>vs postmortem:</b> a postmortem looks back at a failure that happened. This one imagines the failure first, so you can still prevent it."
+  catch: "It works best when people write alone first, so the boss's worry doesn't set the tone."
   related: [blameless-postmortem, inversion, planning-fallacy]
   source: Gary Klein, "Performing a Project Premortem", Harvard Business Review (2007)
   art:
@@ -30,8 +31,9 @@ words:
   term: second-order effect
   def: The consequence of a consequence; what happens next, after people and systems react to your change.
   scenario: Support starts answering chat within a minute. Customers love it, so they stop reading the help pages, and chat volume triples.
-  long: Don't stop at what this change does directly; work out how everyone will react to it, and what that reaction then causes.
-  prompt: '"Before we add this limit, list the second-order effects: how will users change their behaviour, and what does that break?"'
+  long: Don't stop at what this change does directly; figure out how everyone will react to it, and what that reaction then causes.
+  prompt: '"Before we add this limit, list the second-order effects: how will users change their behavior, and what does that break?"'
+  catch: "You can go on forever, so stop after two or three steps."
   related: [perverse-incentive, feedback-loop, chestertons-fence]
   art:
     kind: flow
@@ -54,6 +56,7 @@ words:
   scenario: A developer deletes a strange two-second delay that looks pointless. That night the payment provider starts rejecting every other request.
   long: This looks useless, but somebody added it for a reason; find out what the reason was before you take it away.
   prompt: '"Apply Chesterton''s fence: for each odd-looking check you want to delete, find the commit that added it and tell me why it exists."'
+  catch: "It isn't a reason to keep everything. If you have looked and nobody knows, you can try."
   related: [remove-dead-code, characterization-test, second-order-effect]
   source: G. K. Chesterton, The Thing (1929)
   art:
@@ -75,6 +78,8 @@ words:
   long: When several stories explain what we see, check the simplest one first, the one that needs the least to go wrong at the same time.
   prompt: '"Use Occam''s razor here: rank the possible causes by how many things must be true at once, and check the simplest first."'
   contrast: "<b>vs Hanlon's razor:</b> this one prefers the explanation with fewest assumptions. Hanlon's is only about people: assume a mistake before bad intent."
+  catch: "The simplest answer is where you start looking, not proof that it is right."
+  aka: ["principle of parsimony"]
   related: [hanlons-razor, kiss, root-cause]
   source: Attributed to William of Ockham (14th century)
   art:
@@ -107,6 +112,7 @@ words:
   long: Before deciding they did it on purpose, assume they were rushed or simply didn't know, and ask.
   prompt: '"Rewrite my message using Hanlon''s razor: assume they didn''t know we depend on this, and ask what happened."'
   contrast: "<b>vs Occam's razor:</b> Occam's prefers the simplest explanation for anything. This one is about judging people kindly."
+  catch: "If the same mistake keeps helping the same person, look again."
   story:
     kind: origin
     text: 'Robert J. Hanlon, a programmer at a Pennsylvania army depot, sent the line to a Murphy''s Law book published in 1980. The idea is older. Jane West''s The Loyalists said in 1812: "Let us not attribute to malice and cruelty what may be referred to less criminal motives."'
@@ -136,6 +142,7 @@ words:
   long: Don't only tell me what tipped it over just now; tell me the underlying reason, the one we have to fix so it never comes back.
   prompt: '"You''ve found the proximate cause, the null value. Keep going to the root cause: why was a null allowed to get here?"'
   contrast: "<b>Proximate:</b> the disk was full. <b>Root:</b> nothing ever deletes old logs. Fix the first to recover, the second to prevent."
+  catch: "There is often more than one, so don't stop at the first."
   related: [five-whys, blameless-postmortem, leverage-point]
   art:
     kind: scene
@@ -159,6 +166,7 @@ words:
   scenario: 'The email failed. The address was empty. The form allowed it. The check was removed. Nobody reviews form changes. Now there is something real to fix.'
   long: Take the first explanation, ask what caused that, then ask what caused that, and keep digging until you hit the thing in our process we should change.
   prompt: '"Do a five whys on this failed job. Stop when you reach something we can change in the code or the process."'
+  catch: "Someone else would end up somewhere else, because each \"why\" has several answers."
   related: [root-cause, blameless-postmortem]
   source: Sakichi Toyoda; described by Taiichi Ohno, Toyota Production System (1978)
   art:
@@ -173,12 +181,13 @@ words:
       - {p: group, els: [{p: text, x: 264, y: 130, label: "why?", tone: accent, size: 10}, {p: box, x: 162, y: 146, w: 166, h: 28, fill: accent, stroke: accent, label: "nobody reviews forms", size: 10}], step: 5}
 
 - id: inversion
-  term: inversion (thinking backwards)
+  term: inversion (thinking backward)
   def: Solving a problem from the other end, by asking what would guarantee failure and then avoiding that.
   scenario: 'Instead of "how do we make sign-up great?", the team lists every way to make people quit it, and finds they are already doing three.'
   long: Turn the question around; ask how we would make this go as badly as possible, then make sure we do none of those things.
   prompt: '"Use inversion: list the ten surest ways to make this API painful to use, then check our design against the list."'
   contrast: "<b>vs pre-mortem:</b> a pre-mortem applies this to one project about to start. Turning the question around works on any problem."
+  catch: "Not being bad isn't the same as being good, so you still need to know what you want."
   related: [pre-mortem, first-principles, proof-by-contradiction]
   art:
     kind: scene
@@ -195,9 +204,10 @@ words:
 - id: expected-value
   term: expected value
   def: The average result you would get over many tries, found by weighing each outcome by how likely it is.
-  scenario: A bug hits one order in a thousand but costs 5,000 each time. Another hits one in ten and costs 20. The rare one is the more expensive.
+  scenario: A bug hits one order in a thousand but costs $5,000 each time. Another hits one in ten and costs $20. The rare one is the more expensive.
   long: Multiply how bad or good each result is by how often it happens, add those up, and compare the options by that total.
   prompt: '"Rank these bugs by expected value, probability times cost, not by how scary the worst case sounds."'
+  catch: "You don't get many tries. If one bad result would ruin you, the average is no comfort."
   related: [asymmetric-risk, rice-scoring, base-rate]
   art:
     kind: scene
@@ -209,22 +219,24 @@ words:
       - {p: text, x: 284, y: 20, label: "per order", tone: accent, size: 10, anchor: middle}
       - {p: box, x: 40, y: 32, w: 80, h: 40, label: "1 in 10", size: 13}
       - {p: text, x: 134, y: 57, label: "×", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 148, y: 32, w: 64, h: 40, label: "20", size: 13}
+      - {p: box, x: 148, y: 32, w: 64, h: 40, label: "$20", size: 13}
       - {p: text, x: 228, y: 57, label: "=", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 244, y: 32, w: 80, h: 40, label: "2", size: 16}
+      - {p: box, x: 244, y: 32, w: 80, h: 40, label: "$2", size: 16}
       - {p: box, x: 40, y: 98, w: 80, h: 40, label: "1 in 1,000", size: 12}
       - {p: text, x: 134, y: 123, label: "×", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 148, y: 98, w: 64, h: 40, label: "5,000", size: 13}
+      - {p: box, x: 148, y: 98, w: 64, h: 40, label: "$5,000", size: 13}
       - {p: text, x: 228, y: 123, label: "=", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 244, y: 98, w: 80, h: 40, fill: accent, stroke: accent, label: "5", size: 16}
+      - {p: box, x: 244, y: 98, w: 80, h: 40, fill: accent, stroke: accent, label: "$5", size: 16}
       - {p: text, x: 284, y: 158, label: "costs more", tone: accent, size: 10, anchor: middle}
 
 - id: local-maximum
   term: local maximum
   def: A point where every small change makes things worse, even though a much better option exists further away.
-  scenario: Fifty button-colour tests later, the sign-up page can't be improved. A rival with a completely different flow converts twice as well.
+  scenario: Fifty button-color tests later, the sign-up page can't be improved. A rival with a completely different flow converts twice as well.
   long: We've polished this version as far as it goes, and only a big change of approach will get us somewhere better.
   prompt: '"I think we''re at a local maximum with this layout. Stop tweaking and propose three fundamentally different approaches."'
+  catch: "On the way to something better it first gets worse, so give it time."
+  aka: ["local optimum"]
   related: [greedy-algorithm, satisficing, diminishing-returns]
   art:
     kind: scene
@@ -269,6 +281,7 @@ words:
   scenario: Sign-ups rose 10% after the redesign. They also rose 10% on the regional site that never got the redesign.
   long: Compare what happened with what would have happened if we had done nothing, not just with what came before.
   prompt: '"What''s the counterfactual here? Estimate where error rates would be today if we hadn''t shipped the fix."'
+  catch: "You can never see it, only make a good guess."
   related: [control-group, correlation-vs-causation, confounder]
   art:
     kind: scene
@@ -293,6 +306,7 @@ words:
   long: The outcome changes the thing that caused it, so it keeps going around, either growing each time or settling down.
   prompt: '"Map the feedback loops in this alerting design. Which ones reinforce themselves, and what would break the cycle?"'
   contrast: "<b>Reinforcing:</b> more leads to more (slow builds, bigger changes). <b>Balancing:</b> more leads to less (a thermostat)."
+  catch: "There is often a delay in it, so people push again before the first push has worked."
   related: [flywheel, leverage-point, retry-storm]
   source: Donella Meadows, Thinking in Systems (2008)
   art:
@@ -316,6 +330,7 @@ words:
   scenario: Speeding up forty tests one by one saves a minute. Changing the one shared setup step they all run saves twelve.
   long: Find the one spot where a little effort moves everything else, and push there instead of everywhere.
   prompt: '"Find the leverage point in this pipeline: which single change would improve the total time the most?"'
+  catch: "Pushed the wrong way, it also makes things worse very fast."
   related: [pareto-principle, bottleneck, feedback-loop]
   source: Donella Meadows, "Leverage Points" (1999)
   art:
@@ -335,6 +350,7 @@ words:
   long: Make the best possible case for the other side, better than they made it themselves, and then respond to that.
   prompt: '"Steelman the option I rejected. Give me the best case for it, then tell me if I should change my mind."'
   contrast: "<b>vs straw man:</b> a straw man is a weak, distorted version of the other view that is easy to knock down. This is the opposite."
+  catch: "Ask the other person if you got it right. Only they can tell."
   related: [straw-man, confirmation-bias, crux]
   art:
     kind: split
@@ -364,6 +380,7 @@ words:
   scenario: They have argued about the database for an hour. It turns out both agree on everything except whether traffic will grow tenfold.
   long: Skip the points that wouldn't change anyone's mind and find the single question that decides this.
   prompt: '"What''s the crux of this decision? Name the one fact that, if it turned out different, would flip your recommendation."'
+  catch: "Sometimes there are three small reasons and no single big one."
   related: [steelman, sensitivity-analysis, open-question]
   art:
     kind: scene
@@ -382,9 +399,11 @@ words:
 - id: margin-of-safety
   term: margin of safety
   def: Extra room built in on purpose, so that being somewhat wrong doesn't cause a failure.
-  scenario: The lift is rated for ten people and the cable can hold a hundred. Someone's guess about weight can be badly off and nobody falls.
+  scenario: The elevator is rated for ten people and the cable can hold a hundred. Someone's guess about weight can be way off and nobody falls.
   long: Leave a big enough gap between what we expect and what would break us that a bad estimate doesn't hurt.
   prompt: '"Add a margin of safety: size the queue for three times the peak we expect, and tell me what happens at four."'
+  catch: "If everyone in the line adds a bit extra, you end up with far too much."
+  aka: ["safety margin"]
   related: [utilization-knee, error-budget, planning-fallacy]
   art:
     kind: scene
@@ -405,6 +424,7 @@ words:
   scenario: 'The cost model has eight inputs. Doubling storage barely matters. Doubling the request count triples the bill, so that is the number to get right.'
   long: Wiggle each guess in turn, see how much the result moves, and spend our effort on the guesses that matter.
   prompt: '"Run a sensitivity analysis on this estimate: vary each input by 50% and rank them by how much the total changes."'
+  catch: "Changing one at a time misses what happens when two go wrong together."
   related: [crux, stated-assumption, leverage-point]
   art:
     kind: scene
@@ -426,6 +446,7 @@ words:
   scenario: The first day of tuning halves the load time. The second saves 10%. The third saves 1%, and everyone is still at it.
   long: We got most of the benefit early, and more work from here gains us very little, so it's time to stop.
   prompt: '"Stop optimizing once you hit diminishing returns, say under 2% per change, and tell me what''s left on the table."'
+  catch: "Sometimes nothing happens for a long time and then a lot, so don't stop too early."
   related: [pareto-principle, gold-plating, stop-condition]
   art:
     kind: chart
@@ -448,6 +469,8 @@ words:
   scenario: Of 200 known bugs, about 30 produce nearly every support ticket. The other 170 hardly bother anyone.
   long: Most of the result comes from a few of the causes, so find those few and deal with them first.
   prompt: '"Apply the 80/20 rule to these errors: which handful cause most of the noise? Fix only those."'
+  catch: "The numbers are only an example. And the other 20% can be exactly what one customer needs."
+  aka: ["law of the vital few"]
   related: [diminishing-returns, leverage-point, long-tail]
   source: Named by Joseph M. Juran after Vilfredo Pareto
   art:
@@ -471,6 +494,7 @@ words:
   scenario: Rather than sign a three-year contract for one map provider, the team pays slightly more month to month until usage is clear.
   long: Pay a little now to avoid being locked in, so we can still change direction once we learn more.
   prompt: '"Which of these designs gives us the most optionality? I''d accept some extra work now if switching stays easy."'
+  catch: "Every door you keep open costs something, and never choosing is a choice too."
   related: [one-way-vs-two-way-door, vendor-lock-in, yagni]
   art:
     kind: scene
@@ -492,9 +516,10 @@ words:
 - id: map-is-not-the-territory
   term: the map is not the territory
   def: A model, diagram, or dashboard is a simplified picture of reality, and it can be wrong or out of date.
-  scenario: The architecture diagram shows two services talking. In production there are five, and one of them was meant to be gone last year.
-  long: Remember that the document only describes the real thing, so go and check the real thing before you trust it.
+  scenario: The architecture diagram shows two services talking. In production there are five, and one of them was supposed to be gone last year.
+  long: Remember that the document only describes the real thing, so go check the real thing before you trust it.
   prompt: '"The map is not the territory: don''t trust the README. Check how the code actually behaves and list every mismatch."'
+  catch: "You can't do without maps. Just know where yours is wrong."
   related: [mental-model, proxy-metric, ground-truth]
   source: Alfred Korzybski (1931)
   art:
@@ -531,6 +556,7 @@ words:
   scenario: The plan says three weeks. The last five migrations each took between eight and eleven, so the lead tells everyone ten.
   long: Find the things we've done before that look like this, see how they actually turned out, and start from that number.
   prompt: '"Use reference class forecasting: find our last few schema migrations in the git history and base the estimate on how long they took."'
+  catch: "Everyone thinks that their project is different, so pick the comparison before you see the answer."
   related: [planning-fallacy, base-rate, margin-of-safety]
   source: Daniel Kahneman and Amos Tversky; developed by Bent Flyvbjerg
   art:
@@ -586,6 +612,7 @@ words:
   scenario: Skipping the backup saves ten minutes today. If the update goes wrong, it costs every customer record.
   long: Compare the best case with the worst case, because here one of them is far bigger than the other.
   prompt: '"This is an asymmetric risk: the shortcut saves an hour, but a mistake loses data. Take the slow, safe route."'
+  catch: "People are bad at guessing how rare something is, so check the chance as well."
   related: [expected-value, one-way-vs-two-way-door, blast-radius]
   art:
     kind: scene
@@ -603,6 +630,7 @@ words:
   scenario: '"The new cache helps performance" can never lose. "The new cache cuts median load time below 200 ms by Friday" can.'
   long: Say it in a way that tells us exactly what we'd have to see to know you were wrong.
   prompt: '"Turn each of these claims into a falsifiable one, and say what measurement would prove it wrong."'
+  catch: "Not everything that matters can be tested, such as what is fair."
   related: [hypothesis-driven-development, moving-the-goalposts, confirmation-bias]
   source: Karl Popper, The Logic of Scientific Discovery (1934)
   art:
@@ -621,11 +649,13 @@ words:
 
 - id: heuristic
   term: heuristic
-  def: A quick rule of thumb that is usually right and much cheaper than working out the exact answer.
+  def: A quick rule of thumb that is usually right and much cheaper than finding the exact answer.
   scenario: Rather than parse every log line, the script flags any file that grew more than 10% overnight. It misses a few and catches nearly all.
   long: Use a simple shortcut that works most of the time, and accept that it will sometimes be wrong.
   prompt: '"An exact match isn''t needed. Use a simple heuristic for detecting duplicates, and tell me which cases it will miss."'
   contrast: "<b>vs algorithm:</b> an exact algorithm always gives the right answer. A shortcut like this trades some accuracy for speed."
+  catch: "It is wrong in the same cases every time, so know which ones."
+  aka: ["rule of thumb"]
   related: [greedy-algorithm, satisficing, availability-heuristic]
   art:
     kind: scene
@@ -644,10 +674,11 @@ words:
 - id: known-unknowns
   term: known unknowns vs unknown unknowns
   def: Known unknowns are questions you know you haven't answered; unknown unknowns are problems you don't even know to ask about.
-  scenario: 'The plan lists "exact traffic: to be measured". It says nothing about the vendor closing in June, because no one thought to check.'
+  scenario: 'The plan lists "exact traffic: to be measured". It says nothing about the vendor going out of business in June, because no one thought to check.'
   long: Separate the gaps we can already list from the surprises we can't, and leave time for the second kind.
   prompt: '"List the known unknowns in this plan. Then do a short spike to turn up unknown unknowns before we commit to a date."'
   contrast: "<b>Known unknown:</b> a question on your list. <b>Unknown unknown:</b> a question missing from your list. Research answers the first; only trying things uncovers the second."
+  aka: ["Rumsfeld matrix"]
   related: [open-question, spike, pre-mortem]
   art:
     kind: scene
@@ -660,7 +691,7 @@ words:
       - {p: text, x: 26, y: 102, label: "deadline: ?", tone: accent, size: 12}
       - {p: text, x: 87, y: 160, label: "on the list", tone: accent, size: 10, anchor: middle}
       - {p: box, x: 182, y: 22, w: 146, h: 120, keep: true, fill: ink, stroke: "#a8a29e"}
-      - {p: group, els: [{p: box, x: 200, y: 62, w: 110, h: 36, fill: red, stroke: red, label: "vendor closes", size: 11}]}
+      - {p: group, els: [{p: box, x: 200, y: 62, w: 110, h: 36, fill: red, stroke: red, label: "vendor folds", size: 11}]}
       - {p: text, x: 255, y: 160, label: "nobody thought to ask", tone: red, size: 10, anchor: middle}
 
 - id: analysis-paralysis
@@ -669,6 +700,8 @@ words:
   scenario: The comparison sheet now has 14 tools and 60 columns. It has been five weeks, and any of the top three would have worked.
   long: We keep gathering more information when we already have enough, and the waiting costs more than a slightly wrong choice.
   prompt: '"We''re in analysis paralysis. Pick one of the top two, tell me how to undo it if it''s wrong, and start."'
+  catch: "For the few choices that you can't undo, taking your time is right."
+  aka: ["paralysis by analysis"]
   related: [satisficing, timebox, choice-overload]
   art:
     kind: scene
@@ -691,6 +724,7 @@ words:
   scenario: 'A million users, ten photos each, 2 MB a photo: about 20 TB. In thirty seconds everyone knows it won''t fit on one disk.'
   long: Round everything, multiply it out quickly, and see roughly how big the answer is before doing any careful work.
   prompt: '"Give me a back-of-the-envelope estimate of storage per year. Round hard, and show the three numbers you multiplied."'
+  catch: "Once it is in a slide, people take it for the real number. Write \"rough\" next to it."
   related: [order-of-magnitude, sanity-check, first-principles]
   art:
     kind: scene
@@ -709,6 +743,7 @@ words:
   long: Forget what we inherited for a moment; start from what the problem really requires and rebuild the solution up from that.
   prompt: '"Reason from first principles: what does this cache actually need to guarantee? Don''t just copy the old design."'
   contrast: "<b>vs reasoning by analogy:</b> analogy copies what worked elsewhere. <b>First principles</b> derives the answer from the problem's own facts, which is slower but avoids inherited mistakes."
+  catch: "It takes long, and you may invent again what others already knew. Look at what exists first."
   related: [cargo-cult-programming, trade-off, stated-assumption]
   art:
     kind: scene
@@ -729,7 +764,8 @@ words:
   def: A choice where getting more of one good thing means accepting less of another.
   scenario: Caching the prices makes the page three times faster, but customers may see a price that's up to a minute old.
   long: There's no option that's best at everything; say which quality we're giving up to get the other, and whether that's acceptable.
-  prompt: '"Optimise for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
+  prompt: '"Optimize for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
+  catch: "Sometimes there isn't one. Now and then something is simply better, so check before you give something up."
   related: [constraint, time-space-tradeoff, stated-assumption]
   art:
     kind: scene
@@ -752,6 +788,7 @@ words:
   long: Doing this means not doing something else with the same people and time; count what we lose by not doing that other thing.
   prompt: '"Before I approve this refactor, spell out its opportunity cost: what roadmap item slips and by how long?"'
   contrast: "<b>vs sunk cost:</b> opportunity cost is the future value you forgo by choosing; it should count. Sunk cost is past spending you can't recover; it shouldn't."
+  catch: "Nobody sees what didn't happen, so someone has to say it out loud."
   related: [cost-of-delay, sunk-cost-fallacy, build-vs-buy]
   art:
     kind: scene
@@ -775,6 +812,8 @@ words:
   scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
   long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
   prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
+  catch: "Doors close slowly: after a year of building on it, an easy choice is hard to undo."
+  aka: ["type 1 and type 2 decisions"]
   choose: '<b>One-way</b> when it is hard to undo: slow down, and get more facts and opinions first. <b>Two-way</b> when it is easy to undo: decide fast, with the people in the room.'
   related: [architecture-decision-record]
   source: Jeff Bezos, letter to shareholders (2015).

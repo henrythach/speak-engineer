@@ -4,10 +4,11 @@ words:
 - id: monolith
   term: monolith
   def: An application built, deployed, and run as one single unit, with all its features in one codebase and one process.
-  scenario: The shop's catalog, checkout, billing, and admin screens all live in one repository, ship together in one deploy, and run as one server process.
+  scenario: The online store's catalog, checkout, billing, and admin screens all live in one repository, ship together in one deploy, and run as one server process.
   long: Everything is in one app that we build and deploy as a single piece, rather than split into separately running services.
   prompt: '"Keep this as a monolith for now; add the reports feature as a new folder, not a new service."'
   contrast: "<b>vs microservices:</b> a monolith is one deployable unit; microservices are many small ones that talk over the network. Neither is a defect on its own."
+  catch: "One bad change can take everything down, and everyone waits for the same release."
   related: [modular-monolith, microservices]
   art:
     kind: flow
@@ -33,6 +34,7 @@ words:
   scenario: The app still ships as one deploy, but the billing module hides its tables and classes; checkout may only call billing's published functions, and a lint rule blocks anything else.
   long: Keep one deployable app, but carve it into walled-off modules that can only use each other's public API, as if they were separate services.
   prompt: '"Turn this into a modular monolith: give each module a public interface and fail the build on cross-module imports of internals."'
+  catch: "The walls only hold if a check guards them. One shortcut is always easier."
   related: [monolith, microservices, service-boundary]
   art:
     kind: flow
@@ -88,6 +90,7 @@ words:
   scenario: There are six "independent" services, but a new field in one means coordinated releases of all six, and if any one is down, every request fails.
   long: We have the network costs of separate services but none of the independence; they share a database and call each other synchronously, so they all have to ship together.
   prompt: '"Check whether we are building a distributed monolith: list every change last quarter that needed more than one service deployed together."'
+  catch: "It is often worse than the single program it replaced: the same ties, now with a network in between that can fail."
   related: [microservices, shared-database, temporal-coupling]
   art:
     kind: flow
@@ -110,10 +113,11 @@ words:
 
 - id: service-boundary
   term: service boundary
-  def: The line around what one service owns, its data and its behaviour, which others may cross only through its interface.
+  def: The line around what one service owns, its data and its behavior, which others may cross only through its interface.
   scenario: Billing owns invoices. When checkout needs an invoice total it calls billing's API instead of querying the invoices table itself.
   long: The edge of what this service is responsible for; outside code has to go through its front door and never touch its insides.
   prompt: '"Draw the service boundary around refunds: refunds owns its table and exposes one endpoint; nothing else writes to it."'
+  catch: "A wrong line costs more than no line, because moving it later means moving data."
   related: [bounded-context, microservices, modular-monolith]
   art:
     kind: flow
@@ -141,8 +145,9 @@ words:
   def: A part of the system inside which every term has one exact meaning; the same word may mean something else in another context.
   scenario: To Sales a "customer" is a lead with deals in progress. To Support a "customer" is an account with tickets and a service plan. Forcing one shared Customer class pleases neither.
   long: Let each area of the business keep its own model and its own meaning of shared words, and translate at the edges instead of building one giant model for everything.
-  prompt: '"Treat shipping as its own bounded context: its Order has only address and parcels; map to it from the sales Order at the edge."'
+  prompt: '"Treat shipping as its own bounded context: its Order has only address and packages; map to it from the sales Order at the edge."'
   contrast: "<b>vs service boundary:</b> a bounded context is a boundary of meaning and model; a service boundary is a boundary of deployment and ownership. One context often maps to one service, but not always."
+  catch: "You have to translate where they meet, and that is more code."
   related: [domain-driven-design, ubiquitous-language, anti-corruption-layer]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -164,10 +169,11 @@ words:
 
 - id: domain-driven-design
   term: domain-driven design (DDD)
-  def: An approach that shapes the software's structure and names around a model of the business, worked out together with domain experts.
+  def: An approach that shapes the software's structure and names around a model of the business, developed together with domain experts.
   scenario: Before writing the claims system, developers sit with claims adjusters, agree on what "claim", "reserve", and "settlement" mean, and make the classes and modules match that model.
   long: Model the code on how the business actually works and talks, built together with the people who know the business, and split it along the business's own seams.
   prompt: '"Apply domain-driven design here: name the modules after the lending domain concepts the underwriters use, not after database tables."'
+  catch: "It takes a lot of time from the people who know the business. For a simple app it is too much."
   related: [bounded-context, ubiquitous-language, aggregate]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -191,6 +197,7 @@ words:
   scenario: Underwriters say "policy", the tickets say "contract", and the code says InsRecord2. A team agrees to call it Policy in meetings, specs, and class names alike.
   long: Use exactly the same words the business uses, in every meeting, document, class, and table, so nothing gets lost in translation.
   prompt: '"Rename CustRec to Member everywhere, to match our ubiquitous language; update tests and docs too."'
+  catch: "The business changes its words, and then the code has to follow, or the gap comes back."
   related: [domain-driven-design, bounded-context, consistent-terminology]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -218,6 +225,7 @@ words:
   scenario: An order and its line items must always add up to the order total. Code may not edit a line item directly; it asks the Order to add or remove a line, and the Order checks the rules.
   long: A group of objects that must stay consistent together, so all changes go through one main object that guards the group's rules and is saved as one piece.
   prompt: '"Make Order the aggregate root: line items are changed only through Order methods, and the whole aggregate saves in one transaction."'
+  catch: "Too big, and two people who change different things get in each other's way."
   related: [domain-driven-design, invariant, bounded-context]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -246,6 +254,8 @@ words:
   scenario: The screen code calls the order service, the order service calls the order repository, and only the repository talks to the database.
   long: Split the code into stacked tiers by technical role, and only let each tier talk to the tier directly underneath it.
   prompt: '"Keep the layered architecture: the controller must not run SQL; move this query into the repository layer."'
+  catch: "A small new field means a change in every layer."
+  aka: ["n-tier architecture"]
   related: [hexagonal-architecture, clean-architecture]
   art:
     kind: flow
@@ -271,6 +281,7 @@ words:
   long: Keep the business logic in the middle with no knowledge of web or database code; it declares the interfaces it needs, and swappable plug-ins on the outside connect real technology to them.
   prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK (software development kit) in an adapter we can swap for a fake in tests."'
   contrast: "<b>vs layered:</b> layers stack top to bottom and the business layer usually depends on the data layer; in hexagonal, the database is just another adapter, and every dependency points into the core."
+  catch: "For a small app it is a lot of extra pieces around very little."
   related: [clean-architecture, layered-architecture, anti-corruption-layer]
   source: Alistair Cockburn (2005).
   art:
@@ -295,10 +306,11 @@ words:
 - id: clean-architecture
   term: clean architecture
   def: An architecture of concentric rings where source code dependencies only point inward, toward the business rules, never out to frameworks or databases.
-  scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way round.
+  scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way around.
   long: Arrange code in rings with the business rules in the middle and frameworks on the outside, and never let inner code import anything from an outer ring.
   prompt: '"Follow clean architecture: the use case must not import the object-relational mapper (ORM); define a repository interface in the inner ring and implement it outside."'
   contrast: "<b>vs hexagonal and onion:</b> all three keep business rules at the center with dependencies pointing inward; clean architecture names more rings (entities, use cases, adapters, frameworks). Onion architecture is a near-identical variant."
+  catch: "The same data gets copied into a new shape at every ring."
   related: [hexagonal-architecture, layered-architecture]
   source: Robert C. Martin (2012); onion architecture by Jeffrey Palermo (2008).
   art:
@@ -322,8 +334,9 @@ words:
   term: event-driven architecture
   def: An architecture where components announce facts ("order placed") as events, and other components react to them without the sender knowing who listens.
   scenario: Checkout publishes OrderPlaced and moves on. Email, analytics, and warehouse each pick the event up on their own; adding a loyalty-points service later needs no change to checkout.
-  long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts in their own time.
-  prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and stock updates become subscribers instead of direct calls."'
+  long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts at their own pace.
+  prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and inventory updates become subscribers instead of direct calls."'
+  catch: "No single place tells you what happens after an order, so good tracing is a must."
   related: [message-broker, services-choreography, event-sourcing]
   art:
     kind: flow
@@ -351,6 +364,7 @@ words:
   scenario: The web app drops "resize this image" jobs into a middleman. Image workers pull jobs when they are free; if all workers are down, the jobs wait there safely.
   long: Put a separate server in between that holds and routes messages, so senders and receivers don't need to be up at the same time or know each other's address.
   prompt: '"Put a message broker between upload and thumbnail generation so uploads still succeed when the workers are down."'
+  catch: "Now this one has to be up all the time, and someone has to look after it."
   related: [message-queue-vs-event-stream, event-driven-architecture, dead-letter-queue]
   art:
     kind: flow
@@ -373,9 +387,11 @@ words:
 - id: message-queue-vs-event-stream
   term: message queue
   def: 'A waiting line for jobs between two programs: one adds messages, and each message goes to a single worker and is then deleted.'
-  scenario: Signing up should feel instant, but the welcome email takes 4 seconds to send. The signup page drops a "send email" job in a line and moves on. Whichever worker is free picks it up.
+  scenario: Signing up should feel instant, but the welcome email takes 4 seconds to send. The signup page puts a "send email" job in line and moves on. Whichever worker is free picks it up.
   long: Put each job in a waiting line, let the next free worker take one, and remove it once it's done, so nobody has to stand and wait.
   prompt: '"Put the welcome email on a message queue, so signup doesn''t wait for it."'
+  details: ["<b>What to do when a job keeps failing,</b> and whether the order matters."]
+  catch: "The person gets \"done\" before it is, so you need a way to tell them when it went wrong."
   choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
   related: [event-stream, message-broker, dead-letter-queue, at-least-once-delivery]
   alt: A signup page adds jobs to a line of four. Arrows lead from the front of the line to worker A and worker B.
@@ -403,6 +419,7 @@ words:
   scenario: Billing, search, and analytics all need to know about every order. Next month a new fraud check joins, and it wants to go through the orders of the last 30 days first.
   long: Write down everything that happens, in order, and keep it. Any program can read along from its own place in the list, or start again from last week.
   prompt: '"Publish orders to an event stream and keep 30 days, so a new service can catch up."'
+  catch: "Every reader has to remember where it was, and has to cope with old shapes of the data."
   choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
   related: [message-queue-vs-event-stream, append-only-log, publish-subscribe, event-sourcing]
   alt: Six orders in a row, numbered 1 to 6. Billing has read up to 6, search up to 4, and a new fraud check starts at 1.
@@ -431,6 +448,8 @@ words:
   scenario: A thumbnail function runs only when someone uploads a photo. Overnight nothing runs and nothing is billed; on launch day hundreds of copies start by themselves.
   long: Write just the function and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
   prompt: '"Make the PDF export a serverless function; it runs a few times a day, so an always-on server is wasteful. Watch the cold start."'
+  catch: "Cheap when quiet, but with steady traffic it can cost more than a server."
+  aka: ["function as a service", "FaaS"]
   related: [cold-start, autoscaling, stateless-service]
   art:
     kind: timeline
@@ -453,6 +472,7 @@ words:
   scenario: A user's cart lives in a shared store, not in server memory, so the load balancer can send their next click to any of the five copies, and killing one loses nothing.
   long: Don't remember anything about the user inside the server process; keep it in a shared store or in the request, so every copy is interchangeable.
   prompt: '"Make the API stateless: move the session from in-process memory to Redis so we can add and remove instances freely."'
+  catch: "The memory has to live somewhere, so now that place must never be down."
   related: [sticky-session, horizontal-scaling, load-balancer]
   art:
     kind: flow
@@ -479,6 +499,7 @@ words:
   long: Make the balancer route a given user back to the same machine every time, because that machine is holding their data in memory.
   prompt: '"Remove the sticky session requirement; it stops even load spreading and logs people out on every deploy."'
   contrast: "<b>vs stateless service:</b> sticky sessions work around state held in a server; a stateless service removes the state so any server will do."
+  aka: ["session affinity"]
   related: [stateless-service, load-balancer]
   art:
     kind: flow
@@ -505,6 +526,7 @@ words:
   scenario: Every service needs encrypted traffic and request metrics. Instead of adding that code to each one, a small proxy runs alongside every instance and does it for whatever app sits next to it.
   long: Run a small companion process next to each app copy that takes care of networking, security, or logging, so the app itself doesn't have to.
   prompt: '"Move the log shipping out of the app into a sidecar container that tails stdout."'
+  catch: "Every copy of your app now carries a second program that takes memory."
   related: [service-mesh, retry]
   art:
     kind: flow
@@ -530,6 +552,7 @@ words:
   scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries, and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
   long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries, and metrics come for free.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
+  catch: "With only a handful of services, running it is more work than what it saves."
   related: [sidecar, distributed-tracing, retry]
   art:
     kind: flow
@@ -559,6 +582,9 @@ words:
   scenario: A router sits in front of the old billing app. First only /invoices goes to the new service, then /refunds, then the rest; after a year nothing reaches the old app and it is turned off.
   long: Don't rewrite it all at once; put something in front of the old system and move features to the new one piece by piece until nothing is left in the old one.
   prompt: '"Use the strangler fig pattern: add a routing layer, move /search to the new service first, and leave every other route on the old app."'
+  details: ["<b>Which data both sides need,</b> and who owns it in the meantime."]
+  catch: "The last bit is the hardest, so many of these stay half done for years."
+  aka: ["strangler pattern"]
   related: [anti-corruption-layer, monolith]
   source: Martin Fowler, "StranglerFigApplication" (2004), named after fig vines that grow around a host tree.
   art:
@@ -583,6 +609,7 @@ words:
   scenario: The old system returns CUST_REC rows with flags like STAT_CD='X'. A thin translator turns them into clean Customer objects with an isClosed field, and nothing else in the new code knows about CUST_REC.
   long: Wrap the old system in an adapter that converts its messy model into ours at the border, so our code never has to deal with its shapes and quirks.
   prompt: '"Add an anti-corruption layer around the ERP (enterprise resource planning) client; map its codes into our domain types and never pass ERP data transfer objects (DTOs) past that module."'
+  catch: "It is extra code that has to follow each time the other side changes."
   related: [bounded-context, strangler-fig-pattern, hexagonal-architecture]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -606,6 +633,7 @@ words:
   scenario: The phone app needs a compact feed in one call; the web dashboard needs rich tables. Each gets its own thin server that calls the same core services and returns just what its screen needs.
   long: Give each client app its own tailored API layer in front of the shared services, owned by the client team, instead of one general API that fits nobody well.
   prompt: '"Add a backend for frontend for the mobile app that merges profile and orders into one response sized for the phone."'
+  catch: "The same rule soon exists in two or three of them."
   related: [api-gateway, over-fetching, microservices]
   source: Phil Calçado and Sam Newman (2015).
   art:
@@ -634,6 +662,7 @@ words:
   scenario: Orders renames a column, and the reporting and shipping services, which query that same table, break in production the same afternoon.
   long: Two or more services all poke at one set of tables, so no one can change the schema without checking with everyone else.
   prompt: '"Stop the shared database: reporting should read from an orders API or an event feed, not from the orders tables."'
+  catch: "For a small team, one database is often simply the right choice."
   related: [distributed-monolith, service-boundary, change-data-capture]
   art:
     kind: flow
@@ -654,10 +683,11 @@ words:
 
 - id: conways-law
   term: Conway's law
-  def: The observation that a system's structure ends up mirroring the communication structure of the organisation that builds it.
+  def: The observation that a system's structure ends up mirroring the communication structure of the organization that builds it.
   scenario: Three teams build a compiler and it ends up a three-pass compiler. A company with separate web, mobile, and backend teams ends up with exactly three big components with awkward seams between them.
   long: The way the teams are split and talk to each other is how the software will end up split, whether you plan it or not.
   prompt: '"Given Conway''s law, propose service boundaries that match the three teams, so no feature needs two teams to coordinate."'
+  catch: "It works in reverse as well: if you want another structure, you may have to change the teams."
   related: [service-boundary, bounded-context]
   source: Melvin Conway, "How Do Committees Invent?" (1968).
   art:
@@ -693,6 +723,7 @@ words:
   scenario: A new engineer asks why the team uses a queue instead of direct calls. Instead of hunting through chat history, they open a one-page note from two years ago that explains the choice and its trade-offs.
   long: Write a brief note for each big technical choice saying what we decided, why, what else we looked at, and what it costs us, and keep these notes with the code.
   prompt: '"Write an ADR for switching to Postgres: context, decision, alternatives considered, consequences, status proposed."'
+  catch: "It only helps if people can find it, and if you write a new one when you change your mind."
   related: [one-way-vs-two-way-door, conways-law]
   source: Michael Nygard, "Documenting Architecture Decisions" (2011).
   art:
@@ -717,6 +748,7 @@ words:
   scenario: Checkout calls the loyalty service synchronously to add points. Whenever loyalty is down for a minute, customers can't pay, though points could have been added later.
   long: This part only works when that other part is running right now too, because it waits on it directly instead of leaving it a message.
   prompt: '"Remove the temporal coupling: publish a PointsEarned event and let loyalty catch up, so checkout no longer fails when loyalty is down."'
+  catch: "Loosening it means the other side is a bit behind for a while, so agree that this is fine."
   related: [message-broker, distributed-monolith, cascading-failure]
   art:
     kind: timeline
@@ -741,6 +773,7 @@ words:
   long: Let each service listen for what happened and do its own step, so the overall process emerges from the reactions rather than from one boss calling everyone.
   prompt: '"Use choreography for signup: each service subscribes to the previous event; no central signup workflow."'
   contrast: "<b>vs orchestration:</b> choreography spreads the flow across event reactions, easy to extend but hard to see whole; orchestration puts one coordinator in charge, easy to follow but a central dependency."
+  catch: "Nobody can see the whole process in one place, so it is hard to tell where an order got stuck."
   related: [services-orchestration, event-driven-architecture, saga]
   art:
     kind: flow
@@ -765,6 +798,7 @@ words:
   scenario: A signup workflow calls accounts, then billing, then email in order, tracks which steps finished, and runs undo steps if billing fails.
   long: Put one component in charge of the whole process; it calls each service step by step and knows the state of the flow.
   prompt: '"Use orchestration for refunds: one workflow calls payments, inventory, and email in order and records each step''s status."'
+  catch: "The coordinator knows everyone, so every change passes through it."
   related: [services-choreography, saga, compensating-action]
   art:
     kind: flow
@@ -788,6 +822,7 @@ words:
   scenario: Customers are split across eight identical copies of the whole system, each with its own app servers and database. A bad deploy to one copy affects one eighth of customers, not everyone.
   long: Instead of one big shared system, stamp out several full, separate copies and route each customer to one of them, so trouble in one copy can't spread.
   prompt: '"Design this as cell-based architecture: a thin router maps each tenant to a cell, and deploys roll out one cell at a time."'
+  catch: "Anything that needs all customers at once, such as a total, gets harder."
   related: [blast-radius, bulkhead, multi-tenancy]
   art:
     kind: flow
@@ -823,6 +858,8 @@ words:
   long: All customers share the same deployment, but every piece of data belongs to one customer and the system walls them off from each other.
   prompt: '"This is multi-tenant: add tenant_id to the new table and enforce it in the repository layer so no query can cross tenants."'
   contrast: "<b>vs single-tenant:</b> single-tenant gives each customer their own copy of the stack; multi-tenant shares one copy and isolates data inside it. Cheaper to run, but isolation bugs leak data."
+  details: ["<b>What one big customer may use,</b> so the others don't suffer."]
+  catch: "One forgotten filter shows one customer the data of another."
   related: [cell-based-architecture, idor, least-privilege]
   art:
     kind: flow
@@ -848,11 +885,12 @@ words:
   term: Gall's law
   def: A complex system that works has grown out of a simple system that worked; one designed complex from scratch doesn't work and can't be patched until it does.
   scenario: The plan for the new notes app starts with sync, sharing, search, and plugins all at once. Six months in, nothing runs end to end. The team starts over with an app that saves one note, and adds one thing at a time.
-  long: Start with something small that really works and grow it step by step, because a big design built all in one go won't work and can't be fixed into working.
+  long: Start with something small that really works and grow it step by step, because a big design built all at once won't work and can't be fixed into working.
   prompt: '"Remember Gall''s law: ship the version that saves one note first, then add sync once that works."'
+  catch: "It isn't a reason to skip thinking. A simple start can still go in the wrong direction."
   related: [walking-skeleton, iterative-vs-incremental, minimum-viable-product, yagni]
   source: John Gall, "Systemantics" (1975). A rule of thumb, not a tested finding.
-  alt: On top a small working app grows in steps and works at each one. Below, the same big app built in one go fails
+  alt: On top a small working app grows in steps and works at each one. Below, the same big app built all at once fails
   art:
     kind: scene
     h: 206
@@ -904,6 +942,8 @@ words:
   scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
   long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
   prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
+  catch: "Once others build on it, you can hardly change where the plugins connect."
+  aka: ["microkernel architecture"]
   related: [registry-pattern, template-method, strategy-pattern]
   art:
     kind: flow

@@ -8,6 +8,8 @@ words:
   long: Keep this value in exactly one place that is the official version, and have every other part of the app get it from there instead of keeping its own copy.
   prompt: '"Make the catalog the single source of truth for prices; the cart should read from it, not store its own."'
   contrast: "<b>vs derived data:</b> the source of truth is the original you edit. Derived data is computed from it and can always be rebuilt."
+  catch: "If that one place is down or slow, everyone who needs it is stuck."
+  aka: ["SSOT"]
   related: [derived-data, denormalization, stale-data]
   art:
     kind: flow
@@ -29,6 +31,7 @@ words:
   scenario: An order stores its line items. The order total is calculated from them, so if it ever looks wrong you recompute it instead of hand-editing it.
   long: This value isn't original information; it's calculated from the real data, so treat it as rebuildable and never as the thing you edit.
   prompt: '"Treat the order total as derived data: compute it from the line items and never write it directly."'
+  catch: "\"Can be rebuilt\" is only true if someone has tried it, and knows how long it takes."
   related: [single-source-of-truth, projection, backfill]
   art:
     kind: flow
@@ -52,6 +55,7 @@ words:
   long: Don't copy the same information into lots of records; store it once in its own table and have the others refer to it by id.
   prompt: '"Normalize the schema: move customer details out of orders into a customers table and reference it by id."'
   contrast: "<b>vs denormalization:</b> normalization stores each fact once and joins to it. Denormalization copies facts in on purpose so reads are faster, at the cost of keeping copies in sync."
+  catch: "Reading now means putting pieces together again, which gets slower with a lot of data."
   related: [denormalization, referential-integrity, single-source-of-truth]
   source: E. F. Codd, "A Relational Model of Data for Large Shared Data Banks" (1970)
   art:
@@ -76,6 +80,7 @@ words:
   long: Store a copy of this information right on the records that need it so we don't have to look it up every time, and accept that we must keep those copies updated.
   prompt: '"Denormalize the customer name onto orders for the list view, and update the copies when the customer is renamed."'
   contrast: "<b>vs normalization:</b> denormalization trades duplicate copies (and the work of syncing them) for faster, simpler reads."
+  catch: "Every copy is a chance to be wrong, and someone has to keep them equal."
   related: [normalization, stale-data, change-data-capture]
   art:
     kind: scene
@@ -96,6 +101,8 @@ words:
   scenario: A user renames their project, but the sidebar keeps showing the old name for an hour because the cached copy was never cleared.
   long: Whenever the real data changes, make sure the saved copies of it get thrown away or refreshed so nobody keeps seeing the old version.
   prompt: '"Invalidate the project cache entry whenever the project is renamed or deleted."'
+  details: ["<b>Where the copies are:</b> the server, the network in between, and people's own browsers."]
+  catch: "You can't call back a copy that sits in someone's browser. It has to expire."
   related: [time-to-live, stale-data, write-through-cache]
   source: "Phil Karlton: \"There are only two hard things in computer science: cache invalidation and naming things.\""
   art:
@@ -118,6 +125,7 @@ words:
   scenario: Of 100 product page loads, 92 are served straight from memory in 2 ms. The other 8 have to go to the database and take 80 ms.
   long: Count how often we find the answer already saved (fast) versus how often we have to go fetch it from the real source (slow).
   prompt: '"Log cache hits and misses for the product lookup and report the hit rate."'
+  catch: "A 99% hit rate can still hurt, if the 1% that misses is very slow."
   related: [cache-invalidation, time-to-live]
   art:
     kind: timeline
@@ -133,6 +141,7 @@ words:
   scenario: Exchange rates are cached for 60 seconds. After that the cached value is dropped and the next request fetches a fresh one.
   long: Keep the saved copy only for a fixed amount of time, then throw it away so the next request gets a fresh one.
   prompt: '"Cache exchange rates with a 60-second TTL."'
+  catch: "There is no right number. Longer is faster and more often wrong."
   related: [cache-invalidation, stale-data, cache-hit-and-miss]
   art:
     kind: timeline
@@ -149,6 +158,7 @@ words:
   long: When we save something, write it to the database and to the cache together, right away, so the cache is never behind.
   prompt: '"Make the session cache write-through: update the cache and the database in the same save."'
   contrast: "<b>vs write-back:</b> write-through writes to the database immediately (safe, slower writes). Write-back writes to the cache first and flushes to the database later (fast, but unsaved data can be lost)."
+  catch: "Every save waits for two places, and fills the cache with things nobody may read."
   related: [write-back-cache, cache-invalidation]
   art:
     kind: timeline
@@ -166,6 +176,7 @@ words:
   prompt: '"Use a write-back cache for view counts and flush to the database every 10 seconds."'
   contrast: "<b>vs write-through:</b> write-back makes writes fast but leaves a window where the database is behind and a crash can lose data."
   details: ["<b>How much you can afford to lose</b> if the cache crashes before it saves."]
+  aka: ["write-behind cache"]
   related: [write-through-cache, cache-invalidation]
   art:
     kind: timeline
@@ -181,6 +192,7 @@ words:
   scenario: The price changed to $12 on the server, but a tab opened an hour ago still shows $10 and lets the user check out at it.
   long: What the user (or this service) is looking at is an old copy; the real value has changed since it was fetched.
   prompt: '"The dashboard shows stale data after edits; refetch the list when a mutation succeeds."'
+  catch: "Some is fine. The question is how old it may be before someone makes a wrong decision."
   related: [cache-invalidation, time-to-live, stale-while-revalidate]
   art:
     kind: scene
@@ -198,10 +210,11 @@ words:
 - id: event-sourcing
   term: event sourcing
   def: Storing every change as an event and computing the current state by replaying them.
-  scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is worked out from that list.
+  scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is calculated from that list.
   long: Instead of saving just the latest value, save each thing that happened as a record in order, and calculate the current value from that history.
   prompt: '"Use event sourcing for the account: store deposits and withdrawals as events and derive the balance."'
   contrast: "<b>vs an audit log:</b> an audit log is a side record next to the real state. In event sourcing the events ARE the real state; the current values are derived from them."
+  catch: "Every old event has to stay readable for years, even after you change what it looks like."
   related: [append-only-log, projection, snapshot]
   source: Popularized by Martin Fowler, "Event Sourcing" (2005)
   art:
@@ -219,7 +232,7 @@ words:
       - {p: text, x: 14, y: 140, label: "replayed: add them up in order", tone: accent}
       - {p: arrow, x: 216, y: 95, x2: 238, y2: 95, tone: accent, step: 4}
       - {p: box, x: 244, y: 74, w: 84, h: 42, fill: accent, stroke: accent, label: balance 40, size: 12, step: 4}
-      - {p: text, x: 286, y: 140, label: "worked out", tone: accent, anchor: middle, step: 4}
+      - {p: text, x: 286, y: 140, label: "calculated", tone: accent, anchor: middle, step: 4}
 
 - id: projection
   term: projection (read model)
@@ -227,6 +240,7 @@ words:
   scenario: From the same order events you keep one table of "orders per customer" for the account page and another of "sales per day" for the report.
   long: Build a separate, ready-to-read version of the data from the history of changes, laid out exactly how this screen or report needs it.
   prompt: '"Add a projection that keeps daily sales totals up to date from the order events."'
+  catch: "It runs a little behind, so what someone just saved may not show yet."
   related: [event-sourcing, cqrs, derived-data]
   art:
     kind: flow
@@ -246,6 +260,7 @@ words:
   scenario: Orders are written to a strict, normalized store with all the rules. The order history screen reads from a separate flattened copy that is fast to query.
   long: Have one path and data shape for making changes and a different, read-optimized one for displaying data, and keep the read side updated from the write side.
   prompt: '"Split this into CQRS: commands go to the order store, the history page reads from a read model."'
+  catch: "Two models to keep in step is a lot of extra work for a simple app."
   related: [projection, event-sourcing, denormalization]
   source: Greg Young (around 2010), building on Bertrand Meyer's command-query separation
   art:
@@ -267,6 +282,7 @@ words:
   scenario: An account has 200,000 events. Every 1,000 events you save the computed balance, so loading it only replays the events since the last save.
   long: Every so often, save the whole current state, so that later you can start from that saved point instead of replaying everything from the start.
   prompt: '"Snapshot the aggregate every 500 events and replay only the events after the latest snapshot."'
+  catch: "When the shape of the state changes, old snapshots no longer fit and have to be made again."
   related: [event-sourcing, append-only-log]
   art:
     kind: timeline
@@ -307,6 +323,7 @@ words:
   scenario: A note is deleted on the phone while the laptop is offline. When they sync, the phone sends a "deleted" marker so the laptop removes its copy instead of restoring the note.
   long: When something is deleted, leave a little record saying it was deleted and when, so other copies that sync later know to delete it too.
   prompt: '"Write a tombstone on delete so offline clients remove the note on next sync instead of re-uploading it."'
+  details: ["<b>How long to keep it.</b> Longer than any device can stay offline."]
   related: [soft-delete, change-data-capture]
   art:
     kind: scene
@@ -325,6 +342,7 @@ words:
   scenario: Every change to permissions is written as a new line at the end of the log. Nobody can edit or erase an old line, so the history can be trusted.
   long: Only ever add new entries at the end of this list; never go back and change or delete earlier ones.
   prompt: '"Store permission changes in an append-only log; updates and deletes on it should be impossible."'
+  catch: "It keeps growing, and a request to erase someone's data is hard to follow."
   related: [event-sourcing, snapshot, change-data-capture]
   art:
     kind: scene
@@ -367,6 +385,7 @@ words:
   long: Make sure the new version still works with data and clients from the old version, without forcing everything to be upgraded first.
   prompt: '"Keep the parser backward compatible: old files without the email field must still load."'
   contrast: "<b>vs forward compatibility:</b> backward = new code reads old data. Forward = old code reads new data without breaking."
+  catch: "You carry old mistakes along, until you decide who may be left behind."
   related: [forward-compatibility, schema-evolution]
   art:
     kind: flow
@@ -387,6 +406,7 @@ words:
   long: Make the current version tolerant of data from future versions, so if it sees fields it doesn't know, it skips them rather than failing.
   prompt: '"Make the client forward compatible: ignore unknown fields instead of rejecting the response."'
   contrast: "<b>vs backward compatibility:</b> forward = old code survives new data. Backward = new code survives old data."
+  catch: "Ignoring what you don't know can hide something important, such as \"this order is canceled\"."
   related: [backward-compatibility, schema-evolution, serialization]
   art:
     kind: flow
@@ -403,10 +423,12 @@ words:
 - id: data-migration
   term: data migration
   def: A one-time job that moves or reshapes existing data to fit a new structure or system.
-  scenario: Addresses were one text field. A script splits every existing address into street, city, and postcode and writes them into the new columns.
+  scenario: Addresses were one text field. A script splits every existing address into street, city, and ZIP code and writes them into the new columns.
   long: Write a script that goes through all the existing data and converts it into the new format or moves it to the new place.
-  prompt: '"Write a data migration that splits the address field into street, city, and postcode for existing rows."'
+  prompt: '"Write a data migration that splits the address field into street, city, and ZIP code for existing rows."'
   contrast: "<b>vs backfill:</b> a migration reshapes or moves existing data. A backfill fills in a value that old records are missing."
+  details: ["<b>How to check that it worked,</b> and how to go back."]
+  catch: "Real data has cases that your test data doesn't, so run it on a copy first."
   related: [backfill, schema-evolution, dual-write]
   art:
     kind: flow
@@ -427,6 +449,8 @@ words:
   long: Go back through all the old records and fill in the new value for them, since only new records get it automatically.
   prompt: '"Add the word_count column and backfill it for existing articles in batches of 1,000."'
   contrast: "<b>vs data migration:</b> a backfill fills in missing values; a migration changes the shape or location of data."
+  details: ["<b>What happens to rows that change while it runs.</b>"]
+  catch: "Run at full speed, it can slow down the site for everyone."
   related: [data-migration, derived-data]
   art:
     kind: scene
@@ -454,6 +478,7 @@ words:
   scenario: The app saves an order to the database and then sends it to the search index. The second call times out, so the order exists but can't be found.
   long: We're saving to two places one after the other with nothing guaranteeing both succeed, so if the second one fails they'll disagree.
   prompt: '"Remove the dual write to the search index; feed it from change data capture instead."'
+  catch: "It works nearly always, which is why the difference is found so late."
   related: [change-data-capture, data-migration]
   art:
     kind: flow
@@ -475,6 +500,7 @@ words:
   scenario: Instead of the app updating the search index itself, a connector watches the database's log and forwards each change to search and to the analytics store.
   long: Don't make the app tell every other system about changes; listen to the database's own record of changes and pass each one along automatically.
   prompt: '"Use change data capture on the orders table to keep the search index in sync."'
+  catch: "Others now depend on how your tables look, so renaming a column can break them."
   related: [dual-write, append-only-log, etl]
   art:
     kind: flow
@@ -496,6 +522,8 @@ words:
   scenario: A nightly import receives 5,000 products. New ones should be added and existing ones updated, without first checking each one.
   long: For each record, if one with this key is already there, update it; if not, create it, and do it as one step.
   prompt: '"Upsert products by stock-keeping unit (SKU) during the import instead of select-then-insert."'
+  details: ["<b>What decides that it is the same record,</b> and which fields may be overwritten."]
+  catch: "A typo in the key makes a new record instead of an error."
   related: [natural-key, surrogate-key]
   art:
     kind: flow
@@ -514,8 +542,10 @@ words:
   def: An identifier that comes from the data itself, like an email address or an ISBN (International Standard Book Number).
   scenario: The books table uses the ISBN as its key, since every book already has one and it's unique.
   long: Use a value that already identifies the thing in the real world as its id, instead of making up a new number.
-  prompt: '"Use the ISBN as a natural key for de-duplication, but keep a surrogate id as the primary key."'
+  prompt: '"Use the ISBN as a natural key for deduplication, but keep a surrogate id as the primary key."'
   contrast: "<b>vs surrogate key:</b> a natural key has real-world meaning (and can change). A surrogate key is a meaningless generated id that never changes."
+  catch: "Values that should never change sometimes do. People get a new email address."
+  aka: ["business key"]
   related: [surrogate-key, upsert]
   art:
     kind: scene
@@ -534,6 +564,7 @@ words:
   long: Give each record its own made-up id that means nothing and never changes, and use that to link things, not the email or name.
   prompt: '"Add a surrogate key to users and reference it from orders instead of the email."'
   contrast: "<b>vs natural key:</b> a surrogate key is stable and meaningless; a natural key is meaningful but can change or turn out not to be unique."
+  catch: "It doesn't stop the same person from being added twice. For that you need another rule."
   related: [natural-key, referential-integrity]
   art:
     kind: scene
@@ -552,6 +583,7 @@ words:
   scenario: Someone tries to save an order for customer 99, but there is no customer 99. The database rejects it instead of storing a broken link.
   long: Don't allow a record to point at something that doesn't exist; check the link (or let the database check it) on every save and delete.
   prompt: '"Enforce referential integrity with a foreign key from orders.customer_id to customers.id."'
+  details: ["<b>What to do with the children</b> when the parent is deleted: refuse, delete them too, or leave them empty."]
   related: [orphaned-record, normalization, surrogate-key]
   art:
     kind: flow
@@ -571,6 +603,7 @@ words:
   scenario: A project was deleted, but its 300 tasks are still in the database pointing to a project id that no longer exists.
   long: There are leftover rows that refer to something that's already been deleted, so they're junk nobody can reach.
   prompt: '"Find orphaned tasks whose project no longer exists and cascade deletes from now on."'
+  catch: "Deleting them automatically can remove far more than you expect. Count first."
   related: [referential-integrity, soft-delete]
   art:
     kind: flow
@@ -595,6 +628,9 @@ words:
   scenario: A document can go draft to review to published, or review back to draft. "Draft straight to published" simply isn't one of the allowed moves.
   long: List every status this thing can be in and exactly which changes between them are allowed, and reject anything else.
   prompt: '"Model the order status as a state machine and reject invalid transitions like shipped to pending."'
+  details: ["<b>What a transition sets off,</b> such as an email, and what is allowed from each state."]
+  catch: "With many states that can combine, the drawing explodes."
+  aka: ["finite-state machine"]
   related: [make-illegal-states-unrepresentable, event-sourcing]
   art:
     kind: flow
@@ -617,6 +653,7 @@ words:
   scenario: A request has isLoading, hasError, and data flags, and a bug sets all three. Replacing them with one status that is loading, error, or success makes that impossible.
   long: Shape the data so nonsense combinations can't even be written down, instead of relying on every piece of code to avoid them.
   prompt: '"Make illegal states unrepresentable: replace the three booleans with a single status union."'
+  catch: "When the rules change, the type has to change everywhere, instead of one check."
   related: [state-machine]
   source: Yaron Minsky, "Effective ML" (2011)
   art:
@@ -635,6 +672,7 @@ words:
   scenario: The app turns a user object into JSON to send it over the network, and the server turns that JSON back into a user object.
   long: Convert the object into a format like JSON that can be saved or sent, and on the other side convert it back into a real object.
   prompt: '"Serialize dates as ISO 8601 strings and deserialize them back into Date objects."'
+  catch: "What is stored outlives the code, so a renamed field can make old files unreadable."
   related: [forward-compatibility, schema-evolution]
   art:
     kind: flow
@@ -658,6 +696,7 @@ words:
   long: Put a marker in front of that quote so the program knows it's part of the name and not the end of it.
   prompt: '"Backslashes are showing up on the cards. Check where quotes are escaped twice, and escape only once, at the point of output."'
   contrast: "<b>Escaped vs unescaped:</b> an unescaped quote can end the text too early. A quote escaped twice shows a stray backslash to the reader."
+  details: ["<b>Where the text ends up:</b> a web page, a database query, and a file each have their own rules."]
   related: [output-encoding, sql-injection, serialization, prepared-statement]
   art:
     kind: scene
@@ -682,6 +721,7 @@ words:
   long: Set up a job that copies data out of the original systems, cleans and reshapes it, and puts it into the place where we do reporting.
   prompt: '"Build an ETL job that loads cleaned daily order data into the reporting store."'
   contrast: "<b>vs ELT:</b> ETL transforms before loading. ELT loads raw data first and transforms it inside the destination."
+  catch: "Yesterday's numbers are normal, because it usually runs at night."
   related: [change-data-capture, derived-data]
   art:
     kind: flow
@@ -701,11 +741,12 @@ words:
 - id: time-zone-vs-utc-offset
   term: time zone vs UTC offset
   def: A UTC offset is just how far a clock is from UTC at one moment, like −05:00; a time zone is a place's full set of rules, like America/New_York, including when its offset changes. UTC is Coordinated Universal Time, the world's reference clock.
-  scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When the clocks change in March, it shows up at 10:00 for everyone in New York.
+  scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When daylight saving time starts in March, it shows up at 10:00 for everyone in New York.
   long: Don't only save how many hours the user is from UTC today; save which region's clock rules they follow, because that number changes when daylight saving starts.
-  prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the clocks change."'
+  prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the time change."'
   choose: '<b>Time zone</b> for things that will happen at a local time, such as a meeting next May. <b>UTC offset</b> is enough for a moment that already happened.'
   contrast: "Many time zones can share one UTC offset today and still change their clocks on different dates."
+  catch: "Countries change their rules, sometimes with only weeks of notice, so the time zone data on your server has to stay up to date."
   related: [locale-aware-formatting, clock-skew, derived-data]
   alt: One year of a weekly meeting in New York. Saved with a time zone it stays at 9:00. Saved with a fixed offset it shows 10:00 from March to November
   art:
@@ -726,7 +767,7 @@ words:
       - {p: text, x: 295, y: 66, label: "−05:00", size: 9.5, anchor: middle}
       - {p: line, x: 75, y: 80, x2: 75, y2: 122, tone: muted, dashed: true, sw: 1.5}
       - {p: line, x: 270, y: 80, x2: 270, y2: 122, tone: muted, dashed: true, sw: 1.5}
-      - {p: text, x: 172.5, y: 91, label: clocks change in March and Nov, size: 9.5, anchor: middle}
+      - {p: text, x: 172.5, y: 91, label: time changes in March and Nov, size: 9.5, anchor: middle}
       - {p: text, x: 82, y: 118, label: "UTC offset:", tone: accent, size: 12, weight: 800}
       - {p: text, x: 156, y: 118, label: "always −05:00", tone: ink, size: 11.5}
       - {p: box, x: 20, y: 128, w: 55, h: 42, fill: white, stroke: ink}
@@ -745,6 +786,7 @@ words:
   scenario: Adding 0.1 and 0.2 gives 0.30000000000000004, so the check "total equals 0.3" fails even though the math looks right.
   long: Computers keep decimals as rounded binary fractions, so tiny bits of rounding creep in and add up; don't compare them for exact equality or use them for money.
   prompt: '"The totals are off by a cent, which looks like floating-point error. Store amounts as whole cents, and compare other decimals within a small tolerance."'
+  catch: "Rounding only on the screen hides it. The sum underneath is still off."
   story:
     kind: fact
     text: 'In 1991, a Patriot battery had been running for about 100 hours. Its clock counted tenths of a second, and the software multiplied by 0.1, which binary cannot store exactly. The time was off by about 0.34 seconds. It missed an incoming Scud missile, and 28 soldiers died.'
@@ -778,6 +820,8 @@ words:
   long: Give each record a long, practically unique ID made on the spot, so we don't have to ask the database for the next number.
   prompt: '"Use a UUID as the primary key, version 7 so new rows sort by time, and create it on the client so offline items can sync."'
   contrast: "Version 4 is almost entirely random. Version 7 starts with the time, so IDs sort by creation. A UUID is an ID, not a password: don't use it to protect anything."
+  catch: "It is long, hard to read out loud, and takes more room than a number."
+  aka: ["GUID"]
   related: [surrogate-key, hash-collision, idempotency-key, database-index]
   source: RFC 9562, Universally Unique IDentifiers (2024)
   alt: A phone, a laptop, and a server each make their own ID without asking anyone, and the three IDs land in one table without a clash
@@ -807,6 +851,7 @@ words:
   long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
   prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'
   contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16, and UTF-32 are different ways to store those numbers as bytes."
+  catch: "What looks like one character, such as an emoji, can be several, so cutting text can break it."
   story:
     kind: origin
     text: 'According to Rob Pike, UTF-8 was designed "on a placemat in a New Jersey diner one night in September or so 1992", by Ken Thompson as Pike watched. By that Friday, their Plan 9 operating system was running on it.'
@@ -853,6 +898,7 @@ words:
   long: The number got too big for the space we gave it, so instead of going up by one it jumped back to the bottom of the range.
   prompt: '"The orders id is a 32-bit integer and passed 1.9 billion. Migrate it to 64 bits before it hits integer overflow."'
   contrast: "<b>vs floating-point error:</b> overflow is a number that doesn't fit and comes out badly wrong. Floating-point error is a tiny rounding difference."
+  catch: "In many languages it gives no error at all. The number is just wrong."
   story:
     kind: fact
     text: 'In 1996, a new Ariane 5 rocket exploded about 40 seconds into its flight sequence. A number too big for a 16-bit integer had shut down both guidance units. The failing code served no purpose after lift-off: it was a leftover from Ariane 4.'

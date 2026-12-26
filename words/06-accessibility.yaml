@@ -7,6 +7,7 @@ words:
   scenario: Your users include someone on a screen reader, someone using voice control, and someone with a switch device that only presses "next" and "select".
   long: Software and hardware like screen readers, magnifiers, voice control, or switches that help people with disabilities use apps; our UI has to work with them.
   prompt: '"Test the checkout with assistive technology: VoiceOver and keyboard only."'
+  catch: "An automatic check finds only part of the problems. The rest shows up when someone really uses it."
   related: [screen-reader, keyboard-navigation, accessibility-tree]
   art:
     kind: flow
@@ -28,8 +29,10 @@ words:
   term: screen reader
   def: Software that reads the interface aloud (or to braille) and lets people navigate it without seeing the screen.
   scenario: VoiceOver says "Search, edit text. Submit, button." as the user swipes through the page.
-  long: A program that speaks out what's on the screen, including each control's name and type, so blind and low-vision users can use the app.
+  long: A program that reads aloud what's on the screen, including each control's name and type, so blind and low-vision users can use the app.
   prompt: '"Make sure the screen reader announces the filter state when it changes."'
+  details: ["<b>Which one, with which browser.</b> They don't all read the same page the same way."]
+  catch: "Trying it with your eyes open hides the problems. Turn the screen off once."
   related: [accessible-name, alt-text, live-region]
   art:
     kind: scene
@@ -50,6 +53,9 @@ words:
   scenario: A chart image has alt text "Sales doubled from March to June", so a blind user gets the point of the chart.
   long: Describe what the image shows and why it matters in a sentence, so people who can't see it still get the information.
   prompt: '"Write alt text for the product photos that says what''s actually shown."'
+  details: ["<b>What the image is for.</b> The same photo needs other words in a shop than in a news story."]
+  catch: "More isn't better. Someone has to listen to all of it."
+  aka: ["alternative text"]
   related: [decorative-image, screen-reader, accessible-name]
   art:
     kind: scene
@@ -68,6 +74,7 @@ words:
   long: If a picture is only for looks, mark it so assistive tech ignores it, rather than reading out meaningless file names.
   prompt: '"Mark the background illustrations as decorative with empty alt."'
   contrast: "<b>vs alt text:</b> informative images need a description. Decorative ones need alt=\"\" so they're skipped."
+  catch: "If you are not sure, ask what a person would miss without it. If the answer is \"something\", it needs words."
   related: [alt-text, visually-hidden-text]
   art:
     kind: scene
@@ -85,6 +92,7 @@ words:
   scenario: An icon-only trash button is announced as just "button". Adding aria-label="Delete draft" makes it announce "Delete draft, button".
   long: Every button, link, and field needs a name that a screen reader can read, especially icon-only ones that have no visible text.
   prompt: '"Give every icon button an accessible name."'
+  catch: "If it differs from what is on the screen, people who talk to their computer can't press it."
   related: [label-in-name, screen-reader, accessibility-tree]
   art:
     kind: split
@@ -129,6 +137,8 @@ words:
   scenario: A clickable div looks like a button but can't be focused with Tab and isn't announced as a button. A real button element gets all that for free.
   long: Use the proper built-in elements instead of generic divs and spans, so keyboard and screen reader support comes built in.
   prompt: '"Replace the clickable divs with real button elements."'
+  details: ["<b>What must keep working:</b> the look, the keyboard, and any scripts that look for the old elements."]
+  catch: "The right element brings its own look, so you have to restyle it."
   related: [first-rule-of-aria, landmark-regions, heading-structure]
   art:
     kind: split
@@ -153,6 +163,7 @@ words:
   scenario: A custom accordion header has role="button" and aria-expanded="false", which flips to "true" when it opens. The screen reader says "collapsed" or "expanded".
   long: When you build your own widget, add the attributes that announce what it is and whether it's open, checked, or selected.
   prompt: '"Add aria-expanded to the accordion triggers and keep it in sync."'
+  catch: "It only changes what is announced. The keyboard and the behavior you still have to build yourself."
   related: [first-rule-of-aria, accessibility-tree, semantic-html]
   art:
     kind: scene
@@ -174,6 +185,7 @@ words:
   scenario: Instead of a span with role="checkbox", tabindex, and key handlers, just use input type="checkbox", which already works everywhere.
   long: Don't recreate built-in controls with ARIA; the native element is more reliable, and wrong ARIA is worse than none.
   prompt: '"Follow the first rule of ARIA: swap the custom checkbox for a native one."'
+  catch: "Some native elements are hard to style, so you may have to accept a slightly different look."
   source: W3C, Using ARIA
   related: [semantic-html, aria-roles-and-states]
   art:
@@ -195,6 +207,7 @@ words:
   scenario: A screen reader user opens the landmarks menu and jumps straight to "main", skipping 40 navigation links.
   long: Wrap the big parts of the page in the right elements (header, nav, main, footer) so people can skip straight to the part they want.
   prompt: '"Add landmark regions: one main, a nav, and a footer."'
+  catch: "If everything is a landmark, there is nothing left to jump to."
   related: [skip-link, heading-structure, semantic-html]
   art:
     kind: scene
@@ -212,6 +225,7 @@ words:
   scenario: The page has one h1, then h2s for each section and h3s inside them. Screen reader users press H to jump from heading to heading.
   long: Use headings in proper nested order like an outline, not just for big bold text, so the page structure makes sense when listed.
   prompt: '"Fix the heading structure: one h1, no skipped levels."'
+  catch: "Pick the level for its place in the outline, not for its size. The size is a job for the styles."
   related: [landmark-regions, semantic-html]
   art:
     kind: scene
@@ -231,6 +245,8 @@ words:
   scenario: A user without a mouse tabs through the form, uses arrow keys in the date picker, and presses Enter to submit.
   long: Everything you can do with a mouse must also be possible with Tab, arrow keys, Enter, Space, and Escape.
   prompt: '"Make the kanban board fully keyboard navigable, including moving cards."'
+  details: ["<b>Which keys do what,</b> and how people can see where they are."]
+  catch: "Your own shortcuts can clash with those of the browser or the screen reader."
   related: [focus-order, focus-indicator, roving-tabindex]
   art:
     kind: scene
@@ -279,6 +295,7 @@ words:
   scenario: Pressing Tab jumps from the name field to the footer and then back to email, because the HTML order doesn't match the layout.
   long: Make Tab move through the page in the same order people read it, usually by keeping the source order the same as the visual order.
   prompt: '"Fix the focus order; it jumps to the sidebar between form fields."'
+  catch: "Forcing an order with numbers breaks as soon as someone adds a field. Fix the order in the code instead."
   related: [keyboard-navigation, focus-indicator]
   art:
     kind: scene
@@ -301,6 +318,7 @@ words:
   scenario: In an open modal, pressing Tab cycles between its fields and buttons and never reaches the page hidden behind it.
   long: While a dialog is open, make Tab loop within it so keyboard users can't wander into the page behind.
   prompt: '"Trap focus inside the modal and close it on Escape."'
+  catch: "If the way out is broken, a keyboard user is really stuck, and has to close the page."
   related: [focus-restoration, modal-dialog, keyboard-navigation]
   art:
     kind: scene
@@ -324,6 +342,7 @@ words:
   scenario: You close the settings dialog and focus jumps back to the "Settings" button you opened it from, not to the top of the page.
   long: When something closes, put focus back where the user was, so they don't lose their place.
   prompt: '"Restore focus to the trigger button when the drawer closes."'
+  details: ["<b>Where to go when the button is gone,</b> such as after deleting the row it was in."]
   related: [focus-trap, keyboard-navigation]
   art:
     kind: scene
@@ -347,6 +366,8 @@ words:
   scenario: The first Tab press reveals "Skip to main content". Pressing Enter jumps past 30 menu links.
   long: Add a link that appears on the first Tab and lets keyboard users jump over the navigation to the content.
   prompt: '"Add a ''Skip to main content'' link as the first focusable element."'
+  catch: "It only works if the place it goes to can take the focus. Try it, because it often breaks unnoticed."
+  aka: ["skip navigation link"]
   related: [landmark-regions, keyboard-navigation]
   art:
     kind: scene
@@ -365,6 +386,7 @@ words:
   scenario: Tab moves into the toolbar once. Left and right arrows move between Bold, Italic, and Underline. One more Tab leaves the toolbar.
   long: Treat a set of related buttons as one stop for Tab, and use arrow keys to move inside it, so users don't tab through every single button.
   prompt: '"Use roving tabindex for the tab list: arrows move, Tab leaves."'
+  details: ["<b>Which item is first,</b> and if going past the last one starts over."]
   related: [keyboard-navigation, focus-order]
   art:
     kind: scene
@@ -384,6 +406,8 @@ words:
   scenario: After adding to cart, a hidden live region says "Added to cart, 3 items" so a screen reader user hears it.
   long: Mark the spot where status messages appear so changes are read out loud, even though focus is elsewhere.
   prompt: '"Announce form save status in a polite live region."'
+  details: ["<b>How often it may speak.</b> Every keystroke is far too much."]
+  catch: "It has to be on the page before the text changes, or many screen readers stay silent."
   related: [screen-reader, visually-hidden-text]
   art:
     kind: scene
@@ -401,6 +425,8 @@ words:
   scenario: A "Read more" link has hidden text so it's announced as "Read more about pricing changes", which makes sense out of context.
   long: Add extra words just for screen reader users, without changing what sighted users see.
   prompt: '"Add visually hidden text to the ''Edit'' links so each names its row."'
+  catch: "Nobody on the team sees it, so it is easily forgotten when the visible text changes."
+  aka: ["screen reader only text"]
   related: [accessible-name, live-region, decorative-image]
   art:
     kind: scene
@@ -410,14 +436,15 @@ words:
       - {p: text, x: 60, y: 60, label: Read more, tone: accent, size: 16}
       - {p: line, x: 60, y: 66, x2: 140, y2: 66, tone: accent}
       - {p: text, x: 146, y: 60, label: "about pricing changes", tone: muted, size: 16, anim: {preset: pulse}}
-      - {p: text, x: 170, y: 112, label: "grey part: heard, not seen", tone: muted, anchor: middle}
+      - {p: text, x: 170, y: 112, label: "gray part: heard, not seen", tone: muted, anchor: middle}
 
 - id: contrast-ratio
   term: contrast ratio
   def: How different the text color is from its background, from 1:1 to 21:1; at least 4.5:1 is needed for normal text.
-  scenario: Light grey placeholder text on white measures 2.3:1 and fails. Darkening it to 4.6:1 passes level AA of the web accessibility guidelines (WCAG).
+  scenario: Light gray placeholder text on white measures 2.3:1 and fails. Darkening it to 4.6:1 passes level AA of the web accessibility guidelines (WCAG).
   long: Make sure text is dark enough against its background (4.5 to 1 for body text, 3 to 1 for large text) so everyone can read it.
-  prompt: '"Fix contrast ratio failures; the grey helper text is 3.1:1."'
+  prompt: '"Fix contrast ratio failures; the gray helper text is 3.1:1."'
+  catch: "Passing the number is the minimum. Thin or small letters can pass and still be hard to read."
   source: WCAG 2.2, 1.4.3
   related: [use-of-color, wcag]
   art:
@@ -471,6 +498,7 @@ words:
   scenario: A low-vision user zooms the browser to 400%. The layout becomes one column and every line of text fits without horizontal scrolling.
   long: Make the layout adapt when people zoom way in, so they never have to scroll left and right to read a line.
   prompt: '"Check reflow at 320 px wide (400% zoom); no horizontal scrolling."'
+  catch: "Wide tables, maps, and code are allowed to scroll sideways, so don't squeeze those until nobody can read them."
   source: WCAG 2.2, 1.4.10
   related: [breakpoint, wcag]
   art:
@@ -493,6 +521,7 @@ words:
   scenario: The product demo video shows "[upbeat music]" and each line of the narration at the bottom as it's spoken.
   long: Show the spoken words and key sounds as text timed to the video, for people who can't hear it or have the sound off.
   prompt: '"Add captions to all tutorial videos, including sound cues."'
+  catch: "The automatic ones get names and technical words wrong, so someone has to read them."
   related: [assistive-technology, wcag]
   art:
     kind: scene
@@ -509,6 +538,7 @@ words:
   scenario: An error banner that strobed red 8 times a second was replaced with a single gentle fade.
   long: Avoid fast flashing or strobing; keep it under three flashes per second, or better, don't flash at all.
   prompt: '"Remove the strobe on the alert; stay under three flashes per second."'
+  catch: "Staying under the limit prevents the worst, but fast flashing is still unpleasant for many people."
   source: WCAG 2.2, 2.3.1
   related: [reduced-motion, wcag]
   art:
@@ -528,6 +558,7 @@ words:
   scenario: The phone field shows "Enter a 10-digit number" right under it, and the field references that message, so a screen reader reads both.
   long: When input is wrong, say exactly what's wrong in words beside the field, and connect the message to the field so it's announced.
   prompt: '"Link each error to its field with aria-describedby and say how to fix it."'
+  details: ["<b>Where the focus goes</b> when several fields are wrong at once."]
   source: WCAG 2.2, 3.3.1
   related: [inline-validation, use-of-color, error-state]
   art:
@@ -548,6 +579,7 @@ words:
   scenario: The contract requires WCAG 2.2 AA, so the team checks contrast, keyboard access, labels, and captions against it.
   long: The widely used set of accessibility rules; most organizations aim for level AA.
   prompt: '"Audit the signup flow against WCAG 2.2 AA."'
+  catch: "You can pass every rule and still have a page that is miserable to use. Test it with people too."
   source: W3C
   related: [contrast-ratio, inclusive-design]
   art:
@@ -566,6 +598,7 @@ words:
   scenario: Designing for someone with one arm also helps a parent holding a baby and someone with a broken wrist.
   long: Plan for many kinds of people and situations from the beginning, instead of bolting on accessibility at the end.
   prompt: '"Use inclusive design for the mobile app: one-handed use, captions, large text."'
+  catch: "One design rarely fits everyone, so it often means offering a choice."
   related: [curb-cut-effect, wcag]
   art:
     kind: scene
@@ -583,9 +616,10 @@ words:
 - id: curb-cut-effect
   term: curb cut effect
   def: Features made for disabled people often end up helping everyone.
-  scenario: Captions were added for deaf users, but most people who use them are watching in a noisy cafe or with the sound off.
+  scenario: Captions were added for deaf users, but most people who use them are watching in a noisy coffee shop or with the sound off.
   long: Accessibility improvements tend to benefit far more people than the group they were designed for.
   prompt: '"Mention the curb cut effect when pitching keyboard shortcuts."'
+  catch: "It helps to convince people, but the feature is worth making even when nobody else benefits."
   story:
     kind: fact
     text: 'Legend says disability activists in Berkeley smashed curbs at night. Asked in 1997 about tales of explosives and jackhammers, Eric Dibner, who was there, said neither was true. What he did, around 1970, was take a bag of cement and smooth a few corners to make them usable.'
@@ -631,6 +665,7 @@ words:
   scenario: In DevTools, the accessibility tree shows a div with no role and no name where the "Next" button should be, explaining why VoiceOver skips it.
   long: A parallel, stripped-down view of the page that screen readers actually see; check it to debug what gets announced.
   prompt: '"Inspect the accessibility tree; the menu items have no names."'
+  catch: "It shows what the browser passes on, not what the screen reader does with it."
   related: [accessible-name, aria-roles-and-states, screen-reader]
   art:
     kind: flow

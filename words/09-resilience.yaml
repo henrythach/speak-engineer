@@ -7,6 +7,7 @@ words:
   scenario: The recommendations service is down, so the product page shows without the "You may also like" row, and checkout still works.
   long: If one of the nice-to-have parts fails, hide or simplify that part and keep the main thing working rather than showing an error page.
   prompt: '"Make the product page degrade gracefully when recommendations time out: hide the row, keep checkout."'
+  catch: "Parts that quietly disappear can stay broken for weeks, so it needs an alert."
   related: [fallback, kill-switch, load-shedding]
   art:
     kind: scene
@@ -25,10 +26,11 @@ words:
 
 - id: fail-fast
   term: fail fast
-  def: Stop and report a problem the moment you detect it, instead of limping on or waiting.
+  def: Stop and report a problem the moment you detect it, instead of limping along or waiting.
   scenario: The service checks its config at startup, sees the database URL is missing, and exits with a clear error before taking any traffic.
-  long: As soon as something is clearly wrong, error out immediately with a clear message, rather than carrying on and failing later in a confusing way.
+  long: As soon as something is clearly wrong, error out immediately with a clear message, rather than continuing and failing later in a confusing way.
   prompt: '"Fail fast if API_KEY is missing: validate config at startup and exit with a clear message."'
+  catch: "Right for a program that starts up, wrong for a page where one small part is broken."
   related: [timeout, circuit-breaker, crash-only-software]
   art:
     kind: timeline
@@ -47,6 +49,7 @@ words:
   prompt: '"If the rate limiter''s store is unreachable, fail open; if the auth service is unreachable, fail closed."'
   choose: '<b>Open</b> when stopping people does more harm than letting a few through, such as a rate limiter. <b>Closed</b> when letting the wrong one through does more harm, such as a permission check.'
   contrast: "<b>Fail open</b> (fail-safe for availability) lets traffic through when the check is down. <b>Fail closed</b> (fail-secure) blocks it. Pick per check: auth usually fails closed."
+  details: ["<b>What costs more:</b> letting a wrong one in, or keeping everyone out."]
   related: [graceful-degradation, fallback]
   art:
     kind: split
@@ -105,6 +108,8 @@ words:
   scenario: The first retry waits 1 second, the next 2, then 4, then 8, so a struggling server gets more and more room to recover.
   long: Don't retry at a fixed fast pace; make each wait twice as long as the last so you back off from a service that's in trouble.
   prompt: '"Use exponential backoff for retries: start at 200 ms, double each time, cap at 10 s."'
+  details: ["<b>When to give up,</b> and what happens then."]
+  catch: "If everyone started at the same moment, they still come back at the same moment. Add some randomness."
   related: [retry, jitter, retry-budget]
   source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularised the idea.
   art:
@@ -122,6 +127,7 @@ words:
   scenario: Instead of every client retrying exactly 2 seconds later, each waits somewhere between 1 and 3 seconds, so the retries spread out.
   long: Add a bit of randomness to the delay so all the clients that failed together don't come back together in one big spike.
   prompt: '"Add full jitter to the backoff: wait a random time between 0 and the current delay."'
+  catch: "It makes one single try harder to predict, so a test needs a way to switch it off."
   related: [exponential-backoff, thundering-herd]
   art:
     kind: split
@@ -150,6 +156,7 @@ words:
   long: Limit retries overall, not just per request, so that when things are broken we don't multiply the load with retries.
   prompt: '"Add a retry budget: retries may not exceed 10% of requests over the last minute."'
   contrast: "<b>vs max attempts:</b> max attempts limits one request. A retry budget limits retries across all requests, so a big outage can't triple the load."
+  catch: "When it runs out, errors that a second try would have fixed reach people."
   related: [retry-storm, exponential-backoff, retry]
   art:
     kind: chart
@@ -170,6 +177,7 @@ words:
   scenario: The payment call usually answers in 200 ms. After 2 seconds with no answer, the app stops waiting and shows an error.
   long: Don't wait forever for the other side; if it hasn't answered within a set time, give up and handle it as a failure.
   prompt: '"Put a 2-second timeout on the pricing API call and fall back to the cached price."'
+  catch: "You stop waiting, but the other side may still be doing the work."
   related: [deadline-propagation, fail-fast, fallback]
   art:
     kind: timeline
@@ -187,6 +195,7 @@ words:
   long: Send along how much time is left so services further down don't keep working on something the caller has already given up on.
   prompt: '"Propagate the deadline through the context so downstream calls stop when the user''s request times out."'
   contrast: "<b>vs timeout:</b> a timeout is one hop's own limit. Deadline propagation shares one end time across the whole chain of calls."
+  catch: "It only works if every service in the line passes it on."
   related: [timeout, cascading-failure]
   art:
     kind: flow
@@ -237,6 +246,7 @@ words:
   scenario: The slow reports feature has its own 10 connections. When it jams, it uses up only those, and login and checkout keep theirs.
   long: Give each feature its own limited share of threads or connections, so if one gets stuck it can't drain the capacity everything else needs.
   prompt: '"Bulkhead the report exports: give them their own worker pool of 4 so they can''t starve the API."'
+  catch: "Space kept for one job stands idle when that job is quiet."
   related: [blast-radius, cascading-failure, load-shedding]
   source: Named after the watertight walls in a ship's hull; popularised by Michael Nygard, Release It! (2007).
   art:
@@ -262,6 +272,8 @@ words:
   long: If the main source fails, use a second-best answer instead, like a cached value or a sensible default, rather than an error.
   prompt: '"If the avatar service fails, fall back to the user''s initials."'
   contrast: "<b>vs failover:</b> failover switches to an equal copy and gives the same answer. A fallback gives a lesser answer (cached, default, simpler)."
+  details: ["<b>How people can tell</b> that they are looking at the backup answer."]
+  catch: "It is hardly ever used, so it is often broken on the day you need it. Test it."
   related: [graceful-degradation, failover, timeout]
   art:
     kind: flow
@@ -282,6 +294,7 @@ words:
   long: When there's more work than we can handle, turn some away early and fast, so we don't slow down and fail on all of it.
   prompt: '"Shed load when the queue is over 500: return 503 with Retry-After, and drop low-priority traffic first."'
   contrast: "<b>vs backpressure:</b> load shedding drops the extra work. Backpressure asks the sender to slow down."
+  catch: "If the people you turn away try again at once, it only gets busier."
   related: [backpressure, graceful-degradation, bulkhead]
   art:
     kind: flow
@@ -303,6 +316,7 @@ words:
   scenario: The image resizer can handle 50 jobs a second. When its queue is full, the uploader is told to wait instead of piling on more.
   long: When the thing downstream can't keep up, make the thing upstream slow down or pause, instead of buffering forever until memory runs out.
   prompt: '"Add backpressure: use a bounded queue of 100 and block the producer when it''s full."'
+  catch: "The waiting doesn't go away. It moves up, until someone at the start has to wait or drop something."
   related: [load-shedding, cascading-failure]
   art:
     kind: scene
@@ -382,7 +396,8 @@ words:
   def: One component failing pushes its load or errors onto others, which then fail too, one after another.
   scenario: The database slows down, the API's threads all get stuck waiting on it, then the web tier's calls to the API pile up, and the whole site goes down.
   long: A problem in one piece spreads to the things that depend on it, and then to the things that depend on those, until everything is down.
-  prompt: '"Find where a slow database could cause a cascading failure, and add timeouts and bulkheads to stop it spreading."'
+  prompt: '"Find where a slow database could cause a cascading failure, and add timeouts and bulkheads to stop it from spreading."'
+  catch: "The first thing that alarms is often a victim, not the cause."
   related: [bulkhead, circuit-breaker, blast-radius]
   art:
     kind: scene
@@ -408,6 +423,7 @@ words:
   scenario: The bad config went to one cell of twelve, so only about 8% of users saw errors before the rollout was stopped.
   long: If this goes wrong, how far does the damage spread? Set things up so a mistake can only hurt a small part.
   prompt: '"Limit the blast radius: roll the migration out to one region first and stop on errors."'
+  catch: "Keeping things apart costs money and work, because every part needs its own copy."
   related: [bulkhead, single-point-of-failure, cascading-failure]
   art:
     kind: scene
@@ -459,6 +475,7 @@ words:
   scenario: The service runs on three machines. One crashes, and the other two keep serving every request.
   long: Run more than one of each important piece, so losing any single one doesn't take us down.
   prompt: '"Add redundancy: run at least 3 replicas across 2 zones."'
+  catch: "Copies that run the same code have the same bug, so they can all fail together."
   related: [single-point-of-failure, failover, health-check]
   art:
     kind: flow
@@ -480,6 +497,8 @@ words:
   scenario: The primary database stops answering health checks, and within seconds the standby is promoted and takes the writes.
   long: When the main one dies, have the backup take over its job, ideally automatically and quickly.
   prompt: '"Set up automatic failover to the replica and test that writes resume within 30 s."'
+  details: ["<b>How much recent data you can lose,</b> since the copy may be a little behind."]
+  catch: "If the main one was only slow, you can end up with two that both think they are in charge."
   related: [redundancy, health-check, fallback]
   art:
     kind: timeline
@@ -496,6 +515,7 @@ words:
   scenario: Every 10 seconds the load balancer calls /health on each server; one that fails three times stops getting traffic.
   long: Give the service a simple way to answer "are you OK?" and have something ask it regularly and act on the answer.
   prompt: '"Add a /health endpoint that checks the DB connection and returns 503 if it''s down."'
+  catch: "When a shared dependency breaks, every copy reports that it is unhealthy, and the load balancer can take them all away at once."
   related: [liveness-probe, readiness-probe, failover]
   art:
     kind: scene
@@ -517,6 +537,7 @@ words:
   long: Regularly check whether the process is hung or dead, and if so, kill it and start a fresh one.
   prompt: '"Add a liveness probe that only checks the process responds, not its dependencies, so a DB outage doesn''t restart every pod."'
   contrast: "<b>vs readiness probe:</b> liveness failing means restart me. Readiness failing means don't send me traffic yet (but don't restart me)."
+  catch: "Set too strict, it restarts a server that was only busy, which makes the rest even busier."
   related: [readiness-probe, health-check, let-it-crash]
   art:
     kind: scene
@@ -537,6 +558,7 @@ words:
   long: Don't route users to a copy that's still starting up or temporarily overloaded; wait until it says it's ready.
   prompt: '"Add a readiness probe that fails until the cache is warm and migrations have run."'
   contrast: "<b>vs liveness probe:</b> readiness failing removes the instance from rotation without restarting it. Liveness failing restarts it."
+  catch: "If all copies say \"not ready\" at once, nobody answers at all."
   related: [liveness-probe, health-check]
   art:
     kind: flow
@@ -558,6 +580,8 @@ words:
   scenario: An order message fails 5 times in a row. Instead of retrying forever, it's moved aside so the rest keep flowing and someone can look at it.
   long: After a message fails a few times, park it somewhere separate rather than retrying forever or throwing it away.
   prompt: '"Send messages to a dead letter queue after 5 failed attempts and alert when it''s not empty."'
+  details: ["<b>Who looks at it, and how to send a message back</b> once the problem is fixed."]
+  aka: ["DLQ"]
   related: [poison-message, retry]
   art:
     kind: flow
@@ -579,6 +603,7 @@ words:
   scenario: One malformed event makes the worker crash. The worker restarts, picks up the same event, crashes again, and nothing behind it gets processed.
   long: A bad input that always breaks the processor, so it keeps getting retried and blocks everything queued behind it.
   prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the dead-letter queue (DLQ) and continue."'
+  aka: ["poison pill"]
   related: [dead-letter-queue, let-it-crash]
   art:
     kind: timeline
@@ -591,10 +616,12 @@ words:
 
 - id: idempotency-key
   term: idempotency key
-  def: A unique id sent with a request so that if it's retried, the server recognises it and doesn't do the work twice.
+  def: A unique id sent with a request so that if it's retried, the server recognizes it and doesn't do the work twice.
   scenario: The pay button's request times out and the app retries. The server sees the same key and returns the first result instead of charging again.
   long: Attach a unique id to each operation so a repeat of the same request is detected and treated as the same, not a new one.
   prompt: '"Require an Idempotency-Key header on POST /payments and return the stored response on repeats."'
+  details: ["<b>How long to remember a key,</b> and what to do if the same key comes with other data."]
+  catch: "The key has to be made before the first try. A new key for each try protects nothing."
   related: [retry, compensating-action]
   art:
     kind: flow
@@ -617,6 +644,8 @@ words:
   scenario: The trip booking reserved a flight and a hotel, then the car rental failed, so the system cancels the hotel and refunds the flight.
   long: Since we can't roll back things that already happened in other systems, run explicit undo steps for them when something later fails.
   prompt: '"Add a compensating action for each step of the booking saga so a failure cancels what''s already done."'
+  catch: "Some things can't be undone, such as a sent email. You can only send a second one."
+  aka: ["compensating transaction"]
   related: [idempotency-key, retry]
   source: Garcia-Molina and Salem, Sagas (1987).
   art:
@@ -630,10 +659,12 @@ words:
 
 - id: chaos-engineering
   term: chaos engineering
-  def: Deliberately injecting failures into a system to check that it copes the way you expect.
+  def: Deliberately injecting failures into a system to check that it holds up the way you expect.
   scenario: In a controlled experiment, the team kills a random server every hour and watches whether users notice anything.
   long: Break things on purpose, in a controlled way, so we find the weak spots before a real outage does.
   prompt: '"Write a chaos experiment that kills one cache node and verifies the error rate stays under 0.1%."'
+  details: ["<b>When to stop the experiment,</b> and how."]
+  catch: "It is only useful if you know what normal looks like and can fix what you find."
   story:
     kind: origin
     text: 'An early example is Netflix''s Chaos Monkey, named after the idea of "unleashing a wild monkey with a weapon in your data center". Netflix ran it in the middle of a business day, with engineers standing by. Chaos Gorilla simulated the loss of a whole Amazon zone.'
@@ -659,11 +690,12 @@ words:
 
 - id: game-day
   term: game day
-  def: A scheduled exercise where a team simulates an outage on purpose to practise their response.
-  scenario: Tuesday at 2 pm the team turns off the primary database in staging and practises the recovery steps while a facilitator times them.
+  def: A scheduled exercise where a team simulates an outage on purpose to practice their response.
+  scenario: Tuesday at 2 p.m. the team turns off the primary database in staging and practices the recovery steps while a facilitator times them.
   long: Pick a time, break something on purpose together, and rehearse how we detect it and recover, so the real thing isn't the first time.
   prompt: '"Draft a game day plan for losing the message broker: scenario, steps, roles, and success criteria."'
   contrast: "<b>vs chaos engineering:</b> chaos engineering is the ongoing practice (often automated). A game day is one planned, people-driven drill."
+  catch: "If everyone knows exactly what will break, you test the plan, not the people or the alarms."
   related: [chaos-engineering, failover]
   art:
     kind: scene
@@ -685,6 +717,7 @@ words:
   scenario: The new recommendations widget starts erroring after launch. Someone flips a toggle in the admin panel and it disappears within seconds.
   long: Give us a way to switch this feature off right away in production if it misbehaves, without shipping new code.
   prompt: '"Put the new checkout flow behind a kill switch we can flip from the config service."'
+  catch: "It only helps if someone has tried it lately and knows where it is."
   related: [graceful-degradation, fallback]
   art:
     kind: scene
@@ -702,9 +735,10 @@ words:
 - id: crash-only-software
   term: crash-only software
   def: Software built so that crashing is the only way it stops and starting is always a recovery, with no separate clean-shutdown path.
-  scenario: The service never relies on a graceful shutdown. Kill it at any moment and on restart it replays its log and carries on safely.
+  scenario: The service never relies on a graceful shutdown. Kill it at any moment and on restart it replays its log and safely picks up where it left off.
   long: Design it so pulling the plug at any time is safe and startup always knows how to recover, instead of trusting a special shutdown routine.
   prompt: '"Make the worker crash-safe: write state atomically so killing it mid-job and restarting never corrupts data."'
+  catch: "Everything has to be safe to interrupt at any moment, which is hard to add afterward."
   related: [let-it-crash, fail-fast]
   source: Candea and Fox, Crash-Only Software (2003).
   art:
@@ -727,6 +761,7 @@ words:
   scenario: A worker hits an unexpected state. It doesn't try to patch things up; it dies, and its supervisor immediately starts a fresh one.
   long: Instead of handling every possible weird error inside the worker, let it die and have something above it restart it from a known good state.
   prompt: '"Use a supervisor that restarts crashed workers, up to 5 times a minute, instead of catching every exception inside them."'
+  catch: "An error that comes back every time gives you an endless loop of restarts."
   related: [crash-only-software, liveness-probe, poison-message]
   source: Erlang/OTP philosophy (Joe Armstrong).
   art:

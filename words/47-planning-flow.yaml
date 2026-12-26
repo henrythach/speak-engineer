@@ -8,6 +8,7 @@ words:
   long: Say which clock you mean, from when they asked or from when we picked it up, because most of the wait can be before we start.
   prompt: '"From the ticket history, chart lead time and cycle time per week, and tell me how much of the lead time is just waiting to be picked up."'
   contrast: "Teams define both differently. For code, <b>lead time for changes</b> starts at the commit and ends in production."
+  catch: "People use these words in different ways, so agree on when each clock starts."
   related: [wip-limit, littles-law, theory-of-constraints, latency]
   source: "Definitions vary between teams and tools, so agree on the start and end points first"
   art:
@@ -37,6 +38,7 @@ words:
   scenario: Three tickets are already in progress and three is the cap. Noor is free, so they help finish one instead of opening a fourth.
   long: Only this many things may be open at the same time; if we're at the maximum, help finish one first.
   prompt: '"Set a WIP limit of two open pull requests. If two are waiting for review, stop and tell me instead of starting a third."'
+  catch: "It works best when \"I can't start something new\" really means \"whom can I help?\"."
   related: [kanban, littles-law, context-switching, swarming]
   art:
     kind: scene
@@ -68,8 +70,10 @@ words:
   def: Moving between tasks, and the time it costs each time to get back into the one you left.
   scenario: She fixes a bug, answers a review, goes back to the bug, joins a call, and goes back to the bug again. Each time she has to find her place.
   long: Every jump between tasks costs time to pick up the thread again, so do one, then the other.
-  prompt: '"Group these tickets by the part of the code they touch, so I can do each group in one go with less context switching."'
+  prompt: '"Group these tickets by the part of the code they touch, so I can do each group in one sitting with less context switching."'
   contrast: "<b>vs attention residue:</b> residue is the last task staying on your mind. In an operating system, a context switch is the processor changing threads."
+  catch: "Never switching isn't the goal either. Someone may be waiting for your two-minute answer."
+  aka: ["task switching"]
   related: [attention-residue, wip-limit, makers-schedule, flow-state]
   source: "Lab studies find a cost at every switch (Rubinstein, Meyer, and Evans, 2001); popular figures such as 40% of your day are rough"
   art:
@@ -104,6 +108,7 @@ words:
   scenario: On day one the honest answer is "somewhere between 2.5 and 40 weeks." Once the scope and the design are settled, it is "8 to 12."
   long: It's too early for one number. Here is a wide range now, and it will shrink as we settle the open questions.
   prompt: '"We''re at the wide end of the cone of uncertainty, so give me a range, not a date, and list the questions that would narrow it most."'
+  catch: "Give a new estimate at each milestone, or people will keep quoting the first rough one."
   related: [three-point-estimate, known-unknowns, planning-fallacy, spike]
   source: "Barry Boehm (1981), named by Steve McConnell (1997). The exact shape is disputed: Boehm's first ranges were his own judgment (Laurent Bossavit, The Leprechauns of Software Engineering)"
   art:
@@ -134,6 +139,7 @@ words:
   scenario: '"If all goes well, 2 days. Most likely 4. If the old API fights back, 12." The plan says 5, and everyone can see the risk.'
   long: Tell me how long it takes if it goes well, if it goes as usual, and if it goes badly, not just one number.
   prompt: '"Give me a three-point estimate for each task, say what would cause the worst case, and combine them into a weighted average."'
+  catch: "The worst case that people think of is nearly always too kind."
   related: [cone-of-uncertainty, planning-fallacy, expected-value, reference-class-forecasting]
   source: "The 1-4-1 weighting comes from PERT, a project planning method"
   art:
@@ -161,6 +167,7 @@ words:
   scenario: The launch is running two weeks late, so three engineers are moved over to help. The people who know the code now spend their days explaining it.
   long: More people won't save this date; those who know the work would have to stop and teach, so cut the scope instead.
   prompt: '"We''re late and someone suggests four more engineers. Explain Brooks''s law in two sentences, and list what we could cut instead."'
+  catch: "It works best as a reason to add people early, and to give them a clear part of their own."
   related: [cost-of-delay, onboarding, amdahls-law, diminishing-returns]
   source: "Fred Brooks, The Mythical Man-Month (1975), who called it an oversimplification himself"
   art:
@@ -199,6 +206,7 @@ words:
   long: Don't plan every hour; keep some room free, or the first surprise makes everything late.
   prompt: '"Plan the next two weeks with 20% slack, and don''t give that time to any task. It''s for surprises."'
   contrast: "<b>vs headroom:</b> headroom is the spare capacity of a machine. Slack is mostly said about people's time, or about a task that can start late without delaying the project."
+  catch: "It works best when it is in the plan for everyone to see, so nobody fills it up."
   related: [capacity-planning, utilization-knee, margin-of-safety, critical-path]
   source: Tom DeMarco, Slack (2001)
   art:
@@ -243,6 +251,7 @@ words:
   scenario: The weekly report says "on track" for two months. The week before launch, it turns out that the payments part was never started.
   long: The report says all is well, but the people doing the work know it isn't; ask what is really going on underneath.
   prompt: '"Look for watermelon status in this report: compare each green item with its open tickets and tell me which ones are really red."'
+  catch: "It helps to thank people for saying \"red\", because that is what makes it safe."
   related: [vanity-metric, psychological-safety, go-and-see, hedging]
   art:
     kind: scene
@@ -264,6 +273,8 @@ words:
   scenario: Your day goes to pings that can't wait. The backup test, which could save the company, has no deadline, so it never happens.
   long: Sort these by "does it matter" and "is it pressing" separately, and set aside time for what matters but isn't shouting.
   prompt: '"Sort my open tasks into an Eisenhower matrix, and suggest a time this week for each one that is important but not urgent."'
+  catch: "It works best when you agree with your manager or your team on what counts as important."
+  aka: ["Eisenhower box"]
   related: [cost-of-delay, moscow-prioritization, deep-work-vs-shallow-work, rice-scoring]
   source: "Named after a 1954 speech by Dwight Eisenhower, who was quoting someone else; the grid was made popular by Stephen Covey"
   art:
@@ -294,9 +305,10 @@ words:
   scenario: The support team has room for three open tickets. As soon as one is solved, someone pulls the next from the list. Nobody plans the week ahead.
   long: Take the next task only when there's room for it, and keep the work flowing instead of planning it in batches.
   prompt: '"Set up a kanban board for support with to do, doing, and done, and at most three tickets in doing."'
+  catch: "It works best when the team talks about the cap whenever a column is full, instead of quietly going over it."
   choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
   related: [scrum, wip-limit, bottleneck, littles-law]
-  alt: 'A board with three columns: to do, doing with room for three, and done. Doing has one free place, and the next task moves into it.'
+  alt: 'A board with three columns: to do, doing with room for three, and done. Doing has one open spot, and the next task moves into it.'
   art:
     kind: scene
     h: 186
@@ -316,9 +328,9 @@ words:
     - {p: box, x: 240, y: 40, w: 80, h: 20, fill: muted, stroke: muted}
     - {p: box, x: 240, y: 67, w: 80, h: 20, fill: muted, stroke: muted}
     - {p: box, x: 240, y: 94, w: 80, h: 20, fill: muted, stroke: muted}
-    - {p: box, x: 130, y: 94, w: 80, h: 20, fill: none, stroke: accent, dashed: true, label: free, size: 10}
+    - {p: box, x: 130, y: 94, w: 80, h: 20, fill: none, stroke: accent, dashed: true, label: open, size: 10}
     - {p: path, d: M102 50 C120 50 104 104 126 104, tone: accent, head: true}
-    - {p: text, x: 170, y: 175, label: 'one place is free, so the next task moves in', tone: accent, size: 11.5, anchor: middle, weight: 700}
+    - {p: text, x: 170, y: 175, label: 'one spot is open, so the next task moves in', tone: accent, size: 11.5, anchor: middle, weight: 700}
 
 - id: scrum
   term: scrum
@@ -326,6 +338,7 @@ words:
   scenario: Every other Monday the team picks what it will finish in the next two weeks. On the last Friday it shows the result, talks about how it went, and starts over.
   long: Plan a batch of work for a fixed period, show what came out of it at the end, learn from it, and do it again.
   prompt: '"We use scrum with two-week sprints. Split this project so that every sprint ends with something we can show."'
+  catch: "It works best when what you learn in one sprint really changes how you do the next one."
   choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
   related: [kanban, story-points-and-velocity, burndown-chart, product-backlog]
   source: Schwaber and Sutherland, The Scrum Guide, 2020
@@ -371,6 +384,7 @@ words:
   long: Find the one step that holds everything back, get the most out of it, then look for the next one.
   prompt: '"Use the theory of constraints on our release process: find the step that limits it, and ignore improvements anywhere else for now."'
   contrast: "<b>vs bottleneck:</b> a bottleneck is the slow step. The theory is what to do about it, again and again."
+  catch: "Once you fix that one, it moves, so you have to look again."
   related: [bottleneck, amdahls-law, littles-law, throughput]
   source: Eliyahu Goldratt, The Goal (1984)
   art:
@@ -401,6 +415,7 @@ words:
   long: Compare tasks by size instead of guessing hours, and use what you really finished lately to say when the rest will be done.
   prompt: '"Use our velocity over the last three sprints to say how many sprints the remaining 60 story points will take. Give a range."'
   contrast: "Points are each team's own scale, so comparing two teams' velocity says nothing."
+  catch: "They only mean something inside one team, so never compare two teams with them."
   related: [scrum, burndown-chart, three-point-estimate, goodharts-law]
   source: "Ron Jeffries, who may have invented story points, later wrote that he regrets how they are used (2019)"
   art:
@@ -427,6 +442,7 @@ words:
   scenario: The report needs two days. It gets a week, so it also gets a new chart, a second draft, and a long talk about the title.
   long: If you give it a week it will take a week, so give it the time it needs and no more.
   prompt: '"Parkinson''s law applies here: what does this look like if we only give it two days, and what would we leave out?"'
+  catch: "It works best for small tasks. Make every deadline too short, and people stop believing them."
   story:
     kind: fact
     text: 'Parkinson''s 1955 essay joked with navy numbers. He wrote that between 1914 and 1928, Britain''s navy shrank by two-thirds in ships, while its Admiralty officials grew from 2,000 to 3,569. The result, critics said, was "a magnificent Navy on land".'
@@ -456,10 +472,11 @@ words:
 
 - id: capacity-planning
   term: capacity planning
-  def: Working out how much you will need later, in machines or in people, and adding it before you run out.
+  def: Figuring out how much you will need later, in machines or in people, and adding it before you run out.
   scenario: Traffic grows every month and the database will be full by October. A bigger one takes two months to set up, so the order goes out in July.
   long: Look at how fast we're growing, when we'd run out, and how long it takes to add more, then start early enough.
   prompt: '"Do some capacity planning for the database: at the current growth, when do we hit 80% of storage, and by when must we order more?"'
+  catch: "Growth is hardly ever a straight line, so look again every few months."
   related: [slack, autoscaling, utilization-knee, back-of-the-envelope-estimate]
   art:
     kind: scene
@@ -490,6 +507,7 @@ words:
   long: Show me day by day how much is left, and whether that will reach zero by the end.
   prompt: '"Draw a burndown chart for this sprint from the ticket history, and tell me if we''re ahead of or behind the ideal line."'
   contrast: "A <b>burnup chart</b> draws finished work and total scope as two lines, so added scope shows."
+  catch: "If work gets added halfway, it looks as if nobody did anything."
   related: [story-points-and-velocity, scrum, scope-creep, leading-vs-lagging-indicator]
   source: Credited to Ken Schwaber (2000)
   art:
@@ -521,6 +539,7 @@ words:
   long: Show me which tasks push the end date back if they run late, and which ones have some room.
   prompt: '"List the tasks with their dependencies, mark the critical path, and tell me how much slack the other tasks have."'
   contrast: "<b>vs bottleneck:</b> a bottleneck is the step that limits how much gets through. This is the chain of tasks that sets the end date."
+  catch: "When something else runs late, another chain can become the longest."
   related: [slack, bottleneck, topological-sort, theory-of-constraints]
   source: Critical path method, James Kelley and Morgan Walker, late 1950s
   art:
@@ -553,6 +572,7 @@ words:
   long: We're being asked to work nights and weekends for a date that nobody here believes, and it can't go on like this.
   prompt: '"This plan is turning into a death march. What can we cut, or move past launch, so that eight weeks at normal hours is enough?"'
   contrast: "<b>vs crunch:</b> crunch is a short burst of long hours. Here the overwork is the whole plan."
+  catch: "It helps to say it early and with numbers, together with what could be cut."
   related: [sustainable-pace, burnout, planning-fallacy, brookss-law]
   source: Edward Yourdon, Death March (1997)
   art:
@@ -589,6 +609,7 @@ words:
   long: Everyone stop starting new things and work on this one ticket together until it's done.
   prompt: '"Let''s swarm on the payment bug: one person reproduces it, one reads the logs, one writes the test, one prepares the fix."'
   contrast: "<b>vs pair programming:</b> that is two people on the same code. Here the whole team takes one item, often splitting its parts."
+  catch: "It works best with three or four people. After that, they wait for each other."
   related: [wip-limit, pair-programming, incident, context-switching]
   art:
     kind: scene
@@ -628,6 +649,7 @@ words:
   scenario: A new hire sees wrong totals in the test orders. They press the team's stop button, releases pause, and two people come over to look.
   long: Give everybody a way, and permission, to stop the work the moment they see something wrong, without asking a manager first.
   prompt: '"Add an andon cord to the release pipeline: one command anyone on the team can run to pause all deploys and page the owner."'
+  catch: "It works best when the first person who pulls it gets thanked, even if it turns out to be nothing."
   related: [fail-fast, circuit-breaker, psychological-safety, incident]
   source: From lean manufacturing. Andon is Japanese for a paper lantern, and now for the signal light
   art:
@@ -661,6 +683,8 @@ words:
   scenario: The dashboard says the returns screen works. An hour beside the support desk shows everyone clicking refresh twice, because a note on the monitor tells them to.
   long: Don't rely on the numbers alone. Sit with the people who use it, watch them do it, and ask why.
   prompt: '"Before we redesign the returns tool, let''s go and see. I''ll spend a morning at the support desk and write down every workaround."'
+  catch: "It works best when people know that you came to learn, not to check on them."
+  aka: ["gemba walk", "genchi genbutsu"]
   related: [usability-test, user-interview, dogfooding, root-cause]
   source: Lean practice. Gemba is Japanese for "the actual place"
   art:
@@ -692,6 +716,7 @@ words:
   scenario: Monday brings 30 new bug reports. Two people spend 20 minutes giving each one a label, now, later, or won't fix, and an owner. Nobody opens an editor yet.
   long: Go through the new reports, decide for each how bad it is and who takes it, and don't start solving any of them until all are sorted.
   prompt: '"Triage the open issues: label each by severity, flag duplicates, and list the three I should look at today."'
+  catch: "It works best at a fixed time, with one person who decides, so no problem waits for a long discussion."
   related: [severity-levels, incident, product-backlog, eisenhower-matrix]
   source: From medicine, where it means sorting the injured by who needs care first
   alt: A list of four new reports, each getting a tag such as now, this week, later, or duplicate
@@ -712,4 +737,4 @@ words:
       - {p: chip, x: 222, y: 71, w: 92, h: 24, fill: amber, stroke: amber, label: this week, step: 2}
       - {p: chip, x: 222, y: 105, w: 92, h: 24, stroke: muted, label: later, step: 3}
       - {p: chip, x: 222, y: 139, w: 92, h: 24, fill: muted, stroke: muted, label: close it, step: 4}
-      - {p: text, x: 170, y: 194, label: "sort them all first, fix afterwards", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 194, label: "sort them all first, fix afterward", tone: accent, size: 11, anchor: middle}

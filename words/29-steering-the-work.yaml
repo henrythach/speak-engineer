@@ -7,6 +7,7 @@ words:
   scenario: You ask for a fix to the login form's validation and say up front that the signup form and the password reset page are not part of this task.
   long: Here's exactly what I want you to touch, and here's the stuff nearby that you should NOT touch even if it looks related.
   prompt: '"In scope: the login form validation. Out of scope: signup, password reset, and any styling."'
+  catch: "Work often shows up that belongs to neither. Say who decides then."
   related: [non-goal, scope-creep, scope-ambiguity]
   art:
     kind: scene
@@ -30,6 +31,7 @@ words:
   long: A list of good ideas that we are consciously not doing this time, written down so they don't sneak in or get mistaken for missing work.
   prompt: '"Non-goals for this change: no performance work and no API changes. Just make the export correct."'
   contrast: "<b>vs out of scope:</b> out of scope draws a line around the code you may touch. A <b>non-goal</b> names an outcome you are not chasing, even if it's tempting and nearby."
+  catch: "It only helps if someone could really have thought that it was a goal."
   related: [in-scope-vs-out-of-scope, yagni, gold-plating]
   art:
     kind: scene
@@ -53,6 +55,7 @@ words:
   long: These are the rules the answer has to live within; a solution that breaks any of them is wrong even if it works.
   prompt: '"Constraints: no new dependencies, keep the public API unchanged, and stay under 50 ms per call."'
   contrast: "<b>vs preference:</b> a <b>constraint</b> is non-negotiable; breaking it makes the solution wrong. A preference is a tie-breaker you can trade away."
+  catch: "Some are habits that nobody has questioned in years. Ask where each one comes from."
   related: [invariant, trade-off, acceptance-criteria]
   art:
     kind: scene
@@ -74,6 +77,7 @@ words:
   long: Write down, before starting, the concrete conditions I'll check to say yes, this is done and correct.
   prompt: '"Acceptance criteria: empty cart shows a message, totals round to cents, and the checkout button is disabled while saving."'
   contrast: "<b>vs acceptance test:</b> <b>acceptance criteria</b> are the conditions written in words. An acceptance test is the automated check that proves one of them."
+  catch: "They say what to check, not whether it is a good idea."
   related: [definition-of-done, acceptance-test, given-when-then]
   art:
     kind: scene
@@ -95,6 +99,7 @@ words:
   long: The standard bar every task has to clear, not just "the code works on my machine", such as tested, reviewed, documented, and shipped.
   prompt: '"Definition of done: tests pass, lint is clean, the README is updated, and you''ve run it end to end once."'
   contrast: "<b>vs acceptance criteria:</b> acceptance criteria are specific to one task (what this feature must do). The <b>definition of done</b> applies to every task (the quality bar for all work)."
+  catch: "It works best when it is short enough that the team really checks every line."
   source: Scrum Guide
   related: [acceptance-criteria, stop-condition, sanity-check]
   art:
@@ -121,6 +126,7 @@ words:
   long: Change only what you must to fix this; no drive-by cleanup, reformatting, or renaming, so the change is easy to review and safe to ship.
   prompt: '"Fix the off-by-one with the minimal diff. Don''t reformat or rename anything else in the file."'
   contrast: "<b>vs boy scout rule:</b> the boy scout rule invites small cleanups as you pass. A <b>minimal diff</b> forbids them for this change, usually because it must be easy to review or backport."
+  catch: "If you always make the smallest change, the mess around it never gets better, so plan the cleanup separately."
   related: [small-prs, boy-scout-rule, blast-radius]
   art:
     kind: code
@@ -151,6 +157,7 @@ words:
   long: Spend a fixed small amount of time poking at the unknown just to learn whether and how it can work, then report back; don't build the real thing yet.
   prompt: '"Do a two-hour spike: can we stream the upload straight to storage? Report findings, don''t open a PR."'
   contrast: "<b>vs prototype:</b> a <b>spike</b> answers a technical question (can this work?). A prototype answers a product question (is this what we want?). Both are usually thrown away."
+  catch: "If it works, someone will want to ship it. Agree beforehand that it goes in the trash."
   source: Extreme Programming (Kent Beck, Ward Cunningham)
   related: [timebox, throwaway-prototype, tracer-bullet]
   art:
@@ -173,6 +180,7 @@ words:
   long: Get one real request working all the way through the system first, then flesh it out, instead of finishing each layer separately and hoping they connect.
   prompt: '"Start with a tracer bullet: one form field saved through the API to the database and read back. Production-quality, but only that."'
   contrast: "<b>vs spike / prototype:</b> those are thrown away. A <b>tracer bullet</b> is production code that stays; it's just thin."
+  catch: "The first thing you can show looks very small for the time it took."
   source: The Pragmatic Programmer (Hunt and Thomas)
   related: [walking-skeleton, vertical-slice, spike]
   art:
@@ -199,6 +207,7 @@ words:
   long: Set up the bare bones of the entire thing, from build to deploy to running in an environment, so every later feature just adds meat to working bones.
   prompt: '"Set up a walking skeleton first: repo, CI, deploy to staging, one health endpoint. No features yet."'
   contrast: "<b>vs tracer bullet:</b> a <b>walking skeleton</b> wires the whole delivery chain (build, deploy, run). A tracer bullet wires one feature through the code layers. They often start together."
+  catch: "There is little to show at first, so tell people early what it proves."
   source: Alistair Cockburn
   related: [tracer-bullet, vertical-slice, continuous-integration]
   art:
@@ -224,6 +233,7 @@ words:
   scenario: Instead of building the entire database schema, then the entire API, then the entire UI, you ship "rename a project" fully working first.
   long: Cut the work so each piece is a thin but complete feature a user could actually use, top to bottom, instead of finishing horizontal layers that do nothing alone.
   prompt: '"Split the work into vertical slices. First slice: create and list projects, UI to database."'
+  catch: "The first one is by far the most work, because all the layers have to be there."
   related: [tracer-bullet, walking-skeleton, small-prs]
   art:
     kind: scene
@@ -245,7 +255,8 @@ words:
   scenario: You hack a clickable fake of the new dashboard with hard-coded data in an afternoon to show stakeholders, then rebuild it properly once they agree.
   long: Build it fast and dirty just to see or show the idea; no tests, no error handling, and we promise to delete it instead of shipping it.
   prompt: '"This is a throwaway prototype: hard-code the data, skip tests and error handling, put it in a scratch folder."'
-  contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimises for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
+  contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimizes for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
+  catch: "People who see it think that it is nearly done, so make it look rough."
   related: [spike, tracer-bullet, technical-debt]
   art:
     kind: scene
@@ -254,7 +265,7 @@ words:
     els:
       - {p: arrow, x: 186, y: 76, x2: 236, y2: 76, tone: muted, dashed: true}
       - {p: box, x: 244, y: 40, w: 74, h: 74, fill: red, stroke: red, dashed: true}
-      - {p: text, x: 281, y: 32, label: bin, tone: red, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 281, y: 32, label: trash, tone: red, size: 12, anchor: middle, weight: 700}
       - {p: text, x: 281, y: 132, label: never shipped, tone: red, size: 10, anchor: middle}
       - {p: box, x: 24, y: 20, w: 150, h: 110, fill: none, stroke: muted, dashed: true}
       - {p: text, x: 99, y: 78, label: "prototype", tone: muted, size: 11, anchor: middle}
@@ -265,8 +276,10 @@ words:
   term: timebox
   def: A fixed amount of time given to a task, after which you stop and decide what to do next no matter how far you got.
   scenario: '"Give the flaky test 45 minutes. If it''s not fixed by then, quarantine it and write up what you found."'
-  long: Spend at most this much time on it; when the time is up, stop and report back instead of quietly carrying on.
-  prompt: '"Timebox this to 30 minutes. If the root cause isn''t clear by then, stop and summarise what you''ve ruled out."'
+  long: Spend at most this much time on it; when the time is up, stop and report back instead of quietly continuing.
+  prompt: '"Timebox this to 30 minutes. If the root cause isn''t clear by then, stop and summarize what you''ve ruled out."'
+  details: ["<b>What you want to have at the end,</b> even if there is no answer."]
+  catch: "It works best when stopping is really allowed."
   related: [spike, stop-condition, rabbit-hole]
   art:
     kind: timeline
@@ -284,6 +297,7 @@ words:
   long: The work keeps getting bigger with extra asks bolted on after we started, so it never finishes and nobody agreed to the new size.
   prompt: '"That''s scope creep. Note it as a follow-up ticket and finish the CSV export as specified."'
   contrast: "<b>vs gold plating:</b> <b>scope creep</b> usually comes from outside (new asks). Gold plating comes from the builder adding extras nobody asked for."
+  catch: "Sometimes the extra thing is exactly what was missing, so write it down before you say no."
   related: [gold-plating, in-scope-vs-out-of-scope, non-goal]
   art:
     kind: chart
@@ -304,6 +318,7 @@ words:
   long: Doing more than the task needs (extra features, extra polish) on your own initiative, which adds review effort and risk for no agreed value.
   prompt: '"No gold plating: fix the date bug only. Suggest any extras in your summary instead of building them."'
   contrast: "<b>vs scope creep:</b> <b>gold plating</b> is self-inflicted extra work. Scope creep is extra work that gets requested after the start."
+  catch: "What looks like an extra can be care, such as a good error message. Ask before you cut it."
   related: [scope-creep, yagni, minimal-diff]
   art:
     kind: scene
@@ -324,6 +339,7 @@ words:
   long: I went to do X, but first needed Y, which needed Z, and now I'm several steps removed from X doing something that barely relates to it.
   prompt: '"If fixing this turns into yak shaving (upgrading toolchains, etc.), stop and tell me before going down that chain."'
   contrast: "<b>vs rabbit hole:</b> <b>yak shaving</b> is a chain of necessary prerequisites. A rabbit hole is going deeper into something interesting but not needed."
+  catch: "Now and then the yak does need a shave. If you hit the same thing every week, fix it."
   story:
     kind: origin
     text: 'A February 2000 email at MIT''s AI Lab credits Carlin Vieri with inventing the term, and admits that it "has not caught on within the lab". It defines it as work linked to your real task by "a chain of twelve causal relations".'
@@ -354,6 +370,8 @@ words:
   scenario: The design review spends 40 minutes on the name of a config key and two minutes on the data migration that could lose customer records.
   long: We're arguing about the small, easy stuff because everyone has an opinion on it, and skipping the big risky thing that actually matters.
   prompt: '"Don''t bikeshed the naming; pick something reasonable. Spend your review on the migration''s failure cases."'
+  catch: "It helps to say it about the topic, not about the people. They do want to help."
+  aka: ["law of triviality"]
   story:
     kind: origin
     text: 'In the 1957 book <i>Parkinson''s Law</i>, a committee spends two and a half minutes on a $10,000,000 atomic reactor. Then it debates a $2,350 bicycle shed for 45 minutes, to save perhaps $300. Next on the list is coffee, at $4.75 a month.'
@@ -376,6 +394,7 @@ words:
   scenario: While fixing a slow page you start reading how the database's query planner works internally, and two hours later the page is still slow.
   long: Something fascinating but off-task that eats time the more you dig, and that you didn't actually need to understand to finish.
   prompt: '"Avoid rabbit holes: if the root cause is inside the library, note it and work around it rather than investigating its internals."'
+  catch: "You only see afterward which one was a waste, so set a time to look up."
   related: [yak-shaving, timebox, spike]
   art:
     kind: scene
@@ -392,11 +411,12 @@ words:
 
 - id: stub-it-out
   term: stub it out (placeholder)
-  def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behaviour, so the rest can proceed.
+  def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behavior, so the rest can proceed.
   scenario: The payment provider isn't chosen yet, so the checkout calls a chargeCard function that just returns "success" and is clearly marked as a placeholder.
   long: Put in a fake version that has the right name, inputs, and outputs but doesn't really do the work yet, so everything around it can be built and tested.
   prompt: '"Stub out the email sender: same interface, log the message instead of sending, and mark it with a TODO."'
   contrast: "<b>vs stub (test double):</b> a test stub replaces something only inside tests. <b>Stubbing it out</b> means shipping a temporary placeholder in the real code until the real part exists."
+  catch: "It looks finished to anyone who only sees the outside."
   related: [stub, todo-marker, walking-skeleton]
   art:
     kind: flow
@@ -416,9 +436,10 @@ words:
 - id: todo-marker
   term: TODO marker
   def: A standard searchable comment (TODO, FIXME) that flags known unfinished work right where it lives in the code.
-  scenario: 'The agent leaves "TODO: handle currencies other than EUR" above the conversion function, so anyone searching for TODO finds the gap.'
+  scenario: 'The agent leaves "TODO: handle currencies other than USD" above the conversion function, so anyone searching for TODO finds the gap.'
   long: Put a consistent, greppable comment at the exact spot that's incomplete, saying what's missing, so it isn't forgotten.
   prompt: '"Where you take a shortcut, leave a TODO with a one-line reason. List all TODOs you added in your summary."'
+  catch: "Without a name or a ticket, it will still be there in five years."
   related: [stub-it-out, technical-debt, stated-assumption]
   art:
     kind: code
@@ -426,7 +447,7 @@ words:
       - title: converter
         lines:
           - {w: .5}
-          - {w: .45, hl: accent, tone: accent, label: "TODO: non-EUR currencies", label_tone: accent, anim: {preset: blink}}
+          - {w: .45, hl: accent, tone: accent, label: "TODO: non-USD currencies", label_tone: accent, anim: {preset: blink}}
           - {w: .6, i: 1}
           - {w: .45, i: 1}
           - {w: .3}
@@ -437,6 +458,7 @@ words:
   scenario: The project handles errors with Result objects and names files in kebab-case. A new module that throws exceptions and uses camelCase files would stand out and confuse readers.
   long: Look at how this repo already does things (naming, error handling, folder layout, test style) and do it the same way, not your own way.
   prompt: '"Match existing conventions: follow how orders/ handles errors and tests. Don''t introduce new patterns."'
+  catch: "If the habit itself is bad, you spread it. Change that everywhere, in a separate step."
   related: [reference-implementation, consistent-terminology, principle-of-least-surprise]
   art:
     kind: scene
@@ -460,6 +482,7 @@ words:
   long: Here's one we already did right; make the new one look and behave like it.
   prompt: '"Use src/invoices as the reference implementation for the new shipments module."'
   contrast: "<b>vs worked example:</b> a <b>reference implementation</b> is real code in the repo to imitate. A worked example is a sample input and output written into the request."
+  catch: "Whatever is wrong in the example gets copied as well."
   related: [match-existing-conventions, worked-example, characterization-test]
   art:
     kind: flow
@@ -479,6 +502,7 @@ words:
   scenario: 'Instead of "format names nicely", you write: "anna-lena o''brien" becomes "Anna-Lena O''Brien", and "VAN DER BERG" becomes "van der Berg".'
   long: Rather than describing the rule in the abstract, show one or two real cases with what should come out, so there's no doubt.
   prompt: '"Worked example: input 1234.5 in de-DE should render as 1.234,50 €. Make all three locales match their examples."'
+  catch: "One example can be read in more than one way. Two that differ make the rule clear."
   related: [reference-implementation, edge-case, counterexample]
   art:
     kind: flow
@@ -499,6 +523,7 @@ words:
   scenario: '"Keep fixing failing tests until the suite is green, or until you hit one that needs a schema change; then stop and ask."'
   long: Tell me exactly when to stop, both what success looks like and which situations mean "pause and come back to me" instead of pushing on.
   prompt: '"Stop when all checkout tests pass, or after three failed approaches, whichever comes first."'
+  catch: "\"All tests pass\" can also be reached by deleting a test, so say what isn't allowed."
   related: [definition-of-done, timebox, ask-before]
   art:
     kind: timeline
@@ -517,6 +542,7 @@ words:
   long: Do this part, then stop and let me look before you go on, so a wrong turn is caught early instead of after everything is built on it.
   prompt: '"Checkpoint after the plan and after the migration: show me each before you continue."'
   contrast: "<b>vs stop condition:</b> a <b>checkpoint</b> pauses and then continues after review. A stop condition ends the work."
+  catch: "The work stands still until you look, so choose only a few."
   related: [plan-first, ask-before, stop-condition]
   art:
     kind: timeline
@@ -532,6 +558,7 @@ words:
   scenario: An agent may edit code freely, but must ask before deleting files, changing the database schema, or adding a dependency.
   long: You can decide most things yourself, but for these specific risky or hard-to-undo actions, check with me first.
   prompt: '"Ask before deleting files, running migrations, or anything that touches production."'
+  catch: "It works best when the list is short, so every question gets a real look."
   related: [one-way-vs-two-way-door, checkpoint, blast-radius]
   art:
     kind: flow
@@ -554,6 +581,7 @@ words:
   long: Where you had to guess, say what you guessed, so if it's wrong I can catch it now instead of finding out later.
   prompt: '"Where the spec is unclear, pick a sensible default and list each assumption at the top of your reply."'
   contrast: "<b>vs open question:</b> a <b>stated assumption</b> keeps the work moving and asks to be corrected. An open question stops and waits for an answer."
+  catch: "A list of twenty won't be read. Put the ones that change the result on top."
   related: [open-question, scope-ambiguity, todo-marker]
   art:
     kind: scene
@@ -575,6 +603,7 @@ words:
   scenario: 'The plan ends with "Open questions: should deleted users'' comments stay visible? Who can undo an archive?"'
   long: Here's what I can't decide myself and need an answer on before (or while) I build this.
   prompt: '"Before writing code, list any open questions about the refund rules. Don''t guess on money."'
+  details: ["<b>Who has to answer it, and by when.</b>"]
   related: [stated-assumption, ask-before, plan-first]
   art:
     kind: scene
@@ -588,9 +617,10 @@ words:
 - id: sanity-check
   term: sanity check
   def: A quick, rough test that a result is plausible before trusting it or doing anything more careful.
-  scenario: The report says revenue grew 4,000% overnight. Before anything else, you check whether it's counting cents as euros.
+  scenario: The report says revenue grew 4,000% overnight. Before anything else, you check whether it's counting cents as dollars.
   long: Do a fast "does this even make sense?" check, like an order of magnitude, a count, or one known case, before going further.
   prompt: '"After the migration, sanity check it: row counts should match and the five newest orders should look the same."'
+  catch: "It catches what is clearly wrong. A number that is 5% off slips through."
   related: [smoke-test, counterexample, definition-of-done]
   art:
     kind: chart
@@ -610,6 +640,7 @@ words:
   scenario: Before deleting 20,000 old accounts, the script prints the list it would delete and the total, and only runs for real after someone checks it.
   long: Go through all the steps and report the effects, but don't write, delete, or send anything yet.
   prompt: '"Add a --dry-run flag and run that first; show me what would be deleted before doing it for real."'
+  catch: "The real run can still differ, because the world may have changed in between."
   related: [ask-before, sanity-check, blast-radius]
   art:
     kind: split
@@ -637,6 +668,7 @@ words:
   scenario: 'For a risky refactor the agent first replies with "1. add the new table, 2. dual-write, 3. backfill, 4. switch reads" and waits for an OK.'
   long: Don't start changing things yet; tell me how you'd do it, step by step, so we can agree on the approach before you spend effort on it.
   prompt: '"Plan first: list the files you''ll change and why. Wait for my OK before editing anything."'
+  catch: "For something small, reading the plan takes longer than the work."
   related: [checkpoint, open-question, architecture-decision-record]
   art:
     kind: flow
@@ -651,7 +683,7 @@ words:
       - {from: p, to: ok, dots: 1}
       - {from: ok, to: c, dots: 1}
     notes:
-      - {x: 170, y: 128, text: "agree the approach, then build", anchor: middle}
+      - {x: 170, y: 128, text: "agree on the approach, then build", anchor: middle}
 
 - id: design-doc
   term: design doc
@@ -659,7 +691,8 @@ words:
   scenario: "The new upload flow touches three teams. You spend a day writing down the goals, what you won't do, a sketch of the parts, and the options you turned down. A reviewer finds the missing virus scan before anyone has coded it."
   long: Write out the plan and its trade-offs first, so people can agree or object before we build it.
   prompt: '"Write a design doc for the upload flow before you touch the code: goals, non-goals, how it works, alternatives, risks. Two pages at most."'
-  contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a wide group about one. Many teams use the names for the same document."
+  contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a broad group about one. Many teams use the names for the same document."
+  catch: "It gets old quickly. Say on top whether it still matches what was built."
   related: [request-for-comments, architecture-decision-record, non-goal, trade-off]
   alt: A document with goals, non-goals, a sketch of three parts, other options, and risks, with an arrow to code that is still only an outline.
   art:
@@ -696,7 +729,9 @@ words:
   scenario: "You want to split search into its own service. Before writing code, you share two pages with every team it touches and give them until Friday to raise problems."
   long: Write the plan down, send it around, and ask people to poke holes in it by a certain date.
   prompt: '"Draft an RFC for moving search to its own service: problem, proposal, options we rejected, open questions. Leave the decision blank."'
-  contrast: "<b>vs architecture decision record:</b> an RFC asks before the decision. An ADR records it afterwards."
+  contrast: "<b>vs architecture decision record:</b> an RFC asks before the decision. An ADR records it afterward."
+  details: ["<b>By when you want an answer,</b> and who decides in the end."]
+  catch: "It works best when you say which parts are still open, and answer every comment, even when the answer is no."
   source: "The name comes from the notes of the early internet's builders. RFC 1 is Steve Crocker, \"Host Software\" (1969)."
   related: [design-doc, architecture-decision-record, disagree-and-commit, open-question]
   alt: A proposal that is open until Friday, with three questions from colleagues attached to parts of the text.
@@ -728,6 +763,8 @@ words:
   long: Here's a quick version that's probably wrong; tell me what's wrong with it so we have somewhere to start.
   prompt: '"Write a strawman proposal for log retention, one page at most. Mark the guesses, so the team can knock them down on Monday."'
   contrast: "<b>vs straw man:</b> a straw man twists someone else's view to win an argument. This is your own draft, offered up so it can be improved."
+  catch: "Say clearly that it is one, or people think that this is your real plan."
+  aka: ["straw man proposal"]
   related: [straw-man, spike, disagree-and-commit]
   source: In use at the US Department of Defense by 1975, for the first draft of the Ada language requirements
   art:
@@ -755,6 +792,8 @@ words:
   long: Before we plan anything, build the smallest rough version that shows this is possible.
   prompt: '"Build a proof of concept: use three sample receipts and skip the login. I only want to know if the model can read the totals."'
   contrast: "<b>vs pilot:</b> a pilot comes later and puts a working version in front of a few real users."
+  catch: "It shows that it can work once, not that it will work every day for everyone."
+  aka: ["PoC"]
   related: [pilot, spike, throwaway-prototype, minimum-viable-product]
   alt: A rough script reads the totals from three sample receipts, which answers the question whether it can work. Login, design, and error handling are left out.
   art:

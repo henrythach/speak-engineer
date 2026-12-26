@@ -7,6 +7,7 @@ words:
   scenario: Two apps both take 2 seconds to load. One shows content filling in right away and feels fast; the other shows a blank screen and feels broken.
   long: Even if we can't make it faster, make it feel faster, by showing something useful right away and keeping the user oriented while they wait.
   prompt: '"Focus on perceived latency: show the page shell instantly, even if data takes the same time."'
+  catch: "It hides a wait, it doesn't remove one. People who use it all day will still notice."
   related: [optimistic-ui, skeleton-screen, immediate-feedback]
   art:
     kind: split
@@ -35,6 +36,7 @@ words:
   prompt: '"Make the like button optimistic: fill the heart immediately, revert on error."'
   contrast: "<b>vs immediate feedback:</b> immediate feedback just acknowledges the tap (a press state, a spinner). Optimistic UI shows the final result before it's confirmed."
   catch: "If saving fails after someone has left the page, they still think it worked."
+  aka: ["optimistic updates"]
   related: [immediate-feedback, stale-while-revalidate, perceived-latency]
   art:
     kind: timeline
@@ -47,9 +49,9 @@ words:
 
 - id: skeleton-screen
   term: skeleton screen
-  def: A grey outline of the page's layout shown while the real content loads.
-  scenario: The feed opens with grey bars and circles where posts will go. A moment later, real posts fill exactly those shapes.
-  long: While loading, show grey placeholder shapes in the same layout as the real content, instead of a spinner on a blank page.
+  def: A gray outline of the page's layout shown while the real content loads.
+  scenario: The feed opens with gray bars and circles where posts will go. A moment later, real posts fill exactly those shapes.
+  long: While loading, show gray placeholder shapes in the same layout as the real content, instead of a spinner on a blank page.
   prompt: '"Replace the loading spinner with a skeleton screen that matches the card layout."'
   catch: "If the gray shapes don't match the real content, the page still jumps when it arrives."
   aka: ["skeleton loader"]
@@ -83,6 +85,7 @@ words:
   scenario: You click "Export". The button instantly changes to "Exporting..." with a small spinner, even though the file takes 5 seconds.
   long: The moment the user clicks, change something on screen so they know it registered, even before the real work is done.
   prompt: '"Give the export button immediate feedback: switch to a busy state on click."'
+  catch: "\"Received\" is not \"done\". If the button looks finished too early, people leave before the work is saved."
   related: [optimistic-ui, response-time-limits, active-state]
   art:
     kind: scene
@@ -103,6 +106,7 @@ words:
   scenario: Filtering a table takes 0.05 s, so no indicator is needed. A report takes 4 s, so it shows progress. An export takes 30 s, so it runs in the background and notifies you.
   long: Pick the kind of loading feedback based on how long it takes; nothing for instant, a spinner for a second or so, real progress and a way to keep working for long waits.
   prompt: '"Apply the 0.1/1/10 second limits: no spinner under 100 ms, progress bar over 1 s."'
+  catch: "They are rough limits for attention, not targets. Faster than the limit is still better."
   source: Jakob Nielsen, Response Times (1993)
   related: [doherty-threshold, immediate-feedback, determinate-progress]
   art:
@@ -119,6 +123,7 @@ words:
   scenario: Once search results came back in 300 ms instead of 2 seconds, people started trying many more searches.
   long: Keep responses under roughly 400 ms so people stay in a rapid back-and-forth with the tool instead of waiting on it.
   prompt: '"Keep autocomplete under the Doherty threshold: results within 400 ms."'
+  catch: "The number comes from an IBM paper of 1982 about people at computer terminals, so use it as a rule of thumb."
   source: Doherty and Thadani, IBM (1982)
   related: [response-time-limits, perceived-latency]
   art:
@@ -134,6 +139,7 @@ words:
   scenario: Most saves finish in 150 ms, so nothing flickers. If one takes longer than 300 ms, a spinner appears and stays at least half a second.
   long: Don't flash a spinner for quick loads; wait a few hundred milliseconds before showing it, and once shown keep it up long enough to read.
   prompt: '"Delay the spinner by 300 ms and keep it visible for at least 500 ms."'
+  catch: "During the delay nothing shows, so the click itself still needs a sign that it worked."
   related: [immediate-feedback, skeleton-screen]
   art:
     kind: timeline
@@ -150,6 +156,7 @@ words:
   long: Show a bar that fills based on real progress, so the user can tell how far along it is and roughly how long is left.
   prompt: '"Use a determinate progress bar for the upload, based on bytes sent."'
   contrast: "<b>vs indeterminate:</b> determinate shows how far along it is. Indeterminate only says \"working\" when the total is unknown."
+  catch: "A bar that races to 99% and then stops feels worse than no bar at all."
   related: [indeterminate-progress, response-time-limits]
   art:
     kind: scene
@@ -168,6 +175,8 @@ words:
   long: When we can't tell how far along it is, show a looping animation that says "still working" rather than a fake percentage.
   prompt: '"Use an indeterminate bar while connecting, then switch to determinate once we know the size."'
   contrast: "<b>vs determinate:</b> indeterminate never says how much is left. Switch to determinate as soon as you know the total."
+  details: ["<b>When to say more.</b> After about ten seconds, add a line on what is happening or a way to cancel."]
+  catch: "It looks the same when the work is going well and when it is stuck."
   related: [determinate-progress, delayed-spinner]
   art:
     kind: scene
@@ -186,6 +195,8 @@ words:
   long: Don't download everything when the page opens; wait to load each piece until the user is close to seeing it.
   prompt: '"Lazy load images below the fold."'
   contrast: "<b>vs prefetching:</b> lazy loading waits until something is needed. Prefetching fetches it early because it will probably be needed."
+  details: ["<b>How far ahead to start,</b> so it is there before people scroll to it."]
+  catch: "Used on what people see first, it makes the page slower, not faster."
   related: [prefetching, above-the-fold, virtualization]
   art:
     kind: scene
@@ -210,6 +221,8 @@ words:
   long: Guess what the user will open next and start loading it in the background before they ask, so it's ready when they do.
   prompt: '"Prefetch the next page of results when the user is near the bottom."'
   contrast: "<b>vs preloading:</b> prefetching is a low-priority guess about the next page or action. Preloading is a high-priority fetch of something the current page definitely needs."
+  details: ["<b>When not to do it,</b> such as on a slow or paid connection."]
+  catch: "Whatever people don't open was downloaded for nothing."
   related: [lazy-loading, preloading, prerendering]
   art:
     kind: timeline
@@ -227,6 +240,7 @@ words:
   long: For files this page definitely needs, like the main font or hero image, tell the browser to start fetching them right away instead of waiting to discover them.
   prompt: '"Preload the hero image and the heading font."'
   contrast: "<b>vs prefetching:</b> preloading is for the current page, now. Prefetching is a guess about what comes next."
+  catch: "Everything you put first pushes something else back. Preload too much and nothing is early."
   related: [prefetching, critical-rendering-path, request-waterfall]
   art:
     kind: timeline
@@ -243,6 +257,8 @@ words:
   scenario: The app renders the checkout screen in the background while you review your cart, so tapping "Checkout" switches with no wait.
   long: Not just fetching the data early, but fully building the next screen in the background so showing it is just a swap.
   prompt: '"Prerender the most likely next route."'
+  details: ["<b>What must wait until people really arrive,</b> such as counting a visit."]
+  catch: "A wrong guess costs a whole page of work on both sides."
   related: [prefetching, perceived-latency]
   art:
     kind: scene
@@ -288,6 +304,9 @@ words:
   scenario: Your inbox shows the messages from last time instantly, then two new ones slide in a second later after the refresh.
   long: Show what we already have right away even if it might be a bit out of date, fetch the latest behind the scenes, and update the screen when it arrives.
   prompt: '"Use stale-while-revalidate for the dashboard: render cached data, then refresh."'
+  details: ["<b>How old is still fine to show.</b>"]
+  catch: "People can act on old data before the new data arrives."
+  aka: ["SWR"]
   related: [optimistic-ui, prefetching]
   art:
     kind: timeline
@@ -304,6 +323,8 @@ words:
   scenario: The header and menu appear right away, then the product list, and the slow reviews section pops in last.
   long: Don't hold back the whole page for the slowest part; send what's ready first and fill in the rest as it finishes.
   prompt: '"Stream the page: send the shell first and stream in the reviews when they resolve."'
+  catch: "Once the first part is sent, you can't change your mind and send an error page instead."
+  aka: ["streaming SSR"]
   related: [skeleton-screen, critical-rendering-path]
   art:
     kind: scene
@@ -325,6 +346,7 @@ words:
   scenario: The page can't show anything until the HTML, the main CSS file, and a blocking script are all downloaded and processed.
   long: The minimum chain of downloads and work that has to finish before anything appears; shorten it to get the first paint sooner.
   prompt: '"Shorten the critical rendering path: inline critical CSS and defer non-essential scripts."'
+  catch: "Styles copied into the page can't be saved for the next page, so keep them small."
   related: [request-waterfall, preloading, first-contentful-paint]
   art:
     kind: flow
@@ -347,6 +369,7 @@ words:
   scenario: The page loads the user, then their team, then the team's projects. Three round trips in a row make it take 1.5 seconds.
   long: Each request waits for the one before it to finish, so the waits stack up; start them in parallel or combine them where you can.
   prompt: '"Fix the request waterfall on the dashboard: fetch user, team, and projects in parallel."'
+  catch: "Asking for everything at once only works when no request needs an answer from another one."
   related: [critical-rendering-path, preloading]
   art:
     kind: timeline
@@ -363,6 +386,7 @@ words:
   scenario: You go to tap "Buy", but an ad loads above it, pushes everything down, and you tap the ad instead.
   long: Things moving around while the page is still loading, usually because something above them loaded late and took up space.
   prompt: '"Find and fix the layout shift when the banner loads."'
+  catch: "It is easy to miss on your own fast computer, because everything arrives at once."
   related: [reserved-space, cumulative-layout-shift]
   art:
     kind: scene
@@ -384,9 +408,10 @@ words:
 - id: reserved-space
   term: reserved space
   def: Holding exactly the room content will need before it loads, so nothing jumps.
-  scenario: The image slot is already the right size, a grey box at 16 by 9, before the photo arrives. When it loads, the text below doesn't move.
+  scenario: The image slot is already the right size, a gray box at 16 by 9, before the photo arrives. When it loads, the text below doesn't move.
   long: Give images, ads, and embeds a fixed size up front, so the page doesn't shift when they finish loading.
   prompt: '"Reserve space for images with width, height, and aspect-ratio."'
+  catch: "Guess wrong and you leave a hole, or it still jumps. So it works best when the size is known."
   related: [layout-shift, skeleton-screen, cumulative-layout-shift]
   art:
     kind: scene
@@ -410,6 +435,7 @@ words:
   long: When something is added above, adjust the page by the same amount so the text I'm reading doesn't move.
   prompt: '"New messages load above the current one and push it away. Use scroll anchoring so the message on screen stays still."'
   contrast: "<b>vs reserved space:</b> reserved space stops the push from happening, by leaving room in advance. Anchoring makes up for it when you couldn't know the size."
+  catch: "Safari only does it by itself since version 27 (2026), so older iPhones still need your own fix."
   related: [layout-shift, reserved-space, scroll-restoration]
   art:
     kind: split
@@ -444,6 +470,7 @@ words:
   scenario: Scrolling the feed is smooth, but every time a new image decodes the scroll freezes for a split second, then jumps.
   long: Choppy, stuttering motion caused by the browser not keeping up with drawing new frames in time.
   prompt: '"There''s jank when scrolling the table; profile it and find the long frames."'
+  details: ["<b>Where you see it:</b> which device, which browser, and how much data."]
   related: [frame-budget, long-task]
   art:
     kind: motion
@@ -460,6 +487,7 @@ words:
   scenario: Your scroll handler takes 25 ms. The screen can't draw a new frame in time, so that frame is skipped.
   long: To stay smooth, all the work for one frame has to fit inside about 16 ms; anything longer means dropped frames.
   prompt: '"Keep the drag handler well inside the 16 ms frame budget."'
+  catch: "The browser needs part of that time itself, so your own code gets less than the full 16 ms."
   related: [jank, long-task]
   art:
     kind: chart
@@ -476,6 +504,7 @@ words:
   scenario: Clicking a tab does nothing for half a second because a big JSON parse is hogging the main thread.
   long: One big chunk of JavaScript that keeps the page busy so long it can't respond to the user; split it up or move it off the main thread.
   prompt: '"Break up the long task in the import code by yielding every 50 ms."'
+  catch: "Cutting it into pieces makes the page respond again, but the whole job takes slightly longer."
   related: [frame-budget, jank, interaction-to-next-paint]
   art:
     kind: timeline
@@ -491,6 +520,8 @@ words:
   scenario: The browser asks for the page and waits 800 ms before anything comes back, because the server is querying the database first.
   long: The time from making the request to getting the very start of the reply, which covers the network and the server's thinking time.
   prompt: '"TTFB is 900 ms on the home page; cache the rendered HTML."'
+  details: ["<b>Where you measured it from.</b> Far from the server, distance alone adds time."]
+  catch: "A fast first byte says nothing about when people can see or use the page."
   related: [first-contentful-paint, streaming-rendering]
   art:
     kind: timeline
@@ -506,6 +537,7 @@ words:
   scenario: After 1.2 seconds of a white screen, the logo and heading show up. That moment is the first contentful paint.
   long: The point when the user first sees any real content, which tells them the page is actually loading.
   prompt: '"Get FCP under 1.8 seconds on mobile."'
+  catch: "A logo or a loading picture counts as content too, so a good score can still mean staring at nothing useful."
   related: [largest-contentful-paint, time-to-first-byte]
   art:
     kind: scene
@@ -522,6 +554,7 @@ words:
   scenario: The header shows at 1 second, but the large product photo, the main thing on the page, finishes at 3.1 seconds. LCP is 3.1 s.
   long: The time until the main, biggest thing on the screen has loaded, which is roughly when the page feels ready to look at.
   prompt: '"LCP is the hero image; preload it to get LCP under 2.5 s."'
+  catch: "The largest thing isn't always the most important one, so check which part it picked."
   source: web.dev Core Web Vitals
   related: [first-contentful-paint, preloading]
   art:
@@ -540,6 +573,7 @@ words:
   scenario: You click "Add to cart" and the button doesn't change for 600 ms because a script is busy. That delay is what INP measures.
   long: The time between any user input and the next time the screen redraws in response; it captures how laggy the page feels to interact with.
   prompt: '"INP is 450 ms on the filters; find what''s blocking the next paint."'
+  catch: "Your own laptop hides it. The slow cases happen on cheap phones."
   source: web.dev Core Web Vitals
   related: [long-task, input-latency, immediate-feedback]
   art:
@@ -575,6 +609,9 @@ words:
   scenario: A list has 50,000 rows, but only the 20 you can see exist on the page. As you scroll, rows leaving the top are recycled at the bottom.
   long: Don't create every row of a huge list; only build the ones in view (plus a few extra) and swap their contents as the user scrolls.
   prompt: '"Virtualize the transactions table; it has 50k rows."'
+  details: ["<b>Whether rows can have different heights,</b> which makes it much harder."]
+  catch: "The browser's own search can't find rows that aren't drawn, and screen readers can lose count."
+  aka: ["virtual scrolling"]
   related: [lazy-loading, pagination]
   art:
     kind: scene
@@ -656,6 +693,7 @@ words:
   scenario: For a split second, the site appears as plain black Times New Roman text with blue links, then snaps into its real design.
   long: The page shows up before its CSS has arrived, so the user sees an ugly raw version for a moment before the real styling kicks in.
   prompt: '"There''s a FOUC on first load; make sure the main stylesheet blocks render."'
+  catch: "The usual fix, waiting for the styles, means people look at a blank page a bit longer."
   related: [critical-rendering-path, layout-shift]
   art:
     kind: split

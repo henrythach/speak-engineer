@@ -7,6 +7,7 @@ words:
   scenario: You finish fixing the login bug and record that exact state of the files, with a note, so anyone can return to it later.
   long: Save the current state of the files into the project history as one entry, with a short note about the change, so we can see it and go back to it.
   prompt: '"Commit the login fix on its own before you start the refactor."'
+  catch: "It stays in the history, so a password you commit is still there after you delete it in the next one."
   related: [atomic-commit, commit-message, branch]
   art:
     kind: scene
@@ -32,6 +33,7 @@ words:
   long: Split the work so each saved change does just one thing and still works by itself, rather than lumping everything together.
   prompt: '"Split this into atomic commits: the rename, the fix, and the formatting separately."'
   contrast: "<b>vs squash merge:</b> atomic commits keep each logical step separate in history. A squash merge collapses a whole branch into one commit on purpose."
+  catch: "You have to split your work while you are busy, which takes some discipline."
   related: [commit, squash-merge, small-prs]
   art:
     kind: split
@@ -66,6 +68,7 @@ words:
   scenario: '"fixed stuff" tells a future reader nothing. "Retry upload on timeout" plus a line about slow networks tells them what and why.'
   long: Write the note on the saved change as a short command-style title, and underneath explain why we needed it, not just what lines moved.
   prompt: '"Write the commit message in imperative mood and explain why in the body."'
+  catch: "The code shows what changed. Only you know why, and in a year you won't either."
   related: [commit, conventional-commits, git-blame]
   source: Common guidance (imperative subject, ~50 chars, blank line, body explains why), popularized by Chris Beams, "How to Write a Git Commit Message" (2014).
   art:
@@ -89,6 +92,7 @@ words:
   scenario: Every commit begins "feat:", "fix:", or "docs:", and a script reads them to bump the version and write the release notes.
   long: Start every commit message with a fixed label for the kind of change, like feature or bug fix, so a tool can tell what kind of release it is and list the changes.
   prompt: '"Use conventional commits: feat, fix, docs, and mark breaking changes with !."'
+  catch: "People start to argue about the label instead of writing down the reason."
   related: [commit-message, changelog, breaking-change]
   source: Conventional Commits specification (conventionalcommits.org), based on the Angular commit guidelines.
   art:
@@ -137,6 +141,8 @@ words:
   long: Put the work for this one change on its own branch, and merge it back into main when it's finished and reviewed.
   prompt: '"Put the export feature on its own feature branch and open a pull request when it''s ready."'
   contrast: "<b>vs trunk-based development:</b> a feature branch can live as long as the feature takes. Trunk-based development merges into main at least daily, hiding unfinished work behind flags."
+  catch: "The longer it lives, the harder it gets to bring it back."
+  aka: ["topic branch"]
   related: [branch, pull-request, trunk-based-development]
   art:
     kind: scene
@@ -162,6 +168,7 @@ words:
   long: Have everyone merge small pieces into main very often, at least once a day, and hide unfinished things behind a switch, instead of keeping big branches around for weeks.
   prompt: '"We do trunk-based development, so keep this branch under a day and put the new flow behind a flag."'
   contrast: "<b>vs feature branches:</b> trunk-based keeps branches tiny and short. Long-lived feature branches drift away from main and make big, painful merges."
+  catch: "Without good tests, everyone gets everyone's mistakes on the same day."
   related: [feature-branch, small-prs, merge-conflict]
   source: Described by Paul Hammant and others (trunkbaseddevelopment.com); a core practice in the DORA research on delivery performance.
   art:
@@ -199,6 +206,7 @@ words:
   long: Bring the branch into main by adding a joining entry that keeps both lines of history exactly as they happened.
   prompt: '"Merge the branch with a merge commit so the feature''s history stays visible."'
   contrast: "<b>vs rebase:</b> a merge keeps both lines and adds a joining commit. A rebase rewrites the branch's commits so they sit on top of main in one straight line."
+  catch: "With many of them, the history looks like a map of the subway."
   related: [rebase, fast-forward-merge, squash-merge]
   art:
     kind: scene
@@ -224,6 +232,7 @@ words:
   long: Take my branch's changes and re-apply them one by one starting from the current tip of main, as if I'd started my work today.
   prompt: '"Rebase this branch onto the latest main and fix any conflicts before pushing."'
   contrast: "<b>vs merge:</b> rebase rewrites your commits (new hashes) for a straight line. Merge leaves them untouched and adds a joining commit. Don't rebase commits others have already pulled."
+  catch: "It makes new commits, so don't do it to a branch that others are working on."
   related: [merge-commit, force-with-lease, merge-conflict]
   art:
     kind: scene
@@ -254,6 +263,7 @@ words:
   scenario: Nobody touched main while you worked, so merging just slides the "main" label forward onto your last commit. No new commit is made.
   long: Since main has no new commits, don't create a joining commit; just move main up to where my branch is.
   prompt: '"Only allow fast-forward merges so main stays a straight line."'
+  catch: "You can no longer see which commits belonged together."
   related: [merge-commit, rebase, branch]
   art:
     kind: scene
@@ -308,6 +318,8 @@ words:
   scenario: You and a teammate both edited the same line of the price calculation. The merge stops and shows both versions between markers.
   long: Both of us changed the same part of the file in different ways, so the merge stopped and someone has to decide which version, or what mix, to keep.
   prompt: '"Resolve the merge conflict in pricing.ts by keeping both the discount and the new rounding."'
+  details: ["<b>Which side wins</b> if you can't keep both."]
+  catch: "No conflict doesn't mean it is right. Two changes can clash without touching the same line."
   related: [rebase, merge-commit, trunk-based-development]
   art:
     kind: code
@@ -330,6 +342,7 @@ words:
   scenario: A security fix landed on main, but the release branch needs only that fix and none of main's other new work.
   long: Take just that single change from the other branch and apply it here, without bringing over anything else from that branch.
   prompt: '"Cherry-pick the null-check fix onto the release-2.3 branch."'
+  catch: "The same change now exists twice, which can confuse you when the branches meet later."
   related: [git-revert, branch, git-tag]
   art:
     kind: scene
@@ -357,6 +370,7 @@ words:
   long: Undo that change by adding a new change that reverses it, rather than deleting it from the history everyone already has.
   prompt: '"Revert commit 4bd on main; don''t rewrite history."'
   contrast: "<b>vs reset:</b> revert adds an undo commit and is safe on shared branches. Reset moves the branch back and drops commits, which rewrites history."
+  catch: "If you want the same work back later, you have to undo the undo first."
   related: [git-reset, cherry-pick, git-bisect]
   art:
     kind: scene
@@ -381,6 +395,8 @@ words:
   long: Point my branch back at that older commit and throw away the commits made after it (or keep their changes as unsaved edits).
   prompt: '"Reset my local branch to origin/main; I don''t need those two experiment commits."'
   contrast: "<b>vs revert:</b> reset removes commits from the branch (rewrites history), fine for local work. Revert adds an undo commit and is safe once others have the commits."
+  details: ["<b>What to do with changes you didn't commit:</b> keep them or throw them away."]
+  catch: "The hard version throws away work that was never committed, for good."
   related: [git-revert, force-push, git-stash]
   art:
     kind: scene
@@ -406,6 +422,7 @@ words:
   scenario: It worked 200 commits ago and fails now. You test the middle, then the middle of the bad half, and find the culprit in about 8 steps.
   long: Do a binary search through the history; check out the commit halfway between working and broken, test it, and keep halving until we find the change that broke it.
   prompt: '"Bisect between v2.1 and main to find which commit broke the PDF export."'
+  catch: "It only works if most commits in between can be built and run."
   related: [git-blame, git-revert, commit]
   art:
     kind: scene
@@ -437,6 +454,7 @@ words:
   scenario: You wonder why a timeout is 47 seconds. The line-by-line history shows the commit that set it and its message explaining why.
   long: For this line, show me who last changed it, in which commit and when, so I can read the reason behind it.
   prompt: '"Run blame on the retry config and tell me which commit set the 47 s timeout and why."'
+  catch: "The last one to touch a line may only have changed the spaces."
   related: [commit-message, git-bisect, diff]
   art:
     kind: code
@@ -454,8 +472,9 @@ words:
   term: stash
   def: Put unfinished, uncommitted changes aside temporarily, leaving a clean working copy, and bring them back later.
   scenario: You're halfway through an edit when an urgent fix comes in. You shelve the half-done edits, fix the bug, then pull the edits back out.
-  long: Save my uncommitted changes somewhere temporary so my files are clean, and let me restore them afterwards.
+  long: Save my uncommitted changes somewhere temporary so my files are clean, and let me restore them afterward.
   prompt: '"Stash my local changes, switch to main for the hotfix, then pop the stash back."'
+  catch: "By default a stash has no useful name, so give it a message, or in a week you won't know what is in it."
   related: [git-reset, branch, commit]
   art:
     kind: scene
@@ -481,6 +500,7 @@ words:
   long: Put a fixed name on this exact commit, like the release number, so we can always find what went out.
   prompt: '"Tag the release commit v2.3.0 and push the tag."'
   contrast: "<b>vs branch:</b> a branch name moves forward with every new commit. A tag stays on its one commit forever."
+  catch: "You can move one, but others won't notice, so don't."
   related: [changelog, branch, cherry-pick]
   art:
     kind: scene
@@ -504,6 +524,7 @@ words:
   scenario: You check out an old commit to look around, make two commits, switch back to main, and those two commits now have no branch pointing at them.
   long: I'm sitting on a specific old commit, not on a branch, so anything I commit here won't be kept unless I create a branch for it.
   prompt: '"You''re in detached HEAD; create a branch for those commits before switching away."'
+  catch: "It sounds worse than it is. It is fine for just looking around."
   related: [branch, git-tag, git-reset]
   art:
     kind: scene
@@ -529,6 +550,7 @@ words:
   long: Make the remote branch match mine exactly even though the histories differ, throwing away whatever's on the server that I don't have.
   prompt: '"Never force push to main; on your own branch use force-with-lease."'
   contrast: "<b>vs force-with-lease:</b> a plain force push overwrites whatever is there. Force-with-lease only overwrites if the remote is still where you last saw it."
+  catch: "If it happens by accident, act quickly: a teammate who still has the old commits can push them back."
   related: [force-with-lease, rebase, git-reset]
   art:
     kind: scene
@@ -561,6 +583,7 @@ words:
   scenario: You rebased and need to force push, but a teammate pushed in the meantime. The push is refused instead of wiping out their work.
   long: Overwrite the remote branch only if it's still exactly where I last saw it; if someone pushed since, stop.
   prompt: '"After the rebase, push with --force-with-lease, not --force."'
+  catch: "If a tool fetches in the background, it thinks that you have seen the new work."
   related: [force-push, rebase]
   art:
     kind: flow
@@ -583,6 +606,7 @@ words:
   long: Keep all our projects in a single repository instead of one repository per project, so cross-cutting changes happen in one commit.
   prompt: '"This is a monorepo; update the shared date helper and every package that calls it in one PR."'
   contrast: "<b>vs polyrepo:</b> a monorepo puts everything in one repository with atomic cross-project changes. A polyrepo gives each project its own repository, versioned and released separately."
+  catch: "The normal tools get slow, so you need special ones to build only what changed."
   related: [code-owners, atomic-commit, pull-request]
   art:
     kind: split
@@ -618,6 +642,8 @@ words:
   scenario: Your branch is done. You open a page showing its diff, teammates comment, automated checks run, and only then is it merged into main.
   long: Put my branch up for others to look at and test, with a description, and merge it into main only after it's approved.
   prompt: '"Open a pull request against main with a summary of the change and how you tested it."'
+  catch: "It works best when it is small enough to read in one sitting, and says where to start."
+  aka: ["merge request"]
   related: [code-review, small-prs, stacked-prs]
   art:
     kind: flow
@@ -640,6 +666,8 @@ words:
   scenario: The new billing flow is split into three PRs - schema, then API on top of it, then UI on top of that - reviewed one at a time.
   long: Break the big change into a series of pull requests where each one is based on the previous branch, so reviewers see one layer at a time instead of one huge diff.
   prompt: '"Split this into stacked PRs: schema first, then the API on top, then the UI."'
+  catch: "A change at the bottom means that you have to redo everything on top of it."
+  aka: ["stacked diffs"]
   related: [small-prs, pull-request, rebase]
   art:
     kind: flow
@@ -664,6 +692,7 @@ words:
   scenario: A 2,000-line PR gets "looks fine" after a skim. Five 150-line PRs each get real comments within an hour.
   long: Send the change in small pieces that each do one thing, because reviewers actually read small diffs and rubber-stamp huge ones.
   prompt: '"Keep PRs under about 300 lines; split the migration out from the feature."'
+  catch: "They work best when each one says how it fits the bigger plan, so reviewers can see where it is going."
   related: [stacked-prs, atomic-commit, code-review]
   art:
     kind: split
@@ -693,6 +722,8 @@ words:
   scenario: Before the change goes in, a teammate reads the diff, asks why a lock is needed, and spots that an error is swallowed.
   long: Have someone else read through my changes and comment on problems or questions before they go into main.
   prompt: '"Review this diff like a senior engineer: correctness first, then readability."'
+  details: ["<b>What you want them to look at,</b> and what not."]
+  catch: "It works best when it comes quickly, so agree as a team how soon a first answer should come."
   related: [pull-request, nit, blocking-comment]
   art:
     kind: code
@@ -714,6 +745,8 @@ words:
   long: A small, picky suggestion that would be nice to fix but isn't a reason to block the change.
   prompt: '"Approve if it''s correct; mark style comments as nits."'
   contrast: "<b>vs blocking comment:</b> a nit is optional polish and the PR can merge without it. A blocking comment must be addressed before merging."
+  catch: "Ten of them on one change still feel like a lot, so let a tool do the style."
+  aka: ["nitpick"]
   related: [blocking-comment, code-review]
   art:
     kind: scene
@@ -733,6 +766,7 @@ words:
   long: This one is a real problem, not a suggestion; the change can't go in until it's fixed.
   prompt: '"Separate blocking issues from nits in your review, and list the blocking ones first."'
   contrast: "<b>vs nit:</b> a blocking comment stops the merge until resolved. A nit is optional and doesn't."
+  catch: "It works best when you say what would make you approve."
   related: [nit, code-review, pull-request]
   art:
     kind: scene
@@ -753,6 +787,7 @@ words:
   scenario: Any PR touching the payments folder automatically requests a review from the payments team, and can't merge without their approval.
   long: Keep a list of who's responsible for each part of the code, so the right people are pulled in as reviewers whenever their area changes.
   prompt: '"Add the infra team as owners of the deploy folder so they review every change there."'
+  catch: "It works best when a group owns each folder, not one person, so nothing waits when someone is on vacation."
   related: [code-review, monorepo, pull-request]
   art:
     kind: flow
@@ -774,9 +809,10 @@ words:
 - id: diff
   term: diff
   def: The line-by-line difference between two versions of the code, showing what was removed and what was added.
-  scenario: Instead of rereading the whole file, you look at just the two red lines that went and the three green lines that came in.
+  scenario: Instead of rereading the whole file, you look at just the two red lines that were removed and the three green lines that were added.
   long: Show me only what changed between the old version and the new one, line by line, not the whole file.
   prompt: '"Show me the diff before you commit, and keep unrelated formatting out of it."'
+  catch: "It shows the lines that changed, not the ones that should have."
   related: [hunk, code-review, commit]
   art:
     kind: code
@@ -820,6 +856,7 @@ words:
   scenario: You try to commit, and a check runs the formatter and linter first; it stops the commit because of an unused import.
   long: Every time someone commits, automatically run the checks first and refuse the commit if they fail.
   prompt: '"Add a pre-commit hook that runs the formatter and linter on staged files."'
+  catch: "People can skip it, and slow ones will be skipped, so check again on the server."
   related: [commit, conventional-commits]
   art:
     kind: flow
@@ -841,6 +878,7 @@ words:
   scenario: Before upgrading, a user opens one file and sees what was added, fixed, and broken in version 2.4, without reading commits.
   long: Keep a running list, per version, of the changes people actually care about, like new features, fixes, and anything that breaks.
   prompt: '"Add a changelog entry under Unreleased: Added CSV export, Fixed the timezone bug."'
+  catch: "A list of commit messages isn't one. Write what it means for the reader."
   related: [conventional-commits, git-tag, breaking-change]
   source: Format popularized by "Keep a Changelog" (keepachangelog.com, Olivier Lacan).
   art:
@@ -866,6 +904,7 @@ words:
   long: Copy just this fix into the older versions we still support, adjusting it where the code there is different.
   prompt: '"Backport the login fix to the 3.x branch as 3.8.2, without any of the 4.0 features."'
   contrast: "<b>vs cherry-pick:</b> cherry-pick is the git command that copies a commit. A backport is the goal, and may need the fix rewritten for the old code."
+  catch: "The old version has different code around it, so test the fix there again."
   related: [cherry-pick, end-of-life, semantic-versioning, branch]
   alt: The login fix is copied from version 4 back to versions 3 and 2, while the new editor stays in version 4
   art:
@@ -892,9 +931,11 @@ words:
 - id: merge-queue
   term: merge queue
   def: A waiting line for approved changes, where each one is tested together with everything ahead of it and only joins main if that combination passes.
-  scenario: Two pull requests are green on their own. One renames a function, the other adds a new call to the old name. Merged together, they would break main; tested in line, the second one is stopped.
+  scenario: Two pull requests are green on their own. One renames a function, the other adds a new call to the old name. Merged together, they would break main; tested in order, the second one is stopped.
   long: Don't merge straight to main. Line the approved changes up, test each on top of the latest main plus the ones in front, and drop whichever fails.
   prompt: '"Turn on a merge queue for main, so every PR is tested on top of the ones ahead of it before it lands."'
+  catch: "One slow or unreliable test now holds up everyone."
+  aka: ["merge train"]
   related: [continuous-integration, pull-request, merge-conflict, trunk-based-development]
   alt: Three changes in line. A passes on main, B fails on main plus A and is dropped, C passes on main plus A
   art:
@@ -930,6 +971,7 @@ words:
   long: Make a separate copy of the whole project under our own account, change it there, and offer the changes back if we want to.
   prompt: '"Fork the library, fix the crash there, and open a pull request to the original repo."'
   contrast: "<b>vs branch:</b> a branch lives inside the same repository. A fork is a whole separate copy with its own owner."
+  catch: "From that day on you have to bring in every update yourself."
   related: [branch, pull-request, permissive-vs-copyleft, vendor-lock-in]
   alt: Their repository on top, your full copy below with two commits of your own, and an optional path back
   art:
@@ -968,6 +1010,7 @@ words:
   long: Check out another branch into a second folder that shares the same history, instead of cloning the whole repo again or stashing what you're doing.
   prompt: '"Do this in a separate git worktree on a new branch, so my uncommitted work stays untouched."'
   contrast: "<b>vs branch:</b> a branch is a line of commits. A worktree is a folder on disk where a branch is checked out."
+  catch: "Each folder needs its own installed packages and settings."
   related: [branch, git-stash, subagent, agent-orchestrator, parallelism]
   source: "Git documentation, git-worktree. By default Git refuses to check out one branch in two worktrees."
   art:

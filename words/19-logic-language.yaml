@@ -4,7 +4,7 @@ words:
 - id: vacuous-truth
   term: vacuous truth
   def: A statement like "every item is valid" counts as true when there are no items at all.
-  scenario: The CI check says "all tests passed" and shows a green tick. It ran zero tests, because the test folder was renamed.
+  scenario: The CI check says "all tests passed" and shows a green checkmark. It ran zero tests, because the test folder was renamed.
   long: It says everything passed, but that's only because there was nothing to check, so the "pass" tells us nothing.
   prompt: '"Fail the job if zero tests ran, so ‘all passed’ can''t be vacuously true."'
   contrast: "<b>vs tautology:</b> a vacuous truth is true because the set is empty. A tautology is true for every possible input, whatever the data."
@@ -32,6 +32,7 @@ words:
   long: This has to be true for it to work, but it isn't enough on its own; that other thing, on the other hand, guarantees it by itself.
   prompt: '"Is a valid session necessary or sufficient for access? Write the check to match."'
   contrast: "<b>Necessary:</b> without it, no. <b>Sufficient:</b> with it, yes. A condition can be one, both (if and only if), or neither."
+  catch: "In normal speech, \"only if\" and \"if\" get mixed up all the time, so ask which one is meant."
   related: [if-and-only-if, precondition]
   alt: A large circle "logged in (necessary)" containing a small circle "admin (sufficient)"
   art:
@@ -57,6 +58,7 @@ words:
   scenario: The spec says the Save button is enabled when the form is valid. It also needs to say the button is disabled whenever the form is invalid.
   long: This happens when that's true, and also only when that's true; the two always match, in both directions.
   prompt: '"The Save button is enabled if and only if the form is valid and has unsaved changes."'
+  aka: ["biconditional"]
   related: [necessary-vs-sufficient-condition, affirming-the-consequent]
   alt: Two boxes, form valid and button enabled, linked by arrows in both directions
   art:
@@ -79,6 +81,7 @@ words:
   long: If the first thing always leads to the second, then whenever the second didn't happen, the first can't have happened either.
   prompt: '"Use the contrapositive: if the checksum doesn''t match, the file was not the one we wrote, so reject it."'
   contrast: "<b>vs converse:</b> the contrapositive (not B → not A) is always as true as the original. The converse (B → A) may be false."
+  catch: "Don't mix it up with \"if not A then not B\". That one may be false."
   related: [affirming-the-consequent, proof-by-contradiction]
   alt: "A → B and not B → not A shown as equal"
   art:
@@ -99,6 +102,7 @@ words:
   scenario: In "user && user.isAdmin()", when user is null the second part never runs, so there's no null crash.
   long: Put the cheap or safe check first, because if it already fails, the language won't even run the second check.
   prompt: '"Reorder the condition so the null check short-circuits before we call user.isAdmin()."'
+  catch: "If the right side does something useful, such as saving, it is sometimes skipped."
   related: [truthy-and-falsy, de-morgans-laws]
   alt: First check is false, so the second is skipped
   art:
@@ -119,6 +123,7 @@ words:
   scenario: '"if (count)" skips the block when count is 0, which is a valid count. Meanwhile the string "false" counts as true.'
   long: The if-statement is checking whether the value "looks true", not whether it's actually true, so zero and empty strings slip through as false.
   prompt: '"Don''t rely on truthiness here; check count !== undefined explicitly, because 0 is valid."'
+  catch: "Each language has its own list. An empty list is false in Python and true in JavaScript."
   related: [null-vs-empty, short-circuit-evaluation]
   alt: Falsy values 0, empty string, null, false; truthy surprises "0", [], "false"
   art:
@@ -143,8 +148,9 @@ words:
   term: De Morgan's laws
   def: "\"Not (A and B)\" equals \"not A or not B\", and \"not (A or B)\" equals \"not A and not B\"."
   scenario: '"!(isLoggedIn && isAdmin)" is hard to read. It becomes "!isLoggedIn || !isAdmin": block anyone who is either not logged in or not an admin.'
-  long: When you push the "not" inside the brackets, flip every "and" to "or" and every "or" to "and".
+  long: When you push the "not" inside the parentheses, flip every "and" to "or" and every "or" to "and".
   prompt: '"Apply De Morgan''s laws to simplify this negated condition so it reads without the outer not."'
+  catch: "Shorter isn't always clearer. Read it out loud before you keep it."
   source: Augustus De Morgan (1847).
   related: [short-circuit-evaluation, inclusive-vs-exclusive-or]
   alt: "not (A and B) = not A or not B; not (A or B) = not A and not B"
@@ -172,6 +178,7 @@ words:
   scenario: Someone adds a "disputed" payment status. The build fails and points at the one switch that doesn't handle it yet.
   long: Make sure every possible value of this type is handled, and have the compiler complain if someone adds a new one and forgets a branch.
   prompt: '"Make the switch on PaymentStatus exhaustive, with no default branch, so new statuses fail the build."'
+  catch: "It can't protect you from a new value that comes in from outside, such as from an older app."
   related: [mece, make-illegal-states-unrepresentable, state-machine]
   alt: Four statuses; three have handlers, the new one is flagged by the compiler
   art:
@@ -219,6 +226,7 @@ words:
   prompt: '"Make these plan states MECE: every account in exactly one state, and add a test that checks the counts sum to the total."'
   source: Popularized by Barbara Minto at McKinsey (1960s), in "The Pyramid Principle".
   contrast: "<b>vs mutually exclusive:</b> that alone allows gaps. MECE also demands the groups cover everything."
+  catch: "Real life is messy. Forcing everything into one box can hide the cases that fit two."
   related: [mutually-exclusive, exhaustive-match]
   alt: A bar split into four parts with no gaps and no overlaps
   art:
@@ -246,6 +254,8 @@ words:
   long: Check what happens at the extremes, like an empty list, a single item, the maximum length, or a very long name, not just the normal case.
   prompt: '"Handle the edge cases: empty cart, one item, and the 100-item maximum."'
   contrast: "<b>vs corner case:</b> an edge case is one input at an extreme. A corner case is several inputs at their extremes at the same time."
+  details: ["<b>What should happen,</b> not only which cases to handle."]
+  catch: "There is no end to them, so look first at the ones that really occur or really hurt."
   related: [corner-case, boundary-value, happy-path]
   alt: A number line from empty to max; the middle is fine, both ends are red
   art:
@@ -271,6 +281,7 @@ words:
   long: What happens when two or more of these unusual conditions hit together, not just one at a time?
   prompt: '"Add a test for the corner case: zero balance and a refund on the same day."'
   contrast: "<b>vs edge case:</b> an edge case pushes one input to the limit. A corner case pushes several at once, like the corner of a square."
+  catch: "The number of combinations grows fast, so you have to choose."
   related: [edge-case, boundary-value]
   alt: A square of two inputs; the four corners are red where both are extreme
   art:
@@ -293,10 +304,11 @@ words:
 
 - id: boundary-value
   term: boundary value
-  def: The exact value where behaviour changes, plus the values just below and above it; the most common place for bugs.
+  def: The exact value where behavior changes, plus the values just below and above it; the most common place for bugs.
   scenario: The rule is "18 and over". The test suite checks 30 and 5, but nobody checked 17, 18, and 19.
   long: Test right at the cutoff and one step on either side of it, because that's where a wrong comparison sign shows up.
   prompt: '"Add boundary-value tests at 17, 18, and 19 for the age check."'
+  catch: "Dates have odd ones, such as midnight and February 29."
   related: [edge-case, off-by-one-error, half-open-interval]
   alt: A number line with the cutoff at 18; 17 is rejected, 18 and 19 accepted
   art:
@@ -321,6 +333,7 @@ words:
   scenario: A loop over 5 items uses "i &lt;= length" and tries to read item 5, which doesn't exist. Or the last page of results is never shown.
   long: The count is wrong by exactly one; we're either skipping the last item or going one past the end.
   prompt: '"There''s an off-by-one in the pagination: the last page is never fetched. Fix the bound and add a test."'
+  aka: ["fencepost error"]
   source: Closely related to the "fencepost error" (10 m of fence with posts every metre needs 11 posts, not 10).
   related: [boundary-value, half-open-interval]
   alt: A cursor walks over items 0 to 4 and steps into a missing slot 5
@@ -346,6 +359,7 @@ words:
   scenario: '"Events from Monday to Tuesday": does an event at exactly midnight Tuesday count? With [Mon, Tue) the answer is clearly no, and it belongs to the next day.'
   long: The start is included and the end is not, so you can chain ranges back to back without anything being counted twice or missed.
   prompt: '"Make the date filter a half-open interval: start inclusive, end exclusive."'
+  catch: "People read \"until Friday\" as including Friday, so say it differently on the screen."
   source: Argued for by Edsger Dijkstra in "Why numbering should start at zero" (EWD831, 1982).
   related: [off-by-one-error, boundary-value]
   alt: "Ranges [0, 5) and [5, 10) touching with a filled start dot and an open end circle"
@@ -373,8 +387,9 @@ words:
   scenario: indexOf returns -1 when the item isn't found. Someone uses the result as an index without checking and reads the last element.
   long: That magic number isn't real data, it's a stand-in that means "not found"; every caller has to remember to check for it.
   prompt: '"Replace the -1 sentinel with an Option return type so callers must handle the not-found case."'
+  catch: "One day the special value turns up as real data."
   related: [null-vs-empty, make-illegal-states-unrepresentable]
-  alt: A row of numbers ending with -1, labelled "means stop", with a warning that -1 could be real data
+  alt: A row of numbers ending with -1, labeled "means stop", with a warning that -1 could be real data
   art:
     kind: scene
     h: 150
@@ -396,6 +411,7 @@ words:
   long: Be clear about whether it's missing, deliberately set to nothing, or there but empty, because they mean different things and break different code.
   prompt: '"Normalize tags: empty list when the user has none, never null. Document what null means if we keep it."'
   contrast: "<b>Empty</b> (\"\", []) is a real value with nothing in it. <b>Null</b> means deliberately no value. <b>Undefined</b> (or a missing key) means it was never set."
+  catch: "Many forms and files can't tell them apart, so the difference gets lost on the way."
   related: [sentinel-value, truthy-and-falsy, three-valued-logic]
   alt: A box with items, an empty box, a crossed-out box, and no box at all
   art:
@@ -425,6 +441,7 @@ words:
   scenario: '"WHERE age &lt;&gt; 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
   long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
   prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
+  aka: ["ternary logic"]
   related: [null-vs-empty, outer-join, check-constraint]
   alt: "WHERE age &gt; 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears"
   art:
@@ -446,9 +463,10 @@ words:
 - id: monotonic
   term: monotonic
   def: Only ever moves in one direction; a monotonic value never goes back down (or never back up).
-  scenario: The order ID counter jumps backwards after a server restart, and two orders get the same number.
+  scenario: The order ID counter jumps backward after a server restart, and two orders get the same number.
   long: This number should only ever go up (or stay the same), never down, even after restarts or clock changes.
-  prompt: '"Use a monotonic clock for measuring durations, not wall-clock time, which can jump backwards."'
+  prompt: '"Use a monotonic clock for measuring durations, not wall-clock time, which can jump backward."'
+  catch: "It says which way, not how much. It can stand still for a long time."
   related: [monotonic-reads, clock-skew, invariant]
   alt: Bars that only stay the same or rise
   art:
@@ -488,6 +506,7 @@ words:
   long: You can combine these in any grouping, in chunks or as a tree, and get the same answer, so the work can be split up and done in parallel.
   prompt: '"The combine step must be associative so we can reduce the chunks in parallel."'
   contrast: "<b>vs commutative:</b> associative lets you regroup but keeps the order. String concatenation is associative but not commutative."
+  catch: "Adding decimal numbers on a computer isn't quite, so the total can differ a tiny bit."
   related: [commutative, monotonic]
   alt: "(A + B) + C and A + (B + C) give the same result"
   art:
@@ -511,6 +530,7 @@ words:
   scenario: parseAge takes any string, but throws on "abc" and on "". Every caller has to know about those cases, and two of them don't.
   long: This function doesn't actually work for all inputs its type allows; either make it handle all of them, or narrow what it accepts.
   prompt: '"Make parseAge total: return an error result for bad input instead of throwing."'
+  catch: "Now everyone who calls it has to deal with \"this didn't work\"."
   related: [domain-and-codomain, precondition, exhaustive-match]
   alt: Inputs 4 and 2 flow through divide-by-x; input 0 is blocked
   art:
@@ -565,6 +585,7 @@ words:
   scenario: '"Check that the user has a verified email" - does that mean every email on the account is verified, or at least one is?'
   long: Say whether this has to hold for every single one of them, or just for at least one, because the checks are very different.
   prompt: '"Return true if there exists at least one verified email, not only if all emails are verified."'
+  catch: "On an empty list, \"all\" is true and \"at least one\" is false."
   source: The universal (∀) and existential (∃) quantifiers of predicate logic, formalized by Gottlob Frege (1879).
   related: [counterexample, vacuous-truth, scope-ambiguity]
   alt: '"For all": every dot checked. "There exists": one dot checked is enough'
@@ -593,6 +614,7 @@ words:
   scenario: '"Every user has an email address" holds for 9,999 rows. Row 10,000 is an old account with no email, and the migration crashes on it.'
   long: Here's one specific case where your rule doesn't hold, which means the rule as stated is wrong.
   prompt: '"Before relying on ‘every order has a customer’, query for a counterexample."'
+  catch: "Not finding one proves nothing. You may not have looked in the right place."
   related: [quantifiers, proof-by-contradiction, edge-case]
   alt: A grid of green dots with one red dot that breaks the rule
   art:
@@ -627,6 +649,8 @@ words:
   scenario: '"Suppose two users could get the same invoice number. Then the unique index would have rejected the second insert. It didn''t, so they can''t."'
   long: Assume the opposite of what we want to show, follow it through, and if it leads to something that can't happen, then the opposite was wrong.
   prompt: '"Argue by contradiction why this loop always terminates: what would have to be true if it didn''t?"'
+  catch: "It shows that something is true, but often not why."
+  aka: ["reductio ad absurdum"]
   related: [counterexample, contrapositive, invariant]
   alt: Assume not X, follow the steps, reach an impossibility, conclude X
   art:
@@ -679,9 +703,10 @@ words:
   scenario: A spec says the client "should retry" failed calls. One team retries always, another never does, and both say they follow the spec.
   long: Be explicit about which rules are hard requirements, which are strong recommendations you can break with a reason, and which are just allowed.
   prompt: '"Rewrite the API spec using MUST, SHOULD, and MAY so every rule''s strength is clear."'
+  catch: "If everything is a MUST, readers can no longer tell what really matters."
   source: RFC 2119 (Scott Bradner, 1997); RFC 8174 says the words count only when in capitals.
   related: [scope-ambiguity, inclusive-vs-exclusive-or]
-  alt: Three bars of decreasing strength labelled MUST, SHOULD, and MAY
+  alt: Three bars of decreasing strength labeled MUST, SHOULD, and MAY
   art:
     kind: scene
     h: 150
@@ -702,6 +727,7 @@ words:
   scenario: '"Users can log in with a password or a passkey." Can they have both set up? Product meant yes, the engineer built "exactly one".'
   long: When you say "or", do you mean one or the other or both, or strictly one of them but not both?
   prompt: '"Require an email or a phone number, inclusive: either one or both is fine."'
+  catch: "On a menu, \"soup or salad\" means one of them. In code, \"or\" means one or both."
   related: [mutually-exclusive, de-morgans-laws, scope-ambiguity]
   alt: Two overlapping circles; inclusive or fills the middle, exclusive or leaves it empty
   art:
@@ -740,6 +766,7 @@ words:
   scenario: '"All requests didn''t time out." Did none of them time out, or did only some? The on-call engineer and the manager read it differently.'
   long: That sentence can mean two different things depending on what the "not" covers, so say it in a way that only has one reading.
   prompt: '"Rephrase the requirement without scope ambiguity: say ‘none’ or ‘not all’, not ‘all ... didn''t’."'
+  catch: "The writer never sees it, because they already know what they meant. Let someone else read it."
   related: [quantifiers, inclusive-vs-exclusive-or, rfc-2119-keywords]
   alt: '"All requests didn''t time out" splits into two readings: none timed out, or not all did'
   art:
@@ -762,6 +789,7 @@ words:
   scenario: A custom sort comparator says rock beats scissors, scissors beats paper, and paper beats rock. The sort returns a different order every run, or throws.
   long: If this one comes before that one, and that one before a third, then the first has to come before the third too, or sorting falls apart.
   prompt: '"The comparator isn''t transitive when scores tie; fall back to comparing ids so the sort is consistent."'
+  catch: "Liking and trusting don't work this way: I trust you and you trust them, but I may not."
   related: [commutative, associative, determinism]
   alt: A before B and B before C, so A before C; the derived arrow appears dashed
   art:

@@ -4,9 +4,11 @@ words:
 - id: visual-hierarchy
   term: visual hierarchy
   def: Arranging size, weight, color, and position so the most important thing is seen first.
-  scenario: On a pricing card, the price is huge and bold, the plan name is medium, and the fine print is small and grey. Your eye reads them in that order.
+  scenario: On a pricing card, the price is huge and bold, the plan name is medium, and the fine print is small and gray. Your eye reads them in that order.
   long: Make the most important thing the biggest or boldest, and step everything else down, so people know where to look first.
   prompt: '"Fix the visual hierarchy: the total should be the most prominent thing on the receipt."'
+  details: ["<b>The order:</b> what people must see first, second, and third."]
+  catch: "Making one thing stand out means making other things quieter. If you only add, nothing stands out."
   related: [focal-point, visual-weight, type-scale]
   art:
     kind: split
@@ -34,6 +36,7 @@ words:
   scenario: The same form feels cramped and confusing with 4 px gaps, and calm and readable with 24 px between sections.
   long: Leave enough empty space around things so the layout can breathe and related items read as groups.
   prompt: '"Add more whitespace between the form sections; it feels cramped."'
+  catch: "People have to scroll more, and those who use a screen all day may prefer it tighter."
   related: [proximity, spacing-scale, information-density]
   art:
     kind: scene
@@ -72,6 +75,7 @@ words:
   scenario: Every page uses a 12-column grid. A card spans 4 columns, the sidebar 3, and everything lines up from page to page.
   long: Lay things out on fixed columns with set gaps, so every page has the same underlying structure.
   prompt: '"Put the dashboard on a 12-column grid with 24 px gutters."'
+  catch: "It helps you line things up, but it doesn't decide what matters. A tidy page can still be confusing."
   related: [gutter, alignment, breakpoint]
   art:
     kind: scene
@@ -119,6 +123,7 @@ words:
   scenario: Instead of 7 px here and 13 px there, every margin and padding comes from the 8-point scale, so the UI feels consistent.
   long: Only use spacing values from a short, agreed list, so gaps look consistent across the whole product.
   prompt: '"Snap all paddings to the 4/8/16/24/32 spacing scale."'
+  catch: "With too many steps in it, everyone picks a different one, and you are back where you started."
   related: [design-token, whitespace, vertical-rhythm]
   art:
     kind: chart
@@ -134,6 +139,7 @@ words:
   scenario: Headings, paragraphs, and images all have spacing in multiples of 8 px, so lines across columns sit on the same baselines.
   long: Keep the spacing between lines and blocks on a regular step so the page has an even, calm rhythm from top to bottom.
   prompt: '"Fix the vertical rhythm in the article: margins should be multiples of the line height."'
+  catch: "Images, tables, and ads rarely fit the beat, so a strict version is a lot of work on the web."
   related: [spacing-scale, line-height]
   art:
     kind: scene
@@ -189,6 +195,7 @@ words:
   long: Give things that work the same way the same look, and make different things look different.
   prompt: '"By similarity, status chips shouldn''t look like buttons."'
   contrast: "<b>vs proximity:</b> similarity groups by appearance even when items are spread out. Proximity groups by distance."
+  catch: "It works against you too: two things that look alike but do different things get mixed up."
   related: [proximity, visual-consistency]
   art:
     kind: scene
@@ -213,6 +220,7 @@ words:
   scenario: A card with only a light background and no border still reads as a box. A circle made of dashes still reads as a circle.
   long: You don't need to draw every edge; people fill in the gaps, so lighter outlines and partial shapes can still group things.
   prompt: '"Rely on closure: drop the card borders and use background tint only."'
+  catch: "Leave out too much and people see loose parts, not a shape."
   related: [proximity, figure-ground]
   art:
     kind: scene
@@ -229,9 +237,9 @@ words:
   term: continuity (Gestalt)
   def: The eye follows a smooth line or edge and sees it as one thing, even where something crosses or interrupts it.
   scenario: An iceberg is drawn in two parts, above and below the water. The edges don't meet at the waterline, so it looks like two different objects.
-  long: Make the outline carry on in the same direction on both sides, so people see one shape and not two.
+  long: Make the outline continue in the same direction on both sides, so people see one shape and not two.
   prompt: '"The chart line breaks where the label sits. Use continuity: keep the line''s direction on both sides so it reads as one line."'
-  contrast: "<b>vs closure:</b> closure fills in the missing parts of a shape. Continuity follows a direction, so a line seems to carry on through a crossing."
+  contrast: "<b>vs closure:</b> closure fills in the missing parts of a shape. Continuity follows a direction, so a line seems to continue through a crossing."
   related: [closure, proximity, similarity, alignment]
   art:
     kind: scene
@@ -309,6 +317,7 @@ words:
   scenario: On the landing page, a single bright illustration of the product draws attention before anything else.
   long: Give each screen one clear place for the eye to land, and don't let several things compete for it.
   prompt: '"The hero has no focal point; make the product shot the clear center of attention."'
+  catch: "There can be only one. The second one you add weakens the first."
   related: [visual-hierarchy, visual-weight]
   art:
     kind: scene
@@ -355,7 +364,7 @@ words:
 - id: visual-weight
   term: visual weight
   def: How strongly an element pulls the eye, based on its size, darkness, color, and detail.
-  scenario: A small solid black icon outweighs a large pale grey box; your eye goes to the icon first.
+  scenario: A small solid black icon outweighs a large pale gray box; your eye goes to the icon first.
   long: How heavy something looks on the page; darker, bigger, more saturated things grab more attention.
   prompt: '"The delete icon has too much visual weight; make it lighter than the primary button."'
   related: [balance, visual-hierarchy, focal-point]
@@ -380,6 +389,7 @@ words:
   scenario: A large photo on the left is balanced by a block of text and a bold button on the right.
   long: Arrange heavy and light elements so the page doesn't feel like it's tipping to one side.
   prompt: '"The header feels heavy on the left; balance it with the actions on the right."'
+  catch: "Balanced doesn't have to mean equal on both sides. Perfect symmetry can look stiff."
   related: [visual-weight, alignment]
   art:
     kind: scene
@@ -398,6 +408,7 @@ words:
   scenario: Cards sit flat; a dropdown floats a bit above them with a soft shadow; a dialog floats highest with the strongest shadow.
   long: Use shadow and layering to show what's on top of what, with higher things being more temporary or important.
   prompt: '"Use elevation levels 0–3 consistently: cards 1, menus 2, dialogs 3."'
+  catch: "Shadows are hard to see in dark mode. There, a lighter surface usually does the job."
   related: [figure-ground, modal-dialog]
   art:
     kind: scene
@@ -419,6 +430,7 @@ words:
   scenario: Buttons use 8 px corners, chips are fully round, and dialogs use 12 px, so the shapes feel like one family.
   long: Choose a few corner roundness values and use them consistently; rounder feels softer, sharper feels more serious.
   prompt: '"Standardize border radius: 4 px inputs, 8 px buttons and cards, full for chips."'
+  aka: ["corner radius"]
   related: [design-token, visual-consistency]
   art:
     kind: scene
@@ -439,6 +451,7 @@ words:
   long: Sometimes exact measurements look wrong; adjust by eye so shapes like triangles and round letters appear properly centered or aligned.
   prompt: '"Optically center the play icon; it looks shifted left."'
   contrast: "<b>vs alignment:</b> alignment matches measured edges. Optical alignment adjusts so it looks right, even if the numbers differ."
+  catch: "The numbers look wrong to the next person, who may \"fix\" it back. Leave a note."
   related: [alignment, kerning]
   art:
     kind: split
@@ -462,7 +475,7 @@ words:
   term: concentric
   def: Sharing the same center, like the rings of a target.
   scenario: The dial has a ring of tick marks around it, and something looks off. The ring sits a little lower than the knob inside it.
-  long: Put the ring and the knob on exactly the same center point, so the gap between them is equal all the way round.
+  long: Put the ring and the knob on exactly the same center point, so the gap between them is equal all the way around.
   prompt: '"Make the rounded corners concentric: the inner radius should be the outer radius minus the padding, so the gap stays even."'
   contrast: "<b>vs centered:</b> centered means in the middle of a space, such as a page. Concentric is about shapes sharing one center, wherever that center is."
   related: [alignment, optical-alignment, border-radius]
@@ -492,6 +505,8 @@ words:
   scenario: Instead of "#2563eb" in 140 files, everything uses "color.accent". Changing the token updates every screen.
   long: Store design values like colors and spacing under names in one place, and reference the names everywhere instead of raw numbers.
   prompt: '"Replace hard-coded colors and spacings with design tokens."'
+  details: ["<b>What to name them after:</b> what they are for, such as \"danger\", rather than how they look, such as \"red\"."]
+  catch: "A name for everything is as hard to use as no names at all."
   related: [spacing-scale, semantic-color, type-scale]
   art:
     kind: flow
@@ -513,6 +528,7 @@ words:
   scenario: Above 768 px the page has a sidebar and three columns; below it, the sidebar becomes a menu and cards stack in one column.
   long: Pick screen widths where the design switches to a different arrangement so it works well on phones, tablets, and desktops.
   prompt: '"At the 768 px breakpoint, collapse the sidebar into a menu."'
+  catch: "There are too many screen sizes to name them all. Change where the content starts to look bad."
   related: [grid-system, aspect-ratio]
   art:
     kind: scene
@@ -534,8 +550,9 @@ words:
   term: aspect ratio
   def: The proportion of width to height, like 16:9 or 1:1.
   scenario: All thumbnails are cropped to 1:1 squares, so the grid lines up even when photos are portrait or landscape.
-  long: Keep images and frames at a fixed width-to-height shape so they don't stretch and the layout stays tidy.
+  long: Keep images and frames at a fixed width-to-height shape so they don't stretch and the layout stays neat.
   prompt: '"Crop all avatars to a 1:1 aspect ratio with object-fit: cover."'
+  catch: "Forcing one shape cuts something off, and it may be someone's face."
   related: [reserved-space, breakpoint]
   art:
     kind: scene
@@ -578,10 +595,11 @@ words:
 - id: clipping
   term: clipping
   def: Hiding whatever goes past an edge. It's useful for rounded photos, and a bug when it cuts off something people need.
-  scenario: The dice bounces up as it rolls, and its top half vanishes. It is drawn correctly, but the bar it sits in hides everything outside itself.
+  scenario: The die bounces up as it rolls, and its top half vanishes. It is drawn correctly, but the bar it sits in hides everything outside itself.
   long: The top is being cut off by the box it's in, so let it show outside that box.
   prompt: '"The tooltip is being clipped by the card. Find which parent has overflow: hidden, and move the tooltip out of it."'
   contrast: "<b>vs being covered:</b> if something else is drawn on top, that's the stacking order, and raising the z-index helps. If it's clipped, the z-index changes nothing."
+  catch: "What is cut off gives no sign that it exists."
   related: [overflow, stacking-context, aspect-ratio]
   art:
     kind: split
@@ -620,6 +638,7 @@ words:
   scenario: Every "Save" button in the app looks the same, sits in the same place, and uses the same wording.
   long: Make similar things look and behave the same everywhere, so people learn the interface once.
   prompt: '"Audit the settings pages for visual consistency; three different button styles exist."'
+  catch: "Things that work differently should look different, even if that breaks the pattern."
   related: [similarity, design-token, border-radius]
   art:
     kind: split
@@ -647,6 +666,8 @@ words:
   long: Keep the colors, text styles, components, and the rules for using them in one place, so all our screens look like one product.
   prompt: '"Build this page only from our design system. If a part is missing, tell me before you invent one."'
   contrast: <b>vs component library:</b> the library is the coded parts. A design system also has the styles, the rules, and the reasons.
+  details: ["<b>How a new part gets added,</b> and who decides."]
+  catch: "It is a product of its own. Without people who look after it, teams start to work around it."
   related: [design-token, component, visual-consistency, single-source-of-truth]
   alt: A kit with colors, text styles, a button, a switch, a field, and a rule feeds two different screens that look alike.
   art:
