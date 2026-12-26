@@ -107,33 +107,6 @@ words:
       - {p: text, x: 130, y: 74, label: "what you do", tone: red, size: 10}
       - {p: person, x: 28, y: 133, s: 0.75, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [12, 0, 0], [15, 4, -44], [19, 36, -40], [30, 36, -40], [33, 40, -84], [37, 72, -80], [48, 72, -80], [51, 76, -124], [55, 108, -120], [82, 108, -120], [85, 76, -124], [88, 72, -80], [91, 40, -84], [94, 36, -40], [97, 4, -44], [100, 0, 0]]}}
 
-- id: strawman-proposal
-  term: strawman proposal
-  def: A rough first draft you share early so people can pick it apart and help you build a better one.
-  scenario: 'Nobody can agree on how long to keep logs. So Rui posts, "Say 30 days for everything. What''s wrong with that?" By noon there are three good objections and a plan.'
-  long: Here's a quick version that's probably wrong; tell me what's wrong with it so we have somewhere to start.
-  prompt: '"Write a strawman proposal for log retention, one page at most. Mark the guesses, so the team can knock them down on Monday."'
-  contrast: "<b>vs straw man:</b> a straw man twists someone else's view to win an argument. This is your own draft, offered up so it can be improved."
-  related: [straw-man, spike, disagree-and-commit]
-  source: In use at the US Department of Defense by 1975, for the first draft of the Ada language requirements
-  art:
-    kind: scene
-    h: 184
-    L: 6
-    els:
-      - {p: box, x: 16, y: 40, w: 112, h: 92, dashed: true, stroke: muted}
-      - {p: text, x: 72, y: 62, label: "rough draft", tone: muted, size: 11, anchor: middle}
-      - {p: text, x: 72, y: 88, label: "keep all logs", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 72, y: 106, label: "30 days?", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: chip, x: 24, y: 12, w: 128, h: 26, fill: accent, stroke: accent, label: "audits need a year", size: 11}
-      - {p: chip, x: 74, y: 118, w: 112, h: 26, fill: accent, stroke: accent, label: "what's the cost?", size: 11}
-      - {p: arrow, x: 142, y: 84, x2: 200, y2: 84, tone: ink, dot: true}
-      - {p: box, x: 210, y: 40, w: 114, h: 92, fill: green, stroke: green}
-      - {p: text, x: 267, y: 62, label: "better plan", tone: green, size: 11, anchor: middle}
-      - {p: text, x: 267, y: 88, label: "audit: 1 year", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 267, y: 106, label: "rest: 14 days", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 170, y: 170, label: "shared early, to be picked apart", tone: accent, size: 11, anchor: middle}
-
 - id: feedback-sandwich
   term: feedback sandwich
   def: Putting a criticism between two compliments; it feels kinder, but the point can get lost.
@@ -313,7 +286,7 @@ words:
 - id: logrolling
   term: logrolling
   def: Trading across several issues, so each side gives way on what matters less to them and wins what matters more.
-  scenario: 'The mobile team needs the May date but doesn''t care about the format. The data team is the other way round. So mobile gets the date and data gets the format.'
+  scenario: 'The mobile team needs the May date but doesn''t care about the format. The data team is the other way around. So mobile gets the date and data gets the format.'
   long: Instead of splitting every point down the middle, let each of us have the thing we care about most.
   prompt: '"List every open issue with the platform team, guess how much each side cares about it, and suggest a logrolling deal."'
   contrast: "<b>vs compromise:</b> a compromise gives both sides half of everything. Here each side gets all of what it values most. In politics the word means trading votes."
@@ -379,3 +352,110 @@ words:
       - {p: text, x: 306, y: 146, label: "day 60", tone: accent, size: 11, anchor: middle, weight: 600}
       - {p: ring, x: 30, y: 122, r: 13, tone: accent, sw: 2.5, anim: {preset: keys, ease: linear, frames: [[0,0,0],[8,0,0],[70,280,0],[92,280,0],[100,0,0]]}}
       - {p: text, x: 170, y: 170, label: "known from the first day, no surprises", tone: muted, size: 11, anchor: middle, weight: 600}
+
+- id: sbi-feedback
+  term: SBI feedback (situation, behavior, impact)
+  def: Giving feedback by naming when it happened, what the person did, and what effect it had.
+  scenario: '"In this morning''s demo, you jumped in while Lee was talking, and the client never heard the pricing." Nobody had to say "you''re rude".'
+  long: Tell them the moment, the exact thing they did and what happened because of it, without judging their character.
+  prompt: '"Rewrite this feedback as SBI: the situation, the behavior I saw, and its impact. Remove anything about personality."'
+  related: [radical-candor, one-on-one, fundamental-attribution-error]
+  source: Center for Creative Leadership
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: text, x: 86, y: 38, label: "when", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 98, y: 14, w: 228, h: 38, label: "in this morning's demo", size: 12}
+      - {p: text, x: 86, y: 92, label: "what you did", tone: muted, size: 11, anchor: end}
+      - {p: box, x: 98, y: 68, w: 228, h: 38, label: "you talked over Lee", size: 12}
+      - {p: text, x: 86, y: 146, label: "what it caused", tone: accent, size: 11, anchor: end}
+      - {p: box, x: 98, y: 122, w: 228, h: 38, fill: accent, stroke: accent, label: "the client missed the price", size: 12}
+
+- id: radical-candor
+  term: radical candor
+  def: Telling people the hard truth directly while showing that you care about them.
+  scenario: 'After the talk she says, "You know this better than anyone, and you said um so often that people stopped believing it. Let''s get you a coach."'
+  long: Be honest and specific about the problem, and make it obvious that you're on their side.
+  prompt: '"Review my design with radical candor: be direct about what''s weak, and tell me how to fix it. No padding."'
+  contrast: "<b>vs brutal honesty:</b> brutal honesty skips the caring. <b>vs staying polite:</b> that skips the truth."
+  related: [sbi-feedback, psychological-safety, sycophancy]
+  source: Kim Scott, Radical Candor (2017)
+  art:
+    kind: scene
+    h: 180
+    L: 5
+    els:
+      - {p: path, d: "M36 156 L36 14", tone: ink, head: true}
+      - {p: path, d: "M36 156 L328 156", tone: ink, head: true}
+      - {p: text, x: 46, y: 22, label: "cares", tone: muted, size: 10}
+      - {p: text, x: 326, y: 174, label: "says it straight", tone: muted, size: 10, anchor: end}
+      - {p: box, x: 50, y: 32, w: 126, h: 52, label: "nice, but silent", stroke: muted, size: 11}
+      - {p: box, x: 190, y: 32, w: 126, h: 52, fill: accent, stroke: accent, label: "kind and clear", size: 12, anim: {preset: pulse}}
+      - {p: box, x: 50, y: 94, w: 126, h: 52, label: "talks behind you", stroke: muted, size: 11}
+      - {p: box, x: 190, y: 94, w: 126, h: 52, fill: red, stroke: red, label: "just harsh", size: 11}
+
+- id: active-listening
+  term: active listening
+  def: Giving someone your full attention and saying back what you heard, to check you understood, before you reply.
+  scenario: '"So the release isn''t what worries you, it''s that nobody told support. Did I get that right?" The other person visibly relaxes.'
+  long: Stop preparing your answer while they talk; repeat what they said in your own words and check it before you respond.
+  prompt: '"Before you write any code, use active listening: tell me in your own words what I''m asking for, and what you think matters most."'
+  related: [psychological-safety, interests-vs-positions, stated-assumption]
+  source: Carl Rogers and Richard Farson (1957)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: person, x: 40, y: 92}
+      - {p: person, x: 300, y: 92, tone: accent}
+      - {p: box, x: 16, y: 26, w: 150, h: 42, label: "nobody told support", size: 11}
+      - {p: box, x: 176, y: 26, w: 152, h: 42, fill: accent, stroke: accent, label: "\"so the worry is...?\"", size: 11}
+      - {p: path, d: "M66 106 L272 106", tone: muted, head: true}
+      - {p: path, d: "M272 122 L66 122", tone: accent, head: true, dot: true}
+      - {p: text, x: 170, y: 146, label: "say it back, then answer", tone: accent, size: 10, anchor: middle}
+
+- id: batna
+  term: BATNA (best alternative to a negotiated agreement)
+  def: What you'll do if the negotiation fails; it decides how good an offer has to be before you accept it.
+  scenario: The vendor won't move on price. The team already has a working open-source version, so they can say no and mean it.
+  long: Before you negotiate, know what you'll do if you can't agree, and don't accept anything worse than that.
+  prompt: '"What''s our BATNA for this contract? Price the option of building it ourselves, so I know when to walk away."'
+  related: [interests-vs-positions, vendor-lock-in, build-vs-buy]
+  source: Roger Fisher and William Ury, Getting to Yes (1981)
+  art:
+    kind: scene
+    h: 170
+    L: 5.1
+    els:
+      - {p: line, x: 14, y: 92, x2: 326, y2: 92, tone: accent, sw: 3}
+      - {p: text, x: 326, y: 108, label: "our plan if we walk away", tone: accent, size: 10, anchor: end, weight: 700}
+      - {p: box, x: 30, y: 116, w: 90, h: 34, fill: red, stroke: red, label: "offer 1", step: 1}
+      - {p: cross, x: 134, y: 133, r: 10, step: 2}
+      - {p: box, x: 120, y: 38, w: 90, h: 34, fill: green, stroke: green, label: "offer 2", step: 3}
+      - {p: check, x: 226, y: 55, r: 11, tone: green, step: 4}
+      - {p: text, x: 14, y: 28, label: "better than walking", tone: muted, size: 10}
+
+- id: interests-vs-positions
+  term: interests vs positions
+  def: A position is what someone says they want; an interest is the reason they want it.
+  scenario: 'Security says "no new vendors". Asked why, they say they can''t review one before June. A July start suits everyone.'
+  long: Ask why they want that, because there may be another way to give them what they actually need.
+  prompt: '"List each team''s position on this change, then your best guess at the interest behind it and a question to check it."'
+  contrast: "<b>Position:</b> \"no new vendors\". <b>Interest:</b> \"we can't review one before June\". Positions clash, but interests often fit together."
+  related: [batna, xy-problem, active-listening]
+  source: Roger Fisher and William Ury, Getting to Yes (1981)
+  art:
+    kind: scene
+    h: 176
+    L: 5
+    els:
+      - {p: line, x: 10, y: 72, x2: 330, y2: 72, tone: muted, dashed: true}
+      - {p: box, x: 20, y: 20, w: 130, h: 38, fill: red, stroke: red, label: "\"no new vendors\"", size: 11}
+      - {p: box, x: 190, y: 20, w: 130, h: 38, fill: red, stroke: red, label: "\"we need this one\"", size: 11}
+      - {p: path, d: "M154 39 L186 39", tone: red, sw: 3}
+      - {p: box, x: 20, y: 92, w: 130, h: 34, label: "no time until June", size: 10, step: 1}
+      - {p: box, x: 190, y: 92, w: 130, h: 34, label: "live by autumn", size: 10, step: 1}
+      - {p: path, d: "M86 130 L142 150 M254 130 L198 150", tone: accent, head: true, step: 2}
+      - {p: text, x: 170, y: 160, label: "July", tone: accent, size: 16, anchor: middle, weight: 800, step: 2}

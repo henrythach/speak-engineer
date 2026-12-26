@@ -891,3 +891,29 @@ words:
         kind: check
         tone: accent
         labels: [{t: 1.4, text: expand}, {t: 3.0, text: migrate}, {t: 4.6, text: contract}]
+
+- id: make-the-change-easy
+  term: make the change easy, then make the easy change
+  def: Before adding a feature, first reshape the code so the feature becomes simple, then add it as a small separate step.
+  scenario: Adding a third payment method means touching ten tangled if-statements. You first refactor payment methods into one shape, then the new one is a ten-line addition.
+  long: Don't force the feature into the code as it is; first tidy the code (without changing behaviour) so the feature fits naturally, then add it.
+  prompt: '"First a refactor-only commit that makes payment methods pluggable, then a second commit that adds the new one."'
+  source: Kent Beck (2012)
+  related: [rule-of-three, open-closed-principle, yagni]
+  alt: A long refactor step that changes no behaviour, followed by a short feature step
+  art:
+    kind: timeline
+    L: 6
+    rowh: 50
+    axis: two separate commits
+    tracks:
+      - label: refactor
+        tone: muted
+        dots: [3.2]
+        kind: check
+        windows: [{from: 0.3, to: 3.4, tone: muted, label: make the change easy}]
+      - label: feature
+        tone: accent
+        dots: [4.8]
+        kind: check
+        windows: [{from: 3.8, to: 5, label: easy change}]

@@ -351,41 +351,62 @@ words:
       - {p: text, x: 170, y: 162, label: "replace, never patch in place", tone: ink, anchor: middle}
 
 - id: containers-vs-virtual-machines
-  term: containers vs virtual machines
-  def: A virtual machine emulates a whole computer with its own operating system; a container is an isolated process sharing the host's OS kernel.
-  scenario: Running 3 apps as VMs means 3 full guest operating systems booting in a minute each. As containers, they share one kernel and start in under a second.
-  long: Should each app get its own fully simulated computer with its own OS, or just its own sealed-off process and files on one shared OS?
-  prompt: '"Run the test databases as containers instead of VMs so CI spins them up in seconds."'
-  choose: '<b>Containers</b> to run many copies of your own apps that start in seconds. <b>Virtual machines</b> when you need another operating system, or a stronger wall between tenants who don''t trust each other.'
-  contrast: "<b>VM:</b> own kernel, strong isolation, heavy and slow to boot. <b>Container:</b> shares the host kernel, light and fast, weaker isolation."
-  related: [container-image, container-orchestration]
+  term: container
+  def: A running app that is closed off with its own files and settings, while it shares the core of the operating system with everything else on the machine.
+  scenario: The app works on your laptop and breaks on the server, which has an older version of Node. Packed together with the exact version it needs, it runs the same in both places and starts in about a second.
+  long: Pack the app with everything it needs and run it closed off from the other apps, so it behaves the same on every machine.
+  prompt: '"Run the test database in a container, so every test run starts with a clean one in seconds."'
+  choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
+  related: [virtual-machine, container-image, container-orchestration, immutable-infrastructure]
+  alt: Three closed boxes side by side, each with an app and its own version of Node or Python. All three stand on one shared operating system.
   art:
-    kind: split
-    title_tones: [muted, accent]
-    panels:
-      - kind: scene
-        title: virtual machines
-        h: 210
-        L: 3
-        els:
-          - {p: box, x: 10, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
-          - {p: box, x: 120, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
-          - {p: box, x: 230, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 10, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 120, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 230, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 10, y: 140, w: 320, h: 30, label: hypervisor, size: 18}
-          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
-      - kind: scene
-        title: containers
-        h: 210
-        L: 3
-        els:
-          - {p: box, x: 10, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
-          - {p: box, x: 120, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
-          - {p: box, x: 230, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 10, y: 140, w: 320, h: 30, label: one shared OS kernel, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
+    kind: scene
+    h: 196
+    els:
+    - {p: box, x: 14, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 24, y: 26, w: 78, h: 28, label: shop, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 24, y: 62, w: 78, h: 28, label: Node 18, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 121, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 131, y: 26, w: 78, h: 28, label: search, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 131, y: 62, w: 78, h: 28, label: Node 22, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 228, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 238, y: 26, w: 78, h: 28, label: reports, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 238, y: 62, w: 78, h: 28, label: Python 3, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 14, y: 108, w: 312, h: 30, label: one shared operating system, fill: muted, stroke: ink}
+    - {p: box, x: 14, y: 144, w: 312, h: 24, label: one machine, fill: white, stroke: ink}
+    - {p: text, x: 170, y: 187, label: each app brings its own files and versions, tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: virtual-machine
+  term: virtual machine
+  def: A whole computer simulated in software, with its own operating system, that runs inside a real one. Often shortened to VM.
+  scenario: Your laptop runs Linux, but a customer's bug only shows up on Windows. You start a simulated Windows computer in a window, with its own disk and memory, and delete it when you're done.
+  long: Make a pretend computer inside the real one, with its own operating system, disk and memory, closed off from everything around it.
+  prompt: '"Give each customer''s code its own virtual machine, so one customer can''t get into another''s data."'
+  choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
+  related: [containers-vs-virtual-machines, multi-tenancy, infrastructure-as-code, immutable-infrastructure]
+  alt: One real computer with two complete computers inside it. One runs Windows and one runs Linux, and each has its own app, disk and memory.
+  art:
+    kind: scene
+    h: 214
+    els:
+    - {p: box, x: 10, y: 10, w: 320, h: 178, fill: white, stroke: ink}
+    - {p: text, x: 170, y: 28, label: one real computer, tone: ink, size: 11.5, anchor: middle, weight: 700}
+    - {p: box, x: 20, y: 40, w: 144, h: 94, fill: accent, stroke: accent}
+    - {p: path, d: M78 134 L74 146 L110 146 L106 134, fill: accent, tone: accent}
+    - {p: path, d: M60 147 L124 147, tone: accent, sw: 3}
+    - {p: box, x: 30, y: 50, w: 124, h: 22, label: app, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 30, y: 76, w: 124, h: 24, label: Windows, fill: muted, stroke: ink, size: 11.5}
+    - {p: box, x: 30, y: 104, w: 59, h: 22, label: disk, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 95, y: 104, w: 59, h: 22, label: memory, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 176, y: 40, w: 144, h: 94, fill: accent, stroke: accent}
+    - {p: path, d: M234 134 L230 146 L266 146 L262 134, fill: accent, tone: accent}
+    - {p: path, d: M216 147 L280 147, tone: accent, sw: 3}
+    - {p: box, x: 186, y: 50, w: 124, h: 22, label: app, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 186, y: 76, w: 124, h: 24, label: Linux, fill: muted, stroke: ink, size: 11.5}
+    - {p: box, x: 186, y: 104, w: 59, h: 22, label: disk, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 251, y: 104, w: 59, h: 22, label: memory, fill: white, stroke: ink, size: 10.5}
+    - {p: text, x: 170, y: 174, label: two complete computers inside it, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 206, label: each has its own operating system, tone: accent, size: 11.5, anchor: middle, weight: 700}
 
 - id: container-image
   term: container image
@@ -1043,3 +1064,58 @@ words:
       - {p: group, step: 2, els: [{p: dot, x: 130, y: 138, r: 22, tone: white}, {p: ring, x: 130, y: 138, r: 22, tone: ink}, {p: path, d: "M130 122 L130 138 L140 138", tone: accent, sw: 2.5}, {p: check, x: 148, y: 156, r: 8, tone: green}, {p: text, x: 130, y: 184, label: Sat, size: 10.5, anchor: middle, tone: ink}]}
       - {p: group, step: 3, els: [{p: dot, x: 210, y: 138, r: 22, tone: white}, {p: ring, x: 210, y: 138, r: 22, tone: ink}, {p: path, d: "M210 122 L210 138 L220 138", tone: accent, sw: 2.5}, {p: check, x: 228, y: 156, r: 8, tone: green}, {p: text, x: 210, y: 184, label: Sun, size: 10.5, anchor: middle, tone: ink}]}
       - {p: group, step: 4, els: [{p: dot, x: 290, y: 138, r: 22, tone: white}, {p: ring, x: 290, y: 138, r: 22, tone: ink}, {p: path, d: "M290 122 L290 138 L300 138", tone: accent, sw: 2.5}, {p: check, x: 308, y: 156, r: 8, tone: green}, {p: text, x: 290, y: 184, label: Mon, size: 10.5, anchor: middle, tone: ink}]}
+
+- id: on-call
+  term: on-call
+  def: A rotation where one engineer at a time is responsible for responding to alerts and incidents, including outside work hours.
+  scenario: This week you carry the pager for the payments service; next week a teammate takes it, with a secondary as backup.
+  long: Take turns being the person who gets woken up and handles production problems for a set period.
+  prompt: '"Add the new service to the payments on-call rotation and route its pages there."'
+  related: [runbook, alert-fatigue, actionable-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: primary, windows: [{from: 0, to: 2.4, label: you}, {from: 2.6, to: 5, tone: muted, label: teammate}], dots: [1.3], kind: cross}
+      - {label: secondary, windows: [{from: 0, to: 2.4, tone: muted, label: teammate}, {from: 2.6, to: 5, label: you}]}
+    axis: week 1 / week 2
+
+- id: runbook
+  term: runbook
+  def: A written step-by-step guide for handling a specific alert or operational task.
+  scenario: At 3 a.m. the "replication lag" alert fires. The linked page says what it means, which graph to check, and the three commands that usually fix it.
+  long: Write down how to diagnose and fix this problem, step by step, so whoever is on call can do it without the expert.
+  prompt: '"Write a runbook for the queue backlog alert: symptoms, checks, fixes, escalation."'
+  contrast: "<b>vs playbook:</b> often used loosely as synonyms; a runbook tends to be the concrete steps for one task, a playbook the broader strategy for a kind of incident."
+  related: [actionable-alert, on-call, mean-time-to-recovery]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: doc, x: 24, y: 16, w: 100, h: 140, tone: ink}
+      - {p: chip, x: 144, y: 22, w: 140, h: 28, fill: white, stroke: ink, label: 1 check lag graph, size: 10}
+      - {p: check, x: 304, y: 36, r: 9, step: 1}
+      - {p: chip, x: 144, y: 62, w: 140, h: 28, fill: white, stroke: ink, label: 2 restart replica, size: 10}
+      - {p: check, x: 304, y: 76, r: 9, step: 2}
+      - {p: chip, x: 144, y: 102, w: 140, h: 28, fill: white, stroke: ink, label: 3 verify recovery, size: 10}
+      - {p: check, x: 304, y: 116, r: 9, step: 3}
+      - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
+
+- id: mean-time-to-recovery
+  term: MTTR (mean time to recovery)
+  def: The average time from when something breaks to when service is restored.
+  scenario: Outages used to last 2 hours on average. After better alerts, runbooks and one-click rollback, they last 15 minutes.
+  long: On average, how long users suffer once something breaks, from detection through fix.
+  prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
+  contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
+  related: [runbook, on-call, burn-rate-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 50
+    tracks:
+      - {label: incident, windows: [{from: 0.5, to: 1.6, tone: red, label: MTTD}, {from: 1.6, to: 4.3, label: fixing}], dots: [0.5], kind: cross}
+      - {label: "", dots: [1.6, 4.3], kind: check, labels: [{t: 0.5, text: breaks}, {t: 1.6, text: detected}, {t: 4.3, text: recovered}]}
+    axis: "MTTR: breaks to recovered"

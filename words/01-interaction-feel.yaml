@@ -137,84 +137,6 @@ words:
     title_tones: [muted, accent]
     divider: true
 
-- id: easing-curve
-  term: easing curve
-  def: The shape of how speed changes during an animation.
-  scenario: Three dots travel the same distance in the same time. One moves at a constant speed, one slows at the end, one speeds up then slows.
-  long: Make the animation not move at a constant speed but start fast and slow down gently as it arrives, so it feels natural.
-  prompt: '"Use an ease-out curve for the drawer, 250 ms."'
-  related: [spring-physics, overshoot, anticipation]
-  art:
-    kind: motion
-    L: 2.4
-    rows:
-      - {label: linear, timing: linear, frames: [[0, 0], [70, 1], [100, 1]], tone: muted}
-      - {label: ease-out, timing: "cubic-bezier(.16,1,.3,1)", frames: [[0, 0], [70, 1], [100, 1]]}
-      - {label: ease-in-out, timing: "cubic-bezier(.65,0,.35,1)", frames: [[0, 0], [70, 1], [100, 1]], tone: ink}
-
-- id: anticipation
-  term: anticipation
-  def: A small wind-up in the opposite direction before the main motion.
-  scenario: Before the ball shoots right, it pulls back and squashes a little, like a crouch before a jump.
-  long: Before the object moves, have it first move slightly the other way as if gathering energy, then go.
-  prompt: '"Give the card a little anticipation: pull back 4 px before it flies out."'
-  related: [easing-curve, squash-and-stretch, overshoot]
-  art:
-    kind: motion
-    L: 2.4
-    rows:
-      - {label: no wind-up, timing: ease-in, frames: [[0, 0.1], [20, 0.1], [55, 1], [100, 1]], tone: muted}
-      - {label: anticipation, timing: ease-in-out, frames: [[0, 0.1], [20, 0.02, 0, 0.8, 1.15], [35, 0.02, 0, 0.8, 1.15], [55, 1], [100, 1]]}
-
-- id: overshoot
-  term: overshoot
-  def: Motion goes slightly past its target, then settles back.
-  scenario: The panel slides in, goes a few pixels too far, and springs back into place.
-  long: When the thing animates to its spot, let it go a tiny bit past where it should stop and then settle back, so it feels lively.
-  prompt: '"Animate the toast in with a slight overshoot."'
-  related: [spring-physics, easing-curve]
-  art:
-    kind: motion
-    L: 2.4
-    rows:
-      - {label: settles, timing: ease-out, frames: [[0, 0], [50, 0.8], [100, 0.8]], tone: muted, marks: [{at: 0.8, label: target}]}
-      - {label: overshoot, timing: ease-out, frames: [[0, 0], [40, 0.92], [55, 0.76], [68, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
-
-- id: squash-and-stretch
-  term: squash and stretch
-  def: Shapes deform to show weight, speed and force, while keeping their volume.
-  scenario: The ball flattens when it hits the floor and stretches tall as it leaps back up.
-  long: Make the object squish flat when it lands and get a bit taller and thinner when it moves fast, so it feels soft and alive.
-  prompt: '"Add squash and stretch to the bouncing icon."'
-  story:
-    kind: fact
-    text: 'A 1987 computer animation paper by John Lasseter explains the rule with a sack of flour. Drop it and it squashes to its fullest shape. Pick it up by the top corners and it stretches to its longest. The amount of flour never changes, and neither should your shape''s volume.'
-    source: 'John Lasseter, Principles of Traditional Animation Applied to 3D Computer Animation, 1987'
-    url: https://www.ics.uci.edu/~fowlkes/class/ics162/exercises/lasseter.pdf
-  related: [anticipation, easing-curve]
-  art:
-    kind: motion
-    L: 1.4
-    rowh: 70
-    h: 160
-    rows:
-      - {label: rigid, timing: ease-in-out, origin: bottom, dy: 20, frames: [[0, 0.3, -40], [45, 0.3, 0], [55, 0.3, 0], [100, 0.3, -40]], tone: muted}
-      - {label: squash and stretch, timing: ease-in-out, origin: bottom, dy: 20, frames: [[0, 0.3, -40, 0.9, 1.15], [45, 0.3, 0, 1, 1], [50, 0.3, 2, 1.35, 0.65], [56, 0.3, 0, 0.85, 1.2], [100, 0.3, -40, 0.9, 1.15]]}
-
-- id: spring-physics
-  term: spring physics
-  def: Motion driven by a simulated spring (stiffness and damping) instead of a fixed duration.
-  scenario: Drag the sheet and let go. It springs to its spot with a natural little wobble, and fast flicks feel faster.
-  long: Instead of a fixed-time animation, move it like it's attached to a spring so it reacts to how hard you flick it and wobbles a bit before settling.
-  prompt: '"Use a spring (stiffness 300, damping 25) for the sheet instead of a duration."'
-  related: [overshoot, easing-curve, momentum-scrolling]
-  art:
-    kind: motion
-    L: 2.6
-    rows:
-      - {label: fixed duration, timing: ease-in-out, frames: [[0, 0], [50, 0.8], [100, 0.8]], tone: muted, marks: [{at: 0.8, label: rest}]}
-      - {label: spring, timing: linear, frames: [[0, 0], [18, 0.95], [30, 0.7], [42, 0.86], [54, 0.77], [66, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
-
 - id: hysteresis
   term: hysteresis
   def: Use a different threshold for switching on than for switching off, so a value hovering near one line doesn't make it flicker.
@@ -289,7 +211,10 @@ words:
   related: [rubber-banding, scroll-snapping, easing-curve]
   art:
     kind: motion
+    x0: 106
+    onion: 10
     L: 2.6
+    rest: 3
     rows:
       - {label: no momentum, tone: muted, timing: linear, frames: [[0, 0], [13.3, 0.3], [100, 0.3]], marks: [{at: 0.3, label: finger up}]}
       - {label: momentum, frames: [[0, 0], [13.3, 0.3], [19.5, 0.433], [25.7, 0.552], [31.9, 0.657], [38.1, 0.748], [44.3, 0.825], [50.5, 0.888], [56.7, 0.937], [63.0, 0.972], [69.2, 0.993], [75.4, 1.0], [100, 1]], marks: [{at: 0.3, label: finger up}], note: "keeps gliding, slows down"}
@@ -648,7 +573,7 @@ words:
   art:
     kind: scene
     h: 150
-    L: 2.4
+    L: 7
     els:
       - {p: text, x: 12, y: 40, label: no knockback, tone: muted, weight: 600}
       - {p: line, x: 100, y: 58, x2: 322, y2: 58, tone: line}
@@ -660,7 +585,10 @@ words:
       - {p: arrow, x: 112, y: 112, x2: 146, y2: 112, tone: red, sw: 4}
       - {p: text, x: 128, y: 98, label: hit, tone: red, size: 10, anchor: middle}
       - {p: box, x: 152, y: 98, w: 28, h: 28, r: 6, fill: none, stroke: line, dashed: true}
-      - {p: box, x: 152, y: 98, w: 28, h: 28, r: 6, fill: accent, stroke: accent, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [45, 104, 0], [88, 104, 0], [100, 0, 0]]}}
+      - {p: box, x: 189, y: 98, w: 28, h: 28, r: 6, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 219, y: 98, w: 28, h: 28, r: 6, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 240, y: 98, w: 28, h: 28, r: 6, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 152, y: 98, w: 28, h: 28, r: 6, fill: accent, stroke: accent, anim: {preset: keys, ease: ease-out, frames: [[0, 0, 0, 1], [22, 0, 0, 1], [32, 104, 0, 1], [84, 104, 0, 1], [90, 104, 0, 0.3], [90.1, 0, 0, 0.3], [96, 0, 0, 1], [100, 0, 0, 1]]}}
       - {p: arrow, x: 166, y: 138, x2: 268, y2: 138, tone: accent, dashed: true}
       - {p: text, x: 276, y: 142, label: pushed back, tone: accent, size: 9, side: answer}
 
@@ -673,6 +601,7 @@ words:
   related: [easing-curve, spring-physics, render-interpolation]
   art:
     kind: motion
+    onion: 24
     L: 4
     rows:
       - {label: snap, tone: muted, timing: step-end, frames: [[0, 0.1], [12, 0.9], [100, 0.9]], marks: [{at: 0.9, label: target}], note: "jumps there in one frame"}
@@ -687,7 +616,9 @@ words:
   related: [fixed-timestep, render-interpolation]
   art:
     kind: motion
+    onion: 12
     L: 2.4
+    rest: 3
     rows:
       - {label: 60 fps, timing: steps(12), frames: [[0, 0], [90, 1], [100, 1]]}
       - {label: 15 fps, timing: steps(3), frames: [[0, 0], [90, 1], [100, 1]], note: "bigger steps, same arrival time"}
@@ -717,7 +648,9 @@ words:
   related: [fixed-timestep, lerp, delta-time]
   art:
     kind: motion
+    onion: 10
     L: 2.4
+    rest: 3
     rows:
       - {label: physics only, tone: muted, timing: steps(4), frames: [[0, 0], [90, 1], [100, 1]], note: jumps}
       - {label: interpolated, timing: linear, frames: [[0, 0], [90, 1], [100, 1]], note: glides between steps}
@@ -789,7 +722,9 @@ words:
   related: [scroll-snapping, dead-zone]
   art:
     kind: motion
+    onion: 10
     L: 2.4
+    rest: 3
     rows:
       - {label: drag, shape: box, timing: linear, frames: [[0, 0], [50, 0.6], [55, 0.75], [100, 0.75]], marks: [{at: 0.75, label: guide, tone: accent}], note: "jumps the last bit and sticks"}
 
@@ -803,9 +738,9 @@ words:
   art:
     kind: scene
     h: 160
-    L: 2.8
+    L: 5.1
     els:
       - {p: box, x: 40, y: 56, w: 200, h: 8, fill: muted, stroke: line}
-      - {p: dot, x: 70, y: 60, r: 11, tone: accent, anim: {preset: move, dx: 160, dy: 0, hold: 25}}
-      - {p: cursor, x: 72, y: 62, anim: {preset: move, dx: 220, dy: 60, hold: 25}}
+      - {p: dot, x: 70, y: 60, r: 11, tone: accent, anim: {preset: move, dx: 160, dy: 0, hold: 58}}
+      - {p: cursor, x: 72, y: 62, anim: {preset: move, dx: 220, dy: 60, hold: 58}}
       - {p: text, x: 170, y: 140, label: "pointer left the slider, knob still follows", tone: muted, anchor: middle, size: 10}

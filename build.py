@@ -6,6 +6,7 @@ the template names, or any word's `id` once released (see docs/plan).
 import glob, os, sys, yaml, genanki, re
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
 import art
+from sections import ICONS
 from story import HEADINGS
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -29,9 +30,16 @@ def load_words():
     return cats
 
 
+def with_icons(page):
+    """Puts the icon of each section in front of its label."""
+    for label, icon in ICONS.items():
+        page = page.replace(f"<i>{label}</i>", f"<i>{icon}{label}</i>")
+    return page
+
+
 def model():
     css = open(os.path.join(ROOT, "templates", "style.css")).read()
-    t = {n: open(os.path.join(ROOT, "templates", f)).read() for n, f in
+    t = {n: with_icons(open(os.path.join(ROOT, "templates", f)).read()) for n, f in
          [("q1", "name_front.html"), ("a1", "name_back.html"), ("q2", "explain_front.html"), ("a2", "explain_back.html"),
           ("q3", "apart_front.html"), ("a3", "apart_back.html")]}
     return genanki.Model(MODEL_ID, "Speak Engineer", fields=[{"name": f} for f in FIELDS], css=css, sort_field_index=0,
@@ -70,8 +78,9 @@ def light_only(svg, css):
 
 
 def story_html(s):
-    """A word's story for the "Spare1" field: its heading, the text and a link to its source."""
-    return f'<i>{HEADINGS[s["kind"]].upper()}</i>{s["text"]}<small>Source: <a href="{s["url"]}">{s["source"]}</a></small>'
+    """A word's story for the "Spare1" field: its heading with an icon, the text and a link to its source."""
+    label = HEADINGS[s["kind"]]
+    return f'<i>{ICONS[label]}{label.upper()}</i>{s["text"]}<small>Source: <a href="{s["url"]}">{s["source"]}</a></small>'
 
 
 def notes(cats, m):

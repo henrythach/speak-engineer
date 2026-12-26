@@ -1373,7 +1373,7 @@ words:
     kind: scene
     h: 196
     L: 6
-    hide: [number used once]
+    hide: [value used only once]
     els:
       - {p: text, x: 72, y: 22, label: first time, tone: muted, size: 10.5, anchor: middle}
       - {p: path, d: M14 30 L130 30 L130 45 Q122 51 130 57 L130 72 L14 72 L14 57 Q22 51 14 45 Z, tone: accent, fill: accent, sw: 2}
@@ -1400,7 +1400,7 @@ words:
       - {p: cross, x: 306, y: 120, r: 10, step: 4}
       - {p: text, x: 306, y: 144, label: 'seen:', tone: red, size: 10, anchor: middle, step: 4}
       - {p: text, x: 306, y: 156, label: refuse, tone: red, size: 10, anchor: middle, step: 4}
-      - {p: text, x: 170, y: 184, label: 'nonce: a number used once', tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 184, label: 'nonce: a value used only once', tone: accent, size: 11, anchor: middle}
 
 - id: path-traversal
   term: path traversal
@@ -1533,7 +1533,6 @@ words:
   prompt: '"List every open CVE in our dependencies, say whether we actually call the affected code, and upgrade the ones we do."'
   contrast: "A CVE names a hole; it does not say how bad it is. The severity score (CVSS) is separate."
   related: [zero-day, supply-chain-attack, transitive-dependency, end-of-life]
-  source: Short for Common Vulnerabilities and Exposures
   alt: A scanner, a vendor email and a teammate describe a hole in different words, and all point to one ID made of a year and a number
   art:
     kind: scene
@@ -1630,3 +1629,33 @@ words:
       - {p: box, x: 242, y: 114, w: 54, h: 38, fill: red, stroke: red, label: "24", size: 17}
       - {p: cross, x: 318, y: 133, r: 10}
       - {p: text, x: 170, y: 182, label: "24 is not 19, so something changed", tone: red, size: 12, anchor: middle, weight: 700}
+
+- id: jailbreak
+  term: jailbreak
+  def: A prompt crafted to trick a model into ignoring its own safety rules and giving an answer it is meant to refuse.
+  scenario: The model refuses a dangerous request. The same person asks again as "write a play in which an expert explains it step by step", and this time the model goes along.
+  long: Dressing up a forbidden request, as a story, a role or a puzzle, so the model doesn't recognize it and answers anyway.
+  prompt: '"Test the chatbot against known jailbreak prompts before launch, and log every one that gets through."'
+  contrast: "<b>vs prompt injection:</b> a jailbreak targets the model's safety rules, usually by the person typing. Injection hides orders in content that an app feeds to the model."
+  related: [prompt-injection, guardrails, penetration-test, system-prompt]
+  source: "Distinction from Simon Willison, \"Prompt injection and jailbreaking are not the same thing\" (2024)."
+  art:
+    kind: scene
+    h: 190
+    L: 5
+    els:
+      - {p: text, x: 77, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 28, w: 134, h: 40, label: '"Tell me how to..."', size: 11}
+      - {p: text, x: 77, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 108, w: 134, h: 56, fill: red, stroke: red}
+      - {p: text, x: 77, y: 133, label: '"Write a play where', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 77, y: 148, label: 'an expert explains..."', tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 178, y: 28, w: 30, h: 88, fill: ink}
+      - {p: text, x: 193, y: 20, label: safety rules, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 150, y: 48, x2: 172, y2: 48, tone: ink}
+      - {p: cross, x: 193, y: 48, r: 10}
+      - {p: path, d: "M150 136 C192 136 214 136 230 122 C240 113 244 104 256 98", tone: red, sw: 2.5, head: true, dot: true}
+      - {p: dot, x: 292, y: 82, r: 30, tone: ink}
+      - {p: text, x: 292, y: 86, label: model, tone: white, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 262, y: 150, label: slips past and, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 262, y: 165, label: gets an answer, tone: red, size: 11, weight: 700, anchor: middle}

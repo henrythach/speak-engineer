@@ -20,9 +20,9 @@ words:
       - {p: text, x: 108, y: 54, label: "As a shopper,", tone: muted, size: 13}
       - {p: text, x: 108, y: 84, label: "I want to save my cart", tone: ink, size: 13}
       - {p: text, x: 108, y: 114, label: "so I can buy it later.", tone: accent, size: 13}
-      - {p: text, x: 304, y: 48, label: "who", tone: muted, size: 9, anchor: end}
-      - {p: text, x: 304, y: 70, label: "what", tone: muted, size: 9, anchor: end}
-      - {p: text, x: 304, y: 134, label: "why", tone: accent, size: 9, anchor: end}
+      - {p: text, x: 304, y: 54, label: "who", tone: muted, size: 9, anchor: end}
+      - {p: text, x: 304, y: 84, label: "what", tone: muted, size: 9, anchor: end}
+      - {p: text, x: 304, y: 114, label: "why", tone: accent, size: 9, anchor: end}
 
 - id: jobs-to-be-done
   term: jobs to be done (JTBD)
@@ -656,30 +656,6 @@ words:
           - {p: text, x: 170, y: 156, label: "days to integrate", tone: ink, size: 20, anchor: middle}
           - {p: text, x: 170, y: 186, label: "+ fees, lock-in", tone: red, size: 20, anchor: middle}
 
-- id: opportunity-cost
-  term: opportunity cost
-  def: The value of the best alternative you give up when you choose to spend time or money on something.
-  scenario: The team spends six weeks polishing the settings page, which means the onboarding fix that would have doubled activation waits until next quarter.
-  long: Doing this means not doing something else with the same people and time; count what we lose by not doing that other thing.
-  prompt: '"Before I approve this refactor, spell out its opportunity cost: what roadmap item slips and by how long?"'
-  contrast: "<b>vs sunk cost:</b> opportunity cost is the future value you forgo by choosing; it should count. Sunk cost is past spending you can't recover; it shouldn't."
-  related: [cost-of-delay, sunk-cost-fallacy, build-vs-buy]
-  art:
-    kind: scene
-    h: 170
-    L: 3
-    els:
-      - {p: person, x: 40, y: 64}
-      - {p: text, x: 40, y: 120, label: "6 weeks", tone: ink, size: 10, anchor: middle, weight: 700}
-      - {p: arrow, x: 60, y: 84, x2: 168, y2: 38, tone: accent}
-      - {p: box, x: 172, y: 20, w: 150, h: 34, fill: accent, stroke: accent, label: "polish settings", size: 11}
-      - {p: check, x: 322, y: 20, r: 8}
-      - {p: arrow, x: 60, y: 94, x2: 168, y2: 94, tone: muted, dashed: true}
-      - {p: box, x: 172, y: 78, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "fix onboarding", size: 11, anim: {preset: pulse}}
-      - {p: arrow, x: 60, y: 104, x2: 168, y2: 146, tone: muted, dashed: true}
-      - {p: box, x: 172, y: 130, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "faster search", size: 11}
-      - {p: text, x: 100, y: 160, label: "what you gave up", tone: red, size: 10, anchor: middle, weight: 700}
-
 - id: cost-of-delay
   term: cost of delay
   def: How much value is lost for each week a piece of work is not yet delivered, used to decide what to do first.
@@ -721,31 +697,6 @@ words:
       - {p: text, x: 20, y: 136, label: "custom themes", tone: ink, size: 11}
       - {p: box, x: 120, y: 126, w: 37, h: 14, fill: muted, stroke: line, anim: {preset: extend}}
       - {p: text, x: 320, y: 138, label: "54", tone: muted, size: 11, anchor: end}
-
-- id: stakeholder
-  term: stakeholder
-  def: Anyone who is affected by a piece of work or can influence it, and whose needs or approval matter to it.
-  scenario: The team ships a new data export, then learns too late that support wasn't trained, legal needed to review it, and sales had promised a different format.
-  long: The people outside the team who care about this, depend on it or can block it, and who should be consulted or kept informed.
-  prompt: '"List the stakeholders for this migration (who is affected, who must approve) and draft a two-line update for each."'
-  related: [conways-law, product-roadmap, user-interview]
-  art:
-    kind: flow
-    h: 200
-    L: 2.6
-    nodes:
-      - {id: f, x: 125, y: 66, w: 90, h: 40, label: "data export", tone: accent, stroke: accent, size: 11}
-      - {id: u, shape: person, x: 22, y: 6, w: 50, h: 46, label: "users", count: 2}
-      - {id: s, shape: person, x: 276, y: 6, w: 34, h: 46, label: "support"}
-      - {id: l, shape: person, x: 30, y: 134, w: 34, h: 46, label: "legal"}
-      - {id: a, shape: person, x: 276, y: 134, w: 34, h: 46, label: "sales"}
-      - {id: o, shape: person, x: 153, y: 134, w: 34, h: 46, label: "ops"}
-    edges:
-      - {from: f, to: u, both: true, tone: muted, dots: 1}
-      - {from: f, to: s, both: true, tone: muted, dots: 1}
-      - {from: f, to: l, both: true, tone: muted, dots: 1}
-      - {from: f, to: a, both: true, tone: muted, dots: 1}
-      - {from: f, to: o, both: true, tone: muted, dots: 1}
 
 - id: vanity-metric
   term: vanity metric
@@ -794,3 +745,26 @@ words:
       - {p: toast, x: 56, y: 130, w: 228, h: 24, label: "Coming soon. Want early access?", action: "Join"}
       - {p: text, x: 286, y: 108, label: "clicks", tone: muted, size: 9, anchor: end}
       - {p: text, x: 286, y: 92, label: "212", tone: accent, size: 15, weight: 800, anchor: end, anim: {preset: pulse}}
+
+- id: moscow-prioritization
+  term: MoSCoW prioritization
+  def: Sorting requirements into Must have, Should have, Could have and Won't have (this time).
+  scenario: With a week left, the team marks login as Must, export as Should, dark mode as Could, and offline mode as Won't, so it's clear what gets cut first.
+  long: Label each requirement by how essential it is, so if time runs short everyone knows what to drop first and what can't be dropped.
+  prompt: '"Use MoSCoW: Must is the import itself, Should is progress reporting, Could is retry-on-error. Do the Musts first and stop to check in."'
+  source: Dai Clegg (DSDM), 1994
+  related: [trade-off, rfc-2119-keywords, non-goal]
+  art:
+    kind: scene
+    hide: ["Must", "Should", "Could", "Won"]
+    h: 170
+    els:
+      - {p: chip, x: 20, y: 16, w: 120, h: 30, fill: accent, stroke: accent, label: Must, size: 12}
+      - {p: chip, x: 20, y: 54, w: 120, h: 30, fill: white, stroke: accent, label: Should, size: 12}
+      - {p: chip, x: 20, y: 92, w: 120, h: 30, fill: white, stroke: line, label: Could, size: 12}
+      - {p: chip, x: 20, y: 130, w: 120, h: 30, fill: muted, stroke: muted, label: "Won't (now)", size: 12}
+      - {p: text, x: 156, y: 35, label: login, tone: ink, size: 11}
+      - {p: text, x: 156, y: 73, label: export, tone: ink, size: 11}
+      - {p: text, x: 156, y: 111, label: dark mode, tone: muted, size: 11}
+      - {p: text, x: 156, y: 149, label: offline mode, tone: muted, size: 11}
+      - {p: text, x: 320, y: 111, label: cut first, tone: red, size: 10, anchor: end}
