@@ -333,7 +333,7 @@ words:
   long: Hand a self-contained piece of work to a separate agent that starts clean, so the main conversation only gets the answer and not all the digging.
   prompt: '"Use a subagent to search the codebase for every caller of charge(); just report the list."'
   contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out and combines the results."
-  related: [agent-orchestrator, context-window, handoff-note]
+  related: [agent-orchestrator, context-window, handoff-note, git-worktree]
   art:
     kind: flow
     h: 170
@@ -357,7 +357,7 @@ words:
   scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result and assembles one change.
   long: One coordinator breaks up the work, hands pieces to several agents in parallel, and pulls their outputs back together into a whole.
   prompt: '"Act as the orchestrator: split the migration by package, run one worker per package, then verify and merge."'
-  related: [subagent, plan-first, eval-set]
+  related: [subagent, plan-first, eval-set, git-worktree]
   art:
     kind: flow
     h: 170
@@ -883,35 +883,6 @@ words:
       - {p: text, x: 312, y: 38, label: tools, size: 10, anchor: middle}
       - {p: text, x: 258, y: 156, label: "3 + 3 = 6 to build", tone: accent, size: 11.5, anchor: middle}
       - {p: text, x: 170, y: 177, label: "add a tool once, and every app can use it", size: 10.5, anchor: middle}
-
-- id: git-worktree
-  term: git worktree
-  def: An extra working folder attached to the same Git repository, so two branches can be checked out side by side.
-  scenario: Two agents are changing the same project at once. Each gets its own folder on its own branch, so neither overwrites the other's files, and there is still only one repository.
-  long: Check out another branch into a second folder that shares the same history, instead of cloning the whole repo again or stashing what you're doing.
-  prompt: '"Do this in a separate git worktree on a new branch, so my uncommitted work stays untouched."'
-  contrast: "<b>vs branch:</b> a branch is a line of commits. A worktree is a folder on disk where a branch is checked out."
-  related: [branch, git-stash, subagent, parallelism]
-  source: "Git documentation, git-worktree. By default Git refuses to check out one branch in two worktrees."
-  art:
-    kind: scene
-    h: 186
-    els:
-      - {p: text, x: 60, y: 18, label: you, tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 170, y: 18, label: agent 1, tone: accent, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 280, y: 18, label: agent 2, tone: accent, size: 11.5, weight: 700, anchor: middle}
-      - {p: window, x: 12, y: 26, w: 96, h: 76, label: app/}
-      - {p: window, x: 122, y: 26, w: 96, h: 76, label: app-a/}
-      - {p: window, x: 232, y: 26, w: 96, h: 76, label: app-b/}
-      - {p: bars, x: 22, y: 50, w: 74, h: 22, n: 2, fill: muted}
-      - {p: bars, x: 132, y: 50, w: 74, h: 22, n: 2, fill: muted}
-      - {p: bars, x: 242, y: 50, w: 74, h: 22, n: 2, fill: muted}
-      - {p: chip, x: 22, y: 76, w: 76, h: 19, fill: muted, stroke: line, label: main, size: 10}
-      - {p: chip, x: 132, y: 76, w: 76, h: 19, fill: accent, stroke: accent, label: login, size: 10}
-      - {p: chip, x: 242, y: 76, w: 76, h: 19, fill: accent, stroke: accent, label: fix, size: 10}
-      - {p: path, d: "M60 104 L60 126 M170 104 L170 126 M280 104 L280 126", tone: ink}
-      - {p: box, x: 12, y: 128, w: 316, h: 28, fill: white, label: "one repository, one shared history", size: 11.5}
-      - {p: text, x: 170, y: 175, label: "a folder per branch, so nobody overwrites the others", size: 10.5, anchor: middle}
 
 - id: vibe-coding
   term: vibe coding
