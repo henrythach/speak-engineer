@@ -484,9 +484,9 @@ words:
 - id: dry
   term: DRY (don't repeat yourself)
   def: Every piece of knowledge, like a rule or a constant, should live in one place in the code.
-  scenario: The 20% tax rate is typed in four files. It changes to 21%, three get updated, and invoices disagree with the checkout.
+  scenario: The 8% sales tax is typed in four files. It changes to 9%, three get updated, and invoices disagree with the checkout.
   long: This same rule is written out in several places; put it in one spot and have everything use that, so a change only has to happen once.
-  prompt: '"DRY up the tax rate: one constant in pricing, imported everywhere."'
+  prompt: '"DRY up the sales tax rate: one constant in pricing, imported everywhere."'
   source: Andy Hunt and Dave Thomas, The Pragmatic Programmer (1999)
   contrast: "<b>vs rule of three:</b> DRY says knowledge should live once. The rule of three warns not to merge look-alike code too early; similar-looking code is not always the same knowledge."
   related: [rule-of-three, single-source-of-truth, cohesion]
@@ -499,10 +499,10 @@ words:
         title: repeated
         h: 210
         els:
-          - {p: chip, x: 40, y: 20, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
-          - {p: chip, x: 40, y: 66, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
-          - {p: chip, x: 40, y: 112, w: 260, h: 36, fill: red, stroke: red, label: "price × 0.21", size: 20, anim: {preset: shake}}
-          - {p: chip, x: 40, y: 158, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.20", size: 20}
+          - {p: chip, x: 40, y: 20, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.08", size: 20}
+          - {p: chip, x: 40, y: 66, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.08", size: 20}
+          - {p: chip, x: 40, y: 112, w: 260, h: 36, fill: red, stroke: red, label: "price × 0.09", size: 20, anim: {preset: shake}}
+          - {p: chip, x: 40, y: 158, w: 260, h: 36, fill: white, stroke: ink, label: "price × 0.08", size: 20}
       - kind: flow
         title: one place
         h: 210
@@ -610,7 +610,7 @@ words:
 - id: orthogonality
   term: orthogonality
   def: Parts are orthogonal when you can change one without affecting the others, like independent dials.
-  scenario: Turning on verbose logging also changes the retry behaviour, because both read the same "debug" flag.
+  scenario: Turning on verbose logging also changes the retry behavior, because both read the same "debug" flag.
   long: Make these settings independent, so changing one never secretly changes another and they can be combined freely.
   prompt: '"Make logging and retries orthogonal: separate config keys, no shared debug flag."'
   source: Andy Hunt and Dave Thomas, The Pragmatic Programmer (1999)
@@ -632,7 +632,7 @@ words:
 
 - id: composition-over-inheritance
   term: composition over inheritance
-  def: Build behaviour by combining small objects that each do one thing, rather than by stacking up subclass hierarchies.
+  def: Build behavior by combining small objects that each do one thing, rather than by stacking up subclass hierarchies.
   scenario: The class tree has Bird, FlyingBird, SwimmingBird and now needs FlyingSwimmingBird, and every new ability doubles the number of classes.
   long: Instead of a deep chain of subclasses, give the object separate parts it holds and delegates to, so abilities can be mixed and swapped.
   prompt: '"Prefer composition: give Duck a Flyer and a Swimmer instead of inheriting from FlyingSwimmingBird."'
@@ -674,7 +674,7 @@ words:
   term: Liskov substitution principle (LSP)
   def: A subtype must work anywhere its parent type is expected, without surprising the code that uses it.
   scenario: flyAll(birds) crashes because one of the birds is a Penguin whose fly() throws "penguins can't fly".
-  long: If this class claims to be a kind of that one, it has to honour the same promises, so code written for the parent never breaks when handed the child.
+  long: If this class claims to be a kind of that one, it has to honor the same promises, so code written for the parent never breaks when handed the child.
   prompt: '"ReadOnlyList breaks LSP by throwing on add(). Don''t make it extend List; give it its own interface."'
   source: Barbara Liskov, "Data Abstraction and Hierarchy" (1987); the "L" in SOLID
   related: [interface-segregation, composition-over-inheritance, postcondition]
@@ -693,7 +693,7 @@ words:
 
 - id: open-closed-principle
   term: open-closed principle
-  def: Code should be open for extension but closed for modification, so new behaviour is added by plugging in, not by editing what works.
+  def: Code should be open for extension but closed for modification, so new behavior is added by plugging in, not by editing what works.
   scenario: Every new export format means another case in a 300-line switch statement inside the exporter, and each edit risks breaking the existing formats.
   long: Set this up so we can add new kinds by writing a new piece that plugs in, without reopening and changing the core code every time.
   prompt: '"Make the exporter open-closed: each format registers a Formatter, no switch on format names."'
@@ -901,7 +901,7 @@ words:
   def: A deliberate, clearly marked way to bypass an abstraction's defaults and reach the lower level when you really need to.
   scenario: The query builder covers 95% of queries, and for the one report that needs a window function there is db.raw(sql) instead of fighting the builder.
   long: Keep the nice high-level API, but leave an explicit, documented way out to the raw layer for the rare cases it can't handle.
-  prompt: '"Add an escape hatch: let callers pass a custom fetch function, but keep the default behaviour unchanged."'
+  prompt: '"Add an escape hatch: let callers pass a custom fetch function, but keep the default behavior unchanged."'
   related: [pit-of-success, leaky-abstraction, sensible-defaults]
   alt: A big high-level API box handles most traffic, and a small marked door leads out to the raw layer
   art:
@@ -927,7 +927,7 @@ words:
   long: Accept slightly messy input that we can safely understand, but always send out clean, exact output that follows the spec.
   prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180, the CSV standard."'
   source: Jon Postel, RFC 761 (1980)
-  contrast: "<b>vs parse, don't validate:</b> both normalise input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
+  contrast: "<b>vs parse, don't validate:</b> both normalize input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
   related: [parse-dont-validate, input-validation, backward-compatibility]
   alt: Varied spellings of yes flow into a reader that always outputs exact true
   art:

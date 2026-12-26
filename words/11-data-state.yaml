@@ -197,7 +197,7 @@ words:
 - id: event-sourcing
   term: event sourcing
   def: Storing every change as an event and computing the current state by replaying them.
-  scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is worked out from that list.
+  scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is calculated from that list.
   long: Instead of saving just the latest value, save each thing that happened as a record in order, and calculate the current value from that history.
   prompt: '"Use event sourcing for the account: store deposits and withdrawals as events and derive the balance."'
   contrast: "<b>vs an audit log:</b> an audit log is a side record next to the real state. In event sourcing the events ARE the real state; the current values are derived from them."
@@ -218,7 +218,7 @@ words:
       - {p: text, x: 14, y: 140, label: "replayed: add them up in order", tone: accent}
       - {p: arrow, x: 216, y: 95, x2: 238, y2: 95, tone: accent, step: 4}
       - {p: box, x: 244, y: 74, w: 84, h: 42, fill: accent, stroke: accent, label: balance 40, size: 12, step: 4}
-      - {p: text, x: 286, y: 140, label: "worked out", tone: accent, anchor: middle, step: 4}
+      - {p: text, x: 286, y: 140, label: "calculated", tone: accent, anchor: middle, step: 4}
 
 - id: projection
   term: projection (read model)
@@ -399,9 +399,9 @@ words:
 - id: data-migration
   term: data migration
   def: A one-time job that moves or reshapes existing data to fit a new structure or system.
-  scenario: Addresses were one text field. A script splits every existing address into street, city, and postcode and writes them into the new columns.
+  scenario: Addresses were one text field. A script splits every existing address into street, city, and ZIP code and writes them into the new columns.
   long: Write a script that goes through all the existing data and converts it into the new format or moves it to the new place.
-  prompt: '"Write a data migration that splits the address field into street, city, and postcode for existing rows."'
+  prompt: '"Write a data migration that splits the address field into street, city, and ZIP code for existing rows."'
   contrast: "<b>vs backfill:</b> a migration reshapes or moves existing data. A backfill fills in a value that old records are missing."
   related: [backfill, schema-evolution, dual-write]
   art:
@@ -510,7 +510,7 @@ words:
   def: An identifier that comes from the data itself, like an email address or an ISBN (International Standard Book Number).
   scenario: The books table uses the ISBN as its key, since every book already has one and it's unique.
   long: Use a value that already identifies the thing in the real world as its id, instead of making up a new number.
-  prompt: '"Use the ISBN as a natural key for de-duplication, but keep a surrogate id as the primary key."'
+  prompt: '"Use the ISBN as a natural key for deduplication, but keep a surrogate id as the primary key."'
   contrast: "<b>vs surrogate key:</b> a natural key has real-world meaning (and can change). A surrogate key is a meaningless generated id that never changes."
   related: [surrogate-key, upsert]
   art:
@@ -697,9 +697,9 @@ words:
 - id: time-zone-vs-utc-offset
   term: time zone vs UTC offset
   def: A UTC offset is just how far a clock is from UTC at one moment, like −05:00; a time zone is a place's full set of rules, like America/New_York, including when its offset changes. UTC is Coordinated Universal Time, the world's reference clock.
-  scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When the clocks change in March, it shows up at 10:00 for everyone in New York.
+  scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When daylight saving time starts in March, it shows up at 10:00 for everyone in New York.
   long: Don't only save how many hours the user is from UTC today; save which region's clock rules they follow, because that number changes when daylight saving starts.
-  prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the clocks change."'
+  prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the time change."'
   choose: '<b>Time zone</b> for things that will happen at a local time, such as a meeting next May. <b>UTC offset</b> is enough for a moment that already happened.'
   contrast: "Many time zones can share one UTC offset today and still change their clocks on different dates."
   related: [locale-aware-formatting, clock-skew, derived-data]
@@ -722,7 +722,7 @@ words:
       - {p: text, x: 295, y: 66, label: "−05:00", size: 9.5, anchor: middle}
       - {p: line, x: 75, y: 80, x2: 75, y2: 122, tone: muted, dashed: true, sw: 1.5}
       - {p: line, x: 270, y: 80, x2: 270, y2: 122, tone: muted, dashed: true, sw: 1.5}
-      - {p: text, x: 172.5, y: 91, label: clocks change in March and Nov, size: 9.5, anchor: middle}
+      - {p: text, x: 172.5, y: 91, label: time changes in March and Nov, size: 9.5, anchor: middle}
       - {p: text, x: 82, y: 118, label: "UTC offset:", tone: accent, size: 12, weight: 800}
       - {p: text, x: 156, y: 118, label: "always −05:00", tone: ink, size: 11.5}
       - {p: box, x: 20, y: 128, w: 55, h: 42, fill: white, stroke: ink}

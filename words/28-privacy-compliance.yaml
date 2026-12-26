@@ -52,7 +52,7 @@ words:
   term: data minimization
   def: Collect and keep only the personal data you actually need for the job, nothing extra.
   scenario: The newsletter signup asks for name, birthday, phone, address, and gender. The newsletter only needs an email address.
-  long: Don't ask for or store information just because it might be handy some day; take the smallest amount of data that does the job, because data you never hold can never leak.
+  long: Don't ask for or store information just because it might be handy someday; take the smallest amount of data that does the job, because data you never hold can never leak.
   prompt: '"Apply data minimization to the signup form: keep email only, drop phone and birthday from the schema."'
   contrast: "<b>vs purpose limitation:</b> minimization is about how <i>much</i> you collect. Purpose limitation is about what you're allowed to <i>use</i> it for once you have it."
   related: [purpose-limitation, privacy-by-design, data-retention-policy]
@@ -123,7 +123,7 @@ words:
       - {from: s, to: l, dashed: true, tone: red}
     notes:
       - {x: 14, y: 126, text: "built in from day one,", size: 10, tone: accent, weight: 600}
-      - {x: 14, y: 140, text: not patched afterwards, size: 10, tone: accent, weight: 600}
+      - {x: 14, y: 140, text: not patched afterward, size: 10, tone: accent, weight: 600}
 
 - id: privacy-by-default
   term: privacy by default
@@ -173,11 +173,11 @@ words:
 - id: opt-in-vs-opt-out
   term: opt-in vs opt-out
   def: Opt-in means nothing happens until the user says yes; opt-out means it happens unless the user says no.
-  scenario: One signup form has an unticked "Email me offers" box. Another has the box already ticked, buried under the button.
+  scenario: One signup form has an unchecked "Email me offers" box. Another has the box already checked, buried under the button.
   long: Either the user has to actively agree before we do something, or we do it automatically and they have to find a way to stop it.
-  prompt: '"Make marketing emails opt-in: checkbox unticked by default, and store when and how consent was given."'
+  prompt: '"Make marketing emails opt-in: checkbox unchecked by default, and store when and how consent was given."'
   choose: '<b>Opt-in</b> for anything people would be surprised or upset to find switched on, and wherever the law asks for consent. <b>Opt-out</b> for low-risk defaults that most people want.'
-  contrast: "<b>Opt-in</b> = default is no, user switches it on (needed for most consent). <b>Opt-out</b> = default is yes, user must switch it off. Pre-ticked boxes are opt-out dressed up as consent."
+  contrast: "<b>Opt-in</b> = default is no, user turns it on (needed for most consent). <b>Opt-out</b> = default is yes, user must turn it off. Pre-checked boxes are opt-out dressed up as consent."
   related: [informed-consent, privacy-by-default, dark-pattern]
   art:
     kind: split
@@ -190,7 +190,7 @@ words:
           - {p: box, x: 40, y: 50, w: 40, h: 40, fill: white, stroke: ink}
           - {p: text, x: 100, y: 78, label: Email me offers, size: 22, tone: ink}
           - {p: text, x: 40, y: 150, label: starts off, size: 22, tone: accent}
-          - {p: text, x: 40, y: 180, label: user switches it on, size: 22, tone: muted}
+          - {p: text, x: 40, y: 180, label: user turns it on, size: 22, tone: muted}
       - kind: scene
         title: opt-out
         h: 220
@@ -199,7 +199,7 @@ words:
           - {p: text, x: 100, y: 78, label: Email me offers, size: 22, tone: ink}
           - {p: check, x: 60, y: 70, r: 16, tone: red}
           - {p: text, x: 40, y: 150, label: starts on, size: 22, tone: red}
-          - {p: text, x: 40, y: 180, label: user must switch it off, size: 22, tone: muted}
+          - {p: text, x: 40, y: 180, label: user must turn it off, size: 22, tone: muted}
 
 - id: lawful-basis
   term: lawful basis
@@ -340,10 +340,10 @@ words:
 
 - id: re-identification
   term: re-identification
-  def: Working out who a person is in a supposedly anonymous dataset, usually by combining it with other data.
-  scenario: A "de-identified" medical dataset still has postal code, birth date, and gender. Matched against a public list, those three point to one named person.
+  def: Figuring out who a person is in a supposedly anonymous dataset, usually by combining it with other data.
+  scenario: A "de-identified" medical dataset still has ZIP code, birth date, and gender. Matched against a public list, those three point to one named person.
   long: Even with names removed, a few ordinary details together can be unique, so someone can cross-reference another source and figure out exactly who each row is.
-  prompt: '"Check the export for re-identification risk: count how many rows are unique on postal code + birth date + gender."'
+  prompt: '"Check the export for re-identification risk: count how many rows are unique on ZIP code + birth date + gender."'
   related: [k-anonymity, anonymization-vs-pseudonymization, differential-privacy]
   source: "Latanya Sweeney, Simple Demographics Often Identify People Uniquely (2000)"
   art:
@@ -364,9 +364,9 @@ words:
 - id: k-anonymity
   term: k-anonymity
   def: A dataset is k-anonymous when every person looks identical to at least k-1 others on the details that could identify them.
-  scenario: Instead of exact age and full postal code, rows show "30-39" and "021**", so every combination appears at least 5 times.
+  scenario: Instead of exact age and full ZIP code, rows show "30-39" and "021**", so every combination appears at least 5 times.
   long: Blur or group the identifying columns until no row is unique; each person hides in a crowd of at least k look-alikes.
-  prompt: '"Generalize age to 10-year bands and truncate postal codes until the export is 5-anonymous."'
+  prompt: '"Generalize age to 10-year bands and truncate ZIP codes until the export is 5-anonymous."'
   contrast: "<b>vs differential privacy:</b> k-anonymity blurs the data itself and can still leak through rare values or linked datasets. Differential privacy adds calibrated noise to answers and gives a mathematical guarantee."
   related: [re-identification, differential-privacy, anonymization-vs-pseudonymization]
   source: "Latanya Sweeney, k-Anonymity: A Model for Protecting Privacy (2002)"
@@ -608,7 +608,7 @@ words:
 - id: compliance-vs-security
   term: compliance vs security
   def: Compliance means meeting a written set of required controls and proving it; security means actually being hard to attack. One does not guarantee the other.
-  scenario: The audit passed with every checkbox ticked, yet an exposed admin panel nobody listed got the company breached a month later.
+  scenario: The audit passed with every box checked, yet an exposed admin panel nobody listed got the company breached a month later.
   long: Passing the audit checklist isn't the same as being safe; the checklist is a minimum, and real attackers don't care what's on it.
   prompt: '"Don''t stop at the compliance checklist: also review the real attack paths to the admin panel."'
   contrast: "<b>Compliance</b> = you meet the required list and can show evidence. <b>Security</b> = attackers actually can't get in. You can be compliant and insecure, or secure but unable to prove it."
@@ -627,7 +627,7 @@ words:
           - {p: check, x: 70, y: 115, r: 14}
           - {p: check, x: 70, y: 160, r: 14}
           - {p: text, x: 190, y: 90, label: "boxes", size: 22, tone: ink}
-          - {p: text, x: 190, y: 120, label: "ticked", size: 22, tone: ink}
+          - {p: text, x: 190, y: 120, label: "checked", size: 22, tone: ink}
           - {p: text, x: 190, y: 170, label: "door open?", size: 20, tone: red}
       - kind: scene
         title: secure

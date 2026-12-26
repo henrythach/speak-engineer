@@ -3,7 +3,7 @@ words:
 
 - id: component
   term: component
-  def: A self-contained, reusable piece of UI that bundles its markup, style, and behaviour behind a name.
+  def: A self-contained, reusable piece of UI that bundles its markup, style, and behavior behind a name.
   scenario: The same product card appears on the home page, in search results, and in the cart. It is written once and used in all three places.
   long: Pull this chunk of the page out into its own reusable piece with its own name and inputs, instead of copy-pasting the markup everywhere.
   prompt: '"Extract the price badge into its own component and use it in the card and the cart."'
@@ -119,7 +119,7 @@ words:
   term: derived state (computed value)
   def: A value calculated from existing state whenever it's needed, instead of being stored and kept in sync by hand.
   scenario: The cart stores its items. The item count and the total are computed from the items on every render, so they can't go stale.
-  long: Don't save the total as its own variable that we have to remember to update; work it out from the items every time.
+  long: Don't save the total as its own variable that we have to remember to update; calculate it from the items every time.
   prompt: '"Don''t store isEmpty and total in state; derive them from items."'
   related: [single-source-of-truth, render-memoization]
   art:
@@ -262,7 +262,7 @@ words:
   term: hook (composable)
   def: A function that packages reusable stateful logic, like a subscription or a timer, so any component can use it in one line.
   scenario: Three components each set up an online/offline listener with the same twenty lines. You move that into one useOnlineStatus function they all call.
-  long: Pull this bit of state-plus-behaviour out of the component into a reusable function that any component can plug in.
+  long: Pull this bit of state-plus-behavior out of the component into a reusable function that any component can plug in.
   prompt: '"Extract the debounce-and-fetch logic into a useSearch hook."'
   related: [effect-cleanup, component-context, component]
   art:
@@ -321,7 +321,7 @@ words:
 - id: reconciliation
   term: reconciliation (diffing)
   def: How a UI framework compares the new description of the UI with the previous one and applies only the differences.
-  scenario: In a list of 200 rows, one row's text changes. The framework works out that only that one text node needs updating, and leaves the rest alone.
+  scenario: In a list of 200 rows, one row's text changes. The framework figures out that only that one text node needs updating, and leaves the rest alone.
   long: The framework figures out what actually changed between the old and new versions of the screen and only touches those parts.
   prompt: '"Give list items stable keys so reconciliation doesn''t re-create every row."'
   related: [virtual-dom, render-memoization]
@@ -380,7 +380,7 @@ words:
 
 - id: hydration
   term: hydration
-  def: Attaching JavaScript behaviour to HTML that the server already rendered, so the static page becomes interactive.
+  def: Attaching JavaScript behavior to HTML that the server already rendered, so the static page becomes interactive.
   scenario: The product page appears instantly from server HTML, but tapping "Add to cart" does nothing for two seconds, until the JavaScript loads and wires up the buttons.
   long: The page arrives as ready-made HTML, then the scripts load and hook up all the click handlers and state to that existing markup.
   prompt: '"Hydrate the header first so its menu works before the rest of the page."'
@@ -558,7 +558,7 @@ words:
 - id: route-guard
   term: route guard
   def: A check that runs before navigating to a page and redirects or blocks if the user isn't allowed there.
-  scenario: A signed-out visitor opens /settings from a bookmark. Before the page renders, they're sent to /login and returned afterwards.
+  scenario: A signed-out visitor opens /settings from a bookmark. Before the page renders, they're sent to /login and returned afterward.
   long: Before showing this page, check whether the user is signed in (or has the right role) and send them elsewhere if not.
   prompt: '"Add a route guard on /admin that redirects non-admins to the home page."'
   related: [url-as-state, deep-link]
@@ -599,7 +599,7 @@ words:
 
 - id: headless-component
   term: headless component
-  def: A component that provides behaviour, state, and accessibility but no styling, so you supply all the visuals.
+  def: A component that provides behavior, state, and accessibility but no styling, so you supply all the visuals.
   scenario: You need a combobox with correct keyboard handling and screen reader labels (ARIA), but it must match your own design exactly. A headless one gives you the logic and you draw it.
   long: A reusable piece that handles all the tricky logic like keyboard, focus, and ARIA, but leaves the look entirely up to us.
   prompt: '"Use a headless dropdown and style it with our tokens instead of overriding a themed one."'
@@ -661,7 +661,7 @@ words:
   term: progressive enhancement
   def: Building the core experience with basic HTML that works everywhere, then layering CSS and JavaScript improvements on top.
   scenario: The signup form submits as a normal HTML form even if the script fails to load. With JS, it validates inline and submits without a page reload.
-  long: Make it work in the plainest way first, then add the nicer behaviour on top, so if the extras fail the basic thing still works.
+  long: Make it work in the plainest way first, then add the nicer behavior on top, so if the extras fail the basic thing still works.
   prompt: '"Use progressive enhancement: the filter form must work without JavaScript, then enhance it to update live."'
   source: Steve Champeon, 2003
   related: [feature-detection, islands-architecture, semantic-html]

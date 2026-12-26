@@ -132,13 +132,13 @@ words:
 - id: data-flow-diagram
   term: data flow diagram
   def: A drawing of where data comes from, what is done to it, where it is kept, and where it goes. The arrows carry data, not the order of steps.
-  scenario: A security review asks where customer addresses end up. Reading the code takes days, but one picture shows them going to the order table and out to the courier.
+  scenario: A security review asks where customer addresses end up. Reading the code takes days, but one picture shows them going to the order table and out to the carrier.
   long: Show where the data enters, which parts change it, where we store it, and who gets it in the end, and write on each arrow what is being passed along.
   prompt: '"Draw a data flow diagram for sign-up, label every arrow with the data it carries, and mark where personal data leaves our system."'
   contrast: "<b>vs flowchart:</b> a flowchart follows steps and decisions. This follows the data."
   related: [threat-model, data-lineage, data-inventory, flowchart]
   source: Larry Constantine proposed it in the 1970s; Tom DeMarco, Edward Yourdon, Chris Gane, and Trish Sarson made it popular
-  alt: A customer sends an order to a process, which saves it in a store; a second process reads the address and passes it to the courier
+  alt: A customer sends an order to a process, which saves it in a store; a second process reads the address and passes it to the carrier
   art:
     kind: scene
     h: 206
@@ -159,16 +159,16 @@ words:
       - {p: text, x: 288, y: 88, label: address, tone: accent, size: 11, weight: 700, anchor: end}
       - {p: chip, x: 264, y: 104, w: 66, h: 66, fill: accent, stroke: accent}
       - {p: text, x: 297, y: 134, label: send, tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 297, y: 148, label: parcel, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 148, label: package, tone: ink, size: 11, anchor: middle}
       - {p: arrow, x: 263, y: 137, x2: 86, y2: 137, tone: accent}
       - {p: text, x: 174, y: 128, label: address, tone: accent, size: 11, weight: 700, anchor: middle}
-      - {p: box, x: 8, y: 118, w: 74, h: 38, label: courier}
+      - {p: box, x: 8, y: 118, w: 74, h: 38, label: carrier}
       - {p: text, x: 170, y: 194, label: "box = outside, circle = work, two lines = stored", size: 10.5, anchor: middle}
 
 - id: entity-relationship-diagram
   term: entity relationship diagram (ERD)
   def: A drawing of the things a system stores, such as customers and orders, and how many of one can belong to the other.
-  scenario: Before anyone writes the first table for a new shop, the team asks whether an order can exist without a customer and whether one order can hold several products. Ten minutes at the whiteboard settles both.
+  scenario: Before anyone writes the first table for a new online store, the team asks whether an order can exist without a customer and whether one order can hold several products. Ten minutes at the whiteboard settles both.
   long: Draw a box for each kind of thing we store, connect the ones that belong together, and mark on each line whether it is one or many.
   prompt: '"Draw an entity relationship diagram of our database from the migrations, with primary keys, foreign keys, and one-to-many marks."'
   contrast: "<b>vs class diagram:</b> a class diagram shows code, including methods. This shows stored data."
@@ -299,7 +299,7 @@ words:
       - {p: text, x: 297, y: 24, label: 4 code, tone: ink, size: 10, weight: 700, anchor: middle}
       - {p: person, x: 42, y: 51, s: 0.6}
       - {p: arrow, x: 42, y: 77, x2: 42, y2: 87, tone: muted}
-      - {p: box, x: 12, y: 88, w: 60, h: 24, label: shop, fill: accent, stroke: accent}
+      - {p: box, x: 12, y: 88, w: 60, h: 24, label: store, fill: accent, stroke: accent}
       - {p: arrow, x: 42, y: 112, x2: 42, y2: 131, tone: muted}
       - {p: box, x: 12, y: 132, w: 60, h: 24, label: bank}
       - {p: box, x: 97, y: 44, w: 60, h: 24, label: website}
