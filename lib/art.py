@@ -358,6 +358,12 @@ def cylinder(x, y, w, h, fl, stroke, cls=""):
 DEVICES = ("server", "laptop", "mobile", "tablet", "browser")
 
 
+def tower(x, w, h):
+    """Where a server stands in its space: a tower is narrower than the space, and in the middle of it."""
+    tw = min(w, h * .62)
+    return x + (w - tw) / 2, tw
+
+
 def flow(r, cx):
     """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards."""
     nodes = {n["id"]: n for n in r["nodes"]}
@@ -379,7 +385,8 @@ def flow(r, cx):
         dx, dy = tx_ - cx_, ty_ - cy_
         if dx == 0 and dy == 0:
             return cx_, cy_
-        sx = (n["w"] / 2) / abs(dx) if dx else 1e9
+        w = tower(n["x"], n["w"], n["h"])[1] if n.get("shape") == "server" else n["w"]
+        sx = (w / 2) / abs(dx) if dx else 1e9
         sy = (n["h"] / 2) / abs(dy) if dy else 1e9
         k = min(sx, sy)
         return cx_ + dx * k, cy_ + dy * k
@@ -793,12 +800,13 @@ def prim(el, cx, L):
         out = (f'<g{ca}><circle cx="{n(x)}" cy="{n(y)}" r="{n(7 * k)}" fill="none" stroke="{col}" stroke-width="{sw}"/>'
                f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{n(hands[0][0])} {n(hands[0][1])} M{X(0)} {Y(13)} L{n(hands[1][0])} {n(hands[1][1])}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
         cls = ""
-    elif p == "server":  # a rack: three units, each with its light and its slots
-        u, lit = h / 3, col if el.get("tone") in ("red", "muted") else ACCENT
-        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{min(5, u / 3):.1f}" fill="{fl}" stroke="{col}" stroke-width="2"/>'
-               + "".join(f'<line x1="{x}" y1="{y + k * u:.1f}" x2="{x + w}" y2="{y + k * u:.1f}" stroke="{col}" stroke-width="2"/>' for k in (1, 2))
-               + "".join(f'<circle cx="{x + w * .17:.1f}" cy="{y + (k + .5) * u:.1f}" r="{max(1.6, min(3, u * .15)):.1f}" fill="{lit}"/>'
-                         f'<line x1="{x + w * .42:.1f}" y1="{y + (k + .5) * u:.1f}" x2="{x + w * .84:.1f}" y2="{y + (k + .5) * u:.1f}" stroke="{LINE}" stroke-width="{max(2, min(4, u * .16)):.1f}" stroke-linecap="round"/>' for k in range(3)) + "</g>")
+    elif p == "server":  # a tower: two drive slots, a light, and air vents
+        x, w = tower(x, w, h)
+        sw, lit = max(1.3, min(2.4, h * .037)), col if el.get("tone") in ("red", "muted") else ACCENT
+        out = (f'<g{ca}><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h * .065:.1f}" fill="{fl}" stroke="{col}" stroke-width="2"/>'
+               + "".join(f'<rect x="{x + w * .18:.1f}" y="{y + h * k:.1f}" width="{w * .64:.1f}" height="{h * .13:.1f}" rx="1" fill="{fl}" stroke="{col}" stroke-width="{sw:.1f}"/>' for k in (.12, .31))
+               + f'<circle cx="{x + w / 2:.1f}" cy="{y + h * .58:.1f}" r="{max(2, h * .06):.1f}" fill="{lit}"/>'
+               + "".join(f'<line x1="{x + w * .24:.1f}" y1="{y + h * k:.1f}" x2="{x + w * .76:.1f}" y2="{y + h * k:.1f}" stroke="{col}" stroke-width="{sw:.1f}" stroke-linecap="round"/>' for k in (.74, .82, .9)) + "</g>")
         cls = ""
     elif p == "laptop":  # the screen, and a wider base under it; (x, y, w, h) holds both
         b, i = max(4, h * .13), w * .11
