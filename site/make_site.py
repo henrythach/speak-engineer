@@ -284,8 +284,9 @@ def style(css):
 def phrases(words):
     """site/phrases/<file of the topic>.yaml: other ways to say each word, which only search reads. {id: "one; two; three | loose words"}."""
     found = {}
-    for path in sorted(glob.glob(os.path.join(HERE, "phrases", "*.yaml"))):
-        name = os.path.basename(path)
+    for name in sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
+        path = os.path.join(HERE, "phrases", name)
+        assert os.path.exists(path), f"site/phrases/{name} is missing: every topic needs search phrases, see site/README.md"
         said = yaml.load(open(path), changelog.Loader)
         ids = {w["id"] for w in yaml.load(open(os.path.join(ROOT, "words", name)), changelog.Loader)["words"]}
         assert set(said) == ids, f"site/phrases/{name}: these words need phrases, or are not in this topic: {sorted(set(said) ^ ids)}"

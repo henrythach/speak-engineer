@@ -167,9 +167,11 @@ def keys(page, start, steps):
 
 def card_keys(page, size):
     """Down goes from the search to the cards. There the arrows, or H J K L, move by position and open each card. /, Escape or Up from the first row goes back."""
+    page.locator("#l-q").focus()
+    page.wait_for_function("heard")  # the search phrases, which can change the order of the results
     yield from keys(page, "index", [
-        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "covering-index"), ("ArrowDown", "partial-index"), ("ArrowUp", "covering-index"),
-        ("h", "composite-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "covering-index"), ("/", "search"),
+        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "covering-index"), ("ArrowDown", "composite-index"), ("ArrowUp", "covering-index"),
+        ("h", "partial-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "covering-index"), ("/", "search"),
         ("Enter", "database-index"), ("ArrowUp", "search"), ("ArrowDown", "database-index")])
     page.keyboard.press("Tab")
     page.wait_for_timeout(300)
