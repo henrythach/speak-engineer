@@ -7,6 +7,8 @@ words:
   scenario: Changing a button from "Submit" to "Create account" and adding "No credit card needed" under it raised signups.
   long: The tiny words on buttons, fields, and messages that guide people through the app; they matter a lot for clarity.
   prompt: '"Tighten the microcopy on the signup form."'
+  details: ["<b>What the person is worried about at that moment,</b> so the words can answer it."]
+  catch: "Clever words can't fix a confusing screen. If a button needs a paragraph, change the button."
   related: [verb-first-labels, helper-text, voice-and-tone]
   art:
     kind: scene
@@ -24,6 +26,7 @@ words:
   scenario: The app is always friendly and plain (voice), but celebratory after a launch and calm and serious when a payment fails (tone).
   long: Keep one consistent personality in all the writing, but adjust how it sounds to fit the moment, like more serious for errors.
   prompt: '"Match our voice: friendly and plain, but use a calm tone for billing errors."'
+  details: ["<b>Two or three examples of texts you like,</b> because words such as \"friendly\" mean something else to everyone."]
   related: [microcopy, plain-language]
   art:
     kind: scene
@@ -42,6 +45,9 @@ words:
   scenario: '"Authentication credentials invalid" becomes "That password doesn''t match this email."'
   long: Use short sentences and everyday words, so people get it on the first read without decoding.
   prompt: '"Rewrite these errors in plain language."'
+  details: ["<b>Who will read it,</b> and what they need to do afterward."]
+  catch: "Writing short and simple takes longer than writing long."
+  aka: ["plain English"]
   related: [jargon, readability-score, active-voice]
   art:
     kind: split
@@ -66,6 +72,7 @@ words:
   scenario: The settings page said "Enable SSO via SAML IdP". Most users had no idea what that meant or whether they needed it.
   long: Insider words the reader may not know; replace them, or explain them where they appear.
   prompt: '"Remove internal jargon from the onboarding copy."'
+  catch: "Among people who share it, it is quick and exact. It only goes wrong when a newcomer has to read it."
   related: [plain-language, consistent-terminology]
   art:
     kind: scene
@@ -84,6 +91,7 @@ words:
   scenario: '"In order to change your password, go to Settings" becomes "Change password: go to Settings", so skimmers see it.'
   long: Start with the key words, because people scanning only read the first few words of each line.
   prompt: '"Front-load the help article titles with the task."'
+  catch: "If every line starts with the same word, the start no longer tells them apart."
   related: [inverted-pyramid, f-pattern]
   art:
     kind: scene
@@ -101,6 +109,7 @@ words:
   scenario: '"Your file was deleted by the system" becomes "We deleted your file" or better, "Your file is deleted".'
   long: Say who does what directly, instead of hiding the actor in a "was done by" sentence.
   prompt: '"Use active voice in the notifications."'
+  catch: "Sometimes who did it doesn't matter, or sounds like blame. \"Your card was declined\" is fine."
   related: [plain-language]
   art:
     kind: split
@@ -123,6 +132,7 @@ words:
   scenario: Menu items "Create", "Editing", "Deletion of files" become "Create", "Edit", "Delete".
   long: Phrase similar items the same way, like all starting with a verb, so they're easier to scan and compare.
   prompt: '"Make the bullet points parallel: start each with a verb."'
+  aka: ["parallelism"]
   related: [verb-first-labels, consistent-terminology]
   art:
     kind: split
@@ -150,6 +160,7 @@ words:
   long: Capitalize UI text the way you would a sentence, not every word.
   prompt: '"Convert all buttons and headings to sentence case."'
   contrast: "<b>vs title case:</b> title case capitalizes most words (Create New Project). Sentence case only the first (Create new project)."
+  catch: "You need to agree on names, such as features, or everyone starts to capitalize their own."
   story:
     kind: origin
     text: 'Why "case"? Printers used to store their letters in cases. Capitals generally sat in the upper case, and the small letters, which were needed more often, in the lower one.'
@@ -171,6 +182,7 @@ words:
   scenario: A dialog's buttons say "Delete 3 files" and "Keep files" instead of "Yes" and "No".
   long: Name buttons with what they do, like "Save changes", so people don't have to read the question to know what will happen.
   prompt: '"Replace Yes/No with verb-first labels that name the action."'
+  catch: "The longer label may not fit, especially in other languages."
   related: [microcopy, parallel-structure, destructive-action]
   art:
     kind: split
@@ -195,6 +207,7 @@ words:
   scenario: '"Upload failed" becomes "This file is 30 MB. The limit is 10 MB. Try compressing it."'
   long: Don't just say something failed; say why, in plain words, and what the user can do next.
   prompt: '"Make every validation error actionable: what''s wrong and how to fix it."'
+  catch: "Don't tell strangers too much. \"Wrong password\" confirms that the account exists."
   related: [error-identification, error-state, plain-language]
   art:
     kind: scene
@@ -215,6 +228,7 @@ words:
   long: Put a small, always-visible hint next to a field so people know the rules before they make a mistake.
   prompt: '"Add helper text under the username field with the allowed characters."'
   contrast: "<b>vs placeholder:</b> helper text stays visible while typing. Placeholder text disappears as soon as you type."
+  catch: "If every field has a hint, nobody reads any of them."
   related: [placeholder-as-label, inline-validation, microcopy]
   art:
     kind: scene
@@ -250,6 +264,8 @@ words:
   scenario: A long file name shows as "Quarterly-report-fin…pdf", and the full name appears on hover.
   long: When text doesn't fit, shorten it with "…" in a sensible place and give a way to see the whole thing.
   prompt: '"Truncate long names in the middle so the extension stays visible."'
+  details: ["<b>How people can see the rest,</b> also on a phone, where you can't hover."]
+  catch: "Two different things can look the same once their ends are cut off."
   related: [text-expansion, tooltip]
   art:
     kind: scene
@@ -266,6 +282,7 @@ words:
   scenario: The app showed "1 files". Using plural rules, it now says "1 file" and "3 files"; in Polish it needs three different forms.
   long: Change the wording based on the number, and use proper plural rules per language instead of just adding an "s".
   prompt: '"Use ICU (International Components for Unicode) plural rules for the item count."'
+  catch: "Some languages have up to six forms, so \"add an s\" doesn't work outside English."
   related: [localization, internationalization]
   art:
     kind: scene
@@ -283,6 +300,7 @@ words:
   scenario: The nav says "Workspaces", settings say "Teams", and emails say "Organizations", all for the same thing. People think they're three things.
   long: Pick one word per concept and use it everywhere, in the UI, docs, and emails.
   prompt: '"Standardize on ''workspace''; replace ''team'' and ''organization'' in the UI."'
+  catch: "The code, the help pages, and the support team often keep the old word for years."
   related: [jargon, visual-consistency, parallel-structure]
   art:
     kind: scene
@@ -305,6 +323,7 @@ words:
   scenario: Docs replace "whitelist/blacklist" with "allowlist/blocklist" and "he" with "they" for an unknown user.
   long: Choose words that work for everyone and avoid terms with exclusionary or loaded meanings.
   prompt: '"Use inclusive language in the API docs: allowlist, they, primary/replica."'
+  catch: "The right words change over time, so look at the list again now and then."
   related: [plain-language, voice-and-tone]
   art:
     kind: scene
@@ -347,6 +366,7 @@ words:
   scenario: The help article scores at a college level. Shortening sentences brings it to grade 7, and support tickets drop.
   long: A rough number estimating how easy text is to read; aim for short sentences and common words to bring it down.
   prompt: '"Get the onboarding emails to a grade 8 readability level."'
+  catch: "It counts letters and words, not meaning. Nonsense in short sentences gets a great score."
   related: [plain-language, chunking]
   art:
     kind: chart
@@ -363,6 +383,8 @@ words:
   long: Prepare the code up front, with no hard-coded text or formats, so adding a new language later is just translation.
   prompt: '"Internationalize the settings page: move all strings to the message catalog."'
   contrast: "<b>vs localization:</b> internationalization makes the code ready. Localization is the work of adapting it for one specific language and region."
+  details: ["<b>Which languages you expect,</b> since some read right to left."]
+  catch: "Doing it later means going through every screen again. Doing it early costs time for a market you may never enter."
   related: [localization, string-externalization, locale-aware-formatting]
   art:
     kind: flow
@@ -385,6 +407,7 @@ words:
   long: Make the product feel native in one specific market, not just translated word for word.
   prompt: '"Localize the checkout for France: translation, euro formatting, local payment methods."'
   contrast: "<b>vs internationalization:</b> l10n is per-market adaptation. i18n is the groundwork that makes it possible."
+  catch: "It never stops: every new line of text has to be translated again."
   related: [internationalization, pluralization, text-expansion]
   art:
     kind: scene
@@ -404,6 +427,7 @@ words:
   scenario: '"Save" fits the button; the German "Speichern" overflows it. Buttons sized to content fix it.'
   long: Leave room for words to get longer in other languages, so translated labels don't overflow or get cut off.
   prompt: '"Test for text expansion with pseudo-localization (+40% length)."'
+  catch: "Short words grow the most. A button with four letters can double in length."
   related: [localization, truncation]
   art:
     kind: scene
@@ -422,6 +446,7 @@ words:
   scenario: In Arabic, the back arrow points right, the sidebar moves to the right side, and text aligns right.
   long: For right-to-left languages, flip the layout direction, not just the text alignment.
   prompt: '"Use logical CSS properties (margin-inline-start) so the layout mirrors in RTL."'
+  details: ["<b>What must not flip,</b> such as phone numbers, logos, and play buttons."]
   related: [localization, internationalization]
   art:
     kind: split
@@ -448,6 +473,7 @@ words:
   scenario: '"03/04/2026" means March 4 in the US but April 3 in the UK. Formatting by locale shows "Mar 4, 2026" or "4 Mar 2026".'
   long: Use the user's region settings to format dates, numbers, and money, instead of hard-coding one country's style.
   prompt: '"Format dates and currency with Intl using the user''s locale."'
+  catch: "Language isn't region. Someone who reads English in Germany still expects German dates."
   related: [internationalization, localization]
   art:
     kind: scene
@@ -464,6 +490,7 @@ words:
   scenario: Instead of "Save changes" written inside the component, the code uses t("settings.save"), and translators edit the files.
   long: Keep all visible text in message files instead of hard-coded in the code, so it can be translated and edited without code changes.
   prompt: '"Externalize the hard-coded strings in the billing module."'
+  catch: "A line on its own loses its context, so tell translators where it is shown."
   related: [internationalization, localization]
   art:
     kind: code
@@ -482,6 +509,7 @@ words:
   long: Those heavy nouns that are really verbs in disguise; use the verb instead.
   prompt: '"Remove the nominalizations from this doc: ''make a decision'' becomes ''decide'', ''perform an analysis of'' becomes ''analyze''."'
   contrast: "They are useful when the action itself is the topic, as in \"the migration took an hour\"."
+  catch: "Not all of them are bad. \"The decision\" is handy when you point back to something you just said."
   source: 'Helen Sword calls them "zombie nouns" (The New York Times, 2012).'
   related: [active-voice, plain-language, jargon, verb-first-labels]
   alt: "Three verbs next to their long noun versions: validate and perform a validation, decide and make a decision, explain and give an explanation."

@@ -7,6 +7,7 @@ words:
   scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT, or DELETE it.
   long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change, and DELETE to remove, and let status codes say what happened.
   prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
+  catch: "Some things are actions, not things, such as \"send again\", and those never fit neatly."
   related: [safe-method, status-code-classes, rpc]
   source: Roy Fielding's PhD dissertation (2000).
   art:
@@ -30,6 +31,7 @@ words:
   long: Requests of this kind must not change data, so browsers, crawlers, and caches can send them freely; anything that changes state has to use POST, PUT, PATCH, or DELETE.
   prompt: '"That GET endpoint deletes things. Make it a POST; GETs must be safe methods."'
   contrast: "<b>vs idempotent:</b> safe means no change at all (GET). Idempotent means repeating it changes nothing more than doing it once (PUT, DELETE). Every safe method is idempotent, not the other way round."
+  catch: "Browsers and robots may repeat these on their own, so one that deletes something will do it by surprise."
   related: [idempotence, rest]
   source: RFC 9110, HTTP Semantics.
   art:
@@ -55,6 +57,7 @@ words:
   scenario: A form with a missing field gets a 500 and the on-call engineer is paged at 3 a.m. for a typo the user made.
   long: Answer with the right family of status code, so the caller knows whether to fix their request or to retry later, and so alerts fire only for our own failures.
   prompt: '"Return 400 with field errors for bad input; only real server failures should be 5xx."'
+  catch: "Some systems answer 200 with an error inside, so don't trust the number alone."
   related: [rest, retry-after-header, actionable-alert]
   source: RFC 9110, HTTP Semantics.
   art:
@@ -77,6 +80,7 @@ words:
   scenario: The same /report URL returns JSON to the app and CSV to the spreadsheet tool, depending on the Accept header each sends.
   long: Look at what the caller says it can take (format, language, compression) and return that version of the resource, instead of making a separate URL for each.
   prompt: '"Use content negotiation on /report: JSON by default, CSV when Accept is text/csv."'
+  catch: "You can't see it in the address, so a link to the CSV version can't be shared."
   related: [rest, cache-control]
   art:
     kind: scene
@@ -103,6 +107,8 @@ words:
   long: Put a version in the URL or a header, keep the old version running for existing callers, and ship the changed shape as a new version.
   prompt: '"Add /v2/orders with the nested shape; leave /v1 untouched for old clients."'
   contrast: "<b>vs backward compatibility:</b> a backward-compatible change needs no new version at all. Versioning is for changes you can't make compatible."
+  details: ["<b>How long the old version stays,</b> and who tells its users."]
+  catch: "Every version you keep has to be tested and fixed as well."
   related: [breaking-change, backward-compatibility, deprecation-and-sunset]
   art:
     kind: flow
@@ -127,6 +133,7 @@ words:
   long: Removing or renaming fields, changing types, tightening validation, or changing meanings will break people already using it, so it needs a new version or a migration plan.
   prompt: '"Check this diff for breaking changes to the public API before we merge."'
   contrast: "<b>Breaking:</b> remove, rename, retype, or make something required. <b>Non-breaking:</b> add an optional field, a new endpoint, or a new enum value callers are told to expect."
+  catch: "Someone out there depends on everything you do, even on the order of a list."
   related: [api-versioning, backward-compatibility, deprecation-and-sunset]
   art:
     kind: flow
@@ -146,6 +153,8 @@ words:
   scenario: The v1 endpoint keeps working for six months, but every response warns that it's going away and names the shutdown date.
   long: Mark the old thing as on its way out, tell callers in docs and response headers what to use instead and by when, and only switch it off after that date.
   prompt: '"Deprecate /v1/search: add Deprecation and Sunset headers with a date 6 months out and a link to v2."'
+  details: ["<b>How you find out who still uses it,</b> so you can reach them."]
+  catch: "Many people only notice on the day it stops."
   related: [api-versioning, breaking-change]
   source: "RFC 8594 (Sunset header) and RFC 9745 (Deprecation header)."
   art:
@@ -178,6 +187,7 @@ words:
   long: Instead of page numbers or offsets, give the caller a token that marks where they stopped, and continue exactly from there on the next request.
   prompt: '"Switch /feed to cursor pagination: return next_cursor and accept ?cursor=."'
   contrast: "<b>vs offset pagination:</b> ?page=3 shifts when rows are inserted and gets slow deep in. <b>vs keyset pagination:</b> keyset is the database technique; a cursor is the API token, often an encoded keyset."
+  catch: "You can't jump to page 7, and usually don't know how many pages there are."
   related: [pagination, keyset-pagination]
   art:
     kind: flow
@@ -251,6 +261,9 @@ words:
   long: Register a URL with the other service; when the event happens it POSTs the details to you, and you answer quickly and process it.
   prompt: '"Add a webhook endpoint for payment events; verify the signature and make the handler idempotent."'
   contrast: "<b>vs polling:</b> polling means you ask again and again. A webhook means they tell you once, when it happens."
+  details: ["<b>What happens when your side is down:</b> how often, and how long, the other side tries again."]
+  catch: "They can come twice, late, or in the wrong order."
+  aka: ["HTTP callback"]
   related: [long-polling, idempotency-key, at-least-once-delivery]
   art:
     kind: flow
@@ -271,6 +284,7 @@ words:
   long: Instead of asking over and over on a timer, send a request that the server only answers when it has something new (or after a timeout), and then immediately send the next one.
   prompt: '"Replace the 2 s polling loop with long polling, 30 s server-side hold."'
   contrast: "<b>vs polling:</b> plain polling asks on a timer and usually gets nothing. <b>vs server-sent events:</b> SSE keeps one stream open instead of a new request per message."
+  catch: "Every person who waits keeps a connection open on your server."
   related: [server-sent-events, websocket, webhook]
   art:
     kind: timeline
@@ -296,6 +310,7 @@ words:
   long: Open one ordinary HTTP connection and let the server write events down it whenever it has them; the browser reconnects automatically if it drops.
   prompt: '"Stream the job progress to the page with server-sent events, with an event id so reconnects resume."'
   contrast: "<b>vs WebSocket:</b> SSE is server to client only, over plain HTTP, with auto-reconnect. WebSocket is two-way and its own protocol."
+  catch: "It goes one way only, and only text."
   related: [websocket, long-polling, streaming-response]
   art:
     kind: flow
@@ -315,6 +330,7 @@ words:
   scenario: In a multiplayer drawing board, every stroke from any player must reach all others within milliseconds, in both directions.
   long: Upgrade one HTTP connection into a two-way channel that stays open, so either side can send small messages whenever they like without new requests.
   prompt: '"Use a WebSocket for the live cursor positions, with heartbeat pings and reconnect with backoff."'
+  catch: "Connections stay with one server, so restarting it or adding another takes more care."
   related: [server-sent-events, long-polling, heartbeat]
   source: RFC 6455.
   art:
@@ -337,6 +353,7 @@ words:
   long: An API style built around actions you call with arguments, where the call is sent over the network and the result comes back, instead of resources and verbs.
   prompt: '"These are actions, not resources; expose them as RPC methods instead of forcing REST."'
   contrast: "<b>vs REST:</b> REST is nouns acted on with standard verbs. RPC is verbs: named procedures with arguments."
+  catch: "It looks like a normal function, but it can be slow, fail, or happen twice."
   related: [grpc, rest, timeout]
   source: Birrell and Nelson, Implementing Remote Procedure Calls (1984).
   art:
@@ -357,6 +374,7 @@ words:
   scenario: Two internal services call each other thousands of times a second, and both teams want typed client code generated from one shared definition.
   long: Describe the services and messages in a .proto file, generate typed clients and servers in each language, and send binary messages over HTTP/2, including streams.
   prompt: '"Define the inventory service in a .proto and expose it over gRPC with a server-streaming Watch method."'
+  catch: "Browsers can't use it directly, and you can't simply read the messages, because they are binary."
   related: [rpc, schema-first, openapi-spec]
   art:
     kind: flow
@@ -380,6 +398,7 @@ words:
   long: The response sends lots of fields the screen never uses, wasting bandwidth and time; we need a slimmer shape or a way to pick fields.
   prompt: '"The list endpoint is over-fetching; add a summary shape with just id, name, and avatar."'
   contrast: "<b>vs under-fetching:</b> over-fetching gets too much in one call. Under-fetching gets too little, so you need several calls (often an N+1) to fill one screen."
+  catch: "Cutting too much gives the opposite problem: the screen has to ask three times."
   related: [n-plus-one-query, rest]
   art:
     kind: code
@@ -413,6 +432,7 @@ words:
   long: Start sending data as soon as the first part is ready and keep sending until done, so the caller can show or process it while the rest is still being made.
   prompt: '"Stream the export response row by row instead of building the whole file in memory."'
   contrast: "<b>vs request/response:</b> a plain response arrives whole at the end. A streamed one arrives in chunks along the way."
+  catch: "You have already said \"OK\" when it goes wrong halfway, so the reader must be able to notice."
   related: [server-sent-events, streaming-rendering, time-to-first-byte]
   art:
     kind: timeline
@@ -438,6 +458,8 @@ words:
   long: The fixed travel time there and back for one exchange; it's set by distance and network hops, so the fix is fewer exchanges, not smaller ones.
   prompt: '"This screen needs 6 sequential round trips; batch them into one request."'
   contrast: "<b>vs bandwidth:</b> RTT is how long one trip takes. Bandwidth is how much fits through per second. More bandwidth doesn't shorten a round trip."
+  catch: "More bandwidth doesn't help. Only being closer, or asking less often, does."
+  aka: ["round-trip delay"]
   related: [tcp-handshake, cdn, keep-alive]
   art:
     kind: motion
@@ -459,6 +481,8 @@ words:
   scenario: The first call to a new host takes 200 ms longer than the rest, and nothing in the app's code explains why.
   long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its time to live, or TTL).
   prompt: '"Add DNS lookup time to the request timing breakdown and check the TTL on the API record."'
+  catch: "Answers are remembered for a while, so a change doesn't reach everyone at once."
+  aka: ["DNS resolution"]
   related: [time-to-live, tcp-handshake, round-trip-time]
   art:
     kind: flow
@@ -479,6 +503,7 @@ words:
   scenario: Every request opens a fresh connection, and on a far-away mobile network the setup alone costs more than the request.
   long: To start a connection the client and server trade three setup messages (SYN for synchronize, SYN-ACK, then ACK for acknowledge), which costs a full round trip, plus more for encryption (TLS), before the first byte of data.
   prompt: '"We pay a TCP and TLS handshake per request; reuse connections with keep-alive."'
+  aka: ["three-way handshake"]
   related: [keep-alive, round-trip-time, tls]
   art:
     kind: scene
@@ -503,6 +528,8 @@ words:
   scenario: A service calls the same API 50 times a second and opens a brand-new connection, with handshakes, for every single call.
   long: Don't close the connection when the response arrives; hold it open and send the following requests down it, so setup is paid once.
   prompt: '"Enable keep-alive on the HTTP client and share one client instance so connections get reused."'
+  catch: "One side may close it just as you send something, so be ready to try again."
+  aka: ["persistent connection"]
   related: [tcp-handshake, connection-pool, round-trip-time]
   art:
     kind: timeline
@@ -527,6 +554,7 @@ words:
   scenario: One huge image response is going down the connection, and three tiny API replies that were ready long ago wait behind it.
   long: Things are processed strictly in order through one channel, so a single slow one stalls the quick ones queued after it even though they could have finished.
   prompt: '"Big uploads are causing head-of-line blocking; move them to their own queue."'
+  aka: ["HOL blocking"]
   related: [backpressure, bulkhead, keep-alive]
   art:
     kind: timeline
@@ -556,6 +584,9 @@ words:
   scenario: Images load in 50 ms for users near the data centre and in 900 ms for users on the other side of the planet.
   long: Put copies of the static files on servers close to where people are, so most requests are answered nearby and only misses travel to the main server.
   prompt: '"Serve the static assets through the CDN with long cache lifetimes and hashed file names."'
+  details: ["<b>How to clear an old version</b> when you change something in a hurry."]
+  catch: "Set it up wrong, and one person's private page is shown to others."
+  aka: ["content distribution network"]
   related: [cache-control, edge-computing, round-trip-time]
   art:
     kind: flow
@@ -579,6 +610,7 @@ words:
   scenario: A redirect based on the user's language takes a 300 ms round trip to a distant region, when a server a few kilometres away could answer it.
   long: Move small, latency-sensitive pieces of logic out to the many locations near users, so they answer without travelling to the main servers.
   prompt: '"Move the auth-cookie check and redirects to an edge function; keep the rest in the region."'
+  catch: "It is close to the user but often far from your database, so every query to it takes longer."
   related: [cdn, round-trip-time]
   art:
     kind: flow
@@ -598,6 +630,7 @@ words:
   scenario: After every deploy some users still see the old JavaScript for hours, while the API responses get cached when they never should be.
   long: On each response, say how long it can be kept (max-age), whether shared caches may store it (public or private), and whether it must be checked first (no-cache) or never stored (no-store).
   prompt: '"Set Cache-Control: hashed assets public, max-age=31536000, immutable; HTML no-cache; API private, no-store."'
+  catch: "What you told browsers to keep for a year, you can't change for a year. Give the file a new name instead."
   related: [etag, cdn, time-to-live]
   source: RFC 9111, HTTP Caching.
   art:
@@ -625,6 +658,8 @@ words:
   scenario: The client wants to know whether its saved copy of a big settings file is still current without downloading it again.
   long: Give each version of a resource a short fingerprint in a header, so clients can later ask "has it changed since this one?" or "only save if it's still this one".
   prompt: '"Return an ETag on GET /settings and require If-Match on PUT to stop lost updates."'
+  catch: "Two servers can make different tags for the same thing, and then nothing is ever \"unchanged\"."
+  aka: ["entity tag"]
   related: [conditional-request, cache-control, optimistic-locking]
   source: RFC 9110, HTTP Semantics.
   art:
@@ -646,6 +681,7 @@ words:
   long: Send the version you already have; the server replies "not modified" with no body if it's unchanged, or (for writes) refuses if someone else changed it first.
   prompt: '"Make the catalogue fetch a conditional request with If-None-Match and handle 304."'
   contrast: "<b>If-None-Match</b> on reads: skip the download if unchanged (304). <b>If-Match</b> on writes: only save if nobody changed it (else 412)."
+  catch: "You save the download, not the trip."
   related: [etag, cache-control, lost-update]
   art:
     kind: scene
@@ -669,6 +705,7 @@ words:
   long: Put one server at the front door that clients talk to; it handles shared jobs like encryption (TLS), compression, caching, and routing, and passes requests to the apps behind it.
   prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses, and route /api to the app."'
   contrast: "<b>vs forward proxy:</b> a forward proxy acts for clients going out. A reverse proxy acts for servers taking requests in. <b>vs load balancer:</b> a load balancer is a reverse proxy whose main job is spreading traffic."
+  catch: "All traffic goes through it, so when it breaks, everything is gone."
   related: [load-balancer, api-gateway, tls]
   art:
     kind: flow
@@ -690,6 +727,7 @@ words:
   scenario: One server is at 95% CPU while its two siblings sit idle, and when it crashes all its users get errors.
   long: Put something in front of the copies of the service that hands each request to one of them (round robin, least busy...) and skips any that fail health checks.
   prompt: '"Put the three API instances behind a load balancer with least-connections and a /healthz check."'
+  details: ["<b>Whether a person has to stay with the same server,</b> because that makes sharing fairly harder."]
   related: [health-check, reverse-proxy, single-point-of-failure]
   art:
     kind: flow
@@ -714,6 +752,7 @@ words:
   long: Put one front door in front of all the services that checks who you are, applies limits, logs, and routes each request to the right service.
   prompt: '"Move token checking and rate limiting into the API gateway and route /orders to the orders service."'
   contrast: "<b>vs reverse proxy:</b> a gateway is a reverse proxy with API-aware jobs: auth, quotas, per-route policies, sometimes request reshaping."
+  catch: "Each team wants a little logic in it, until it is the hardest part to change."
   related: [reverse-proxy, rate-limiting, load-balancer]
   art:
     kind: flow
@@ -741,6 +780,8 @@ words:
   scenario: The docs say one thing, the server does another, and the mobile team's hand-written client a third.
   long: Write down the API's paths, inputs, outputs, and errors in one standard file, and generate docs, client code, mocks, and tests from it so they all agree.
   prompt: '"Write an OpenAPI spec for these endpoints and generate the TypeScript client from it."'
+  catch: "If people write it by hand after the code, the two soon say different things."
+  aka: ["Swagger spec"]
   related: [schema-first, api-versioning, breaking-change]
   art:
     kind: flow
@@ -765,6 +806,8 @@ words:
   long: Write and review the API description first, generate types and mocks from it, and let client and server teams build against that agreed contract in parallel.
   prompt: '"Go schema-first: draft the spec for the new endpoints, I review it, then generate types and implement."'
   contrast: "<b>vs code-first:</b> code-first writes the server and generates the spec from it afterwards, so the contract is whatever the code happened to do."
+  catch: "You decide before you know how it feels to use, so make a small test with it early."
+  aka: ["design-first"]
   related: [openapi-spec, grpc]
   art:
     kind: flow
@@ -788,6 +831,7 @@ words:
   long: Let the app write down which fields it wants from which connected objects, and have the server answer with exactly that, instead of having a fixed response for each URL.
   prompt: '"Write a GraphQL query for this screen: user name, plus id and total of the last five orders, nothing more."'
   contrast: "<b>vs REST:</b> in REST the server decides what each URL returns. In GraphQL the client picks the fields, usually at a single URL."
+  catch: "One innocent-looking query can ask for half the database, so set limits."
   related: [rest, over-fetching, n-plus-one-query, schema-first]
   source: graphql.org. First released publicly in 2015
   alt: The request names two fields, the server has many more, and the reply has only those two in the same shape

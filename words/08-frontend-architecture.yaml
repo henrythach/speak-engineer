@@ -7,6 +7,7 @@ words:
   scenario: The same product card appears on the home page, in search results, and in the cart. It is written once and used in all three places.
   long: Pull this chunk of the page out into its own reusable piece with its own name and inputs, instead of copy-pasting the markup everywhere.
   prompt: '"Extract the price badge into its own component and use it in the card and the cart."'
+  catch: "Split too early and you get twenty tiny pieces that only make sense together."
   related: [props, composition-over-configuration, headless-component]
   art:
     kind: scene
@@ -27,6 +28,7 @@ words:
   long: The settings you hand to a reusable piece of UI from outside, like its title and price, so the same piece can show different things.
   prompt: '"Make the card take title, price, and onAdd as props instead of reading the store directly."'
   contrast: "<b>vs state:</b> props come in from the parent and are read-only. State is owned and changed by the component itself."
+  catch: "A component with twenty of them is often two components."
   related: [component, prop-drilling, unidirectional-data-flow]
   art:
     kind: flow
@@ -46,6 +48,7 @@ words:
   scenario: The search box and the results list each keep their own query, so they drift out of sync. You move the query into the page that contains both.
   long: Take the value two sibling pieces both need out of each of them and keep it once in their shared parent, which passes it down to both.
   prompt: '"Lift the selected tab state up into the page so the header and the panel agree."'
+  catch: "Each time it changes, everything under that parent may be drawn again."
   related: [single-source-of-truth, props, prop-drilling]
   art:
     kind: split
@@ -77,6 +80,7 @@ words:
   long: Keep the field's value in our own state and have the field just display it, so code always knows and controls exactly what's in it.
   prompt: '"Make the email field a controlled component so we can validate on every keystroke."'
   contrast: "<b>vs uncontrolled component:</b> controlled means your state owns the value and the field mirrors it. Uncontrolled means the field keeps its own value and you read it when you need it."
+  catch: "Your code runs on every keystroke, so a slow page makes typing feel slow."
   related: [uncontrolled-component, single-source-of-truth, unidirectional-data-flow]
   art:
     kind: flow
@@ -99,6 +103,7 @@ words:
   long: Let the browser field hold its own value and just grab it at the end, instead of mirroring every keystroke in our state.
   prompt: '"Keep the file input uncontrolled and read it from a ref on submit."'
   contrast: "<b>vs controlled component:</b> uncontrolled is simpler and lighter, but your code can't easily react to or reshape each change while the user types."
+  catch: "Other parts of the page can't react to what is typed until you go and read it."
   related: [controlled-component]
   art:
     kind: flow
@@ -121,6 +126,8 @@ words:
   scenario: The cart stores its items. The item count and the total are computed from the items on every render, so they can't go stale.
   long: Don't save the total as its own variable that we have to remember to update; work it out from the items every time.
   prompt: '"Don''t store isEmpty and total in state; derive them from items."'
+  catch: "If the calculation is slow, you may still have to remember the result."
+  aka: ["computed state"]
   related: [single-source-of-truth, render-memoization]
   art:
     kind: flow
@@ -142,6 +149,8 @@ words:
   scenario: A button click doesn't touch the counter on screen. It sends an "increment" action, the state changes, and the view re-renders from the new state.
   long: The screen only ever shows what's in the state, and the only way to change it is to send an event that updates the state, which then redraws the screen.
   prompt: '"Keep data flow one-way: the child emits an event, the parent updates state."'
+  catch: "Small changes take more steps, because the event has to go all the way up first."
+  aka: ["one-way data flow"]
   related: [single-source-of-truth, props, controlled-component]
   art:
     kind: flow
@@ -164,6 +173,7 @@ words:
   long: Threading the same value through a long chain of in-between components that only pass it along.
   prompt: '"The theme is prop-drilled through five layers; move it into context."'
   contrast: "<b>vs context:</b> prop drilling passes the value by hand through every layer. Context lets the deep component read it directly."
+  catch: "One or two levels is fine, and easier to follow than the cures."
   related: [component-context, props, lifting-state-up]
   art:
     kind: flow
@@ -192,6 +202,7 @@ words:
   long: Make this value available to the whole subtree, so components deep down can grab it without every parent handing it along.
   prompt: '"Provide the current locale through context instead of passing it as a prop everywhere."'
   contrast: "<b>vs prop drilling:</b> context skips the middle layers. The cost is a hidden dependency, and often more re-renders when the value changes."
+  catch: "When the value changes, everything that reads it is drawn again. Keep fast-changing values out of it."
   related: [prop-drilling, hooks, single-source-of-truth]
   art:
     kind: flow
@@ -213,6 +224,7 @@ words:
   scenario: The Card has twelve boolean props like showIcon and footerAlign. You replace them with Card.Header, Card.Body, and Card.Footer that callers nest as they need.
   long: Instead of adding yet another option to the big component, let callers put the pieces together themselves.
   prompt: '"Stop adding flags to Modal; make it composable with Modal.Header, Modal.Body, and Modal.Actions."'
+  catch: "People can now also combine the parts in ways you never meant."
   related: [slots, component, headless-component]
   art:
     kind: split
@@ -243,6 +255,7 @@ words:
   scenario: The Dialog draws the frame, the close button, and the focus handling. The caller fills its title, body, and actions slots with whatever they need.
   long: Let the component leave holes that the caller fills with their own markup, rather than the component deciding everything inside.
   prompt: '"Give the table a slot for empty state and a render prop for each cell."'
+  catch: "Whoever fills the slot can break the layout around it."
   related: [composition-over-configuration, headless-component]
   art:
     kind: scene
@@ -264,6 +277,7 @@ words:
   scenario: Three components each set up an online/offline listener with the same twenty lines. You move that into one useOnlineStatus function they all call.
   long: Pull this bit of state-plus-behaviour out of the component into a reusable function that any component can plug in.
   prompt: '"Extract the debounce-and-fetch logic into a useSearch hook."'
+  catch: "They hide what happens, so a harmless looking line can start a request."
   related: [effect-cleanup, component-context, component]
   art:
     kind: flow
@@ -287,6 +301,7 @@ words:
   scenario: A chat panel subscribes to a socket. After you close it, messages still trigger updates on a component that is gone, and memory keeps growing.
   long: When this piece of UI goes away, also unsubscribe, clear the timer, and cancel the request it started, so nothing keeps running in the background.
   prompt: '"Add effect cleanup: remove the resize listener and abort the fetch on unmount."'
+  catch: "Forgetting it shows no error. The page just gets slower the longer it is open."
   related: [hooks]
   art:
     kind: timeline
@@ -303,6 +318,8 @@ words:
   scenario: Typing in a search box re-renders the whole page, including an expensive chart whose data never changed. Memoizing the chart lets it skip the work.
   long: If this part gets exactly the same inputs as last time, reuse the previous result instead of rendering or computing it again.
   prompt: '"Memoize the chart so it only re-renders when its data changes."'
+  details: ["<b>What you measured.</b> Say which part is slow, so it is added only there."]
+  catch: "Comparing costs time too, and one input that is new every time makes it useless."
   related: [derived-state, reconciliation]
   art:
     kind: flow
@@ -324,6 +341,7 @@ words:
   scenario: In a list of 200 rows, one row's text changes. The framework works out that only that one text node needs updating, and leaves the rest alone.
   long: The framework figures out what actually changed between the old and new versions of the screen and only touches those parts.
   prompt: '"Give list items stable keys so reconciliation doesn''t re-create every row."'
+  catch: "Using the position in the list as the key mixes rows up as soon as the order changes."
   related: [virtual-dom, render-memoization]
   art:
     kind: split
@@ -361,6 +379,8 @@ words:
   long: The framework builds a cheap model of the page in memory, compares it with the previous model, and then patches only what changed in the real page.
   prompt: '"Explain whether this list update hits the virtual DOM diff or bypasses it with direct DOM writes."'
   contrast: "<b>vs reconciliation:</b> the virtual DOM is the in-memory description. Reconciliation is the process of comparing two of them and applying the changes."
+  catch: "It is faster than careless updates, not faster than updating exactly the right thing yourself."
+  aka: ["VDOM"]
   related: [reconciliation, render-memoization]
   art:
     kind: flow
@@ -385,6 +405,7 @@ words:
   long: The page arrives as ready-made HTML, then the scripts load and hook up all the click handlers and state to that existing markup.
   prompt: '"Hydrate the header first so its menu works before the rest of the page."'
   contrast: "<b>vs server-side rendering:</b> SSR produces the HTML so users see content fast. Hydration is the later step that makes that HTML respond to input."
+  catch: "Until it is done, the page looks ready but buttons do nothing."
   related: [server-side-rendering, hydration-mismatch, islands-architecture]
   art:
     kind: timeline
@@ -402,6 +423,7 @@ words:
   scenario: The server prints "Posted 2 min ago" and the browser, a minute later, renders "3 min ago". The console warns, and the text flickers or gets thrown away.
   long: The page the server sent and the page the browser builds first don't match, usually because of time, random values, or browser-only checks during render.
   prompt: '"Fix the hydration mismatch: render the relative time only on the client."'
+  catch: "You can silence the warning, but then the page may keep showing the wrong text."
   related: [hydration, server-side-rendering]
   art:
     kind: split
@@ -428,6 +450,8 @@ words:
   long: Have the server put together the full page with the data already in it and send that, instead of an empty shell that JavaScript fills later.
   prompt: '"Server-side render the product page; only the reviews widget can load on the client."'
   contrast: "<b>vs static site generation:</b> SSR builds the HTML on every request, so it can be personal and fresh. SSG builds it once at deploy time."
+  details: ["<b>What may be cached,</b> and for whom."]
+  catch: "The server now does work for every visit, so it costs more and can be the slow part."
   related: [hydration, static-site-generation, client-side-rendering]
   art:
     kind: scene
@@ -448,6 +472,7 @@ words:
   long: Generate all the pages ahead of time during the build and host them as static files, so nothing is rendered when a visitor arrives.
   prompt: '"Statically generate the blog posts at build time and rebuild on publish."'
   contrast: "<b>vs server-side rendering:</b> SSG is fastest and cheapest but the same for everyone until the next build. SSR is fresh per request but costs server work each time."
+  catch: "Every change needs a new build, and with thousands of pages that takes a while."
   related: [server-side-rendering, client-side-rendering, islands-architecture]
   art:
     kind: scene
@@ -470,6 +495,7 @@ words:
   scenario: An internal dashboard behind a login sends a blank page and a big script. Users see a spinner until the script fetches data and draws everything.
   long: 'Let the browser do all the work: download the app code, fetch the data, and build the page there, instead of the server sending finished HTML.'
   prompt: '"This admin tool can be client-side rendered; no server-side rendering (SSR) needed."'
+  catch: "The first visit starts with an empty screen, longest on slow phones."
   related: [server-side-rendering, static-site-generation, code-splitting]
   art:
     kind: scene
@@ -493,6 +519,7 @@ words:
   scenario: A news article is plain HTML. Only the comment box and the image carousel load JavaScript, so the page stays fast.
   long: Ship the page as static HTML and only add JavaScript to the few small parts that actually need to be interactive.
   prompt: '"Use islands: keep the article static and hydrate only the search box and the cart button."'
+  catch: "Islands don't know about each other, so sharing something between them takes extra work."
   related: [hydration, static-site-generation, progressive-enhancement]
   art:
     kind: scene
@@ -513,6 +540,8 @@ words:
   long: Don't ship all the code up front; cut it into pieces and fetch each piece only when the user goes to the part that needs it.
   prompt: '"Code-split the admin routes so they load only when visited."'
   contrast: "<b>vs tree shaking:</b> code splitting moves code you do need into later downloads. Tree shaking deletes code nobody uses at all."
+  details: ["<b>What people see while the piece loads,</b> and what happens if it fails."]
+  catch: "Too many small pieces means a little wait at every click."
   related: [tree-shaking, lazy-loading, client-side-rendering]
   art:
     kind: flow
@@ -535,6 +564,7 @@ words:
   long: Have the bundler remove every function and module that nothing actually uses, so we only ship the code we call.
   prompt: '"Switch to named ES module imports so the icon library can be tree-shaken."'
   contrast: "<b>vs code splitting:</b> tree shaking removes dead code entirely. Code splitting keeps used code but loads it later."
+  catch: "Code that does something just by being loaded can't be removed safely, so it often stays."
   related: [code-splitting]
   art:
     kind: code
@@ -561,6 +591,8 @@ words:
   scenario: A signed-out visitor opens /settings from a bookmark. Before the page renders, they're sent to /login and returned afterwards.
   long: Before showing this page, check whether the user is signed in (or has the right role) and send them elsewhere if not.
   prompt: '"Add a route guard on /admin that redirects non-admins to the home page."'
+  catch: "It only hides the page. The server must check as well, because anyone can call it directly."
+  aka: ["navigation guard"]
   related: [url-as-state, deep-link]
   art:
     kind: flow
@@ -583,6 +615,8 @@ words:
   scenario: A teammate sends a link to "shoes, size 9, sorted by price", and it opens the exact same filtered view. Back undoes the last filter.
   long: Put the current filters and view settings in the address bar, so reloading, bookmarking, sharing, and the back button all keep them.
   prompt: '"Store the table filters and sort in the URL query string."'
+  details: ["<b>What the back button should do:</b> undo each filter, or leave the page."]
+  catch: "Everything in the address ends up in histories, logs, and shared links, so keep private things out."
   related: [deep-link, single-source-of-truth, route-guard]
   art:
     kind: scene
@@ -603,6 +637,7 @@ words:
   scenario: You need a combobox with correct keyboard handling and screen reader labels (ARIA), but it must match your own design exactly. A headless one gives you the logic and you draw it.
   long: A reusable piece that handles all the tricky logic like keyboard, focus, and ARIA, but leaves the look entirely up to us.
   prompt: '"Use a headless dropdown and style it with our tokens instead of overriding a themed one."'
+  catch: "You have to make every state look right yourself, also focus, disabled, and errors."
   related: [component, slots, design-token]
   art:
     kind: flow
@@ -622,6 +657,7 @@ words:
   scenario: 'You set .btn color to blue, but the button stays red because an older rule uses #save and an ID outranks any number of classes.'
   long: The ranking that decides which style applies when rules conflict, based on how many IDs, classes, and element names each selector uses.
   prompt: '"Lower the specificity: replace the ID selectors and !important with single classes."'
+  catch: "Once someone wins with !important, the next person needs it too."
   related: [shadow-dom, stacking-context]
   art:
     kind: scene
@@ -643,6 +679,7 @@ words:
   scenario: A dropdown has z-index 9999 but still appears under the next section, because its parent created its own stacking context with z-index 1.
   long: The dropdown is trapped inside its parent's layer, so raising its z-index won't help; the parent's layer is what's being ordered.
   prompt: '"The tooltip is clipped by a stacking context; render it in a portal at the body level."'
+  catch: "A harmless style, such as slight transparency, can create one without you noticing."
   related: [css-specificity, modal-dialog]
   art:
     kind: scene
@@ -663,6 +700,7 @@ words:
   scenario: The signup form submits as a normal HTML form even if the script fails to load. With JS, it validates inline and submits without a page reload.
   long: Make it work in the plainest way first, then add the nicer behaviour on top, so if the extras fail the basic thing still works.
   prompt: '"Use progressive enhancement: the filter form must work without JavaScript, then enhance it to update live."'
+  catch: "You build some things twice, and an app like a photo editor can't do much without scripts."
   source: Steve Champeon, 2003
   related: [feature-detection, islands-architecture, semantic-html]
   art:
@@ -682,6 +720,8 @@ words:
   long: Let people install the website like an app, without going through an app store, and have it work without a connection.
   prompt: '"Make this a progressive web app: a manifest with icons, a service worker for offline use, and always the newest version when online."'
   contrast: "<b>vs native app:</b> a native app is built for one system and usually comes from a store. This is one website for every device, with less access to the phone's own features."
+  details: ["<b>What should still work offline.</b>"]
+  catch: "Phones don't give it everything a real app gets, and few people know they can install a website."
   related: [progressive-enhancement, stale-while-revalidate, asset-fingerprinting]
   source: Named by Frances Berriman and Alex Russell (2015)
   art:
@@ -711,6 +751,7 @@ words:
   long: Test whether the browser actually has this capability and choose the code path based on that, rather than checking which browser it is.
   prompt: '"Use feature detection for the clipboard API and fall back to a text selection."'
   contrast: "<b>vs polyfill:</b> feature detection picks a different path when something is missing. A polyfill adds the missing feature so the same code works."
+  catch: "A browser can say it has the feature and still do it badly."
   related: [polyfill, progressive-enhancement]
   art:
     kind: flow
@@ -730,6 +771,7 @@ words:
   scenario: Your app uses a newer array method that one supported browser lacks. A small script defines it only where it's missing.
   long: Add a script that fills in this missing built-in function on browsers that don't have it yet, so we don't have to write around it.
   prompt: '"Add a polyfill for structuredClone, loaded only on browsers that lack it."'
+  catch: "It is extra code to download, and slower than the real thing."
   source: Remy Sharp, 2009
   related: [feature-detection, progressive-enhancement]
   art:
@@ -749,6 +791,7 @@ words:
   scenario: 'An embeddable chat widget uses shadow DOM, so the host site''s "button { color: red }" can''t restyle it, and its CSS can''t leak out.'
   long: Give this widget its own sealed-off inner DOM so the page's CSS can't reach in and its CSS can't leak out.
   prompt: '"Build the widget as a web component with shadow DOM so host page styles don''t break it."'
+  catch: "The wall works both ways: most of your own site's styles can't get in either, except inherited ones, such as the font, and CSS variables."
   related: [css-specificity, component]
   art:
     kind: scene

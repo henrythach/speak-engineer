@@ -8,6 +8,7 @@ words:
   long: Don't send people to a new page for the details. Let a panel come in from the edge, on top of the page, and slide away again when they are done.
   prompt: '"Open the order details in a drawer from the right, keep the table visible, and close it with Escape."'
   contrast: "<b>vs modal dialog:</b> a drawer is attached to an edge and often leaves the page usable. A modal sits in the middle and blocks the page until you answer. A drawer can be modal too, so say which you want."
+  catch: "People can't compare it with what is behind it, and a big form in it feels cramped."
   related: [bottom-sheet, modal-dialog, list-detail-layout]
   art:
     kind: scene
@@ -51,6 +52,7 @@ words:
   long: Tell the user it worked with a small message in the corner that leaves on its own, so they don't have to stop and close anything.
   prompt: '"Show a toast with Undo after archiving, for about 6 seconds, and announce it to screen readers."'
   contrast: "<b>vs modal dialog:</b> a toast never blocks you, and you can miss it. Put errors that need an answer somewhere that stays. Some design systems separate the two names, but most people use them for the same thing."
+  catch: "It is gone before some people have read it, so don't use it for errors."
   related: [undo-window, live-region, immediate-feedback]
   art:
     kind: scene
@@ -89,6 +91,7 @@ words:
   long: When they click the button, open a small box attached to it with a few options inside, not a full window in the middle of the screen.
   prompt: '"Put the sharing options in a popover under the Share button, and close it on Escape or a click outside."'
   contrast: "<b>vs tooltip:</b> a tooltip is only a hint and shows on hover or focus. A popover opens on a click, stays open, and can hold buttons and fields."
+  catch: "Near the edge of the screen or on a phone there is no room for it."
   related: [tooltip, modal-dialog, context-menu]
   art:
     kind: scene
@@ -113,6 +116,7 @@ words:
   scenario: You tap a pin on the map. A card with the address, travel time, and a "Start" button comes up from below, and the map stays visible above it. Swipe it down and it's gone.
   long: On a phone, show the options in a panel that rises from the lower edge, near the thumb, which people can drag up for more or push down to close.
   prompt: '"On phones, turn the filter drawer into a bottom sheet with a drag handle that opens to half height."'
+  catch: "Dragging it and scrolling what is in it use the same finger movement, which gets confusing."
   related: [drawer, swipe-to-dismiss, modal-dialog]
   art:
     kind: scene
@@ -152,6 +156,7 @@ words:
   long: Show only the section titles, one under another, and let people unfold the ones they want to read, right there in the list.
   prompt: '"Turn the FAQ into an accordion, let several sections stay open, and make each header a real button."'
   contrast: "<b>vs tabs:</b> tabs sit side by side and show one panel in the same spot. An accordion stacks its headings and opens content in between."
+  catch: "People don't open what they don't know they need, and searching the page may skip it."
   story:
     kind: origin
     text: 'The musical accordion is not named after its folds. The word comes from the German "Akkord", a musical chord. On the instrument Cyrill Demian registered in Vienna in 1829, each key gave two different chords, one when pulling the bellows and one when pushing.'
@@ -207,12 +212,12 @@ words:
   long: Put the cards in one row that is wider than the screen, show one at a time, and let people step sideways through the rest.
   prompt: '"Make the screenshots a carousel with arrows and swipe, let the next one peek in, and don''t auto-play it."'
   contrast: "<b>vs marquee:</b> a marquee keeps moving by itself. A carousel moves one step at a time, best when the user asks for it."
+  catch: "Most clicks go to the first slide, so don't put anything important only on a later one."
   story:
     kind: fact
     text: 'For the first six months of 2013, Erik Runyon measured the carousel on the University of Notre Dame''s home page. In about 1% of more than 3.7 million visits, someone clicked on it, and 89% of those clicks were on the first slide.'
     source: 'Erik Runyon, Carousel Interaction Stats, 2013'
     url: https://erikrunyon.com/2013/07/carousel-interaction-stats/
-  catch: "Most clicks go to the first slide, so don't put anything important only on a later one."
   related: [scroll-snapping, marquee, hero-section, discoverability]
   art:
     kind: scene
@@ -253,6 +258,8 @@ words:
   long: Give people one box they can call up with a shortcut from any screen, type the action they want, and press Enter to do it, so nobody has to hunt through menus.
   prompt: '"Add a command palette on Ctrl+K that fuzzy-matches every action and shows its shortcut next to it."'
   contrast: "<b>vs search:</b> search finds content. A command palette mostly runs actions, though many do both."
+  catch: "It is great for people who know what they are looking for, and invisible for everyone else."
+  aka: ["command menu"]
   related: [fuzzy-search, keyboard-navigation, discoverability, recognition-over-recall]
   art:
     kind: scene
@@ -289,6 +296,7 @@ words:
   long: Give me one bar cut into two to five choices, where picking one unpicks the other, so people can flip between views.
   prompt: '"Replace the view dropdown with a segmented control: Day, Week, Month, and keep the choice in the URL."'
   contrast: "<b>vs tabs:</b> tabs move between different content. A segmented control usually shows the same content another way, or sets a value."
+  catch: "More than about five no longer fit, especially in other languages."
   related: [toggle-vs-checkbox, chip, hicks-law]
   art:
     kind: scene
@@ -327,6 +335,8 @@ words:
   long: Make it a text box and a dropdown in one, so people can type a few letters to find the option or open the list and choose.
   prompt: '"Use a combobox for the assignee, since a plain select with 200 names is too long. Filter as I type."'
   contrast: "<b>vs autocomplete:</b> a combobox is the control, and autocomplete is what it does when it suggests matches as you type."
+  details: ["<b>Whether people may type something that isn't on the list.</b>"]
+  catch: "It is hard to make this work well with a keyboard and a screen reader, so use a proven one."
   source: "W3C, ARIA Authoring Practices Guide, combobox pattern"
   related: [incremental-search, faceted-search, keyboard-navigation, aria-roles-and-states]
   art:
@@ -361,6 +371,7 @@ words:
   long: Show each active filter as its own little rounded button, with a small × to take it away.
   prompt: '"Show the active filters as chips above the table, each with an × to remove it, and add a ‘Clear all’ link at the end."'
   contrast: "<b>vs badge:</b> a badge is only read. Design systems also say tag or pill, and don't all draw the line in the same place."
+  catch: "They look like buttons, tags, and filters all at once, so make clear what a click does."
   related: [badge, faceted-search, affordance, signifier]
   alt: An issue list with two pills above it, Bug and Open, each with a small x. A pointer is about to remove the first one.
   art:
@@ -387,6 +398,7 @@ words:
   long: Put a tiny number or word on the corner of that icon, so people can see at a glance that something is new or waiting.
   prompt: '"Put a badge with the unread count on the Inbox tab, show ‘99+’ above 99, and hide it when the count is zero."'
   contrast: "<b>vs chip:</b> a chip is something you select, press, or remove."
+  catch: "If everything has a red number, people learn to ignore them."
   related: [chip, semantic-color, visual-hierarchy, accessible-name]
   alt: A bell with the number 3 on its corner, and a menu where Inbox carries a 12, Reports is marked New, and Billing is marked Overdue.
   art:
@@ -414,6 +426,7 @@ words:
   scenario: In settings you flip "Wi-Fi" and it is on that second. In the export form you tick three columns, change your mind about one, and nothing happens until you press "Export".
   long: If it works the moment you touch it, use the sliding switch. If people pick a few things and then press a button, use the little squares you tick.
   prompt: '"These settings save instantly, so use toggles. In the export form with a Submit button, use checkboxes."'
+  catch: "With a toggle it isn't always clear whether it shows how things are or what will happen."
   source: 'Nielsen Norman Group, "Toggle-Switch Guidelines"'
   choose: '<b>Toggle</b> when it takes effect at once, as in settings. <b>Checkbox</b> in a form with a save button, or to pick several items from a list.'
   related: [segmented-control, immediate-feedback, jakobs-law, affordance]
@@ -451,6 +464,7 @@ words:
   long: Put the links to the main parts of the app behind the icon with the three lines, so they don't take up space on a phone.
   prompt: '"Below 700 px, move the main navigation into a hamburger menu, and give the button an accessible name such as ‘Menu’."'
   contrast: "<b>vs kebab menu:</b> three stacked dots, with actions for one item instead of links around the app."
+  catch: "What is behind it gets used less, so keep the two or three most important ones in sight."
   story:
     kind: origin
     text: 'Norm Cox drew the three lines for the Xerox Star, a 1981 computer, to look like the list that would open. The team told potential users it was an "air vent" that kept the window cool. It usually got a chuckle.'
@@ -483,6 +497,8 @@ words:
   long: Put the less common actions for each row behind three little dots at the end of that row.
   prompt: '"Give each table row a kebab menu with Rename, Share, and Delete, and keep Open as a visible button."'
   contrast: "<b>vs hamburger menu:</b> three stacked lines, for getting around the whole app. Three dots side by side are often called a meatball menu and do the same job as the kebab."
+  catch: "Three dots tell nothing about what is inside, so don't hide the main action there."
+  aka: ["three-dot menu", "overflow menu"]
   related: [hamburger-menu, context-menu, discoverability, accessible-name]
   alt: An icon of three stacked dots, and a project list with the same dots on every row. The dots of the Website row have opened Rename, Share, and Delete.
   art:
@@ -518,6 +534,8 @@ words:
   long: When someone right-clicks something, show a small list right at the pointer with the things they can do to that item.
   prompt: '"Add a context menu to each table row with Copy ID, Duplicate, and Delete, and offer the same actions in a button for touch and keyboard."'
   contrast: "<b>vs kebab menu:</b> often the same actions, but the kebab is a visible button, and nothing on screen tells you a context menu exists."
+  catch: "Many people never right-click, so it may only be a shortcut."
+  aka: ["right-click menu"]
   related: [kebab-menu, discoverability, popover]
   art:
     kind: scene
@@ -553,6 +571,7 @@ words:
   long: Don't put all the questions on one page. Lead people through them a few at a time, with Next and Back, and a check at the end.
   prompt: '"Turn the setup form into a wizard with three steps, keep the answers when I go back, and validate each step before Next."'
   contrast: "Good for rare or complicated tasks. For something people do every day, a wizard is slower than one form."
+  catch: "For something that people do every day, all those steps are in the way."
   related: [stepper, chunking, cognitive-load, onboarding]
   art:
     kind: scene
@@ -589,6 +608,7 @@ words:
   long: Say whether you mean the row of dots that tells people which part they have reached, or the small minus and plus buttons around a number.
   prompt: '"Add a progress stepper above the checkout form, and use an input stepper for the quantity, from 1 to 10."'
   contrast: "Design systems use the bare word stepper for either one, so always add progress or input."
+  catch: "\"Step 2 of 3\" is a promise, so don't add a fourth."
   related: [wizard, wayfinding, consistent-terminology]
   art:
     kind: scene
@@ -628,6 +648,7 @@ words:
   scenario: The bug report has four small screenshots. Clicking one shows it big over the darkened page, with arrows to the next one and an × to go back to where you were.
   long: When someone clicks a thumbnail, show the picture as large as it fits in front of the page, dim everything else, and let them close it again.
   prompt: '"Open the screenshots in a lightbox with arrow keys, swipe, and Escape to close, and keep the alt text."'
+  catch: "The back button often leaves the whole page instead of closing the picture."
   story:
     kind: fact
     text: 'In 2008, usability expert Jakob Nielsen named the lightbox "dialog design technique of the year". The same article calls it "a blunt instrument that hits users over the head" and warns against using it for low-priority messages.'
@@ -670,6 +691,7 @@ words:
   long: The first time someone lands here, darken the page, leave the new button lit, and point a little bubble at it that says what it does.
   prompt: '"Show one coach mark on the new Filter button at first login, only once, and let people dismiss it."'
   contrast: "<b>vs tooltip:</b> a tooltip waits until you point at something. A coach mark appears by itself and picks what to show you."
+  catch: "People click it away to get on with their work, so it can't save something that isn't clear."
   source: "Aurora Harley, Instructional Overlays and Coach Marks for Mobile Apps, Nielsen Norman Group, 2014: people skip or forget long ones, so show one hint at a time"
   related: [onboarding, tooltip, popover, discoverability]
   art:
@@ -701,6 +723,8 @@ words:
   long: Let people tick filters from different categories together, and show next to each option how many results it would leave.
   prompt: '"Add faceted search to the log viewer: filter by service, level, and region together, with a live count next to each option."'
   contrast: <b>vs full-text search:</b> full-text search matches the words you type. Facets narrow by known properties, and the two are often combined.
+  catch: "Someone has to give every item the right labels first, and that is most of the work."
+  aka: ["faceted navigation"]
   related: [incremental-search, full-text-search, information-scent, empty-state]
   alt: A shop page with color and size filters on the left. Blue is ticked, three blue shirts are left, and the sizes count two M and one L.
   art:
@@ -745,6 +769,8 @@ words:
   scenario: After a release there are 40 fixed bugs to close. You tick them all in the list and press Close once, and 40 tickets are done.
   long: Let people select several rows and then do the same thing to all of them with one click.
   prompt: '"Add bulk actions to the issue list: checkboxes, a select-all, and a bar with Close, Assign, and Label once anything is selected."'
+  details: ["<b>What \"select all\" means:</b> this page, or everything."]
+  catch: "One mistake now counts a hundred times, so make it easy to undo."
   related: [batching, destructive-action, undo-window, friction]
   alt: A list of four issues with three ticked. A bar above says 3 selected and offers Label, Assign, and Close.
   art:
@@ -797,6 +823,7 @@ words:
   long: Make the common choice one click, and hide its variants behind a little arrow attached to the same button.
   prompt: '"Turn Export into a split button: the main part downloads a CSV, the arrow offers JSON and PDF."'
   contrast: <b>vs dropdown button:</b> a dropdown button only opens a menu. Here the main part does something right away.
+  catch: "The small arrow is hard to hit, and people click the big part by mistake."
   related: [primary-action, progressive-disclosure, sensible-defaults, hicks-law]
   alt: A Merge button with a separate arrow part on its right. The arrow has opened a menu with Merge, Squash and merge, and Rebase and merge.
   art:
@@ -829,6 +856,7 @@ words:
   scenario: In a mail app you can be 200 messages down the list, and the round plus in the bottom corner is still there to start a new email.
   long: Put the main action in a round button that stays in the corner on top of everything while the page scrolls.
   prompt: '"Give the mobile task list a floating action button for New task, and add bottom padding so it never covers the last row."'
+  catch: "It always covers something, so it has to earn its place."
   related: [primary-action, touch-target, elevation, call-to-action]
   alt: A phone with an inbox that scrolls. A round blue plus button stays in the bottom right corner.
   art:
@@ -912,6 +940,7 @@ words:
   long: Have the field put in the dashes and spaces for people while they type, and ignore anything that cannot belong there.
   prompt: '"Add an input mask to the card number field: groups of four digits, and pasting with or without spaces must still work."'
   contrast: <b>vs inline validation:</b> validation tells you about a mistake after you made it. A mask shapes the text while you type.
+  catch: "Names, phone numbers, and codes from other countries often don't fit in it."
   related: [input-validation, inline-validation, helper-text, locale-aware-formatting]
   alt: The keys 2, 0, 2, 6, 1, and 2 drop into a date field that adds its own dashes. The key k is refused.
   art:
@@ -984,6 +1013,7 @@ words:
   long: Before doing something risky, stop and ask the user if they're sure, clearly saying what will happen.
   prompt: '"Add a confirmation dialog before removing a member, naming who and what they lose."'
   contrast: "<b>vs undo window:</b> a confirmation asks before acting. An undo window acts now and lets you take it back. Use undo for common, reversible actions."
+  catch: "Seen every day, people click \"yes\" before they have read it."
   related: [destructive-action, undo-window, modal-dialog]
   art:
     kind: scene
@@ -1003,6 +1033,8 @@ words:
   scenario: At the top of a product page, "Home › Shoes › Running › Trail X" lets you jump back up to "Running" in one click.
   long: Show the path from the top level down to this page as clickable links, so people can see where they are and go back up easily.
   prompt: '"Add breadcrumbs to the docs pages."'
+  catch: "They show where the page sits, not how someone got there."
+  aka: ["breadcrumb navigation"]
   story:
     kind: origin
     text: 'The name comes from Hansel and Gretel, who drop bread crumbs to find their way home. It is an odd choice: in the tale, birds eat the crumbs and the children get lost.'
@@ -1027,6 +1059,7 @@ words:
   long: As I scroll the page, keep marking in the side menu which section I'm in.
   prompt: '"Add scrollspy to the table of contents: highlight the section at the top of the screen, and keep the active link visible in the menu."'
   contrast: "<b>vs sticky header:</b> a sticky header pins the title of the section you're in. This marks it in a separate menu that shows all the others too."
+  catch: "The last short part can never reach the top, so it may never light up."
   related: [sticky-header, wayfinding, scroll-into-view]
   art:
     kind: scene
@@ -1059,6 +1092,8 @@ words:
   long: Start showing results from the first letter and keep narrowing them, without making me press Enter.
   prompt: '"Make the library use incremental search: update on every keystroke, match inside words too, and highlight the letters that matched."'
   contrast: "<b>vs autocomplete:</b> autocomplete suggests how to finish what you're typing. This shows the actual results."
+  catch: "Results that jump while you type make you click the wrong one."
+  aka: ["find as you type"]
   related: [debounce, immediate-feedback, information-scent]
   art:
     kind: scene
@@ -1086,6 +1121,7 @@ words:
   long: While someone types, show a short list of likely full searches under the field, so they can choose one after a few letters.
   prompt: '"Add typeahead to the search field: up to six suggestions after two letters, a 150 ms debounce, arrow keys to move, and Enter to pick."'
   contrast: <b>vs incremental search:</b> that one shows the results themselves while you type. A typeahead suggests what to type.
+  catch: "What it suggests is what people choose, even if they wanted something else."
   related: [incremental-search, combobox, debounce, trie]
   alt: A search field with "cancel s" typed in and the rest of "cancel subscription" in gray. The list below offers three ways to finish it.
   art:
@@ -1125,6 +1161,7 @@ words:
   scenario: Hovering the unlabeled "↻" icon shows "Refresh data", so you know what it does before clicking.
   long: A little pop-up hint that names or explains something when you point at it; never put essential information only there.
   prompt: '"Add tooltips to the icon-only toolbar buttons, and show them on keyboard focus too."'
+  catch: "There is no hover on a phone, so don't put anything in it that people need."
   related: [accessible-name, discoverability]
   art:
     kind: scene
@@ -1142,6 +1179,7 @@ words:
   long: One wide drop-down that lays out all the links in columns with headings, instead of menus that open more menus.
   prompt: '"Replace the nested drop-downs with a mega menu: three columns with headings, opens on click, closes on Escape, works with the keyboard."'
   contrast: "<b>vs context menu:</b> a context menu offers actions for the thing you clicked. A mega menu is site navigation."
+  catch: "On a phone it needs a completely different shape, so you build it twice."
   related: [information-architecture, hover-intent, chunking, drawer]
   alt: A navigation bar with Products open, and a wide panel below it with three columns of links under headings.
   art:

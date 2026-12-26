@@ -7,6 +7,7 @@ words:
   scenario: You check that parseDate("2024-02-30") throws, without starting a server, a database, or a browser. It runs in two milliseconds.
   long: A test that calls one function directly with some inputs and checks the result, without touching the network, disk, or other parts of the system.
   prompt: '"Add unit tests for formatPrice covering zero, negatives, and rounding."'
+  catch: "Every part can work by itself while the whole doesn't."
   related: [integration-test, test-double, test-pyramid]
   art:
     kind: flow
@@ -31,6 +32,8 @@ words:
   long: A test that runs our code against the real database (or the real queue, or the real other module) to make sure the pieces actually fit together.
   prompt: '"Write an integration test that saves and reloads an order against a real test database."'
   contrast: "<b>vs unit test:</b> a unit test checks one piece alone with fakes around it. An integration test wires real pieces together to check the seams between them."
+  details: ["<b>Which parts are real,</b> and which are not."]
+  catch: "They are slower, and when one fails you still have to find out which part did it."
   related: [unit-test, end-to-end-test, hermetic-test]
   art:
     kind: flow
@@ -54,6 +57,8 @@ words:
   long: A test that clicks through the real app like a person, with every layer running, to prove the full journey works.
   prompt: '"Add an end-to-end test for signup through first purchase."'
   contrast: "<b>vs integration test:</b> an integration test checks a few pieces together. An end-to-end test runs the entire stack through the user interface, so it is slower and more brittle."
+  catch: "They break often for reasons that have nothing to do with your change, so keep only a few."
+  aka: ["E2E test"]
   related: [integration-test, test-pyramid, flaky-test]
   art:
     kind: flow
@@ -78,6 +83,7 @@ words:
   scenario: The suite has 400 browser tests and 20 unit tests. It takes 50 minutes and breaks weekly. The fix is to push most checks down to cheaper levels.
   long: Have lots of small fast tests at the bottom, a middle layer of tests that combine parts, and very few full-system tests on top, because they get slower and costlier as you go up.
   prompt: '"Rebalance the suite toward the test pyramid: move these UI checks into unit tests."'
+  catch: "The shape is a rule of thumb. If your bugs come from parts that don't fit together, you need more in the middle."
   source: Mike Cohn, Succeeding with Agile (2009)
   related: [unit-test, end-to-end-test, testing-trophy]
   art:
@@ -118,6 +124,7 @@ words:
   scenario: The checkout code calls a payment provider. In tests you don't want to charge real cards, so you hand it a pretend payment client.
   long: In the test, swap the real thing (payment API, clock, email sender) for a fake version we control.
   prompt: '"Use a test double for the payment client so tests never hit the real API."'
+  catch: "It says what you think the real thing does, and the real thing may have changed."
   source: Gerard Meszaros, xUnit Test Patterns (2007)
   related: [mock-object, stub, fake-object]
   art:
@@ -141,6 +148,7 @@ words:
   long: Give the code a fake that records calls, and fail the test if the expected call (with these arguments, this many times) didn't happen.
   prompt: '"Mock the mailer and assert it was called once with the user''s address."'
   contrast: "<b>vs stub:</b> a stub only feeds canned answers in. A mock checks what went out: which calls were made and with what arguments."
+  catch: "Checking every call ties the test to how the code works, so it breaks when you tidy up."
   related: [stub, test-spy, test-double]
   art:
     kind: scene
@@ -163,6 +171,7 @@ words:
   long: Replace the dependency with something that just returns a hard-coded value, so the test controls what the code sees.
   prompt: '"Stub the exchange-rate client to return 1.25 and check the converted total."'
   contrast: "<b>vs mock:</b> a stub supplies answers and doesn't care how it's called. A mock fails the test if it isn't called as expected."
+  catch: "It always says yes, so also make one that fails."
   related: [mock-object, fake-object, test-double]
   art:
     kind: scene
@@ -183,6 +192,7 @@ words:
   long: Write a lightweight working version of the dependency (like a list in memory instead of the real database) that behaves correctly enough for tests.
   prompt: '"Write an in-memory fake of UserRepository and use it in the service tests."'
   contrast: "<b>vs stub:</b> a stub returns the same canned value no matter what. A fake actually works: save something and you can load it back."
+  catch: "It is code as well, and it can differ from the real thing without anyone noticing."
   related: [stub, test-double, hermetic-test]
   art:
     kind: split
@@ -236,6 +246,7 @@ words:
   scenario: Every checkout test needs a user with a saved card and two items in the cart. One shared setup creates exactly that before each test.
   long: The ready-made starting data and environment (users, records, files) that we load before the tests so they all start from the same place.
   prompt: '"Add a fixture that seeds one admin and one regular user, and reuse it across the auth tests."'
+  catch: "Shared by many tests, one small change to it breaks them all."
   related: [arrange-act-assert, test-isolation]
   art:
     kind: flow
@@ -260,6 +271,7 @@ words:
   long: Structure each test as first preparing the inputs, then calling the code once, then checking the outcome, with a blank line between the parts.
   prompt: '"Rewrite these tests in arrange-act-assert form, one act per test."'
   contrast: "<b>vs given-when-then:</b> the same three steps. Arrange-act-assert is the code-level name; given-when-then is the plain-language form used in specs and BDD."
+  aka: ["AAA pattern"]
   related: [given-when-then, test-fixture]
   art:
     kind: flow
@@ -302,6 +314,7 @@ words:
   scenario: A bug with leap-year dates was fixed in March. In June a refactor brings it back, and a test added in March fails before the code ships.
   long: When we fix a bug, also add a test that reproduces it, so if anyone ever reintroduces it the build goes red.
   prompt: '"Before fixing this, add a regression test that reproduces the leap-year bug."'
+  catch: "They pile up. Now and then, ask whether an old one still protects something."
   related: [snapshot-test, characterization-test, flaky-test]
   art:
     kind: timeline
@@ -320,6 +333,8 @@ words:
   long: Before touching old untested code, capture its current behavior in tests, even the weird parts, so any change in behavior shows up.
   prompt: '"Write characterization tests for legacy_tax.py before we refactor it."'
   contrast: "<b>vs regression test:</b> a regression test pins down correct behavior. A characterization test pins down current behavior, whether or not it's correct."
+  catch: "It also writes down the bugs, so a test that fails later isn't always bad news."
+  aka: ["golden master test"]
   source: Michael Feathers, Working Effectively with Legacy Code (2004)
   related: [snapshot-test, refactoring, test-seam]
   art:
@@ -342,6 +357,7 @@ words:
   scenario: Instead of checking three hand-picked lists, you say "sorting any list gives an ordered list of the same length" and the tool tries 500 random lists. It finds one that fails and shrinks it to [1, 0, 0].
   long: Describe a general truth about the function, have the computer generate lots of random inputs, and report the smallest input that breaks the truth.
   prompt: '"Add a property-based test that decode(encode(x)) == x for any string."'
+  catch: "It takes some practice to think of rules instead of examples."
   source: QuickCheck, Claessen and Hughes (2000)
   related: [fuzzing, invariant, counterexample]
   art:
@@ -365,6 +381,8 @@ words:
   long: Automatically generate lots of garbage and half-valid inputs and run the code on them, watching for anything that crashes or hangs.
   prompt: '"Set up a fuzz target for the config parser and run it for an hour."'
   contrast: "<b>vs property-based testing:</b> fuzzing mainly hunts for crashes and hangs on weird input. Property-based testing checks that a stated rule holds on generated input."
+  catch: "It finds crashes, not wrong answers."
+  aka: ["fuzz testing"]
   source: Barton Miller, University of Wisconsin (1988)
   related: [property-based-testing, input-validation, edge-case]
   art:
@@ -388,6 +406,7 @@ words:
   long: Automatically break the code in tiny ways (flip a comparison, delete a line) and see if any test fails; if none does, the tests are weak there.
   prompt: '"Run mutation testing on the discount module and add tests for every surviving mutant."'
   contrast: "<b>vs code coverage:</b> coverage says which lines ran. Mutation testing says whether the tests would notice if those lines were wrong."
+  catch: "It runs the tests over and over, so it is slow. Use it on the parts that matter most."
   related: [code-coverage, test-oracle]
   art:
     kind: scene
@@ -409,6 +428,8 @@ words:
   long: A measurement of which lines and branches the test suite executed, so you can see parts no test ever touches.
   prompt: '"Show branch coverage for src/billing and add tests for the uncovered paths."'
   contrast: "<b>Line vs branch coverage:</b> line coverage counts lines that ran. Branch coverage counts each if/else path, so an <i>if</i> that was only ever true is half-covered even though its line ran."
+  catch: "It shows what was run, not what was checked. A test without a check counts too."
+  aka: ["test coverage"]
   related: [mutation-testing, unit-test]
   art:
     kind: code
@@ -431,6 +452,7 @@ words:
   scenario: CI fails, someone hits re-run without changing anything, and it goes green. This happens to the same test twice a week.
   long: A test that gives different results on different runs with no code change, so people stop trusting red builds.
   prompt: '"Find why test_upload is flaky. Look for sleeps, shared state, and ordering, don''t just add retries."'
+  catch: "Once people get used to pressing \"run again\", they also do it for a real mistake."
   related: [test-isolation, hermetic-test, race-condition]
   art:
     kind: timeline
@@ -448,6 +470,7 @@ words:
   long: Make sure tests don't share or leak state, so you can run any test alone, in any order, or in parallel and get the same result.
   prompt: '"Fix test isolation: each test gets its own temp directory and a rolled-back transaction."'
   contrast: "<b>vs hermetic test:</b> isolation is about tests not affecting each other. Hermetic is about a test not depending on anything outside itself, like the network."
+  catch: "Setting everything up again for each test takes time."
   related: [hermetic-test, flaky-test, test-fixture]
   art:
     kind: split
@@ -486,6 +509,7 @@ words:
   scenario: Tests pass on your laptop but fail in CI because they call a live weather API that is rate-limiting the build servers.
   long: A test that brings everything it needs with it (local fakes, pinned data, fixed clock) and never reaches out to the internet or shared services.
   prompt: '"Make these tests hermetic: block network access and replace the weather API with a local fake."'
+  catch: "It won't tell you that the real service has changed."
   related: [test-isolation, fake-object, determinism]
   art:
     kind: scene
@@ -510,6 +534,7 @@ words:
   long: Write down exactly what the client sends and expects back, then check the client against that record and the server against the same record, without running both together.
   prompt: '"Add consumer-driven contract tests between the web app and the orders API."'
   contrast: "<b>Consumer-driven:</b> in consumer-driven contracts, each client publishes what it actually uses, and the provider must satisfy all of them. That tells the provider which fields are safe to change."
+  catch: "It only works if both teams run it, and it checks the shape, not whether the answer makes sense."
   source: Ian Robinson, Consumer-Driven Contracts (2006)
   related: [integration-test, breaking-change, openapi-spec]
   art:
@@ -535,6 +560,8 @@ words:
   long: Run a handful of very fast checks just to see that the app starts and the main paths aren't totally broken, before bothering with the full suite.
   prompt: '"Add a post-deploy smoke test that hits /health, logs in, and loads the dashboard."'
   contrast: "<b>vs sanity check:</b> a smoke test is broad and shallow (does the whole thing basically run?). A sanity check is narrow (does this one fix or value look reasonable?)."
+  catch: "Passing says that it isn't on fire, not that it works."
+  aka: ["build verification test"]
   source: From hardware; power it on and see if smoke comes out.
   related: [acceptance-test, health-check, synthetic-monitoring]
   art:
@@ -580,6 +607,8 @@ words:
   scenario: Before writing the discount function, you write a test for "10% off orders over $100", watch it fail, make it pass with the simplest code, then tidy.
   long: Start every change by writing a test that fails, make it pass with the least code, then improve the code while keeping the tests green, and repeat.
   prompt: '"Use TDD: write the failing test for the empty-cart case first, then implement."'
+  catch: "It is hard when you don't know yet what you want. Try something out first, then throw it away."
+  aka: ["TDD"]
   source: Kent Beck, Test-Driven Development by Example (2002)
   related: [refactoring, unit-test, behavior-driven-development]
   art:
@@ -606,6 +635,7 @@ words:
   long: Agree on how the feature should behave by writing plain-language examples with the business people, and turn those examples directly into automated tests.
   prompt: '"Write the refund rules as BDD scenarios first, then wire them to step definitions."'
   contrast: "<b>vs TDD:</b> TDD is a developer's loop of small failing tests. BDD starts from shared, business-readable examples of behavior and is as much about conversation as testing."
+  catch: "Without the conversation with the business, it is only a longer way to write tests."
   source: Dan North (2006)
   related: [given-when-then, acceptance-test, test-driven-development]
   art:
@@ -632,6 +662,7 @@ words:
   long: Write each expected behavior as three sentences; the setup, the action, and the outcome, so everyone (and the test) agrees on exactly what should happen.
   prompt: '"Write the acceptance criteria as given-when-then scenarios."'
   contrast: "<b>vs arrange-act-assert:</b> the same three-part shape. Given-when-then is written in plain language for people; arrange-act-assert is how the test code is laid out."
+  catch: "With five times \"and\" in it, it is really several examples."
   related: [behavior-driven-development, arrange-act-assert, acceptance-test]
   art:
     kind: scene
@@ -651,6 +682,7 @@ words:
   scenario: You can generate a million inputs for the new fast tax calculator, but how do you know each output is right? You compare against the old slow, trusted one.
   long: The source of truth for the expected result, such as a hand-computed value, a reference implementation, or a rule the output must obey.
   prompt: '"Use the old implementation as the test oracle and compare outputs on 10k random orders."'
+  catch: "If the oracle has the same mistake, both agree and nobody notices."
   related: [property-based-testing, snapshot-test, postcondition]
   art:
     kind: flow
@@ -722,6 +754,9 @@ words:
   scenario: A CSS change for the blog also shifts the checkout button 12 pixels down and under the footer. No logic test notices; a screenshot comparison does.
   long: Capture images of key screens, compare each new run against the approved images, and flag any area that changed so a person can approve or fix it.
   prompt: '"Add visual regression tests for the pricing page at mobile and desktop widths."'
+  details: ["<b>What may differ,</b> such as dates, ads, and pictures that move."]
+  catch: "Another computer draws letters slightly differently, so you get false alarms."
+  aka: ["screenshot test"]
   related: [snapshot-test, regression-test]
   art:
     kind: split
@@ -750,6 +785,7 @@ words:
   long: Instead of trying examples, write a precise spec and have a tool prove (or exhaustively check) that the system can never violate it.
   prompt: '"Model the lock protocol and model-check that two clients can never hold the lock at once."'
   contrast: "<b>vs testing:</b> tests check the cases you try, so they can show bugs but not their absence. Formal verification covers every case within the model."
+  catch: "It proves that the design does what you wrote down, not that you wrote down the right thing."
   related: [invariant, static-analysis, property-based-testing]
   art:
     kind: split
@@ -780,6 +816,7 @@ words:
   long: Let a tool read the code and point out likely mistakes (type errors, nulls, unused variables, unsafe calls) without executing anything.
   prompt: '"Turn on strict null checks and fix everything the static analysis flags in src/mail."'
   contrast: "<b>vs linting:</b> a linter is one kind of static analysis, mostly about style and common slip-ups. Static analysis also covers type checking, data-flow, and security analysis."
+  catch: "Turned on in an old project it gives thousands of warnings, so start with new code only."
   related: [formal-verification, testing-trophy]
   art:
     kind: code
@@ -799,6 +836,8 @@ words:
   scenario: A date picker crashes somewhere inside your app. You delete the login, the styling, and the network calls until five lines are left that crash in the same way, and you attach those to the bug report.
   long: Cut away everything that doesn't matter until you have a tiny program that someone else can run and that still fails in the same way.
   prompt: '"Before you fix it, write a minimal reproducible example: one file, no app code, that fails with the same error."'
+  catch: "Making one takes time, but halfway you often find the mistake yourself."
+  aka: ["minimal working example", "reprex"]
   related: [root-cause, regression-test, xy-problem, rubber-duck-debugging]
   alt: Most lines of a big app fade away, leaving five lines that give the same error
   art:
@@ -837,6 +876,7 @@ words:
   scenario: You ask a colleague for help, describe what each line does, and halfway through say "oh, never mind, I see it". They didn't say a word. A toy on your desk would have worked as well.
   long: Explain the problem line by line as if to someone who knows nothing about it; saying it out loud makes you notice the step that is wrong.
   prompt: '"Be my rubber duck: don''t fix anything, let me explain this function and just ask what happens next at each step."'
+  aka: ["rubber ducking"]
   story:
     kind: origin
     text: 'The duck was real. The name comes from the book <i>The Pragmatic Programmer</i>, and refers to Greg Pugh, a research assistant who carried a rubber duck around. The book says that explaining code step by step often makes the problem "leap off the screen and announce itself".'
@@ -881,6 +921,7 @@ words:
   long: The bug goes away as soon as we attach a debugger or add logging, probably because that slows things down just enough to hide it.
   prompt: '"This looks like a heisenbug: it vanishes with logging on. Look for a race condition instead of adding more prints."'
   contrast: "<b>vs flaky test:</b> a flaky test fails at random. A heisenbug reacts to being watched."
+  catch: "Calling it that is no reason to give up. There is always a cause."
   related: [race-condition, flaky-test, observability, determinism]
   source: Named after the physicist Werner Heisenberg; in print since 1983 (ACM debugging symposium)
   alt: A normal run with a bug that crashes, and the same run under a magnifying glass where the bug is gone

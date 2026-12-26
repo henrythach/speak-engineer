@@ -8,6 +8,7 @@ words:
   long: Once you reward people for a number, they will push the number up in ways you didn't want, so it no longer shows what you cared about.
   prompt: '"Don''t aim for 90% coverage, that invites Goodhart''s law. Tell me which untested code would hurt most if it broke."'
   contrast: "<b>vs perverse incentive:</b> a perverse incentive is a reward that causes harm. This is about the measurement losing its meaning."
+  catch: "It is no reason to stop measuring. Use a few numbers together, and change them when they get gamed."
   related: [proxy-metric, perverse-incentive, reward-hacking]
   source: Charles Goodhart (1975); common wording by Marilyn Strathern (1997)
   art:
@@ -31,6 +32,7 @@ words:
   scenario: In the well-known story, a city pays for every dead cobra. People start breeding cobras to collect the money.
   long: Check whether someone could earn the reward by making the problem worse, because if they can, some will.
   prompt: '"We plan to pay a bonus per bug found. What perverse incentives does that create, and how would someone game it?"'
+  catch: "You rarely see it coming, so ask the people who will get the reward how they would do it."
   story:
     kind: fact
     text: 'The rat version of this story is on record. In 1902, French officials in Hanoi paid about a penny per rat tail. Then live rats without tails were seen running around, and inspectors found farms in nearby villages where people bred rats for the reward.'
@@ -96,6 +98,7 @@ words:
   scenario: The other email tool is cheaper, but moving means exporting nine years of mail and retraining two hundred people. They stay.
   long: Count what it takes to change over, not only the price difference between the old one and the new one.
   prompt: '"Compare these two databases, and include the switching cost: data migration, rewritten queries, and team training."'
+  catch: "Staying costs something as well, only you pay it a little every day."
   related: [vendor-lock-in, moat, optionality]
   art:
     kind: scene
@@ -118,6 +121,8 @@ words:
   scenario: Every workflow uses features only this cloud has. When the price goes up 40%, there is nothing to do but pay.
   long: We've built on so many of their special features that we can't leave, and they know it.
   prompt: '"Which parts of this design cause vendor lock-in? Put those behind an interface we own, and leave the rest as is."'
+  catch: "Avoiding it completely costs more than it saves. Choose where you are fine with being stuck."
+  aka: ["customer lock-in"]
   related: [switching-cost, optionality, adapter-pattern]
   art:
     kind: scene
@@ -138,6 +143,8 @@ words:
   long: It gets better for all of us every time another person joins, so the biggest one tends to keep growing.
   prompt: '"Does this feature create a network effect, or is it just as useful alone? If alone, how could sharing make it better?"'
   contrast: "<b>vs economies of scale:</b> there, more customers make each unit cheaper to produce. Here, more users make the product itself better."
+  catch: "It also works backward: when people leave, it gets worse for those who stay."
+  aka: ["network externality"]
   related: [flywheel, moat, economies-of-scale]
   art:
     kind: scene
@@ -155,6 +162,8 @@ words:
   scenario: Anyone can build the same app in a month. Nobody else has the ten years of repair records behind it.
   long: What do we have that a well-funded rival couldn't simply copy next year?
   prompt: '"What''s the moat here? Assume a competitor can copy every feature in three months, and tell me what they still wouldn''t have."'
+  catch: "Every one of them dries up in the end, so ask how long it will hold."
+  aka: ["economic moat"]
   related: [switching-cost, network-effect, commoditization]
   source: Popularised by Warren Buffett
   art:
@@ -178,6 +187,7 @@ words:
   long: Each part feeds the next, so the first pushes are hard but it gets easier and faster as it goes around.
   prompt: '"Sketch the flywheel for this product, and tell me which step is weakest and slowing the rest down."'
   contrast: "<b>vs feedback loop:</b> any cycle, good or bad, is a feedback loop. This is the deliberate, helpful kind you build a business on."
+  catch: "On paper they always turn. Show with numbers that one step really pushes the next."
   related: [feedback-loop, network-effect, leverage-point]
   source: Jim Collins, Good to Great (2001)
   art:
@@ -197,6 +207,8 @@ words:
   scenario: The house agent earns almost the same fee whether it sells for 300,000 or 310,000, so she urges you to take the first offer.
   long: The person doing this for me gains from something other than what I want, so expect them to lean that way.
   prompt: '"Look for principal-agent problems in this contract: where does the supplier earn more by doing something that''s worse for us?"'
+  catch: "Checking everything they do costs money and trust, so change the reward first."
+  aka: ["agency problem"]
   related: [perverse-incentive, moral-hazard, conflict-of-interest]
   art:
     kind: scene
@@ -221,6 +233,7 @@ words:
   scenario: One team saves a day by skipping the API docs. Five other teams each lose half a day working it out.
   long: Your choice looks cheap to you because other people are paying part of the price; count their share too.
   prompt: '"What externalities does this shortcut have? List what other teams or our users will pay for it, in hours."'
+  catch: "Those who pay for it aren't in the room, so someone has to speak for them."
   related: [tragedy-of-the-commons, second-order-effect, technical-debt]
   art:
     kind: flow
@@ -244,6 +257,7 @@ words:
   scenario: Every team runs its heavy jobs on the shared test server. Each job is reasonable on its own, and the server is now useless to everyone.
   long: It belongs to everyone, so everybody takes a bit too much and nobody looks after it; we need limits or an owner.
   prompt: '"Our shared CI runners are a tragedy of the commons. Propose fair limits per team and a way to show who uses what."'
+  catch: "It isn't a law. Groups that make their own rules often look after things very well."
   related: [externality, free-rider-problem, rate-limiting]
   source: Garrett Hardin, Science (1968); Elinor Ostrom later showed that communities can manage shared resources well
   art:
@@ -269,6 +283,7 @@ words:
   long: Check whether we're fighting over a fixed amount, or whether there's a way to make the total bigger for both of us.
   prompt: '"I''ve been treating this negotiation as zero-sum. Suggest three trades that would leave both teams better off."'
   contrast: "<b>Zero-sum:</b> dividing a pie. <b>Positive-sum:</b> baking a bigger one."
+  catch: "Some things really can only go to one side, such as one open job. Say so honestly."
   related: [prisoners-dilemma, interests-vs-positions, trade-off]
   art:
     kind: split
@@ -299,6 +314,7 @@ words:
   scenario: Two teams could both slow down to fix their shared library. Each fears the other will race ahead, so both keep patching around it.
   long: We'd both be better off cooperating, but neither trusts the other to, so we need a way to make it safe.
   prompt: '"This looks like a prisoner''s dilemma between two teams. What agreement would make cooperating the safe choice for both?"'
+  catch: "Cooperation gets easier when both sides know they will meet again, so plan the next round together."
   related: [zero-sum-vs-positive-sum, free-rider-problem, working-agreement]
   source: Merrill Flood and Melvin Dresher (1950); named by Albert Tucker
   art:
@@ -322,6 +338,7 @@ words:
   scenario: Hundreds of companies depend on one small open-source library. Two of them have ever paid for its upkeep.
   long: Everyone benefits whether they chip in or not, so most won't; find a way to make contributing worth it.
   prompt: '"Our shared component library has a free rider problem. How do we get the teams using it to help maintain it?"'
+  catch: "Sometimes it is fine: if one team needs it anyway, others can use it for free."
   related: [tragedy-of-the-commons, externality, principal-agent-problem]
   source: Mancur Olson, The Logic of Collective Action (1965)
   art:
@@ -341,6 +358,7 @@ words:
   long: They're careless because they never feel the consequences, so connect the risk to the people taking it.
   prompt: '"Our release process has a moral hazard: whoever deploys is never on call. Propose a fair change."'
   contrast: "<b>vs adverse selection:</b> adverse selection is about who signs up in the first place. This is about how people behave once they're covered."
+  catch: "Don't take away all the protection. People also need room to try something new without fearing one mistake."
   related: [skin-in-the-game, adverse-selection, perverse-incentive]
   art:
     kind: scene
@@ -361,6 +379,7 @@ words:
   scenario: The consultant who suggested the rewrite offers to run it for its first year. People take the suggestion more seriously.
   long: Make sure the person giving the advice also shares the result, good or bad.
   prompt: '"For each recommendation in this report, tell me whether its author has skin in the game or loses nothing if it fails."'
+  catch: "It works best together with outside advice, because having a lot to lose can also make people too careful."
   related: [moral-hazard, principal-agent-problem, directly-responsible-individual]
   source: Older saying of unknown origin; explored in Nassim Nicholas Taleb, Skin in the Game (2018)
   art:
@@ -391,6 +410,7 @@ words:
   scenario: The seller knows the used car was in a flood. The buyer only sees that it's shiny.
   long: They know something about this that we don't, so ask for proof or a guarantee before relying on it.
   prompt: '"Where''s the information asymmetry in this vendor deal? Write the questions that would surface what they know and we don''t."'
+  catch: "Asking for everything makes the other side suspicious, so also share something yourself."
   related: [adverse-selection, principal-agent-problem, open-question]
   source: George Akerlof, "The Market for Lemons" (1970)
   art:
@@ -416,6 +436,7 @@ words:
   scenario: A flat-price plan with unlimited storage signs up everyone with huge archives. Light users stay on the free tier.
   long: Think about who will actually take this deal, because it may appeal most to the customers who cost us the most.
   prompt: '"Would an unlimited plan cause adverse selection? Estimate which users would switch to it and what they''d cost us."'
+  catch: "Strict entry rules can also turn away customers you want, so try a fair price or a limit first."
   related: [moral-hazard, information-asymmetry, selection-bias]
   art:
     kind: scene
@@ -438,6 +459,7 @@ words:
   scenario: Five years ago only one company could do live captions. Now every phone has it, and nobody pays extra for it.
   long: What used to be special is now the same everywhere, so we can't charge more for it or win because of it.
   prompt: '"Which of our features are being commoditized? For those, suggest buying the cheap option instead of building our own."'
+  catch: "It is good news for whoever buys it, so ask on which side of it you are."
   related: [moat, differentiation, build-vs-buy]
   art:
     kind: split
@@ -467,6 +489,7 @@ words:
   scenario: Every other timer app has more features. This one works with gloves on, and every kitchen in town uses it.
   long: Give people a clear reason to choose this one that they can't get anywhere else.
   prompt: '"Compare our tool with the top three alternatives. What''s our real differentiation, and would a buyer pay for it?"'
+  catch: "Competitors copy what works, so check every year whether it still sets you apart."
   related: [positioning, value-proposition, commoditization]
   art:
     kind: scene
@@ -485,6 +508,7 @@ words:
   scenario: 'The home page used to say "next-generation synergy platform". Now it says, "Get paid the day you send the invoice."'
   long: Say in one sentence what the customer gets and why that's better than what they do today.
   prompt: '"Write our value proposition in one sentence: for whom, what they get, and why it''s better than a spreadsheet."'
+  catch: "Almost anyone can write a nice sentence. The test is whether a customer would say it like that."
   related: [positioning, elevator-pitch, jobs-to-be-done]
   art:
     kind: scene
@@ -503,6 +527,7 @@ words:
   long: Decide what we want to be known for and against which alternatives, and describe it that way everywhere.
   prompt: '"Suggest three ways to position this tool: what category it''s in, who it''s for, and what they''d use instead."'
   contrast: "<b>vs differentiation:</b> differentiation is what's truly unlike the others. This is the place you choose to hold in people's minds."
+  catch: "Choosing who it is for also means saying who it isn't for."
   related: [differentiation, value-proposition, framing]
   source: Al Ries and Jack Trout, Positioning (1981)
   art:
@@ -526,6 +551,7 @@ words:
   long: Split the customers into groups who want the same kind of thing, and treat each group differently.
   prompt: '"Split our users into three segments by how they use the product, and tell me what each one would pay for."'
   contrast: "<b>vs persona:</b> a persona is one made-up typical person. This is a whole group of real customers."
+  catch: "A group on paper isn't a group if you can't reach them or if they don't act alike."
   related: [persona, beachhead, cohort-analysis]
   art:
     kind: scene
@@ -548,6 +574,7 @@ words:
   scenario: Instead of selling to every clinic, they sign up all the dentists in one city. The next city's dentists have already heard of them.
   long: Start with one small group where we can be the obvious choice, and spread out from there.
   prompt: '"Pick a beachhead for this product: the smallest group with the most urgent need who all talk to each other."'
+  catch: "If you pick one with needs that nobody else has, you get stuck on the beach."
   related: [market-segment, crossing-the-chasm, vertical-slice]
   source: Military term, applied to markets by Geoffrey Moore, Crossing the Chasm (1991)
   art:
@@ -571,6 +598,7 @@ words:
   scenario: For a year they begged people to try it. Then the servers started falling over because users kept inviting their friends.
   long: We've made something people truly want, and you can tell because they come back without being pushed.
   prompt: '"What evidence do we have of product-market fit? Look at retention and word of mouth, not sign-ups."'
+  catch: "It can go away again when the world or the competition changes."
   related: [minimum-viable-product, vanity-metric, cohort-analysis]
   source: Named by Andy Rachleff; popularised by Marc Andreessen (2007)
   art:
@@ -589,6 +617,7 @@ words:
   scenario: Tinkerers adored the first version, manual setup and all. Regular offices ask for references, training, and someone to phone.
   long: The early fans were easy; winning practical people takes a finished product and proof that it works for others like them.
   prompt: '"Early adopters like this tool. List what a cautious IT manager would need before we can cross the chasm: docs, support, references."'
+  catch: "What the first fans love, such as lots of options, often scares off the rest."
   related: [beachhead, product-market-fit, social-proof]
   source: Geoffrey Moore, Crossing the Chasm (1991)
   art:
@@ -609,6 +638,7 @@ words:
   scenario: They launched first and everyone learned the idea from them. A year later a rival copied it, skipped their mistakes, and overtook them.
   long: Being early can help, but only if it gives us something the next company can't easily catch up on.
   prompt: '"Is there a real first-mover advantage here, or could a fast follower learn from our mistakes? Argue both sides."'
+  catch: "Being first helps most when customers find it hard to switch. Otherwise, the second one can catch up fast."
   related: [moat, network-effect, cost-of-delay]
   art:
     kind: motion
@@ -625,6 +655,7 @@ words:
   long: Ignore what we've already spent on setup, and tell me what one more customer or one more request adds to the bill.
   prompt: '"What''s the marginal cost of one more user: storage, bandwidth, and model calls? Leave out what we pay anyway."'
   contrast: "<b>vs average cost:</b> average cost spreads the setup over every unit. This counts only the next one."
+  catch: "A price just above it feels like profit, but never pays for the rest."
   related: [economies-of-scale, sunk-cost-fallacy, amortized-cost]
   art:
     kind: scene
@@ -647,6 +678,7 @@ words:
   scenario: Printing 100 posters costs three each. Printing 10,000 costs thirty cents each, because the setup is shared.
   long: The setup cost gets spread over more units, so each one is cheaper the more we make.
   prompt: '"Would one shared platform give us economies of scale, or just add coordination? Estimate the cost per team at 3 and at 12 teams."'
+  catch: "At some point it turns around, and being big makes everything slower and more expensive."
   related: [marginal-cost, network-effect, batching]
   art:
     kind: chart
@@ -665,6 +697,7 @@ words:
   scenario: The lead writes both better code and better docs than the junior. But an hour of docs costs the lead a feature, so the junior writes them.
   long: Don't ask who's best at this; ask whose time is least wasted by doing it.
   prompt: '"Split these tasks between me and you by comparative advantage: what should I do that you can''t, even if you''re faster at the rest?"'
+  catch: "If you only do what you are best at now, you don't learn the rest."
   related: [opportunity-cost, delegation, build-vs-buy]
   source: David Ricardo (1817)
   art:
@@ -690,6 +723,7 @@ words:
   scenario: Everyone wants the big meeting room at ten. Nobody wants it at four. Charge points for it and the bookings spread out.
   long: Look at how much there is and how many want it, because that's what pushes the price or the queue up or down.
   prompt: '"Explain our GPU queue in terms of supply and demand, and suggest a pricing rule that would shift jobs to nights."'
+  catch: "It works slower than in the books. Prices and people take time to move."
   related: [price-elasticity, commoditization, backpressure]
   art:
     kind: scene
@@ -712,6 +746,8 @@ words:
   scenario: Raise the price of salt and people still buy it. Raise the price of one brand of soda and they pick another bottle.
   long: Tell me how many customers we'd lose if we put the price up, because for some products it's almost none.
   prompt: '"Estimate the price elasticity of our basic plan from the last two price changes. How many customers left each time?"'
+  catch: "It holds for a small step. For a price that you never tried, it is a guess."
+  aka: ["price elasticity of demand"]
   related: [supply-and-demand, switching-cost, sensitivity-analysis]
   art:
     kind: split
@@ -747,6 +783,8 @@ words:
   scenario: Each AI call now costs a tenth of what it did. The monthly bill has gone up, because every feature uses one.
   long: Don't assume that making it cheaper will lower the total; people may simply use far more of it.
   prompt: '"If we halve the cost per query, could the Jevons paradox raise our total bill? Model usage growing 2x and 5x."'
+  catch: "It doesn't always happen. If people have enough already, you just save."
+  aka: ["Jevons effect"]
   story:
     kind: fact
     text: 'Jevons, who worried that Britain''s coal would run out, feared the same for paper. Economist John Maynard Keynes wrote that Jevons bought so much of it that, more than fifty years after his death, his children still had not used up the brown packing paper.'

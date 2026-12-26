@@ -8,6 +8,7 @@ words:
   long: 'Describe how much slower this gets as the input gets bigger: stays the same, grows a little, grows in step, or blows up with the square of the size.'
   prompt: '"What''s the Big O of this dedupe? Get it from O(n²) to O(n)."'
   contrast: <b>vs actual speed:</b> Big O is about growth, not seconds. An O(n) loop can lose to an O(n²) one on 10 items; it wins on a million.
+  catch: "It says how work grows, not how long it takes. With little data the \"worse\" one can win."
   related: [time-space-tradeoff, brute-force, hash-map]
   source: Notation from Bachmann (1894) and Landau; popularized for algorithms by Knuth.
   art:
@@ -38,6 +39,7 @@ words:
   scenario: Checking whether a number is prime takes a while each time. Precomputing a table of the first million answers makes every check instant, but the table costs 1 MB.
   long: We can make this faster by storing precomputed results, but it will use more memory; or save memory by recomputing every time, which is slower.
   prompt: '"Trade space for time here: precompute the lookup table at startup instead of recalculating per request."'
+  catch: "More memory isn't always faster. When it no longer fits close to the processor, it slows down again."
   related: [big-o-notation, memoization, bloom-filter]
   art:
     kind: "split"
@@ -135,6 +137,8 @@ words:
   long: Put the items in a structure where I can jump straight to one by its key, instead of searching the whole list each time.
   prompt: '"Build a hash map of users by id first, then do the join in one pass instead of the nested loop."'
   contrast: <b>vs array:</b> an array finds things by position (0, 1, 2…). A hash map finds them by key ("alice"), in about the same time.
+  catch: "Don't count on the order. Some languages give items back in the order you added them, others in no order at all."
+  aka: ["hash table"]
   related: [hash-collision, big-o-notation, bloom-filter]
   art:
     kind: "flow"
@@ -163,6 +167,7 @@ words:
   scenario: '''alice'' and ''zed'' both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
   long: Two keys ended up with the same hash, so they share a slot; we need a way to keep both and check which one we actually want.
   prompt: '"Check how the custom hash handles collisions; I suspect lots of keys land in the same bucket."'
+  catch: "Someone who knows how it works can cause them on purpose to slow you down."
   related: [hash-map, consistent-hashing, bloom-filter]
   art:
     kind: "flow"
@@ -196,6 +201,7 @@ words:
   long: A chain of items each pointing to the next one, rather than all sitting side by side in memory with numbered positions.
   prompt: '"Use an array here, not a linked list; we index by position constantly and never insert in the middle."'
   contrast: <b>vs array:</b> an array jumps straight to item n but must shift everything to insert. A linked list inserts cheaply but must walk to item n.
+  catch: "On paper it is quick, but in real computers a plain array nearly always wins."
   related: [stack, queue, lru-cache]
   art:
     kind: "scene"
@@ -230,6 +236,7 @@ words:
   long: Keep a pile where I always take back the most recent thing I put on, like a stack of plates.
   prompt: '"Track the open brackets with a stack and pop when you hit a closing one."'
   contrast: <b>vs queue:</b> a stack serves the newest item first (last in, first out). A queue serves the oldest first (first in, first out).
+  catch: "You can only reach the top. If you need something from the middle, it is the wrong shape."
   related: [queue, deque, recursion]
   art:
     kind: scene
@@ -254,6 +261,7 @@ words:
   long: Handle these in the order they came in, oldest first, like people waiting in line.
   prompt: '"Put incoming jobs in a FIFO queue so they''re processed in arrival order."'
   contrast: <b>vs stack:</b> a queue serves the oldest item first. A stack serves the newest first.
+  catch: "It is fair, not smart. Something urgent waits behind everything else."
   related: [stack, deque, priority-queue]
   art:
     kind: "scene"
@@ -304,6 +312,7 @@ words:
   long: Keep the items so I can always grab the smallest (or most urgent) one quickly, instead of re-sorting the whole list every time.
   prompt: '"Use a min-heap priority queue for the timers so the next one due is always on top."'
   contrast: <b>vs queue:</b> a queue serves by arrival time. A priority queue serves by priority.
+  catch: "What isn't urgent can wait forever if new urgent things keep coming."
   related: [queue, shortest-path, greedy-algorithm]
   art:
     kind: "scene"
@@ -337,6 +346,8 @@ words:
   long: 'A fixed-length array used in a circle: when it''s full, new items replace the oldest ones instead of the buffer growing.'
   prompt: '"Keep the last 500 events in a ring buffer so the debug overlay has bounded memory."'
   contrast: <b>vs queue:</b> a growing queue keeps everything until it's consumed. A ring buffer has a fixed size and drops (overwrites) the oldest when full.
+  catch: "It throws away the oldest without asking, even if nobody has read it yet."
+  aka: ["circular buffer"]
   related: [queue, sliding-window, backpressure]
   alt: Eight slots in a circle; a pointer goes round filling them, then overwrites the oldest.
   art:
@@ -368,6 +379,7 @@ words:
   long: Cache with a size limit that throws out whatever was used least recently when it needs room for something new.
   prompt: '"Wrap the resolver in an LRU cache capped at 1,000 entries so memory stays bounded."'
   contrast: <b>vs LFU:</b> LRU evicts what was used longest ago. LFU (least frequently used) evicts what was used the fewest times.
+  catch: "One big sweep through all the data pushes out everything that was useful."
   related: [cache-hit-and-miss, cache-invalidation, hash-map]
   art:
     kind: "scene"
@@ -402,6 +414,7 @@ words:
   long: A compact structure that can tell me for sure an item is absent, or that it's probably present so I should do the real lookup.
   prompt: '"Put a Bloom filter in front of the store so lookups for missing keys skip the disk read."'
   contrast: <b>vs hash set:</b> a hash set gives exact answers but stores every item. A Bloom filter stores only bits and can say "maybe" for things that were never added.
+  catch: "You can't take anything out again, and you have to guess the size beforehand."
   related: [hash-map, time-space-tradeoff, cache-hit-and-miss]
   source: Burton H. Bloom, 1970.
   art:
@@ -451,6 +464,7 @@ words:
   long: Since the list is sorted, check the middle item and keep only the half where the answer must be; repeat until found.
   prompt: '"The array is sorted, so use binary search instead of a linear scan."'
   contrast: <b>vs linear search:</b> linear search checks items one by one and works on any list. Binary search needs the list sorted but takes about log₂ n looks.
+  catch: "If the list isn't really sorted, it gives a wrong answer without complaining."
   related: [big-o-notation, binary-search-tree, two-pointers]
   art:
     kind: scene
@@ -481,6 +495,8 @@ words:
   scenario: 'To find 60 you start at 50: bigger, go right to 70: smaller, go left, found. Three stops among seven values.'
   long: Store items in a branching structure sorted so that at each step you know whether to go left or right, instead of checking everything.
   prompt: '"Store the intervals in a balanced binary search tree so range lookups don''t scan the whole list."'
+  catch: "Put things in already sorted, and it becomes one long line, unless it is a kind that balances itself."
+  aka: ["BST"]
   related: [balanced-tree, binary-search, trie]
   art:
     kind: "flow"
@@ -515,6 +531,7 @@ words:
   long: Keep the tree evenly shaped as items go in, so it never degrades into a long list where searches get slow.
   prompt: '"Inserts arrive sorted, so use a self-balancing tree or the lookups degrade to linear."'
   contrast: <b>vs plain binary search tree:</b> a plain tree's shape depends on insert order and can become a chain. A balanced tree guarantees about log n depth.
+  catch: "Every change costs a bit more, to keep it in shape."
   related: [binary-search-tree, database-index, big-o-notation]
   source: AVL tree (Adelson-Velsky and Landis, 1962); red-black and B-trees are other common kinds.
   art:
@@ -558,6 +575,7 @@ words:
   scenario: 'As the user types "ca", you walk c → a and instantly list everything below it: car, cart, cat.'
   long: Store the words as a tree of letters so I can find every word that starts with what's been typed without scanning the whole list.
   prompt: '"Load the command names into a trie so autocomplete on each keystroke is instant."'
+  catch: "It uses a lot of memory for all those little steps."
   related: [binary-search-tree, hash-map, breadth-first-search]
   source: Named by Edward Fredkin (1960), from "retrieval".
   art:
@@ -596,6 +614,7 @@ words:
   long: Model it as a bunch of items with links between them, and then answer questions by following the links.
   prompt: '"Model the service dependencies as a directed graph and flag any cycles."'
   contrast: <b>vs tree:</b> a tree is a graph with one root and no loops. A general graph can have cycles and many paths between two nodes.
+  catch: "If it has loops, code that walks through it must remember where it has been, or it never stops."
   related: [breadth-first-search, depth-first-search, topological-sort]
   art:
     kind: "flow"
@@ -626,6 +645,7 @@ words:
   long: 'Search outward in rings: everything one step away, then everything two steps away, so the first match is the closest one.'
   prompt: '"Use BFS to find the fewest hops between the two users in the follow graph."'
   contrast: <b>vs depth-first search:</b> BFS spreads out ring by ring and finds the shortest path in steps. DFS dives down one branch to the end before backing up.
+  catch: "It has to remember the whole level it is working on, which gets big fast."
   related: [depth-first-search, graph, shortest-path]
   art:
     kind: "flow"
@@ -663,6 +683,7 @@ words:
   long: Go all the way down one branch before trying the next, backtracking when you get stuck.
   prompt: '"Walk the folder tree depth-first and stop at the first match."'
   contrast: <b>vs breadth-first search:</b> DFS dives deep and uses little memory; BFS spreads out and finds the closest match first.
+  catch: "The first way it finds is rarely the shortest one."
   related: [breadth-first-search, recursion, topological-sort]
   art:
     kind: flow
@@ -692,6 +713,7 @@ words:
   scenario: 'Build steps depend on each other: build needs fetch and config, deploy needs build and test. You need a run order that never starts a step too early.'
   long: Put these in an order where nothing runs before the things it needs, based on the dependency arrows.
   prompt: '"Topologically sort the migrations by their dependencies and fail loudly if there''s a cycle."'
+  catch: "There is often more than one right order, so don't count on getting the same one."
   related: [graph, depth-first-search, breadth-first-search]
   source: Kahn's algorithm (1962); Tarjan's DFS-based version (1976).
   art:
@@ -725,6 +747,7 @@ words:
   long: Find the route with the lowest total cost, not the fewest hops, by always expanding the closest unfinished place next.
   prompt: '"Compute the cheapest route with Dijkstra using latency as the edge weight."'
   contrast: <b>vs breadth-first search:</b> BFS finds fewest hops when every edge counts the same. Dijkstra finds the lowest total cost when edges differ.
+  catch: "It goes wrong when a step can have a cost below zero."
   related: [breadth-first-search, graph, priority-queue]
   source: Edsger W. Dijkstra, 1959.
   art:
@@ -756,6 +779,7 @@ words:
   scenario: To total a folder's size, add up its files, then call the same function on each subfolder, which does the same for its own subfolders.
   long: Have the function handle one level and call itself on the smaller remaining part, until the part is small enough to answer directly.
   prompt: '"Write it recursively over the comment tree; replies can nest to any depth."'
+  catch: "Every call waits for the next one, so very deep nesting can crash the program."
   related: [base-case, tail-recursion, divide-and-conquer]
   art:
     kind: "scene"
@@ -813,6 +837,7 @@ words:
   long: Write the recursion so nothing is left to do after the recursive call, by carrying the partial result along as an argument.
   prompt: '"Rewrite this as tail recursion with an accumulator, or as a loop; it blows the stack on long lists."'
   contrast: <b>vs plain recursion:</b> plain recursion has work left after each call, so every frame must wait on the stack. Tail recursion has none, so the frame can be reused (where the language supports it).
+  catch: "Many languages, such as Python, don't make use of it, and then you gain nothing."
   related: [recursion, base-case, in-place-algorithm]
   art:
     kind: split
@@ -847,6 +872,7 @@ words:
   long: Break the big problem into halves, solve the halves the same way, and stitch the answers back together.
   prompt: '"Split the import into chunks, process each independently, and merge the results; divide and conquer."'
   contrast: <b>vs dynamic programming:</b> divide and conquer splits into pieces that don't overlap. DP is for subproblems that repeat and are worth caching.
+  catch: "Putting the pieces back together can be the hard part."
   related: [recursion, dynamic-programming, binary-search]
   art:
     kind: "scene"
@@ -885,6 +911,7 @@ words:
   long: Break the problem into smaller versions that repeat, solve each one once, store the results, and combine them for the full answer.
   prompt: '"This recursive diff is exponential; rewrite it as dynamic programming with a table."'
   contrast: <b>vs memoization:</b> both reuse subproblem answers. Dynamic programming usually fills a table bottom-up; memoization caches a recursive function top-down.
+  catch: "The name says nothing about how it works, so explain it when you use it."
   related: [memoization, divide-and-conquer, greedy-algorithm]
   source: Richard Bellman, 1950s.
   art:
@@ -926,6 +953,7 @@ words:
   long: At every step just take the option that looks best right now, without planning ahead or undoing earlier choices.
   prompt: '"A greedy pass is fine for packing these batches; we don''t need the optimal answer, just a good one fast."'
   contrast: <b>vs dynamic programming:</b> greedy commits to one choice per step and can miss the best overall answer. Dynamic programming weighs all subproblems and finds the optimum.
+  catch: "It can miss the best answer, and won't tell you that it did."
   related: [dynamic-programming, brute-force, priority-queue]
   art:
     kind: "scene"
@@ -1004,6 +1032,7 @@ words:
   scenario: To find the busiest 5-minute stretch in a day of per-minute counts, add the minute entering the window and subtract the one leaving, one step at a time.
   long: Keep a window over a stretch of the data and move it along, updating the total with what comes in and what drops out, rather than recounting each stretch.
   prompt: '"Use a sliding window for the rolling 60-second error count instead of re-summing every bucket."'
+  catch: "Forgetting to take out what falls off the back is the classic mistake."
   related: [two-pointers, deque, ring-buffer]
   art:
     kind: "scene"
@@ -1040,6 +1069,7 @@ words:
   scenario: The table is already sorted by name. Sorting by score with a stable sort keeps same-score rows alphabetical; an unstable sort may shuffle them.
   long: When two rows tie on the sort key, keep them in the order they were in before, don't swap them around.
   prompt: '"Use a stable sort by date so rows with the same date keep the name order the user already chose."'
+  catch: "Not every built-in sort does this, so look it up for your language."
   related: [in-place-algorithm, divide-and-conquer, determinism]
   art:
     kind: scene
@@ -1090,6 +1120,7 @@ words:
   long: Change the data where it sits, swapping items around inside the same array, rather than building a new copy.
   prompt: '"Do the shuffle in place; we can''t afford a second copy of the buffer."'
   contrast: <b>vs pure/immutable transform:</b> in-place saves memory but changes the original, so anyone else holding it sees the change. A copy is safer to share.
+  catch: "The original order is gone afterward."
   related: [immutability, two-pointers, time-space-tradeoff]
   art:
     kind: scene

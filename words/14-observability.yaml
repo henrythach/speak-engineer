@@ -8,6 +8,8 @@ words:
   long: Make the system emit enough rich data that we can answer new questions about its behavior later, without adding code and redeploying each time.
   prompt: '"Improve observability of the payment flow so we can debug slow checkouts without a redeploy."'
   contrast: "<b>vs monitoring:</b> monitoring watches for failures you predicted (known dashboards, fixed alerts). Observability lets you ask questions you didn't think of in advance."
+  catch: "Keeping everything is expensive, so you have to choose what to keep and for how long."
+  aka: ["o11y"]
   related: [three-pillars-of-observability, monitoring, instrumentation]
   art:
     kind: flow
@@ -33,6 +35,7 @@ words:
   scenario: A dashboard shows CPU, error rate, and request count for every service, and a page fires when the error rate goes over 2% for five minutes.
   long: Keep an eye on the usual numbers all the time and tell us when one of them goes outside its normal range.
   prompt: '"Add monitoring on queue depth with an alert above 10,000 messages."'
+  catch: "It only warns about problems that you thought of beforehand."
   related: [observability, golden-signals, actionable-alert]
   art:
     kind: chart
@@ -51,6 +54,7 @@ words:
   scenario: Before you can see how long the image resize step takes, someone has to wrap it in a timer and record the result.
   long: Add the code that records what happens inside this function (timings, counts, errors) so we can see it from outside.
   prompt: '"Instrument the import job: a span per batch and a counter for rows skipped."'
+  catch: "More measuring means more noise in the code, more to store, and a little less speed."
   related: [observability, span, counter-metric]
   art:
     kind: code
@@ -99,6 +103,7 @@ words:
   scenario: Instead of "User 42 failed to pay 19.99", each log line has user_id, amount, and error fields, so you can filter every failed payment over 100 in one query.
   long: Log machine-readable fields rather than sentences, so logs can be searched, filtered, and counted by field.
   prompt: '"Switch the order service to structured logging with order_id and user_id on every line."'
+  catch: "It is harder to read with your own eyes, and it only helps if everyone uses the same names."
   related: [log-level, correlation-id, high-cardinality]
   art:
     kind: split
@@ -127,6 +132,7 @@ words:
   scenario: Production keeps only warnings and errors, but while chasing a bug you flip one service to debug for an hour.
   long: Mark each log message with how important it is, so we can hide the chatty ones normally and turn them on when debugging.
   prompt: '"Downgrade the per-request cache logs from info to debug."'
+  catch: "If everything is an error, nothing is."
   related: [structured-logging, alert-fatigue]
   art:
     kind: scene
@@ -150,6 +156,7 @@ words:
   long: Give each request an ID at the edge, pass it on every call, and include it in every log line, so we can pull up everything about one request.
   prompt: '"Generate a request ID at the gateway, forward it in a header, and add it to all logs."'
   contrast: "<b>vs trace ID:</b> a trace ID is a correlation ID that tracing tools also use to stitch spans into a tree with timings."
+  catch: "One service that forgets to pass it on, and the trail stops there."
   related: [distributed-tracing, trace-context-propagation, structured-logging]
   art:
     kind: flow
@@ -174,6 +181,7 @@ words:
   scenario: A page takes 3 seconds. The trace shows the API spent 2.4 of them waiting on a recommendations service that called the database 40 times.
   long: Follow a single request across every service it calls and draw a timeline of where its time was spent.
   prompt: '"Add distributed tracing between the API and the worker so we can see where the 3 s goes."'
+  catch: "A service that doesn't take part shows up as a gap that you can't explain."
   source: Popularized by Google's Dapper paper (Sigelman et al., 2010).
   related: [span, trace-context-propagation, correlation-id]
   art:
@@ -240,6 +248,7 @@ words:
   long: Don't store a trace for every request; pick which ones to keep, ideally the interesting ones like failures and slow ones.
   prompt: '"Use tail sampling: keep all errored or &gt;1 s traces and 5% of the rest."'
   contrast: "<b>Head sampling:</b> decide at the first span, cheap, but blind to the outcome. <b>Tail sampling:</b> decide when the trace is complete, keeps the interesting ones, needs buffering."
+  catch: "The one request that a customer complains about may just not be there."
   related: [distributed-tracing, tail-latency]
   art:
     kind: timeline
@@ -257,6 +266,7 @@ words:
   scenario: Someone adds user_id as a metric label and the metrics bill grows 1000x, because every user now makes a separate time series.
   long: That field has so many different values that using it as a metric label explodes the number of series; keep it in logs or traces instead.
   prompt: '"Remove the user_id label from the latency metric; it is high cardinality. Put it on the span instead."'
+  catch: "It costs a fortune in metrics, but it is exactly what you want in traces and logs."
   related: [counter-metric, structured-logging]
   art:
     kind: split
@@ -282,6 +292,7 @@ words:
   long: A running total that only increases; to see what's happening now, look at how fast it's going up.
   prompt: '"Add a counter for failed logins and alert on its rate."'
   contrast: "<b>vs gauge:</b> a counter only goes up (requests served); a gauge goes up and down (items in the queue right now)."
+  catch: "The number itself says nothing. Only how fast it grows does."
   related: [gauge-metric, histogram-metric]
   art:
     kind: chart
@@ -299,6 +310,7 @@ words:
   long: A reading of how much there is right now, sampled over time, like a fuel gauge.
   prompt: '"Expose a gauge for the number of active websocket connections."'
   contrast: "<b>vs counter:</b> never take the rate of a gauge or the raw value of a counter; graph a gauge as is, a counter as a rate."
+  catch: "It only shows the moment you looked, so a short peak in between is missed."
   related: [counter-metric, histogram-metric]
   art:
     kind: chart
@@ -315,6 +327,7 @@ words:
   scenario: Instead of only an average response time, you record how many requests took under 50 ms, under 100 ms, under 250 ms, and so on.
   long: Record how many requests fell into each time range, so we can see the spread and work out p95 and p99, not just the average.
   prompt: '"Record request duration as a histogram with buckets from 10 ms to 5 s."'
+  catch: "The answer is only as exact as your buckets, so put borders near the values you care about."
   related: [percentile, counter-metric, tail-latency]
   art:
     kind: chart
@@ -339,6 +352,7 @@ words:
   long: Sort all the measurements and read the value at the 50%, 95%, or 99% mark, instead of averaging away the slow ones.
   prompt: '"Report p50, p95, and p99 latency for the search endpoint, not the mean."'
   contrast: "<b>vs average:</b> an average hides outliers; percentiles tell you how bad it gets for the slowest users."
+  catch: "You can't average them. The p99 of two servers isn't the middle of their two numbers."
   related: [tail-latency, histogram-metric, slo]
   art:
     kind: chart
@@ -359,6 +373,7 @@ words:
   scenario: A page makes 50 backend calls. Each call is slow only 1% of the time, yet more than a third of page loads hit at least one slow call.
   long: The slowest requests at the far end of the distribution, which matter a lot when one user action fans out into many calls.
   prompt: '"Find what causes the tail latency on /feed; p99 is 10x the median."'
+  catch: "A page that makes 50 requests has about a 40% chance of hitting at least one that is slower than the p99."
   source: '"The Tail at Scale", Dean and Barroso, 2013.'
   related: [percentile, histogram-metric, trace-sampling]
   art:
@@ -378,6 +393,7 @@ words:
   scenario: Of 1,000,000 checkout requests this month, 997,000 returned success in under 500 ms, so the indicator is 99.7%.
   long: Pick the one measurement that best matches "is it working for users", usually good events divided by all events.
   prompt: '"Define an SLI for search: share of queries answered successfully under 300 ms."'
+  catch: "What is easy to measure is often not what people feel."
   related: [slo, sla, golden-signals]
   art:
     kind: scene
@@ -399,6 +415,8 @@ words:
   long: Set a goal for how reliable the service should be, measured over a period, that the team commits to and plans around.
   prompt: '"Propose an SLO for the notifications API based on the last 90 days of data."'
   contrast: "<b>SLI</b> is the measurement, <b>SLO</b> the internal target for it, <b>SLA</b> the promise to customers with penalties (set looser than the SLO)."
+  details: ["<b>What you do when you miss it.</b> Without that, it is only a number."]
+  catch: "100% is the wrong target. Each extra nine costs much more, and people hardly notice."
   related: [sli, sla, error-budget]
   art:
     kind: chart
@@ -417,6 +435,7 @@ words:
   scenario: The contract promises 99.5% monthly uptime; if it's 99.2% this month, customers get 10% of their bill back.
   long: The written promise to paying customers about uptime or response time, with money back when we fail it.
   prompt: '"Check whether last month''s outage breached the SLA and how many credits are owed."'
+  catch: "The money back rarely covers what an outage costs the customer."
   related: [slo, sli]
   art:
     kind: scene
@@ -434,6 +453,7 @@ words:
   scenario: A 99.9% monthly SLO allows about 43 minutes of failure. One bad deploy used 30 of them, so the team slows releases until the budget recovers.
   long: Treat the allowed unreliability as a budget; while there's some left we ship freely, when it runs out we focus on stability.
   prompt: '"Add an error budget panel showing how much of this month''s 99.9% budget is left."'
+  catch: "It only works if everyone agrees beforehand to stop releasing when it is used up."
   related: [slo, burn-rate-alert]
   art:
     kind: scene
@@ -452,6 +472,7 @@ words:
   scenario: Errors are at 1.4%, which would spend the whole month's budget in two days, so someone is paged now; a slow 0.15% drip only opens a ticket.
   long: Alert when we're consuming the allowed failures much faster than normal, with a fast window for big spikes and a slow one for steady leaks.
   prompt: '"Replace the 1% error alert with multi-window burn rate alerts on the checkout service level objective (SLO)."'
+  catch: "With few visitors, a couple of errors is enough to set it off."
   source: Google SRE Workbook, "Alerting on SLOs".
   related: [error-budget, slo, actionable-alert]
   art:
@@ -472,6 +493,7 @@ words:
   scenario: A new service has no dashboards yet. You start with how long requests take, how many there are, how many fail, and how full it is.
   long: The basic four measurements every service should have before anything fancier.
   prompt: '"Add a dashboard for the four golden signals of the upload service."'
+  catch: "They tell you that something is wrong, not why."
   source: Google, "Site Reliability Engineering" (2016), chapter 6.
   related: [red-method, use-method, sli]
   art:
@@ -554,6 +576,7 @@ words:
   scenario: The on-call channel gets 200 alerts a day, almost all "CPU above 80%" that fix themselves. The one about the database filling up is missed.
   long: We alert on too much noise, so people have stopped paying attention; cut the alerts down to ones that really need a human.
   prompt: '"Audit our alerts for alert fatigue: list the ones that fired 10+ times last month with no action taken."'
+  catch: "Switching alerts off feels risky, but an alert that nobody reads protects nobody."
   related: [actionable-alert, on-call, log-level]
   art:
     kind: scene
@@ -575,6 +598,7 @@ words:
   scenario: Instead of "CPU 81% on host 12", the page says "Checkout errors at 5% for 10 min, users affected", with a link to the runbook.
   long: Only page someone when there's something they need to do now, and tell them what's wrong for users and where to start.
   prompt: '"Make the disk alert actionable: page only on predicted full within 4 hours, link the runbook."'
+  catch: "If the next step is always the same, a script should do it."
   related: [alert-fatigue, runbook, burn-rate-alert]
   art:
     kind: split
@@ -600,6 +624,8 @@ words:
   long: Have a robot pretend to be a user and walk through the important flows every few minutes, alerting us when a step fails.
   prompt: '"Add a synthetic check that runs sign-up end to end every 5 minutes from three regions."'
   contrast: "<b>vs real user monitoring:</b> synthetic tests the same scripted path constantly, even with no traffic; RUM measures what real users actually experienced."
+  catch: "It only walks the path you wrote down, and never makes the odd mistakes that real people make."
+  aka: ["synthetic testing", "active monitoring"]
   related: [real-user-monitoring, health-check, golden-signals]
   art:
     kind: flow
@@ -624,6 +650,7 @@ words:
   scenario: Lab tests load the page in 1.2 s, but data from real visitors shows users on older phones wait 6 s.
   long: Measure what real people actually experience on their own devices and networks, not just our test machines.
   prompt: '"Add real user monitoring for page load and JS errors, broken down by device class."'
+  catch: "People who gave up before the page loaded aren't in the numbers."
   related: [synthetic-monitoring, percentile]
   art:
     kind: flow
@@ -645,6 +672,7 @@ words:
   scenario: CPU doubled after last week's release. The always-on profiler's flame graph shows 38% of time now goes to JSON parsing in one new function.
   long: Keep a lightweight profiler running in production so we can see which code paths use the most CPU or memory at any point in time.
   prompt: '"Use the continuous profiling data to find what made CPU jump after Tuesday''s deploy."'
+  catch: "It shows where the time goes, not whether that is a problem."
   related: [instrumentation, observability]
   art:
     kind: scene

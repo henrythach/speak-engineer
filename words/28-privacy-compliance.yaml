@@ -8,6 +8,7 @@ words:
   long: Anything about a specific person, not just their name; emails, IP addresses, device ids, and account numbers count too, because they can be tied back to someone.
   prompt: '"List every column and log field that holds personal data, including IPs and device ids."'
   contrast: "<b>PII vs personal data:</b> PII (personally identifiable information) often means obvious identifiers like name or ID number. Many privacy laws use the wider idea of personal data: anything that relates to a person who can be singled out, directly or indirectly."
+  catch: "The rules differ by country, and some count things that you wouldn't expect, such as a cookie ID."
   related: [sensitive-data, data-classification, data-inventory]
   alt: A record whose fields all point to one person
   art:
@@ -32,6 +33,7 @@ words:
   scenario: The fitness app stores step counts and also heart conditions. The heart data needs explicit consent, tighter access, and extra encryption.
   long: The extra-risky kinds of personal data, like medical info, fingerprints, religion, sexuality, or exact location, where a leak could get someone discriminated against or hurt, so it needs more protection than ordinary data.
   prompt: '"Flag the health fields as sensitive data: separate table, encrypted, access limited to the care team role."'
+  catch: "You can give it away without storing it: a visit to a clinic's page says enough."
   related: [personal-data, data-classification, need-to-know]
   art:
     kind: scene
@@ -55,6 +57,7 @@ words:
   long: Don't ask for or store information just because it might be handy some day; take the smallest amount of data that does the job, because data you never hold can never leak.
   prompt: '"Apply data minimization to the signup form: keep email only, drop phone and birthday from the schema."'
   contrast: "<b>vs purpose limitation:</b> minimization is about how <i>much</i> you collect. Purpose limitation is about what you're allowed to <i>use</i> it for once you have it."
+  catch: "What you didn't collect, you can't look up later, so know which questions you give up."
   related: [purpose-limitation, privacy-by-design, data-retention-policy]
   art:
     kind: split
@@ -85,6 +88,7 @@ words:
   scenario: Customers gave their phone number for delivery updates. Marketing now wants to text them promotions from that same list.
   long: If we said we'd use this data for X, we can't quietly start using it for Y; a new use needs its own justification or fresh permission.
   prompt: '"Enforce purpose limitation: the delivery-phone field can only be read by the shipping service, not by campaigns."'
+  catch: "A new idea for old data means asking people again, and many won't answer."
   related: [data-minimization, lawful-basis, informed-consent]
   art:
     kind: flow
@@ -105,6 +109,7 @@ words:
   long: Think about personal data while you design the feature, deciding what to collect, how long to keep it, and who sees it, rather than patching privacy problems after it ships.
   prompt: '"Treat this as privacy by design: include a data section in the design doc covering what we collect, why, and when we delete it."'
   contrast: "<b>vs privacy by default:</b> by design is the whole approach, built in from the start. By default is one part of it: the out-of-the-box settings are the most private ones."
+  catch: "It has to be somebody's job, or it stays a sentence in a document."
   related: [privacy-by-default, data-minimization, privacy-impact-assessment]
   source: Ann Cavoukian, Privacy by Design, 7 Foundational Principles (2009)
   art:
@@ -131,6 +136,7 @@ words:
   scenario: A new account's profile is private, location sharing is off, and analytics is off until the user turns them on.
   long: When someone signs up and touches nothing, their data should be as protected as possible; sharing more should be something they actively switch on.
   prompt: '"Use privacy by default: new profiles are private and all sharing toggles start off."'
+  catch: "Things that need others, such as being found by friends, will grow slower."
   related: [privacy-by-design, opt-in-vs-opt-out, secure-by-default]
   art:
     kind: scene
@@ -152,6 +158,7 @@ words:
   scenario: Before turning on location, the app says exactly what it will be used for and offers a real "Not now" that doesn't break the app.
   long: Ask people in plain words before using their data, tell them what it's for, let them say no without penalty, and let them take it back later.
   prompt: '"Get informed consent before enabling voice recording: plain-language explanation, equal Allow and Not now buttons, revocable in settings."'
+  catch: "If saying no means that people can't use it at all, it isn't really a choice."
   related: [opt-in-vs-opt-out, lawful-basis, dark-pattern]
   art:
     kind: scene
@@ -178,6 +185,7 @@ words:
   prompt: '"Make marketing emails opt-in: checkbox unticked by default, and store when and how consent was given."'
   choose: '<b>Opt-in</b> for anything people would be surprised or upset to find switched on, and wherever the law asks for consent. <b>Opt-out</b> for low-risk defaults that most people want.'
   contrast: "<b>Opt-in</b> = default is no, user switches it on (needed for most consent). <b>Opt-out</b> = default is yes, user must switch it off. Pre-ticked boxes are opt-out dressed up as consent."
+  catch: "With opt-in few people join, with opt-out few people leave. The default decides."
   related: [informed-consent, privacy-by-default, dark-pattern]
   art:
     kind: split
@@ -207,6 +215,7 @@ words:
   scenario: For every data use the team writes down why it is allowed. Charging the card is needed for the purchase. Fraud checks protect everyone. The newsletter runs on consent.
   long: Before using personal data, be able to name the reason it's allowed, like they asked us to do it, the law requires it, or they agreed to it, and write that reason down.
   prompt: '"Add a lawful basis column to the data inventory and flag any processing that doesn''t have one."'
+  catch: "Consent isn't always the best one, because people can take it back at any time."
   related: [purpose-limitation, informed-consent, data-inventory]
   art:
     kind: flow
@@ -230,6 +239,7 @@ words:
   scenario: Request logs are deleted after 30 days, closed accounts after 1 year, invoices are kept 7 years for tax. A nightly job enforces it.
   long: Decide for each type of data how long we hold onto it and then actually delete or anonymize it on schedule, instead of keeping everything forever.
   prompt: '"Implement the data retention policy: a nightly job that deletes request logs older than 30 days."'
+  catch: "Copies in backups, exports, and someone's laptop don't follow the rule by themselves."
   related: [data-minimization, legal-hold, right-to-erasure]
   art:
     kind: timeline
@@ -246,6 +256,8 @@ words:
   scenario: A user asks to be deleted. Their row goes from the main database, but their email is still in the analytics warehouse, the support tool, and last week's backups.
   long: When someone asks us to delete their data, we have to find and remove it from every system and copy we have, not just the main user table.
   prompt: '"Build the erasure flow: one request fans out to the DB, search index, analytics, and the support tool, and records completion."'
+  catch: "It isn't absolute. Invoices, for example, often have to be kept by law."
+  aka: ["right to be forgotten"]
   related: [access-request, crypto-shredding, data-inventory]
   art:
     kind: flow
@@ -270,6 +282,8 @@ words:
   long: When someone asks what data we have about them, gather it from every system and send it to them in a readable form, on time.
   prompt: '"Add an access request export: gather the user''s data from all services into one readable file."'
   contrast: "<b>vs data portability:</b> an access request is about <i>seeing</i> your data (a readable report). Portability is about <i>taking it with you</i> in a machine-readable format another service can import."
+  details: ["<b>How you make sure who is asking.</b> Sending it to the wrong person is a leak."]
+  aka: ["data subject access request", "DSAR"]
   related: [right-to-erasure, data-portability, data-inventory]
   art:
     kind: flow
@@ -296,6 +310,7 @@ words:
   scenario: A user leaving a note-taking app clicks "Export" and gets their notes as Markdown and JSON that a competitor's app can import.
   long: Give users a way to download their own data in a standard format a different app could read, so they aren't locked in.
   prompt: '"Support data portability: one-click export of the user''s projects as JSON plus CSV, documented schema."'
+  catch: "The other service has to be able to read it too, or it is just a file on a disk."
   related: [access-request, right-to-erasure]
   art:
     kind: flow
@@ -320,6 +335,7 @@ words:
   prompt: '"Pseudonymize the export (run the user id through an HMAC, a hash-based message authentication code, with a key stored separately); don''t call it anonymized."'
   choose: '<b>Anonymization</b> when nobody ever needs to find the person again. <b>Pseudonymization</b> when you do, such as in a study with follow-ups. Privacy laws such as GDPR still treat that as personal data.'
   contrast: "<b>Pseudonymized</b> data is still personal data, because the key can re-link it. <b>Anonymized</b> data can't be tied to anyone by any reasonable means, so most privacy rules stop applying. Removing names alone is usually only pseudonymization."
+  catch: "Real anonymization is hard. Removing the name is hardly ever enough."
   related: [re-identification, k-anonymity, data-tokenization]
   art:
     kind: flow
@@ -344,6 +360,8 @@ words:
   scenario: A "de-identified" medical dataset still has postal code, birth date, and gender. Matched against a public list, those three point to one named person.
   long: Even with names removed, a few ordinary details together can be unique, so someone can cross-reference another source and figure out exactly who each row is.
   prompt: '"Check the export for re-identification risk: count how many rows are unique on postal code + birth date + gender."'
+  catch: "What is safe today may not be tomorrow, when someone else publishes a list."
+  aka: ["de-anonymization"]
   related: [k-anonymity, anonymization-vs-pseudonymization, differential-privacy]
   source: "Latanya Sweeney, Simple Demographics Often Identify People Uniquely (2000)"
   art:
@@ -368,6 +386,7 @@ words:
   long: Blur or group the identifying columns until no row is unique; each person hides in a crowd of at least k look-alikes.
   prompt: '"Generalize age to 10-year bands and truncate postal codes until the export is 5-anonymous."'
   contrast: "<b>vs differential privacy:</b> k-anonymity blurs the data itself and can still leak through rare values or linked datasets. Differential privacy adds calibrated noise to answers and gives a mathematical guarantee."
+  catch: "If all people in the group have the same illness, you still know it about each of them."
   related: [re-identification, differential-privacy, anonymization-vs-pseudonymization]
   source: "Latanya Sweeney, k-Anonymity: A Model for Protecting Privacy (2002)"
   art:
@@ -394,6 +413,8 @@ words:
   scenario: The dashboard reports "about 1,042 users in this town". Remove any single user and it still says about 1,042, so nobody can learn whether you are in it.
   long: Add a measured amount of randomness to counts and averages so they stay useful overall, but nobody can tell from the output whether a particular person's data was included.
   prompt: '"Release the usage counts with differential privacy (Laplace noise, epsilon 1) instead of exact numbers."'
+  details: ["<b>How many questions people may ask,</b> because each one gives a little away."]
+  catch: "For small groups, the noise is bigger than the answer."
   related: [k-anonymity, re-identification, anonymization-vs-pseudonymization]
   source: "Cynthia Dwork et al., Calibrating Noise to Sensitivity in Private Data Analysis (2006)"
   art:
@@ -423,6 +444,8 @@ words:
   long: Hide most of the sensitive value, like showing only the last four digits, or swap real values for fake ones in copies, so it's still usable but doesn't expose the real thing.
   prompt: '"Mask card numbers in the admin UI to the last four digits, and mask emails in the staging data copy."'
   contrast: "<b>vs tokenization:</b> masking hides or fakes the value and usually can't be reversed. Tokenization swaps it for a token that a secure vault can turn back into the real value."
+  catch: "Hiding it on the screen doesn't help if the full value is still sent along."
+  aka: ["data obfuscation"]
   related: [data-tokenization, log-redaction, need-to-know]
   art:
     kind: scene
@@ -448,6 +471,7 @@ words:
   scenario: A failed login logs the whole request body, including the password and the user's address. Every engineer with log access can now read them.
   long: Before anything goes into the logs, strip out passwords, tokens, and personal details, replacing them with a placeholder, because logs are copied everywhere and kept for a long time.
   prompt: '"Add log redaction: replace password, token, email, and card fields with [REDACTED] in the logger, with a test."'
+  catch: "A list of names to hide misses the field that someone adds next month."
   related: [data-masking, structured-logging, secrets-management]
   art:
     kind: split
@@ -477,6 +501,7 @@ words:
   scenario: The checkout stores "tok_9x2f" instead of the card number. Orders, logs, and analytics only ever see the token; only the payment service can exchange it.
   long: Swap the real sensitive value for a meaningless reference number everywhere in our systems, and keep the real one in a single secure place that only a few services can ask.
   prompt: '"Tokenize the national ID field at ingestion; only the verification service may detokenize."'
+  catch: "The vault is now the thing to steal, and nothing works when it is down."
   related: [data-masking, anonymization-vs-pseudonymization, need-to-know]
   art:
     kind: flow
@@ -499,6 +524,7 @@ words:
   scenario: Marketing copy is Public, the roadmap is Internal, customer emails are Confidential, and health records are Restricted, each with its own storage and access rules.
   long: Sort our data into sensitivity tiers, like public, internal, confidential, and restricted, and attach rules to each tier about who can see it and where it can live.
   prompt: '"Add a data classification tag to every table in the schema and block Restricted columns from the analytics export."'
+  catch: "With more than four levels, people guess."
   related: [sensitive-data, personal-data, need-to-know]
   art:
     kind: scene
@@ -515,6 +541,7 @@ words:
   scenario: A customer's contract says their users' data must stay in their region, so their tenant gets its own database there and backups can't be copied abroad.
   long: Some data has to physically live on servers in a particular country or region, including backups and replicas, and must not be sent to servers elsewhere.
   prompt: '"Enforce data residency per tenant: pin storage, replicas, and backups to the tenant''s region and fail any cross-region write."'
+  catch: "Support staff who look at it from another country may count as moving it."
   related: [multi-tenancy, data-classification, controller-vs-processor]
   art:
     kind: scene
@@ -538,6 +565,7 @@ words:
   scenario: A revenue number looks wrong. Lineage shows it came from the orders table, through a nightly job, into a warehouse view, then the dashboard.
   long: Be able to trace any field or number back through all the systems and transformations it passed through, to its original source.
   prompt: '"Record data lineage for the warehouse: for every table, store its upstream sources and the job that built it."'
+  catch: "Kept by hand, it is out of date within weeks."
   related: [data-inventory, etl, change-data-capture]
   art:
     kind: flow
@@ -563,6 +591,7 @@ words:
   long: Even inside the company, only show each person the specific data their job right now needs, not everything they could technically be allowed to look at.
   prompt: '"Apply need-to-know to the support view: show order and shipping fields only, hide payment and notes."'
   contrast: "<b>vs least privilege:</b> least privilege limits what actions an account or system can perform. Need-to-know limits which information a person is shown, case by case."
+  catch: "Too strict, and people ask a colleague for a screenshot."
   related: [least-privilege, data-masking, separation-of-duties]
   art:
     kind: scene
@@ -586,6 +615,8 @@ words:
   scenario: An engineer can write a database migration but can't also approve and run it on production. A second person has to sign off.
   long: Make sure the person who does something isn't also the one who checks or approves it, so a mistake or bad intent needs two people to get through.
   prompt: '"Enforce separation of duties: the PR author can''t approve their own change or trigger the production deploy."'
+  catch: "In a small team there may be nobody else, so write down what you do instead."
+  aka: ["segregation of duties", "four-eyes principle"]
   related: [need-to-know, least-privilege, code-review]
   art:
     kind: flow
@@ -646,6 +677,7 @@ words:
   scenario: The policy says every production change is reviewed. The auditor asks for proof, and the team pulls approvals for a sample of 25 deploys from the last six months.
   long: Keep the actual proof that we followed our own rules, such as review approvals and access logs, so we can show an auditor it happened, not just that we wrote it down.
   prompt: '"Collect audit evidence automatically: export each deploy with its approver and timestamp to the evidence bucket monthly."'
+  catch: "Collecting it afterward takes weeks. Let the systems save it as they go."
   related: [audit-log, compliance-vs-security, policy-as-code]
   art:
     kind: flow
@@ -669,6 +701,7 @@ words:
   scenario: Instead of a wiki page saying "storage buckets must not be public", a check in the pipeline reads every config and fails the build if one is.
   long: Turn our written rules into automated checks that run on every change and block anything that breaks them, so we don't rely on people reading the wiki.
   prompt: '"Add policy as code: a CI check that rejects any infrastructure change with a public bucket or unencrypted volume."'
+  catch: "It checks what can be measured. Whether something is wise still needs a person."
   related: [infrastructure-as-code, audit-evidence, continuous-integration]
   art:
     kind: flow
@@ -713,6 +746,8 @@ words:
   long: Encrypt each person's data with its own key; when you need to delete it everywhere, throw the key away instead of hunting down every copy.
   prompt: '"Use crypto-shredding for erasure: per-user data keys, and deletion destroys the key so backups are unreadable."'
   contrast: "<b>vs soft delete:</b> soft delete only hides the row and the data is still there. Crypto-shredding leaves the bytes in place but makes them permanently unreadable."
+  catch: "It only works if nobody has a copy of the key, or of the data without the lock."
+  aka: ["cryptographic erasure"]
   related: [right-to-erasure, soft-delete, key-rotation]
   art:
     kind: scene
@@ -737,6 +772,8 @@ words:
   scenario: Chat logs normally auto-delete after 90 days, but a dispute is underway, so the involved accounts' logs must be kept until the hold is lifted.
   long: When there's a legal case, freeze the relevant data so the automatic cleanup jobs skip it, even if it's past the normal delete date, until legal says it's fine.
   prompt: '"Support legal hold: a flag on the account that makes the retention job skip its records until the hold is released."'
+  catch: "Forgetting to lift it means that data stays forever."
+  aka: ["litigation hold"]
   related: [data-retention-policy, right-to-erasure, audit-log]
   art:
     kind: timeline
@@ -753,6 +790,7 @@ words:
   scenario: To answer a deletion request, nobody knows whether emails also sit in the CRM (customer relationship management) export or the old analytics bucket. A data map would have said.
   long: Keep a living catalog of every place personal data is stored or sent, with what fields, for what reason, which vendors, and the retention period.
   prompt: '"Build a data inventory from the schemas: each store, its personal fields, purpose, owner, and retention."'
+  catch: "It is out of date the day after, unless it is part of adding something new."
   related: [personal-data, data-lineage, lawful-basis]
   art:
     kind: scene
@@ -781,6 +819,8 @@ words:
   long: Before building something that touches personal data, sit down and write out what data, why, what could hurt the people involved, and what we'll change to make it safer.
   prompt: '"Draft a privacy impact assessment for the contact-sync feature: data used, risks to users, and mitigations."'
   contrast: "<b>vs threat model:</b> a threat model asks how attackers could hurt the system. A privacy impact assessment asks how the system itself, even working as designed, could hurt the people whose data it uses."
+  catch: "Done the week before launch, it is only paper, because nothing can change anymore."
+  aka: ["data protection impact assessment", "DPIA"]
   related: [privacy-by-design, threat-model, data-minimization]
   art:
     kind: scene
@@ -801,6 +841,7 @@ words:
   prompt: '"List the license of every dependency and flag the copyleft ones; the rest should be permissive, because we ship a closed desktop app."'
   choose: '<b>Permissive</b> when you want as many people as possible to use your code, closed products included. <b>Copyleft</b> when you want shared versions to stay open.'
   contrast: "How far copyleft reaches differs per license: some cover the changed files only, some the whole program, some also use over a network."
+  catch: "\"Sharing\" means different things in different licenses, so ask a lawyer when it matters."
   related: [transitive-dependency, fork, supply-chain-attack]
   source: Open Source Initiative, "Permissive and Copyleft Are Not Antonyms" (2017), which prefers the word "reciprocal" for copyleft. General information, not legal advice.
   alt: The same library inside two apps. On the left the app is closed and keeps the notice. On the right the app carries the same open license as the library
@@ -837,6 +878,8 @@ words:
   long: Keep a permanent record of important actions (who, what, when, from where) that can't be edited, so we can investigate later.
   prompt: '"Write an audit log entry for every role change: actor, target, old and new role, timestamp."'
   contrast: "<b>vs application logs:</b> app logs are for debugging and get rotated away; an audit log is a durable record of user and admin actions, kept for compliance."
+  details: ["<b>Who may read it, and how long you keep it,</b> because it is about people too."]
+  aka: ["audit trail"]
   related: [append-only-log, structured-logging]
   art:
     kind: scene
