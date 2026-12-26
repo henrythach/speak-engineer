@@ -52,7 +52,7 @@ words:
 - id: abstract-factory
   term: abstract factory
   def: An object that creates a whole family of related objects that are meant to be used together.
-  scenario: The app has a light and a dark theme. Every button, menu and dialog must come from the same theme; mixing a light button into a dark menu is a bug.
+  scenario: The app has a light and a dark theme. Every button, menu, and dialog must come from the same theme; mixing a light button into a dark menu is a bug.
   long: Have one object per theme that makes all of its pieces, so the rest of the code asks it for a button or a menu and always gets matching ones.
   prompt: '"Add an abstract factory per theme so components never mix light and dark parts."'
   contrast: "<b>vs factory method:</b> one creation method for one product. The abstract factory groups several creation methods so the whole set stays consistent."
@@ -127,7 +127,7 @@ words:
 - id: prototype-pattern
   term: prototype
   def: Create new objects by copying an existing, pre-configured one and then tweaking the copy.
-  scenario: A level editor has a fully set-up "goblin" with stats, sprite and AI. Placing a new enemy duplicates it and changes only its position.
+  scenario: A level editor has a fully set-up "goblin" with stats, sprite, and AI. Placing a new enemy duplicates it and changes only its position.
   long: Instead of building each new object from scratch, keep a ready-made example and make a copy of it, then change only what differs.
   prompt: '"Spawn enemies by cloning a prototype instead of re-reading the config each time."'
   related: [builder-pattern, flyweight-pattern]
@@ -174,7 +174,7 @@ words:
 - id: facade-pattern
   term: facade
   def: One simple front door that hides a tangle of subsystems behind a few easy calls.
-  scenario: Placing an order touches cart, stock, payment and email. Callers just want to call checkout(cart) and not know about the other four.
+  scenario: Placing an order touches cart, stock, payment, and email. Callers just want to call checkout(cart) and not know about the other four.
   long: Put one simple function or class in front of all these parts that does the common job, so callers don't have to coordinate them themselves.
   prompt: '"Add a facade with a single checkout() so the controllers stop calling five services directly."'
   contrast: "<b>vs adapter:</b> a facade simplifies many things into one easy interface. An adapter makes one thing fit an interface that already exists."
@@ -358,7 +358,7 @@ words:
 - id: observer-pattern
   term: observer
   def: An object keeps a list of listeners and notifies each one directly when it changes.
-  scenario: When the price changes, the chart, the alert badge and the log each need to update, but the price object shouldn't know what any of them do.
+  scenario: When the price changes, the chart, the alert badge, and the log each need to update, but the price object shouldn't know what any of them do.
   long: Let other parts register themselves with this object, and whenever it changes, call each registered function so they can react.
   prompt: '"Use an observer here: components subscribe to the cart and re-render on change."'
   contrast: "<b>vs pub/sub:</b> in observer, the subject holds its listeners and calls them itself. In pub/sub, a broker sits in between, so publishers and subscribers never know each other."
@@ -383,7 +383,7 @@ words:
 - id: publish-subscribe
   term: publish/subscribe (pub/sub)
   def: Senders publish messages to a named topic and receivers subscribe to topics, with a broker in between so neither knows the other.
-  scenario: When an order is placed, the invoicing, email and analytics services all need to hear about it. The order service shouldn't have to call each one or even know they exist.
+  scenario: When an order is placed, the invoicing, email, and analytics services all need to hear about it. The order service shouldn't have to call each one or even know they exist.
   long: The sender just announces "order placed" to a channel, and any service that's interested listens on that channel; new listeners can join without changing the sender.
   prompt: '"Publish an order.placed event and let invoicing and email subscribe, instead of calling them directly."'
   contrast: "<b>vs observer:</b> observer is in-process and the subject calls its listeners itself. Pub/sub decouples through a topic or broker, often across services."
@@ -409,8 +409,8 @@ words:
 
 - id: command-pattern
   term: command
-  def: Wrap a request as an object (what to do, with what), so it can be queued, logged, retried or undone.
-  scenario: Every edit in the text editor (type, bold, delete) should be undoable, replayable in a macro and shown in a history list.
+  def: Wrap a request as an object (what to do, with what), so it can be queued, logged, retried, or undone.
+  scenario: Every edit in the text editor (type, bold, delete) should be undoable, replayable in a macro, and shown in a history list.
   long: Turn each action into a little object that knows how to do itself and how to undo itself, then keep those objects in a list.
   prompt: '"Model editor actions as commands with execute() and undo(), and keep them on a history stack."'
   related: [memento-pattern, undo-window, event-sourcing]
@@ -435,8 +435,8 @@ words:
 - id: iterator-pattern
   term: iterator
   def: An object that walks through a collection one item at a time with next(), hiding how the collection is stored.
-  scenario: Callers want to loop over results the same way whether they live in an array, a tree or pages fetched from a server.
-  long: Give the caller something they can keep asking for "the next one" until it's done, without them knowing whether it's a list, a tree or paged data.
+  scenario: Callers want to loop over results the same way whether they live in an array, a tree, or pages fetched from a server.
+  long: Give the caller something they can keep asking for "the next one" until it's done, without them knowing whether it's a list, a tree, or paged data.
   prompt: '"Expose the paged API as an iterator so callers just loop and pages load as needed."'
   related: [composite-pattern, lazy-evaluation, cursor-pagination]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -454,8 +454,8 @@ words:
 - id: state-pattern
   term: state pattern
   def: An object delegates its behaviour to a separate state object, and swaps that object when its state changes.
-  scenario: An order's cancel(), pay() and ship() each have a growing switch on status. Every new status touches every method.
-  long: Make each status its own class that knows how to handle pay, ship and cancel, and have the order hand each call to whichever status object it currently has.
+  scenario: An order's cancel(), pay(), and ship() each have a growing switch on status. Every new status touches every method.
+  long: Make each status its own class that knows how to handle pay, ship, and cancel, and have the order hand each call to whichever status object it currently has.
   prompt: '"Replace the status switch in Order with the state pattern: one class per status."'
   contrast: "<b>vs strategy:</b> both swap an object behind an interface. In the state pattern the object changes its own state object as it moves along; with strategy, the caller chooses."
   related: [state-machine, strategy-pattern]
@@ -533,7 +533,7 @@ words:
 - id: mediator-pattern
   term: mediator
   def: A central object that coordinates how a group of components talk, so they don't reference each other directly.
-  scenario: In a booking form, the date picker, guest count, room list and price box all update each other. Every widget knows every other widget and the wiring is a mess.
+  scenario: In a booking form, the date picker, guest count, room list, and price box all update each other. Every widget knows every other widget and the wiring is a mess.
   long: Have the widgets only talk to one coordinator that decides who needs to update, instead of each widget calling all the others.
   prompt: '"Introduce a mediator for the booking form so widgets only talk to it, not to each other."'
   contrast: "<b>vs observer:</b> observer is one-to-many broadcast. A mediator is many-to-many coordination with the rules living in one place."
@@ -577,7 +577,7 @@ words:
 - id: visitor-pattern
   term: visitor
   def: Put a new operation over a fixed set of node types into its own object, which visits each node and runs the right code for its type.
-  scenario: A syntax tree has Number, Add and Call nodes. You keep adding operations (print, type-check, optimize), and each one means editing every node class.
+  scenario: A syntax tree has Number, Add, and Call nodes. You keep adding operations (print, type-check, optimize), and each one means editing every node class.
   long: Keep the node classes as they are and write each new operation as a separate object with one method per node type, then walk the tree with it.
   prompt: '"Write the type checker as a visitor over the abstract syntax tree (AST) so the node classes stay untouched."'
   contrast: "<b>Trade-off:</b> visitors make new operations cheap and new node types expensive (every visitor must learn the new type). Plain methods on nodes are the reverse."
@@ -676,9 +676,9 @@ words:
 - id: unit-of-work
   term: unit of work
   def: An object that tracks every change made during one business operation and writes them all at once, in one transaction.
-  scenario: Placing an order updates stock, creates the order and adds a loyalty point. Each saves on its own, so a crash halfway leaves half an order.
+  scenario: Placing an order updates stock, creates the order, and adds a loyalty point. Each saves on its own, so a crash halfway leaves half an order.
   long: Collect all the inserts and updates for this operation in memory, and only at the end write them together so they either all happen or none do.
-  prompt: '"Wrap the checkout in a unit of work so stock, order and points commit together or not at all."'
+  prompt: '"Wrap the checkout in a unit of work so stock, order, and points commit together or not at all."'
   contrast: "<b>vs repository:</b> a repository is where you get and add objects. The unit of work decides <i>when</i> all the pending changes are written."
   related: [repository-pattern, transaction, batching]
   source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002.
@@ -694,7 +694,7 @@ words:
 - id: middleware-pipeline
   term: middleware pipeline
   def: A chain of small functions that each get the request, do one job (log, auth, parse), and call the next one.
-  scenario: Every route repeats the same lines to log the request, check the token and parse JSON before doing its real work.
+  scenario: Every route repeats the same lines to log the request, check the token, and parse JSON before doing its real work.
   long: Put each cross-cutting step in its own function that runs before the handler, in order, where each one can stop the request or pass it along.
   prompt: '"Move the auth check into middleware that runs before every /api route."'
   contrast: "<b>vs chain of responsibility:</b> in a classic chain one handler takes the request and stops. In a middleware pipeline every step usually runs, wrapping the next."
@@ -722,7 +722,7 @@ words:
 - id: specification-pattern
   term: specification
   def: A business rule wrapped in an object with isSatisfiedBy(x), which can be combined with and/or/not and reused.
-  scenario: "\"Active customer with an overdue invoice\" is checked in the UI, in a nightly job and in a database query, and the three copies have drifted apart."
+  scenario: "\"Active customer with an overdue invoice\" is checked in the UI, in a nightly job, and in a database query, and the three copies have drifted apart."
   long: Write each business rule once as its own small object that answers yes or no, combine them like building blocks, and use the same rule everywhere.
   prompt: '"Turn the eligibility rules into specifications and reuse them for both validation and the query filter."'
   related: [repository-pattern, single-source-of-truth]
@@ -751,7 +751,7 @@ words:
 - id: registry-pattern
   term: registry
   def: A well-known lookup table where implementations register under a key and others fetch them by that key.
-  scenario: Each export format registers itself under "csv", "pdf" or "xlsx", and the export button just looks up whichever format the user picked.
+  scenario: Each export format registers itself under "csv", "pdf", or "xlsx", and the export button just looks up whichever format the user picked.
   long: Keep a central map from names to handlers that things add themselves to, so code can find the right one by name instead of a growing switch statement.
   prompt: '"Replace the format switch with a registry: exporters register by key, the endpoint looks them up."'
   related: [plugin-architecture, factory-method, service-locator]

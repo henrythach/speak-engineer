@@ -53,7 +53,7 @@
   const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
     const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = [];
-    body.classList.remove("asked"); list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry” or “review”.</p>`);
+    body.classList.remove("asked"); list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
     body.classList.toggle("searching", !!q);
     watch(list); index(); mark(); spy();
   };

@@ -4,7 +4,7 @@ words:
 - id: cohesion
   term: cohesion
   def: How closely the things inside one module belong together and serve one purpose.
-  scenario: A file called utils holds date formatting, PDF export, tax rules and login checks. Every change touches it, and nobody can say what it is for.
+  scenario: A file called utils holds date formatting, PDF export, tax rules, and login checks. Every change touches it, and nobody can say what it is for.
   long: Keep code that works on the same thing in the same place, and move unrelated stuff out, so each module has one clear job.
   prompt: '"This module has low cohesion. Split the tax rules out of utils into their own module."'
   contrast: "<b>vs coupling:</b> cohesion is about how well the inside of one module hangs together (want high). Coupling is about how much modules depend on each other (want low)."
@@ -35,7 +35,7 @@ words:
 - id: coupling
   term: coupling
   def: How much one module depends on the details of another, so that changing one forces changes in the other.
-  scenario: Renaming a column in the orders table breaks the email templates, the reports and the mobile app, because they all read that table directly.
+  scenario: Renaming a column in the orders table breaks the email templates, the reports, and the mobile app, because they all read that table directly.
   long: These parts know too much about each other's insides, so you can't change one without breaking the others; make them talk through a small, stable connection.
   prompt: '"Reduce coupling: the email service should get an Order object, not query the orders table."'
   contrast: "<b>vs cohesion:</b> coupling is between modules (keep it loose). Cohesion is within a module (keep it high). Good design: high cohesion, low coupling."
@@ -71,13 +71,13 @@ words:
 
 - id: separation-of-concerns
   term: separation of concerns
-  def: Splitting a program so each part deals with one kind of problem, such as display, business rules or storage.
-  scenario: A button click handler builds SQL, checks discount rules and sets CSS classes, all in one 200-line function.
-  long: Keep the screen code, the rules about the business and the database code in separate places, so each can change without dragging the others along.
+  def: Splitting a program so each part deals with one kind of problem, such as display, business rules, or storage.
+  scenario: A button click handler builds SQL, checks discount rules, and sets CSS classes, all in one 200-line function.
+  long: Keep the screen code, the rules about the business, and the database code in separate places, so each can change without dragging the others along.
   prompt: '"Separate concerns: the component renders, a service applies the discount rules, a repository talks to the database."'
   source: Edsger W. Dijkstra, "On the role of scientific thought" (1974)
   related: [single-responsibility-principle, cohesion, component]
-  alt: Three stacked layers, UI, rules and data, with requests flowing down through them
+  alt: Three stacked layers, UI, rules, and data, with requests flowing down through them
   art:
     kind: flow
     h: 180
@@ -93,9 +93,9 @@ words:
 - id: single-responsibility-principle
   term: single responsibility principle (SRP)
   def: A module should have one reason to change, meaning it answers to one group of people or one concern.
-  scenario: The finance team asks for a new tax column, legal asks for new footer text and ops asks to email it instead of saving it. All three edits land in the same Report class.
+  scenario: The finance team asks for a new tax column, legal asks for new footer text, and ops asks to email it instead of saving it. All three edits land in the same Report class.
   long: This class gets changed for lots of unrelated reasons by different people; break it up so each piece only changes for one kind of reason.
-  prompt: '"Apply SRP: split Report into a calculator, a formatter and a sender."'
+  prompt: '"Apply SRP: split Report into a calculator, a formatter, and a sender."'
   source: Robert C. Martin, the "S" in SOLID (early 2000s)
   related: [cohesion, separation-of-concerns, interface-segregation]
   alt: Three people all pulling on one Report box, versus three boxes with one person each
@@ -163,7 +163,7 @@ words:
   source: David Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (1972)
   contrast: "<b>vs encapsulation:</b> encapsulation is a language mechanism (private fields). Information hiding is the design choice of what to keep secret, and it works even without private fields."
   related: [encapsulation, deep-module, leaky-abstraction]
-  alt: An iceberg; callers see get and put above the waterline, the format, retries and cache sit hidden below
+  alt: An iceberg; callers see get and put above the waterline, the format, retries, and cache sit hidden below
   art:
     kind: scene
     h: 180
@@ -203,7 +203,7 @@ words:
 - id: deep-module
   term: deep module
   def: A module with a small, simple interface that hides a lot of useful work behind it.
-  scenario: A file API offers just open, read, write and close, yet handles caching, permissions and disk layout. A different module wraps one line of code in three classes and five methods.
+  scenario: A file API offers just open, read, write, and close, yet handles caching, permissions, and disk layout. A different module wraps one line of code in three classes and five methods.
   long: Give it a small, easy interface that does a lot of work for the caller, rather than many thin layers that each expose almost as much as they hide.
   prompt: '"Make this a deep module: one export(report, format) call instead of six setup methods."'
   source: John Ousterhout, A Philosophy of Software Design (2018)
@@ -234,9 +234,9 @@ words:
 - id: interface-segregation
   term: interface segregation
   def: Split a big interface into small ones, so no client has to depend on methods it doesn't use.
-  scenario: A simple printer class must implement scan(), fax() and staple(), throwing "not supported" from each, because the one Machine interface demands all four.
+  scenario: A simple printer class must implement scan(), fax(), and staple(), throwing "not supported" from each, because the one Machine interface demands all four.
   long: Break this huge interface into smaller ones by role, so each class only promises what it actually does and each caller only sees what it needs.
-  prompt: '"Segregate the Machine interface into Printable, Scannable and Faxable."'
+  prompt: '"Segregate the Machine interface into Printable, Scannable, and Faxable."'
   source: Robert C. Martin, the "I" in SOLID
   related: [single-responsibility-principle, api-surface-area, liskov-substitution]
   alt: One fat interface forcing a printer to stub methods, versus small role interfaces
@@ -319,8 +319,8 @@ words:
 - id: pure-function
   term: pure function
   def: A function whose result depends only on its inputs and that changes nothing outside itself.
-  scenario: calculateTotal(items, taxRate) gives the same answer every time for the same items, reads no globals and writes nothing, so it can be tested with one line.
-  long: Make this function take everything it needs as arguments and just return a result, without touching the database, globals, clock or anything else.
+  scenario: calculateTotal(items, taxRate) gives the same answer every time for the same items, reads no globals, and writes nothing, so it can be tested with one line.
+  long: Make this function take everything it needs as arguments and just return a result, without touching the database, globals, clock, or anything else.
   prompt: '"Make the price calculation a pure function and move the database write to the caller."'
   contrast: "<b>vs idempotent:</b> a pure function has no side effects at all. An idempotent operation may have effects, but repeating it doesn't add more."
   related: [side-effect, determinism, memoization]
@@ -345,12 +345,12 @@ words:
 
 - id: side-effect
   term: side effect
-  def: Anything a function does besides returning a value, like writing to a database, changing a global, logging or sending email.
+  def: Anything a function does besides returning a value, like writing to a database, changing a global, logging, or sending email.
   scenario: Calling getUser() also updates a last-seen timestamp and fires an analytics event, so a harmless-looking read changes data.
   long: This function does more than give back an answer; it also changes something out in the world, which callers can't see from its name or signature.
   prompt: '"getUser() has a hidden side effect. Move the last-seen update into its own markSeen() call."'
   related: [pure-function, command-query-separation, idempotence]
-  alt: A function returns its value, while red arrows fly out to a database, a log and an email
+  alt: A function returns its value, while red arrows fly out to a database, a log, and an email
   art:
     kind: flow
     h: 180
@@ -519,13 +519,13 @@ words:
 - id: yagni
   term: YAGNI (you aren't gonna need it)
   def: Don't build a feature or a flexibility until there is a real, present need for it.
-  scenario: The task is "export to CSV". The pull request also adds a plugin system for PDF, XML and future formats that nobody has asked for.
+  scenario: The task is "export to CSV". The pull request also adds a plugin system for PDF, XML, and future formats that nobody has asked for.
   long: Only build what's needed right now; skip the hooks and options for imagined future cases, since they cost time and usually guess wrong.
   prompt: '"YAGNI: just the CSV export, no format plugin system."'
   source: Extreme Programming, Ron Jeffries and Kent Beck (late 1990s)
   contrast: "<b>vs KISS:</b> YAGNI says don't build it yet. KISS says whatever you do build, build it the simple way."
   related: [kiss, premature-optimization, rule-of-three]
-  alt: CSV export built and checked; PDF, XML and plugin boxes fade away crossed out
+  alt: CSV export built and checked; PDF, XML, and plugin boxes fade away crossed out
   art:
     kind: scene
     h: 170
@@ -544,8 +544,8 @@ words:
 - id: kiss
   term: KISS (keep it simple)
   def: Prefer the simplest design that solves the problem; complexity has to earn its place.
-  scenario: To store three settings, the draft adds a config service, a cache layer and an event bus, when a plain file read once at startup would do.
-  long: Do this the most straightforward way that works; don't add layers, patterns or abstractions unless there's a concrete reason.
+  scenario: To store three settings, the draft adds a config service, a cache layer, and an event bus, when a plain file read once at startup would do.
+  long: Do this the most straightforward way that works; don't add layers, patterns, or abstractions unless there's a concrete reason.
   prompt: '"Keep it simple: a plain function and a dictionary, no framework."'
   source: "Usually attributed to engineer Kelly Johnson (1960s)"
   related: [yagni, deep-module, orthogonality]
@@ -636,10 +636,10 @@ words:
   scenario: The class tree has Bird, FlyingBird, SwimmingBird and now needs FlyingSwimmingBird, and every new ability doubles the number of classes.
   long: Instead of a deep chain of subclasses, give the object separate parts it holds and delegates to, so abilities can be mixed and swapped.
   prompt: '"Prefer composition: give Duck a Flyer and a Swimmer instead of inheriting from FlyingSwimmingBird."'
-  source: Gamma, Helm, Johnson and Vlissides, Design Patterns (1994)
+  source: Gamma, Helm, Johnson, and Vlissides, Design Patterns (1994)
   contrast: "<b>vs composition over configuration:</b> that is a component-API idea (let callers assemble pieces instead of passing many options). This one is about objects holding parts instead of subclassing."
   related: [liskov-substitution, composition-over-configuration, open-closed-principle]
-  alt: A growing inheritance tree versus a Duck that holds swappable Fly, Swim and Quack parts
+  alt: A growing inheritance tree versus a Duck that holds swappable Fly, Swim, and Quack parts
   art:
     kind: split
     title_tones: [red, accent]
@@ -699,7 +699,7 @@ words:
   prompt: '"Make the exporter open-closed: each format registers a Formatter, no switch on format names."'
   source: Bertrand Meyer (1988); the "O" in SOLID
   related: [dependency-inversion, composition-over-inheritance, escape-hatch]
-  alt: An unchanged exporter core with CSV, PDF and a new XML plugin snapping in below
+  alt: An unchanged exporter core with CSV, PDF, and a new XML plugin snapping in below
   art:
     kind: flow
     h: 170
@@ -746,7 +746,7 @@ words:
 - id: tell-dont-ask
   term: tell, don't ask
   def: Tell an object to do something with its own data, instead of pulling the data out, deciding, and pushing results back.
-  scenario: Code reads account.balance, checks it against the amount, subtracts and writes account.balance back, and the same check is copied in five places.
+  scenario: Code reads account.balance, checks it against the amount, subtracts, and writes account.balance back, and the same check is copied in five places.
   long: Instead of getting the values out of this object and doing the logic yourself, call one method on it and let it handle its own rules.
   prompt: '"Tell, don''t ask: replace the balance check-and-set with account.withdraw(amount)."'
   source: Alec Sharp, Smalltalk by Example (1997); popularized by Andy Hunt and Dave Thomas
@@ -811,11 +811,11 @@ words:
   term: intention-revealing name
   def: A name that tells the reader what a thing is for, so they don't need a comment or the implementation to understand it.
   scenario: A variable is called d and a function process(list1). You have to read 40 lines to learn they mean daysSinceLastLogin and sendOverdueReminders.
-  long: Rename these so the names say what they mean and why they exist, not single letters or vague words like data, temp or process.
+  long: Rename these so the names say what they mean and why they exist, not single letters or vague words like data, temp, or process.
   prompt: '"Use intention-revealing names: rename d to daysSinceLastLogin and process() to sendOverdueReminders()."'
   source: Robert C. Martin, Clean Code (2008)
   related: [boolean-trap, principle-of-least-surprise, consistent-terminology]
-  alt: Vague names d, list1 and process() beside clear names
+  alt: Vague names d, list1, and process() beside clear names
   art:
     kind: split
     title_tones: [red, accent]
@@ -837,9 +837,9 @@ words:
 
 - id: api-surface-area
   term: API surface area
-  def: Everything a module exposes to outsiders, such as public functions, options, fields and error types, that you must keep working once people rely on it.
+  def: Everything a module exposes to outsiders, such as public functions, options, fields, and error types, that you must keep working once people rely on it.
   scenario: A library exports 40 helper functions "in case they're useful". Two years later none can be changed, because someone somewhere imports each one.
-  long: Keep the number of public functions, options and types small, since every exposed thing is a promise we have to keep and test forever.
+  long: Keep the number of public functions, options, and types small, since every exposed thing is a promise we have to keep and test forever.
   prompt: '"Shrink the API surface area: export only createClient and the Client type; make the rest internal."'
   contrast: "<b>vs attack surface:</b> API surface is what you've promised to keep working. Attack surface is what an attacker can reach. Shrinking one often shrinks the other."
   related: [deep-module, breaking-change, attack-surface]
@@ -923,7 +923,7 @@ words:
 - id: robustness-principle
   term: robustness principle (Postel's law)
   def: "Be conservative in what you send and liberal in what you accept: tolerate odd input, but produce strictly correct output."
-  scenario: A config reader accepts "Yes", "yes " and "TRUE" as true, but always writes the file back as true.
+  scenario: A config reader accepts "Yes", "yes ", and "TRUE" as true, but always writes the file back as true.
   long: Accept slightly messy input that we can safely understand, but always send out clean, exact output that follows the spec.
   prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180, the CSV standard."'
   source: Jon Postel, RFC 761 (1980)
@@ -987,7 +987,7 @@ words:
   prompt: '"Think Hyrum''s law: which undocumented behavior of this endpoint, like sort order or error text, could callers rely on?"'
   related: [breaking-change, api-surface-area, backward-compatibility, information-hiding]
   source: Observation by Hyrum Wright, named and popularized by Titus Winters
-  alt: An API promises only a list of users, but callers also rely on its sort order, its speed and a typo
+  alt: An API promises only a list of users, but callers also rely on its sort order, its speed, and a typo
   art:
     kind: scene
     h: 206

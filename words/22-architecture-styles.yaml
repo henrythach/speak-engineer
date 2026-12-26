@@ -3,8 +3,8 @@ words:
 
 - id: monolith
   term: monolith
-  def: An application built, deployed and run as one single unit, with all its features in one codebase and one process.
-  scenario: The shop's catalog, checkout, billing and admin screens all live in one repository, ship together in one deploy, and run as one server process.
+  def: An application built, deployed, and run as one single unit, with all its features in one codebase and one process.
+  scenario: The shop's catalog, checkout, billing, and admin screens all live in one repository, ship together in one deploy, and run as one server process.
   long: Everything is in one app that we build and deploy as a single piece, rather than split into separately running services.
   prompt: '"Keep this as a monolith for now; add the reports feature as a new folder, not a new service."'
   contrast: "<b>vs microservices:</b> a monolith is one deployable unit; microservices are many small ones that talk over the network. Neither is a defect on its own."
@@ -54,7 +54,7 @@ words:
 
 - id: microservices
   term: microservices
-  def: An architecture where the system is split into small services that each own their data, deploy on their own and talk over the network.
+  def: An architecture where the system is split into small services that each own their data, deploy on their own, and talk over the network.
   scenario: The orders team ships its service three times a day without waiting for the payments team. Each service has its own database, and they call each other over HTTP and queues.
   long: Many small, separately deployed services, each owning one business area and its own data, instead of one big app.
   prompt: '"If we go microservices, give inventory its own database; no other service reads its tables directly."'
@@ -164,7 +164,7 @@ words:
 - id: domain-driven-design
   term: domain-driven design (DDD)
   def: An approach that shapes the software's structure and names around a model of the business, worked out together with domain experts.
-  scenario: Before writing the claims system, developers sit with claims adjusters, agree on what "claim", "reserve" and "settlement" mean, and make the classes and modules match that model.
+  scenario: Before writing the claims system, developers sit with claims adjusters, agree on what "claim", "reserve", and "settlement" mean, and make the classes and modules match that model.
   long: Model the code on how the business actually works and talks, built together with the people who know the business, and split it along the business's own seams.
   prompt: '"Apply domain-driven design here: name the modules after the lending domain concepts the underwriters use, not after database tables."'
   related: [bounded-context, ubiquitous-language, aggregate]
@@ -186,9 +186,9 @@ words:
 
 - id: ubiquitous-language
   term: ubiquitous language
-  def: One shared vocabulary that the business experts and the developers use everywhere, in conversation, docs and the code itself.
-  scenario: Underwriters say "policy", the tickets say "contract" and the code says InsRecord2. A team agrees to call it Policy in meetings, specs and class names alike.
-  long: Use exactly the same words the business uses, in every meeting, document, class and table, so nothing gets lost in translation.
+  def: One shared vocabulary that the business experts and the developers use everywhere, in conversation, docs, and the code itself.
+  scenario: Underwriters say "policy", the tickets say "contract", and the code says InsRecord2. A team agrees to call it Policy in meetings, specs, and class names alike.
+  long: Use exactly the same words the business uses, in every meeting, document, class, and table, so nothing gets lost in translation.
   prompt: '"Rename CustRec to Member everywhere, to match our ubiquitous language; update tests and docs too."'
   related: [domain-driven-design, bounded-context, consistent-terminology]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
@@ -241,7 +241,7 @@ words:
 
 - id: layered-architecture
   term: layered architecture
-  def: An architecture that stacks code in horizontal layers, such as UI, business logic and data access, where each layer only calls the one below it.
+  def: An architecture that stacks code in horizontal layers, such as UI, business logic, and data access, where each layer only calls the one below it.
   scenario: The screen code calls the order service, the order service calls the order repository, and only the repository talks to the database.
   long: Split the code into stacked tiers by technical role, and only let each tier talk to the tier directly underneath it.
   prompt: '"Keep the layered architecture: the controller must not run SQL; move this query into the repository layer."'
@@ -265,7 +265,7 @@ words:
 
 - id: hexagonal-architecture
   term: hexagonal architecture (ports and adapters)
-  def: An architecture where the business core defines ports (interfaces), and adapters plug the outside world, like HTTP, databases or email, into those ports.
+  def: An architecture where the business core defines ports (interfaces), and adapters plug the outside world, like HTTP, databases, or email, into those ports.
   scenario: The pricing core declares "I need something that saves quotes". A Postgres adapter implements that in production; an in-memory adapter implements it in tests. The core never imports either.
   long: Keep the business logic in the middle with no knowledge of web or database code; it declares the interfaces it needs, and swappable plug-ins on the outside connect real technology to them.
   prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK (software development kit) in an adapter we can swap for a fake in tests."'
@@ -320,7 +320,7 @@ words:
 - id: event-driven-architecture
   term: event-driven architecture
   def: An architecture where components announce facts ("order placed") as events, and other components react to them without the sender knowing who listens.
-  scenario: Checkout publishes OrderPlaced and moves on. Email, analytics and warehouse each pick the event up on their own; adding a loyalty-points service later needs no change to checkout.
+  scenario: Checkout publishes OrderPlaced and moves on. Email, analytics, and warehouse each pick the event up on their own; adding a loyalty-points service later needs no change to checkout.
   long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts in their own time.
   prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and stock updates become subscribers instead of direct calls."'
   related: [message-broker, services-choreography, event-sourcing]
@@ -346,7 +346,7 @@ words:
 
 - id: message-broker
   term: message broker
-  def: A middleman server that accepts messages from producers, stores them and delivers them to consumers, so the two sides never talk directly.
+  def: A middleman server that accepts messages from producers, stores them, and delivers them to consumers, so the two sides never talk directly.
   scenario: The web app drops "resize this image" jobs into a middleman. Image workers pull jobs when they are free; if all workers are down, the jobs wait there safely.
   long: Put a separate server in between that holds and routes messages, so senders and receivers don't need to be up at the same time or know each other's address.
   prompt: '"Put a message broker between upload and thumbnail generation so uploads still succeed when the workers are down."'
@@ -399,7 +399,7 @@ words:
 - id: event-stream
   term: event stream
   def: An ordered record of things that happened, which is kept so that many programs can each read it at their own pace, and go back to re-read it.
-  scenario: Billing, search and analytics all need to know about every order. Next month a new fraud check joins, and it wants to go through the orders of the last 30 days first.
+  scenario: Billing, search, and analytics all need to know about every order. Next month a new fraud check joins, and it wants to go through the orders of the last 30 days first.
   long: Write down everything that happens, in order, and keep it. Any program can read along from its own place in the list, or start again from last week.
   prompt: '"Publish orders to an event stream and keep 30 days, so a new service can catch up."'
   choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
@@ -428,7 +428,7 @@ words:
   term: serverless
   def: A way of running code where the platform starts instances per request or event, scales them automatically down to zero, and bills only for use.
   scenario: A thumbnail function runs only when someone uploads a photo. Overnight nothing runs and nothing is billed; on launch day hundreds of copies start by themselves.
-  long: Write just the function and let the provider run, scale and stop it for us on demand, with no servers for us to manage or pay for while idle.
+  long: Write just the function and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
   prompt: '"Make the PDF export a serverless function; it runs a few times a day, so an always-on server is wasteful. Watch the cold start."'
   related: [cold-start, autoscaling, stateless-service]
   art:
@@ -500,9 +500,9 @@ words:
 
 - id: sidecar
   term: sidecar
-  def: A helper process deployed right next to each service instance that handles shared concerns like encryption (TLS), retries, logs or config for it.
+  def: A helper process deployed right next to each service instance that handles shared concerns like encryption (TLS), retries, logs, or config for it.
   scenario: Every service needs encrypted traffic and request metrics. Instead of adding that code to each one, a small proxy runs alongside every instance and does it for whatever app sits next to it.
-  long: Run a small companion process next to each app copy that takes care of networking, security or logging, so the app itself doesn't have to.
+  long: Run a small companion process next to each app copy that takes care of networking, security, or logging, so the app itself doesn't have to.
   prompt: '"Move the log shipping out of the app into a sidecar container that tails stdout."'
   related: [service-mesh, retry]
   art:
@@ -525,9 +525,9 @@ words:
 
 - id: service-mesh
   term: service mesh
-  def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security and telemetry.
-  scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
-  long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries and metrics come for free.
+  def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security, and telemetry.
+  scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries, and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
+  long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries, and metrics come for free.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
   related: [sidecar, distributed-tracing, retry]
   art:
@@ -654,7 +654,7 @@ words:
 - id: conways-law
   term: Conway's law
   def: The observation that a system's structure ends up mirroring the communication structure of the organisation that builds it.
-  scenario: Three teams build a compiler and it ends up a three-pass compiler. A company with separate web, mobile and backend teams ends up with exactly three big components with awkward seams between them.
+  scenario: Three teams build a compiler and it ends up a three-pass compiler. A company with separate web, mobile, and backend teams ends up with exactly three big components with awkward seams between them.
   long: The way the teams are split and talk to each other is how the software will end up split, whether you plan it or not.
   prompt: '"Given Conway''s law, propose service boundaries that match the three teams, so no feature needs two teams to coordinate."'
   related: [service-boundary, bounded-context]
@@ -688,9 +688,9 @@ words:
 
 - id: architecture-decision-record
   term: architecture decision record (ADR)
-  def: A short document that records one significant technical decision, its context, the options considered and the consequences.
+  def: A short document that records one significant technical decision, its context, the options considered, and the consequences.
   scenario: A new engineer asks why the team uses a queue instead of direct calls. Instead of hunting through chat history, they open a one-page note from two years ago that explains the choice and its trade-offs.
-  long: Write a brief note for each big technical choice saying what we decided, why, what else we looked at and what it costs us, and keep these notes with the code.
+  long: Write a brief note for each big technical choice saying what we decided, why, what else we looked at, and what it costs us, and keep these notes with the code.
   prompt: '"Write an ADR for switching to Postgres: context, decision, alternatives considered, consequences, status proposed."'
   related: [one-way-vs-two-way-door, conways-law]
   source: Michael Nygard, "Documenting Architecture Decisions" (2011).
@@ -763,7 +763,7 @@ words:
   def: Coordinating a multi-step business process with one central coordinator that tells each service what to do and in what order.
   scenario: A signup workflow calls accounts, then billing, then email in order, tracks which steps finished, and runs undo steps if billing fails.
   long: Put one component in charge of the whole process; it calls each service step by step and knows the state of the flow.
-  prompt: '"Use orchestration for refunds: one workflow calls payments, inventory and email in order and records each step''s status."'
+  prompt: '"Use orchestration for refunds: one workflow calls payments, inventory, and email in order and records each step''s status."'
   related: [services-choreography, saga, compensating-action]
   art:
     kind: flow
@@ -846,7 +846,7 @@ words:
 - id: galls-law
   term: Gall's law
   def: A complex system that works has grown out of a simple system that worked; one designed complex from scratch doesn't work and can't be patched until it does.
-  scenario: The plan for the new notes app starts with sync, sharing, search and plugins all at once. Six months in, nothing runs end to end. The team starts over with an app that saves one note, and adds one thing at a time.
+  scenario: The plan for the new notes app starts with sync, sharing, search, and plugins all at once. Six months in, nothing runs end to end. The team starts over with an app that saves one note, and adds one thing at a time.
   long: Start with something small that really works and grow it step by step, because a big design built all in one go won't work and can't be fixed into working.
   prompt: '"Remember Gall''s law: ship the version that saves one note first, then add sync once that works."'
   related: [walking-skeleton, iterative-vs-incremental, minimum-viable-product, yagni]

@@ -65,7 +65,7 @@ words:
 
 - id: net-revenue-retention
   term: net revenue retention (NRR)
-  def: How much last year's customers pay you now, compared with what they paid then, counting upgrades, downgrades and those who left. Over 100% means you grow even without new customers.
+  def: How much last year's customers pay you now, compared with what they paid then, counting upgrades, downgrades, and those who left. Over 100% means you grow even without new customers.
   scenario: A year ago these customers paid 100,000. Some left and some cut back, but others bought more, and together they now pay 112,000.
   long: Take only the customers we already had a year ago and see whether they pay us more or less in total today.
   prompt: '"Calculate net revenue retention for customers who were active twelve months ago. Leave out anyone who joined since."'
@@ -138,7 +138,7 @@ words:
   def: What you earn and spend on one single unit, such as one customer or one order. If one loses money, selling more only loses it faster.
   scenario: Every delivery brings in 10 and costs 12. The plan is to make up for it by growing.
   long: Work out whether one single order makes money before we try to get a thousand times more of them.
-  prompt: '"Model the unit economics of one AI request: price, tokens, hosting and support. Where do we break even?"'
+  prompt: '"Model the unit economics of one AI request: price, tokens, hosting, and support. Where do we break even?"'
   contrast: "<b>vs economies of scale:</b> growth can lower the cost of each unit, and that can rescue a loss. Check that it really does before counting on it."
   related: [gross-margin, marginal-cost, customer-acquisition-cost, economies-of-scale]
   art:
@@ -170,7 +170,7 @@ words:
   scenario: Two products each bring in a million. One costs 200,000 to deliver and the other 700,000. They look the same on the sales chart and are nothing alike.
   long: Of every 100 we take in, how much is left after paying what it costs to make and deliver the thing?
   prompt: '"How does this AI feature change our gross margin? Include model calls and hosting per customer, but not our salaries."'
-  contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent and tax. A product can have a great gross margin in a company that loses money."
+  contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent, and tax. A product can have a great gross margin in a company that loses money."
   related: [unit-economics, top-line-vs-bottom-line, marginal-cost]
   art:
     kind: scene
@@ -190,7 +190,7 @@ words:
   def: The top line is all the money from sales. The bottom line is the profit left after every cost. The names come from where they sit on the income statement.
   scenario: 'Sales grew 30% and everyone cheers. The finance lead stays quiet, because costs grew 40% and there is less left than last year.'
   long: Say whether this brings in more sales or leaves us with more profit, because those aren't the same thing.
-  prompt: '"For each project on this list, say whether it helps the top line, the bottom line or neither, and give your reason in one sentence."'
+  prompt: '"For each project on this list, say whether it helps the top line, the bottom line, or neither, and give your reason in one sentence."'
   contrast: "<b>Top line:</b> grows when you sell more or charge more. <b>Bottom line:</b> also grows when you spend less, for example by halving the cloud bill."
   related: [gross-margin, cash-flow-vs-profit, vanity-metric]
   art:
@@ -207,7 +207,7 @@ words:
       - {p: text, x: 262, y: 72, label: "-300", tone: muted, size: 11, anchor: end}
       - {p: text, x: 80, y: 92, label: "Salaries", tone: muted, size: 11}
       - {p: text, x: 262, y: 92, label: "-500", tone: muted, size: 11, anchor: end}
-      - {p: text, x: 80, y: 112, label: "Rent, tax and the rest", tone: muted, size: 11}
+      - {p: text, x: 80, y: 112, label: "Rent, tax, and the rest", tone: muted, size: 11}
       - {p: text, x: 262, y: 112, label: "-120", tone: muted, size: 11, anchor: end}
       - {p: box, x: 68, y: 128, w: 204, h: 34, fill: green, stroke: green, anim: {preset: pulse}}
       - {p: text, x: 80, y: 150, label: "Profit", tone: ink, size: 13, weight: 700}
@@ -343,7 +343,7 @@ words:
   scenario: 'December brought in 100,000, so the slide says "1.2 million a year". December is also the month when everybody buys presents.'
   long: That yearly number is just one month times twelve, so check whether that month was a normal one.
   prompt: '"This slide quotes a run rate. Which month is it based on, and what does it look like using the last six months instead?"'
-  contrast: "<b>vs forecast:</b> a forecast takes in seasons, deals and trends. A run rate only multiplies."
+  contrast: "<b>vs forecast:</b> a forecast takes in seasons, deals, and trends. A run rate only multiplies."
   related: [recurring-revenue, budget-vs-forecast, sample-size]
   art:
     kind: scene
@@ -410,7 +410,7 @@ words:
 
 - id: fully-loaded-cost
   term: fully loaded cost
-  def: What a person really costs a company, counting pay plus taxes, benefits, equipment and office, not the salary alone.
+  def: What a person really costs a company, counting pay plus taxes, benefits, equipment, and office, not the salary alone.
   scenario: The business case says building it takes one engineer on 100,000 for a year. Finance corrects that to about 135,000.
   long: Use what an engineer costs us in total, not just what's on their payslip.
   prompt: '"Redo this build-or-buy estimate with a fully loaded cost per engineer. Use a placeholder rate I can change."'
@@ -434,7 +434,7 @@ words:
 
 - id: total-cost-of-ownership
   term: total cost of ownership (TCO)
-  def: Everything something costs over the years you use it, not only its price. Setup, running, support, training and finally replacing it all count.
+  def: Everything something costs over the years you use it, not only its price. Setup, running, support, training, and finally replacing it all count.
   scenario: The open-source tool is free. Then there's the server, the upgrades, and one engineer spending every Friday on it.
   long: Add up what it costs to run and look after for three years, not just what we pay to get it.
   prompt: '"Compare self-hosting with the paid service on total cost of ownership over three years, engineer hours included."'
@@ -464,7 +464,7 @@ words:
 - id: conversion-funnel
   term: conversion funnel
   def: The steps from first visit to paying customer, with the number of people left after each one.
-  scenario: A thousand people visit, 300 sign up, 40 finish setup and 30 pay. The team was about to redesign the payment page.
+  scenario: A thousand people visit, 300 sign up, 40 finish setup, and 30 pay. The team was about to redesign the payment page.
   long: Count how many people make it through each step, and fix the step where we lose the most.
   prompt: '"Build a conversion funnel from the event log: visit, sign-up, setup done, paid. Show the drop between steps by device."'
   contrast: "<b>vs user journey:</b> a journey describes what one person does and feels. A funnel counts how many people get to each step."

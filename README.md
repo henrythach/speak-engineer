@@ -52,8 +52,8 @@ python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illus
 ## Update-safety rules
 
 1. Never change or reuse a word's `id`.
-2. Never change `MODEL_ID`, `DECK_ID`, the field list or the card template names in `build.py`.
-3. Wording, illustration and style fixes are always safe.
+2. Never change `MODEL_ID`, `DECK_ID`, the field list, or the card template names in `build.py`.
+3. Wording, illustration, and style fixes are always safe.
 
 ## Releasing
 
@@ -67,6 +67,6 @@ Packages are built by GitHub Actions, never committed. To publish a new release,
 | Words and pictures: `words/`, the illustrations, the deck, and the text and images of the website and this README | [CC BY 4.0](LICENSE-CONTENT) |
 | Fonts in `media/`: Inter and Bricolage Grotesque, by their own authors | [SIL Open Font License 1.1](LICENSE-FONTS) |
 
-You may use, change and share the words and pictures, also at work, as long as you give credit. For example: "From [Speak Engineer](https://henrythach.com/speak-engineer/) by Henry Thach, CC BY 4.0."
+You may use, change, and share the words and pictures, also at work, as long as you give credit. For example: "From [Speak Engineer](https://henrythach.com/speak-engineer/) by Henry Thach, CC BY 4.0."
 
 Directed and curated by Henry Thach, made with Claude. The licenses cover whatever rights exist in work made this way. The photo of Henry (`site/henry.jpg`) is not licensed for reuse.

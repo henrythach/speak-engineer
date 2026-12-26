@@ -214,7 +214,7 @@ words:
 - id: mece
   term: MECE (mutually exclusive, collectively exhaustive)
   def: A way of splitting things into groups so that every item fits exactly one group, with no overlaps and no gaps.
-  scenario: Users are split into free, trial, paid and churned. A user on a paused plan fits none of them, and one on trial with a coupon fits two.
+  scenario: Users are split into free, trial, paid, and churned. A user on a paused plan fits none of them, and one on trial with a coupon fits two.
   long: Make the categories so that each case lands in exactly one bucket; nothing falls between them and nothing counts twice.
   prompt: '"Make these plan states MECE: every account in exactly one state, and add a test that checks the counts sum to the total."'
   source: Popularized by Barbara Minto at McKinsey (1960s), in "The Pyramid Principle".
@@ -294,9 +294,9 @@ words:
 - id: boundary-value
   term: boundary value
   def: The exact value where behaviour changes, plus the values just below and above it; the most common place for bugs.
-  scenario: The rule is "18 and over". The test suite checks 30 and 5, but nobody checked 17, 18 and 19.
+  scenario: The rule is "18 and over". The test suite checks 30 and 5, but nobody checked 17, 18, and 19.
   long: Test right at the cutoff and one step on either side of it, because that's where a wrong comparison sign shows up.
-  prompt: '"Add boundary-value tests at 17, 18 and 19 for the age check."'
+  prompt: '"Add boundary-value tests at 17, 18, and 19 for the age check."'
   related: [edge-case, off-by-one-error, half-open-interval]
   alt: A number line with the cutoff at 18; 17 is rejected, 18 and 19 accepted
   art:
@@ -421,7 +421,7 @@ words:
 
 - id: three-valued-logic
   term: three-valued logic (SQL NULL)
-  def: Logic with true, false and unknown, as in SQL, where any comparison with NULL is unknown and the row is silently dropped.
+  def: Logic with true, false, and unknown, as in SQL, where any comparison with NULL is unknown and the row is silently dropped.
   scenario: '"WHERE age &lt;&gt; 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
   long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
   prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
@@ -507,7 +507,7 @@ words:
 
 - id: total-vs-partial-function
   term: total vs partial function
-  def: A total function gives a valid result for every possible input; a partial function has inputs where it throws, crashes or returns nothing.
+  def: A total function gives a valid result for every possible input; a partial function has inputs where it throws, crashes, or returns nothing.
   scenario: parseAge takes any string, but throws on "abc" and on "". Every caller has to know about those cases, and two of them don't.
   long: This function doesn't actually work for all inputs its type allows; either make it handle all of them, or narrow what it accepts.
   prompt: '"Make parseAge total: return an error result for bad input instead of throwing."'
@@ -678,10 +678,10 @@ words:
   def: 'Standard strength words for requirements: MUST is mandatory, SHOULD is expected unless there''s a good reason, MAY is optional.'
   scenario: A spec says the client "should retry" failed calls. One team retries always, another never does, and both say they follow the spec.
   long: Be explicit about which rules are hard requirements, which are strong recommendations you can break with a reason, and which are just allowed.
-  prompt: '"Rewrite the API spec using MUST, SHOULD and MAY so every rule''s strength is clear."'
+  prompt: '"Rewrite the API spec using MUST, SHOULD, and MAY so every rule''s strength is clear."'
   source: RFC 2119 (Scott Bradner, 1997); RFC 8174 says the words count only when in capitals.
   related: [scope-ambiguity, inclusive-vs-exclusive-or]
-  alt: Three bars of decreasing strength labelled MUST, SHOULD and MAY
+  alt: Three bars of decreasing strength labelled MUST, SHOULD, and MAY
   art:
     kind: scene
     h: 150
@@ -736,7 +736,7 @@ words:
 
 - id: scope-ambiguity
   term: scope ambiguity
-  def: A sentence that can be read two ways depending on what a word like "not", "all" or "only" applies to.
+  def: A sentence that can be read two ways depending on what a word like "not", "all", or "only" applies to.
   scenario: '"All requests didn''t time out." Did none of them time out, or did only some? The on-call engineer and the manager read it differently.'
   long: That sentence can mean two different things depending on what the "not" covers, so say it in a way that only has one reading.
   prompt: '"Rephrase the requirement without scope ambiguity: say ‘none’ or ‘not all’, not ‘all ... didn''t’."'
@@ -759,7 +759,7 @@ words:
 - id: transitivity
   term: transitivity
   def: A relation where A relates to B and B relates to C always means A relates to C, like "less than".
-  scenario: A custom sort comparator says rock beats scissors, scissors beats paper and paper beats rock. The sort returns a different order every run, or throws.
+  scenario: A custom sort comparator says rock beats scissors, scissors beats paper, and paper beats rock. The sort returns a different order every run, or throws.
   long: If this one comes before that one, and that one before a third, then the first has to come before the third too, or sorting falls apart.
   prompt: '"The comparator isn''t transitive when scores tie; fall back to comparing ids so the sort is consistent."'
   related: [commutative, associative, determinism]
