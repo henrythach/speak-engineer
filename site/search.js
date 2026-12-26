@@ -15,7 +15,7 @@ let todo = null;
 const indexUntil = end => {
   while (todo.length && performance.now() < end) {
     const w = todo.pop(), v = w.v = {};
-    for (const [k, n] of [["term", 5], ["aka", 4], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
+    for (const [k, n] of [["term", 5], ["aka", 1], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
       for (const t of new Set(terms(plain([].concat(w[k] || "").join(" "))))) v[t] = (v[t] || 0) + n;
     for (const t in v) df[t] = (df[t] || 0) + 1;
   }
