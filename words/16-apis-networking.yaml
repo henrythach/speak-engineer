@@ -4,8 +4,8 @@ words:
 - id: rest
   term: REST
   def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods. Short for representational state transfer.
-  scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT or DELETE it.
-  long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change and DELETE to remove, and let status codes say what happened.
+  scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT, or DELETE it.
+  long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change, and DELETE to remove, and let status codes say what happened.
   prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
   related: [safe-method, status-code-classes, rpc]
   source: Roy Fielding's PhD dissertation (2000).
@@ -27,7 +27,7 @@ words:
   term: safe method
   def: An HTTP method that only reads and never changes anything on the server, like GET and HEAD.
   scenario: A link prefetcher follows every GET link on a page. One of them was GET /delete?id=7, and records vanish.
-  long: Requests of this kind must not change data, so browsers, crawlers and caches can send them freely; anything that changes state has to use POST, PUT, PATCH or DELETE.
+  long: Requests of this kind must not change data, so browsers, crawlers, and caches can send them freely; anything that changes state has to use POST, PUT, PATCH, or DELETE.
   prompt: '"That GET endpoint deletes things. Make it a POST; GETs must be safe methods."'
   contrast: "<b>vs idempotent:</b> safe means no change at all (GET). Idempotent means repeating it changes nothing more than doing it once (PUT, DELETE). Every safe method is idempotent, not the other way round."
   related: [idempotence, rest]
@@ -123,9 +123,9 @@ words:
   term: breaking change
   def: A change to an API that makes existing, correct callers fail.
   scenario: A field is renamed from name to full_name in a tidy-up, and every older mobile app shows blank profiles the next morning.
-  long: Removing or renaming fields, changing types, tightening validation or changing meanings will break people already using it, so it needs a new version or a migration plan.
+  long: Removing or renaming fields, changing types, tightening validation, or changing meanings will break people already using it, so it needs a new version or a migration plan.
   prompt: '"Check this diff for breaking changes to the public API before we merge."'
-  contrast: "<b>Breaking:</b> remove, rename, retype or make something required. <b>Non-breaking:</b> add an optional field, a new endpoint or a new enum value callers are told to expect."
+  contrast: "<b>Breaking:</b> remove, rename, retype, or make something required. <b>Non-breaking:</b> add an optional field, a new endpoint, or a new enum value callers are told to expect."
   related: [api-versioning, backward-compatibility, deprecation-and-sunset]
   art:
     kind: flow
@@ -376,7 +376,7 @@ words:
   def: An endpoint returning far more data than the caller needs.
   scenario: The list screen shows names and avatars, but each item comes with forty fields, including the full order history.
   long: The response sends lots of fields the screen never uses, wasting bandwidth and time; we need a slimmer shape or a way to pick fields.
-  prompt: '"The list endpoint is over-fetching; add a summary shape with just id, name and avatar."'
+  prompt: '"The list endpoint is over-fetching; add a summary shape with just id, name, and avatar."'
   contrast: "<b>vs under-fetching:</b> over-fetching gets too much in one call. Under-fetching gets too little, so you need several calls (often an N+1) to fill one screen."
   related: [n-plus-one-query, rest]
   art:
@@ -592,7 +592,7 @@ words:
 
 - id: cache-control
   term: Cache-Control
-  def: The HTTP header that tells browsers and caches whether, where and for how long they may reuse a response.
+  def: The HTTP header that tells browsers and caches whether, where, and for how long they may reuse a response.
   scenario: After every deploy some users still see the old JavaScript for hours, while the API responses get cached when they never should be.
   long: On each response, say how long it can be kept (max-age), whether shared caches may store it (public or private), and whether it must be checked first (no-cache) or never stored (no-store).
   prompt: '"Set Cache-Control: hashed assets public, max-age=31536000, immutable; HTML no-cache; API private, no-store."'
@@ -661,10 +661,10 @@ words:
 
 - id: reverse-proxy
   term: reverse proxy
-  def: A server that sits in front of your app servers, receives client requests and forwards them on.
-  scenario: TLS, compression, request size limits and static files are each handled differently inside every app, and the apps are exposed directly to the internet.
-  long: Put one server at the front door that clients talk to; it handles shared jobs like encryption (TLS), compression, caching and routing, and passes requests to the apps behind it.
-  prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses and route /api to the app."'
+  def: A server that sits in front of your app servers, receives client requests, and forwards them on.
+  scenario: TLS, compression, request size limits, and static files are each handled differently inside every app, and the apps are exposed directly to the internet.
+  long: Put one server at the front door that clients talk to; it handles shared jobs like encryption (TLS), compression, caching, and routing, and passes requests to the apps behind it.
+  prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses, and route /api to the app."'
   contrast: "<b>vs forward proxy:</b> a forward proxy acts for clients going out. A reverse proxy acts for servers taking requests in. <b>vs load balancer:</b> a load balancer is a reverse proxy whose main job is spreading traffic."
   related: [load-balancer, api-gateway, tls]
   art:
@@ -706,8 +706,8 @@ words:
 
 - id: api-gateway
   term: API gateway
-  def: A single entry point in front of many backend services that handles shared concerns like auth, rate limits and routing.
-  scenario: Every one of twelve services implements its own login check, rate limits and logging, each slightly differently.
+  def: A single entry point in front of many backend services that handles shared concerns like auth, rate limits, and routing.
+  scenario: Every one of twelve services implements its own login check, rate limits, and logging, each slightly differently.
   long: Put one front door in front of all the services that checks who you are, applies limits, logs, and routes each request to the right service.
   prompt: '"Move token checking and rate limiting into the API gateway and route /orders to the orders service."'
   contrast: "<b>vs reverse proxy:</b> a gateway is a reverse proxy with API-aware jobs: auth, quotas, per-route policies, sometimes request reshaping."
@@ -730,13 +730,13 @@ words:
       - {from: g, to: o, dots: 1}
       - {from: g, to: b, dots: 1, dur: 3.4}
     notes:
-      - {x: 170, y: 180, text: "auth, rate limits and routing in one place", anchor: middle, size: 11, weight: 600}
+      - {x: 170, y: 180, text: "auth, rate limits, and routing in one place", anchor: middle, size: 11, weight: 600}
 
 - id: openapi-spec
   term: OpenAPI spec
-  def: 'A machine-readable file describing every endpoint, parameter and response of an HTTP API: its contract.'
-  scenario: The docs say one thing, the server does another and the mobile team's hand-written client a third.
-  long: Write down the API's paths, inputs, outputs and errors in one standard file, and generate docs, client code, mocks and tests from it so they all agree.
+  def: 'A machine-readable file describing every endpoint, parameter, and response of an HTTP API: its contract.'
+  scenario: The docs say one thing, the server does another, and the mobile team's hand-written client a third.
+  long: Write down the API's paths, inputs, outputs, and errors in one standard file, and generate docs, client code, mocks, and tests from it so they all agree.
   prompt: '"Write an OpenAPI spec for these endpoints and generate the TypeScript client from it."'
   related: [schema-first, api-versioning, breaking-change]
   art:

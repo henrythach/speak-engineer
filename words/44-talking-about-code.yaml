@@ -44,7 +44,7 @@ words:
 - id: boilerplate
   term: boilerplate
   def: Code you have to repeat almost unchanged in many places before you get to the part that is different.
-  scenario: Every new endpoint starts with the same 20 lines for logging, login checks and error handling. Only three lines in each file do something new.
+  scenario: Every new endpoint starts with the same 20 lines for logging, login checks, and error handling. Only three lines in each file do something new.
   long: The same standard setup lines we copy into every file, which say nothing about what this file is for.
   prompt: '"Move the boilerplate out of these handlers into one wrapper, so each file only holds its own logic."'
   story:
@@ -197,9 +197,9 @@ words:
 - id: opinionated
   term: opinionated
   def: "Describes a tool that has already made most choices for you and works best when you follow them."
-  scenario: You install a web toolkit and it already decides where files go, how routes are named and how tests run. The first page is live in an hour, but storing files your own way is a fight.
+  scenario: You install a web toolkit and it already decides where files go, how routes are named, and how tests run. The first page is live in an hour, but storing files your own way is a fight.
   long: This tool has one built-in way of doing things. It is quick if you follow it and awkward if you don't.
-  prompt: '"Pick an opinionated starter kit for this admin tool. I would rather accept its choices than set up routing, tests and styling myself."'
+  prompt: '"Pick an opinionated starter kit for this admin tool. I would rather accept its choices than set up routing, tests, and styling myself."'
   related: [convention-over-configuration, sensible-defaults, library-vs-framework, escape-hatch]
   alt: Two setup forms. In one every choice is left open, in the other every choice is already filled in.
   art:
@@ -318,8 +318,8 @@ words:
 
 - id: formatter
   term: formatter
-  def: A tool that rewrites the layout of code, such as spacing, indentation and line breaks, without changing what the code does.
-  scenario: You paste in a messy function and save the file. The spaces, line breaks and brackets jump into the team's usual style, and reviews are no longer about spacing.
+  def: A tool that rewrites the layout of code, such as spacing, indentation, and line breaks, without changing what the code does.
+  scenario: You paste in a messy function and save the file. The spaces, line breaks, and brackets jump into the team's usual style, and reviews are no longer about spacing.
   long: Let a tool tidy the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
   prompt: '"Run the formatter in its own commit, so the diff of the real change stays small."'
   contrast: "<b>vs linter:</b> a linter points out likely mistakes. This only changes how the code looks."
@@ -346,7 +346,7 @@ words:
 - id: lexical-closure
   term: closure (code)
   def: A function that remembers the variables from the place where it was created, even after that place has finished running.
-  scenario: makeCounter() sets count to 0, returns a small function and ends. Each time you call that small function, it still knows the count and adds one.
+  scenario: makeCounter() sets count to 0, returns a small function, and ends. Each time you call that small function, it still knows the count and adds one.
   long: 'Return a function that keeps hold of these variables and can still use and change them later, even though the function that made them has finished.'
   prompt: '"Use a closure to keep the retry count private: return a function that remembers it, with no global variable."'
   contrast: "<b>vs closure (Gestalt):</b> that one is about eyes filling in gaps in a shape."
@@ -382,7 +382,7 @@ words:
   long: Write the general part once and let the caller hand in the small step that changes, as a function.
   prompt: '"Turn this into a higher-order function: withRetry takes any function and returns one that retries it three times."'
   related: [lexical-closure, pure-function, strategy-pattern, decorator-pattern]
-  alt: The same filter machine used twice. With isOdd plugged in it keeps 1, 3 and 5. With isBig plugged in it keeps 4 and 5.
+  alt: The same filter machine used twice. With isOdd plugged in it keeps 1, 3, and 5. With isBig plugged in it keeps 4 and 5.
   art:
     kind: scene
     h: 188
@@ -435,7 +435,7 @@ words:
   scenario: Someone passes a name where a number belongs. In one project the build refuses it at once. In the other, it fails on Friday night, when a customer first reaches that line.
   long: Should mix-ups like text where a number belongs be caught before we run it, or only when that line is reached?
   prompt: '"We are moving this script from dynamic to static typing. Add types to the public functions first and make the type check part of the build."'
-  choose: '<b>Static</b> for code that is large, long-lived or shared by many people. <b>Dynamic</b> for scripts and quick experiments.'
+  choose: '<b>Static</b> for code that is large, long-lived, or shared by many people. <b>Dynamic</b> for scripts and quick experiments.'
   contrast: "<b>vs strong and weak typing:</b> those are about how freely a language converts between types, not when it checks them."
   related: [type-inference, duck-typing, fail-fast, static-analysis]
   alt: The same mistake in two lanes. With static typing it is stopped at the check before running, with dynamic typing only when the line runs.
@@ -491,11 +491,11 @@ words:
 - id: generics
   term: generics
   def: Code written once with a blank where the type goes, so it works for many types and still checks each one.
-  scenario: You have a UserList, an OrderList and an InvoiceList with identical code. One List&lt;T&gt; replaces all three, and a List&lt;User&gt; still refuses an order.
+  scenario: You have a UserList, an OrderList, and an InvoiceList with identical code. One List&lt;T&gt; replaces all three, and a List&lt;User&gt; still refuses an order.
   long: Write this once with a placeholder for the type, so it fits any type but never mixes them up.
   prompt: '"Use generics here: one Cache&lt;T&gt; instead of UserCache and OrderCache, and no casts at the call site."'
   related: [type-inference, static-vs-dynamic-typing, duplicated-code]
-  alt: One List of T, written once, becomes a list of users, a list of numbers and a list of files, each holding only its own kind
+  alt: One List of T, written once, becomes a list of users, a list of numbers, and a list of files, each holding only its own kind
   art:
     kind: scene
     h: 188
@@ -537,7 +537,7 @@ words:
     url: https://mail.python.org/pipermail/python-list/2000-July/046184.html
   source: From the saying that if it walks and quacks like a duck, it is a duck
   related: [static-vs-dynamic-typing, liskov-substitution, test-double]
-  alt: A function that needs read() accepts a file, a network stream and a test fake, which all have it, and turns away a date
+  alt: A function that needs read() accepts a file, a network stream, and a test fake, which all have it, and turns away a date
   art:
     kind: scene
     h: 188
@@ -709,7 +709,7 @@ words:
   term: abstract syntax tree (AST)
   def: Code turned into a tree of its parts, so a tool can work with what the code means instead of its raw characters.
   scenario: You need to rename the function "log" in 300 files. Find and replace would also hit "login" and a word in a comment. A tool that first parses each file knows which "log" is a function call.
-  long: Parse the source into a nested structure of calls, names and operators, and make the change there instead of with text search.
+  long: Parse the source into a nested structure of calls, names, and operators, and make the change there instead of with text search.
   prompt: '"Write a codemod that edits the AST, not a regex, so comments and strings stay untouched."'
   related: [codemod, static-analysis, domain-specific-language, linter]
   alt: The line price times 2 plus tax, drawn below as a tree with plus at the top
