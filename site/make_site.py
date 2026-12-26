@@ -281,6 +281,21 @@ def style(css):
     return f"<style>\n{slim(css)}\n</style>"
 
 
+def phrases(words):
+    """site/phrases/<file of the topic>.yaml: other ways to say each word, which only search reads. {id: "one; two; three"}."""
+    found = {}
+    for path in sorted(glob.glob(os.path.join(HERE, "phrases", "*.yaml"))):
+        name = os.path.basename(path)
+        said = yaml.load(open(path), changelog.Loader)
+        ids = {w["id"] for w in yaml.load(open(os.path.join(ROOT, "words", name)), changelog.Loader)["words"]}
+        assert set(said) == ids, f"site/phrases/{name}: these words need phrases, or are not in this topic: {sorted(set(said) ^ ids)}"
+        for i, text in said.items():
+            each = [p.strip() for p in text.split(";")]
+            assert 3 <= len(each) <= 8 and all(each) and len(set(each)) == len(each), f"site/phrases/{name}, {i}: give 3 to 8 different phrases, with a semicolon between them"
+            found[i] = ";".join(each)
+    return found
+
+
 def write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
@@ -366,7 +381,8 @@ def main():
         c["art"] = files.add(f"art/{c['slug']}.json", to_json({w["id"]: w["svg"] for w in words if w["c"] == c["slug"]}))
     text = [{k: v for k, v in w.items() if k != "svg"} for w in words]
     files.add("words.json", to_json({"topics": cats, "words": text}))
-    files.add("library.js", files.link(slim(read(HERE, "library.js").decode().replace("__ICONS__", to_json(SECTION_ICONS))), "words.json"))
+    files.add("phrases.json", to_json(phrases(words)))
+    files.add("library.js", files.link(slim(read(HERE, "library.js").decode().replace("__ICONS__", to_json(SECTION_ICONS))), "words.json", "phrases.json"))
     files.add("changes.js", slim(read(HERE, "changes.js").decode()))
     files.add("app.js", slim(read(HERE, "app.js").decode()))
     offline = [n for n in files.names.values() if n.endswith((".js", ".json", ".woff2", ".svg", ".jpg"))]  # everything the installed app saves

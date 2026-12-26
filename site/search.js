@@ -21,21 +21,51 @@ const indexUntil = end => {
   }
 };
 const buildIndex = (words, done) => { todo ||= [...words]; indexUntil(performance.now() + 6); if (todo.length) idle(() => buildIndex(words, done)); else done(); };
+/* ---------- search phrases: ways to say a word when you can't think of its name (site/phrases) ----------
+   They arrive after the page is ready, so search has to work without them too. heard lists, for each word stem, the phrases it is in. */
+let heard = null;
+const hear = (words, phrases, done) => {
+  const map = new Map(), left = words.filter(w => phrases[w.id]);
+  const some = () => {
+    const end = performance.now() + 6;
+    while (left.length && performance.now() < end) {
+      const w = left.pop(); w.say = phrases[w.id];
+      for (const text of w.say.split(";")) {
+        const ts = new Set(terms(text)), p = { w, n: ts.size };
+        for (const t of ts) if (map.has(t)) map.get(t).push(p); else map.set(t, [p]);
+      }
+    }
+    if (left.length) idle(some); else { heard = map; known = null; done(); }
+  };
+  some();
+};
+/* How well the best phrase of each word fits. Part of a phrase counts too, because people type two or three loose words. */
+const fit = (words, qs) => {
+  const got = new Map(), best = new Map(); if (!heard) return best;
+  for (const [t, k] of qs) {
+    const ps = heard.get(t); if (!ps) continue;
+    const rare = Math.log(1 + words.length / (ps.length + (df[t] || 0))) * k;
+    for (const p of ps) { const g = got.get(p) || { s: 0, hit: 0 }; g.s += rare; g.hit++; got.set(p, g); }
+  }
+  for (const [p, g] of got) best.set(p.w, Math.max(best.get(p.w) || 0, 4 * g.s * (.4 + .6 * g.hit / p.n) * (1 + .35 * (g.hit - 1))));
+  return best;
+};
 const search = (words, q, max = 80) => {
   q = q.trim().toLowerCase(); if (!q) return [];
   todo ||= [...words]; indexUntil(Infinity);
   const idf = t => df[t] ? Math.log(1 + words.length / df[t]) : 0;
   const qs = new Map(); tokens(q).forEach(t => { qs.set(stem(t), 1); if (SAME[t]) qs.set(stem(SAME[t]), .8); });
-  const out = [];
+  const said = fit(words, qs), out = [];
   for (const w of words) {
-    const n = w.term.toLowerCase(); let s = 0, hit = 0;
+    const n = w.term.toLowerCase(); let s = 0, hit = 0, named = 1;
     for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; hit++; }
-    s *= 1 + .35 * (hit - 1);
-    if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90;
-    if (s > 0) out.push([s, w]);
+    if (hit) s *= 1 + .35 * (hit - 1);
+    s += said.get(w) || 0;
+    if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
+    if (s > 0) out.push([s, w, named]);
   }
-  out.sort((a, b) => b[0] - a[0]);
-  const top = out[0]?.[0] || 0;
+  const top = Math.max(0, ...out.map(x => x[0]));
+  out.sort((a, b) => b[2] - a[2] || b[0] - a[0]);  // a name that holds what you typed always comes before a phrase that fits
   return out.filter(x => x[0] > top * .18).slice(0, max).map(x => x[1]);
 };
 
@@ -62,7 +92,7 @@ const bare = s => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, 
 let known = null;
 const learn = words => {
   known = new Map();
-  for (const w of words) for (const [k, n] of [["term", 0], ["def", .3], ["long", .3], ["scen", .3]])
+  for (const w of words) for (const [k, n] of [["term", 0], ["def", .3], ["long", .3], ["scen", .3], ["say", .3]])
     for (const t of plain(w[k] || "").toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
 };
 /* What you probably meant, or "" when what you typed can be found as it is. A word the library knows is never "corrected". */
@@ -70,7 +100,7 @@ const guess = (words, q) => {
   q = q.trim().toLowerCase(); const b = bare(q); if (b.length < 4) return "";
   if (words.some(w => w.term.toLowerCase().includes(q))) return "";
   todo ||= [...words]; indexUntil(Infinity); if (!known) learn(words);
-  const strange = t => t.length > 3 && /^[a-z]+$/.test(t) && !df[stem(t)], ts = tokens(q);
+  const strange = t => t.length > 3 && /^[a-z]+$/.test(t) && !df[stem(t)] && !heard?.has(stem(t)), ts = tokens(q);
   /* The title written with other spaces: "back pressure", "rubberduck". */
   const glued = words.find(w => bare(w.term) === b) || ts.length === 1 && strange(ts[0]) && words.find(w => bare(w.term).startsWith(b));
   if (glued) return glued.term;
