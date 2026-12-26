@@ -160,8 +160,8 @@
   const story = ([name, text, source, link]) => `<div class="story">${sec(name)}<p>${text}</p><p class="src">Source: <a href="${link}">${source}</a></p></div>`;
   const entry = w => `<article class="entry">
     <p class="in-topic"><a href="${BASE}#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>
-    <h2 class="term">${esc(w.term)}</h2><p class="def">${w.def}</p>${art(w)}<p class="scen">${w.scen}</p>
-    <div class="say">${sec("Say it like")}<p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>
+    <h2 class="term">${esc(w.term)}</h2><p class="def">${w.def}</p>${w.aka ? `<p class="aka">Also called: ${w.aka.join(", ")}</p>` : ""}${art(w)}<p class="scen">${w.scen}</p>
+    <div class="say">${sec("Say it like")}<p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>${w.details ? `<div>${sec("Details to give")}<ul>${w.details.map(d => `<li>${d}</li>`).join("")}</ul></div>` : ""}${w.catch ? `<div>${sec("The catch")}<p>${w.catch}</p></div>` : ""}
     <div>${sec("The long way, without the word")}<p>${w.long}</p></div>${w.choose ? `<div>${sec("When to use which")}<p>${w.choose}</p></div>` : ""}
     ${w.rel.length ? `<div class="rel">${w.rel.map(([name, ids]) => `<h3>${name}</h3><p>${ids.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p>`).join("")}</div>` : ""}${w.story ? story(w.story) : ""}</article>`;
   const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));

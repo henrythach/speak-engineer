@@ -34,6 +34,7 @@ words:
   long: Update the screen as if the action already worked, send the request in the background, and only roll back if it comes back with an error.
   prompt: '"Make the like button optimistic: fill the heart immediately, revert on error."'
   contrast: "<b>vs immediate feedback:</b> immediate feedback just acknowledges the tap (a press state, a spinner). Optimistic UI shows the final result before it's confirmed."
+  catch: "If saving fails after someone has left the page, they still think it worked."
   related: [immediate-feedback, stale-while-revalidate, perceived-latency]
   art:
     kind: timeline
@@ -50,6 +51,8 @@ words:
   scenario: The feed opens with grey bars and circles where posts will go. A moment later, real posts fill exactly those shapes.
   long: While loading, show grey placeholder shapes in the same layout as the real content, instead of a spinner on a blank page.
   prompt: '"Replace the loading spinner with a skeleton screen that matches the card layout."'
+  catch: "If the gray shapes don't match the real content, the page still jumps when it arrives."
+  aka: ["skeleton loader"]
   related: [reserved-space, perceived-latency, progressive-image-loading]
   art:
     kind: scene
@@ -593,6 +596,8 @@ words:
   long: Show results in fixed-size chunks with controls to move between them, rather than loading everything at once.
   prompt: '"Paginate the orders API: 50 per page, cursor-based."'
   contrast: "<b>vs infinite scroll:</b> pagination gives clear stopping points and stable positions. Infinite scroll loads more automatically as you reach the bottom."
+  details: ["<b>How many per page.</b>", "<b>Whether people can jump to page 7,</b> or only go to the next page. This changes how it is built."]
+  catch: "With numbered pages, an item can show up twice or get skipped when the list changes while someone reads it."
   related: [infinite-scroll, virtualization]
   art:
     kind: scene
@@ -618,6 +623,9 @@ words:
   long: When the user gets close to the bottom, fetch and append the next batch automatically, so they never have to click "Next".
   prompt: '"Add infinite scroll to the gallery, loading 30 more when within 1 screen of the bottom."'
   contrast: "<b>vs pagination:</b> infinite scroll is seamless but hard to bookmark or reach the footer. Pagination gives fixed pages you can return to."
+  details: ["<b>How many to load each time.</b> Enough to fill the next screen.", "<b>What the end looks like.</b> A line such as \"That's everything\", so it doesn't look stuck."]
+  catch: "People can't reach the footer, and it is hard to get back to something they saw earlier."
+  aka: ["endless scrolling"]
   related: [pagination, prefetching, virtualization]
   art:
     kind: scene

@@ -87,6 +87,8 @@ words:
   scenario: The upload fails with a network blip. The app quietly tries again a moment later and it goes through.
   long: If the call fails for a reason that's probably temporary, wait a little and send it again, a limited number of times.
   prompt: '"Retry the upload up to 3 times on network errors and 503s, but not on 400s."'
+  details: ["<b>How long to wait between tries.</b>", "<b>What people see</b> when the last try fails too."]
+  catch: "The first try may have worked even though no answer came back. Trying again can then do it twice, such as charging a card two times."
   related: [exponential-backoff, idempotency-key, retry-storm]
   art:
     kind: timeline
@@ -212,6 +214,7 @@ words:
   scenario: The shipping-rates API has failed 20 times in a row. For the next 30 seconds the app doesn't even try it, then lets one test call through.
   long: If a service keeps failing, stop sending it requests for a bit and fail immediately instead; after a pause, try one request to see if it's back.
   prompt: '"Wrap the shipping API in a circuit breaker: open after 5 failures in 10 s, half-open after 30 s."'
+  details: ["<b>How many failures</b> open it, and for how long.", "<b>What people get while it is open:</b> a saved answer, a message, or nothing."]
   related: [fail-fast, fallback, retry-storm]
   source: Popularised by Michael Nygard, Release It! (2007).
   art:

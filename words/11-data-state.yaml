@@ -165,6 +165,7 @@ words:
   long: Write changes to the fast in-memory copy right away and only save them to the database later in groups, accepting we could lose the last few if it crashes.
   prompt: '"Use a write-back cache for view counts and flush to the database every 10 seconds."'
   contrast: "<b>vs write-through:</b> write-back makes writes fast but leaves a window where the database is behind and a crash can lose data."
+  details: ["<b>How often it saves</b> to the database.", "<b>How much you can afford to lose</b> if the cache crashes before it saves."]
   related: [write-through-cache, cache-invalidation]
   art:
     kind: timeline
@@ -283,6 +284,9 @@ words:
   long: Don't really remove the row; set a flag or timestamp that says it's deleted, hide it everywhere, and keep it so it can be restored or audited.
   prompt: '"Make project deletion a soft delete with a deleted_at column, and filter deleted rows out of every query."'
   contrast: "<b>vs hard delete:</b> a hard delete removes the row for good. A soft delete only hides it, so it can be undone, but every query must remember to filter it out."
+  details: ["<b>How long to keep deleted rows</b> before they are removed for good.", "<b>Who can bring them back:</b> the user, or only support."]
+  catch: "The data is still there, so this alone does not answer a request to erase someone's personal data."
+  aka: ["logical deletion"]
   related: [tombstone, orphaned-record]
   art:
     kind: scene
