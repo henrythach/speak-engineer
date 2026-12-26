@@ -82,6 +82,8 @@ Both pages score 100 in Lighthouse on phone and desktop. What keeps them there:
 
 Measure with `npx lighthouse <address> --view`, and add `--preset=desktop` for a desktop. Serve the site compressed, as GitHub Pages does, or the score comes out too low.
 
+Lighthouse simulates a slow phone unless you pick a preset. For a new feature, run it on `main` and on your branch, and compare the time to the first content and the total download. For a change to search, also compare the time one search takes.
+
 ## Caching
 
 GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that can't be changed. So the build puts a fingerprint of the content in each file name (`words.json` becomes `words.b944dc22ca.json`): a changed file has a new name, and any fresh copy of the page picks it up at once.
