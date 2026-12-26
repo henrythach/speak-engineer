@@ -65,7 +65,7 @@ How to release: bump the number in `VERSION`, add its entry to `changelog.yaml` 
 People import new releases over old ones. Anki matches notes by GUID and refuses updates when the note type changes.
 
 1. Never change or reuse a word's `id`. GUID = `genanki.guid_for("speak-engineer", id)`.
-2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. `Spare1` holds `story` and `Spare2` holds `choose`; no spare field is left. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
+2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. `Spare1` holds `story` and `Spare2` holds `details`, `catch`, and `choose`, with their labels; `aka` is the last line of `Definition`; no spare field is left. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
 3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
 
@@ -79,6 +79,9 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
   long: How you'd say it WITHOUT the word (the long way).
   prompt: '"Debounce the search input by 300 ms."'   # how you'd ask an agent
   contrast: "<b>vs throttle:</b> ..."   # optional; not shown on cards or the site, only site search reads it
+  details: ["<b>When to act:</b> ..."]   # optional, "Details to give": what to decide before you ask, only what `prompt` does not already say
+  catch: "..."                 # optional, "The catch": one sentence on what it costs you, or when it works best
+  aka: [other name]            # optional, "Also called": other names people really use, each confirmed by a source
   choose: "<b>Debounce</b> when ... <b>Throttle</b> when ..."   # optional, X vs Y cards you pick between: when to use which, both names in bold
   story:                       # optional: one short origin or "did you know", fact-checked by reviewers who did not write it
     kind: origin               # origin or fact
@@ -163,6 +166,9 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
 - Spell out every abbreviation once on the card that uses it, also when it is the word itself. If the title doesn't do it ("CDN (content delivery network)"), the last sentence of `def` does: "Short for Common Vulnerabilities and Exposures." Don't lengthen a title for this: the term stays short. Inside a prompt or scenario, write "call to action (CTA)". Everyday ones need nothing (API, UI, HTML, CSS, SQL, URL, HTTP, JSON, ID, IP, AI, CPU, CI, PR), and neither do names (SHA-256, IKEA) or a card whose lesson is the unexplained one (`jargon`).
 - One card or two for "X vs Y"? Two only if both words pass all three tests: people say it without the other one, you can explain it without the other one, and it would be worth a card even if the other one did not exist. If the difference is the lesson (continuous delivery vs continuous deployment) or the choice is the idea (build vs buy), keep one card. Two cards you choose between carry the same `choose` line and link to each other (`kanban`, `scrum`). A pair that is already released keeps its old id on the first word, and only the second word gets a new id (`message-queue-vs-event-stream` is now "message queue"), so learners keep their progress.
+- The title is always the name most people know. Look it up when in doubt. Any other name goes in `aka` ("impostor syndrome", also called impostor phenomenon). Changing a title never changes the `id`.
+- `details` never repeats what the `prompt` sentence already says.
+- A `catch` may be opinionated. On a word about people, write it as advice on when the idea works ("It works best when ..."), not as criticism, and let the owner approve each one before it goes live.
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Put a comma before the last item of a list of three or more (the serial comma): "logs, metrics, and traces". This goes for every text a reader sees: cards, `alt` texts, words in pictures, the website, and `changelog.yaml`. Leave titles, quotes, and names as their source writes them, and leave out the comma before `&`. No comma between two things ("fast and calm"). Lines to read through, not all of them wrong: `grep -nE ', [^,.;:]{1,40} (and|or) ' words/NN-category.yaml`.
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.

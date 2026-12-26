@@ -16,7 +16,8 @@ GUID_NS = "speak-engineer"
 FIELDS = ["ID", "Term", "Category", "Level", "Definition", "Scenario", "LongWay", "Prompt", "Contrast", "Related",
           "Illustration", "IllustrationBack", "Source", "Spare1", "Spare2", "MyNotes"]
 # "Level" and "Contrast" are retired: they stay in the list because removing a field breaks updates, and they are always empty.
-# "Spare1" holds the word's story (`story` in the yaml) and "Spare2" the "when to use which" line of an X vs Y card (`choose`).
+# "Spare1" holds the word's story (`story` in the yaml) and "Spare2" the sections after "Say it like": `details`, `catch` and `choose`, with their labels.
+# `aka` (other names) is the last line of "Definition".
 # "3 Tell them apart" is retired too, for the same reason. Anki makes no card from it because "Contrast" is empty.
 # People who imported v1.4 or older keep those cards until they use Empty Cards; the template tells them so.
 TEMPLATE_NAMES = ["1 Name it", "2 Explain it", "3 Tell them apart"]
@@ -83,6 +84,16 @@ def story_html(s):
     return f'<i>{ICONS[label]}{label.upper()}</i>{s["text"]}<small>Source: <a href="{s["url"]}">{s["source"]}</a></small>'
 
 
+def section(label, body):
+    return f'<div class="long"><i>{ICONS[label]}{label}</i>{body}</div>' if body else ""
+
+
+def extras_html(w):
+    """The "Spare2" field: every optional section that comes after "Say it like"."""
+    details = "".join(f"<li>{d}</li>" for d in w.get("details", []))
+    return section("Details to give", details and f"<ul>{details}</ul>") + section("The catch", w.get("catch")) + section("When to use which", w.get("choose"))
+
+
 def notes(cats, m):
     terms = {w["id"]: w["term"] for c in cats for w in c["words"]}
     seen = set()
@@ -92,10 +103,11 @@ def notes(cats, m):
             assert w["id"] not in seen, f"duplicate id {w['id']}"
             seen.add(w["id"])
             assert "art" in w, f"{w['id']} has no illustration"
-            for k in ("term", "def", "scenario", "long", "prompt", "contrast", "choose", "source", "alt"):
-                bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", str(w.get(k, "")))
+            for k in ("term", "def", "scenario", "long", "prompt", "contrast", "choose", "catch", "details", "aka", "source", "alt"):
+                text = " ".join(w[k]) if isinstance(w.get(k), list) else str(w.get(k, ""))
+                bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", text)
                 assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
-                assert not re.search(r"\\[\"']", str(w.get(k, ""))), f"{w['id']}.{k} shows a backslash before a quote; inside '...' write \" as is and ' as ''"
+                assert not re.search(r"\\[\"']", text), f"{w['id']}.{k} shows a backslash before a quote; inside '...' write \" as is and ' as ''"
             assert not w.get("choose") or len(set(re.findall(r"<b>(.*?)</b>", w["choose"]))) == 2, f"{w['id']}.choose must name both sides in bold"
             if w.get("story"):
                 assert set(w["story"]) == {"kind", "text", "source", "url"} and w["story"]["kind"] in HEADINGS and w["story"]["url"].startswith("https://"), \
@@ -109,10 +121,10 @@ def notes(cats, m):
             assert not missing, f"{w['id']} relates to unknown ids {missing}"
             f = {k: "" for k in FIELDS}
             f.update(ID=w["id"], Term=w["term"], Category=c["category"],
-                     Definition=w["def"], Scenario=hide_word(w["scenario"], w["term"]), LongWay=w["long"], Prompt=w["prompt"],
+                     Definition=w["def"] + (f'<div class="aka">Also called: {", ".join(w["aka"])}</div>' if w.get("aka") else ""), Scenario=hide_word(w["scenario"], w["term"]), LongWay=w["long"], Prompt=w["prompt"],
                      Source=w.get("source", ""),
                      Related=" · ".join(terms.get(r, r) for r in w.get("related", [])))
-            f["Spare1"], f["Spare2"] = story_html(w["story"]) if w.get("story") else "", w.get("choose", "")
+            f["Spare1"], f["Spare2"] = story_html(w["story"]) if w.get("story") else "", extras_html(w)
             f["Illustration"] = art.render(w["id"], w["art"], w.get("alt", "Illustration"), w["term"])
             if w.get("back_art"):
                 f["IllustrationBack"] = art.render(w["id"] + ":back", w["back_art"], w.get("back_alt", "Illustration"))

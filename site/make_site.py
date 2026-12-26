@@ -83,7 +83,7 @@ def load():
             # contrast is not shown on the site, but search looks in it
             "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": rel[w["id"]],
             # only the words that have them, to keep the data small
-            **({"choose": w["choose"]} if w.get("choose") else {}),
+            **{k: w[k] for k in ("details", "catch", "choose", "aka") if w.get(k)},
             **({"story": [HEADINGS[w["story"]["kind"]], w["story"]["text"], w["story"]["source"], w["story"]["url"]]} if w.get("story") else {}),
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
@@ -142,14 +142,17 @@ def entry(w, by_id, topic):
     """One word as HTML. library.js (entry) draws the same. Change both together."""
     rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
     more = f'<div>{sec("When to use which")}<p>{w["choose"]}</p></div>' if "choose" in w else ""
+    details = f'<div>{sec("Details to give")}<ul>{"".join(f"<li>{d}</li>" for d in w["details"])}</ul></div>' if "details" in w else ""
+    catch = f'<div>{sec("The catch")}<p>{w["catch"]}</p></div>' if "catch" in w else ""
+    aka = f'<p class="aka">Also called: {", ".join(w["aka"])}</p>' if "aka" in w else ""
     story = ""
     if "story" in w:
         name, text, source, url = w["story"]
         story = f'<div class="story">{sec(name)}<p>{text}</p><p class="src">Source: <a href="{url}">{source}</a></p></div>'
     return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
-            f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>'
+            f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>{aka}'
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
-            f'<div class="say">{sec("Say it like")}<p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
+            f'<div class="say">{sec("Say it like")}<p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>{details}{catch}'
             f'<div>{sec("The long way, without the word")}<p>{w["long"]}</p></div>{more}'
             + (f'<div class="rel">{rel}</div>' if rel else "") + story + "</article>")
 
