@@ -144,13 +144,15 @@ words:
   contrast: "<b>vs deadlock:</b> a deadlocked program sits idle. A livelocked one burns CPU while going nowhere."
   related: [deadlock, starvation]
   art:
-    kind: motion
-    L: 1.6
-    h: 140
-    rowh: 0
-    rows:
-      - {track: false, dy: 38, timing: ease-in-out, frames: [[0, 0.25, -26], [40, 0.25, -26], [50, 0.25, 26], [90, 0.25, 26], [100, 0.25, -26]], marks: [{at: 0.5}]}
-      - {track: false, dy: 38, tone: ink, timing: ease-in-out, frames: [[0, 0.75, -26], [40, 0.75, -26], [50, 0.75, 26], [90, 0.75, 26], [100, 0.75, -26]], note: "both step aside the same way, again and again", note_dy: 62}
+    kind: scene
+    h: 148
+    L: 3.4
+    els:
+      - {p: line, x: 20, y: 8, x2: 320, y2: 8, tone: line, sw: 3}
+      - {p: line, x: 20, y: 124, x2: 320, y2: 124, tone: line, sw: 3}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [38, 0, 0], [50, 0, 56], [88, 0, 56], [100, 0, 0]]}, els: [{p: dot, x: 110, y: 40, r: 11, tone: accent}, {p: arrow, x: 126, y: 40, x2: 152, y2: 40, tone: accent}]}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [38, 0, 0], [50, 0, 56], [88, 0, 56], [100, 0, 0]]}, els: [{p: dot, x: 230, y: 40, r: 11, tone: ink}, {p: arrow, x: 214, y: 40, x2: 188, y2: 40, tone: ink}]}
+      - {p: text, x: 170, y: 142, label: "both step aside the same way, again and again", tone: muted, anchor: middle}
 
 - id: starvation
   term: starvation
@@ -467,7 +469,7 @@ words:
 
 - id: check-then-act
   term: check-then-act (TOCTOU)
-  def: A bug where you check a condition and then act on it, but the world changes in the gap between the two.
+  def: A bug where you check a condition and then act on it, but the world changes in the gap between the two. TOCTOU is short for time of check to time of use.
   scenario: The code checks that the username is free, then creates the account. In between, another signup takes the same name.
   long: We check if it's OK and then do the thing as two separate steps, but something else can change it in between, so the check is stale by the time we act.
   prompt: '"This is a check-then-act race; replace exists() + insert() with a single insert that fails on a unique key."'
@@ -583,7 +585,7 @@ words:
   def: The same input always produces the same output and the same steps, every run.
   scenario: The test passes on your machine and fails one time in fifty in CI. Thread timing and an unseeded random number make each run different.
   long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values or the clock.
-  prompt: '"Make the simulation deterministic: seed the RNG and inject the clock."'
+  prompt: '"Make the simulation deterministic: seed the random number generator (RNG) and inject the clock."'
   related: [idempotence, immutability, race-condition]
   art:
     kind: flow

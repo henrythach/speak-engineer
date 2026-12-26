@@ -3,7 +3,7 @@ words:
 
 - id: cidr
   term: CIDR block
-  def: A range of IP addresses written as a start address and a slash number. The number says how much of the address is fixed, so a smaller number means a bigger range.
+  def: A range of IP addresses written as a start address and a slash number. The number says how much of the address is fixed, so a smaller number means a bigger range. CIDR is short for Classless Inter-Domain Routing.
   scenario: 'Someone asks how big the new network should be. "10.0.0.0/16" answers it in one go, start and size: about 65,000 addresses.'
   long: Reserve every address that begins with 10.0, which is about 65,000 of them, and keep the last two parts free for machines.
   prompt: '"Plan CIDR blocks for dev, staging and production. Leave room to grow, and make sure none overlap with the office network."'
@@ -232,7 +232,7 @@ words:
     order: true
     h: 170
     nodes:
-      - {id: p, x: 10, y: 60, w: 74, h: 44, label: "engineer", shape: pill}
+      - {id: p, shape: person, x: 30, y: 59, w: 34, h: 46, label: "engineer"}
       - {id: b, x: 124, y: 52, w: 80, h: 60, label: "one\nguarded\ndoor", tone: accent, stroke: accent}
       - {id: x, x: 250, y: 12, w: 78, h: 36, label: "server"}
       - {id: y, x: 250, y: 64, w: 78, h: 36, label: "server"}
@@ -300,7 +300,7 @@ words:
   term: apex domain vs subdomain
   def: 'The apex (or root) is the bare domain, like example.com. A subdomain adds a name in front, like www.example.com or api.example.com.'
   scenario: The www address points to the new host in a minute. The bare address won't, because DNS doesn't allow an alias on the bare name.
-  long: Make the plain address without www work too. It needs a different kind of DNS record from the names in front of it.
+  long: Make the plain address without www work too. It needs a different kind of DNS (Domain Name System) record from the names in front of it.
   prompt: '"Set up DNS for the new site: serve it from www, redirect the apex domain to it, and keep the mail records on the apex working."'
   contrast: "<b>vs top-level domain (TLD):</b> the TLD is only the last part, such as .com or .org. The apex is the name you registered under it."
   related: [a-record-vs-cname, dns-lookup, dns-propagation]
@@ -319,39 +319,63 @@ words:
       - {p: text, x: 208, y: 138, label: "apex: the bare name you register", tone: accent, size: 11, anchor: middle, weight: 700}
 
 - id: a-record-vs-cname
-  term: A record vs CNAME
-  def: Two kinds of DNS entry. An A record points a name straight at an IP address, and a CNAME points it at another name.
-  scenario: The hosting company moves its servers to new addresses. Sites that pointed at the company's name keep working, and sites that pointed at the old address go down.
+  term: A record
+  def: A DNS entry that points a name straight at an IP address. The A stands for address, and DNS is short for Domain Name System.
+  scenario: You rent a server at 192.0.2.10 and buy the domain shop.example. One entry in the domain settings ties the two together, and from then on the name opens your shop.
+  long: Add an entry that says this name lives at this exact number, and change it yourself if the number ever changes.
+  prompt: '"Add an A record that points shop.example to 192.0.2.10."'
+  choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
+  related: [cname, apex-domain, dns-lookup, dns-propagation]
+  source: RFC 1035 (1987)
+  alt: The name shop.example points straight at a server with the address 192.0.2.10.
+  art:
+    kind: scene
+    h: 172
+    L: 4
+    els:
+    - {p: box, x: 14, y: 40, w: 120, h: 46, label: shop.example, fill: white, stroke: ink, size: 13}
+    - {p: arrow, x: 140, y: 63, x2: 206, y2: 63, tone: accent, dot: true}
+    - {p: server, x: 214, y: 16, w: 112, h: 62, tone: ink}
+    - {p: box, x: 214, y: 84, w: 112, h: 26, label: 192.0.2.10, fill: accent, stroke: accent, size: 12.5}
+    - {p: text, x: 74, y: 104, label: a name, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 270, y: 126, label: an address, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 158, label: 'new server, new address: you change the entry', tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: cname
+  term: CNAME
+  def: A DNS entry that points one name at another name, so it always ends up at whatever address that other name has. Short for canonical name; DNS is the Domain Name System.
+  scenario: Another company hosts your help pages at docs.shop.example. Your entry points at that company's name. When it moves to new servers with new addresses, your site keeps working and you change nothing.
   long: Point our name at their name instead of at a fixed number, so it still works when they change the number.
-  prompt: '"Use a CNAME to the host''s name for docs.example.com, not an A record, so we don''t have to change it when their addresses do."'
-  contrast: "<b>A record:</b> name to address, and it breaks if the address changes. <b>CNAME:</b> name to name, and it follows along. A CNAME can't be used on the bare domain."
-  related: [apex-domain, dns-lookup, dns-propagation]
+  prompt: '"Point docs.shop.example to our host''s name with a CNAME, so we don''t have to change anything when their address does."'
+  choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
+  related: [a-record-vs-cname, apex-domain, dns-lookup, dns-propagation]
   source: RFC 1034 (1987)
+  alt: docs.shop.example points to host.example, and host.example points to the address 192.0.2.10. The first step is yours, the second belongs to the hosting company.
   art:
     kind: flow
-    hide: ["A record", "CNAME"]
-    h: 180
+    h: 150
+    order: true
     nodes:
-      - {id: a, x: 10, y: 28, w: 92, h: 38, label: "shop.example"}
-      - {id: b, x: 240, y: 28, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
-      - {id: c, x: 10, y: 116, w: 92, h: 38, label: "docs.example"}
-      - {id: d, x: 134, y: 116, w: 76, h: 38, label: "host.example", size: 10}
-      - {id: e, x: 240, y: 116, w: 90, h: 38, label: "192.0.2.10", tone: accent, stroke: accent}
+    - {id: c, x: 6, y: 48, w: 118, h: 42, label: docs.shop.example}
+    - {id: d, x: 148, y: 48, w: 88, h: 42, label: host.example, tone: accent, stroke: accent}
+    - {id: e, x: 260, y: 48, w: 74, h: 42, label: 192.0.2.10}
     edges:
-      - {from: a, to: b, dots: 1, step: 1, tone: accent}
-      - {from: c, to: d, dots: 1, step: 1, tone: accent}
-      - {from: d, to: e, dots: 1, step: 2}
+    - {from: c, to: d}
+    - {from: d, to: e}
     notes:
-      - {x: 10, y: 18, text: "A record: straight to the address", weight: 700, tone: ink}
-      - {x: 10, y: 106, text: "CNAME: to another name first", weight: 700, tone: ink}
-      - {x: 285, y: 172, text: "their job to update", anchor: middle}
+    - {x: 65, y: 36, text: your name, anchor: middle}
+    - {x: 192, y: 36, text: their name, anchor: middle}
+    - {x: 297, y: 36, text: their address, anchor: middle}
+    - {x: 136, y: 112, text: your entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 248, y: 112, text: their entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 170, y: 138, text: 'they move servers: you change nothing', anchor: middle, tone: accent, weight: 700, size: 11.5}
 
 - id: dns-propagation
   term: DNS propagation
-  def: The wait after a DNS change while caches around the world still hold the old answer, each until its own copy expires.
+  def: The wait after a DNS change while caches around the world still hold the old answer, each until its own copy expires. DNS is short for Domain Name System.
   scenario: You pointed the site at the new server an hour ago. You see the new site, and your colleague abroad still gets the old one.
   long: The change is made, but some people will see the old address until the copy their provider saved runs out.
-  prompt: '"We move servers on Friday. Lower the TTL to 60 seconds two days before to shorten DNS propagation, and keep the old server running after."'
+  prompt: '"We move servers on Friday. Lower the time to live (TTL) to 60 seconds two days before to shorten DNS propagation, and keep the old server running after."'
   contrast: "<b>Despite the name</b>, nothing is being pushed out. Old copies are simply timing out, so the TTL you set <i>before</i> the change decides how long it takes."
   related: [time-to-live, stale-data, dns-lookup, cache-invalidation]
   art:
@@ -370,6 +394,7 @@ words:
   scenario: You want /api to go to one group of servers and /images to another. The current load balancer can't, because it never looks inside the request.
   long: We need one that opens the request and reads the path, not one that only sees which address and port it's going to.
   prompt: '"Do we need layer 7 here? We route by path and add headers. If layer 4 is enough, say so, since it''s simpler and faster."'
+  choose: '<b>Layer 7</b> to route by path, header or cookie. <b>Layer 4</b> when speed matters most, or the traffic isn''t HTTP.'
   contrast: "<b>Layer 4:</b> reads the outside of the envelope, so it is fast and works for any protocol. <b>Layer 7:</b> opens the letter, so it can route by its content but has more work to do."
   related: [load-balancer, reverse-proxy, api-gateway, tls-termination]
   source: The layer numbers come from the OSI model
@@ -400,7 +425,7 @@ words:
 
 - id: tls-termination
   term: TLS termination
-  def: Ending the encrypted connection at the front door, such as a load balancer, which decrypts the traffic before passing it on.
+  def: Ending the encrypted connection at the front door, such as a load balancer, which decrypts the traffic before passing it on. TLS is short for Transport Layer Security.
   scenario: Twelve app servers each kept their own copy of the certificate, and one always expired unnoticed. Now only the load balancer holds it.
   long: Handle the encryption in one place at the edge, so the servers behind it don't each need certificates.
   prompt: '"Do TLS termination at the load balancer, then encrypt again from there to the app, because this traffic contains health records."'
@@ -426,7 +451,7 @@ words:
 
 - id: mutual-tls
   term: mutual TLS (mTLS)
-  def: An encrypted connection where both sides show a certificate, so the server also knows exactly which client is calling.
+  def: An encrypted connection where both sides show a certificate, so the server also knows exactly which client is calling. TLS is short for Transport Layer Security.
   scenario: Any program inside the network could call the payments service by claiming to be the order service. Now each has to show its own certificate first.
   long: Make the two services prove who they are to each other before they talk, not just the server to the client.
   prompt: '"Use mutual TLS between the internal services, rotate the certificates automatically, and reject callers without one."'
@@ -459,13 +484,16 @@ words:
     h: 180
     L: 3
     els:
-      - {p: box, x: 124, y: 6, w: 92, h: 28, fill: white, stroke: muted, label: "users"}
+      - {p: person, x: 146, y: 9, s: 0.65, tone: ink}
+      - {p: person, x: 170, y: 9, s: 0.65, tone: ink}
+      - {p: person, x: 194, y: 9, s: 0.65, tone: ink}
+      - {p: text, x: 212, y: 24, label: "users", tone: ink, size: 11, weight: 600}
       - {p: box, x: 14, y: 70, w: 312, h: 98, fill: white, stroke: muted, dashed: true}
       - {p: box, x: 30, y: 96, w: 72, h: 46, label: "orders"}
       - {p: box, x: 134, y: 96, w: 72, h: 46, label: "web"}
       - {p: box, x: 238, y: 96, w: 72, h: 46, label: "payments"}
-      - {p: path, d: "M170 92 L170 38", tone: ink, sw: 3, head: true}
-      - {p: path, d: "M170 38 L170 92", tone: ink, sw: 3, head: true}
+      - {p: path, d: "M170 92 L170 42", tone: ink, sw: 3, head: true}
+      - {p: path, d: "M170 42 L170 92", tone: ink, sw: 3, head: true}
       - {p: text, x: 182, y: 56, label: "north-south", tone: ink, size: 11, weight: 700}
       - {p: path, d: "M130 119 L106 119 M210 119 L234 119", tone: accent, sw: 4, head: true, anim: {preset: pulse}}
       - {p: text, x: 170, y: 160, label: "east-west", tone: accent, size: 11, weight: 700, anchor: middle}

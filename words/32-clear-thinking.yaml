@@ -107,6 +107,11 @@ words:
   long: Before deciding they did it on purpose, assume they were rushed or simply didn't know, and ask.
   prompt: '"Rewrite my message using Hanlon''s razor: assume they didn''t know we depend on this, and ask what happened."'
   contrast: "<b>vs Occam's razor:</b> Occam's prefers the simplest explanation for anything. This one is about judging people kindly."
+  story:
+    kind: origin
+    text: 'Robert J. Hanlon, a programmer at a Pennsylvania army depot, sent the line to a Murphy''s Law book published in 1980. The idea is older. Jane West''s The Loyalists said in 1812: "Let us not attribute to malice and cruelty what may be referred to less criminal motives."'
+    source: 'Quote Investigator, 2016'
+    url: https://quoteinvestigator.com/2016/12/30/not-malice/
   related: [occams-razor, fundamental-attribution-error, blameless-postmortem]
   source: Robert J. Hanlon, in Murphy's Law Book Two (1980)
   art:
@@ -694,3 +699,106 @@ words:
       - {p: path, d: "M40 24 L170 76 L300 24", tone: line}
       - {p: text, x: 170, y: 96, label: "1M users × 10 photos × 2 MB", tone: ink, size: 13, anchor: middle, step: 1}
       - {p: text, x: 170, y: 130, label: "≈ 20 TB", tone: accent, size: 22, anchor: middle, weight: 800, step: 2}
+
+- id: first-principles
+  term: first principles
+  def: Reasoning from the basic facts and requirements of a problem, rather than from how it's usually done or how it was done before.
+  scenario: Instead of copying how the old system batched jobs every hour, you ask what actually needs to be fresh and find that only one table does.
+  long: Forget what we inherited for a moment; start from what the problem really requires and rebuild the solution up from that.
+  prompt: '"Reason from first principles: what does this cache actually need to guarantee? Don''t just copy the old design."'
+  contrast: "<b>vs reasoning by analogy:</b> analogy copies what worked elsewhere. <b>First principles</b> derives the answer from the problem's own facts, which is slower but avoids inherited mistakes."
+  related: [cargo-cult-programming, trade-off, stated-assumption]
+  art:
+    kind: scene
+    h: 170
+    L: 5.1
+    els:
+      - {p: box, x: 40, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: box, x: 130, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: box, x: 220, y: 124, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: text, x: 170, y: 168, label: basic facts, tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 85, y: 88, w: 80, h: 30, fill: white, stroke: ink, step: 1}
+      - {p: box, x: 175, y: 88, w: 80, h: 30, fill: white, stroke: ink, step: 2}
+      - {p: box, x: 130, y: 52, w: 80, h: 30, fill: white, stroke: ink, step: 3}
+      - {p: text, x: 170, y: 40, label: solution built up, tone: ink, size: 11, anchor: middle, step: 4}
+
+- id: trade-off
+  term: trade-off
+  def: A choice where getting more of one good thing means accepting less of another.
+  scenario: Caching the prices makes the page three times faster, but customers may see a price that's up to a minute old.
+  long: There's no option that's best at everything; say which quality we're giving up to get the other, and whether that's acceptable.
+  prompt: '"Optimise for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
+  related: [constraint, time-space-tradeoff, stated-assumption]
+  art:
+    kind: scene
+    h: 160
+    L: 5
+    els:
+      - {p: path, d: "M170 118 L160 140 L180 140 Z", tone: ink, fill: ink}
+      - p: group
+        anim: {preset: swing, pivot: [170, 118], deg: 9}
+        els:
+          - {p: line, x: 60, y: 118, x2: 280, y2: 118, tone: ink, sw: 4}
+          - {p: chip, x: 58, y: 85, w: 84, h: 30, fill: accent, stroke: accent, label: faster, size: 12}
+          - {p: chip, x: 198, y: 85, w: 84, h: 30, fill: red, stroke: red, label: fresher, size: 12}
+      - {p: text, x: 170, y: 30, label: more of one = less of the other, tone: muted, size: 11, anchor: middle}
+
+- id: opportunity-cost
+  term: opportunity cost
+  def: The value of the best alternative you give up when you choose to spend time or money on something.
+  scenario: The team spends six weeks polishing the settings page, which means the onboarding fix that would have doubled activation waits until next quarter.
+  long: Doing this means not doing something else with the same people and time; count what we lose by not doing that other thing.
+  prompt: '"Before I approve this refactor, spell out its opportunity cost: what roadmap item slips and by how long?"'
+  contrast: "<b>vs sunk cost:</b> opportunity cost is the future value you forgo by choosing; it should count. Sunk cost is past spending you can't recover; it shouldn't."
+  related: [cost-of-delay, sunk-cost-fallacy, build-vs-buy]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: person, x: 40, y: 64}
+      - {p: text, x: 40, y: 120, label: "6 weeks", tone: ink, size: 10, anchor: middle, weight: 700}
+      - {p: arrow, x: 60, y: 84, x2: 168, y2: 38, tone: accent}
+      - {p: box, x: 172, y: 20, w: 150, h: 34, fill: accent, stroke: accent, label: "polish settings", size: 11}
+      - {p: check, x: 322, y: 20, r: 8}
+      - {p: arrow, x: 60, y: 94, x2: 168, y2: 94, tone: muted, dashed: true}
+      - {p: box, x: 172, y: 78, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "fix onboarding", size: 11, anim: {preset: pulse}}
+      - {p: arrow, x: 60, y: 104, x2: 168, y2: 146, tone: muted, dashed: true}
+      - {p: box, x: 172, y: 130, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "faster search", size: 11}
+      - {p: text, x: 100, y: 160, label: "what you gave up", tone: red, size: 10, anchor: middle, weight: 700}
+
+- id: one-way-vs-two-way-door
+  term: one-way vs two-way door decisions
+  def: Sorting decisions by whether they are easy to undo (two-way door, decide fast) or costly to reverse (one-way door, decide carefully).
+  scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
+  long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
+  prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
+  choose: '<b>One-way</b> when it is hard to undo: slow down, and get more facts and opinions first. <b>Two-way</b> when it is easy to undo: decide fast, with the people in the room.'
+  related: [architecture-decision-record]
+  source: Jeff Bezos, letter to shareholders (2015).
+  art:
+    kind: split
+    title_tones: [accent, red]
+    panels:
+      - kind: flow
+        title: two-way door
+        h: 220
+        L: 2
+        nodes:
+          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
+          - {id: b, label: try it, x: 216, y: 70, w: 110, h: 60, size: 20, tone: accent}
+        edges:
+          - {from: a, to: b, dots: 2, both: true}
+        notes:
+          - {x: 170, y: 190, text: "easy undo: go fast", size: 20, anchor: middle, tone: accent, weight: 700}
+      - kind: flow
+        title: one-way door
+        h: 220
+        L: 2
+        nodes:
+          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
+          - {id: b, label: locked in, x: 196, y: 70, w: 130, h: 60, size: 20, tone: red}
+        edges:
+          - {from: a, to: b, dots: 1}
+        notes:
+          - {x: 170, y: 190, text: "no undo: go slow", size: 20, anchor: middle, tone: red, weight: 700}

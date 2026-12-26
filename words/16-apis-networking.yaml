@@ -3,7 +3,7 @@ words:
 
 - id: rest
   term: REST
-  def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods.
+  def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods. Short for representational state transfer.
   scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT or DELETE it.
   long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change and DELETE to remove, and let status codes say what happened.
   prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
@@ -351,7 +351,7 @@ words:
 
 - id: grpc
   term: gRPC
-  def: An RPC framework where the API is defined in a schema file and calls go as compact binary over HTTP/2.
+  def: An RPC framework where the API is defined in a schema file and calls go as compact binary over HTTP/2. RPC is short for remote procedure call.
   scenario: Two internal services call each other thousands of times a second, and both teams want typed client code generated from one shared definition.
   long: Describe the services and messages in a .proto file, generate typed clients and servers in each language, and send binary messages over HTTP/2, including streams.
   prompt: '"Define the inventory service in a .proto and expose it over gRPC with a server-streaming Watch method."'
@@ -455,7 +455,7 @@ words:
   term: DNS lookup
   def: Asking the domain name system to turn a host name into an IP address before connecting.
   scenario: The first call to a new host takes 200 ms longer than the rest, and nothing in the app's code explains why.
-  long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its TTL).
+  long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its time to live, or TTL).
   prompt: '"Add DNS lookup time to the request timing breakdown and check the TTL on the API record."'
   related: [time-to-live, tcp-handshake, round-trip-time]
   art:
@@ -473,9 +473,9 @@ words:
 
 - id: tcp-handshake
   term: TCP handshake
-  def: The three-message exchange that opens a TCP connection before any data can be sent.
+  def: The three-message exchange that opens a TCP connection before any data can be sent. TCP is short for Transmission Control Protocol.
   scenario: Every request opens a fresh connection, and on a far-away mobile network the setup alone costs more than the request.
-  long: To start a connection the client and server trade three setup messages (SYN, SYN-ACK, ACK), which costs a full round trip, plus more for TLS, before the first byte of data.
+  long: To start a connection the client and server trade three setup messages (SYN for synchronize, SYN-ACK, then ACK for acknowledge), which costs a full round trip, plus more for encryption (TLS), before the first byte of data.
   prompt: '"We pay a TCP and TLS handshake per request; reuse connections with keep-alive."'
   related: [keep-alive, round-trip-time, tls]
   art:
@@ -557,11 +557,11 @@ words:
   related: [cache-control, edge-computing, round-trip-time]
   art:
     kind: flow
-    h: 160
+    h: 170
     L: 2.4
     nodes:
-      - {id: u1, label: User A, x: 6, y: 12, w: 72}
-      - {id: u2, label: User B, x: 6, y: 106, w: 72}
+      - {id: u1, shape: person, x: 26, y: 9, w: 34, h: 46, label: User A}
+      - {id: u2, shape: person, x: 26, y: 103, w: 34, h: 46, label: User B}
       - {id: e1, label: Edge cache, x: 118, y: 12, w: 96, tone: accent}
       - {id: e2, label: Edge cache, x: 118, y: 106, w: 96, tone: accent}
       - {id: o, label: Origin, x: 260, y: 59, w: 72}
@@ -583,7 +583,7 @@ words:
     h: 160
     L: 2.4
     nodes:
-      - {id: u, label: User, x: 6, y: 60, w: 70}
+      - {id: u, shape: person, x: 24, y: 57, w: 34, h: 46, label: User}
       - {id: e, label: "Edge code\n20 ms", x: 140, y: 8, w: 100, h: 46, tone: accent}
       - {id: r, label: "Far region\n180 ms", x: 232, y: 106, w: 100, h: 46}
     edges:
@@ -663,7 +663,7 @@ words:
   term: reverse proxy
   def: A server that sits in front of your app servers, receives client requests and forwards them on.
   scenario: TLS, compression, request size limits and static files are each handled differently inside every app, and the apps are exposed directly to the internet.
-  long: Put one server at the front door that clients talk to; it handles shared jobs like TLS, compression, caching and routing, and passes requests to the apps behind it.
+  long: Put one server at the front door that clients talk to; it handles shared jobs like encryption (TLS), compression, caching and routing, and passes requests to the apps behind it.
   prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses and route /api to the app."'
   contrast: "<b>vs forward proxy:</b> a forward proxy acts for clients going out. A reverse proxy acts for servers taking requests in. <b>vs load balancer:</b> a load balancer is a reverse proxy whose main job is spreading traffic."
   related: [load-balancer, api-gateway, tls]
@@ -777,3 +777,48 @@ words:
       - {from: b, to: c, dots: 1}
     notes:
       - {x: 170, y: 122, text: agree on the contract before the code, anchor: middle, size: 11, weight: 600}
+
+- id: graphql
+  term: GraphQL
+  def: A query language for APIs where the client lists exactly the fields it wants, across related things, and gets back just those in the same shape.
+  scenario: A profile screen needs a name and the totals of recent orders. One request asks for those two things, and the reply has nothing else in it.
+  long: Let the app write down which fields it wants from which connected objects, and have the server answer with exactly that, instead of having a fixed response for each URL.
+  prompt: '"Write a GraphQL query for this screen: user name, plus id and total of the last five orders, nothing more."'
+  contrast: "<b>vs REST:</b> in REST the server decides what each URL returns. In GraphQL the client picks the fields, usually at a single URL."
+  related: [rest, over-fetching, n-plus-one-query, schema-first]
+  source: graphql.org. First released publicly in 2015
+  alt: The request names two fields, the server has many more, and the reply has only those two in the same shape
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: text, x: 58, y: 22, label: you ask, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 22, label: server has, size: 11.5, anchor: middle}
+      - {p: text, x: 282, y: 22, label: you get, tone: ink, size: 11.5, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 96, h: 128, fill: white, stroke: accent}
+      - {p: text, x: 20, y: 54, label: "user {", tone: ink, size: 11.5}
+      - {p: text, x: 32, y: 74, label: name, tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 32, y: 94, label: "orders {", tone: ink, size: 11.5}
+      - {p: text, x: 44, y: 114, label: total, tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 32, y: 134, label: "}", tone: ink, size: 11.5}
+      - {p: text, x: 20, y: 152, label: "}", tone: ink, size: 11.5}
+      - {p: arrow, x: 110, y: 96, x2: 130, y2: 96, tone: accent}
+      - {p: box, x: 136, y: 32, w: 68, h: 128, fill: none, stroke: line}
+      - {p: text, x: 144, y: 49, label: user, tone: ink, size: 11}
+      - {p: box, x: 150, y: 54, w: 48, h: 18, fill: accent, stroke: accent}
+      - {p: text, x: 156, y: 67, label: name, tone: ink, size: 11}
+      - {p: text, x: 156, y: 85, label: email, size: 11}
+      - {p: text, x: 156, y: 101, label: phone, size: 11}
+      - {p: text, x: 144, y: 118, label: orders, tone: ink, size: 11}
+      - {p: box, x: 150, y: 123, w: 48, h: 18, fill: accent, stroke: accent}
+      - {p: text, x: 156, y: 136, label: total, tone: ink, size: 11}
+      - {p: text, x: 156, y: 153, label: status, size: 11}
+      - {p: arrow, x: 208, y: 96, x2: 228, y2: 96, tone: accent}
+      - {p: box, x: 234, y: 32, w: 96, h: 128, fill: white, stroke: accent}
+      - {p: text, x: 244, y: 54, label: "user", tone: ink, size: 11.5}
+      - {p: text, x: 256, y: 74, label: "name: Ana", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 256, y: 94, label: "orders", tone: ink, size: 11.5}
+      - {p: text, x: 268, y: 114, label: "total: 12", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 268, y: 134, label: "total: 25", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 170, y: 184, label: "only the fields you name, in the same shape", tone: ink, size: 11, anchor: middle}

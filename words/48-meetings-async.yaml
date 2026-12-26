@@ -1,0 +1,759 @@
+category: "Meetings & async work"
+words:
+
+- id: asynchronous-communication
+  term: asynchronous communication
+  def: Exchanging messages that each person reads and answers when it suits them, so nobody has to be there at the same time.
+  scenario: Ana finishes her day with a written question and a screenshot. Raj starts three hours later and answers in full, and Ana reads it the next morning.
+  long: Write it down with everything I need, and I'll answer when I'm at my desk. We don't need to be online together.
+  prompt: '"Our working days don''t overlap, so let''s use asynchronous communication: put the question, what you tried and your best guess in one message."'
+  contrast: "<b>vs a call:</b> a call is faster for back and forth or bad news. Writing suits questions that can wait a few hours."
+  related: [async-await, handoff-note, makers-schedule, decision-log]
+  art:
+    kind: scene
+    h: 180
+    L: 7
+    els:
+      - {p: person, x: 26, y: 28, s: 0.65, tone: ink}
+      - {p: person, x: 26, y: 108, s: 0.65, tone: ink}
+      - {p: text, x: 26, y: 66, label: "Ana", tone: ink, anchor: middle}
+      - {p: text, x: 26, y: 146, label: "Raj", tone: ink, anchor: middle}
+      - {p: path, d: "M128 48 L162 48 M214 48 L248 48 M54 128 L64 128 M116 128 L150 128 M226 128 L260 128 M312 128 L322 128", tone: line}
+      - {p: box, x: 54, y: 34, w: 72, h: 28, fill: accent, stroke: accent, label: "at work", size: 10}
+      - {p: box, x: 250, y: 34, w: 72, h: 28, fill: accent, stroke: accent, label: "at work", size: 10}
+      - {p: box, x: 152, y: 114, w: 72, h: 28, fill: accent, stroke: accent, label: "at work", size: 10}
+      - {p: text, x: 188, y: 52, label: "offline", size: 10, anchor: middle}
+      - {p: text, x: 90, y: 132, label: "offline", size: 10, anchor: middle}
+      - {p: text, x: 286, y: 132, label: "offline", size: 10, anchor: middle}
+      - {p: path, d: "M118 66 L160 108", tone: accent, head: true, dot: true}
+      - {p: path, d: "M216 108 L258 66", tone: accent, head: true, dot: true}
+      - {p: text, x: 130, y: 92, label: "question", size: 10, anchor: end, tone: accent}
+      - {p: text, x: 246, y: 92, label: "answer", size: 10, tone: accent}
+      - {p: text, x: 90, y: 22, label: "Monday", size: 10, anchor: middle}
+      - {p: text, x: 286, y: 22, label: "Tuesday", size: 10, anchor: middle}
+      - {p: text, x: 170, y: 168, label: "never online together, still answered", tone: ink, anchor: middle}
+
+- id: parking-lot
+  term: parking lot
+  def: A visible list where a meeting puts good but off-topic points, so they are kept for later without taking over now.
+  scenario: Ten minutes into planning retries, someone wonders if the repo needs a new name. The host writes it in the corner of the board, and the talk goes back to retries.
+  long: That's worth discussing, but not in this meeting. Let me write it down so we don't lose it, and carry on.
+  prompt: '"Good point, but let''s put the repo name in the parking lot and finish the retry design first."'
+  related: [scope-creep, bikeshedding, facilitator, product-backlog]
+  art:
+    kind: scene
+    h: 188
+    L: 7
+    els:
+      - {p: box, x: 14, y: 12, w: 312, h: 146, fill: white, stroke: ink}
+      - {p: line, x: 208, y: 12, x2: 208, y2: 158, tone: line, dashed: true}
+      - {p: text, x: 28, y: 32, label: "today: how do we retry?", tone: ink}
+      - {p: path, d: "M30 48 L150 48 M30 60 L124 60", tone: line, sw: 5}
+      - {p: box, x: 28, y: 114, w: 88, h: 30, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 267, y: 32, label: "parking lot", tone: accent, anchor: middle, weight: 700}
+      - {p: box, x: 223, y: 42, w: 88, h: 30, fill: amber, stroke: amber, label: "new logo?", size: 10}
+      - {p: box, x: 223, y: 78, w: 88, h: 30, fill: amber, stroke: amber, label: "office chairs?", size: 10}
+      - {p: box, x: 223, y: 114, w: 88, h: 30, fill: none, stroke: muted, dashed: true}
+      - {p: group, anim: {preset: keys, frames: [[0, -195, 0], [15, -195, 0], [42, 0, 0], [96, 0, 0], [100, -195, 0]]}, els: [{p: box, x: 223, y: 114, w: 88, h: 30, fill: amber, stroke: amber, label: "rename repo?", size: 10}]}
+      - {p: text, x: 111, y: 176, label: "stays on topic", anchor: middle}
+      - {p: text, x: 267, y: 176, label: "kept for later", tone: accent, anchor: middle}
+
+- id: decision-log
+  term: decision log
+  def: A running list of what was decided, when, by whom and why, in one place everyone can find.
+  scenario: Someone asks why sign-in codes no longer go out by text message. The answer takes ten seconds to find, not another meeting.
+  long: Every time we settle something, add a line with the date, the choice, the reason and who made it.
+  prompt: '"Read this thread and add one line to the decision log: the date, what we chose, why, and who decided."'
+  contrast: "<b>vs ADR:</b> an ADR is a page on one architecture choice. This is a list of short lines on any kind of choice."
+  related: [architecture-decision-record, changelog, action-item, tribal-knowledge]
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    els:
+      - {p: box, x: 82, y: 10, w: 244, h: 32, fill: accent, stroke: accent, label: "\"why did we stop texting codes?\"", size: 11}
+      - {p: person, x: 40, y: 18}
+      - {p: path, d: "M83 20 L70 27 L83 34", tone: accent, fill: accent}
+      - {p: box, x: 14, y: 64, w: 312, h: 112, fill: white, stroke: ink}
+      - {p: box, x: 20, y: 92, w: 300, h: 24, fill: accent, stroke: accent}
+      - {p: text, x: 28, y: 81, label: "when", size: 10}
+      - {p: text, x: 82, y: 81, label: "what we chose", size: 10}
+      - {p: text, x: 184, y: 81, label: "why", size: 10}
+      - {p: text, x: 284, y: 81, label: "who", size: 10}
+      - {p: line, x: 14, y: 88, x2: 326, y2: 88, tone: line, sw: 1.5}
+      - {p: text, x: 28, y: 107, label: "Apr 9", tone: ink, size: 10}
+      - {p: text, x: 82, y: 107, label: "no text codes", tone: ink, size: 10}
+      - {p: text, x: 184, y: 107, label: "easy to steal", tone: accent, size: 10, weight: 700}
+      - {p: text, x: 284, y: 107, label: "Omar", tone: ink, size: 10}
+      - {p: text, x: 28, y: 135, label: "May 20", tone: ink, size: 10}
+      - {p: text, x: 82, y: 135, label: "one repo", tone: ink, size: 10}
+      - {p: text, x: 184, y: 135, label: "easier reviews", tone: ink, size: 10}
+      - {p: text, x: 284, y: 135, label: "Mei", tone: ink, size: 10}
+      - {p: text, x: 28, y: 163, label: "Jun 3", tone: ink, size: 10}
+      - {p: text, x: 82, y: 163, label: "ship weekly", tone: ink, size: 10}
+      - {p: text, x: 184, y: 163, label: "smaller fixes", tone: ink, size: 10}
+      - {p: text, x: 284, y: 163, label: "Ana", tone: ink, size: 10}
+      - {p: path, d: "M216 46 L216 91", tone: accent, dashed: true, head: true}
+
+- id: facilitator
+  term: facilitator
+  def: The person who runs how a discussion goes, such as its goal, time and turns, without pushing their own answer.
+  scenario: Two people have talked for fifteen minutes. The host says, "We need a choice by three. Sam, you ran the last migration. What are we missing?"
+  long: We need someone neutral to keep us on the question, watch the clock and make sure everyone gets heard.
+  prompt: '"Can you be the facilitator on Thursday? I have a strong opinion on this design, so I shouldn''t run the meeting."'
+  related: [timebox, parking-lot, consensus-vs-consent, retrospective]
+  art:
+    kind: scene
+    h: 194
+    L: 6
+    els:
+      - {p: person, x: 170, y: 45, s: 0.75, tone: accent}
+      - {p: person, x: 74, y: 63, s: 0.75, tone: muted}
+      - {p: person, x: 74, y: 106, s: 0.75, tone: muted}
+      - {p: person, x: 170, y: 141, s: 0.75, tone: muted}
+      - {p: person, x: 266, y: 63, s: 0.75, tone: muted}
+      - {p: person, x: 266, y: 106, s: 0.75, tone: muted}
+      - {p: path, d: "M90 102 C90 62 250 62 250 102 C250 142 90 142 90 102 Z", tone: ink, fill: white}
+      - {p: text, x: 170, y: 99, label: "goal: pick a plan", tone: ink, anchor: middle}
+      - {p: text, x: 170, y: 114, label: "10 minutes left", tone: ink, size: 10, anchor: middle}
+      - {p: chip, x: 104, y: 10, w: 132, h: 26, fill: accent, stroke: accent, label: "\"Sam, your view?\"", size: 10.5}
+      - {p: path, d: "M184 52 C212 42 234 46 252 58", tone: accent, head: true, dot: true}
+      - {p: text, x: 284, y: 78, label: "Sam", tone: ink}
+      - {p: chip, x: 8, y: 26, w: 80, h: 24, fill: muted, stroke: muted, label: "talks a lot", size: 10}
+      - {p: text, x: 284, y: 92, label: "quiet", size: 10}
+      - {p: text, x: 170, y: 186, label: "guides the talk, doesn't push an answer", tone: accent, anchor: middle}
+
+- id: action-item
+  term: action item
+  def: A specific next step from a meeting, with one named owner and a date.
+  scenario: Everyone agrees the search is slow and leaves the room. Two weeks later nothing has changed, because no one was asked to do anything by any day.
+  long: Before we finish, let's write down exactly what happens next, who does it and by when.
+  prompt: '"Pull the action items out of this transcript. Give each one an owner and a date, and list any that are missing either."'
+  related: [directly-responsible-individual, bystander-effect, decision-log, definition-of-done]
+  art:
+    kind: scene
+    h: 184
+    L: 5
+    els:
+      - {p: text, x: 66, y: 22, label: "meeting notes", anchor: middle}
+      - {p: doc, x: 18, y: 32, w: 96, h: 114, tone: muted}
+      - {p: box, x: 24, y: 80, w: 84, h: 24, fill: accent, stroke: accent, label: "slow search", size: 10}
+      - {p: path, d: "M122 92 L150 92", tone: accent, head: true}
+      - {p: box, x: 160, y: 32, w: 166, h: 114, fill: white, stroke: accent}
+      - {p: text, x: 174, y: 58, label: "what", size: 10}
+      - {p: text, x: 212, y: 58, label: "add an index", tone: ink, size: 11.5}
+      - {p: line, x: 174, y: 70, x2: 312, y2: 70, tone: line, sw: 1.5}
+      - {p: text, x: 174, y: 93, label: "who", size: 10}
+      - {p: text, x: 212, y: 93, label: "Priya", tone: accent, size: 11.5, weight: 700}
+      - {p: line, x: 174, y: 106, x2: 312, y2: 106, tone: line, sw: 1.5}
+      - {p: text, x: 174, y: 129, label: "when", size: 10}
+      - {p: text, x: 212, y: 129, label: "by Thursday", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 66, y: 168, label: "\"we should fix it\"", tone: red, anchor: middle}
+      - {p: text, x: 243, y: 168, label: "one owner, one date", tone: accent, anchor: middle}
+
+- id: silent-reading
+  term: silent reading (study hall)
+  def: Starting a meeting with quiet time in which everyone reads the document, so the talk begins with the same facts.
+  scenario: The design memo went out on Monday and two of six people read it. On Thursday the meeting opens with ten quiet minutes, and then every question is a good one.
+  long: Let's not assume people have read it. Take the first ten minutes to read it together without talking, then discuss it.
+  prompt: '"We''ll open with ten minutes of silent reading, so please write the memo to make sense without me presenting it."'
+  related: [design-doc, pre-wiring, timebox, tldr]
+  art:
+    kind: scene
+    h: 184
+    L: 5
+    hide: ["read", "reads", "quiet"]
+    els:
+      - {p: path, d: "M82 88 L82 26 A62 62 0 0 1 82 150 Z", tone: line, fill: white}
+      - {p: path, d: "M82 88 L82 26 A62 62 0 0 1 135.7 57 Z", tone: accent, fill: accent}
+      - {p: ring, x: 82, y: 88, r: 62, tone: ink}
+      - {p: dot, x: 82, y: 88, r: 4, tone: ink}
+      - {p: text, x: 82, y: 20, label: "start", size: 10, anchor: middle}
+      - {p: text, x: 82, y: 166, label: "end", size: 10, anchor: middle}
+      - {p: text, x: 104, y: 58, label: "10 min", tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: text, x: 112, y: 110, label: "20 min", tone: ink, size: 10, anchor: middle, weight: 700}
+      - {p: path, d: "M140 54 L172 46", tone: accent, dashed: true}
+      - {p: path, d: "M140 118 L172 126", tone: muted, dashed: true}
+      - {p: doc, x: 180, y: 24, w: 32, h: 42, tone: accent}
+      - {p: text, x: 222, y: 42, label: "everyone reads", tone: accent, weight: 700}
+      - {p: text, x: 222, y: 58, label: "the memo, quiet", tone: accent, size: 10}
+      - {p: path, d: "M182 108 L210 108 Q214 108 214 112 L214 128 Q214 132 210 132 L198 132 L190 140 L190 132 L182 132 Q178 132 178 128 L178 112 Q178 108 182 108 Z", tone: ink, fill: white}
+      - {p: path, d: "M185 116 L207 116 M185 124 L201 124", tone: line, sw: 3}
+      - {p: text, x: 222, y: 119, label: "then talk", tone: ink, weight: 700}
+      - {p: text, x: 222, y: 135, label: "all know the facts", tone: muted, size: 10}
+
+- id: brainwriting
+  term: brainwriting
+  def: Collecting ideas by having everyone write theirs down in silence, then pass them on for others to build on.
+  scenario: In the last idea session two people did all the talking. This time each person fills a sheet and hands it on, and the best idea comes from the quietest one.
+  long: Instead of shouting out ideas, everybody writes some down first, then we swap sheets and add to each other's.
+  prompt: '"Let''s do ten minutes of brainwriting on how to cut signup drop-off, then vote on the ideas without names."'
+  contrast: "<b>vs brainstorming:</b> in brainstorming ideas are said aloud one at a time. Here everybody writes at once."
+  related: [groupthink, anchoring, silent-reading, facilitator]
+  source: Best known form is Bernd Rohrbach's 6-3-5 method (1968)
+  art:
+    kind: scene
+    h: 220
+    L: 7
+    steps: 3
+    els:
+      - {p: text, x: 170, y: 18, label: "\"How do we lose fewer people at signup?\"", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: person, x: 44, y: 29, s: 0.48, tone: ink}
+      - {p: person, x: 154, y: 29, s: 0.48, tone: ink}
+      - {p: person, x: 264, y: 29, s: 0.48, tone: ink}
+      - {p: text, x: 54, y: 42, label: "Kim", tone: ink}
+      - {p: text, x: 164, y: 42, label: "Lee", tone: ink}
+      - {p: text, x: 274, y: 42, label: "Mo", tone: ink}
+      - {p: box, x: 14, y: 50, w: 92, h: 34, fill: white, stroke: ink}
+      - {p: box, x: 124, y: 50, w: 92, h: 34, fill: white, stroke: ink}
+      - {p: box, x: 234, y: 50, w: 92, h: 34, fill: white, stroke: ink}
+      - {p: box, x: 19, y: 55, w: 82, h: 24, fill: accent, stroke: accent, label: "fewer fields", size: 10, step: 1}
+      - {p: box, x: 129, y: 55, w: 82, h: 24, fill: accent, stroke: accent, label: "show steps", size: 10, step: 1}
+      - {p: box, x: 239, y: 55, w: 82, h: 24, fill: accent, stroke: accent, label: "save halfway", size: 10, step: 1}
+      - {p: group, step: 2, els: [{p: path, d: "M262 88 C262 108 78 94 78 117", tone: accent, head: true}, {p: path, d: "M60 88 C60 104 152 98 152 117", tone: accent, head: true}, {p: path, d: "M170 88 C170 104 280 98 280 117", tone: accent, head: true}]}
+      - {p: box, x: 14, y: 122, w: 92, h: 62, fill: white, stroke: ink}
+      - {p: box, x: 124, y: 122, w: 92, h: 62, fill: white, stroke: ink}
+      - {p: box, x: 234, y: 122, w: 92, h: 62, fill: white, stroke: ink}
+      - {p: box, x: 19, y: 127, w: 82, h: 24, fill: white, stroke: line, label: "save halfway", size: 10, step: 2}
+      - {p: box, x: 129, y: 127, w: 82, h: 24, fill: white, stroke: line, label: "fewer fields", size: 10, step: 2}
+      - {p: box, x: 239, y: 127, w: 82, h: 24, fill: white, stroke: line, label: "show steps", size: 10, step: 2}
+      - {p: box, x: 19, y: 155, w: 82, h: 24, fill: accent, stroke: accent, label: "+ email a link", size: 10, step: 3}
+      - {p: box, x: 129, y: 155, w: 82, h: 24, fill: accent, stroke: accent, label: "+ ask later", size: 10, step: 3}
+      - {p: box, x: 239, y: 155, w: 82, h: 24, fill: accent, stroke: accent, label: "+ only three", size: 10, step: 3}
+      - {p: text, x: 170, y: 208, label: "all write at once, then every sheet moves on", tone: accent, anchor: middle}
+
+- id: fist-to-five
+  term: fist to five
+  def: A quick vote where everyone shows zero to five fingers at once to say how much they support a proposal.
+  scenario: '"Any objections?" gets silence. Asked to show hands, four people hold up a four, and Ana holds up a one. She has spotted a data loss bug.'
+  long: Everybody show me from zero to five how happy you are with this plan, all at the same time.
+  prompt: '"Before we commit to the rewrite, let''s do a fist to five. Anyone under a three, tell us what would move you to a three."'
+  related: [consensus-vs-consent, disagree-and-commit, groupthink, facilitator]
+  source: What each number means varies a little from team to team
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    els:
+      - {p: text, x: 84, y: 26, label: "talk first", tone: ink, anchor: middle, weight: 700}
+      - {p: text, x: 250, y: 26, label: "go ahead", tone: accent, anchor: middle, weight: 700}
+      - {p: line, x: 166, y: 14, x2: 166, y2: 176, tone: line, dashed: true}
+      - {p: path, d: "M14.5 84 C14.5 78 49.5 78 49.5 84 L49.5 94 C49.5 102 43 104 43 112 L21 112 C21 104 14.5 102 14.5 94 Z", fill: muted, tone: ink}
+      - {p: path, d: "M14.9 80.0 L14.9 91.0 A4.1 4.1 0 0 0 23.1 91.0 L23.1 80.0 A4.1 4.1 0 0 0 14.9 80.0 Z M23.5 80.0 L23.5 91.0 A4.1 4.1 0 0 0 31.7 91.0 L31.7 80.0 A4.1 4.1 0 0 0 23.5 80.0 Z M32.3 80.0 L32.3 91.0 A4.1 4.1 0 0 0 40.5 91.0 L40.5 80.0 A4.1 4.1 0 0 0 32.3 80.0 Z M40.9 80.0 L40.9 91.0 A4.1 4.1 0 0 0 49.1 91.0 L49.1 80.0 A4.1 4.1 0 0 0 40.9 80.0 Z", fill: muted, tone: ink}
+      - {p: path, d: "M19.7 103.9 L37.7 100.9 A4.0 4.0 0 0 0 36.3 93.1 L18.3 96.1 A4.0 4.0 0 0 0 19.7 103.9 Z", fill: muted, tone: ink}
+      - {p: path, d: "M74.6 85.3 L68.6 53.3 A3.7 3.7 0 0 0 61.4 54.7 L67.4 86.7 A3.7 3.7 0 0 0 74.6 85.3 Z", fill: muted, tone: ink}
+      - {p: path, d: "M66.5 84 C66.5 78 101.5 78 101.5 84 L101.5 94 C101.5 102 95 104 95 112 L73 112 C73 104 66.5 102 66.5 94 Z", fill: muted, tone: ink}
+      - {p: path, d: "M75.5 80.0 L75.5 91.0 A4.1 4.1 0 0 0 83.7 91.0 L83.7 80.0 A4.1 4.1 0 0 0 75.5 80.0 Z M84.3 80.0 L84.3 91.0 A4.1 4.1 0 0 0 92.5 91.0 L92.5 80.0 A4.1 4.1 0 0 0 84.3 80.0 Z M92.9 80.0 L92.9 91.0 A4.1 4.1 0 0 0 101.1 91.0 L101.1 80.0 A4.1 4.1 0 0 0 92.9 80.0 Z", fill: muted, tone: ink}
+      - {p: path, d: "M71.7 103.9 L89.7 100.9 A4.0 4.0 0 0 0 88.3 93.1 L70.3 96.1 A4.0 4.0 0 0 0 71.7 103.9 Z", fill: muted, tone: ink}
+      - {p: path, d: "M126.6 85.3 L120.6 53.3 A3.7 3.7 0 0 0 113.4 54.7 L119.4 86.7 A3.7 3.7 0 0 0 126.6 85.3 Z M135.3 85.8 L133.2 44.8 A3.7 3.7 0 0 0 125.8 45.2 L127.9 86.2 A3.7 3.7 0 0 0 135.3 85.8 Z", fill: muted, tone: ink}
+      - {p: path, d: "M118.5 84 C118.5 78 153.5 78 153.5 84 L153.5 94 C153.5 102 147 104 147 112 L125 112 C125 104 118.5 102 118.5 94 Z", fill: muted, tone: ink}
+      - {p: path, d: "M136.3 80.0 L136.3 91.0 A4.1 4.1 0 0 0 144.5 91.0 L144.5 80.0 A4.1 4.1 0 0 0 136.3 80.0 Z M144.9 80.0 L144.9 91.0 A4.1 4.1 0 0 0 153.1 91.0 L153.1 80.0 A4.1 4.1 0 0 0 144.9 80.0 Z", fill: muted, tone: ink}
+      - {p: path, d: "M123.7 103.9 L141.7 100.9 A4.0 4.0 0 0 0 140.3 93.1 L122.3 96.1 A4.0 4.0 0 0 0 123.7 103.9 Z", fill: muted, tone: ink}
+      - {p: path, d: "M188.6 85.3 L182.6 53.3 A3.7 3.7 0 0 0 175.4 54.7 L181.4 86.7 A3.7 3.7 0 0 0 188.6 85.3 Z M197.3 85.8 L195.2 44.8 A3.7 3.7 0 0 0 187.8 45.2 L189.9 86.2 A3.7 3.7 0 0 0 197.3 85.8 Z M206.1 86.2 L208.2 47.2 A3.7 3.7 0 0 0 200.8 46.8 L198.7 85.8 A3.7 3.7 0 0 0 206.1 86.2 Z", fill: accent, tone: accent}
+      - {p: path, d: "M180.5 84 C180.5 78 215.5 78 215.5 84 L215.5 94 C215.5 102 209 104 209 112 L187 112 C187 104 180.5 102 180.5 94 Z", fill: accent, tone: accent}
+      - {p: path, d: "M206.9 80.0 L206.9 91.0 A4.1 4.1 0 0 0 215.1 91.0 L215.1 80.0 A4.1 4.1 0 0 0 206.9 80.0 Z", fill: accent, tone: accent}
+      - {p: path, d: "M185.7 103.9 L203.7 100.9 A4.0 4.0 0 0 0 202.3 93.1 L184.3 96.1 A4.0 4.0 0 0 0 185.7 103.9 Z", fill: accent, tone: accent}
+      - {p: path, d: "M240.6 85.3 L234.6 53.3 A3.7 3.7 0 0 0 227.4 54.7 L233.4 86.7 A3.7 3.7 0 0 0 240.6 85.3 Z M249.3 85.8 L247.2 44.8 A3.7 3.7 0 0 0 239.8 45.2 L241.9 86.2 A3.7 3.7 0 0 0 249.3 85.8 Z M258.1 86.2 L260.2 47.2 A3.7 3.7 0 0 0 252.8 46.8 L250.7 85.8 A3.7 3.7 0 0 0 258.1 86.2 Z M266.6 86.7 L272.6 57.7 A3.7 3.7 0 0 0 265.4 56.3 L259.4 85.3 A3.7 3.7 0 0 0 266.6 86.7 Z", fill: accent, tone: accent}
+      - {p: path, d: "M232.5 84 C232.5 78 267.5 78 267.5 84 L267.5 94 C267.5 102 261 104 261 112 L239 112 C239 104 232.5 102 232.5 94 Z", fill: accent, tone: accent}
+      - {p: path, d: "M237.7 103.9 L255.7 100.9 A4.0 4.0 0 0 0 254.3 93.1 L236.3 96.1 A4.0 4.0 0 0 0 237.7 103.9 Z", fill: accent, tone: accent}
+      - {p: path, d: "M297.6 85.3 L291.6 53.3 A3.7 3.7 0 0 0 284.4 54.7 L290.4 86.7 A3.7 3.7 0 0 0 297.6 85.3 Z M306.3 85.8 L304.2 44.8 A3.7 3.7 0 0 0 296.8 45.2 L298.9 86.2 A3.7 3.7 0 0 0 306.3 85.8 Z M315.1 86.2 L317.2 47.2 A3.7 3.7 0 0 0 309.8 46.8 L307.7 85.8 A3.7 3.7 0 0 0 315.1 86.2 Z M323.6 86.7 L329.6 57.7 A3.7 3.7 0 0 0 322.4 56.3 L316.4 85.3 A3.7 3.7 0 0 0 323.6 86.7 Z", fill: accent, tone: accent}
+      - {p: path, d: "M299.9 97.3 L284.9 81.3 A4.0 4.0 0 0 0 279.1 86.7 L294.1 102.7 A4.0 4.0 0 0 0 299.9 97.3 Z", fill: accent, tone: accent}
+      - {p: path, d: "M289.5 84 C289.5 78 324.5 78 324.5 84 L324.5 94 C324.5 102 318 104 318 112 L296 112 C296 104 289.5 102 289.5 94 Z", fill: accent, tone: accent}
+      - {p: text, x: 32, y: 129, label: "0", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 84, y: 129, label: "1", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 136, y: 129, label: "2", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 198, y: 129, label: "3", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 250, y: 129, label: "4", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 307, y: 129, label: "5", tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 32, y: 146, label: "no", size: 10, anchor: middle}
+      - {p: text, x: 84, y: 146, label: "big worry", size: 10, anchor: middle}
+      - {p: text, x: 136, y: 146, label: "small", size: 10, anchor: middle}
+      - {p: text, x: 136, y: 159, label: "worry", size: 10, anchor: middle}
+      - {p: text, x: 198, y: 146, label: "can live", size: 10, anchor: middle}
+      - {p: text, x: 198, y: 159, label: "with it", size: 10, anchor: middle}
+      - {p: text, x: 250, y: 146, label: "good", size: 10, anchor: middle}
+      - {p: text, x: 307, y: 146, label: "love it", size: 10, anchor: middle}
+
+- id: office-hours
+  term: office hours
+  def: A regular, announced time when anyone can drop in with questions, without booking a meeting.
+  scenario: The platform team gets pinged thirty times a day. They open a call every Thursday from two to three, and most questions now wait for it.
+  long: I'll be free at the same time every week, so save your questions and just turn up, no invite needed.
+  prompt: '"Announce weekly office hours for the API team: Thursdays 2 to 3, no booking, bring any question."'
+  related: [makers-schedule, context-switching, deep-work-vs-shallow-work, one-on-one]
+  art:
+    kind: scene
+    h: 188
+    L: 6
+    els:
+      - {p: box, x: 14, y: 12, w: 312, h: 112, fill: white, stroke: ink}
+      - {p: line, x: 14, y: 34, x2: 326, y2: 34, tone: line, sw: 1.5}
+      - {p: text, x: 45.2, y: 28, label: "Mon", size: 10, anchor: middle, tone: muted}
+      - {p: box, x: 18.0, y: 40, w: 54.4, h: 78, fill: muted, stroke: muted, label: "focus", size: 10}
+      - {p: text, x: 107.6, y: 28, label: "Tue", size: 10, anchor: middle, tone: muted}
+      - {p: box, x: 80.4, y: 40, w: 54.4, h: 78, fill: muted, stroke: muted, label: "focus", size: 10}
+      - {p: text, x: 170.0, y: 28, label: "Wed", size: 10, anchor: middle, tone: muted}
+      - {p: box, x: 142.8, y: 40, w: 54.4, h: 78, fill: muted, stroke: muted, label: "focus", size: 10}
+      - {p: text, x: 232.4, y: 28, label: "Thu", size: 10, anchor: middle, tone: accent}
+      - {p: box, x: 205.2, y: 40, w: 54.4, h: 34, fill: muted, stroke: muted, label: "focus", size: 10}
+      - {p: box, x: 205.2, y: 80, w: 54.4, h: 38, fill: "#2563eb", stroke: accent, label: "2 to 3", size: 11, text_tone: white}
+      - {p: text, x: 294.8, y: 28, label: "Fri", size: 10, anchor: middle, tone: muted}
+      - {p: box, x: 267.6, y: 40, w: 54.4, h: 78, fill: muted, stroke: muted, label: "focus", size: 10}
+      - {p: chip, x: 30, y: 156, w: 76, h: 26, fill: accent, stroke: accent, label: "a question", size: 10}
+      - {p: chip, x: 120, y: 156, w: 76, h: 26, fill: accent, stroke: accent, label: "a bug?", size: 10}
+      - {p: path, d: "M68 152 C68 145 72 143 80 143 L204 143 C216 143 218 140 218 127", tone: accent, head: true, dot: true, head_size: 7}
+      - {p: path, d: "M200 169 L228 169 C246 169 248 158 248 127", tone: accent, head: true, head_size: 7}
+      - {p: text, x: 264, y: 156, label: "door open,", tone: accent, size: 10.5}
+      - {p: text, x: 264, y: 170, label: "every week", tone: accent, size: 10.5}
+
+- id: one-on-one
+  term: one-on-one
+  def: A regular private conversation between two people, usually a manager and a report, that belongs mostly to the report.
+  scenario: Every other Tuesday they talk for half an hour. It isn't a status update; last week it was about whether he still likes his job.
+  long: Set aside regular time for just the two of you, for the things that don't fit in a status meeting.
+  prompt: '"Prepare an agenda for my one-on-one: three open questions about how they''re doing, none of them about ticket status."'
+  contrast: "<b>vs status meeting:</b> status can go in writing. This is for concerns, growth and things people won't say in a group."
+  related: [skip-level, sbi-feedback, active-listening]
+  art:
+    kind: scene
+    h: 170
+    els:
+      - {p: person, x: 104, y: 70}
+      - {p: person, x: 236, y: 70, tone: accent}
+      - {p: line, x: 132, y: 96, x2: 208, y2: 96, tone: ink, sw: 4}
+      - {p: path, d: "M170 96 L170 118 M154 118 L186 118", tone: ink, sw: 3}
+      - {p: chip, x: 30, y: 20, w: 80, h: 28, stroke: muted, label: "tickets?", size: 10}
+      - {p: chip, x: 196, y: 20, w: 126, h: 28, fill: accent, stroke: accent, label: "how are you doing?", size: 10}
+      - {p: text, x: 170, y: 148, label: "every other Tuesday, just us", tone: muted, size: 10, anchor: middle}
+      - {p: cross, x: 110, y: 20, r: 8}
+
+- id: retrospective
+  term: retrospective
+  def: A regular meeting where the team looks at how it worked, not what it built, and picks something to change.
+  scenario: 'Every second Friday they ask what went well and what didn''t. This time they agree on one thing, that nobody merges on a Friday afternoon.'
+  long: Stop now and then to talk about how we're working together, and choose one or two things to do differently.
+  prompt: '"Run a retrospective on this session: what slowed us down, and what should go into the project instructions so it doesn''t happen again?"'
+  contrast: "<b>vs postmortem:</b> a postmortem is about one incident. This happens on a schedule, whether or not anything went wrong."
+  related: [after-action-review, blameless-postmortem, feedback-loop]
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 14, w: 98, h: 112, fill: green, stroke: green}
+      - {p: text, x: 63, y: 32, label: "keep", tone: green, size: 11, anchor: middle, weight: 700}
+      - {p: bars, x: 28, y: 46, w: 70, h: 44, n: 3, fill: white}
+      - {p: box, x: 121, y: 14, w: 98, h: 112, fill: red, stroke: red}
+      - {p: text, x: 170, y: 32, label: "stop", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: bars, x: 135, y: 46, w: 70, h: 30, n: 2, fill: white}
+      - {p: box, x: 228, y: 14, w: 98, h: 112, fill: accent, stroke: accent}
+      - {p: text, x: 277, y: 32, label: "try next", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: box, x: 238, y: 48, w: 78, h: 40, fill: white, stroke: accent}
+      - {p: text, x: 277, y: 66, label: "no Friday", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 277, y: 79, label: "merges", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 152, label: "how we worked, every two weeks", tone: muted, size: 10, anchor: middle}
+
+- id: pre-wiring
+  term: pre-wiring (a decision)
+  def: Talking to the key people one by one before a meeting, so nobody hears the idea for the first time in the room.
+  scenario: By the time the proposal is on the screen, all five people have seen it and two of their worries are already fixed. The meeting takes ten minutes.
+  long: Show it to each decision maker privately first, deal with what bothers them, and only then hold the meeting.
+  prompt: '"Help me pre-wire this proposal: who should I talk to first, and what will each of them worry about?"'
+  related: [buy-in, preempting-objections, stakeholder]
+  art:
+    kind: flow
+    order: true
+    h: 184
+    nodes:
+      - {id: me, shape: person, x: 23, y: 61, w: 34, h: 46, label: "you", tone: accent}
+      - {id: a, shape: person, x: 137, y: 4, w: 34, h: 40, label: "finance"}
+      - {id: b, shape: person, x: 137, y: 64, w: 34, h: 40, label: "security"}
+      - {id: c, shape: person, x: 137, y: 124, w: 34, h: 40, label: "support"}
+      - {id: m, x: 244, y: 57, w: 88, h: 54, label: "meeting:\nquick yes", tone: green, stroke: green, anim: {preset: pop}}
+    edges:
+      - {from: me, to: a, dots: 1, step: 1}
+      - {from: me, to: b, dots: 1, step: 2}
+      - {from: me, to: c, dots: 1, step: 3}
+      - {from: a, to: m, dots: 1, step: 4, tone: green}
+      - {from: b, to: m, dots: 1, step: 4, tone: green}
+      - {from: c, to: m, dots: 1, step: 4, tone: green}
+
+- id: consensus-vs-consent
+  term: consensus vs consent
+  def: Consensus means everyone agrees it's the best choice; consent means nobody has a serious reason to block it.
+  scenario: Six people will never all love the same name. Asked "can you live with this one?", all six say yes in a minute.
+  long: Don't wait for everyone to love it; ask whether anyone sees real harm in it, and if not, go.
+  prompt: '"I''m asking for consent, not consensus: reply by Thursday only if you think this would cause real harm."'
+  choose: '<b>Consensus</b> for a few big choices that everyone must stand behind. <b>Consent</b> for most others: go ahead unless someone sees real harm.'
+  contrast: "<b>Consensus:</b> \"do we all want this?\" <b>Consent:</b> \"can we all live with this?\" The second is much faster."
+  related: [disagree-and-commit, consensus, buy-in]
+  art:
+    kind: split
+    title_tones: [muted, accent]
+    panels:
+      - kind: scene
+        title: "all love it?"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 80}
+          - {p: person, x: 130, y: 80}
+          - {p: person, x: 200, y: 80}
+          - {p: person, x: 270, y: 80}
+          - {p: heart, x: 60, y: 48}
+          - {p: heart, x: 130, y: 48}
+          - {p: text, x: 200, y: 58, label: "hmm", tone: muted, size: 20, anchor: middle}
+          - {p: heart, x: 270, y: 48}
+          - {p: text, x: 165, y: 168, label: "still talking", tone: red, size: 22, anchor: middle}
+      - kind: scene
+        title: "any real harm?"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 60, y: 80}
+          - {p: person, x: 130, y: 80}
+          - {p: person, x: 200, y: 80}
+          - {p: person, x: 270, y: 80}
+          - {p: text, x: 60, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 130, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 200, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 270, y: 58, label: "no", tone: accent, size: 20, anchor: middle}
+          - {p: text, x: 165, y: 168, label: "go", tone: green, size: 26, anchor: middle, weight: 800}
+
+- id: pre-read
+  term: pre-read
+  def: A short document sent out before a meeting, so people can read and think about it in their own time and use the meeting to discuss it.
+  scenario: On Monday the three-page proposal goes out with the invite. By Thursday everyone knows both options, and the half hour is spent choosing instead of explaining.
+  long: Send them something short to look at a few days ahead, so we don't use the meeting to explain it.
+  prompt: '"Turn this design doc into a two-page pre-read for Thursday: the decision we need, the two options, and the questions I want people to come with."'
+  contrast: <b>vs silent reading:</b> a pre-read is read before the meeting. Silent reading happens in its first minutes.
+  related:
+  - silent-reading
+  - design-doc
+  - asynchronous-communication
+  - tldr
+  art:
+    kind: scene
+    h: 178
+    L: 5
+    hide:
+    - reads
+    els:
+    - {p: box, x: 8, y: 30, w: 70, h: 104, fill: white, stroke: line, size: 10}
+    - {p: text, x: 43.0, y: 22, label: Mon, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 83, y: 30, w: 70, h: 104, fill: white, stroke: line, size: 10}
+    - {p: text, x: 118.0, y: 22, label: Tue, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 158, y: 30, w: 70, h: 104, fill: white, stroke: line, size: 10}
+    - {p: text, x: 193.0, y: 22, label: Wed, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 233, y: 30, w: 99, h: 104, fill: accent, stroke: accent, size: 10}
+    - {p: text, x: 282.5, y: 22, label: Thu, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: doc, x: 27, y: 48, w: 32, h: 42, tone: accent}
+    - {p: text, x: 43, y: 110, label: memo out, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 43, y: 124, label: 3 pages, tone: muted, size: 10, anchor: middle}
+    - {p: person, x: 106, y: 60, tone: ink}
+    - {p: doc, x: 123, y: 62, w: 22, h: 32, tone: accent}
+    - {p: text, x: 118, y: 124, label: Ana reads, tone: ink, size: 10, anchor: middle}
+    - {p: person, x: 181, y: 60, tone: ink}
+    - {p: doc, x: 198, y: 62, w: 22, h: 32, tone: accent}
+    - {p: text, x: 193, y: 124, label: Raj reads, tone: ink, size: 10, anchor: middle}
+    - {p: path, d: M249 38 L316 38 Q322 38 322 44 L322 54 Q322 60 316 60 L267 60 L262 68 L257 60 L249 60 Q243 60 243 54 L243 44 Q243 38 249 38 Z, tone: ink, fill: white}
+    - {p: text, x: 282.5, y: 53, label: '"option B?"', tone: ink, size: 10.5, anchor: middle}
+    - {p: person, x: 262, y: 78, tone: ink, s: 0.9}
+    - {p: person, x: 304, y: 78, tone: ink, s: 0.9}
+    - {p: line, x: 272, y: 102, x2: 294, y2: 102, tone: ink, sw: 3}
+    - {p: line, x: 283, y: 102, x2: 283, y2: 113, tone: ink, sw: 2}
+    - {p: text, x: 282, y: 128, label: talk only, tone: ink, size: 10.5, anchor: middle}
+    - {p: arrow, x: 14, y: 148, x2: 222, y2: 148, tone: accent, dot: true}
+    - {p: text, x: 118, y: 166, label: 'each alone, when it suits them', tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 282, y: 155, label: nobody, tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 282, y: 168, label: presents, tone: accent, size: 10.5, anchor: middle}
+
+- id: stand-up
+  term: stand-up
+  def: A short daily team meeting, often held standing to keep it brief, to line up the day's work and spot anyone who is stuck.
+  scenario: At 9:45 the five of them gather at the board. One says the login fix is blocked, another offers to look at it at ten, and they're done in eight minutes.
+  long: Let's meet for a few minutes every morning, just to see who needs help and what we do today.
+  prompt: '"From yesterday''s commits and open pull requests, draft my stand-up update: what moved, what''s next, and what''s blocking me."'
+  contrast: It is for the team to plan its day, not a status report to a manager.
+  related:
+  - swarming
+  - parking-lot
+  - timebox
+  - scrum
+  art:
+    kind: scene
+    h: 194
+    L: 5
+    els:
+    - {p: box, x: 10, y: 14, w: 220, h: 82, fill: white, stroke: ink, size: 10}
+    - {p: text, x: 46.6, y: 30, label: to do, tone: muted, size: 10, anchor: middle, weight: 700}
+    - {p: text, x: 119.9, y: 30, label: doing, tone: muted, size: 10, anchor: middle, weight: 700}
+    - {p: line, x: 83.3, y: 14, x2: 83.3, y2: 96, tone: line}
+    - {p: text, x: 193.2, y: 30, label: done, tone: muted, size: 10, anchor: middle, weight: 700}
+    - {p: line, x: 156.6, y: 14, x2: 156.6, y2: 96, tone: line}
+    - {p: box, x: 17, y: 38, w: 59, h: 20, fill: white, stroke: ink, size: 10, label: emails}
+    - {p: box, x: 17, y: 64, w: 59, h: 20, fill: white, stroke: ink, size: 10, label: search}
+    - {p: box, x: 90, y: 38, w: 59, h: 20, fill: red, stroke: red, size: 10, label: login}
+    - {p: box, x: 90, y: 64, w: 59, h: 20, fill: white, stroke: ink, size: 10, label: upload}
+    - {p: box, x: 164, y: 38, w: 59, h: 20, fill: white, stroke: ink, size: 10, label: invoice}
+    - {p: path, d: M98 106 L160 106 Q166 106 166 112 L166 122 Q166 128 160 128 L107 128 L85 135 L97 128 L98 128 Q92 128 92 122 L92 112 Q92 106 98 106 Z, tone: red, fill: white}
+    - {p: text, x: 129, y: 121, label: '"I''m stuck"', tone: red, size: 10.5, anchor: middle}
+    - {p: path, d: M180 106 L236 106 Q242 106 242 112 L242 122 Q242 128 236 128 L194 128 L178 135 L184 128 L180 128 Q174 128 174 122 L174 112 Q174 106 180 106 Z, tone: accent, fill: white}
+    - {p: text, x: 208, y: 121, label: '"I''ll help"', tone: accent, size: 10.5, anchor: middle}
+    - {p: person, x: 36, y: 146, tone: ink}
+    - {p: person, x: 83, y: 146, tone: red}
+    - {p: person, x: 130, y: 146, tone: ink}
+    - {p: person, x: 177, y: 146, tone: accent}
+    - {p: person, x: 224, y: 146, tone: ink}
+    - {p: path, d: M288 62 L288 26 A36 36 0 0 1 324 62 Z, tone: accent, fill: accent}
+    - {p: ring, x: 288, y: 62, r: 36, tone: ink}
+    - {p: dot, x: 288, y: 62, r: 3, tone: ink}
+    - {p: text, x: 288, y: 116, label: 15 minutes, tone: accent, size: 12, anchor: middle, weight: 700}
+    - {p: text, x: 288, y: 132, label: every day, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 288, y: 160, label: 'too long for this?', tone: muted, size: 10, anchor: middle}
+    - {p: text, x: 288, y: 173, label: talk after, tone: muted, size: 10, anchor: middle}
+
+- id: dot-voting
+  term: dot voting
+  def: A quick way for a group to narrow a long list, in which each person gets a few dots to place on the options they like most.
+  scenario: The retro ends with eight things to fix and ten minutes left. Everyone puts two stickers on the list at the same moment, and two items clearly stand out.
+  long: Give everyone a couple of stickers to put next to their favorites, and let's talk about the ones with the most.
+  prompt: '"We have twelve ideas and time for two. Let''s do dot voting, three dots each, and talk about the top few."'
+  contrast: <b>vs fist to five:</b> dot voting picks from many options. Fist to five measures support for one.
+  related:
+  - fist-to-five
+  - retrospective
+  - facilitator
+  - groupthink
+  source: Nielsen Norman Group suggests a quarter as many dots each as there are options, placed in silence so people don't copy each other
+  art:
+    kind: scene
+    h: 202
+    L: 5
+    hide:
+    - dots
+    - dot
+    els:
+    - {p: text, x: 170, y: 20, label: '"What do we fix first?"', tone: ink, size: 12, anchor: middle, weight: 700}
+    - {p: box, x: 10.0, y: 32, w: 75, h: 54, fill: accent, stroke: accent, size: 10}
+    - {p: text, x: 47.5, y: 48, label: search, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 47.5, y: 60, label: speed, tone: ink, size: 10.5, anchor: middle}
+    - {p: dot, x: 26.5, y: 75, r: 5, tone: accent}
+    - {p: dot, x: 40.5, y: 75, r: 5, tone: accent}
+    - {p: dot, x: 54.5, y: 75, r: 5, tone: accent}
+    - {p: dot, x: 68.5, y: 75, r: 5, tone: accent}
+    - {p: box, x: 91.5, y: 32, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 129.0, y: 48, label: login, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 129.0, y: 60, label: bug, tone: ink, size: 10.5, anchor: middle}
+    - {p: dot, x: 129.0, y: 75, r: 5, tone: accent}
+    - {p: box, x: 173.0, y: 32, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 210.5, y: 48, label: nicer, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 210.5, y: 60, label: errors, tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 254.5, y: 32, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 292.0, y: 48, label: dark, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 292.0, y: 60, label: mode, tone: ink, size: 10.5, anchor: middle}
+    - {p: dot, x: 292.0, y: 75, r: 5, tone: accent}
+    - {p: box, x: 10.0, y: 94, w: 75, h: 54, fill: accent, stroke: accent, size: 10}
+    - {p: text, x: 47.5, y: 110, label: faster, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 47.5, y: 122, label: builds, tone: ink, size: 10.5, anchor: middle}
+    - {p: dot, x: 33.5, y: 137, r: 5, tone: accent}
+    - {p: dot, x: 47.5, y: 137, r: 5, tone: accent}
+    - {p: dot, x: 61.5, y: 137, r: 5, tone: accent}
+    - {p: box, x: 91.5, y: 94, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 129.0, y: 110, label: clean, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 129.0, y: 122, label: logs, tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 173.0, y: 94, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 210.5, y: 110, label: new, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 210.5, y: 122, label: logo, tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 254.5, y: 94, w: 75, h: 54, fill: white, stroke: line, size: 10}
+    - {p: text, x: 292.0, y: 110, label: better, tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 292.0, y: 122, label: docs, tone: ink, size: 10.5, anchor: middle}
+    - {p: dot, x: 292.0, y: 137, r: 5, tone: accent}
+    - {p: person, x: 22, y: 166, tone: ink, s: 0.75}
+    - {p: person, x: 44, y: 166, tone: ink, s: 0.75}
+    - {p: person, x: 66, y: 166, tone: ink, s: 0.75}
+    - {p: person, x: 88, y: 166, tone: ink, s: 0.75}
+    - {p: person, x: 110, y: 166, tone: ink, s: 0.75}
+    - {p: text, x: 138, y: 176, label: '2 dots each,', tone: accent, size: 11, anchor: start, weight: 700}
+    - {p: text, x: 138, y: 191, label: all placed at once, tone: ink, size: 10.5, anchor: start}
+    - {p: text, x: 272, y: 176, label: top two, tone: accent, size: 11, anchor: start, weight: 700}
+    - {p: text, x: 272, y: 191, label: go on, tone: ink, size: 10.5, anchor: start}
+
+- id: round-robin
+  term: round robin
+  def: Going around the group so that each person speaks once, in turn, before anyone speaks again.
+  scenario: Two people usually fill the whole design review. Today each of the five gets a minute, one after the other, and the newest engineer points out the flaw.
+  long: Let's hear from every person once, one after another, before we open it up.
+  prompt: '"Before we discuss, let''s do a quick round robin: one minute each on the biggest risk you see, and it''s fine to pass."'
+  contrast: In computing, the same name means giving each server or task its turn in a fixed order.
+  related:
+  - brainwriting
+  - facilitator
+  - psychological-safety
+  - load-balancer
+  art:
+    kind: scene
+    h: 190
+    L: 8
+    els:
+    - {p: person, x: 112.0, y: 18.0, tone: accent, step: 1}
+    - {p: person, x: 174.8, y: 63.6, tone: accent, step: 2}
+    - {p: person, x: 150.8, y: 137.4, tone: accent, step: 3}
+    - {p: person, x: 73.2, y: 137.4, tone: accent, step: 4}
+    - {p: person, x: 49.2, y: 63.6, tone: accent, step: 5}
+    - {p: path, d: M136.7 36.8 L141.6 39.0 L146.3 41.6 L150.8 44.6 L155.0 47.9 L158.9 51.6 L162.6 55.6, tone: accent, head: true, sw: 2.5, step: 2}
+    - {p: path, d: M177.8 102.6 L177.2 107.9 L176.2 113.2 L174.8 118.4 L172.9 123.4 L170.6 128.3 L168.0 133.0, tone: accent, head: true, sw: 2.5, step: 3}
+    - {p: path, d: M128.0 162.0 L122.7 163.1 L117.4 163.8 L112.0 164.0 L106.6 163.8 L101.3 163.1 L96.0 162.0, tone: accent, head: true, sw: 2.5, step: 4}
+    - {p: path, d: M56.0 133.0 L53.4 128.3 L51.1 123.4 L49.2 118.4 L47.8 113.2 L46.8 107.9 L46.2 102.6, tone: accent, head: true, sw: 2.5, step: 5}
+    - {p: text, x: 112, y: 96, label: one minute, tone: ink, size: 12, anchor: middle, weight: 700}
+    - {p: text, x: 112, y: 112, label: each, tone: ink, size: 12, anchor: middle, weight: 700}
+    - {p: text, x: 262, y: 22, label: talk time, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: person, x: 218, y: 36, tone: ink, s: 0.4}
+    - {p: path, d: M232 36.0 L292 36.0 L292 48.0 L232 48.0 Z, fill: accent, tone: accent, sw: 1.5, step: 1}
+    - {p: person, x: 218, y: 60, tone: ink, s: 0.4}
+    - {p: path, d: M232 60.0 L292 60.0 L292 72.0 L232 72.0 Z, fill: accent, tone: accent, sw: 1.5, step: 2}
+    - {p: person, x: 218, y: 84, tone: ink, s: 0.4}
+    - {p: path, d: M232 84.0 L292 84.0 L292 96.0 L232 96.0 Z, fill: accent, tone: accent, sw: 1.5, step: 3}
+    - {p: person, x: 218, y: 108, tone: ink, s: 0.4}
+    - {p: path, d: M232 108.0 L292 108.0 L292 120.0 L232 120.0 Z, fill: accent, tone: accent, sw: 1.5, step: 4}
+    - {p: person, x: 218, y: 132, tone: ink, s: 0.4}
+    - {p: path, d: M232 132.0 L292 132.0 L292 144.0 L232 144.0 Z, fill: accent, tone: accent, sw: 1.5, step: 5}
+    - {p: text, x: 262, y: 168, label: everyone is heard, tone: accent, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 262, y: 182, label: '"pass" is fine too', tone: muted, size: 10, anchor: middle}
+
+- id: core-hours
+  term: core hours
+  def: A set part of the day when everyone on the team is reachable, while each person chooses the rest of their working time.
+  scenario: Ana starts at seven and Kim starts at eleven. The team agreed that all of them are around from eleven to three, so that's when reviews and calls happen.
+  long: Work when you like, as long as we're all around for the same few hours in the middle of the day.
+  prompt: '"Here are our time zones and usual working times. Suggest core hours of three to four hours that are fair to everyone."'
+  related:
+  - asynchronous-communication
+  - working-agreement
+  - makers-schedule
+  - office-hours
+  art:
+    kind: scene
+    h: 194
+    L: 5
+    els:
+    - {p: path, d: M148.0 34 L234.0 34 L234.0 150 L148.0 150 Z, tone: accent, fill: accent, dashed: true}
+    - {p: person, x: 20, y: 49, tone: ink, s: 0.62}
+    - {p: text, x: 32, y: 61, label: Ana, tone: ink, size: 10.5, anchor: start}
+    - {p: box, x: 62.0, y: 46, w: 172.0, h: 22, fill: muted, stroke: muted, size: 10}
+    - {p: path, d: M148.0 46 L234.0 46 L234.0 68 L148.0 68 Z, tone: accent, fill: '#2563eb'}
+    - {p: person, x: 20, y: 83, tone: ink, s: 0.62}
+    - {p: text, x: 32, y: 95, label: Raj, tone: ink, size: 10.5, anchor: start}
+    - {p: box, x: 105.0, y: 80, w: 172.0, h: 22, fill: muted, stroke: muted, size: 10}
+    - {p: path, d: M148.0 80 L234.0 80 L234.0 102 L148.0 102 Z, tone: accent, fill: '#2563eb'}
+    - {p: person, x: 20, y: 117, tone: ink, s: 0.62}
+    - {p: text, x: 32, y: 129, label: Kim, tone: ink, size: 10.5, anchor: start}
+    - {p: box, x: 148.0, y: 114, w: 172.0, h: 22, fill: muted, stroke: muted, size: 10}
+    - {p: path, d: M148.0 114 L234.0 114 L234.0 136 L148.0 136 Z, tone: accent, fill: '#2563eb'}
+    - {p: text, x: 191.0, y: 24, label: everyone reachable, tone: accent, size: 11.5, anchor: middle, weight: 700}
+    - {p: text, x: 62.0, y: 166, label: 7 am, tone: muted, size: 10, anchor: middle}
+    - {p: text, x: 148.0, y: 166, label: '11', tone: accent, size: 10, anchor: middle}
+    - {p: text, x: 234.0, y: 166, label: 3 pm, tone: accent, size: 10, anchor: middle}
+    - {p: text, x: 320.0, y: 166, label: 7 pm, tone: muted, size: 10, anchor: middle}
+    - {p: text, x: 191.0, y: 184, label: meetings go here, tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 98.5, y: 184, label: your choice, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 285.6, y: 184, label: your choice, tone: muted, size: 10.5, anchor: middle}
+
+- id: follow-the-sun
+  term: follow the sun
+  def: Passing work between teams in different time zones as each day ends, so it goes on around the clock and nobody works at night.
+  scenario: The outage is still open at 5 p.m. in Singapore. The team there writes down what it knows, London takes over in its morning, and nobody gets paged at 3 a.m.
+  long: When our day ends, the team that's just starting theirs picks it up, so somebody is always on it during normal hours.
+  prompt: '"Plan a follow-the-sun support schedule for our three offices, with a half-hour overlap and a handoff note at each change."'
+  contrast: It works only when each handoff is clear; poor handoffs have sunk past attempts to build software this way.
+  related:
+  - on-call
+  - handoff-note
+  - asynchronous-communication
+  - core-hours
+  art:
+    kind: scene
+    h: 192
+    L: 8
+    els:
+    - {p: box, x: 8, y: 30, w: 104, h: 100, fill: white, stroke: ink, size: 10}
+    - {p: text, x: 60, y: 20, label: first 8 hours, tone: accent, size: 10.5, anchor: middle, weight: 700}
+    - {p: dot, x: 92, y: 50, r: 8, tone: amber, side: answer}
+    - {p: path, d: M104.0 50.0 L107.0 50.0 M100.5 58.5 L102.6 60.6 M92.0 62.0 L92.0 65.0 M83.5 58.5 L81.4 60.6 M80.0 50.0 L77.0 50.0 M83.5 41.5 L81.4 39.4 M92.0 38.0 L92.0 35.0 M100.5 41.5 L102.6 39.4, tone: amber, side: answer}
+    - {p: person, x: 44, y: 62, tone: ink, pose: desk}
+    - {p: line, x: 22, y: 89, x2: 80, y2: 89, tone: ink, sw: 3}
+    - {p: path, d: M58 87 L64 74 L76 74 L70 87 Z, tone: ink, fill: white}
+    - {p: text, x: 60, y: 106, label: Asia team, tone: ink, size: 10.5, anchor: middle, weight: 700}
+    - {p: text, x: 60, y: 121, label: 9 to 5 there, tone: muted, size: 10, anchor: middle}
+    - {p: box, x: 118, y: 30, w: 104, h: 100, fill: white, stroke: ink, size: 10}
+    - {p: text, x: 170, y: 20, label: next 8 hours, tone: accent, size: 10.5, anchor: middle, weight: 700}
+    - {p: dot, x: 202, y: 50, r: 8, tone: amber, side: answer}
+    - {p: path, d: M214.0 50.0 L217.0 50.0 M210.5 58.5 L212.6 60.6 M202.0 62.0 L202.0 65.0 M193.5 58.5 L191.4 60.6 M190.0 50.0 L187.0 50.0 M193.5 41.5 L191.4 39.4 M202.0 38.0 L202.0 35.0 M210.5 41.5 L212.6 39.4, tone: amber, side: answer}
+    - {p: person, x: 154, y: 62, tone: ink, pose: desk}
+    - {p: line, x: 132, y: 89, x2: 190, y2: 89, tone: ink, sw: 3}
+    - {p: path, d: M168 87 L174 74 L186 74 L180 87 Z, tone: ink, fill: white}
+    - {p: text, x: 170, y: 106, label: Europe team, tone: ink, size: 10.5, anchor: middle, weight: 700}
+    - {p: text, x: 170, y: 121, label: 9 to 5 there, tone: muted, size: 10, anchor: middle}
+    - {p: box, x: 228, y: 30, w: 104, h: 100, fill: white, stroke: ink, size: 10}
+    - {p: text, x: 280, y: 20, label: last 8 hours, tone: accent, size: 10.5, anchor: middle, weight: 700}
+    - {p: dot, x: 312, y: 50, r: 8, tone: amber, side: answer}
+    - {p: path, d: M324.0 50.0 L327.0 50.0 M320.5 58.5 L322.6 60.6 M312.0 62.0 L312.0 65.0 M303.5 58.5 L301.4 60.6 M300.0 50.0 L297.0 50.0 M303.5 41.5 L301.4 39.4 M312.0 38.0 L312.0 35.0 M320.5 41.5 L322.6 39.4, tone: amber, side: answer}
+    - {p: person, x: 264, y: 62, tone: ink, pose: desk}
+    - {p: line, x: 242, y: 89, x2: 300, y2: 89, tone: ink, sw: 3}
+    - {p: path, d: M278 87 L284 74 L296 74 L290 87 Z, tone: ink, fill: white}
+    - {p: text, x: 280, y: 106, label: Americas team, tone: ink, size: 10.5, anchor: middle, weight: 700}
+    - {p: text, x: 280, y: 121, label: 9 to 5 there, tone: muted, size: 10, anchor: middle}
+    - {p: ring, x: 92, y: 50, r: 10, tone: muted, dashed: true, side: question}
+    - {p: text, x: 92, y: 54, label: "?", tone: muted, size: 12, anchor: middle, side: question}
+    - {p: ring, x: 202, y: 50, r: 10, tone: muted, dashed: true, side: question}
+    - {p: text, x: 202, y: 54, label: "?", tone: muted, size: 12, anchor: middle, side: question}
+    - {p: ring, x: 312, y: 50, r: 10, tone: muted, dashed: true, side: question}
+    - {p: text, x: 312, y: 54, label: "?", tone: muted, size: 12, anchor: middle, side: question}
+    - {p: path, d: M22 150 L318 150, tone: accent, head: true, sw: 2.5}
+    - {p: group, anim: {preset: follow, d: M44 150 L280 150, at: [5, 85]}, els: [{p: box, x: -28, y: -10, w: 56, h: 20, fill: accent, stroke: accent, size: 10, label: the bug}]}
+    - {p: text, x: 170, y: 180, label: 'handed on each evening, never waits for morning', tone: ink, size: 10.5, anchor: middle}
+
+- id: after-action-review
+  term: after-action review
+  def: A short talk right after an event that compares what was supposed to happen with what did, and what to do next time.
+  scenario: Ten minutes after the demo, while it's fresh, they ask what was planned, what happened, why it differed and what to keep.
+  long: As soon as it's over, go through what we expected, what we got, why, and what we'll do differently.
+  prompt: '"Do an after-action review of that migration: expected, actual, reasons for the gap, and changes for next time."'
+  related: [retrospective, blameless-postmortem, pre-mortem]
+  source: US Army practice
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 16, w: 140, h: 40, label: "planned: 1 hour", size: 12, step: 1}
+      - {p: box, x: 186, y: 16, w: 140, h: 40, fill: red, stroke: red, label: "happened: 3 hours", size: 12, step: 2}
+      - {p: path, d: "M84 62 L150 88 M256 62 L190 88", tone: muted, head: true, step: 3}
+      - {p: text, x: 170, y: 104, label: "why the gap?", tone: ink, size: 12, anchor: middle, weight: 700, step: 3}
+      - {p: box, x: 70, y: 118, w: 200, h: 36, fill: accent, stroke: accent, label: "next time: test on a copy", size: 12, step: 4}
+
+- id: makers-schedule
+  term: maker's schedule vs manager's schedule
+  def: Makers need long unbroken blocks to get anything done; managers work in short slots, so one meeting costs a maker far more.
+  scenario: A quick half-hour chat at 2 p.m. fits neatly between a manager's calls. For the engineer it cuts the only free afternoon in two.
+  long: Keep big blocks of the day free for people who build things, and push the meetings together at one end.
+  prompt: '"Rearrange these meetings to protect a maker''s schedule: nothing between 1 and 5, and the rest back to back in the morning."'
+  related: [attention-residue, flow-state, batching]
+  source: Paul Graham, "Maker's Schedule, Manager's Schedule" (2009)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 12, y: 44, label: "manager", tone: muted}
+      - {p: box, x: 86, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 126, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 166, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 206, y: 24, w: 34, h: 32, fill: red, stroke: red}
+      - {p: box, x: 246, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 286, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 114, label: "maker", tone: accent}
+      - {p: box, x: 86, y: 94, w: 234, h: 32, fill: accent, stroke: accent}
+      - {p: box, x: 206, y: 94, w: 34, h: 32, fill: red, stroke: red}
+      - {p: line, x: 223, y: 58, x2: 223, y2: 92, tone: red, dashed: true}
+      - {p: text, x: 203, y: 150, label: "one meeting breaks the afternoon", tone: red, size: 10, anchor: middle}

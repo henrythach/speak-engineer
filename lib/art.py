@@ -414,6 +414,7 @@ def flow(r, cx):
             c = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
             s[first:] = [f'<g class="{c}">' + "".join(s[first:]) + "</g>"]
         nd = e.get("dots", 0)
+        dcol = tone(e.get("dot_tone") or (e.get("tone") if e.get("tone") in ("red", "green", "amber") else "accent"))  # a red, green or amber line has a dot of its own colour
         if id(e) in steps:
             stop = 0.5 if e.get("blocked") else 1.0
             home, there = "transform:translate(0,0)", f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px)"
@@ -423,11 +424,10 @@ def flow(r, cx):
                 go, end = (home, there) if k > 0 else (there, home)
                 fr += [(a + .05, go + ";opacity:0"), (a + 1, go + ";opacity:1"), (b - 2, end + ";opacity:1"), (b, end + ";opacity:0")]
             c = cx.anim(fr + [(100, home + ";opacity:0")], L)
-            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{tone(e.get("dot_tone", "accent"))}"/>')
+            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
         elif nd:
             dur = e.get("dur", L)
             stop = 0.5 if e.get("blocked") else 1.0
-            dcol = tone(e.get("dot_tone", "accent"))
             for k in range(nd):
                 c = cx.anim([(0, f"transform:translate(0,0);opacity:1"), (80, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:1"), (100, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:0")],
                             dur, "linear", extra=f";animation-delay:{k * dur / nd:.2f}s")
@@ -458,6 +458,11 @@ def flow(r, cx):
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
         elif shape == "none":
             pass
+        elif shape == "person":  # a stick figure as high as the node, with its label below; `count` draws a small group
+            k, many = h / 46, n.get("count", 1)
+            col = "ink" if st == "white" else st
+            for j in range(many):
+                s.append(prim({"p": "person", "x": x + w / 2 + (j - (many - 1) / 2) * 21 * k, "y": y + 8 * k, "s": k, "tone": n.get("stroke", col)}, cx, L))
         else:
             dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
@@ -466,6 +471,8 @@ def flow(r, cx):
         fs = n.get("size", 11)
         masked = blank("\n".join(lines)).split("\n")
         mid = y + h / 2 + (6 if shape == "db" and len(lines) > 1 else 0)  # below a database's lid
+        if shape == "person":
+            tc, mid = tone(col), y + h + fs - 1 + (len(lines) - 1) / 2 * (fs + 2)
         for j, ln in enumerate(lines):
             yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
             s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
@@ -481,9 +488,43 @@ def flow(r, cx):
 
 
 # ---------------------------------------------------------------- motion
+ONION = .16  # the faint copies of `onion`; where they overlap they add up, so slow parts look denser
+CURVES = {"linear": (0, 0, 1, 1), "ease": (.25, .1, .25, 1), "ease-in": (.42, 0, 1, 1), "ease-out": (0, 0, .58, 1), "ease-in-out": (.42, 0, .58, 1)}
+
+
+def eased(timing, t):
+    """How far along (0 to 1) a CSS timing function is after the part `t` of its time."""
+    if timing == "step-end":
+        return float(t >= 1)
+    m = re.fullmatch(r"steps\((\d+)\)", timing)
+    if m:
+        return math.floor(t * int(m[1]) + 1e-6) / int(m[1])
+    x1, y1, x2, y2 = CURVES.get(timing) or map(float, re.findall(r"-?[\d.]+", timing))
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        u = (lo + hi) / 2
+        lo, hi = (u, hi) if 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3 < t else (lo, u)
+    return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3
+
+
+def trail(frames, timing, times):
+    """Where a row is at each of these moments (percent): [(x, y, rotation)], without the ones that repeat."""
+    out = []
+    fr = [list(f) + [0, 0, 1, 1, 0][len(f) - 1:] for f in frames]
+    for t in times:
+        a, b = next(((p, q) for p, q in zip(fr, fr[1:]) if p[0] <= t <= q[0]), (fr[-1], fr[-1]))
+        e = eased(timing, (t - a[0]) / (b[0] - a[0])) if b[0] > a[0] else 0
+        p = tuple(a[k] + (b[k] - a[k]) * e for k in (1, 2, 5))
+        if p not in out:
+            out.append(p)
+    return out
+
+
 def motion(r, cx):
-    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]"""
-    L = r.get("L", 2.4)
+    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop.
+    `onion: 10`: faint copies of the shape at 10 equal steps in time, so the movement can be read while it rests; `onion: turns`: only where it turns or stops."""
+    move, pause = r.get("L", 2.4), r.get("rest", 0)
+    L, lead = move + pause, min(.5, pause)  # a short wait at the start, the rest at the end
     rows = r["rows"]
     rowh = r.get("rowh", 50)
     x0, x1 = r.get("x0", 96), W - 24
@@ -509,9 +550,19 @@ def motion(r, cx):
             sy = f[4] if len(f) > 4 else 1
             rot = f[5] if len(f) > 5 else 0
             frs.append((pct, f"transform:translate({x * span:.1f}px,{yy}px) scale({sx},{sy}) rotate({rot}deg)"))
+        if pause:
+            frs = [(0, frs[0][1])] + [(100 * (lead + pct / 100 * move) / L, d) for pct, d in frs] + [(100, frs[-1][1])]
         c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"))
         col = tone(row.get("tone", "accent"))
         shp = row.get("shape", "ball")
+        if r.get("onion"):
+            still = lambda fs: next(f[0] for f, g in zip(reversed(fs), [*reversed(fs[:-1]), None]) if not g or f[1:] != g[1:])  # when a row stops moving
+            end = max(still(q["frames"]) for q in rows)
+            times = [f[0] for f in row["frames"]] if r["onion"] == "turns" else [end * k / r["onion"] for k in range(r["onion"] + 1)]
+            for x, yy, rot in trail(row["frames"], row.get("timing", "linear"), times):
+                cxx, cyy = x0 + x * span, y + yy
+                s.append(f'<rect x="{cxx - 10:.1f}" y="{cyy - 10:.1f}" width="20" height="20" rx="4" fill="{col}" opacity="{ONION}" transform="rotate({rot:.0f} {cxx:.1f} {cyy:.1f})"/>' if shp == "box"
+                         else f'<circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="10" fill="{col}" opacity="{ONION}"/>')
         if shp == "box":
             s.append(f'<rect class="{c}" x="{x0 - 10}" y="{y - 10}" width="20" height="20" rx="4" fill="{col}"/>')
         elif shp == "bar":
@@ -567,8 +618,12 @@ def runner(el, cx, L, col):
 
 
 def prim(el, cx, L):
+    if el.get("side"):  # shown only on the answer side, or only on the question side, of a card
+        return f'<g class="{ {"answer": "ans", "question": "ans-gap"}[el["side"]] }">{prim({**el, "side": None}, cx, L)}</g>'
     if el.get("step") or el.get("drop"):
         return in_steps(el, cx, L)
+    if el.get("onion"):  # a faint copy of something that moves, where it was a moment ago
+        return f'<g opacity="{ONION * 1.4:.2f}">{prim({**el, "onion": False}, cx, L)}</g>'
     if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
         return keep_colors(prim({**el, "keep": False}, cx, L))
     p = el["p"]
@@ -651,7 +706,9 @@ def prim(el, cx, L):
         if el.get("head"):  # arrowhead at the end of each stroke in the path
             for sub in re.findall(r"M[^M]*", el["d"]):
                 sp = sample_path(sub)
-                (ax, ay), (bx, by) = sp[max(-4, -len(sp))], sp[-1]
+                (bx, by) = sp[-1]
+                near = len(sp) > 1 and math.dist(sp[-2], sp[-1]) >= 8  # a straight last leg: aim along it, not across its corner
+                ax, ay = sp[-2] if near else sp[max(-4, -len(sp))]
                 out += arrow_head(bx, by, math.atan2(by - ay, bx - ax), col, el.get("head_size", 8))
         if cls:
             out = f'<g{ca}>{out}</g>'
@@ -694,8 +751,9 @@ def prim(el, cx, L):
     elif p == "ring":
         out = f'<circle{ca} cx="{x}" cy="{y}" r="{el.get("r", 12)}" fill="none" stroke="{col}" stroke-width="{el.get("sw", 2)}"{" stroke-dasharray=\"4 3\"" if el.get("dashed") else ""}/>'
         cls = ""
-    elif p in ("check", "cross"):  # the mark grows with its circle
-        k = max(1, el.get("r", 10) / 10)
+    elif p in ("check", "cross"):  # the mark grows with its circle, and shrinks when it would run off a small one
+        k = el.get("r", 10) / 10
+        k = k if k < .8 else max(1, k)
         strokes = [[(-4.5, 0), (-1, 4.5), (5, -4.5)]] if p == "check" else [[(-4, -4), (4, 4)], [(4, -4), (-4, 4)]]
         d = " ".join("M" + " L".join(f"{x + a * k:g} {y + b * k:g}" for a, b in pts) for pts in strokes)
         c = tone(el.get("tone", "accent")) if p == "check" else RED
@@ -707,10 +765,19 @@ def prim(el, cx, L):
     elif p == "cursor":
         out = f'<path{ca} d="M{x} {y} L{x} {y + 16} L{x + 4.5} {y + 12} L{x + 8} {y + 19} L{x + 10.5} {y + 18} L{x + 7} {y + 11} L{x + 12} {y + 11} Z" fill="{INK}" stroke="#fff" stroke-width="1"/>'
         cls = ""
-    elif p == "person":
-        c2 = col
-        out = (f'<g{ca}><circle cx="{x}" cy="{y}" r="7" fill="none" stroke="{c2}" stroke-width="2"/>'
-               f'<path d="M{x} {y + 7} L{x} {y + 26} M{x} {y + 13} L{x - 9} {y + 20} M{x} {y + 13} L{x + 9} {y + 20} M{x} {y + 26} L{x - 7} {y + 38} M{x} {y + 26} L{x + 7} {y + 38}" stroke="{c2}" stroke-width="2" fill="none" stroke-linecap="round"/></g>')
+    elif p == "person":  # (x, y) is the centre of the head. `s` is the size; `pose: sit` bends the knees, `pose: desk` leaves the legs out; `reach: [x, y]` puts a hand there
+        k = el.get("s", 1)
+        n = lambda v: f"{v:.1f}".rstrip("0").rstrip(".")
+        X, Y = (lambda d: n(x + d * k)), (lambda d: n(y + d * k))
+        legs = {"desk": "",
+                "sit": f" M{X(-8)} {Y(42)} L{X(-8)} {Y(29)} L{X(0)} {Y(26)} L{X(8)} {Y(29)} L{X(8)} {Y(42)}",
+                }.get(el.get("pose"), f" M{X(0)} {Y(26)} L{X(-7)} {Y(38)} M{X(0)} {Y(26)} L{X(7)} {Y(38)}")
+        sw = n(el.get("sw", max(1.3, 2 * k ** .5)))
+        hands = [(x - 9 * k, y + 20 * k), (x + 9 * k, y + 20 * k)]
+        if el.get("reach"):  # the hand on that side goes to this point
+            hands[el["reach"][0] > x] = el["reach"]
+        out = (f'<g{ca}><circle cx="{n(x)}" cy="{n(y)}" r="{n(7 * k)}" fill="none" stroke="{col}" stroke-width="{sw}"/>'
+               f'<path d="M{X(0)} {Y(7)} L{X(0)} {Y(26)} M{X(0)} {Y(13)} L{n(hands[0][0])} {n(hands[0][1])} M{X(0)} {Y(13)} L{n(hands[1][0])} {n(hands[1][1])}{legs}" stroke="{col}" stroke-width="{sw}" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>')
         cls = ""
     elif p == "server":
         out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="#fff" stroke="{col}" stroke-width="2"/>'

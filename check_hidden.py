@@ -23,7 +23,7 @@ MOVEMENT = """
 """
 # only a highlight, a ripple or a marker comes and goes; the content stays
 MARKER = """
-    arrow-code atomic-operation beachhead binary-search-tree blast-radius breadth-first-search churn code-review code-smell continuity counterexample decision-fatigue diff duplicated-code error-budget focal-point
+    arrow-code atomic-operation beachhead binary-search-tree blast-radius breadth-first-search code-review code-smell continuity counterexample decision-fatigue diff duplicated-code error-budget focal-point
     focus-trap instrumentation keyboard-navigation pit-of-success repeated-switch reward-hacking snapshot-test
     todo-marker touch-target trie working-memory
 """

@@ -519,16 +519,16 @@ words:
     nodes:
       - {id: r, label: ticket, x: 4, y: 50, w: 58, h: 40, shape: pill}
       - {id: a, label: bot, x: 88, y: 50, w: 66}
-      - {id: b, label: agent, x: 180, y: 50, w: 66, tone: accent}
-      - {id: c, label: specialist, x: 268, y: 50, w: 68, size: 10}
+      - {id: b, shape: person, x: 196, y: 47, w: 34, h: 46, label: agent, tone: accent}
+      - {id: c, shape: person, x: 285, y: 47, w: 34, h: 46, label: specialist}
     edges:
       - {from: r, to: a, dots: 1}
       - {from: a, to: b, dots: 1}
       - {from: b, to: c, dashed: true, tone: muted}
     notes:
-      - {x: 121, y: 114, text: "can't", anchor: middle, tone: muted}
-      - {x: 213, y: 114, text: handled here, anchor: middle, tone: accent, weight: 700}
-      - {x: 302, y: 114, text: never reached, anchor: middle, tone: muted}
+      - {x: 121, y: 128, text: "can't", anchor: middle, tone: muted}
+      - {x: 213, y: 128, text: handled here, anchor: middle, tone: accent, weight: 700}
+      - {x: 302, y: 128, text: never reached, anchor: middle, tone: muted}
 
 - id: mediator-pattern
   term: mediator
@@ -579,7 +579,7 @@ words:
   def: Put a new operation over a fixed set of node types into its own object, which visits each node and runs the right code for its type.
   scenario: A syntax tree has Number, Add and Call nodes. You keep adding operations (print, type-check, optimize), and each one means editing every node class.
   long: Keep the node classes as they are and write each new operation as a separate object with one method per node type, then walk the tree with it.
-  prompt: '"Write the type checker as a visitor over the AST so the node classes stay untouched."'
+  prompt: '"Write the type checker as a visitor over the abstract syntax tree (AST) so the node classes stay untouched."'
   contrast: "<b>Trade-off:</b> visitors make new operations cheap and new node types expensive (every visitor must learn the new type). Plain methods on nodes are the reverse."
   related: [composite-pattern, exhaustive-match]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
@@ -718,29 +718,6 @@ words:
     notes:
       - {x: 170, y: 108, text: "each one: do its job, then call next()", anchor: middle, tone: accent, weight: 600}
       - {x: 169, y: 126, text: or stop the request early, anchor: middle}
-
-- id: plugin-architecture
-  term: plugin architecture
-  def: A small core that defines extension points, with features added as separate plugins that the core loads.
-  scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
-  long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
-  prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
-  related: [registry-pattern, template-method, strategy-pattern]
-  art:
-    kind: flow
-    h: 180
-    L: 3
-    nodes:
-      - {id: c, label: "core\n+ plugin API", x: 120, y: 62, w: 100, h: 52, tone: ink}
-      - {id: a, label: PDF export, x: 6, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3}}
-      - {id: b, label: spell check, x: 238, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 0.6}}
-      - {id: d, label: dark theme, x: 6, y: 134, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 1.2}}
-      - {id: e, label: your plugin, x: 238, y: 134, w: 96, h: 34, dashed: true, tone: accent, anim: {preset: pop, L: 3, delay: 1.8}}
-    edges:
-      - {from: a, to: c, tone: muted}
-      - {from: b, to: c, tone: muted}
-      - {from: d, to: c, tone: muted}
-      - {from: e, to: c, tone: accent, dots: 1}
 
 - id: specification-pattern
   term: specification

@@ -169,7 +169,7 @@ words:
   art:
     kind: scene
     h: 130
-    L: 1.6
+    L: 2.8
     els:
       - {p: box, x: 40, y: 54, w: 260, h: 16, fill: muted, stroke: line}
       - {p: box, x: 40, y: 54, w: 70, h: 16, fill: accent, stroke: accent, anim: {preset: move, dx: 190, dy: 0, hold: 0}}
@@ -316,26 +316,6 @@ words:
       - {p: text, x: 258, y: 90, label: "2nd", tone: muted, step: 2}
       - {p: text, x: 258, y: 164, label: "last", tone: muted, step: 4}
 
-- id: above-the-fold
-  term: above the fold
-  def: The part of a page visible without scrolling.
-  scenario: On a laptop, the headline, hero image and sign-up button are visible as soon as the page opens; the pricing table is below.
-  long: The content the user sees before they scroll, which should load first and carry the most important message.
-  prompt: '"Load only above-the-fold content first; defer the rest."'
-  related: [lazy-loading, critical-rendering-path]
-  art:
-    kind: scene
-    h: 200
-    L: 3
-    els:
-      - {p: box, x: 100, y: 10, w: 140, h: 180, fill: white, stroke: line}
-      - {p: box, x: 100, y: 10, w: 140, h: 90, fill: accent, stroke: accent}
-      - {p: bars, x: 112, y: 24, w: 110, h: 30, n: 2, fill: "#93b4f8"}
-      - {p: button, x: 130, y: 66, w: 80, h: 22, label: Sign up, size: 10}
-      - {p: line, x: 70, y: 100, x2: 270, y2: 100, tone: red, dashed: true}
-      - {p: text, x: 270, y: 94, label: fold, tone: red, anchor: end}
-      - {p: bars, x: 112, y: 116, w: 110, h: 60, n: 4}
-
 - id: critical-rendering-path
   term: critical rendering path
   def: The steps and files the browser must get through before it can draw the first pixels.
@@ -464,7 +444,9 @@ words:
   related: [frame-budget, long-task]
   art:
     kind: motion
+    onion: 10
     L: 2.4
+    rest: 3
     rows:
       - {label: smooth, timing: linear, frames: [[0, 0], [100, 1]]}
       - {label: janky, tone: red, timing: linear, frames: [[0, 0], [25, 0.25], [45, 0.25], [50, 0.5], [70, 0.7], [85, 0.7], [90, 0.9], [100, 1]], note: "freezes, then jumps"}

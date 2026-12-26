@@ -3,7 +3,7 @@ words:
 
 - id: personal-data
   term: personal data (PII)
-  def: Any information that identifies a person, or could identify them when combined with other data.
+  def: Any information that identifies a person, or could identify them when combined with other data. PII is short for personally identifiable information.
   scenario: The signup table holds name and email, but the logs also hold IP addresses and a device id. All of it can point back to one human.
   long: Anything about a specific person, not just their name; emails, IP addresses, device ids and account numbers count too, because they can be tied back to someone.
   prompt: '"List every column and log field that holds personal data, including IPs and device ids."'
@@ -176,6 +176,7 @@ words:
   scenario: One signup form has an unticked "Email me offers" box. Another has the box already ticked, buried under the button.
   long: Either the user has to actively agree before we do something, or we do it automatically and they have to find a way to stop it.
   prompt: '"Make marketing emails opt-in: checkbox unticked by default, and store when and how consent was given."'
+  choose: '<b>Opt-in</b> for anything people would be surprised or upset to find switched on, and wherever the law asks for consent. <b>Opt-out</b> for low-risk defaults that most people want.'
   contrast: "<b>Opt-in</b> = default is no, user switches it on (needed for most consent). <b>Opt-out</b> = default is yes, user must switch it off. Pre-ticked boxes are opt-out dressed up as consent."
   related: [informed-consent, privacy-by-default, dark-pattern]
   art:
@@ -251,7 +252,7 @@ words:
     h: 190
     L: 2.4
     nodes:
-      - {id: r, label: "delete\nme", x: 10, y: 70, w: 80, h: 50, tone: accent}
+      - {id: r, shape: person, x: 34, y: 72, w: 34, h: 46, label: '"delete me"', tone: accent}
       - {id: a, label: main DB, x: 200, y: 4, w: 130, h: 34}
       - {id: b, label: search index, x: 200, y: 52, w: 130, h: 34}
       - {id: c, label: analytics, x: 200, y: 100, w: 130, h: 34}
@@ -316,7 +317,8 @@ words:
   def: Anonymization removes any way to link data back to a person; pseudonymization swaps identifiers for codes that can still be linked back with a separate key.
   scenario: The analytics export replaces names with "user_8f2c". The mapping table still exists in another database, so the data can be re-linked.
   long: Either strip the data so nobody can ever tell who it was about, or just replace names with IDs while keeping a lookup somewhere that can put the names back.
-  prompt: '"Pseudonymize the export (HMAC the user id with a key stored separately); don''t call it anonymized."'
+  prompt: '"Pseudonymize the export (run the user id through an HMAC, a hash-based message authentication code, with a key stored separately); don''t call it anonymized."'
+  choose: '<b>Anonymization</b> when nobody ever needs to find the person again. <b>Pseudonymization</b> when you do, such as in a study with follow-ups. Privacy laws such as GDPR still treat that as personal data.'
   contrast: "<b>Pseudonymized</b> data is still personal data, because the key can re-link it. <b>Anonymized</b> data can't be tied to anyone by any reasonable means, so most privacy rules stop applying. Removing names alone is usually only pseudonymization."
   related: [re-identification, k-anonymity, data-tokenization]
   art:
@@ -591,10 +593,10 @@ words:
     h: 170
     L: 2.6
     nodes:
-      - {id: a, label: "author\nwrites", x: 10, y: 20, w: 90, h: 50}
-      - {id: r, label: "someone else\napproves", x: 130, y: 20, w: 100, h: 50, tone: accent}
+      - {id: a, shape: person, x: 38, y: 22, w: 34, h: 46, label: author writes}
+      - {id: r, shape: person, x: 163, y: 22, w: 34, h: 46, label: someone else approves, tone: accent}
       - {id: p, label: production, x: 250, y: 20, w: 84, h: 50, tone: white}
-      - {id: a2, label: author alone, x: 10, y: 104, w: 90, h: 40}
+      - {id: a2, shape: person, x: 38, y: 101, w: 34, h: 46, label: author alone}
       - {id: p2, label: production, x: 250, y: 104, w: 84, h: 40}
     edges:
       - {from: a, to: r, dots: 1}
@@ -653,7 +655,7 @@ words:
     nodes:
       - {id: c, label: "rule: every\ndeploy reviewed", x: 6, y: 56, w: 104, h: 56}
       - {id: e, label: "approvals\n+ logs", x: 135, y: 56, w: 90, h: 56, tone: accent}
-      - {id: a, label: auditor, x: 250, y: 60, w: 84, h: 48}
+      - {id: a, shape: person, x: 275, y: 61, w: 34, h: 46, label: auditor}
     edges:
       - {from: c, to: e, dots: 1, label: "did it happen?", ly: -34}
       - {from: e, to: a, dots: 2, label: proof, ly: -34}
@@ -748,7 +750,7 @@ words:
 - id: data-inventory
   term: data inventory (data map)
   def: An up-to-date list of what personal data you hold, where it lives, why you have it, who can access it and how long you keep it.
-  scenario: To answer a deletion request, nobody knows whether emails also sit in the CRM export or the old analytics bucket. A data map would have said.
+  scenario: To answer a deletion request, nobody knows whether emails also sit in the CRM (customer relationship management) export or the old analytics bucket. A data map would have said.
   long: Keep a living catalog of every place personal data is stored or sent, with what fields, for what reason, which vendors, and the retention period.
   prompt: '"Build a data inventory from the schemas: each store, its personal fields, purpose, owner and retention."'
   related: [personal-data, data-lineage, lawful-basis]
@@ -790,3 +792,60 @@ words:
       - {p: chip, x: 20, y: 98, w: 250, h: 30, fill: accent, stroke: accent, label: "What will we change?", size: 12, step: 3}
       - {p: chip, x: 20, y: 140, w: 250, h: 30, fill: white, stroke: line, label: "Then build", size: 12, step: 4}
       - {p: check, x: 300, y: 155, r: 12, step: 4}
+
+- id: permissive-vs-copyleft
+  term: permissive vs copyleft license
+  def: Both let anyone use, change and share the code; a permissive license asks for little more than keeping its notice, while a copyleft license says that if you share a work built on it, you must do so under the same license.
+  scenario: You want to put two free libraries inside an app you sell. One only asks you to keep its credit text. The other would require you to offer the app's source under its own license.
+  long: Check whether this library lets us keep our own code closed, or whether shipping it means we have to release our code on the same open terms.
+  prompt: '"List the license of every dependency and flag the copyleft ones; the rest should be permissive, because we ship a closed desktop app."'
+  choose: '<b>Permissive</b> when you want as many people as possible to use your code, closed products included. <b>Copyleft</b> when you want shared versions to stay open.'
+  contrast: "How far copyleft reaches differs per license: some cover the changed files only, some the whole program, some also use over a network."
+  related: [transitive-dependency, fork, supply-chain-attack]
+  source: Open Source Initiative, "Permissive and Copyleft Are Not Antonyms" (2017), which prefers the word "reciprocal" for copyleft. General information, not legal advice.
+  alt: The same library inside two apps. On the left the app is closed and keeps the notice. On the right the app carries the same open license as the library
+  art:
+    kind: scene
+    h: 208
+    hide: ["permissive", "copyleft"]
+    els:
+      - {p: text, x: 86, y: 22, label: permissive, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 254, y: 22, label: copyleft, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 198, tone: line, sw: 1.5}
+      - {p: box, x: 16, y: 34, w: 140, h: 118, fill: white, stroke: ink}
+      - {p: text, x: 28, y: 54, label: your app, tone: ink, size: 11.5}
+      - {p: lock, x: 138, y: 50, tone: ink}
+      - {p: text, x: 28, y: 71, label: your own terms, size: 10.5}
+      - {p: box, x: 30, y: 84, w: 112, h: 54, fill: accent, stroke: accent}
+      - {p: text, x: 86, y: 108, label: library, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 86, y: 125, label: "+ its notice", tone: accent, size: 10.5, anchor: middle}
+      - {p: box, x: 184, y: 34, w: 140, h: 118, fill: accent, stroke: accent}
+      - {p: text, x: 196, y: 54, label: your app, tone: ink, size: 11.5}
+      - {p: text, x: 196, y: 71, label: same open terms, tone: accent, size: 10.5}
+      - {p: box, x: 198, y: 84, w: 112, h: 54, fill: accent, stroke: accent}
+      - {p: text, x: 254, y: 108, label: library, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 254, y: 125, label: open terms, tone: accent, size: 10.5, anchor: middle}
+      - {p: text, x: 86, y: 174, label: may stay closed, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 86, y: 190, label: when you share it, size: 10.5, anchor: middle}
+      - {p: text, x: 254, y: 174, label: source comes along, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 254, y: 190, label: when you share it, size: 10.5, anchor: middle}
+
+- id: audit-log
+  term: audit log
+  def: A tamper-resistant, append-only record of who did what to which resource and when, kept for security and accountability.
+  scenario: A customer's permissions changed overnight. The audit log shows an admin account changed them at 02:14 from an unfamiliar IP.
+  long: Keep a permanent record of important actions (who, what, when, from where) that can't be edited, so we can investigate later.
+  prompt: '"Write an audit log entry for every role change: actor, target, old and new role, timestamp."'
+  contrast: "<b>vs application logs:</b> app logs are for debugging and get rotated away; an audit log is a durable record of user and admin actions, kept for compliance."
+  related: [append-only-log, structured-logging]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 14, w: 270, h: 28, fill: white, stroke: line, label: "09:02  user 12  viewed  invoice 81", size: 10, step: 1}
+      - {p: box, x: 20, y: 48, w: 270, h: 28, fill: white, stroke: line, label: "11:40  user 7  exported  report", size: 10, step: 2}
+      - {p: box, x: 20, y: 82, w: 270, h: 28, fill: red, stroke: red, label: "02:14  admin  role -> owner", size: 10, step: 3}
+      - {p: box, x: 20, y: 116, w: 270, h: 28, fill: white, stroke: line, dashed: true, label: next entry appended..., size: 10, step: 4}
+      - {p: lock, x: 312, y: 70, tone: accent}
+      - {p: text, x: 20, y: 162, label: "who, what, when; never edited", tone: muted, size: 10}

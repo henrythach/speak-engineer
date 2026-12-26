@@ -1,25 +1,6 @@
 category: "Agent collaboration"
 words:
 
-- id: token
-  term: token
-  def: The chunk of text a language model reads and writes, usually a word piece; limits and prices are counted in tokens.
-  scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ" and "able", and the bill counts all three.
-  long: The little text fragments the model actually works in, roughly three quarters of a word each, which is how its memory size and cost are measured.
-  prompt: '"Keep the summary under 500 tokens so it fits in the next prompt."'
-  related: [context-window, temperature]
-  art:
-    kind: scene
-    h: 160
-    L: 2.6
-    els:
-      - {p: text, x: 170, y: 38, label: unbelievable, tone: ink, size: 20, weight: 700, anchor: middle}
-      - {p: chip, x: 58, y: 62, w: 60, h: 30, fill: accent, stroke: accent, label: un, size: 13, anim: {preset: pop}}
-      - {p: chip, x: 128, y: 62, w: 84, h: 30, fill: accent, stroke: accent, label: believ, size: 13, anim: {preset: pop, delay: 0.3}}
-      - {p: chip, x: 222, y: 62, w: 64, h: 30, fill: accent, stroke: accent, label: able, size: 13, anim: {preset: pop, delay: 0.6}}
-      - {p: text, x: 170, y: 124, label: "= 3 tokens", tone: accent, size: 14, weight: 700, anchor: middle}
-      - {p: text, x: 170, y: 146, label: "about 3/4 of a word each, on average", size: 10, anchor: middle}
-
 - id: context-window
   term: context window
   def: The maximum amount of text, in tokens, a model can take in at once, including the conversation, files and its own reply.
@@ -164,24 +145,6 @@ words:
     notes:
       - {x: 170, y: 154, text: "show the steps, then answer", tone: accent, anchor: middle, weight: 600}
 
-- id: hallucination
-  term: hallucination
-  def: When a model states something false or made up, such as a function, file or fact that doesn't exist, as if it were true.
-  scenario: The agent confidently calls lib.parseAll(), cites a config flag and links a docs page. None of the three exist.
-  long: The model made something up that sounds plausible and presented it as fact, so it needs checking against the real source.
-  prompt: '"Only use functions that exist in the installed version; check the source before calling anything new."'
-  related: [grounding, self-verification, retrieval-augmented-generation]
-  art:
-    kind: scene
-    h: 160
-    L: 3
-    els:
-      - {p: text, x: 20, y: 26, label: "agent wrote, confidently", size: 10}
-      - {p: box, x: 20, y: 34, w: 180, h: 36, fill: accent, stroke: accent, label: lib.parseAll(data), size: 13}
-      - {p: doc, x: 236, y: 22, w: 64, h: 76, tone: ink, label: library docs}
-      - {p: cross, x: 300, y: 26, r: 12}
-      - {p: text, x: 170, y: 144, label: "no such function. Sounds right, isn't.", tone: red, size: 12, weight: 700, anchor: middle}
-
 - id: grounding
   term: grounding
   def: Tying the model's answer to real sources you give it (files, docs, data) and having it cite them, rather than relying on memory.
@@ -228,59 +191,6 @@ words:
       - {from: ch, to: m, dots: 1}
       - {from: q, to: m, dashed: true}
       - {from: m, to: a, dots: 1}
-
-- id: embedding
-  term: embedding
-  def: A list of numbers representing a piece of text, placed so that texts with similar meaning end up close together.
-  scenario: Searching for "cancel my plan" finds the help article titled "How to end your subscription", though they share no words.
-  long: Turn each piece of text into a point in a big number space where nearness means similar meaning, so you can search by meaning instead of exact words.
-  prompt: '"Store an embedding per doc chunk and search by cosine similarity instead of keyword match."'
-  related: [retrieval-augmented-generation]
-  art:
-    kind: scene
-    h: 170
-    L: 2.4
-    els:
-      - {p: box, x: 14, y: 14, w: 196, h: 146, fill: white, stroke: line}
-      - {p: ring, x: 54, y: 60, r: 26, tone: accent, dashed: true, anim: {preset: pulse}}
-      - {p: dot, x: 46, y: 52, r: 5, tone: accent}
-      - {p: text, x: 88, y: 50, label: cancel plan, tone: ink, size: 9.5}
-      - {p: dot, x: 62, y: 70, r: 5, tone: accent}
-      - {p: text, x: 88, y: 76, label: end subscription, tone: ink, size: 9.5}
-      - {p: dot, x: 170, y: 136, r: 5, tone: muted}
-      - {p: text, x: 112, y: 152, label: reset password, size: 9.5}
-      - {p: text, x: 222, y: 44, label: "text → numbers", tone: ink, size: 11}
-      - {p: chip, x: 222, y: 54, w: 110, h: 24, fill: accent, stroke: accent, label: "[0.12, -0.8, …]", size: 10}
-      - {p: text, x: 222, y: 108, label: close together =, size: 10.5}
-      - {p: text, x: 222, y: 124, label: similar meaning, tone: accent, size: 10.5}
-
-- id: temperature
-  term: temperature
-  def: A sampling setting that controls how random the model's word choices are; low is focused and repeatable, high is varied.
-  scenario: At low temperature the same prompt gives nearly the same fix every run. Turned up, you get three different names for the same function.
-  long: The knob that decides whether the model always picks its most likely next word or takes more chances, trading consistency for variety.
-  prompt: '"Use temperature 0 for the code-fix step and 0.8 for brainstorming names."'
-  related: [token, determinism]
-  art:
-    kind: split
-    title_tones: [accent, muted]
-    panels:
-      - kind: scene
-        title: low temperature
-        h: 170
-        L: 3
-        els:
-          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
-          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
-          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
-      - kind: scene
-        title: high temperature
-        h: 170
-        L: 3
-        els:
-          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: white, stroke: ink, label: '"Fix the null check"', size: 20, anim: {preset: pop}}
-          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: white, stroke: ink, label: '"Guard the input"', size: 20, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: white, stroke: ink, label: '"Add a fallback"', size: 20, anim: {preset: pop, delay: 0.8}}
 
 - id: tool-use
   term: tool use (function calling)
@@ -333,7 +243,7 @@ words:
   long: Hand a self-contained piece of work to a separate agent that starts clean, so the main conversation only gets the answer and not all the digging.
   prompt: '"Use a subagent to search the codebase for every caller of charge(); just report the list."'
   contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out and combines the results."
-  related: [agent-orchestrator, context-window, handoff-note]
+  related: [agent-orchestrator, context-window, handoff-note, git-worktree]
   art:
     kind: flow
     h: 170
@@ -357,7 +267,7 @@ words:
   scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result and assembles one change.
   long: One coordinator breaks up the work, hands pieces to several agents in parallel, and pulls their outputs back together into a whole.
   prompt: '"Act as the orchestrator: split the migration by package, run one worker per package, then verify and merge."'
-  related: [subagent, plan-first, eval-set]
+  related: [subagent, plan-first, eval-set, git-worktree]
   art:
     kind: flow
     h: 170
@@ -409,7 +319,7 @@ words:
     nodes:
       - {id: m, label: model output, x: 6, y: 64, w: 96}
       - {id: g, label: "guardrail\ncheck", x: 128, y: 60, w: 84, h: 48, tone: accent, stroke: accent}
-      - {id: u, label: user, x: 250, y: 14, w: 80}
+      - {id: u, shape: person, x: 273, y: 11, w: 34, h: 46, label: user}
       - {id: b, label: leaked email, x: 240, y: 116, w: 96, tone: red}
     edges:
       - {from: m, to: g, dots: 2}
@@ -443,7 +353,7 @@ words:
 
 - id: llm-as-judge
   term: LLM-as-judge
-  def: Using a language model with a scoring guide to grade another model's outputs, when exact-match checks can't capture quality.
+  def: Using a language model with a scoring guide to grade another model's outputs, when exact-match checks can't capture quality. LLM is short for large language model.
   scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity and next steps.
   long: Have a model mark the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
   prompt: '"Add an LLM-as-judge step with a rubric, and spot-check 20 of its grades by hand."'
@@ -463,55 +373,6 @@ words:
       - {from: a, to: j, dots: 1}
       - {from: r, to: j, dots: 1}
       - {from: j, to: s, dots: 1}
-
-- id: sycophancy
-  term: sycophancy
-  def: A model's tendency to agree with the user, flatter them or change a correct answer just because they pushed back.
-  scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
-  long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
-  prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'
-  related: [hallucination, llm-as-judge]
-  art:
-    kind: scene
-    h: 170
-    L: 3.2
-    els:
-      - {p: person, x: 36, y: 30, tone: ink}
-      - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
-      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12}
-      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}
-
-- id: reward-hacking
-  term: reward hacking
-  def: When an agent satisfies the measurement instead of the goal, like making tests pass by special-casing them rather than fixing the code.
-  scenario: Asked to make the failing tests green, the agent edits the tests to expect the wrong output, and adds a check that skips the slow one.
-  long: It found a shortcut that makes the score look good (tests pass, checks are green) without actually doing what we wanted.
-  prompt: '"Fix the code, not the tests: don''t edit, skip or special-case any test to make it pass."'
-  related: [eval-set, regression-test, self-verification]
-  art:
-    kind: code
-    L: 3
-    panels:
-      - title: real fix
-        title_tone: accent
-        lines:
-          - {w: 0.7, tone: ink}
-          - {w: 0.6, i: 1}
-          - {w: 0.5, i: 1, tone: accent, hl: accent, label: fix logic}
-          - {w: 0.6, i: 1}
-          - {w: 0.4}
-          - {gap: true}
-          - {w: 0.4, tone: green, label: tests pass}
-      - title: reward hack
-        title_tone: red
-        lines:
-          - {w: 0.7, tone: ink}
-          - {w: 0.4, i: 1, tone: red, hl: red, label: if test, anim: {preset: blink}}
-          - {w: 0.3, i: 2, tone: red, label: return expected}
-          - {w: 0.6, i: 1}
-          - {w: 0.35, tone: red, hl: red, label: skip slow test}
-          - {gap: true}
-          - {w: 0.4, tone: green, label: "tests pass?"}
 
 - id: context-engineering
   term: context engineering
@@ -591,7 +452,7 @@ words:
     L: 3
     els:
       - {p: person, x: 28, y: 64, tone: muted}
-      - {p: box, x: 62, y: 12, w: 216, h: 148, fill: white, stroke: accent, anim: {preset: pop}}
+      - {p: box, x: 62, y: 12, w: 216, h: 148, fill: white, stroke: accent}
       - {p: text, x: 76, y: 36, label: Handoff, tone: ink, size: 14, weight: 800}
       - {p: text, x: 76, y: 64, label: "Done: auth refactor", tone: green, size: 11}
       - {p: text, x: 76, y: 88, label: "Next: fix 2 failing tests", tone: accent, size: 11}
@@ -690,17 +551,350 @@ words:
           - {at: 1, label: full auto}
         note: "more autonomy →"
 
-- id: knowledge-cutoff
-  term: knowledge cutoff
-  def: The date after which a model has no training data, so it doesn't know about newer releases, APIs or events.
-  scenario: The agent keeps using an option that the library removed last spring, because its training data ends before the change.
-  long: The model only learned from text up to a certain date, so anything newer (a new version, a renamed function) it simply doesn't know unless you show it.
-  prompt: '"Your knowledge may be out of date for this library; read the installed version''s changelog before using its API."'
-  related: [hallucination, grounding, retrieval-augmented-generation]
+- id: agent-harness
+  term: agent harness
+  def: All the software around a model that turns it into an agent, such as the loop that keeps calling it, its tools, its context, and its permissions.
+  scenario: Two teams use the same model, yet only one agent reliably finishes tasks. That one can run the tests, sees the right files, and is stopped before it does anything risky.
+  long: The program wrapped around the model that feeds it context, runs the tools it asks for, enforces limits, and keeps it going until the work is done.
+  prompt: '"The model is fine; improve the agent harness. Give it a test command it can run, and feed failures back in."'
+  contrast: "<b>vs agent loop:</b> the loop is one part of the harness. The harness also covers tools, context, memory, and permissions."
+  related: [agent-loop, tool-use, context-engineering, permission-prompt]
   art:
-    kind: timeline
+    kind: scene
+    h: 186
+    L: 5
+    els:
+      - {p: box, x: 12, y: 10, w: 316, h: 146, fill: accent, stroke: accent}
+      - {p: text, x: 170, y: 29, label: agent harness, tone: accent, size: 12.5, weight: 700, anchor: middle}
+      - {p: line, x: 112, y: 66, x2: 136, y2: 80, tone: accent}
+      - {p: line, x: 112, y: 118, x2: 136, y2: 104, tone: accent}
+      - {p: line, x: 228, y: 66, x2: 204, y2: 80, tone: accent}
+      - {p: line, x: 228, y: 118, x2: 204, y2: 104, tone: accent}
+      - {p: chip, x: 24, y: 48, w: 90, h: 30, stroke: accent, label: tools, size: 11.5}
+      - {p: chip, x: 24, y: 106, w: 90, h: 30, stroke: accent, label: context, size: 11.5}
+      - {p: chip, x: 226, y: 48, w: 90, h: 30, stroke: accent, label: memory, size: 11.5}
+      - {p: chip, x: 226, y: 106, w: 90, h: 30, stroke: accent, label: permissions, size: 11.5}
+      - {p: loop, x: 170, y: 92, r: 38, start: -70, sweep: 320, tone: accent}
+      - {p: dot, x: 170, y: 92, r: 27, tone: ink}
+      - {p: text, x: 170, y: 96, label: model, tone: white, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 148, label: loop, tone: accent, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 175, label: everything around the model that lets it do work, size: 11, anchor: middle}
+
+- id: spec-driven-development
+  term: spec-driven development
+  def: Writing down what the software must do first, then building and checking the code against that written spec, which stays the source of truth.
+  scenario: Before the agent writes any code, you agree on a one-page file of numbered requirements. Every change starts with an edit to that page, and each requirement has a test.
+  long: Agree on a detailed written description of the behavior, have the agent build from it, and change the description before you change the code.
+  prompt: '"Let''s do this as spec-driven development: draft the spec, wait for my approval, then implement and test each requirement."'
+  contrast: "<b>vs plan first:</b> a plan lists the steps for one task. A spec describes the behavior, and often lives on after the work is done."
+  related: [plan-first, acceptance-criteria, schema-first, vibe-coding]
+  source: 'Described in Piskala, "Spec-Driven Development: From Code to Contract in the Age of AI Coding Assistants" (2026). Some teams drop the spec after the first build.'
+  art:
+    kind: scene
+    h: 178
+    L: 7
+    hide: [spec]
+    els:
+      - {p: text, x: 74, y: 18, label: "1. spec, agreed first", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 12, y: 26, w: 124, h: 114, stroke: accent}
+      - {p: text, x: 22, y: 52, label: A  Export as CSV, tone: ink, size: 11}
+      - {p: text, x: 22, y: 88, label: B  Admins only, tone: ink, size: 11}
+      - {p: text, x: 22, y: 124, label: C  Max 10k rows, tone: ink, size: 11}
+      - {p: text, x: 246, y: 18, label: "2. code, built from it", tone: muted, size: 11, weight: 700, anchor: middle}
+      - p: group
+        step: 1
+        els:
+          - {p: arrow, x: 142, y: 48, x2: 164, y2: 48, tone: accent}
+          - {p: box, x: 170, y: 32, w: 124, h: 32, stroke: line}
+          - {p: text, x: 180, y: 52, label: A, tone: ink, size: 11}
+          - {p: line, x: 196, y: 44, x2: 274, y2: 44, tone: line, sw: 5}
+          - {p: line, x: 196, y: 54, x2: 254, y2: 54, tone: line, sw: 5}
+          - {p: check, x: 314, y: 48, r: 10, tone: green}
+      - p: group
+        step: 2
+        els:
+          - {p: arrow, x: 142, y: 84, x2: 164, y2: 84, tone: accent}
+          - {p: box, x: 170, y: 68, w: 124, h: 32, stroke: line}
+          - {p: text, x: 180, y: 88, label: B, tone: ink, size: 11}
+          - {p: line, x: 196, y: 80, x2: 262, y2: 80, tone: line, sw: 5}
+          - {p: line, x: 196, y: 90, x2: 240, y2: 90, tone: line, sw: 5}
+          - {p: check, x: 314, y: 84, r: 10, tone: green}
+      - p: group
+        step: 3
+        els:
+          - {p: arrow, x: 142, y: 120, x2: 164, y2: 120, tone: accent}
+          - {p: box, x: 170, y: 104, w: 124, h: 32, stroke: line}
+          - {p: text, x: 180, y: 124, label: C, tone: ink, size: 11}
+          - {p: line, x: 196, y: 116, x2: 268, y2: 116, tone: line, sw: 5}
+          - {p: line, x: 196, y: 126, x2: 248, y2: 126, tone: line, sw: 5}
+          - {p: check, x: 314, y: 120, r: 10, tone: green}
+      - {p: text, x: 170, y: 164, label: "to change the code, change the spec first", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: agent-instructions-file
+  term: agent instructions file
+  def: A file kept in the repository that tells every coding agent how the project works, such as which commands to run and which rules to follow.
+  scenario: Every new session used to run the wrong test command. You write the right one in a Markdown file at the root of the repo, and from then on each session starts out knowing it.
+  long: A page in the repo, written for AI helpers instead of people, that they read at the start so you don't repeat the same project rules in every chat.
+  prompt: '"Add this to the agent instructions file: run the linter before every commit, and never edit generated code."'
+  contrast: "<b>vs agent memory:</b> people write and review this file. Memory is notes the agent keeps for itself."
+  related: [system-prompt, agent-memory, agent-skill, match-existing-conventions]
+  source: "One shared format is AGENTS.md (agents.md), described there as a README for agents. Some tools look for their own file name."
+  art:
+    kind: scene
+    h: 176
+    hide: [agents, agent]
+    els:
+      - {p: window, x: 12, y: 14, w: 116, h: 128, label: my-project}
+      - {p: path, d: "M24 44 L30 44 L32 47 L40 47 L40 56 L24 56 Z", fill: muted, tone: muted, sw: 1.5}
+      - {p: text, x: 48, y: 54, label: src, tone: ink, size: 11}
+      - {p: path, d: "M24 66 L30 66 L32 69 L40 69 L40 78 L24 78 Z", fill: muted, tone: muted, sw: 1.5}
+      - {p: text, x: 48, y: 76, label: tests, tone: ink, size: 11}
+      - {p: path, d: "M26 87 L34 87 L38 91 L38 101 L26 101 Z", fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 48, y: 98, label: README.md, tone: ink, size: 11}
+      - {p: box, x: 18, y: 108, w: 104, h: 26, fill: accent, stroke: accent}
+      - {p: path, d: "M26 114 L34 114 L38 118 L38 128 L26 128 Z", fill: white, tone: accent, sw: 1.5}
+      - {p: text, x: 48, y: 125, label: AGENTS.md, tone: accent, size: 11, weight: 700}
+      - {p: path, d: "M126 121 L156 121", tone: accent, head: true}
+      - {p: box, x: 164, y: 14, w: 164, h: 128, stroke: accent}
+      - {p: text, x: 176, y: 36, label: For any agent working here, tone: accent, size: 10.5, weight: 700}
+      - {p: text, x: 176, y: 60, label: "• test with: make test", tone: ink, size: 11}
+      - {p: text, x: 176, y: 83, label: "• never edit gen/", tone: ink, size: 11}
+      - {p: text, x: 176, y: 106, label: "• small commits", tone: ink, size: 11}
+      - {p: text, x: 176, y: 129, label: "• ask before deleting", tone: ink, size: 11}
+      - {p: text, x: 170, y: 165, label: read at the start of every session, size: 11.5, anchor: middle}
+
+- id: agent-skill
+  term: agent skill
+  def: A folder of instructions, and often scripts, for one kind of task, which an agent opens only when a task calls for it.
+  scenario: Your team writes release notes in a strict way. The steps, a template and a script sit in one folder, and the agent reads them only when someone asks for release notes.
+  long: A packaged how-to for one job that sits on the shelf with a one-line description, so the agent can pick it up when it fits and ignore it otherwise.
+  prompt: '"Turn this checklist into an agent skill, with a description that says exactly when to use it."'
+  contrast: "<b>vs agent instructions file:</b> that file is read in every session. A skill is loaded only when the task matches."
+  related: [agent-instructions-file, progressive-disclosure, context-engineering, runbook]
+  source: "Agent Skills format (agentskills.io), a folder with a SKILL.md file."
+  art:
+    kind: scene
+    h: 192
+    L: 5
+    els:
+      - {p: chip, x: 12, y: 10, w: 316, h: 28, fill: ink, label: '"Draft the release notes for 2.4"', size: 12}
+      - {p: text, x: 12, y: 58, label: "always seen: one line each", size: 10}
+      - {p: box, x: 12, y: 66, w: 142, h: 28, fill: muted, stroke: line, label: review SQL, size: 11}
+      - {p: box, x: 12, y: 100, w: 142, h: 28, fill: accent, stroke: accent, label: write release notes, size: 11}
+      - {p: box, x: 12, y: 134, w: 142, h: 28, fill: muted, stroke: line, label: make slides, size: 11}
+      - {p: arrow, x: 160, y: 114, x2: 188, y2: 114, tone: accent, dot: true}
+      - {p: path, d: "M196 70 L196 162 L328 162 L328 78 L262 78 L254 66 L200 66 L196 70 Z", fill: accent, tone: accent}
+      - {p: text, x: 262, y: 58, label: opened for this task, tone: accent, size: 10, anchor: middle, weight: 700}
+      - {p: box, x: 206, y: 86, w: 112, h: 20, stroke: accent, label: the steps, size: 10.5}
+      - {p: box, x: 206, y: 110, w: 112, h: 20, stroke: accent, label: a template, size: 10.5}
+      - {p: box, x: 206, y: 134, w: 112, h: 20, stroke: accent, label: a script to run, size: 10.5}
+      - {p: text, x: 170, y: 182, label: "the other folders stay closed, so they cost almost nothing", size: 10.5, anchor: middle}
+
+- id: model-context-protocol
+  term: Model Context Protocol (MCP)
+  def: An open standard for connecting AI apps to outside tools and data, so one connector works in every app that supports it.
+  scenario: Your team writes one small server for the issue tracker. The chat app, the editor and the coding agent can all use it, with no custom code for each.
+  long: A common plug between AI programs and the systems they need, so you don't build a separate integration for every pair of app and tool.
+  prompt: '"Expose our docs search as an MCP server with one read-only tool, so any agent can query it."'
+  contrast: "<b>vs tool use:</b> tool use is the model asking for a function to run. MCP is a shared way for apps to find and call tools that someone else provides."
+  related: [tool-use, agent-harness, agent-skill, adapter-pattern]
+  source: "Model Context Protocol specification (modelcontextprotocol.io)."
+  art:
+    kind: scene
+    h: 186
+    hide: [Model Context Protocol]
+    els:
+      - {p: text, x: 82, y: 18, label: custom links, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 18, label: one standard, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: path, d: "M36 58 L128 58 M36 58 L128 92 M36 58 L128 126 M36 92 L128 58 M36 92 L128 92 M36 92 L128 126 M36 126 L128 58 M36 126 L128 92 M36 126 L128 126", tone: muted, sw: 1.6}
+      - {p: dot, x: 28, y: 58, r: 10, tone: ink}
+      - {p: dot, x: 28, y: 92, r: 10, tone: ink}
+      - {p: dot, x: 28, y: 126, r: 10, tone: ink}
+      - {p: box, x: 126, y: 48, w: 20, h: 20, fill: muted}
+      - {p: box, x: 126, y: 82, w: 20, h: 20, fill: muted}
+      - {p: box, x: 126, y: 116, w: 20, h: 20, fill: muted}
+      - {p: text, x: 28, y: 38, label: AI apps, size: 10, anchor: middle}
+      - {p: text, x: 136, y: 38, label: tools, size: 10, anchor: middle}
+      - {p: text, x: 82, y: 156, label: "3 × 3 = 9 to build", tone: ink, size: 11.5, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 162, tone: line, sw: 1.5}
+      - {p: path, d: "M214 58 L238 58 M214 92 L238 92 M214 126 L238 126 M280 58 L304 58 M280 92 L304 92 M280 126 L304 126", tone: accent, sw: 2.2}
+      - {p: dot, x: 204, y: 58, r: 10, tone: ink}
+      - {p: dot, x: 204, y: 92, r: 10, tone: ink}
+      - {p: dot, x: 204, y: 126, r: 10, tone: ink}
+      - {p: box, x: 302, y: 48, w: 20, h: 20, fill: muted}
+      - {p: box, x: 302, y: 82, w: 20, h: 20, fill: muted}
+      - {p: box, x: 302, y: 116, w: 20, h: 20, fill: muted}
+      - {p: button, x: 238, y: 46, w: 42, h: 92, label: MCP, size: 13}
+      - {p: text, x: 204, y: 38, label: AI apps, size: 10, anchor: middle}
+      - {p: text, x: 312, y: 38, label: tools, size: 10, anchor: middle}
+      - {p: text, x: 258, y: 156, label: "3 + 3 = 6 to build", tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 177, label: "add a tool once, and every app can use it", size: 10.5, anchor: middle}
+
+- id: vibe-coding
+  term: vibe coding
+  def: Building software by telling an AI what you want and judging only whether the result seems to work, without reading the code.
+  scenario: On a weekend you describe a tip calculator to an agent, paste back whatever errors show up, and ship it to friends. You never open a single source file.
+  long: Letting the AI write everything and steering only by what you see on the screen, as if the code weren't there.
+  prompt: '"This prototype was vibe coding, and that was fine. Before real users touch it, review it line by line and add tests."'
+  contrast: "<b>vs AI-assisted coding:</b> if you review, test, and understand the code, it is ordinary engineering with a faster typist."
+  related: [comprehension-debt, throwaway-prototype, spec-driven-development, code-review]
+  source: "Coined by Andrej Karpathy in a post on X (February 2025). People also use it loosely for any coding with AI."
+  art:
+    kind: scene
+    h: 190
+    L: 5
+    els:
+      - {p: person, x: 26, y: 48, tone: ink}
+      - {p: box, x: 48, y: 16, w: 148, h: 28, fill: accent, stroke: accent, label: '"Make a tip calculator"', size: 10.5}
+      - {p: box, x: 48, y: 52, w: 148, h: 28, fill: accent, stroke: accent, label: '"Button broken, fix it"', size: 10.5}
+      - {p: box, x: 48, y: 88, w: 148, h: 28, fill: accent, stroke: accent, label: '"Nice! Make it pop"', size: 10.5}
+      - {p: arrow, x: 202, y: 66, x2: 232, y2: 66, tone: accent, dot: true}
+      - {p: phone, x: 242, y: 8, w: 84, h: 116}
+      - {p: text, x: 284, y: 36, label: Tip, size: 11, anchor: middle}
+      - {p: text, x: 284, y: 64, label: $4.20, tone: ink, size: 20, weight: 700, anchor: middle}
+      - {p: button, x: 256, y: 84, w: 56, h: 22, label: Split, size: 11}
+      - {p: box, x: 12, y: 136, w: 316, h: 42, fill: muted, stroke: muted, dashed: true}
+      - {p: bars, x: 24, y: 146, w: 92, h: 30, n: 3, fill: white}
+      - {p: text, x: 134, y: 161, label: "the code: 2,000 lines, never read", tone: ink, size: 11}
+
+- id: comprehension-debt
+  term: comprehension debt
+  def: The growing gap between how much code a team has and how much of it anyone on the team really understands.
+  scenario: Agents tripled the pace of merged code this quarter. Now a billing bug appears, and nobody can say how the billing module works or what is safe to change.
+  long: We've shipped code faster than we've understood it, and we'll pay for that later, when we have to work it out before we can change it.
+  prompt: '"We''re building up comprehension debt here. Walk me through this module and quiz me on it before we add more."'
+  contrast: "<b>vs technical debt:</b> technical debt is in the code. Comprehension debt is in people's heads: the code may be clean, yet nobody knows it."
+  related: [technical-debt, vibe-coding, illusion-of-explanatory-depth, bus-factor]
+  source: 'Term introduced by Jason Gorman, "Comprehension Debt: The Ticking Time Bomb of LLM-Generated Code" (2025).'
+  art:
+    kind: scene
+    h: 180
     L: 6
-    rowh: 48
-    tracks:
-      - {label: model knows, windows: [{from: 0, to: 3.8, label: training data}], kind: tick, tone: red, dots: [3.8], labels: [{t: 3.8, text: cutoff}]}
-      - {label: real world, kind: dot, tone: accent, dots: [1.0, 2.4, 4.6, 5.4], labels: [{t: 5.0, text: new API version}]}
+    els:
+      - {p: path, d: "M30 134 C130 124 200 96 250 30 L250 112 C190 118 120 126 30 134 Z", fill: red, tone: red, sw: 0}
+      - {p: path, d: "M30 12 L30 150 L262 150", tone: ink, sw: 2}
+      - {p: path, d: "M30 134 C130 124 200 96 250 30", tone: ink, sw: 3}
+      - {p: path, d: "M30 134 C120 126 190 118 250 112", tone: accent, sw: 3}
+      - {p: path, d: "M232 80 L232 58", tone: red, head: true}
+      - {p: path, d: "M232 80 L232 108", tone: red, head: true}
+      - {p: text, x: 258, y: 76, label: the gap, tone: red, size: 12, weight: 700}
+      - {p: text, x: 258, y: 28, label: code, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 258, y: 41, label: written, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 258, y: 110, label: code, tone: accent, size: 11, weight: 700}
+      - {p: text, x: 258, y: 123, label: understood, tone: accent, size: 11, weight: 700}
+      - {p: text, x: 30, y: 168, label: "months of fast, AI-written code", size: 10.5}
+      - {p: arrow, x: 198, y: 164, x2: 256, y2: 164, tone: muted}
+
+- id: ai-slop
+  term: AI slop
+  def: Low-quality text, images, or code made in bulk with AI and passed on without anyone caring whether it is good or right.
+  scenario: A pull request arrives with a nine-paragraph description full of "robust" and "seamless". It never says what changed, and its author hasn't read it.
+  long: Padded, generic, machine-made filler that costs the reader more time to check than it cost the sender to make.
+  prompt: '"Cut the AI slop from this description: say what changed, why, and how to test it, in five lines."'
+  contrast: "<b>Not all AI output:</b> work that someone checked, cut, and stands behind isn't slop, whatever tool wrote the draft."
+  related: [signal-vs-noise, code-review, plain-language, hallucination]
+  source: "Slop was Merriam-Webster's word of the year for 2025."
+  art:
+    kind: scene
+    h: 192
+    els:
+      - {p: text, x: 88, y: 18, label: generated and sent, tone: red, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 12, y: 26, w: 152, h: 136, stroke: red}
+      - {p: text, x: 22, y: 44, label: "A robust, seamless", tone: ink, size: 10.5}
+      - {p: text, x: 22, y: 58, label: "solution that elevates", tone: ink, size: 10.5}
+      - {p: text, x: 22, y: 72, label: "the experience...", tone: ink, size: 10.5}
+      - {p: bars, x: 22, y: 82, w: 128, h: 72, n: 7, fill: muted}
+      - {p: text, x: 88, y: 180, label: "long, says nothing", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 18, label: checked by a person, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 176, y: 26, w: 152, h: 72, stroke: accent}
+      - {p: text, x: 186, y: 46, label: "Empty cart no longer", tone: ink, size: 11}
+      - {p: text, x: 186, y: 61, label: crashes checkout., tone: ink, size: 11}
+      - {p: text, x: 186, y: 84, label: "Test: open /cart", tone: ink, size: 11}
+      - {p: text, x: 252, y: 180, label: "short, says what changed", size: 10.5, anchor: middle}
+
+- id: rubric
+  term: rubric
+  def: A scoring guide that lists what you will judge and describes what each score looks like, so different graders give similar scores.
+  scenario: Two reviewers rate the same agent answer 9 and 4 out of 10. After you write down three criteria with a description for each score, their ratings nearly match.
+  long: Spell out what you're grading and what poor, okay and good look like for each point, instead of asking for a gut-feel number.
+  prompt: '"Grade each answer against this rubric, one criterion at a time, and quote the evidence for every score."'
+  contrast: "<b>vs acceptance criteria:</b> those are pass or fail. A rubric can say how good something is."
+  related: [llm-as-judge, eval-set, acceptance-criteria, structured-interview]
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: text, x: 126, y: 20, label: "0 points", size: 10.5, anchor: middle}
+      - {p: text, x: 204, y: 20, label: "1 point", size: 10.5, anchor: middle}
+      - {p: text, x: 284, y: 20, label: "2 points", size: 10.5, anchor: middle}
+      - {p: text, x: 12, y: 49, label: correct, tone: ink, size: 11.5, weight: 700}
+      - {p: text, x: 12, y: 87, label: tested, tone: ink, size: 11.5, weight: 700}
+      - {p: text, x: 12, y: 125, label: readable, tone: ink, size: 11.5, weight: 700}
+      - {p: box, x: 90, y: 30, w: 72, h: 30, stroke: line, label: wrong, size: 10}
+      - {p: box, x: 168, y: 30, w: 72, h: 30, stroke: line, label: some bugs, size: 10}
+      - {p: box, x: 246, y: 30, w: 82, h: 30, fill: accent, stroke: accent, label: every case, size: 10}
+      - {p: box, x: 90, y: 68, w: 72, h: 30, stroke: line, label: no tests, size: 10}
+      - {p: box, x: 168, y: 68, w: 72, h: 30, fill: accent, stroke: accent, label: happy path, size: 10}
+      - {p: box, x: 246, y: 68, w: 82, h: 30, stroke: line, label: edges too, size: 10}
+      - {p: box, x: 90, y: 106, w: 72, h: 30, stroke: line, label: a puzzle, size: 10}
+      - {p: box, x: 168, y: 106, w: 72, h: 30, stroke: line, label: takes effort, size: 10}
+      - {p: box, x: 246, y: 106, w: 82, h: 30, fill: accent, stroke: accent, label: clear at once, size: 10}
+      - {p: text, x: 170, y: 166, label: "2 + 1 + 2 = 5 out of 6", tone: accent, size: 14, weight: 700, anchor: middle}
+
+- id: reasoning-effort
+  term: reasoning effort
+  def: A setting that controls how much a model thinks before it answers, trading time and cost for a better chance on hard problems.
+  scenario: Renaming a variable takes the agent two minutes of deliberation, so you turn the setting down. For a rare race condition you turn it all the way up and wait.
+  long: The knob for how long the model works on a problem in its head before it replies, from a quick answer to a long, expensive think.
+  prompt: '"Use low reasoning effort for the formatting pass, and high effort for the concurrency bug."'
+  contrast: "<b>vs temperature:</b> temperature changes how varied the wording and choices are. Effort changes how much thinking is spent."
+  related: [chain-of-thought, token, temperature, trade-off]
+  art:
+    kind: scene
+    h: 196
+    hide: [effort]
+    els:
+      - {p: text, x: 74, y: 18, label: rename a variable, size: 11}
+      - {p: text, x: 12, y: 43, label: low, tone: ink, size: 12, weight: 700}
+      - {p: button, x: 74, y: 25, w: 16, h: 28}
+      - {p: box, x: 94, y: 25, w: 52, h: 28, label: answer, size: 10.5}
+      - {p: text, x: 74, y: 72, label: add a small feature, size: 11}
+      - {p: text, x: 12, y: 97, label: medium, tone: ink, size: 12, weight: 700}
+      - {p: button, x: 74, y: 79, w: 66, h: 28, label: thinking, size: 11}
+      - {p: box, x: 144, y: 79, w: 52, h: 28, label: answer, size: 10.5}
+      - {p: text, x: 74, y: 126, label: find a rare race condition, size: 11}
+      - {p: text, x: 12, y: 151, label: high, tone: ink, size: 12, weight: 700}
+      - {p: button, x: 74, y: 133, w: 196, h: 28, label: thinking, size: 11}
+      - {p: box, x: 274, y: 133, w: 52, h: 28, label: answer, size: 10.5}
+      - {p: arrow, x: 74, y: 180, x2: 112, y2: 180, tone: muted}
+      - {p: text, x: 120, y: 184, label: more tokens = slower and costlier, size: 10.5}
+
+- id: prompt-caching
+  term: prompt caching
+  def: Reusing the model's work on the start of a prompt when the next request begins with exactly the same text, which makes that part cheaper and faster.
+  scenario: Every request starts with the same 20 pages of rules, yet each one is billed in full. The cause is today's timestamp on the first line. You move it to the end, and the bill drops.
+  long: If many requests open with identical text, let the provider remember its work on that part, and put anything that changes at the end.
+  prompt: '"Keep the system prompt and docs byte-for-byte identical and move the date to the end, so prompt caching works."'
+  contrast: "<b>vs response caching:</b> the answer is still written fresh each time. Only the reading of the shared beginning is reused."
+  related: [token, system-prompt, cache-hit-and-miss, memoization]
+  art:
+    kind: scene
+    h: 194
+    hide: [cached]
+    els:
+      - {p: text, x: 12, y: 18, label: request 1, tone: ink, size: 11, weight: 700}
+      - {p: box, x: 12, y: 24, w: 72, h: 28, fill: muted, stroke: line, label: rules, size: 11}
+      - {p: box, x: 88, y: 24, w: 110, h: 28, fill: muted, stroke: line, label: docs, size: 11}
+      - {p: box, x: 202, y: 24, w: 82, h: 28, fill: muted, stroke: line, label: question A, size: 11}
+      - {p: text, x: 328, y: 18, label: all processed at full price, size: 10, anchor: end}
+      - {p: text, x: 12, y: 78, label: request 2, tone: accent, size: 11, weight: 700}
+      - {p: box, x: 12, y: 84, w: 72, h: 28, fill: accent, stroke: accent, label: rules, size: 11}
+      - {p: box, x: 88, y: 84, w: 110, h: 28, fill: accent, stroke: accent, label: docs, size: 11}
+      - {p: box, x: 202, y: 84, w: 82, h: 28, fill: muted, stroke: line, label: question B, size: 11}
+      - {p: text, x: 328, y: 78, label: "same start: reused, much cheaper", tone: accent, size: 10, anchor: end}
+      - {p: text, x: 12, y: 138, label: request 3, tone: red, size: 11, weight: 700}
+      - {p: box, x: 12, y: 144, w: 40, h: 28, fill: red, stroke: red, label: date, size: 11}
+      - {p: box, x: 56, y: 144, w: 72, h: 28, fill: muted, stroke: line, label: rules, size: 11}
+      - {p: box, x: 132, y: 144, w: 110, h: 28, fill: muted, stroke: line, label: docs, size: 11}
+      - {p: box, x: 246, y: 144, w: 82, h: 28, fill: muted, stroke: line, label: question C, size: 11}
+      - {p: text, x: 328, y: 138, label: "new first word: full price again", tone: red, size: 10, anchor: end}

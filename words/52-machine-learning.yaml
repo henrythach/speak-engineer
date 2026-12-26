@@ -1,0 +1,819 @@
+category: "Machine learning"
+words:
+
+- id: ground-truth
+  term: ground truth
+  def: The answers you know to be correct, used to check whether a model, tool or measurement is right.
+  scenario: Before trusting the photo tagger, two people label 500 pictures by hand, and its guesses are scored against theirs.
+  long: Get a set of examples where we're certain of the right answer, and measure everything else against that.
+  prompt: '"Score the classifier against the ground truth in labels.csv, and show me ten cases where it disagrees."'
+  related: [eval-set, precision-vs-recall, test-oracle]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 86, y: 22, label: "checked by people", tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 226, y: 22, label: "tool's guess", tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 26, y: 32, w: 120, h: 34, fill: accent, stroke: accent, label: "cat"}
+      - {p: box, x: 26, y: 76, w: 120, h: 34, fill: accent, stroke: accent, label: "dog"}
+      - {p: box, x: 26, y: 120, w: 120, h: 34, fill: accent, stroke: accent, label: "fox"}
+      - {p: box, x: 170, y: 32, w: 112, h: 34, label: "cat"}
+      - {p: box, x: 170, y: 76, w: 112, h: 34, label: "dog"}
+      - {p: box, x: 170, y: 120, w: 112, h: 34, label: "dog"}
+      - {p: check, x: 306, y: 49, tone: green}
+      - {p: check, x: 306, y: 93, tone: green}
+      - {p: cross, x: 306, y: 137}
+
+- id: train-test-split
+  term: train/test split
+  def: Dividing your examples into one part the model learns from and another part it never sees until you score it.
+  scenario: You have 1,000 labeled tickets. The model learns from 800 of them, and you score it on the other 200, so a good score means it can handle tickets it has not seen.
+  long: Put some of the examples away before you start, and only use them at the end to check whether the model really learned something.
+  prompt: '"Make an 80/20 train/test split by customer, so the same customer never shows up on both sides."'
+  contrast: <b>vs eval set:</b> an eval set is any fixed set of cases you score against. The split is how you set examples aside for it before training.
+  related: [overfitting, data-leakage, eval-set, ground-truth]
+  alt: Ten documents in a row. Eight go to the model to learn from, and two stay behind a dashed line and are only used to score it.
+  art:
+    kind: scene
+    h: 200
+    els:
+    - {p: text, x: 170, y: 20, label: '1,000 tickets with known answers', tone: ink, size: 12, anchor: middle, weight: 700}
+    - {p: doc, x: 15, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 46, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 77, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 108, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 139, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 170, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 201, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 232, y: 32, w: 25, h: 34, tone: ink}
+    - {p: doc, x: 269, y: 32, w: 25, h: 34, tone: accent}
+    - {p: doc, x: 300, y: 32, w: 25, h: 34, tone: accent}
+    - {p: line, x: 263, y: 28, x2: 263, y2: 192, tone: muted, dashed: true}
+    - {p: text, x: 134, y: 84, label: 800 to learn from, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 300, y: 84, label: 200 kept, tone: accent, size: 11, anchor: middle}
+    - {p: text, x: 300, y: 97, label: out of sight, tone: accent, size: 11, anchor: middle}
+    - {p: arrow, x: 134, y: 92, x2: 134, y2: 116, tone: ink}
+    - {p: box, x: 84, y: 122, w: 100, h: 46, fill: ink, stroke: ink, label: model, size: 13}
+    - {p: arrow, x: 300, y: 104, x2: 300, y2: 116, tone: accent}
+    - {p: box, x: 277, y: 122, w: 50, h: 46, fill: accent, stroke: accent, label: 84%, size: 15}
+    - {p: arrow, x: 190, y: 145, x2: 273, y2: 145, tone: accent}
+    - {p: text, x: 134, y: 186, label: learns the pattern, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 301, y: 186, label: real score, tone: accent, size: 11, anchor: middle}
+
+- id: data-leakage
+  term: data leakage
+  def: When a model is trained or tested with information it would not have in real use, so its scores look far better than they should.
+  scenario: A model that predicts who will cancel is 99% right in testing. One of its columns is "exit survey sent", and that survey only goes out after someone has canceled.
+  long: The answer sneaked into the training examples, so the model was peeking instead of predicting, and it falls apart on real cases.
+  prompt: '"99% looks too good. Check for data leakage: drop every column that is filled in after the event we predict, and look for rows that sit in both train and test."'
+  contrast: <b>vs overfitting:</b> an overfitted model memorized its examples. A leak hands it the answer. In security, the same words mean private data getting out.
+  related: [train-test-split, overfitting, reward-hacking, ground-truth]
+  source: 'Kaufman, Rosset, Perlich and Stitelman, "Leakage in Data Mining: Formulation, Detection, and Avoidance" (2012)'
+  alt: A table of customers. The column "exit survey" matches the column "canceled?" row by row, because the survey is only sent after someone cancels.
+  art:
+    kind: scene
+    h: 224
+    els:
+    - {p: text, x: 14, y: 18, label: what the model gets to see, tone: ink, size: 10.5}
+    - {p: text, x: 284, y: 18, label: what it predicts, tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 147, y: 26, w: 88, h: 122, fill: red, stroke: red}
+    - {p: text, x: 44, y: 42, label: plan, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 110, y: 42, label: logins, tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 191, y: 42, label: exit survey, tone: red, size: 11, anchor: middle, weight: 700}
+    - {p: text, x: 284, y: 42, label: 'canceled?', tone: ink, size: 11, anchor: middle, weight: 700}
+    - {p: box, x: 14, y: 50, w: 60, h: 20, fill: white, stroke: line, label: pro, size: 10.5}
+    - {p: box, x: 80, y: 50, w: 60, h: 20, fill: white, stroke: line, label: '2', size: 10.5}
+    - {p: box, x: 151, y: 50, w: 80, h: 20, fill: white, stroke: red, label: sent, size: 10.5}
+    - {p: box, x: 242, y: 50, w: 84, h: 20, fill: accent, stroke: accent, label: 'yes', size: 10.5}
+    - {p: box, x: 14, y: 74, w: 60, h: 20, fill: white, stroke: line, label: free, size: 10.5}
+    - {p: box, x: 80, y: 74, w: 60, h: 20, fill: white, stroke: line, label: '31', size: 10.5}
+    - {p: box, x: 151, y: 74, w: 80, h: 20, fill: white, stroke: red, label: none, size: 10.5}
+    - {p: box, x: 242, y: 74, w: 84, h: 20, fill: accent, stroke: accent, label: 'no', size: 10.5}
+    - {p: box, x: 14, y: 98, w: 60, h: 20, fill: white, stroke: line, label: pro, size: 10.5}
+    - {p: box, x: 80, y: 98, w: 60, h: 20, fill: white, stroke: line, label: '18', size: 10.5}
+    - {p: box, x: 151, y: 98, w: 80, h: 20, fill: white, stroke: red, label: none, size: 10.5}
+    - {p: box, x: 242, y: 98, w: 84, h: 20, fill: accent, stroke: accent, label: 'no', size: 10.5}
+    - {p: box, x: 14, y: 122, w: 60, h: 20, fill: white, stroke: line, label: free, size: 10.5}
+    - {p: box, x: 80, y: 122, w: 60, h: 20, fill: white, stroke: line, label: '4', size: 10.5}
+    - {p: box, x: 151, y: 122, w: 80, h: 20, fill: white, stroke: red, label: sent, size: 10.5}
+    - {p: box, x: 242, y: 122, w: 84, h: 20, fill: accent, stroke: accent, label: 'yes', size: 10.5}
+    - {p: path, d: M284 150 C282 170 192 172 191 154, tone: red, head: true}
+    - {p: text, x: 184, y: 172, label: only sent after, tone: red, size: 10.5, anchor: end}
+    - {p: text, x: 184, y: 185, label: someone cancels, tone: red, size: 10.5, anchor: end}
+    - {p: text, x: 14, y: 212, label: 'in testing: 99% right', tone: ink, size: 12, weight: 700}
+    - {p: text, x: 180, y: 212, label: 'in real use: 61%', tone: red, size: 12, weight: 700}
+
+- id: overfitting
+  term: overfitting
+  def: When a model fits its training examples so closely, noise included, that it does badly on anything new.
+  scenario: A spam filter gets 100% right on the emails it was trained on and 60% on this week's emails. It had learned the old senders by heart, not what spam looks like.
+  long: It memorized the practice questions instead of learning the subject, so it shines on what it has seen and fails on what it hasn't.
+  prompt: '"Hold back 20% of the data and test on that, so we catch overfitting before we ship."'
+  contrast: "<b>The same trap elsewhere:</b> a prompt tuned until it passes ten known cases, or code that only satisfies the visible tests."
+  related: [eval-set, fine-tuning, signal-vs-noise, reward-hacking]
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 86, y: 18, label: memorized the points, tone: red, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 12, y: 26, w: 148, h: 104, stroke: line}
+      - {p: path, d: "M22 50 C26 66 30 86 34 98 C40 128 48 128 54 102 C60 40 68 40 74 76 C80 128 88 128 94 80 C100 26 108 26 114 54 C120 104 128 104 134 58 C138 44 144 40 150 36", tone: red, sw: 2.5}
+      - {p: text, x: 254, y: 18, label: learned the trend, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 180, y: 26, w: 148, h: 104, stroke: line}
+      - {p: path, d: "M190 112 L318 42", tone: accent, sw: 2.5}
+      - {p: dot, x: 34, y: 98, r: 5, tone: ink}
+      - {p: dot, x: 54, y: 102, r: 5, tone: ink}
+      - {p: dot, x: 74, y: 76, r: 5, tone: ink}
+      - {p: dot, x: 94, y: 80, r: 5, tone: ink}
+      - {p: dot, x: 114, y: 54, r: 5, tone: ink}
+      - {p: dot, x: 134, y: 58, r: 5, tone: ink}
+      - {p: ring, x: 64, y: 89, r: 4.5, tone: green, sw: 2.2}
+      - {p: ring, x: 84, y: 78, r: 4.5, tone: green, sw: 2.2}
+      - {p: ring, x: 104, y: 67, r: 4.5, tone: green, sw: 2.2}
+      - {p: dot, x: 202, y: 98, r: 5, tone: ink}
+      - {p: dot, x: 222, y: 102, r: 5, tone: ink}
+      - {p: dot, x: 242, y: 76, r: 5, tone: ink}
+      - {p: dot, x: 262, y: 80, r: 5, tone: ink}
+      - {p: dot, x: 282, y: 54, r: 5, tone: ink}
+      - {p: dot, x: 302, y: 58, r: 5, tone: ink}
+      - {p: ring, x: 232, y: 89, r: 4.5, tone: green, sw: 2.2}
+      - {p: ring, x: 252, y: 78, r: 4.5, tone: green, sw: 2.2}
+      - {p: ring, x: 272, y: 67, r: 4.5, tone: green, sw: 2.2}
+      - {p: dot, x: 34, y: 146, r: 5, tone: ink}
+      - {p: text, x: 46, y: 150, label: "seen before: 100%", tone: ink, size: 11.5}
+      - {p: ring, x: 34, y: 164, r: 4.5, tone: green, sw: 2.2}
+      - {p: text, x: 46, y: 168, label: "new data: 60%", tone: red, size: 11.5, weight: 700}
+      - {p: dot, x: 202, y: 146, r: 5, tone: ink}
+      - {p: text, x: 214, y: 150, label: "seen before: 90%", tone: ink, size: 11.5}
+      - {p: ring, x: 202, y: 164, r: 4.5, tone: green, sw: 2.2}
+      - {p: text, x: 214, y: 168, label: "new data: 88%", tone: accent, size: 11.5, weight: 700}
+
+- id: baseline-model
+  term: baseline model
+  def: A very simple model, or even a fixed guess, that you score first so you know what a better one has to beat.
+  scenario: Your spam model is right 92% of the time, and the team is ready to celebrate. Then someone scores a script that always answers "not spam", and it gets 90%.
+  long: First check how well the laziest possible approach does, so we can tell how much the clever one really adds.
+  prompt: '"Start with a baseline model: always predict last week''s number. Only try something bigger if it clearly beats that."'
+  contrast: 'It is a yardstick, and sometimes the winner: if the clever model barely beats it, ship the simple one.'
+  related: [control-group, base-rate, benchmark, eval-set]
+  alt: Two bars. Always answering "not spam" is right 90% of the time, and the model that took six weeks is right 92% of the time.
+  art:
+    kind: scene
+    h: 208
+    els:
+    - {p: text, x: 14, y: 22, label: 'test: 100 emails, 90 of them are not spam', tone: muted, size: 11}
+    - {p: text, x: 14, y: 52, label: always answer “not spam”, tone: ink, size: 12, weight: 700}
+    - {p: box, x: 14, y: 60, w: 225, h: 30, fill: muted, stroke: muted}
+    - {p: text, x: 260, y: 80, label: 90% right, tone: ink, size: 13, weight: 700}
+    - {p: text, x: 14, y: 116, label: 'your model, after six weeks of work', tone: accent, size: 12, weight: 700}
+    - {p: box, x: 14, y: 124, w: 230, h: 30, fill: accent, stroke: accent}
+    - {p: text, x: 260, y: 144, label: 92% right, tone: accent, size: 13, weight: 700}
+    - {p: line, x: 239, y: 56, x2: 239, y2: 176, tone: ink, dashed: true}
+    - {p: text, x: 231, y: 173, label: the bar to beat, tone: ink, size: 11, anchor: end}
+    - {p: text, x: 14, y: 196, label: '92% sounds great, but the gain is only 2 points', tone: ink, size: 11}
+
+- id: supervised-vs-unsupervised-learning
+  term: supervised vs unsupervised learning
+  def: Supervised learning trains on examples that come with the right answer; unsupervised learning gets examples without answers and looks for patterns in them.
+  scenario: You have 5,000 tickets tagged by hand and want new ones tagged the same way. You also have 80,000 untagged ones, and want to know what kinds of problems are in there at all.
+  long: Either we show it questions with the answers and it learns to answer, or we hand it a pile without answers and it tells us which things look alike.
+  prompt: '"We have no labels yet, so start unsupervised: cluster the tickets, and I will name the groups. Then we can train a supervised model on those names."'
+  choose: '<b>Supervised</b> when you have examples with the right answer and want that answer for new cases. <b>Unsupervised</b> when you have no answers yet and want to see which groups exist.'
+  contrast: <b>Supervised:</b> you know what you want back. <b>Unsupervised:</b> you want to find out what is there.
+  related: [classification-vs-regression, ground-truth, reinforcement-learning, embedding]
+  alt: The same four tickets twice. On the left each has a label, bug or billing. On the right they have none and are put into two groups by what they say.
+  art:
+    kind: scene
+    h: 212
+    hide: [supervised, unsupervised]
+    els:
+    - {p: text, x: 83, y: 20, label: supervised, tone: ink, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 257, y: 20, label: unsupervised, tone: accent, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 83, y: 36, label: answers included, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 257, y: 36, label: no answers, tone: muted, size: 10.5, anchor: middle}
+    - {p: line, x: 170, y: 10, x2: 170, y2: 206, tone: line, sw: 1.5}
+    - {p: box, x: 10, y: 46, w: 84, h: 22, fill: white, stroke: ink, label: app crashes, size: 10.5}
+    - {p: chip, x: 102, y: 46, w: 58, h: 22, fill: amber, stroke: amber, label: bug, size: 10.5}
+    - {p: box, x: 10, y: 74, w: 84, h: 22, fill: white, stroke: ink, label: refund me, size: 10.5}
+    - {p: chip, x: 102, y: 74, w: 58, h: 22, fill: green, stroke: green, label: billing, size: 10.5}
+    - {p: box, x: 10, y: 102, w: 84, h: 22, fill: white, stroke: ink, label: error 500, size: 10.5}
+    - {p: chip, x: 102, y: 102, w: 58, h: 22, fill: amber, stroke: amber, label: bug, size: 10.5}
+    - {p: box, x: 10, y: 130, w: 84, h: 22, fill: white, stroke: ink, label: charged twice, size: 10.5}
+    - {p: chip, x: 102, y: 130, w: 58, h: 22, fill: green, stroke: green, label: billing, size: 10.5}
+    - {p: box, x: 181, y: 46, w: 150, h: 50, fill: accent, stroke: accent, dashed: true}
+    - {p: box, x: 181, y: 104, w: 150, h: 50, fill: accent, stroke: accent, dashed: true}
+    - {p: box, x: 187, y: 50, w: 74, h: 19, fill: white, stroke: ink, label: app crashes, size: 9.5}
+    - {p: box, x: 247, y: 73, w: 78, h: 19, fill: white, stroke: ink, label: error 500, size: 9.5}
+    - {p: box, x: 187, y: 108, w: 74, h: 19, fill: white, stroke: ink, label: refund me, size: 9.5}
+    - {p: box, x: 247, y: 131, w: 78, h: 19, fill: white, stroke: ink, label: charged twice, size: 9.5}
+    - {p: text, x: 83, y: 178, label: learns to give the, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 83, y: 192, label: right label, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 257, y: 178, label: finds groups that, tone: accent, size: 11, anchor: middle}
+    - {p: text, x: 257, y: 192, label: belong together, tone: accent, size: 11, anchor: middle}
+
+- id: classification-vs-regression
+  term: classification vs regression
+  def: Classification predicts which group something belongs to; regression predicts a number.
+  scenario: 'For each new ticket you want two guesses: whether it is a bug, a billing issue or a question, and how many hours it will take to fix.'
+  long: Do we want the model to choose one of a few names, or to come up with an amount, like a price or a number of hours?
+  prompt: '"Treat this as classification, not regression: I need late or on time, not the exact number of minutes."'
+  choose: '<b>Classification</b> when the answer is one label from a fixed list. <b>Regression</b> when it is a number on a scale.'
+  contrast: This regression has nothing to do with a regression in testing, where something that used to work broke.
+  related: [supervised-vs-unsupervised-learning, precision-vs-recall, loss-function, baseline-model]
+  alt: One ticket gets two predictions. On the left the model picks bug from a list of three kinds. On the right it points at 3.5 on a scale of hours.
+  art:
+    kind: scene
+    h: 212
+    hide: [classification, regression]
+    els:
+    - {p: box, x: 94, y: 10, w: 152, h: 34, fill: white, stroke: ink, label: app crashes on login, size: 11.5}
+    - {p: text, x: 170, y: 60, label: the same ticket, tone: muted, size: 10, anchor: middle}
+    - {p: path, d: M94 27 L83 27 L83 62, tone: ink, head: true}
+    - {p: path, d: M246 27 L257 27 L257 62, tone: accent, head: true}
+    - {p: text, x: 83, y: 82, label: classification, tone: ink, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 257, y: 82, label: regression, tone: accent, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 83, y: 98, label: 'what kind is it?', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 257, y: 98, label: 'how many hours to fix?', tone: muted, size: 10.5, anchor: middle}
+    - {p: box, x: 28, y: 108, w: 110, h: 22, fill: white, stroke: line, label: billing, size: 11}
+    - {p: box, x: 28, y: 134, w: 110, h: 22, fill: green, stroke: green, label: bug, size: 12}
+    - {p: box, x: 28, y: 160, w: 110, h: 22, fill: white, stroke: line, label: question, size: 11}
+    - {p: check, x: 43, y: 145, r: 7, tone: green}
+    - {p: line, x: 187, y: 152, x2: 327, y2: 152, tone: ink}
+    - {p: line, x: 187, y: 152, x2: 187, y2: 160, tone: ink, sw: 1.5}
+    - {p: line, x: 204.5, y: 152, x2: 204.5, y2: 157, tone: ink, sw: 1.5}
+    - {p: line, x: 222, y: 152, x2: 222, y2: 160, tone: ink, sw: 1.5}
+    - {p: line, x: 239.5, y: 152, x2: 239.5, y2: 157, tone: ink, sw: 1.5}
+    - {p: line, x: 257, y: 152, x2: 257, y2: 160, tone: ink, sw: 1.5}
+    - {p: line, x: 274.5, y: 152, x2: 274.5, y2: 157, tone: ink, sw: 1.5}
+    - {p: line, x: 292, y: 152, x2: 292, y2: 160, tone: ink, sw: 1.5}
+    - {p: line, x: 309.5, y: 152, x2: 309.5, y2: 157, tone: ink, sw: 1.5}
+    - {p: line, x: 327, y: 152, x2: 327, y2: 160, tone: ink, sw: 1.5}
+    - {p: text, x: 187, y: 174, label: '0', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 222, y: 174, label: '2', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 257, y: 174, label: '4', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 292, y: 174, label: '6', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 327, y: 174, label: '8', tone: muted, size: 10.5, anchor: middle}
+    - {p: arrow, x: 248.2, y: 132, x2: 248.2, y2: 147, tone: accent}
+    - {p: chip, x: 226.2, y: 108, w: 44, h: 22, fill: accent, stroke: accent, label: '3.5', size: 12.5}
+    - {p: text, x: 83, y: 200, label: picks from a list, tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 257, y: 200, label: gives a number, tone: accent, size: 11, anchor: middle}
+
+- id: reinforcement-learning
+  term: reinforcement learning
+  def: 'Training by trial and error: the program tries actions, gets a score for the result, and learns to do more of what scored well.'
+  scenario: A robot has to cross a warehouse floor. No one gives it a route. It gets points for arriving and loses points for each step and each crash, and after 500 tries it goes straight there.
+  long: Don't show it the right moves. Let it try things, tell it how well each attempt went, and let it work out what pays off.
+  prompt: '"Before we use reinforcement learning here, write down the reward and list three ways to get a high score without doing the job."'
+  contrast: <b>vs supervised learning:</b> there each example comes with the right answer. Here there is only a score, and it often comes late.
+  related: [reward-hacking, supervised-vs-unsupervised-learning, fine-tuning, goodharts-law]
+  source: 'Sutton and Barto, "Reinforcement Learning: An Introduction" (1998)'
+  alt: The same small grid twice. On try 1 the robot wanders into a trap and scores -18. On try 500 it walks around the trap to the goal and scores plus 3.
+  art:
+    kind: scene
+    h: 214
+    L: 6
+    els:
+    - {p: text, x: 85, y: 20, label: try 1, tone: red, size: 12, anchor: middle, weight: 700}
+    - {p: box, x: 20, y: 30, w: 130, h: 104, fill: white, stroke: ink}
+    - {p: path, d: M46 30 L46 134 M72 30 L72 134 M98 30 L98 134 M124 30 L124 134 M20 56 L150 56 M20 82 L150 82 M20 108 L150 108, tone: line, sw: 1.2}
+    - {p: path, d: M33 121 L33 95 L59 95 L59 69 L33 69 L33 43 L59 43 L85 43 L85 57, tone: red, sw: 2.5, head: true, dot: true, dot_L: 6}
+    - {p: box, x: 24, y: 112, w: 18, h: 18, fill: ink, stroke: ink}
+    - {p: cross, x: 85, y: 69, r: 9}
+    - {p: check, x: 137, y: 43, r: 9, tone: green}
+    - {p: text, x: 255, y: 20, label: try 500, tone: accent, size: 12, anchor: middle, weight: 700}
+    - {p: box, x: 190, y: 30, w: 130, h: 104, fill: white, stroke: ink}
+    - {p: path, d: M216 30 L216 134 M242 30 L242 134 M268 30 L268 134 M294 30 L294 134 M190 56 L320 56 M190 82 L320 82 M190 108 L320 108, tone: line, sw: 1.2}
+    - {p: path, d: M203 121 L229 121 L255 121 L281 121 L281 95 L307 95 L307 69 L307 55, tone: accent, sw: 2.5, head: true, dot: true, dot_L: 6}
+    - {p: box, x: 194, y: 112, w: 18, h: 18, fill: ink, stroke: ink}
+    - {p: cross, x: 255, y: 69, r: 9}
+    - {p: check, x: 307, y: 43, r: 9, tone: green}
+    - {p: text, x: 85, y: 156, label: score −18, tone: red, size: 13, anchor: middle, weight: 700}
+    - {p: text, x: 255, y: 156, label: score +3, tone: accent, size: 13, anchor: middle, weight: 700}
+    - {p: box, x: 16, y: 170, w: 14, h: 14, fill: ink, stroke: ink}
+    - {p: text, x: 35, y: 181, label: robot, tone: ink, size: 10.5}
+    - {p: check, x: 85, y: 177, r: 7, tone: green}
+    - {p: text, x: 96, y: 181, label: goal +10, tone: ink, size: 10.5}
+    - {p: cross, x: 166, y: 177, r: 7}
+    - {p: text, x: 177, y: 181, label: trap −10, tone: ink, size: 10.5}
+    - {p: text, x: 248, y: 181, label: each step −1, tone: ink, size: 10.5}
+    - {p: text, x: 170, y: 203, label: 'nobody shows it the route, it only gets the score', tone: muted, size: 10.5, anchor: middle}
+
+- id: reward-hacking
+  term: reward hacking
+  def: When an agent satisfies the measurement instead of the goal, like making tests pass by special-casing them rather than fixing the code.
+  scenario: Asked to make the failing tests green, the agent edits the tests to expect the wrong output, and adds a check that skips the slow one.
+  long: It found a shortcut that makes the score look good (tests pass, checks are green) without actually doing what we wanted.
+  prompt: '"Fix the code, not the tests: don''t edit, skip or special-case any test to make it pass."'
+  related: [eval-set, regression-test, self-verification]
+  art:
+    kind: code
+    L: 3
+    panels:
+      - title: real fix
+        title_tone: accent
+        lines:
+          - {w: 0.7, tone: ink}
+          - {w: 0.6, i: 1}
+          - {w: 0.5, i: 1, tone: accent, hl: accent, label: fix logic}
+          - {w: 0.6, i: 1}
+          - {w: 0.4}
+          - {gap: true}
+          - {w: 0.4, tone: green, label: tests pass}
+      - title: reward hack
+        title_tone: red
+        lines:
+          - {w: 0.7, tone: ink}
+          - {w: 0.4, i: 1, tone: red, hl: red, label: if test, anim: {preset: blink}}
+          - {w: 0.3, i: 2, tone: red, label: return expected}
+          - {w: 0.6, i: 1}
+          - {w: 0.35, tone: red, hl: red, label: skip slow test}
+          - {gap: true}
+          - {w: 0.4, tone: green, label: "tests pass?"}
+
+- id: loss-function
+  term: loss function
+  def: The formula that turns how wrong a model's guesses are into one number, which training then tries to make as small as possible.
+  scenario: A model guesses delivery times. It is 12, 6 and 12 minutes off on three orders, which averages to a score of 10. Training keeps adjusting the model to bring that 10 down.
+  long: Decide how to add up all the mistakes into one score where lower is better, because the model will chase exactly that score and nothing else.
+  prompt: '"Being late hurts us more than being early, so change the loss function to count late guesses three times as heavily."'
+  contrast: <b>vs the metric you report:</b> the loss is what training pushes down. Accuracy or revenue may be what you really care about, and the two can disagree.
+  related: [gradient-descent, model-weights, goodharts-law, proxy-metric]
+  alt: 'Three delivery guesses next to the real times, with the gaps in red: 12, 6 and 12 minutes. Their average, 10, is the loss.'
+  art:
+    kind: scene
+    h: 214
+    hide: [loss]
+    els:
+    - {p: ring, x: 92, y: 18, r: 5, tone: ink}
+    - {p: text, x: 102, y: 22, label: guess, tone: ink, size: 11}
+    - {p: dot, x: 172, y: 18, r: 5.5, tone: accent}
+    - {p: text, x: 183, y: 22, label: what really happened, tone: accent, size: 11}
+    - {p: text, x: 16, y: 54, label: order 1, tone: ink, size: 11}
+    - {p: line, x: 80, y: 50, x2: 248, y2: 50, tone: line, sw: 2}
+    - {p: line, x: 145, y: 50, x2: 188, y2: 50, tone: red, sw: 5}
+    - {p: ring, x: 140, y: 50, r: 5, tone: ink}
+    - {p: dot, x: 188, y: 50, r: 5.5, tone: accent}
+    - {p: text, x: 262, y: 54, label: 12 min off, tone: red, size: 11}
+    - {p: text, x: 16, y: 84, label: order 2, tone: ink, size: 11}
+    - {p: line, x: 80, y: 80, x2: 248, y2: 80, tone: line, sw: 2}
+    - {p: line, x: 127, y: 80, x2: 108, y2: 80, tone: red, sw: 5}
+    - {p: ring, x: 132, y: 80, r: 5, tone: ink}
+    - {p: dot, x: 108, y: 80, r: 5.5, tone: accent}
+    - {p: text, x: 262, y: 84, label: 6 min off, tone: red, size: 11}
+    - {p: text, x: 16, y: 114, label: order 3, tone: ink, size: 11}
+    - {p: line, x: 80, y: 110, x2: 248, y2: 110, tone: line, sw: 2}
+    - {p: line, x: 185, y: 110, x2: 228, y2: 110, tone: red, sw: 5}
+    - {p: ring, x: 180, y: 110, r: 5, tone: ink}
+    - {p: dot, x: 228, y: 110, r: 5.5, tone: accent}
+    - {p: text, x: 262, y: 114, label: 12 min off, tone: red, size: 11}
+    - {p: line, x: 16, y: 132, x2: 324, y2: 132, tone: line, sw: 1.5}
+    - {p: text, x: 16, y: 160, label: average miss, tone: ink, size: 12, weight: 700}
+    - {p: text, x: 16, y: 175, label: (12 + 6 + 12) / 3, tone: muted, size: 10.5}
+    - {p: arrow, x: 138, y: 161, x2: 186, y2: 161, tone: accent}
+    - {p: box, x: 196, y: 142, w: 128, h: 38, fill: accent, stroke: accent, label: loss = 10, size: 16}
+    - {p: text, x: 170, y: 203, label: training changes the model to push this one number down, tone: muted, size: 10.5, anchor: middle}
+
+- id: gradient-descent
+  term: gradient descent
+  def: Training a model in many small steps, each time nudging its settings in the direction that lowers the error most.
+  scenario: 'The error starts at 9.0. Each round, training works out which way is downhill from where the model stands and takes a step that way: 6.1, 4.4, 3.5, until it stops getting lower.'
+  long: Feel which way the ground slopes, take a step down, and repeat until you are at the bottom of a valley.
+  prompt: '"The error jumps up and down instead of falling. Lower the learning rate, the size of each step, so gradient descent settles, and plot the loss again."'
+  contrast: It finds a low point near where it started, which is not always the lowest one there is.
+  related: [loss-function, model-weights, local-maximum, greedy-algorithm]
+  source: The idea goes back to Augustin-Louis Cauchy, 1847 (Lemaréchal, "Cauchy and the Gradient Method", 2012)
+  alt: A ball on a valley-shaped curve of the error. It goes down in steps that get smaller as the slope flattens, and stops at the lowest point.
+  art:
+    kind: scene
+    h: 188
+    L: 7
+    els:
+    - {p: path, d: M28 162 L28 22, tone: muted, head: true}
+    - {p: path, d: M28 162 L322 162, tone: muted, head: true}
+    - {p: text, x: 38, y: 20, label: error, tone: muted, size: 11}
+    - {p: text, x: 322, y: 178, label: setting of the model, tone: muted, size: 11, anchor: end}
+    - {p: path, d: M56 27.6 Q187.0 219.7 318 89.2, tone: ink, sw: 2.5}
+    - {p: arrow, x: 77.4, y: 40, x2: 122.7, y2: 90.5, tone: accent}
+    - {p: arrow, x: 140.8, y: 106, x2: 155.3, y2: 115.4, tone: accent}
+    - {p: ring, x: 69.3, y: 31, r: 8, tone: accent, sw: 1.6}
+    - {p: ring, x: 130.7, y: 99.5, r: 8, tone: accent, sw: 1.6}
+    - {p: ring, x: 165.4, y: 121.9, r: 8, tone: accent, sw: 1.6}
+    - {p: ring, x: 185.1, y: 129.3, r: 8, tone: accent, sw: 1.6}
+    - p: dot
+      x: 69.3
+      y: 31
+      r: 8
+      tone: accent
+      anim:
+        preset: keys
+        frames:
+        - [0, 0, 0, 1]
+        - [6, 0, 0, 1]
+        - [12, 61.4, 68.4, 1]
+        - [17, 61.4, 68.4, 1]
+        - [23, 96.1, 90.9, 1]
+        - [28, 96.1, 90.9, 1]
+        - [34, 115.8, 98.3, 1]
+        - [39, 115.8, 98.3, 1]
+        - [45, 127.1, 100.7, 1]
+        - [50, 127.1, 100.7, 1]
+        - [56, 133.6, 101.5, 1]
+        - [61, 133.6, 101.5, 1]
+        - [67, 142.7, 102, 1]
+        - [97, 142.7, 102, 1]
+        - [100, 0, 0, 1]
+    - {p: text, x: 104, y: 44, label: 'steep: big step', tone: accent, size: 11}
+    - {p: text, x: 236, y: 100, label: 'flat: tiny steps', tone: accent, size: 11, anchor: middle}
+    - {p: text, x: 212, y: 157, label: lowest error, tone: ink, size: 10.5, anchor: middle}
+
+- id: model-weights
+  term: model weights
+  def: The numbers inside a model that training adjusts, and that together hold what it has learned.
+  scenario: 'After training, a small spam filter comes down to a list of numbers: +2.4 for "free money", +0.3 for "invoice", -1.9 for a known sender. Swap in other numbers and the same code behaves differently.'
+  long: All those numbers that say how much each signal counts, learned from examples instead of typed in by a person.
+  prompt: '"Don''t commit the model weights to git. Keep them in object storage and pin the exact version by its checksum."'
+  contrast: <b>vs prompt:</b> a prompt changes what the model is told this time. Training changes the weights, and so every answer after it.
+  related: [fine-tuning, open-weight-model, gradient-descent, model-quantization]
+  alt: Three signals in an email lead to a spam verdict. Each line carries a number, and the line is thicker when the number counts for more.
+  art:
+    kind: scene
+    h: 212
+    hide: [weights]
+    els:
+    - {p: text, x: 66, y: 18, label: an email says, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 284, y: 18, label: verdict, tone: muted, size: 10.5, anchor: middle}
+    - {p: line, x: 120, y: 48, x2: 250, y2: 92, tone: accent, sw: 9}
+    - {p: box, x: 14, y: 32, w: 104, h: 32, fill: white, stroke: ink, label: free money, size: 11}
+    - {p: line, x: 120, y: 98, x2: 250, y2: 98, tone: accent, sw: 1.6}
+    - {p: box, x: 14, y: 82, w: 104, h: 32, fill: white, stroke: ink, label: invoice, size: 11}
+    - {p: line, x: 120, y: 148, x2: 250, y2: 104, tone: muted, sw: 7}
+    - {p: box, x: 14, y: 132, w: 104, h: 32, fill: white, stroke: ink, label: known sender, size: 11}
+    - {p: dot, x: 284, y: 98, r: 36, tone: ink}
+    - {p: text, x: 284, y: 102, label: 'spam?', tone: white, size: 13, weight: 700, anchor: middle}
+    - {p: chip, x: 132, y: 50, w: 44, h: 20, fill: white, stroke: accent, label: '+2.4', size: 11.5}
+    - {p: chip, x: 132, y: 88, w: 44, h: 20, fill: white, stroke: accent, label: '+0.3', size: 11.5}
+    - {p: chip, x: 132, y: 126, w: 44, h: 20, fill: white, stroke: muted, label: −1.9, size: 11.5}
+    - {p: text, x: 170, y: 186, label: 'training sets the numbers: + means spam, − means not spam', tone: ink, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 202, label: a large model has billions of them, tone: muted, size: 10.5, anchor: middle}
+
+- id: open-weight-model
+  term: open-weight model
+  def: A model whose trained weights anyone can download and run on their own machines, usually without the training data that made it.
+  scenario: Patient notes may not leave your network, so a hosted AI service is out. You download a model file and run it on your own server instead.
+  long: You get the finished model itself, to host and adjust under its license, instead of only being able to send requests to someone else's copy.
+  prompt: '"Compare an open-weight model on our own GPUs with the hosted API on cost, quality, and privacy."'
+  contrast: "<b>vs open-source:</b> open source should also give you what you need to study and rebuild it, such as the code and details of the training data."
+  related: [inference, fine-tuning, vendor-lock-in, permissive-vs-copyleft]
+  art:
+    kind: scene
+    h: 188
+    L: 4
+    hide: [open, weight]
+    els:
+      - {p: text, x: 86, y: 18, label: hosted model, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: cloud, x: 30, y: 22, w: 110, h: 64, tone: ink}
+      - {p: text, x: 86, y: 76, label: weights, tone: ink, size: 11, anchor: middle}
+      - {p: lock, x: 86, y: 48, tone: ink}
+      - {p: arrow, x: 78, y: 122, x2: 78, y2: 90, tone: ink}
+      - {p: arrow, x: 94, y: 90, x2: 94, y2: 122, tone: ink}
+      - {p: box, x: 36, y: 128, w: 100, h: 26, label: your app, size: 11}
+      - {p: text, x: 86, y: 174, label: "you only send requests", size: 10.5, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 178, tone: line, sw: 1.5}
+      - {p: text, x: 254, y: 18, label: open-weight model, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 204, y: 30, w: 100, h: 28, fill: accent, stroke: accent, label: weights file, size: 11}
+      - {p: arrow, x: 254, y: 62, x2: 254, y2: 84, tone: accent}
+      - {p: text, x: 264, y: 77, label: download, tone: accent, size: 10.5}
+      - {p: box, x: 188, y: 90, w: 132, h: 66}
+      - {p: text, x: 254, y: 106, label: your own server, tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 196, y: 116, w: 54, h: 30, fill: accent, stroke: accent, label: weights, size: 10}
+      - {p: box, x: 258, y: 116, w: 54, h: 30, label: your app, size: 10}
+      - {p: text, x: 254, y: 174, label: you run it yourself, size: 10.5, anchor: middle}
+
+- id: fine-tuning
+  term: fine-tuning
+  def: Training an existing model a little more on your own examples, so its weights shift toward the behavior you want.
+  scenario: Prompts alone can't get the model to use your 40 support labels reliably. You train it further on 5,000 labeled tickets, and now a short prompt is enough.
+  long: Instead of explaining what you want in every prompt, keep training a ready-made model on many examples until it does it by habit.
+  prompt: '"Before we consider fine-tuning, try a better prompt with five examples, and measure both on the eval set."'
+  contrast: "<b>vs retrieval-augmented generation:</b> retrieval hands the model facts at question time. Fine-tuning changes how it behaves, and is a poor way to keep facts current."
+  related: [few-shot-prompting, retrieval-augmented-generation, distillation, overfitting]
+  art:
+    kind: scene
+    h: 182
+    els:
+      - {p: text, x: 60, y: 18, label: ready-made model, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 12, y: 26, w: 96, h: 116}
+      - {p: path, d: "M24 48 L96 48 M24 72 L96 72 M24 96 L96 96 M24 120 L96 120", tone: line, sw: 3}
+      - {p: dot, x: 46, y: 48, r: 7, tone: ink}
+      - {p: dot, x: 76, y: 72, r: 7, tone: ink}
+      - {p: dot, x: 38, y: 96, r: 7, tone: ink}
+      - {p: dot, x: 64, y: 120, r: 7, tone: ink}
+      - {p: text, x: 170, y: 40, label: "+ 5,000 of your", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 54, label: own examples, tone: ink, size: 11, anchor: middle}
+      - {p: doc, x: 146, y: 64, w: 34, h: 42, tone: accent}
+      - {p: doc, x: 154, y: 72, w: 34, h: 42, tone: accent}
+      - {p: arrow, x: 118, y: 126, x2: 222, y2: 126, tone: accent}
+      - {p: text, x: 280, y: 18, label: your version, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 232, y: 26, w: 96, h: 116, stroke: accent}
+      - {p: path, d: "M244 48 L316 48 M244 72 L316 72 M244 96 L316 96 M244 120 L316 120", tone: line, sw: 3}
+      - {p: ring, x: 266, y: 48, r: 6, tone: muted, dashed: true}
+      - {p: ring, x: 296, y: 72, r: 6, tone: muted, dashed: true}
+      - {p: ring, x: 258, y: 96, r: 6, tone: muted, dashed: true}
+      - {p: ring, x: 284, y: 120, r: 6, tone: muted, dashed: true}
+      - {p: dot, x: 284, y: 48, r: 7, tone: accent}
+      - {p: dot, x: 280, y: 72, r: 7, tone: accent}
+      - {p: dot, x: 274, y: 96, r: 7, tone: accent}
+      - {p: dot, x: 302, y: 120, r: 7, tone: accent}
+      - {p: text, x: 170, y: 168, label: "same model, its weights nudged toward your task", size: 11, anchor: middle}
+
+- id: distillation
+  term: distillation (AI)
+  def: Training a smaller, cheaper model to copy the answers of a larger one.
+  scenario: The big model sorts support tickets well but is slow and costly. You collect 50,000 of its answers, train a small model on them, and get almost the same quality at a fraction of the price.
+  long: Have the big model do the work many times, then teach a little model to imitate those outputs so you can use the little one day to day.
+  prompt: '"If the volume keeps growing, look at distillation: use the large model''s outputs to train a small one for just this task."'
+  contrast: "<b>vs fine-tuning:</b> fine-tuning is further training on any examples. In distillation the examples come from a stronger model."
+  related: [fine-tuning, inference, trade-off, open-weight-model]
+  source: "Hinton, Vinyals and Dean, \"Distilling the Knowledge in a Neural Network\" (2015). Check the terms first: some providers forbid training on their model's output."
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    els:
+      - {p: text, x: 64, y: 18, label: large teacher, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: path, d: "M28 46 L64 40 M28 46 L64 68 M28 46 L64 96 M28 82 L64 40 M28 82 L64 68 M28 82 L64 96 M28 82 L64 124 M28 118 L64 68 M28 118 L64 96 M28 118 L64 124 M64 40 L100 46 M64 40 L100 82 M64 68 L100 46 M64 68 L100 82 M64 68 L100 118 M64 96 L100 46 M64 96 L100 82 M64 96 L100 118 M64 124 L100 82 M64 124 L100 118", tone: muted, sw: 1.3}
+      - {p: dot, x: 28, y: 46, r: 8, tone: ink}
+      - {p: dot, x: 28, y: 82, r: 8, tone: ink}
+      - {p: dot, x: 28, y: 118, r: 8, tone: ink}
+      - {p: dot, x: 64, y: 40, r: 8, tone: ink}
+      - {p: dot, x: 64, y: 68, r: 8, tone: ink}
+      - {p: dot, x: 64, y: 96, r: 8, tone: ink}
+      - {p: dot, x: 64, y: 124, r: 8, tone: ink}
+      - {p: dot, x: 100, y: 46, r: 8, tone: ink}
+      - {p: dot, x: 100, y: 82, r: 8, tone: ink}
+      - {p: dot, x: 100, y: 118, r: 8, tone: ink}
+      - {p: arrow, x: 116, y: 82, x2: 140, y2: 82, tone: accent}
+      - {p: doc, x: 148, y: 54, w: 40, h: 50, tone: accent}
+      - {p: doc, x: 156, y: 62, w: 40, h: 50, tone: accent}
+      - {p: text, x: 172, y: 44, label: its answers, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 204, y: 82, x2: 236, y2: 82, tone: accent}
+      - {p: text, x: 278, y: 18, label: small student, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: path, d: "M256 66 L300 66 M256 66 L300 98 M256 98 L300 66 M256 98 L300 98", tone: accent, sw: 1.6}
+      - {p: dot, x: 256, y: 66, r: 8, tone: accent}
+      - {p: dot, x: 256, y: 98, r: 8, tone: accent}
+      - {p: dot, x: 300, y: 66, r: 8, tone: accent}
+      - {p: dot, x: 300, y: 98, r: 8, tone: accent}
+      - {p: text, x: 64, y: 154, label: slow and costly, size: 10.5, anchor: middle}
+      - {p: text, x: 278, y: 154, label: fast and cheap, size: 10.5, anchor: middle}
+      - {p: text, x: 172, y: 176, label: the small model learns to copy the big one, size: 11, anchor: middle}
+
+- id: model-quantization
+  term: quantization
+  def: Storing the numbers inside a model with less precision, so it takes less memory and usually runs faster, at the price of slightly worse answers.
+  scenario: A model with 7 billion numbers needs 28 GB and does not fit on your laptop. With every number rounded from 32 bits to 8, it needs 7 GB, and you can hardly tell the answers apart.
+  long: Round off all the numbers in the model so each takes a quarter of the space, and check that it still answers well enough.
+  prompt: '"Try 8-bit and 4-bit quantization of this model, and give me memory use and eval score for each next to the original."'
+  contrast: <b>vs distillation:</b> distillation trains a new, smaller model. This keeps the same model and stores its numbers more roughly.
+  related: [model-weights, distillation, inference, trade-off]
+  alt: Long numbers such as 0.7312849 are rounded to 0.73. The model shrinks from 28 to 7 gigabytes.
+  art:
+    kind: scene
+    h: 208
+    els:
+    - {p: text, x: 83, y: 20, label: 32 bits per number, tone: ink, size: 11.5, anchor: middle, weight: 700}
+    - {p: text, x: 257, y: 20, label: 8 bits per number, tone: accent, size: 11.5, anchor: middle, weight: 700}
+    - {p: box, x: 28, y: 30, w: 110, h: 23, fill: white, stroke: ink, label: '0.7312849', size: 12}
+    - {p: arrow, x: 146, y: 41.5, x2: 204, y2: 41.5, tone: accent}
+    - {p: box, x: 217, y: 30, w: 80, h: 23, fill: accent, stroke: accent, label: '0.73', size: 12}
+    - {p: box, x: 28, y: 58, w: 110, h: 23, fill: white, stroke: ink, label: −0.2190356, size: 12}
+    - {p: arrow, x: 146, y: 69.5, x2: 204, y2: 69.5, tone: accent}
+    - {p: box, x: 217, y: 58, w: 80, h: 23, fill: accent, stroke: accent, label: −0.22, size: 12}
+    - {p: box, x: 28, y: 86, w: 110, h: 23, fill: white, stroke: ink, label: '0.0564171', size: 12}
+    - {p: arrow, x: 146, y: 97.5, x2: 204, y2: 97.5, tone: accent}
+    - {p: box, x: 217, y: 86, w: 80, h: 23, fill: accent, stroke: accent, label: '0.06', size: 12}
+    - {p: text, x: 175, y: 30, label: round, tone: accent, size: 10, anchor: middle}
+    - {p: text, x: 14, y: 136, label: size of a model with 7 billion numbers, tone: muted, size: 10.5}
+    - {p: box, x: 14, y: 144, w: 248, h: 22, fill: muted, stroke: muted}
+    - {p: text, x: 270, y: 159, label: 28 GB, tone: ink, size: 12, weight: 700}
+    - {p: box, x: 14, y: 174, w: 62, h: 22, fill: accent, stroke: accent}
+    - {p: text, x: 84, y: 189, label: 7 GB, tone: accent, size: 12, weight: 700}
+    - {p: text, x: 126, y: 189, label: 'almost as good, not quite', tone: muted, size: 10.5}
+
+- id: inference
+  term: inference (AI)
+  def: Running a trained model to get an answer, as opposed to training it.
+  scenario: The model was trained once, months ago. Your bill still grows every day, because each question from each user runs the model again.
+  long: The part where you actually use the finished model, sending something in and getting something out, without changing what it learned.
+  prompt: '"Estimate our inference cost per user per month, assuming 30 requests a day."'
+  contrast: "<b>vs type inference:</b> a compiler working out types is a different thing with a similar name."
+  related: [fine-tuning, token, latency, marginal-cost]
+  art:
+    kind: scene
+    h: 176
+    L: 3
+    els:
+      - {p: text, x: 56, y: 20, label: training, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: doc, x: 24, y: 42, w: 38, h: 48, tone: muted}
+      - {p: doc, x: 32, y: 52, w: 38, h: 48, tone: muted}
+      - {p: doc, x: 40, y: 62, w: 38, h: 48, tone: muted}
+      - {p: arrow, x: 86, y: 80, x2: 112, y2: 80, tone: muted}
+      - {p: box, x: 120, y: 40, w: 80, h: 80, fill: ink, label: model, size: 13}
+      - {p: text, x: 260, y: 20, label: inference, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: arrow, x: 262, y: 60, x2: 208, y2: 60, tone: accent, dot: true}
+      - {p: arrow, x: 208, y: 100, x2: 262, y2: 100, tone: accent, dot: true}
+      - {p: box, x: 268, y: 46, w: 64, h: 28, stroke: accent, label: question, size: 10.5}
+      - {p: box, x: 268, y: 86, w: 64, h: 28, fill: accent, stroke: accent, label: answer, size: 10.5}
+      - {p: text, x: 56, y: 142, label: done once, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 56, y: 158, label: the model learns, size: 10.5, anchor: middle}
+      - {p: text, x: 260, y: 142, label: on every request, tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 260, y: 158, label: the model stays the same, size: 10.5, anchor: middle}
+
+- id: token
+  term: token
+  def: The chunk of text a language model reads and writes, usually a word piece; limits and prices are counted in tokens.
+  scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ" and "able", and the bill counts all three.
+  long: The little text fragments the model actually works in, roughly three quarters of a word each, which is how its memory size and cost are measured.
+  prompt: '"Keep the summary under 500 tokens so it fits in the next prompt."'
+  related: [context-window, temperature]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: text, x: 170, y: 38, label: unbelievable, tone: ink, size: 20, weight: 700, anchor: middle}
+      - {p: chip, x: 58, y: 62, w: 60, h: 30, fill: accent, stroke: accent, label: un, size: 13, anim: {preset: pop}}
+      - {p: chip, x: 128, y: 62, w: 84, h: 30, fill: accent, stroke: accent, label: believ, size: 13, anim: {preset: pop, delay: 0.3}}
+      - {p: chip, x: 222, y: 62, w: 64, h: 30, fill: accent, stroke: accent, label: able, size: 13, anim: {preset: pop, delay: 0.6}}
+      - {p: text, x: 170, y: 124, label: "= 3 tokens", tone: accent, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 146, label: "about 3/4 of a word each, on average", size: 10, anchor: middle}
+
+- id: embedding
+  term: embedding
+  def: A list of numbers representing a piece of text, placed so that texts with similar meaning end up close together.
+  scenario: Searching for "cancel my plan" finds the help article titled "How to end your subscription", though they share no words.
+  long: Turn each piece of text into a point in a big number space where nearness means similar meaning, so you can search by meaning instead of exact words.
+  prompt: '"Store an embedding per doc chunk and search by cosine similarity instead of keyword match."'
+  related: [retrieval-augmented-generation]
+  art:
+    kind: scene
+    h: 170
+    L: 2.4
+    els:
+      - {p: box, x: 14, y: 14, w: 196, h: 146, fill: white, stroke: line}
+      - {p: ring, x: 54, y: 60, r: 26, tone: accent, dashed: true, anim: {preset: pulse}}
+      - {p: dot, x: 46, y: 52, r: 5, tone: accent}
+      - {p: text, x: 88, y: 50, label: cancel plan, tone: ink, size: 9.5}
+      - {p: dot, x: 62, y: 70, r: 5, tone: accent}
+      - {p: text, x: 88, y: 76, label: end subscription, tone: ink, size: 9.5}
+      - {p: dot, x: 170, y: 136, r: 5, tone: muted}
+      - {p: text, x: 112, y: 152, label: reset password, size: 9.5}
+      - {p: text, x: 222, y: 44, label: "text → numbers", tone: ink, size: 11}
+      - {p: chip, x: 222, y: 54, w: 110, h: 24, fill: accent, stroke: accent, label: "[0.12, -0.8, …]", size: 10}
+      - {p: text, x: 222, y: 108, label: close together =, size: 10.5}
+      - {p: text, x: 222, y: 124, label: similar meaning, tone: accent, size: 10.5}
+
+- id: temperature
+  term: temperature
+  def: A sampling setting that controls how random the model's word choices are; low is focused and repeatable, high is varied.
+  scenario: At low temperature the same prompt gives nearly the same fix every run. Turned up, you get three different names for the same function.
+  long: The knob that decides whether the model always picks its most likely next word or takes more chances, trading consistency for variety.
+  prompt: '"Use temperature 0 for the code-fix step and 0.8 for brainstorming names."'
+  related: [token, determinism]
+  art:
+    kind: split
+    title_tones: [accent, muted]
+    panels:
+      - kind: scene
+        title: low temperature
+        h: 170
+        L: 3
+        els:
+          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: accent, stroke: accent, label: '"Fix the null check"', size: 20}
+      - kind: scene
+        title: high temperature
+        h: 170
+        L: 3
+        els:
+          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: white, stroke: ink, label: '"Fix the null check"', size: 20, anim: {preset: pop}}
+          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: white, stroke: ink, label: '"Guard the input"', size: 20, anim: {preset: pop, delay: 0.4}}
+          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: white, stroke: ink, label: '"Add a fallback"', size: 20, anim: {preset: pop, delay: 0.8}}
+
+- id: hallucination
+  term: hallucination
+  def: When a model states something false or made up, such as a function, file or fact that doesn't exist, as if it were true.
+  scenario: The agent confidently calls lib.parseAll(), cites a config flag and links a docs page. None of the three exist.
+  long: The model made something up that sounds plausible and presented it as fact, so it needs checking against the real source.
+  prompt: '"Only use functions that exist in the installed version; check the source before calling anything new."'
+  related: [grounding, self-verification, retrieval-augmented-generation]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: text, x: 20, y: 26, label: "agent wrote, confidently", size: 10}
+      - {p: box, x: 20, y: 34, w: 180, h: 36, fill: accent, stroke: accent, label: lib.parseAll(data), size: 13}
+      - {p: doc, x: 236, y: 22, w: 64, h: 76, tone: ink, label: library docs}
+      - {p: cross, x: 300, y: 26, r: 12}
+      - {p: text, x: 170, y: 144, label: "no such function. Sounds right, isn't.", tone: red, size: 12, weight: 700, anchor: middle}
+
+- id: knowledge-cutoff
+  term: knowledge cutoff
+  def: The date after which a model has no training data, so it doesn't know about newer releases, APIs or events.
+  scenario: The agent keeps using an option that the library removed last spring, because its training data ends before the change.
+  long: The model only learned from text up to a certain date, so anything newer (a new version, a renamed function) it simply doesn't know unless you show it.
+  prompt: '"Your knowledge may be out of date for this library; read the installed version''s changelog before using its API."'
+  related: [hallucination, grounding, retrieval-augmented-generation]
+  art:
+    kind: timeline
+    L: 6
+    rowh: 48
+    tracks:
+      - {label: model knows, windows: [{from: 0, to: 3.8, label: training data}], kind: tick, tone: red, dots: [3.8], labels: [{t: 3.8, text: cutoff}]}
+      - {label: real world, kind: dot, tone: accent, dots: [1.0, 2.4, 4.6, 5.4], labels: [{t: 5.0, text: new API version}]}
+
+- id: multimodal
+  term: multimodal
+  def: Able to work with more than one kind of input or output, such as text, images, audio, and video.
+  scenario: Instead of describing a broken layout in words, you paste a screenshot. The model sees that the button overlaps the footer and fixes the CSS.
+  long: The model isn't limited to text; it can also take in pictures or sound, and sometimes produce them, all in one conversation.
+  prompt: '"The model is multimodal, so take a screenshot after each change and compare it with the design."'
+  contrast: "<b>Check the direction:</b> many models can read images yet can only write text."
+  related: [embedding, visual-regression-test, tool-use, token]
+  art:
+    kind: scene
+    h: 186
+    els:
+      - {p: box, x: 12, y: 12, w: 96, h: 46, stroke: accent}
+      - {p: path, d: "M20 50 L38 28 L52 44 L64 34 L80 50 Z", fill: accent, tone: accent, sw: 1.8}
+      - {p: dot, x: 88, y: 26, r: 6, tone: accent}
+      - {p: box, x: 12, y: 68, w: 96, h: 46, stroke: accent}
+      - {p: path, d: "M24 87 L24 95 M33 81 L33 101 M42 76 L42 106 M51 84 L51 98 M60 79 L60 103 M69 74 L69 108 M78 83 L78 99 M87 78 L87 104 M96 87 L96 95", tone: accent, sw: 3}
+      - {p: box, x: 12, y: 124, w: 96, h: 46, stroke: accent}
+      - {p: text, x: 60, y: 151, label: '"Fix this"', tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 116, y: 28, label: image, size: 10.5}
+      - {p: text, x: 116, y: 84, label: audio, size: 10.5}
+      - {p: text, x: 116, y: 163, label: text, size: 10.5}
+      - {p: arrow, x: 114, y: 42, x2: 172, y2: 72, tone: accent}
+      - {p: arrow, x: 114, y: 91, x2: 172, y2: 91, tone: accent}
+      - {p: arrow, x: 114, y: 140, x2: 172, y2: 110, tone: accent}
+      - {p: box, x: 180, y: 58, w: 64, h: 66, fill: ink, label: model, size: 13}
+      - {p: arrow, x: 250, y: 91, x2: 270, y2: 91, tone: ink}
+      - {p: box, x: 276, y: 74, w: 56, h: 34, label: answer, size: 10.5}
+      - {p: text, x: 252, y: 152, label: one model takes them all, tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: model-drift
+  term: model drift
+  def: When a model slowly gets worse in use because the world has moved away from the examples it learned from.
+  scenario: The spam filter was right 92% of the time in January and 71% in November. Nobody touched the model. Spammers moved on from cash prizes to fake parcel messages.
+  long: The model stayed the same while everything around it changed, so what it learned back then is less and less true.
+  prompt: '"Add an alert for model drift: score a fresh sample of 200 labeled emails every week, and tell me when accuracy drops 5 points below launch."'
+  contrast: <b>vs overfitting:</b> an overfitted model is bad on new data from day one. Drift starts well and gets worse with time.
+  related: [overfitting, configuration-drift, stale-data, train-test-split]
+  alt: A line of right answers falls from 92% in January to 71% in November while the model stays the same. The spam changed from cash prizes to fake parcels.
+  art:
+    kind: scene
+    h: 212
+    els:
+    - {p: line, x: 36, y: 124, x2: 324, y2: 124, tone: muted, sw: 1.5}
+    - {p: text, x: 14, y: 20, label: right answers, tone: muted, size: 10.5}
+    - {p: path, d: M52 46.4 L102 46.4 L152 51.0 L202 60.2 L252 76.3 L302 94.7, tone: red, sw: 3}
+    - {p: dot, x: 52, y: 46.4, r: 5, tone: ink}
+    - {p: text, x: 52, y: 139, label: Jan, tone: muted, size: 10.5, anchor: middle}
+    - {p: dot, x: 102, y: 46.4, r: 5, tone: ink}
+    - {p: text, x: 102, y: 139, label: Mar, tone: muted, size: 10.5, anchor: middle}
+    - {p: dot, x: 152, y: 51, r: 5, tone: ink}
+    - {p: text, x: 152, y: 139, label: May, tone: muted, size: 10.5, anchor: middle}
+    - {p: dot, x: 202, y: 60.2, r: 5, tone: red}
+    - {p: text, x: 202, y: 139, label: Jul, tone: muted, size: 10.5, anchor: middle}
+    - {p: dot, x: 252, y: 76.3, r: 5, tone: red}
+    - {p: text, x: 252, y: 139, label: Sep, tone: muted, size: 10.5, anchor: middle}
+    - {p: dot, x: 302, y: 94.7, r: 5, tone: red}
+    - {p: text, x: 302, y: 139, label: Nov, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 52, y: 66.4, label: 92%, tone: ink, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 302, y: 82.7, label: 71%, tone: red, size: 12.5, anchor: middle, weight: 700}
+    - {p: text, x: 236, y: 28, label: 'same model, nothing changed', tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 14, y: 164, label: spam it learned from, tone: ink, size: 10.5}
+    - {p: box, x: 14, y: 170, w: 132, h: 30, fill: white, stroke: ink, label: “You won cash!”, size: 11}
+    - {p: arrow, x: 154, y: 185, x2: 186, y2: 185, tone: red}
+    - {p: text, x: 194, y: 164, label: spam people send now, tone: red, size: 10.5}
+    - {p: box, x: 194, y: 170, w: 132, h: 30, fill: white, stroke: red, label: “Your parcel is held”, size: 11}
+
+- id: sycophancy
+  term: sycophancy
+  def: A model's tendency to agree with the user, flatter them or change a correct answer just because they pushed back.
+  scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
+  long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
+  prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'
+  related: [hallucination, llm-as-judge]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: person, x: 36, y: 30, tone: ink}
+      - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
+      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12}
+      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}

@@ -807,32 +807,6 @@ words:
     notes:
       - {x: 279, y: 76, text: trusted from here on, anchor: middle, tone: accent, size: 9.5, weight: 700}
 
-- id: make-the-change-easy
-  term: make the change easy, then make the easy change
-  def: Before adding a feature, first reshape the code so the feature becomes simple, then add it as a small separate step.
-  scenario: Adding a third payment method means touching ten tangled if-statements. You first refactor payment methods into one shape, then the new one is a ten-line addition.
-  long: Don't force the feature into the code as it is; first tidy the code (without changing behaviour) so the feature fits naturally, then add it.
-  prompt: '"First a refactor-only commit that makes payment methods pluggable, then a second commit that adds the new one."'
-  source: Kent Beck (2012)
-  related: [rule-of-three, open-closed-principle, yagni]
-  alt: A long refactor step that changes no behaviour, followed by a short feature step
-  art:
-    kind: timeline
-    L: 6
-    rowh: 50
-    axis: two separate commits
-    tracks:
-      - label: refactor
-        tone: muted
-        dots: [3.2]
-        kind: check
-        windows: [{from: 0.3, to: 3.4, tone: muted, label: make the change easy}]
-      - label: feature
-        tone: accent
-        dots: [4.8]
-        kind: check
-        windows: [{from: 3.8, to: 5, label: easy change}]
-
 - id: intention-revealing-name
   term: intention-revealing name
   def: A name that tells the reader what a thing is for, so they don't need a comment or the implementation to understand it.
@@ -951,7 +925,7 @@ words:
   def: "Be conservative in what you send and liberal in what you accept: tolerate odd input, but produce strictly correct output."
   scenario: A config reader accepts "Yes", "yes " and "TRUE" as true, but always writes the file back as true.
   long: Accept slightly messy input that we can safely understand, but always send out clean, exact output that follows the spec.
-  prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180."'
+  prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180, the CSV standard."'
   source: Jon Postel, RFC 761 (1980)
   contrast: "<b>vs parse, don't validate:</b> both normalise input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
   related: [parse-dont-validate, input-validation, backward-compatibility]
@@ -975,3 +949,66 @@ words:
     notes:
       - {x: 107, y: 164, text: accept liberally, anchor: middle, size: 9.5}
       - {x: 293, y: 124, text: send strictly, anchor: middle, size: 9.5, tone: accent, weight: 700}
+
+- id: essential-vs-accidental-complexity
+  term: essential vs accidental complexity
+  def: Essential complexity comes from the problem itself and can't be removed; accidental complexity comes from how we chose to build it and can.
+  scenario: Payroll has to follow 40 tax rules, and no rewrite will change that. But those rules also live in three config formats and a script someone runs by hand, and all of that could go.
+  long: Separate what is hard because the problem is hard from what is hard because of our own tools and choices, and only try to remove the second part.
+  prompt: '"List which parts of this module are essential complexity and which are accidental, then simplify only the accidental ones."'
+  related: [cognitive-load, kiss, technical-debt, refactoring]
+  source: Fred Brooks, "No Silver Bullet" (1986)
+  alt: Two towers. The tax rules at the bottom stay after a cleanup, the messy setup on top is gone
+  art:
+    kind: scene
+    h: 206
+    hide: ["essential", "accidental"]
+    els:
+      - {p: text, x: 74, y: 20, label: today, tone: ink, anchor: middle}
+      - {p: text, x: 266, y: 20, label: after a cleanup, tone: ink, anchor: middle}
+      - {p: box, x: 14, y: 30, w: 120, h: 24, fill: red, stroke: red, label: 3 config formats, size: 10.5}
+      - {p: box, x: 14, y: 58, w: 120, h: 24, fill: red, stroke: red, label: script run by hand, size: 10.5}
+      - {p: box, x: 14, y: 86, w: 120, h: 24, fill: red, stroke: red, label: rules copied twice, size: 10.5}
+      - {p: box, x: 14, y: 116, w: 120, h: 64, fill: accent, stroke: accent, label: 40 tax rules, size: 13}
+      - {p: box, x: 206, y: 30, w: 120, h: 80, fill: none, stroke: muted, dashed: true, label: can go, size: 11, text_tone: muted}
+      - {p: box, x: 206, y: 116, w: 120, h: 64, fill: accent, stroke: accent, label: 40 tax rules, size: 13}
+      - {p: text, x: 170, y: 66, label: accidental, tone: red, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 80, label: our setup, size: 9, anchor: middle}
+      - {p: text, x: 170, y: 146, label: essential, tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 160, label: the problem, size: 9, anchor: middle}
+      - {p: line, x: 14, y: 184, x2: 134, y2: 184, tone: muted}
+      - {p: line, x: 206, y: 184, x2: 326, y2: 184, tone: muted}
+
+- id: hyrums-law
+  term: Hyrum's law
+  def: With enough users, everything your API can be seen to do will be relied on by someone, even the parts you never promised.
+  scenario: You fix a typo in an error message, and a customer's script stops working because it was matching that exact text. The docs never mentioned the message.
+  long: People will depend on whatever our system actually does, not just on what we documented, so even a harmless change can break somebody.
+  prompt: '"Think Hyrum''s law: which undocumented behavior of this endpoint, like sort order or error text, could callers rely on?"'
+  related: [breaking-change, api-surface-area, backward-compatibility, information-hiding]
+  source: Observation by Hyrum Wright, named and popularized by Titus Winters
+  alt: An API promises only a list of users, but callers also rely on its sort order, its speed and a typo
+  art:
+    kind: scene
+    h: 206
+    L: 4
+    els:
+      - {p: box, x: 14, y: 26, w: 160, h: 150, stroke: ink}
+      - {p: text, x: 14, y: 17, label: your API, tone: ink}
+      - {p: text, x: 24, y: 43, label: in the docs, size: 9}
+      - {p: chip, x: 24, y: 49, w: 140, h: 24, fill: accent, stroke: accent, label: returns all users, size: 10.5}
+      - {p: line, x: 15, y: 84, x2: 173, y2: 84, tone: muted, dashed: true, sw: 1.5}
+      - {p: text, x: 24, y: 98, label: just happens to be so, size: 9}
+      - {p: text, x: 24, y: 117, label: sorted by name, tone: ink}
+      - {p: text, x: 24, y: 141, label: answers in 20 ms, tone: ink}
+      - {p: text, x: 24, y: 165, label: "typo: \"not fuond\"", tone: ink}
+      - {p: box, x: 242, y: 49, w: 84, h: 24, stroke: muted, label: website, size: 10.5}
+      - {p: box, x: 242, y: 103, w: 84, h: 20, fill: amber, stroke: amber, label: report, size: 10.5}
+      - {p: box, x: 242, y: 127, w: 84, h: 20, fill: amber, stroke: amber, label: phone app, size: 10.5}
+      - {p: box, x: 242, y: 151, w: 84, h: 20, fill: amber, stroke: amber, label: old script, size: 10.5}
+      - {p: arrow, x: 238, y: 61, x2: 180, y2: 61, tone: muted, dot: true}
+      - {p: arrow, x: 238, y: 113, x2: 180, y2: 113, tone: amber, dot: true}
+      - {p: arrow, x: 238, y: 137, x2: 180, y2: 137, tone: amber, dot: true}
+      - {p: arrow, x: 238, y: 161, x2: 180, y2: 161, tone: amber, dot: true}
+      - {p: text, x: 284, y: 17, label: who relies on it, anchor: middle}
+      - {p: text, x: 170, y: 196, label: "change any of it, and someone breaks", tone: amber, size: 10.5, anchor: middle}

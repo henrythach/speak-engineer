@@ -20,9 +20,9 @@ words:
       - {p: text, x: 108, y: 54, label: "As a shopper,", tone: muted, size: 13}
       - {p: text, x: 108, y: 84, label: "I want to save my cart", tone: ink, size: 13}
       - {p: text, x: 108, y: 114, label: "so I can buy it later.", tone: accent, size: 13}
-      - {p: text, x: 304, y: 48, label: "who", tone: muted, size: 9, anchor: end}
-      - {p: text, x: 304, y: 70, label: "what", tone: muted, size: 9, anchor: end}
-      - {p: text, x: 304, y: 134, label: "why", tone: accent, size: 9, anchor: end}
+      - {p: text, x: 304, y: 54, label: "who", tone: muted, size: 9, anchor: end}
+      - {p: text, x: 304, y: 84, label: "what", tone: muted, size: 9, anchor: end}
+      - {p: text, x: 304, y: 114, label: "why", tone: accent, size: 9, anchor: end}
 
 - id: jobs-to-be-done
   term: jobs to be done (JTBD)
@@ -213,6 +213,7 @@ words:
   scenario: 'One team ships search first, then filters, then saved searches, each polished. Another ships an ugly but complete search-filter-save flow and improves all of it every week.'
   long: Either build it slice by slice with each slice done, or build a rough version of everything and keep going over it to make it better.
   prompt: '"Work iteratively: get a rough end-to-end version running first, then refine each step, instead of perfecting step one."'
+  choose: '<b>Incremental</b> when you know what to build and each piece is useful alone. <b>Iterative</b> when you are still finding out what good looks like. Most projects mix both.'
   contrast: "<b>Incremental:</b> add finished pieces (1/3, 2/3, all). <b>Iterative:</b> rework the whole thing (sketch, draft, final). Good teams usually do both."
   related: [minimum-viable-product, build-measure-learn]
   source: Jeff Patton, "Don't Know What I Want, But I Know How to Get It" (2008)
@@ -435,7 +436,7 @@ words:
     h: 150
     L: 2.4
     nodes:
-      - {id: u, x: 10, y: 54, w: 70, h: 40, label: "visitors", size: 10, shape: pill}
+      - {id: u, shape: person, x: 8, y: 51, w: 62, h: 46, label: "visitors", count: 3}
       - {id: a, x: 150, y: 12, w: 100, h: 40, label: "A  Start trial", size: 10}
       - {id: b, x: 150, y: 96, w: 100, h: 40, label: "B  Try it free", size: 10, tone: accent, stroke: accent}
     edges:
@@ -528,17 +529,17 @@ words:
   related: [dogfooding, canary-release, feature-flag]
   art:
     kind: flow
-    h: 150
+    h: 160
     L: 2.6
     nodes:
       - {id: n, x: 8, y: 54, w: 76, h: 40, label: "new\nversion", size: 10, tone: accent, stroke: accent}
-      - {id: b, x: 132, y: 12, w: 100, h: 40, label: "beta users", size: 10}
-      - {id: e, x: 248, y: 96, w: 86, h: 40, label: "everyone", size: 10, dashed: true, stroke: muted}
+      - {id: b, shape: person, x: 151, y: 9, w: 62, h: 46, label: beta users, count: 3}
+      - {id: e, shape: person, x: 250, y: 90, w: 80, h: 46, label: everyone, count: 4, tone: muted}
     edges:
       - {from: n, to: b, dots: 2, both: true, tone: accent, label: "feedback ↩", lx: -30, ly: -6, label_tone: accent}
       - {from: n, to: e, dashed: true, tone: muted, label: "later", ly: 14}
     notes:
-      - {x: 182, y: 66, text: "opted in", anchor: middle, size: 9}
+      - {x: 182, y: 81, text: "opted in", anchor: middle, size: 9}
 
 - id: user-interview
   term: user interview
@@ -631,6 +632,7 @@ words:
   scenario: 'The team is about to spend a quarter writing its own email-sending service, with bounces, unsubscribes and reputation, when a hosted provider does it for a monthly fee.'
   long: Before we write this ourselves, compare the full cost of building and maintaining it against paying for something that already exists, and what each locks us into.
   prompt: '"Do a quick build vs buy for PDF generation: three libraries or services, cost, licence, limits, and what we''d have to maintain."'
+  choose: '<b>Build</b> what sets you apart, or what nothing on the market does. <b>Buy</b> what everyone needs and nobody chooses you for, such as payroll or login.'
   related: [not-invented-here, opportunity-cost, technical-debt]
   art:
     kind: split
@@ -653,55 +655,6 @@ words:
           - {p: chip, x: 70, y: 40, w: 200, h: 56, fill: accent, stroke: accent, label: "vendor API", size: 22, anim: {preset: pop}}
           - {p: text, x: 170, y: 156, label: "days to integrate", tone: ink, size: 20, anchor: middle}
           - {p: text, x: 170, y: 186, label: "+ fees, lock-in", tone: red, size: 20, anchor: middle}
-
-- id: opportunity-cost
-  term: opportunity cost
-  def: The value of the best alternative you give up when you choose to spend time or money on something.
-  scenario: The team spends six weeks polishing the settings page, which means the onboarding fix that would have doubled activation waits until next quarter.
-  long: Doing this means not doing something else with the same people and time; count what we lose by not doing that other thing.
-  prompt: '"Before I approve this refactor, spell out its opportunity cost: what roadmap item slips and by how long?"'
-  contrast: "<b>vs sunk cost:</b> opportunity cost is the future value you forgo by choosing; it should count. Sunk cost is past spending you can't recover; it shouldn't."
-  related: [cost-of-delay, sunk-cost-fallacy, build-vs-buy]
-  art:
-    kind: scene
-    h: 170
-    L: 3
-    els:
-      - {p: person, x: 40, y: 64}
-      - {p: text, x: 40, y: 120, label: "6 weeks", tone: ink, size: 10, anchor: middle, weight: 700}
-      - {p: arrow, x: 60, y: 84, x2: 168, y2: 38, tone: accent}
-      - {p: box, x: 172, y: 20, w: 150, h: 34, fill: accent, stroke: accent, label: "polish settings", size: 11}
-      - {p: check, x: 322, y: 20, r: 8}
-      - {p: arrow, x: 60, y: 94, x2: 168, y2: 94, tone: muted, dashed: true}
-      - {p: box, x: 172, y: 78, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "fix onboarding", size: 11, anim: {preset: pulse}}
-      - {p: arrow, x: 60, y: 104, x2: 168, y2: 146, tone: muted, dashed: true}
-      - {p: box, x: 172, y: 130, w: 150, h: 34, fill: none, stroke: muted, dashed: true, label: "faster search", size: 11}
-      - {p: text, x: 100, y: 160, label: "what you gave up", tone: red, size: 10, anchor: middle, weight: 700}
-
-- id: sunk-cost-fallacy
-  term: sunk cost fallacy
-  def: Continuing with something because of what you have already spent on it, rather than judging only what it will cost and return from now on.
-  scenario: '"We''ve already put eight months into our own chart library, we can''t switch now", even though finishing it needs another six and a mature library takes two weeks.'
-  long: Forget what we already spent; it's gone either way. Compare only what each option costs from today and what it gets us.
-  prompt: '"Ignore the time already spent on the custom parser; compare the remaining effort of finishing it against switching to a standard library."'
-  contrast: "<b>vs opportunity cost:</b> sunk cost looks backwards at money already gone (ignore it). Opportunity cost looks forward at value you'd give up (count it)."
-  related: [opportunity-cost, build-vs-buy, lava-flow]
-  art:
-    kind: scene
-    h: 170
-    L: 4
-    els:
-      - {p: box, x: 10, y: 60, w: 110, h: 44, fill: muted, stroke: line, label: "8 months spent", size: 11}
-      - {p: cross, x: 118, y: 62, r: 9}
-      - {p: text, x: 65, y: 126, label: "gone either way", tone: muted, size: 10, anchor: middle}
-      - {p: line, x: 140, y: 10, x2: 140, y2: 160, tone: line, sw: 1.5, dashed: true}
-      - {p: text, x: 146, y: 22, label: "today", tone: muted, size: 9}
-      - {p: arrow, x: 150, y: 70, x2: 186, y2: 46, tone: muted}
-      - {p: box, x: 190, y: 28, w: 140, h: 34, fill: white, label: "finish ours: +6 mo", size: 11}
-      - {p: arrow, x: 150, y: 94, x2: 186, y2: 118, tone: accent}
-      - {p: box, x: 190, y: 102, w: 140, h: 34, fill: accent, stroke: accent, label: "switch: +2 wks", size: 11, anim: {preset: pulse}}
-      - {p: check, x: 330, y: 102, r: 8, tone: green}
-      - {p: text, x: 260, y: 160, label: "compare only the future", tone: accent, size: 10, anchor: middle, weight: 700}
 
 - id: cost-of-delay
   term: cost of delay
@@ -744,31 +697,6 @@ words:
       - {p: text, x: 20, y: 136, label: "custom themes", tone: ink, size: 11}
       - {p: box, x: 120, y: 126, w: 37, h: 14, fill: muted, stroke: line, anim: {preset: extend}}
       - {p: text, x: 320, y: 138, label: "54", tone: muted, size: 11, anchor: end}
-
-- id: stakeholder
-  term: stakeholder
-  def: Anyone who is affected by a piece of work or can influence it, and whose needs or approval matter to it.
-  scenario: The team ships a new data export, then learns too late that support wasn't trained, legal needed to review it, and sales had promised a different format.
-  long: The people outside the team who care about this, depend on it or can block it, and who should be consulted or kept informed.
-  prompt: '"List the stakeholders for this migration (who is affected, who must approve) and draft a two-line update for each."'
-  related: [conways-law, product-roadmap, user-interview]
-  art:
-    kind: flow
-    h: 180
-    L: 2.6
-    nodes:
-      - {id: f, x: 125, y: 70, w: 90, h: 40, label: "data export", tone: accent, stroke: accent, size: 11}
-      - {id: u, x: 10, y: 10, w: 72, h: 32, label: "users", size: 10, shape: pill}
-      - {id: s, x: 258, y: 10, w: 72, h: 32, label: "support", size: 10, shape: pill}
-      - {id: l, x: 10, y: 138, w: 72, h: 32, label: "legal", size: 10, shape: pill}
-      - {id: a, x: 258, y: 138, w: 72, h: 32, label: "sales", size: 10, shape: pill}
-      - {id: o, x: 134, y: 138, w: 72, h: 32, label: "ops", size: 10, shape: pill}
-    edges:
-      - {from: f, to: u, both: true, tone: muted, dots: 1}
-      - {from: f, to: s, both: true, tone: muted, dots: 1}
-      - {from: f, to: l, both: true, tone: muted, dots: 1}
-      - {from: f, to: a, both: true, tone: muted, dots: 1}
-      - {from: f, to: o, both: true, tone: muted, dots: 1}
 
 - id: vanity-metric
   term: vanity metric
@@ -817,3 +745,26 @@ words:
       - {p: toast, x: 56, y: 130, w: 228, h: 24, label: "Coming soon. Want early access?", action: "Join"}
       - {p: text, x: 286, y: 108, label: "clicks", tone: muted, size: 9, anchor: end}
       - {p: text, x: 286, y: 92, label: "212", tone: accent, size: 15, weight: 800, anchor: end, anim: {preset: pulse}}
+
+- id: moscow-prioritization
+  term: MoSCoW prioritization
+  def: Sorting requirements into Must have, Should have, Could have and Won't have (this time).
+  scenario: With a week left, the team marks login as Must, export as Should, dark mode as Could, and offline mode as Won't, so it's clear what gets cut first.
+  long: Label each requirement by how essential it is, so if time runs short everyone knows what to drop first and what can't be dropped.
+  prompt: '"Use MoSCoW: Must is the import itself, Should is progress reporting, Could is retry-on-error. Do the Musts first and stop to check in."'
+  source: Dai Clegg (DSDM), 1994
+  related: [trade-off, rfc-2119-keywords, non-goal]
+  art:
+    kind: scene
+    hide: ["Must", "Should", "Could", "Won"]
+    h: 170
+    els:
+      - {p: chip, x: 20, y: 16, w: 120, h: 30, fill: accent, stroke: accent, label: Must, size: 12}
+      - {p: chip, x: 20, y: 54, w: 120, h: 30, fill: white, stroke: accent, label: Should, size: 12}
+      - {p: chip, x: 20, y: 92, w: 120, h: 30, fill: white, stroke: line, label: Could, size: 12}
+      - {p: chip, x: 20, y: 130, w: 120, h: 30, fill: muted, stroke: muted, label: "Won't (now)", size: 12}
+      - {p: text, x: 156, y: 35, label: login, tone: ink, size: 11}
+      - {p: text, x: 156, y: 73, label: export, tone: ink, size: 11}
+      - {p: text, x: 156, y: 111, label: dark mode, tone: muted, size: 11}
+      - {p: text, x: 156, y: 149, label: offline mode, tone: muted, size: 11}
+      - {p: text, x: 320, y: 111, label: cut first, tone: red, size: 10, anchor: end}

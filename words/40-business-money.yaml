@@ -3,7 +3,7 @@ words:
 
 - id: recurring-revenue
   term: recurring revenue (MRR, ARR)
-  def: Income that repeats without selling again, such as subscriptions. MRR is the monthly figure and ARR the yearly one.
+  def: Income that repeats without selling again, such as subscriptions. MRR is monthly recurring revenue and ARR is annual recurring revenue.
   scenario: One company sells 50 big projects a year and starts from zero every January. Another has 2,000 subscribers, and most of next month's income is already settled.
   long: Count only the money that comes in again every month by itself, not the one-off setup fees.
   prompt: '"Add MRR to the dashboard. Leave out one-time fees, and count a yearly plan as one twelfth of its price each month."'
@@ -39,22 +39,29 @@ words:
   prompt: '"Show monthly churn by sign-up month and by plan, and list what people did in the two weeks before they cancelled."'
   contrast: "<b>Customer churn vs revenue churn:</b> the first counts people and the second counts money. Losing one huge customer barely shows in the first and hurts in the second."
   related: [net-revenue-retention, cohort-analysis, lifetime-value, switching-cost]
+  alt: A shop with customers inside. 100 people walk in on the left and 95 walk out on the right, so the shop gains only 5.
   art:
     kind: scene
     h: 176
-    L: 3
     els:
-      - {p: path, d: "M118 60 L134 146 H206 L222 60", tone: ink, sw: 3}
-      - {p: path, d: "M124 90 L134 144 H206 L216 90 Z", fill: accent, tone: none}
-      - {p: path, d: "M118 60 L134 146 H206 L222 60", tone: ink, sw: 3}
-      - {p: dot, x: 170, y: 20, r: 7, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 1], [60, 0, 70, 1], [70, 0, 72, 0], [100, 0, 72, 0]]}}
-      - {p: dot, x: 170, y: 20, r: 7, tone: accent, anim: {preset: keys, delay: 1.5, frames: [[0, 0, 0, 1], [60, 0, 70, 1], [70, 0, 72, 0], [100, 0, 72, 0]]}}
-      - {p: path, d: "M212 116 L209 132", tone: red, sw: 7}
-      - {p: dot, x: 214, y: 126, r: 7, tone: red, anim: {preset: keys, frames: [[0, 0, 0, 0], [8, 2, 0, 1], [60, 44, 34, 1], [72, 50, 38, 0], [100, 50, 38, 0]]}}
-      - {p: dot, x: 214, y: 126, r: 7, tone: red, anim: {preset: keys, delay: 1.5, frames: [[0, 0, 0, 0], [8, 2, 0, 1], [60, 44, 34, 1], [72, 50, 38, 0], [100, 50, 38, 0]]}}
-      - {p: text, x: 188, y: 30, label: "100 join", tone: accent, size: 13, weight: 700}
-      - {p: text, x: 236, y: 118, label: "95 leave", tone: red, size: 13, weight: 700}
-      - {p: text, x: 170, y: 124, label: "customers", tone: ink, size: 11, anchor: middle}
+      - {p: line, x: 8, y: 130, x2: 332, y2: 130, tone: muted, sw: 2}
+      - {p: path, d: "M118 62 V130 H222 V62 Z", fill: accent, tone: ink, sw: 2.5}
+      - {p: path, d: "M110 62 L122 34 H218 L230 62 Z", fill: accent, tone: ink, sw: 2.5}
+      - {p: text, x: 170, y: 53, label: "your shop", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: person, x: 144, y: 99, s: 0.75, tone: ink}
+      - {p: person, x: 170, y: 99, s: 0.75, tone: ink}
+      - {p: person, x: 196, y: 99, s: 0.75, tone: ink}
+      - {p: person, x: 16, y: 99, s: 0.75, tone: accent}
+      - {p: person, x: 38, y: 99, s: 0.75, tone: accent}
+      - {p: person, x: 60, y: 99, s: 0.75, tone: accent}
+      - {p: person, x: 280, y: 99, s: 0.75, tone: red}
+      - {p: person, x: 302, y: 99, s: 0.75, tone: red}
+      - {p: person, x: 324, y: 99, s: 0.75, tone: red}
+      - {p: arrow, x: 76, y: 108, x2: 112, y2: 108, tone: accent, dot: true}
+      - {p: arrow, x: 228, y: 108, x2: 264, y2: 108, tone: red, dot: true}
+      - {p: text, x: 48, y: 74, label: "100 join", tone: accent, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 292, y: 74, label: "95 leave", tone: red, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 157, label: "only 5 more customers this month", tone: ink, size: 13, weight: 700, anchor: middle}
 
 - id: net-revenue-retention
   term: net revenue retention (NRR)
@@ -214,6 +221,7 @@ words:
   scenario: Buying servers costs 60,000 once. Renting the same power costs 2,000 a month. Finance cares which it is, even when the total is close.
   long: Say whether we're buying something we'll own for years or paying a bill that comes back every month.
   prompt: '"Compare owning the GPUs with renting them. Split each option into capex and opex per year, over three years."'
+  choose: '<b>Capex</b> when you will use it for years and can pay up front. <b>Opex</b> when you want to start small, or be able to stop.'
   contrast: "<b>Capex:</b> its cost is spread over the years you use it, and it usually needs approval up front. <b>Opex:</b> counts in full right away, and is easier to stop."
   related: [depreciation, total-cost-of-ownership, build-vs-buy]
   art:
@@ -486,6 +494,7 @@ words:
   scenario: Your tool charges for each person. Then a customer connects one AI agent that does the work of fifty people from a single account.
   long: Decide whether customers pay per person or for how much they use, because that changes what we have to measure.
   prompt: '"We''re moving from seat-based to usage-based pricing. What do we need to meter, and how do we warn customers before a surprise bill?"'
+  choose: '<b>Seats</b> when each person gets similar value, and buyers want a bill they can predict. <b>Usage</b> when customers differ a lot in how much they use, or machines do most of the work.'
   contrast: "<b>Seat-based:</b> a predictable bill, but customers share logins and hold back on adding people. <b>Usage-based:</b> starts small and grows with use, but the bill is harder to predict."
   related: [recurring-revenue, perverse-incentive, unit-economics, value-proposition]
   art:

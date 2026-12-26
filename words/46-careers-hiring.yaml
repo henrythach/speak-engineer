@@ -1,0 +1,785 @@
+category: "Careers & hiring"
+words:
+
+- id: career-ladder
+  term: career ladder
+  def: A written list of job levels that says what is expected of someone at each one.
+  scenario: An engineer asks what they'd need to show to become senior. Their manager opens a page that describes every level, and they mark what is still missing.
+  long: Write down the levels people can grow through and what someone at each level is expected to do.
+  prompt: '"Compare my last six months with the senior level on our career ladder. Where is the evidence strong, and where is there a gap?"'
+  contrast: Titles and the number of levels differ from company to company, so compare the expectations, not the names.
+  related: [scope-of-impact, ic-vs-management-track, promotion-packet, rubric]
+  art:
+    kind: scene
+    h: 190
+    els:
+    - {p: text, x: 12, y: 20, label: "what you take on at each level", size: 11}
+    - {p: path, d: "M12 140 L90 140 L90 182 L12 182 Z", fill: white}
+    - {p: path, d: "M90 112 L170 112 L170 182 L90 182 Z", fill: accent, tone: accent}
+    - {p: path, d: "M170 84 L250 84 L250 182 L170 182 Z", fill: white}
+    - {p: path, d: "M250 56 L328 56 L328 182 L250 182 Z", fill: white}
+    - {p: text, x: 51, y: 158, label: "engineer", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 51, y: 173, label: "a task", size: 10.5, anchor: middle}
+    - {p: text, x: 130, y: 131, label: "senior", tone: accent, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 130, y: 147, label: "a feature", tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 210, y: 103, label: "staff", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 210, y: 119, label: "a project", size: 10.5, anchor: middle}
+    - {p: text, x: 94, y: 72, label: "what to show next", tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 289, y: 75, label: "principal", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 289, y: 91, label: "a direction", size: 10.5, anchor: middle}
+    - {p: person, x: 51, y: 100}
+    - {p: path, d: "M66 96 Q96 68 126 103", tone: accent, head: true, dashed: true}
+
+- id: ic-vs-management-track
+  term: individual contributor track vs management track
+  def: Two parallel ways to grow; an individual contributor leads through technical work, while a manager leads through people.
+  scenario: A senior engineer wants more influence but doesn't want to run performance reviews. Their company has a path to the same level that stays with the technical work.
+  long: Let people move up by going deeper into the technical work, not only by becoming the boss of others, and treat both as equal.
+  prompt: '"I''m torn between the individual contributor track and the management track. Ask me ten questions about what gives me energy at work, then tell me what you notice."'
+  choose: '<b>Individual contributor</b> if you want to stay close to hard technical problems. <b>Manager</b> if helping other people do well gives you energy. You can often switch later.'
+  contrast: Moving to management is a change of job, not a reward. Many companies let people switch back.
+  related: [career-ladder, player-coach, peter-principle, influence-without-authority]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    hide: ["manager", "director", "individual contributor", "management"]
+    els:
+    - {p: text, x: 72, y: 20, label: "leads the work", tone: accent, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 268, y: 20, label: "leads the people", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: box, x: 12, y: 30, w: 120, h: 32, fill: accent, stroke: accent, label: "principal engineer"}
+    - {p: box, x: 12, y: 88, w: 120, h: 32, fill: accent, stroke: accent, label: "staff engineer"}
+    - {p: box, x: 208, y: 30, w: 120, h: 32, label: "director"}
+    - {p: box, x: 208, y: 88, w: 120, h: 32, label: "manager"}
+    - {p: arrow, x: 72, y: 84, x2: 72, y2: 66, tone: accent}
+    - {p: arrow, x: 268, y: 84, x2: 268, y2: 66}
+    - {p: path, d: "M136 46 L204 46 M136 104 L204 104", tone: muted, dashed: true}
+    - {p: text, x: 170, y: 40, label: "same level", size: 10, anchor: middle}
+    - {p: text, x: 170, y: 98, label: "same level", size: 10, anchor: middle}
+    - {p: person, x: 170, y: 138, s: 0.95, tone: ink}
+    - {p: path, d: "M154 156 Q72 160 72 126", tone: accent, head: true, dot: true}
+    - {p: path, d: "M186 156 Q268 160 268 126", head: true, dot: true}
+    - {p: text, x: 170, y: 190, label: "senior engineer", tone: ink, size: 11, weight: 700, anchor: middle}
+
+- id: scope-of-impact
+  term: scope of impact
+  def: How far the effects of someone's work reach, from their own task to their team, other teams or the whole company.
+  scenario: Two engineers each work hard for a month. One fixes thirty bugs in their own service; the other fixes the shared test setup, and six teams get faster.
+  long: Look at how many people or teams the work makes a difference for, not only at how hard it was.
+  prompt: '"Rank these five project ideas by scope of impact: who benefits outside my own team, and how would we see it?"'
+  contrast: "<b>vs blast radius:</b> blast radius is how far a failure spreads. This is how far good work reaches."
+  related: [career-ladder, outcome-vs-output, blast-radius, promotion-packet]
+  art:
+    kind: scene
+    h: 180
+    els:
+    - {p: ring, x: 92, y: 90, r: 78, tone: ink}
+    - {p: ring, x: 92, y: 108, r: 60, tone: ink}
+    - {p: dot, x: 92, y: 126, r: 42, tone: accent}
+    - {p: dot, x: 92, y: 126, r: 40, tone: tint}
+    - {p: dot, x: 92, y: 143, r: 23, tone: ink}
+    - {p: dot, x: 92, y: 143, r: 21, tone: white}
+    - {p: text, x: 92, y: 34, label: "company", tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 92, y: 70, label: "other teams", tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 92, y: 106, label: "my team", tone: accent, size: 11, weight: 700, anchor: middle}
+    - {p: person, x: 82, y: 134, s: 0.6, tone: ink}
+    - {p: text, x: 91, y: 148, label: "me", tone: ink, size: 11}
+    - {p: path, d: "M126 30 L186 30 M134 66 L186 66 M122 102 L186 102 M116 145 L186 145", tone: line, sw: 1.5}
+    - {p: text, x: 194, y: 34, label: "a safer way to deploy", tone: ink, size: 11}
+    - {p: text, x: 194, y: 70, label: "a faster test setup", tone: ink, size: 11}
+    - {p: text, x: 194, y: 106, label: "a clear review guide", tone: accent, size: 11, weight: 700}
+    - {p: text, x: 194, y: 149, label: "one bug fixed", tone: ink, size: 11}
+
+- id: brag-document
+  term: brag document
+  def: A running list you keep of what you did at work and what came of it, so it isn't forgotten when it counts.
+  scenario: In December an engineer has to describe their year. They'd have forgotten that slow build they fixed in January, but they had written it down that week.
+  long: Every week or two, note what you finished, who it helped and any numbers, instead of trying to remember it all at review time.
+  prompt: '"Go through my merged pull requests since January and draft a brag document: one line each, with the result and not just the change."'
+  contrast: "<b>vs promotion packet:</b> this is your own running list. A packet is a finished case made from it, for the people who decide."
+  related: [promotion-packet, star-method, outcome-vs-output, recency-bias]
+  source: 'Popularized by Julia Evans, "Get your work recognized: write a brag document" (2019)'
+  art:
+    kind: scene
+    h: 176
+    L: 7
+    els:
+    - {p: box, x: 12, y: 12, w: 190, h: 152, fill: white}
+    - {p: text, x: 26, y: 34, label: "what I did, and what it did", tone: accent, size: 11, weight: 700}
+    - {p: line, x: 26, y: 43, x2: 188, y2: 43, tone: line, sw: 1.5}
+    - p: group
+      step: 1
+      els:
+      - {p: text, x: 26, y: 66, label: "Jan", size: 11}
+      - {p: text, x: 58, y: 66, label: "build: 20 min to 6", tone: ink, size: 11}
+    - p: group
+      step: 2
+      els:
+      - {p: text, x: 26, y: 94, label: "May", size: 11}
+      - {p: text, x: 58, y: 94, label: "2 new hires settled in", tone: ink, size: 11}
+    - p: group
+      step: 3
+      els:
+      - {p: text, x: 26, y: 122, label: "Sep", size: 11}
+      - {p: text, x: 58, y: 122, label: "launch, no downtime", tone: ink, size: 11}
+    - {p: text, x: 26, y: 150, label: "written the same week", size: 10.5}
+    - {p: thought, x: 214, y: 10, w: 116, h: 66, tail: [282, 100]}
+    - {p: text, x: 272, y: 39, label: "what did I do", tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 272, y: 53, label: "in January?", tone: ink, size: 11, anchor: middle}
+    - {p: person, x: 288, y: 108}
+    - {p: arrow, x: 270, y: 124, x2: 210, y2: 124, tone: accent}
+    - {p: text, x: 288, y: 166, label: "December", size: 10.5, anchor: middle}
+
+- id: vesting
+  term: vesting (cliff)
+  def: Earning promised shares or benefits bit by bit as you stay; a cliff is a first period in which you earn nothing until it ends.
+  scenario: An offer includes 4,800 shares over four years, with nothing before month 12. Leave in month 11 and you get none; stay the full year and 1,200 are yours at once.
+  long: The shares become yours over time, not on day one, and if you leave before the first year is up you get none of them.
+  prompt: '"Explain the vesting in this offer: when is the cliff, how much do I own after 18 months, and what happens if I leave or the company is sold?"'
+  contrast: "One common schedule is four years with a one-year cliff, but terms, tax and the law differ, so read your own agreement."
+  related: [total-compensation, golden-handcuffs, switching-cost]
+  art:
+    kind: scene
+    h: 184
+    L: 7
+    hide: ["vest", "vested"]
+    els:
+    - {p: path, d: "M112 142 L112 115 L298 34 L298 142 Z", fill: accent, tone: tint}
+    - {p: path, d: "M50 22 L50 142 L326 142", tone: ink}
+    - {p: line, x: 112, y: 142, x2: 112, y2: 148}
+    - {p: line, x: 174, y: 142, x2: 174, y2: 148}
+    - {p: line, x: 236, y: 142, x2: 236, y2: 148}
+    - {p: line, x: 298, y: 142, x2: 298, y2: 148}
+    - {p: path, d: "M50 142 L112 142 L112 115 L298 34", tone: accent, sw: 3.5}
+    - {p: dot, x: 0, y: 0, r: 6, tone: accent, anim: {preset: follow, d: "M50 142 L112 142 L112 115 L298 34", at: [5, 80]}}
+    - {p: text, x: 44, y: 38, label: "100%", size: 10.5, anchor: end}
+    - {p: text, x: 44, y: 119, label: "25%", size: 10.5, anchor: end}
+    - {p: text, x: 44, y: 146, label: "0", size: 10.5, anchor: end}
+    - {p: text, x: 81, y: 132, label: "nothing", tone: red, size: 10.5, anchor: middle}
+    - {p: text, x: 123, y: 134, label: "25% at once", tone: ink, size: 10.5}
+    - {p: text, x: 218, y: 46, label: "then a bit each month", tone: accent, size: 10.5, anchor: end}
+    - {p: text, x: 256, y: 100, label: "yours to keep", tone: accent, size: 10.5, anchor: middle}
+    - {p: text, x: 112, y: 161, label: "year 1", size: 10.5, anchor: middle}
+    - {p: text, x: 174, y: 161, label: "2", size: 10.5, anchor: middle}
+    - {p: text, x: 236, y: 161, label: "3", size: 10.5, anchor: middle}
+    - {p: text, x: 298, y: 161, label: "4", size: 10.5, anchor: middle}
+    - {p: text, x: 188, y: 177, label: "a common example, not a rule", size: 10, anchor: middle}
+
+- id: structured-interview
+  term: structured interview
+  def: An interview in which every candidate gets the same job-related questions and is scored on the same scale.
+  scenario: Three people apply for one role. Each is asked the same three questions, and the interviewers score every answer before they talk to each other.
+  long: Ask everyone the same questions, agree beforehand what a good answer looks like, and score each answer before discussing it.
+  prompt: '"Turn this job description into a structured interview: five questions, each with a one-to-five scale and an example of a weak and a strong answer."'
+  contrast: "<b>vs behavioral interview:</b> that is about the kind of question (what you did in the past). This is about asking and scoring everyone the same way."
+  related: [behavioral-interview, rubric, affinity-bias, interview-debrief]
+  source: 'Sackett et al. (2022), a review of hiring methods, found the highest average link with job performance for this one, though results varied a lot'
+  art:
+    kind: scene
+    h: 180
+    els:
+    - {p: person, x: 137, y: 9, s: 0.5, tone: ink}
+    - {p: person, x: 204, y: 9, s: 0.5, tone: ink}
+    - {p: person, x: 271, y: 9, s: 0.5, tone: ink}
+    - {p: text, x: 146, y: 22, label: "Ana", tone: ink, size: 11.5, weight: 700}
+    - {p: text, x: 213, y: 22, label: "Ben", tone: ink, size: 11.5, weight: 700}
+    - {p: text, x: 280, y: 22, label: "Chi", tone: ink, size: 11.5, weight: 700}
+    - {p: box, x: 10, y: 32, w: 320, h: 32, fill: accent, stroke: accent}
+    - {p: box, x: 10, y: 72, w: 320, h: 32, fill: accent, stroke: accent}
+    - {p: box, x: 10, y: 112, w: 320, h: 32, fill: accent, stroke: accent}
+    - {p: text, x: 20, y: 52, label: "a bug you fixed", tone: ink, size: 11}
+    - {p: text, x: 20, y: 92, label: "a hard trade-off", tone: ink, size: 11}
+    - {p: text, x: 20, y: 132, label: "a disagreement", tone: ink, size: 11}
+    - {p: dot, x: 133, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 143, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 153, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 163, y: 48, r: 4, tone: accent}
+    - {p: ring, x: 173, y: 48, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 200, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 210, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 220, y: 48, r: 4, tone: accent}
+    - {p: ring, x: 230, y: 48, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 240, y: 48, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 267, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 277, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 287, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 297, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 307, y: 48, r: 4, tone: accent}
+    - {p: dot, x: 133, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 143, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 153, y: 88, r: 4, tone: accent}
+    - {p: ring, x: 163, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 173, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 200, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 210, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 220, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 230, y: 88, r: 4, tone: accent}
+    - {p: ring, x: 240, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 267, y: 88, r: 4, tone: accent}
+    - {p: dot, x: 277, y: 88, r: 4, tone: accent}
+    - {p: ring, x: 287, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 297, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 307, y: 88, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 133, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 143, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 153, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 163, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 173, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 200, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 210, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 220, y: 128, r: 4, tone: accent}
+    - {p: ring, x: 230, y: 128, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 240, y: 128, r: 3.2, tone: accent, sw: 1.5}
+    - {p: dot, x: 267, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 277, y: 128, r: 4, tone: accent}
+    - {p: dot, x: 287, y: 128, r: 4, tone: accent}
+    - {p: ring, x: 297, y: 128, r: 3.2, tone: accent, sw: 1.5}
+    - {p: ring, x: 307, y: 128, r: 3.2, tone: accent, sw: 1.5}
+    - {p: text, x: 170, y: 167, label: "same questions, same five-point scale", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: star-method
+  term: STAR method (situation, task, action, result)
+  def: A way to tell a work story in four parts, covering the situation, your task, the action you took and the result.
+  scenario: Asked about a hard incident, a candidate says the site was down, it was their job to find out why, they rolled back the release, and it was up again in nine minutes.
+  long: Say what was going on, what you had to do, what you did yourself and how it turned out, in that order.
+  prompt: '"Rewrite my answer with the STAR method. Keep the situation to one sentence and spend most of it on what I did myself."'
+  contrast: "<b>vs SBI feedback:</b> SBI tells someone else what their behavior caused. This tells your own story."
+  related: [behavioral-interview, sbi-feedback, narrative-arc, brag-document]
+  source: 'Development Dimensions International says it introduced the format in 1974'
+  art:
+    kind: scene
+    h: 184
+    L: 7
+    hide: ["STAR", "S", "T", "A", "R", "situation", "task", "action", "result"]
+    els:
+    - {p: box, x: 56, y: 10, w: 184, h: 164, fill: white}
+    - {p: path, d: "M57.4 88 L42 98 L57.4 104", fill: white}
+    - {p: person, x: 24, y: 102}
+    - p: group
+      step: 1
+      els:
+      - {p: text, x: 70, y: 36, label: "\"The site was down.", tone: ink, size: 11.5}
+      - {p: button, x: 249, y: 20, w: 24, h: 24, label: "S", size: 15}
+      - {p: text, x: 279, y: 36, label: "situation", tone: accent, size: 11.5, weight: 700}
+    - {p: line, x: 70, y: 52, x2: 228, y2: 52, tone: line, sw: 1.5}
+    - p: group
+      step: 2
+      els:
+      - {p: text, x: 70, y: 76, label: "I had to find out why.", tone: ink, size: 11.5}
+      - {p: button, x: 249, y: 60, w: 24, h: 24, label: "T", size: 15}
+      - {p: text, x: 279, y: 76, label: "task", tone: accent, size: 11.5, weight: 700}
+    - {p: line, x: 70, y: 92, x2: 228, y2: 92, tone: line, sw: 1.5}
+    - p: group
+      step: 3
+      els:
+      - {p: text, x: 70, y: 116, label: "I undid the last release.", tone: ink, size: 11.5}
+      - {p: button, x: 249, y: 100, w: 24, h: 24, label: "A", size: 15}
+      - {p: text, x: 279, y: 116, label: "action", tone: accent, size: 11.5, weight: 700}
+    - {p: line, x: 70, y: 132, x2: 228, y2: 132, tone: line, sw: 1.5}
+    - p: group
+      step: 4
+      els:
+      - {p: text, x: 70, y: 156, label: "Back up in 9 minutes.\"", tone: ink, size: 11.5}
+      - {p: button, x: 249, y: 140, w: 24, h: 24, label: "R", size: 15}
+      - {p: text, x: 279, y: 156, label: "result", tone: accent, size: 11.5, weight: 700}
+
+- id: promotion-packet
+  term: promotion packet
+  def: The collected evidence, such as work examples and notes from peers, that is given to the people who decide on a promotion.
+  scenario: The three people who decide have never worked with this engineer. All they'll see is a folder with three projects, letters from two colleagues and a page comparing the work with the next level.
+  long: Put the best examples of the work, what colleagues say and how it matches the next level together in one file, so people who don't know the person can decide.
+  prompt: '"Review my promotion packet as someone who has never met me. Which claims have no evidence, and which level expectation is missing?"'
+  contrast: "<b>vs brag document:</b> that is a private running list. This is the finished case, written for the people who decide."
+  related: [brag-document, career-ladder, calibration-meeting, sponsor-vs-mentor]
+  art:
+    kind: scene
+    h: 184
+    L: 5
+    els:
+    - {p: box, x: 26, y: 14, w: 142, h: 100, fill: white, stroke: ink}
+    - {p: text, x: 97, y: 32, label: "3 projects, with results", tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 22, y: 42, w: 150, h: 90, fill: white, stroke: ink}
+    - {p: text, x: 97, y: 60, label: "2 notes from peers", tone: ink, size: 10.5, anchor: middle}
+    - {p: box, x: 18, y: 70, w: 158, h: 80, fill: white, stroke: ink}
+    - {p: text, x: 97, y: 88, label: "match with the next level", tone: ink, size: 10.5, anchor: middle}
+    - {p: path, d: "M12 104 Q12 98 18 98 L68 98 L78 110 L176 110 Q182 110 182 116 L182 164 Q182 170 176 170 L18 170 Q12 170 12 164 Z", fill: accent, tone: accent}
+    - {p: text, x: 97, y: 145, label: "the case for Kim", tone: accent, size: 12, weight: 700, anchor: middle}
+    - {p: arrow, x: 189, y: 116, x2: 223, y2: 116, tone: accent, dot: true}
+    - {p: person, x: 247, y: 90}
+    - {p: person, x: 280, y: 90}
+    - {p: person, x: 313, y: 90}
+    - {p: box, x: 231, y: 118, w: 98, h: 12, fill: white}
+    - {p: text, x: 280, y: 60, label: "never worked", size: 10.5, anchor: middle}
+    - {p: text, x: 280, y: 73, label: "with Kim", size: 10.5, anchor: middle}
+    - {p: text, x: 280, y: 152, label: "they decide", tone: ink, size: 11, weight: 700, anchor: middle}
+
+- id: calibration-meeting
+  term: calibration meeting
+  def: A meeting where managers compare the ratings they plan to give, so that the same quality of work gets the same rating whoever the manager is.
+  scenario: One manager gives almost everyone top marks; another never does. Before the reviews go out, they go through the examples together and settle on one standard.
+  long: Before you hand out ratings, sit down with the other managers and check that you all mean the same thing by each score.
+  prompt: '"Prepare me for the calibration meeting: for each person, one line of evidence for the rating I propose, and the question another manager is likely to ask."'
+  contrast: "<b>vs calibration:</b> calibration is how well stated confidence matches results. This is about managers scoring by the same standard, and the loudest voice can still skew it."
+  related: [calibration, rubric, promotion-packet, anchoring]
+  art:
+    kind: scene
+    h: 212
+    hide: ["calibrate", "calibrated"]
+    els:
+    - {p: text, x: 82, y: 20, label: "each manager alone", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 262, y: 20, label: "after comparing", tone: accent, size: 11, weight: 700, anchor: middle}
+    - {p: line, x: 36, y: 44, x2: 36, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 31, y: 148, x2: 41, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 31, y: 122, x2: 41, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 31, y: 96, x2: 41, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 31, y: 70, x2: 41, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 31, y: 44, x2: 41, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 36, y: 44, r: 10, tone: ink}
+    - {p: text, x: 36, y: 48, label: "5", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: line, x: 82, y: 44, x2: 82, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 77, y: 148, x2: 87, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 77, y: 122, x2: 87, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 77, y: 96, x2: 87, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 77, y: 70, x2: 87, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 77, y: 44, x2: 87, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 82, y: 122, r: 10, tone: ink}
+    - {p: text, x: 82, y: 126, label: "2", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: line, x: 128, y: 44, x2: 128, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 123, y: 148, x2: 133, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 123, y: 122, x2: 133, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 123, y: 96, x2: 133, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 123, y: 70, x2: 133, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 123, y: 44, x2: 133, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 128, y: 96, r: 10, tone: ink}
+    - {p: text, x: 128, y: 100, label: "3", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: line, x: 204, y: 70, x2: 324, y2: 70, tone: accent, dashed: true}
+    - {p: line, x: 216, y: 44, x2: 216, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 211, y: 148, x2: 221, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 211, y: 122, x2: 221, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 211, y: 96, x2: 221, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 211, y: 70, x2: 221, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 211, y: 44, x2: 221, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 216, y: 70, r: 10, tone: accent}
+    - {p: text, x: 216, y: 74, label: "4", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: line, x: 262, y: 44, x2: 262, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 257, y: 148, x2: 267, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 257, y: 122, x2: 267, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 257, y: 96, x2: 267, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 257, y: 70, x2: 267, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 257, y: 44, x2: 267, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 262, y: 70, r: 10, tone: accent}
+    - {p: text, x: 262, y: 74, label: "4", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: line, x: 308, y: 44, x2: 308, y2: 148, tone: line, sw: 3}
+    - {p: line, x: 303, y: 148, x2: 313, y2: 148, tone: line, sw: 2}
+    - {p: line, x: 303, y: 122, x2: 313, y2: 122, tone: line, sw: 2}
+    - {p: line, x: 303, y: 96, x2: 313, y2: 96, tone: line, sw: 2}
+    - {p: line, x: 303, y: 70, x2: 313, y2: 70, tone: line, sw: 2}
+    - {p: line, x: 303, y: 44, x2: 313, y2: 44, tone: line, sw: 2}
+    - {p: dot, x: 308, y: 70, r: 10, tone: accent}
+    - {p: text, x: 308, y: 74, label: "4", tone: white, size: 11, weight: 800, anchor: middle}
+    - {p: arrow, x: 156, y: 90, x2: 188, y2: 90}
+    - {p: person, x: 36, y: 160, s: 0.6, tone: ink}
+    - {p: person, x: 82, y: 160, s: 0.6, tone: ink}
+    - {p: person, x: 128, y: 160, s: 0.6, tone: ink}
+    - {p: person, x: 216, y: 160, s: 0.6, tone: accent}
+    - {p: person, x: 262, y: 160, s: 0.6, tone: accent}
+    - {p: person, x: 308, y: 160, s: 0.6, tone: accent}
+    - {p: text, x: 170, y: 202, label: "three people, equally good work", size: 10.5, anchor: middle}
+
+- id: peter-principle
+  term: Peter principle
+  def: The idea that people who are promoted for doing their current job well keep rising until they reach a job they are not good at, and stay there.
+  scenario: The best programmer on the team was made a manager. They dislike the new work and struggle with it, and the team also lost its best programmer.
+  long: Don't promote someone just because they're great at the job they have now; check that they can do the next one, which may need other skills.
+  prompt: '"To avoid the Peter principle, let''s have them lead one small project before we decide. Draft what we''d look for in those three months."'
+  contrast: "<b>vs expert beginner:</b> an expert beginner stops learning in the same job. Here the job itself changed."
+  story:
+    kind: fact
+    text: 'Researchers tested the idea in a computer simulation. When being good at one job says nothing about being good at the next, promoting people at random worked better than always promoting the best.'
+    source: 'The Peter Principle Revisited: A Computational Study, 2009'
+    url: https://arxiv.org/abs/0907.0455
+  related: [ic-vs-management-track, stretch-assignment, career-ladder, perverse-incentive]
+  source: 'Laurence J. Peter and Raymond Hull, The Peter Principle (1969); Benson, Li and Shue (2019) found a similar pattern among sales workers at 214 firms'
+  art:
+    kind: scene
+    h: 200
+    L: 9
+    els:
+      # the stairs, with a grey figure on every step so the whole climb is always there
+      - {p: path, d: "M10 190 L10 142 L114 142 L114 190 Z", fill: white, tone: ink}
+      - {p: path, d: "M114 190 L114 107 L218 107 L218 190 Z", fill: white, tone: ink}
+      - {p: path, d: "M218 190 L218 72 L330 72 L330 190 Z", fill: red, tone: red}
+      - {p: text, x: 62, y: 162, label: writes code, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: check, x: 34, y: 176, r: 7, tone: green}
+      - {p: text, x: 46, y: 180, label: good at it, tone: green, size: 10.5}
+      - {p: text, x: 166, y: 127, label: leads a project, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: check, x: 138, y: 141, r: 7, tone: green}
+      - {p: text, x: 150, y: 145, label: good at it, tone: green, size: 10.5}
+      - {p: text, x: 274, y: 92, label: runs a team, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: cross, x: 236, y: 106, r: 7, tone: red}
+      - {p: text, x: 248, y: 110, label: not good at it, tone: red, size: 10.5}
+      - {p: text, x: 274, y: 134, label: and stays here, tone: ink, size: 10.5, anchor: middle}
+      - {p: person, x: 62, y: 103, tone: line}
+      - {p: person, x: 166, y: 68, tone: line}
+      - {p: person, x: 274, y: 33, tone: line}
+      - {p: path, d: "M74 92 Q104 56 150 62", tone: muted, dashed: true, head: true}
+      - {p: text, x: 78, y: 56, label: promoted, size: 10.5, anchor: middle}
+      - {p: path, d: "M178 57 Q208 21 258 27", tone: muted, dashed: true, head: true}
+      - {p: text, x: 184, y: 21, label: promoted, size: 10.5, anchor: middle}
+      - {p: text, x: 292, y: 34, label: "?", tone: red, size: 16, weight: 700}
+      - {p: person, x: 274, y: 33, tone: accent, anim: {preset: keys, L: 9, frames: [[0, -212, 70], [14, -212, 70], [19, -160, 26], [24, -108, 35], [40, -108, 35], [45, -54, -8], [50, 0, 0], [94, 0, 0, 1], [96, 0, 0, 0], [96.1, -212, 70, 0], [99, -212, 70, 1], [100, -212, 70, 1]]}}
+  alt: A person climbs three steps. They are good at writing code and at leading a project, so they are promoted each time. On the third step, running a team, they are not good at the job, and there they stay.
+
+- id: lateral-move
+  term: lateral move
+  def: A change to a different role or team at about the same level, made for new experience, a better fit or more interesting work instead of a promotion.
+  scenario: After four years on payments, a senior engineer joins the data team, still as a senior engineer. The title stays the same; almost everything they learn is new.
+  long: Take a different job at the same level, because of what you'll learn there and not because it's a step up.
+  prompt: '"I''m considering a lateral move from backend to data. List what carries over, what I''d have to learn, and what I should ask before I say yes."'
+  contrast: "<b>vs promotion:</b> a promotion goes up a level. This goes sideways, and can open a way up later."
+  related: [pi-shaped-skills, t-shaped-skills, stretch-assignment, optionality]
+  art:
+    kind: scene
+    h: 202
+    L: 6
+    hide: ["sideways"]
+    els:
+    - {p: text, x: 114, y: 18, label: "payments team", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 272, y: 18, label: "data team", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: box, x: 62, y: 27, w: 104, h: 32, fill: white, stroke: line}
+    - {p: box, x: 62, y: 65, w: 104, h: 64, fill: white, stroke: line}
+    - {p: box, x: 62, y: 135, w: 104, h: 32, fill: white, stroke: line}
+    - {p: box, x: 220, y: 27, w: 104, h: 32, fill: white, stroke: line}
+    - {p: box, x: 220, y: 65, w: 104, h: 64, fill: accent, stroke: accent}
+    - {p: box, x: 220, y: 135, w: 104, h: 32, fill: white, stroke: line}
+    - {p: text, x: 12, y: 47, label: "level 5", size: 10.5}
+    - {p: text, x: 12, y: 101, label: "level 4", tone: accent, size: 10.5, weight: 700}
+    - {p: text, x: 12, y: 155, label: "level 3", size: 10.5}
+    # a grey figure stays in both places, so where you were and where you go are always there
+    - {p: person, x: 114, y: 82, tone: line}
+    - {p: person, x: 272, y: 82, tone: line}
+    - {p: arrow, x: 172, y: 122, x2: 214, y2: 122, tone: accent}
+    - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 158, 0], [100, 158, 0]]}, els: [{p: person, x: 114, y: 82, tone: ink}, {p: text, x: 128, y: 101, label: "you", tone: ink, size: 11, weight: 700}]}
+    - {p: text, x: 193, y: 189, label: "same level, new things to learn", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: player-coach
+  term: player-coach (tech lead manager)
+  def: Someone who manages a team and still does a real share of its hands-on work.
+  scenario: They hold one-on-ones with four engineers in the morning and ship a feature of their own in the afternoon. When a deadline and a hard conversation collide, one of them has to wait.
+  long: One person both runs the team and writes code for it, which can work in a small team but splits their attention.
+  prompt: '"I''m a player-coach with five reports. Go through my calendar and my open tickets, and suggest which coding work to hand over so I''m not blocking anyone."'
+  contrast: "<b>vs tech lead:</b> a tech lead guides the technical work, usually without managing the people. Titles vary between companies."
+  related: [ic-vs-management-track, span-of-control, makers-schedule, context-switching]
+  source: Will Larson's essay on tech lead managers describes the risks of the split role
+  art:
+    kind: scene
+    h: 184
+    hide: ["player", "coach"]
+    els:
+    - {p: ring, x: 122, y: 76, r: 66, tone: ink}
+    - {p: ring, x: 218, y: 76, r: 66, tone: ink}
+    - {p: person, x: 170, y: 58, tone: accent}
+    - {p: path, d: "M76 54 L112 54 M86 68 L134 68 M86 82 L122 82 M76 96 L104 96", tone: accent, sw: 5}
+    - {p: person, x: 214, y: 58}
+    - {p: person, x: 238, y: 58}
+    - {p: person, x: 262, y: 58}
+    - {p: text, x: 104, y: 160, label: "writes the code", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 236, y: 160, label: "looks after the team", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 170, y: 176, label: "one person, two jobs", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: total-compensation
+  term: total compensation
+  def: Everything a job pays you in a year added together, including salary, bonus, shares and benefits.
+  scenario: One offer has a salary of 120 thousand and the other 100. Once the bonus and the yearly part of the shares are counted, the second one is worth more.
+  long: Don't compare only the salaries; add up the bonus, the shares per year and the benefits as well.
+  prompt: '"Compare the total compensation of these two offers per year. Keep guaranteed money apart from money that may never come."'
+  contrast: "<b>vs salary:</b> salary is the fixed part. Shares may turn out to be worth much less, and what is offered differs a lot by place and company."
+  related: [vesting, golden-handcuffs, expected-value, opportunity-cost]
+  art:
+    kind: scene
+    h: 184
+    els:
+    - {p: path, d: "M62 66 L122 66 L122 162 L62 162 Z", fill: muted, tone: ink}
+    - {p: path, d: "M62 58 L122 58 L122 66 L62 66 Z", fill: white, tone: ink}
+    - {p: text, x: 92, y: 118, label: "120k", tone: ink, size: 12, weight: 700, anchor: middle}
+    - {p: text, x: 92, y: 48, label: "130k a year", tone: ink, size: 13, weight: 800, anchor: middle}
+    - {p: path, d: "M196 82 L256 82 L256 162 L196 162 Z", fill: muted, tone: ink}
+    - {p: path, d: "M196 66 L256 66 L256 82 L196 82 Z", fill: white, tone: ink}
+    - {p: path, d: "M196 38 L256 38 L256 66 L196 66 Z", fill: accent, tone: accent}
+    - {p: text, x: 226, y: 126, label: "100k", tone: ink, size: 12, weight: 700, anchor: middle}
+    - {p: text, x: 226, y: 78, label: "20k", tone: ink, size: 11, weight: 700, anchor: middle}
+    - {p: text, x: 226, y: 56, label: "35k", tone: accent, size: 12, weight: 700, anchor: middle}
+    - {p: text, x: 226, y: 28, label: "155k a year", tone: accent, size: 13, weight: 800, anchor: middle}
+    - {p: text, x: 58, y: 118, label: "salary", size: 10.5, anchor: end}
+    - {p: text, x: 58, y: 66, label: "bonus 10k", size: 10.5, anchor: end}
+    - {p: text, x: 264, y: 126, label: "salary", size: 10.5}
+    - {p: text, x: 264, y: 78, label: "bonus", size: 10.5}
+    - {p: text, x: 264, y: 56, label: "shares", tone: accent, size: 10.5}
+    - {p: line, x: 20, y: 162, x2: 320, y2: 162, tone: line}
+    - {p: text, x: 92, y: 177, label: "offer A", tone: ink, size: 11, anchor: middle}
+    - {p: text, x: 226, y: 177, label: "offer B", tone: ink, size: 11, anchor: middle}
+
+- id: golden-handcuffs
+  term: golden handcuffs
+  def: Pay or benefits that you lose if you leave, which keep you in a job you might otherwise quit.
+  scenario: An engineer would love to join a smaller company, but a large block of shares becomes theirs in two years. Walking away now means giving it up, so they stay.
+  long: The money you'd give up by leaving is so large that you stay for that and not for the work.
+  prompt: '"Help me see past the golden handcuffs: what would I give up by leaving now, what would two more years cost me, and what would I tell a friend?"'
+  contrast: "<b>vs sunk cost fallacy:</b> sunk cost is what you've already spent. Here you'd lose money that is still to come."
+  related: [vesting, total-compensation, switching-cost, loss-aversion]
+  art:
+    kind: scene
+    h: 184
+    L: 5
+    hide: ["golden", "gold"]
+    els:
+    - {p: line, x: 14, y: 150, x2: 326, y2: 150, tone: ink, sw: 2.5}
+    - {p: path, d: "M20 105 A44 44 0 1 1 108 105 A44 44 0 1 1 20 105 Z", fill: amber, tone: amber, sw: 2.5}
+    - {p: text, x: 64, y: 101, label: "shares due", tone: ink, size: 11.5, weight: 700, anchor: middle}
+    - {p: text, x: 64, y: 116, label: "in 2 years", tone: ink, size: 11.5, weight: 700, anchor: middle}
+    # shine on the ball, then the eye the chain hangs from
+    - {p: path, d: "M33 86 A37 37 0 0 1 47 72.2", tone: amber, sw: 3}
+    - {p: path, d: "M54 69.6 L55.6 69.2", tone: amber, sw: 3}
+    - {p: ring, x: 118, y: 106, r: 5, tone: amber, sw: 2.4}
+    - {p: path, d: "M106 96 L110 96 Q114 96 114 100 L114 112 Q114 116 110 116 L106 116 Z", fill: amber, tone: amber, sw: 2.4}
+    - {p: path, d: "M118.7 108.9 A5.8 3.8 83 1 1 120.0 120.4 A5.8 3.8 83 1 1 118.7 108.9 Z M120.6 123.8 A5.8 3.8 68 1 1 124.9 134.5 A5.8 3.8 68 1 1 120.6 123.8 Z M126.7 137.4 A5.8 3.8 33 1 1 136.4 143.8 A5.8 3.8 33 1 1 126.7 137.4 Z M139.9 144.4 A5.8 3.8 4 1 1 151.4 145.3 A5.8 3.8 4 1 1 139.9 144.4 Z M154.2 145.0 A5.8 3.8 0 1 1 165.8 145.0 A5.8 3.8 0 1 1 154.2 145.0 Z M169.2 145.0 A5.8 3.8 0 1 1 180.8 145.0 A5.8 3.8 0 1 1 169.2 145.0 Z", tone: amber, sw: 2.2}
+    - {p: path, d: "M119.8 118.5 L121.4 125.7 M124.0 132.5 L128.4 138.5 M134.8 142.6 L141.9 144.6 M149.3 145.0 L156.7 145.0 M164.3 145.0 L171.7 145.0", tone: amber, sw: 3.6}
+    - {p: person, x: 190, y: 111, tone: ink}
+    - {p: path, d: "M182.8 141.4 L189 145", tone: amber, sw: 5.5}
+    - {p: path, d: "M258 150 L258 46 L318 46 L318 150", fill: white, tone: accent, sw: 2.5}
+    - {p: dot, x: 268, y: 100, r: 3, tone: accent}
+    - {p: text, x: 278, y: 36, label: "a job they'd prefer", tone: accent, size: 10.5, weight: 700, anchor: middle}
+    - {p: path, d: "M206 122 L250 122", tone: muted, dashed: true, head: true}
+    - {p: text, x: 146, y: 172, label: "leave now and you lose it", tone: ink, size: 11, anchor: middle}
+
+- id: behavioral-interview
+  term: behavioral interview
+  def: An interview that asks what you actually did in past situations, on the idea that past behavior is a better guide than good intentions.
+  scenario: 'Instead of "How would you handle an outage?", the interviewer says "Tell me about the last outage you worked on. What did you do first?"'
+  long: Ask for real things they did at work, with details, not for what they think they would do.
+  prompt: '"I have a behavioral interview on Friday. Ask me for real examples of conflict, failure and leading without authority, and push me when I get vague."'
+  contrast: "<b>vs structured interview:</b> structured means that everyone gets the same questions and scoring. A behavioral interview can be structured or not."
+  related: [star-method, structured-interview, work-sample-test, brag-document]
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: person, x: 32, y: 96, tone: ink}
+      - {p: person, x: 308, y: 96, tone: accent}
+      - {p: box, x: 14, y: 14, w: 196, h: 44, stroke: ink}
+      - {p: text, x: 112, y: 33, label: "\"Tell me about a time", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 112, y: 48, label: "a release went wrong.\"", tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M32 60 L32 80", tone: ink}
+      - {p: box, x: 80, y: 76, w: 196, h: 66, fill: accent, stroke: accent}
+      - {p: text, x: 178, y: 94, label: "LAST MARCH", tone: accent, size: 9, anchor: middle, weight: 800}
+      - {p: text, x: 178, y: 112, label: "I rolled it back in 5 minutes,", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 178, y: 129, label: "then I called support.", tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M278 109 L294 109", tone: accent}
+      - {p: text, x: 170, y: 168, label: "what you did, not what you would do", tone: accent, size: 11, anchor: middle, weight: 700}
+
+- id: work-sample-test
+  term: work sample test
+  def: A hiring test in which the candidate does a small piece of the real job, and everyone's result is scored the same way.
+  scenario: No riddles and no whiteboard. Each candidate gets the same small repo with a real bug, 90 minutes, and their usual tools.
+  long: Let them do a short, realistic piece of the job and judge that, instead of guessing from the conversation.
+  prompt: '"Turn this closed ticket into a 90-minute work sample test, with a scoring guide, and take out anything that needs inside knowledge."'
+  related: [behavioral-interview, structured-interview, interview-debrief]
+  source: "Sackett, Zhang, Berry and Lievens (2022) find that it predicts job performance fairly well, though less well than structured interviews"
+  art:
+    kind: scene
+    h: 190
+    els:
+      - {p: text, x: 14, y: 22, label: "the job", tone: muted, size: 11, weight: 700}
+      - {p: box, x: 14, y: 30, w: 58, h: 30, fill: muted, stroke: line, label: "review", size: 10}
+      - {p: box, x: 76, y: 30, w: 58, h: 30, fill: muted, stroke: line, label: "design", size: 10}
+      - {p: box, x: 138, y: 30, w: 64, h: 30, fill: accent, stroke: accent, label: "fix a bug", size: 10}
+      - {p: box, x: 206, y: 30, w: 58, h: 30, fill: muted, stroke: line, label: "deploy", size: 10}
+      - {p: box, x: 268, y: 30, w: 58, h: 30, fill: muted, stroke: line, label: "support", size: 10}
+      - {p: path, d: "M138 60 L84 84 M202 60 L256 84", tone: accent, sw: 1.5, dashed: true}
+      - {p: window, x: 84, y: 84, w: 172, h: 92}
+      - {p: bars, x: 98, y: 109, w: 80, h: 20, n: 2}
+      - {p: box, x: 92, y: 130, w: 92, h: 15, fill: red, stroke: red}
+      - {p: line, x: 100.5, y: 137.5, x2: 160, y2: 137.5, tone: red, sw: 5}
+      - {p: bars, x: 98, y: 151, w: 80, h: 20, n: 2}
+      - {p: check, x: 206, y: 118, r: 7, tone: green}
+      - {p: check, x: 206, y: 138, r: 7, tone: green}
+      - {p: cross, x: 206, y: 158, r: 7}
+      - {p: text, x: 218, y: 122, label: "test", tone: muted, size: 10}
+      - {p: text, x: 218, y: 142, label: "test", tone: muted, size: 10}
+      - {p: text, x: 218, y: 162, label: "test", tone: muted, size: 10}
+      - {p: person, x: 44, y: 116, tone: accent}
+      - {p: text, x: 298, y: 128, label: "90 min", tone: accent, size: 12, anchor: middle, weight: 700}
+
+- id: interview-debrief
+  term: interview debrief
+  def: The meeting after a set of interviews in which the interviewers compare their notes and reach a hiring decision.
+  scenario: Four people each spent an hour with the candidate. They hand in written scores first, then meet to go through the evidence and decide.
+  long: Get everyone who talked to them in one room, look at what each person saw, and make the call together.
+  prompt: '"Before the interview debrief, summarize the four scorecards: where we agree, where we differ, and which claims have no example behind them."'
+  related: [structured-interview, groupthink, affinity-bias, work-sample-test]
+  art:
+    kind: scene
+    h: 208
+    L: 8
+    els:
+      - {p: person, x: 50, y: 18}
+      - {p: person, x: 130, y: 18}
+      - {p: person, x: 210, y: 18}
+      - {p: person, x: 290, y: 18}
+      - p: group
+        step: 1
+        els:
+          - {p: box, x: 16, y: 64, w: 68, h: 40}
+          - {p: box, x: 96, y: 64, w: 68, h: 40}
+          - {p: box, x: 176, y: 64, w: 68, h: 40, fill: amber, stroke: amber}
+          - {p: box, x: 256, y: 64, w: 68, h: 40}
+          - {p: text, x: 50, y: 80, label: "coding", size: 10, anchor: middle}
+          - {p: text, x: 130, y: 80, label: "design", size: 10, anchor: middle}
+          - {p: text, x: 210, y: 80, label: "teamwork", size: 10, anchor: middle}
+          - {p: text, x: 290, y: 80, label: "debugging", size: 10, anchor: middle}
+          - {p: text, x: 50, y: 96, label: "4 of 5", tone: ink, size: 11, anchor: middle, weight: 700}
+          - {p: text, x: 130, y: 96, label: "4 of 5", tone: ink, size: 11, anchor: middle, weight: 700}
+          - {p: text, x: 210, y: 96, label: "2 of 5", tone: amber, size: 11, anchor: middle, weight: 700}
+          - {p: text, x: 290, y: 96, label: "5 of 5", tone: ink, size: 11, anchor: middle, weight: 700}
+      - p: group
+        step: 2
+        els:
+          - {p: path, d: "M50 106 L50 118 M130 106 L130 118 M210 106 L210 118 M290 106 L290 118", tone: accent}
+          - {p: box, x: 16, y: 118, w: 308, h: 30, fill: accent, stroke: accent, label: "\"Why a 2? What did you see?\"", size: 11}
+      - p: group
+        step: 3
+        els:
+          - {p: arrow, x: 170, y: 150, x2: 170, y2: 168, tone: green}
+          - {p: box, x: 104, y: 170, w: 132, h: 28, fill: green, stroke: green, label: "one decision", size: 11}
+
+- id: culture-fit-vs-culture-add
+  term: culture fit vs culture add
+  def: Culture fit asks whether a candidate is like the team; culture add asks what they bring that the team lacks, while sharing its values.
+  scenario: 'One interviewer writes "I''d enjoy a coffee with them." Another writes "Nobody here has run a support desk. They have, for six years."'
+  long: Don't hire someone because they're just like us; ask what they would bring that we don't have yet.
+  prompt: '"Rewrite our interview scorecard from culture fit to culture add: name the values we need shared, and ask what each person would bring."'
+  choose: '<b>Culture add</b> when you ask what someone brings that the team lacks. <b>Culture fit</b> only when you write down which values you mean, because it easily turns into "like us".'
+  contrast: "<b>Culture fit</b> used loosely often means 'someone like me', which is affinity bias."
+  related: [affinity-bias, structured-interview, interview-debrief, groupthink]
+  source: "On fit as similarity to the interviewer: Lauren Rivera, Hiring as Cultural Matching (2012)"
+  art:
+    kind: scene
+    h: 186
+    hide: ["culture fit", "culture add"]
+    els:
+      - {p: line, x: 170, y: 14, x2: 170, y2: 172, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 24, label: "culture fit", tone: muted, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 24, label: "culture add", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: path, d: "M88 92 L88 46 A46 46 0 0 1 134 92 Z M88 92 L88 138 A46 46 0 0 1 42 92 Z M88 92 L42 92 A46 46 0 0 1 88 46 Z", fill: muted, tone: ink}
+      - {p: path, d: "M88 92 L134 92 A46 46 0 0 1 88 138 Z", tone: red, dashed: true}
+      - {p: path, d: "M76 80 L30 80 A46 46 0 0 1 76 34 Z", tone: accent, fill: accent, sw: 2.5}
+      - {p: text, x: 107, y: 113, label: "gap", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 38, y: 46, label: "new", tone: accent, size: 11, anchor: end, weight: 700}
+      - {p: path, d: "M252 92 L252 46 A46 46 0 0 1 298 92 Z M252 92 L252 138 A46 46 0 0 1 206 92 Z M252 92 L206 92 A46 46 0 0 1 252 46 Z", fill: muted, tone: ink}
+      - {p: path, d: "M252 92 L298 92 A46 46 0 0 1 252 138 Z", tone: accent, fill: accent, sw: 2.5}
+      - {p: text, x: 290, y: 136, label: "new", tone: accent, size: 11, weight: 700}
+      - {p: person, x: 107, y: 65, s: 0.55, tone: ink}
+      - {p: person, x: 69, y: 103, s: 0.55, tone: ink}
+      - {p: person, x: 58, y: 53, s: 0.55, tone: accent}
+      - {p: person, x: 271, y: 65, s: 0.55, tone: ink}
+      - {p: person, x: 233, y: 65, s: 0.55, tone: ink}
+      - {p: person, x: 233, y: 103, s: 0.55, tone: ink}
+      - {p: person, x: 271, y: 103, s: 0.55, tone: accent}
+      - {p: text, x: 85, y: 166, label: "more of what we have", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 255, y: 166, label: "brings what we lack", tone: accent, size: 11, anchor: middle}
+
+- id: sponsor-vs-mentor
+  term: sponsor vs mentor
+  def: A mentor gives you advice; a sponsor uses their own standing to get you opportunities when you're not in the room.
+  scenario: One senior colleague helps her practise the talk. Another says in a closed meeting, "Give the project to Mei."
+  long: One kind of person helps you improve, and the other puts your name forward; know which you have and which you need.
+  prompt: '"I have mentors but no sponsor. Help me work out who could speak up for me, and what they''d need to have seen of my work."'
+  choose: 'A <b>mentor</b> when you want advice on how to do something. A <b>sponsor</b> when you are ready and need someone to put your name forward.'
+  contrast: "<b>Mentor:</b> talks with you. <b>Sponsor:</b> talks about you, to people who decide."
+  related: [stretch-assignment, managing-up, glue-work]
+  art:
+    kind: split
+    title_tones: [ink, accent]
+    panels:
+      - kind: scene
+        title: "mentor: talks with you"
+        h: 200
+        L: 4
+        els:
+          - {p: person, x: 80, y: 110}
+          - {p: person, x: 250, y: 110, tone: accent}
+          - {p: box, x: 40, y: 30, w: 200, h: 50, label: "\"try this\"", size: 24}
+          - {p: path, d: "M106 128 L222 128", tone: ink, sw: 4, head: true, dot: true}
+      - kind: scene
+        title: "sponsor: talks about you"
+        h: 200
+        L: 4
+        els:
+          - {p: box, x: 16, y: 14, w: 214, h: 172, fill: white}
+          - {p: person, x: 60, y: 110, tone: accent}
+          - {p: person, x: 130, y: 110}
+          - {p: person, x: 180, y: 110}
+          - {p: box, x: 28, y: 30, w: 190, h: 50, fill: accent, stroke: accent, label: "\"pick Mei\"", size: 24}
+          - {p: person, x: 286, y: 110, tone: muted}
+          - {p: text, x: 286, y: 178, label: "Mei", tone: muted, size: 20, anchor: middle}
+
+- id: t-shaped-skills
+  term: T-shaped skills
+  def: Being deep in one field and knowing enough about the neighboring ones to work well with the people in them.
+  scenario: She's a backend engineer first. She can also read a design file, follow a budget meeting and ask the data team the right question.
+  long: Be an expert in one thing, and learn enough of the fields around it to talk with those people.
+  prompt: '"I know backend well. Suggest what to learn about design, data and finance for more T-shaped skills, just enough to work with those teams."'
+  contrast: "<b>vs generalist:</b> a generalist knows a bit of everything. Here there is one deep specialty holding it up."
+  related: [bus-factor, stretch-assignment, comparative-advantage]
+  art:
+    kind: scene
+    h: 186
+    L: 6
+    els:
+      - {p: text, x: 14, y: 18, label: "how much you know", tone: muted, size: 11}
+      - {p: path, side: answer, d: "M6 46 L334 46 L334 106 L324 106 C322 94 318 90 306 90 L203 90 L203 178 L137 178 L137 90 L34 90 C22 90 18 94 16 106 L6 106 Z", fill: amber, tone: amber, sw: 1.5}
+      - {p: line, x: 6, y: 46, x2: 334, y2: 46, tone: ink, sw: 2.5}
+      - {p: path, d: "M20 48 H68 V82 H20 Z", fill: accent, tone: accent}
+      - {p: text, x: 44, y: 38, label: "design", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: path, d: "M83 48 H131 V82 H83 Z", fill: accent, tone: accent}
+      - {p: text, x: 107, y: 38, label: "data", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: path, d: "M146 48 H194 V160 H146 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: text, x: 170, y: 38, label: "backend", tone: ink, size: 11, weight: 800, anchor: middle}
+      - {p: path, d: "M209 48 H257 V82 H209 Z", fill: accent, tone: accent}
+      - {p: text, x: 233, y: 38, label: "finance", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: path, d: "M272 48 H320 V82 H272 Z", fill: accent, tone: accent}
+      - {p: text, x: 296, y: 38, label: "sales", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: path, d: "M170 62 L170 146", tone: accent, sw: 4, head: true, anim: {preset: pulse}}
+      - {p: text, x: 212, y: 142, label: "deep in one", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 128, y: 142, label: "enough to talk", tone: muted, size: 11, anchor: end}
+
+- id: pi-shaped-skills
+  term: pi-shaped skills
+  def: Being deep in two fields, joined by a working knowledge of the ones around them, like the two legs of the letter π.
+  scenario: 'One teammate can both design the database and run the user interviews, each at expert level. When the two disagree, nobody has to translate.'
+  long: Become an expert in a second field, not just one, and know enough of the rest to connect them.
+  prompt: '"I''m strong in backend. Suggest a second deep skill that would make me pi-shaped, and what I could build with the two together."'
+  contrast: "<b>vs T-shaped skills:</b> T-shaped means one deep field under the broad bar. This means two."
+  related: [t-shaped-skills, comparative-advantage, stretch-assignment]
+  art:
+    kind: scene
+    h: 186
+    L: 6
+    els:
+      - {p: text, x: 14, y: 18, label: "how much you know", tone: muted, size: 11}
+      - {p: path, side: answer, d: "M4 102 C4 72 5 46 20 46 L334 46 L334 86 L266 86 L266 148 C266 164 276 166 288 158 L294 170 C272 190 200 190 200 148 L200 86 L140 86 L140 178 L74 178 L74 86 L52 86 C34 86 22 90 16 102 Z", fill: amber, tone: amber, sw: 1.5}
+      - {p: line, x: 18, y: 46, x2: 334, y2: 46, tone: ink, sw: 2.5}
+      - {p: text, x: 44, y: 38, label: "finance", tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M20 48 H68 V76 H20 Z", fill: accent, tone: accent}
+      - {p: text, x: 107, y: 38, label: "backend", tone: ink, size: 11, weight: 800, anchor: middle}
+      - {p: path, d: "M83 48 H131 V162 H83 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: text, x: 170, y: 38, label: "data", tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M146 48 H194 V76 H146 Z", fill: accent, tone: accent}
+      - {p: text, x: 233, y: 38, label: "design", tone: ink, size: 11, weight: 800, anchor: middle}
+      - {p: path, d: "M209 48 H257 V162 H209 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: text, x: 296, y: 38, label: "sales", tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M272 48 H320 V76 H272 Z", fill: accent, tone: accent}
+      - {p: path, d: "M107 62 L107 146", tone: accent, sw: 3, head: true, dot: true, dot_r: 6}
+      - {p: path, d: "M233 62 L233 146", tone: accent, sw: 3, head: true, dot: true, dot_r: 6}
+      - {p: text, x: 170, y: 126, label: "deep in", tone: accent, size: 12, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 142, label: "two", tone: accent, size: 12, anchor: middle, weight: 700}

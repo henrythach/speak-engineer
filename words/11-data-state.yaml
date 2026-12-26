@@ -241,7 +241,7 @@ words:
 
 - id: cqrs
   term: CQRS
-  def: Using separate models for writing data (commands) and for reading it (queries).
+  def: Using separate models for writing data (commands) and for reading it (queries). Short for command query responsibility segregation.
   scenario: Orders are written to a strict, normalized store with all the rules. The order history screen reads from a separate flattened copy that is fast to query.
   long: Have one path and data shape for making changes and a different, read-optimized one for displaying data, and keep the read side updated from the write side.
   prompt: '"Split this into CQRS: commands go to the order store, the history page reads from a read model."'
@@ -491,7 +491,7 @@ words:
   def: Insert a record if it doesn't exist yet, or update it if it does, in one operation.
   scenario: A nightly import receives 5,000 products. New ones should be added and existing ones updated, without first checking each one.
   long: For each record, if one with this key is already there, update it; if not, create it, and do it as one step.
-  prompt: '"Upsert products by SKU during the import instead of select-then-insert."'
+  prompt: '"Upsert products by stock-keeping unit (SKU) during the import instead of select-then-insert."'
   related: [natural-key, surrogate-key]
   art:
     kind: flow
@@ -507,7 +507,7 @@ words:
 
 - id: natural-key
   term: natural key
-  def: An identifier that comes from the data itself, like an email address or an ISBN.
+  def: An identifier that comes from the data itself, like an email address or an ISBN (International Standard Book Number).
   scenario: The books table uses the ISBN as its key, since every book already has one and it's unique.
   long: Use a value that already identifies the thing in the real world as its id, instead of making up a new number.
   prompt: '"Use the ISBN as a natural key for de-duplication, but keep a surrogate id as the primary key."'
@@ -693,3 +693,197 @@ words:
       - {from: e, to: t, dots: 1}
       - {from: t, to: l, dots: 1}
       - {from: l, to: w, dots: 1}
+
+- id: time-zone-vs-utc-offset
+  term: time zone vs UTC offset
+  def: A UTC offset is just how far a clock is from UTC at one moment, like −05:00; a time zone is a place's full set of rules, like America/New_York, including when its offset changes. UTC is Coordinated Universal Time, the world's reference clock.
+  scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When the clocks change in March, it shows up at 10:00 for everyone in New York.
+  long: Don't only save how many hours the user is from UTC today; save which region's clock rules they follow, because that number changes when daylight saving starts.
+  prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the clocks change."'
+  choose: '<b>Time zone</b> for things that will happen at a local time, such as a meeting next May. <b>UTC offset</b> is enough for a moment that already happened.'
+  contrast: "Many time zones can share one UTC offset today and still change their clocks on different dates."
+  related: [locale-aware-formatting, clock-skew, derived-data]
+  alt: One year of a weekly meeting in New York. Saved with a time zone it stays at 9:00. Saved with a fixed offset it shows 10:00 from March to November
+  art:
+    kind: scene
+    h: 202
+    hide: ["time zone", "UTC offset"]
+    els:
+      - {p: text, x: 20, y: 22, label: "time zone:", tone: accent, size: 12, weight: 800}
+      - {p: text, x: 88, y: 22, label: America/New_York, tone: ink, size: 11.5}
+      - {p: box, x: 20, y: 32, w: 55, h: 42, fill: white, stroke: ink}
+      - {p: box, x: 75, y: 32, w: 195, h: 42, fill: accent, stroke: accent}
+      - {p: box, x: 270, y: 32, w: 50, h: 42, fill: white, stroke: ink}
+      - {p: text, x: 47.5, y: 51, label: "9:00", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 47.5, y: 66, label: "−05:00", size: 9.5, anchor: middle}
+      - {p: text, x: 172.5, y: 51, label: "9:00", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 172.5, y: 66, label: "−04:00", size: 9.5, anchor: middle}
+      - {p: text, x: 295, y: 51, label: "9:00", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 295, y: 66, label: "−05:00", size: 9.5, anchor: middle}
+      - {p: line, x: 75, y: 80, x2: 75, y2: 122, tone: muted, dashed: true, sw: 1.5}
+      - {p: line, x: 270, y: 80, x2: 270, y2: 122, tone: muted, dashed: true, sw: 1.5}
+      - {p: text, x: 172.5, y: 91, label: clocks change in March and Nov, size: 9.5, anchor: middle}
+      - {p: text, x: 82, y: 118, label: "UTC offset:", tone: accent, size: 12, weight: 800}
+      - {p: text, x: 156, y: 118, label: "always −05:00", tone: ink, size: 11.5}
+      - {p: box, x: 20, y: 128, w: 55, h: 42, fill: white, stroke: ink}
+      - {p: box, x: 75, y: 128, w: 195, h: 42, fill: red, stroke: red}
+      - {p: box, x: 270, y: 128, w: 50, h: 42, fill: white, stroke: ink}
+      - {p: text, x: 47.5, y: 153, label: "9:00", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 172.5, y: 153, label: "10:00, an hour late", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 295, y: 153, label: "9:00", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 20, y: 190, label: January, size: 10}
+      - {p: text, x: 172.5, y: 190, label: "a 9:00 meeting, over one year", tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 320, y: 190, label: December, size: 10, anchor: end}
+
+- id: floating-point-error
+  term: floating-point error
+  def: The tiny difference between a number and the closest value the computer can store, because decimals like 0.1 have no exact binary form.
+  scenario: Adding 0.1 and 0.2 gives 0.30000000000000004, so the check "total equals 0.3" fails even though the math looks right.
+  long: Computers keep decimals as rounded binary fractions, so tiny bits of rounding creep in and add up; don't compare them for exact equality or use them for money.
+  prompt: '"The totals are off by a cent, which looks like floating-point error. Store amounts as whole cents, and compare other decimals within a small tolerance."'
+  story:
+    kind: fact
+    text: 'In 1991, a Patriot battery had been running for about 100 hours. Its clock counted tenths of a second, and the software multiplied by 0.1, which binary cannot store exactly. The time was off by about 0.34 seconds. It missed an incoming Scud missile, and 28 soldiers died.'
+    source: 'Douglas N. Arnold, The Patriot Missile Failure'
+    url: https://www-users.cse.umn.edu/~arnold/disasters/patriot.html
+  related: [integer-overflow, edge-case, boundary-value, serialization]
+  source: David Goldberg, What Every Computer Scientist Should Know About Floating-Point Arithmetic (1991)
+  alt: A strongly zoomed number line. 0.3 is stored on one mark and the sum of 0.1 and 0.2 lands on the next one, with nothing in between
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: box, x: 20, y: 14, w: 300, h: 42, fill: white, stroke: line}
+      - {p: text, x: 34, y: 41, label: "0.1 + 0.2 =", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 121, y: 41, label: "0.3", tone: ink, size: 15, weight: 700}
+      - {p: text, x: 145.5, y: 41, label: "0000000000000004", tone: red, size: 15, weight: 700}
+      - {p: text, x: 20, y: 80, label: "zoomed in, all the way:", size: 10.5}
+      - {p: line, x: 20, y: 128, x2: 320, y2: 128, tone: ink}
+      - {p: line, x: 90, y: 114, x2: 90, y2: 142, tone: accent, sw: 4}
+      - {p: line, x: 250, y: 114, x2: 250, y2: 142, tone: red, sw: 4}
+      - {p: text, x: 90, y: 105, label: "0.3 is stored here", tone: accent, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 250, y: 105, label: "the sum lands here", tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: arrow, x: 150, y: 156, x2: 98, y2: 156, tone: muted}
+      - {p: arrow, x: 190, y: 156, x2: 242, y2: 156, tone: muted}
+      - {p: text, x: 170, y: 182, label: no number in between can be stored, tone: ink, size: 11, anchor: middle}
+
+- id: uuid
+  term: UUID
+  def: A 128-bit ID that any machine can make on its own, with so little chance of a clash that nobody has to hand out the numbers. Short for universally unique identifier.
+  scenario: The phone app creates notes while offline. Each note gets a long random ID right there, and nothing clashes when all the devices sync later.
+  long: Give each record a long, practically unique ID made on the spot, so we don't have to ask the database for the next number.
+  prompt: '"Use a UUID as the primary key, version 7 so new rows sort by time, and create it on the client so offline items can sync."'
+  contrast: "Version 4 is almost entirely random. Version 7 starts with the time, so IDs sort by creation. A UUID is an ID, not a password: don't use it to protect anything."
+  related: [surrogate-key, hash-collision, idempotency-key, database-index]
+  source: RFC 9562, Universally Unique IDentifiers (2024)
+  alt: A phone, a laptop and a server each make their own ID without asking anyone, and the three IDs land in one table without a clash
+  art:
+    kind: scene
+    h: 206
+    L: 3
+    els:
+      - {p: box, x: 46, y: 28, w: 34, h: 54, fill: white, stroke: ink}
+      - {p: line, x: 58, y: 75, x2: 68, y2: 75, tone: ink}
+      - {p: window, x: 134, y: 34, w: 72, h: 42}
+      - {p: line, x: 126, y: 81, x2: 214, y2: 81, tone: ink, sw: 4}
+      - {p: server, x: 254, y: 30, w: 46, h: 52}
+      - {p: text, x: 170, y: 18, label: "each makes its own, asking nobody", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 63, y: 90, x2: 63, y2: 110, tone: accent}
+      - {p: arrow, x: 170, y: 90, x2: 170, y2: 110, tone: accent}
+      - {p: arrow, x: 277, y: 90, x2: 277, y2: 110, tone: accent}
+      - {p: box, x: 20, y: 116, w: 300, h: 72, fill: white, stroke: ink}
+      - {p: line, x: 20, y: 140, x2: 320, y2: 140, tone: line, sw: 1.5}
+      - {p: line, x: 20, y: 164, x2: 320, y2: 164, tone: line, sw: 1.5}
+      - {p: text, x: 170, y: 132, label: "5726dfc2-b5bb-4042-9814-c30b70b2f320", tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 156, label: "ee06c0be-ff25-448b-8f31-05b29d2d5c0a", tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 180, label: "b1256f99-63d1-4c3b-9f97-a02507724814", tone: accent, size: 11.5, anchor: middle}
+
+- id: unicode-and-utf-8
+  term: Unicode and UTF-8
+  def: Unicode gives every character in the world's writing systems a number; UTF-8 is the most common way to turn those numbers into bytes, using one to four bytes each. UTF-8 is short for Unicode Transformation Format, 8-bit.
+  scenario: The name "Zoé" is stored correctly, but one service shows "ZoÃ©". The bytes for é are fine; that service read them with the wrong rules.
+  long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
+  prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'
+  contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16 and UTF-32 are different ways to store those numbers as bytes."
+  story:
+    kind: origin
+    text: 'According to Rob Pike, UTF-8 was designed "on a placemat in a New Jersey diner one night in September or so 1992", by Ken Thompson as Pike watched. By that Friday, their Plan 9 operating system was running on it.'
+    source: 'Rob Pike, UTF-8 history, email, 2003'
+    url: https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt
+  related: [serialization, character-escaping, internationalization, string-externalization]
+  alt: "Four characters with their number and their bytes: A takes one byte, é two, the euro sign three and a smiley four"
+  art:
+    kind: scene
+    h: 218
+    hide: ["Unicode", "UTF-8"]
+    els:
+      - {p: text, x: 36, y: 34, label: character, size: 10, anchor: middle}
+      - {p: text, x: 116, y: 20, label: Unicode, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 116, y: 34, label: its number, size: 10, anchor: middle}
+      - {p: text, x: 176, y: 20, label: UTF-8, tone: accent, size: 13, weight: 800}
+      - {p: text, x: 176, y: 34, label: its bytes, size: 10}
+      - {p: text, x: 36, y: 67, label: A, tone: ink, size: 20, anchor: middle}
+      - {p: text, x: 36, y: 109, label: é, tone: ink, size: 20, anchor: middle}
+      - {p: text, x: 36, y: 151, label: €, tone: ink, size: 20, anchor: middle}
+      - {p: ring, x: 36, y: 186, r: 11, tone: ink}
+      - {p: dot, x: 32, y: 183, r: 1.7, tone: ink}
+      - {p: dot, x: 40, y: 183, r: 1.7, tone: ink}
+      - {p: path, d: "M31 189 Q36 195 41 189", tone: ink}
+      - {p: chip, x: 80, y: 47, w: 72, h: 26, fill: white, stroke: line, label: U+0041}
+      - {p: chip, x: 80, y: 89, w: 72, h: 26, fill: white, stroke: line, label: U+00E9}
+      - {p: chip, x: 80, y: 131, w: 72, h: 26, fill: white, stroke: line, label: U+20AC}
+      - {p: chip, x: 80, y: 173, w: 72, h: 26, fill: white, stroke: line, label: U+1F600}
+      - {p: box, x: 176, y: 45, w: 32, h: 30, fill: accent, stroke: accent, label: "41"}
+      - {p: box, x: 176, y: 87, w: 32, h: 30, fill: accent, stroke: accent, label: C3}
+      - {p: box, x: 212, y: 87, w: 32, h: 30, fill: accent, stroke: accent, label: A9}
+      - {p: box, x: 176, y: 129, w: 32, h: 30, fill: accent, stroke: accent, label: E2}
+      - {p: box, x: 212, y: 129, w: 32, h: 30, fill: accent, stroke: accent, label: "82"}
+      - {p: box, x: 248, y: 129, w: 32, h: 30, fill: accent, stroke: accent, label: AC}
+      - {p: box, x: 176, y: 171, w: 32, h: 30, fill: accent, stroke: accent, label: F0}
+      - {p: box, x: 212, y: 171, w: 32, h: 30, fill: accent, stroke: accent, label: 9F}
+      - {p: box, x: 248, y: 171, w: 32, h: 30, fill: accent, stroke: accent, label: "98"}
+      - {p: box, x: 284, y: 171, w: 32, h: 30, fill: accent, stroke: accent, label: "80"}
+
+- id: integer-overflow
+  term: integer overflow
+  def: What happens when a whole number grows past the largest value its storage can hold, so it often wraps around to a wrong, much smaller or negative number.
+  scenario: A view counter is stored in 32 bits. After 2,147,483,647 views, the next one turns it into −2,147,483,648.
+  long: The number got too big for the space we gave it, so instead of going up by one it jumped back to the bottom of the range.
+  prompt: '"The orders id is a 32-bit integer and passed 1.9 billion. Migrate it to 64 bits before it hits integer overflow."'
+  contrast: "<b>vs floating-point error:</b> overflow is a number that doesn't fit and comes out badly wrong. Floating-point error is a tiny rounding difference."
+  story:
+    kind: fact
+    text: 'In 1996, a new Ariane 5 rocket exploded about 40 seconds into its flight sequence. A number too big for a 16-bit integer had shut down both guidance units. The failing code served no purpose after lift-off: it was a leftover from Ariane 4.'
+    source: 'Ariane 5 Flight 501 Inquiry Board, report, 1996'
+    url: https://www-users.cse.umn.edu/~arnold/disasters/ariane5rep.html
+  related: [floating-point-error, boundary-value, edge-case, input-validation]
+  alt: Eight boxes all filled with ones hold 255. Adding one more needs a ninth box that isn't there, so the eight boxes read 0
+  art:
+    kind: scene
+    h: 200
+    L: 5
+    els:
+      - {p: text, x: 60, y: 24, label: 8 places for bits, size: 10.5}
+      - {p: box, x: 60, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 87, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 114, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 141, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 168, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 195, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 222, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: box, x: 249, y: 32, w: 24, h: 34, fill: white, stroke: ink, label: "1", size: 14}
+      - {p: text, x: 284, y: 56, label: "= 255", tone: ink, size: 15, weight: 700}
+      - {p: arrow, x: 261, y: 74, x2: 261, y2: 104, tone: accent, dot: true}
+      - {p: text, x: 274, y: 94, label: "+ 1", tone: accent, size: 14, weight: 800}
+      - {p: box, x: 26, y: 112, w: 24, h: 34, fill: red, stroke: red, label: "1", size: 14, dashed: true}
+      - {p: box, x: 60, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 87, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 114, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 141, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 168, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 195, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 222, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: box, x: 249, y: 112, w: 24, h: 34, fill: white, stroke: ink, label: "0", size: 14}
+      - {p: text, x: 284, y: 136, label: "= 0", tone: red, size: 15, weight: 700}
+      - {p: text, x: 20, y: 168, label: "no 9th place, so this 1 is lost", tone: red, size: 11}
+      - {p: text, x: 20, y: 185, label: "256 should follow 255, but the counter reads 0", size: 10.5}

@@ -95,23 +95,6 @@ words:
       - {p: text, x: 178, y: 100, label: ": go to Settings", tone: ink, size: 13}
       - {p: box, x: 20, y: 81, w: 154, h: 28, fill: none, stroke: accent, anim: {preset: pulse}}
 
-- id: inverted-pyramid
-  term: inverted pyramid
-  def: Lead with the conclusion, then add supporting details in decreasing importance.
-  scenario: The incident update starts "Payments are working again", then explains the cause, then the timeline.
-  long: Say the most important thing first, then the details, so someone who stops reading early still gets the point.
-  prompt: '"Write the status update as an inverted pyramid: impact first."'
-  related: [front-loading, plain-language]
-  art:
-    kind: scene
-    h: 170
-    L: 3
-    els:
-      - {p: path, d: "M60 20 L280 20 L170 160 Z", fill: accent, tone: accent}
-      - {p: text, x: 170, y: 48, label: Conclusion, tone: ink, size: 14, weight: 800, anchor: middle}
-      - {p: text, x: 170, y: 82, label: Key details, tone: ink, anchor: middle}
-      - {p: text, x: 170, y: 112, label: Background, tone: muted, anchor: middle, size: 10}
-
 - id: active-voice
   term: active voice
   def: Sentences where the subject does the action, which are usually clearer and shorter.
@@ -167,6 +150,11 @@ words:
   long: Capitalize UI text the way you would a sentence, not every word.
   prompt: '"Convert all buttons and headings to sentence case."'
   contrast: "<b>vs title case:</b> title case capitalizes most words (Create New Project). Sentence case only the first (Create new project)."
+  story:
+    kind: origin
+    text: 'Why "case"? Printers used to store their letters in cases. Capitals generally sat in the upper case, and the small letters, which were needed more often, in the lower one.'
+    source: '99% Invisible, Fit to Print, 2017'
+    url: https://99percentinvisible.org/article/fit-print-split-level-storage-explains-upper-case-lower-case-letters/
   related: [consistent-terminology, microcopy]
   art:
     kind: scene
@@ -256,22 +244,6 @@ words:
       - {p: field, x: 198, y: 40, w: 130, h: 34, label: "555 0134"}
       - {p: text, x: 263, y: 100, label: "which field was this?", tone: red, anchor: middle}
 
-- id: tooltip
-  term: tooltip
-  def: A small label that appears on hover or focus to explain a control.
-  scenario: Hovering the unlabeled "↻" icon shows "Refresh data", so you know what it does before clicking.
-  long: A little pop-up hint that names or explains something when you point at it; never put essential information only there.
-  prompt: '"Add tooltips to the icon-only toolbar buttons, and show them on keyboard focus too."'
-  related: [accessible-name, discoverability]
-  art:
-    kind: scene
-    h: 150
-    L: 3
-    els:
-      - {p: box, x: 150, y: 80, w: 40, h: 36, fill: white, stroke: ink, label: "↻", size: 18}
-      - {p: cursor, x: 176, y: 102}
-      - {p: toast, x: 120, y: 34, w: 100, h: 28, label: Refresh data}
-
 - id: truncation
   term: truncation
   def: Cutting off text that's too long to fit, usually with an ellipsis.
@@ -293,7 +265,7 @@ words:
   def: Choosing the right word form for a count, which differs by language.
   scenario: The app showed "1 files". Using plural rules, it now says "1 file" and "3 files"; in Polish it needs three different forms.
   long: Change the wording based on the number, and use proper plural rules per language instead of just adding an "s".
-  prompt: '"Use ICU plural rules for the item count."'
+  prompt: '"Use ICU (International Components for Unicode) plural rules for the item count."'
   related: [localization, internationalization]
   art:
     kind: scene
@@ -503,26 +475,61 @@ words:
         title_tone: accent
         lines: [{w: 0.5}, {w: 0.5, i: 1, tone: accent, label: "t(save)"}, {w: 0.4}]
 
-- id: widows-and-orphans
-  term: widows and orphans
-  def: A single word or short line left alone at the end of a paragraph or at the top of a column.
-  scenario: A card headline wraps with one lonely word on the second line. Balancing the lines makes it two even lines.
-  long: Avoid leaving one stray word dangling on its own line; rebalance the line breaks so it reads neatly.
-  prompt: '"Use text-wrap: balance on headings to avoid orphans."'
-  related: [line-length, visual-hierarchy]
+- id: nominalization
+  term: nominalization
+  def: Turning a verb or an adjective into a noun, such as "decide" into "decision", which often makes a sentence longer and hides who does what.
+  scenario: 'The runbook says "Perform a validation of the backup prior to the initiation of the restore." You change it to "Validate the backup before you start the restore."'
+  long: Those heavy nouns that are really verbs in disguise; use the verb instead.
+  prompt: '"Remove the nominalizations from this doc: ''make a decision'' becomes ''decide'', ''perform an analysis of'' becomes ''analyze''."'
+  contrast: "They are useful when the action itself is the topic, as in \"the migration took an hour\"."
+  source: 'Helen Sword calls them "zombie nouns" (The New York Times, 2012).'
+  related: [active-voice, plain-language, jargon, verb-first-labels]
+  alt: "Three verbs next to their long noun versions: validate and perform a validation, decide and make a decision, explain and give an explanation."
   art:
-    kind: split
-    title_tones: [red, accent]
-    panels:
-      - kind: scene
-        title: orphan
-        h: 140
-        els:
-          - {p: text, x: 30, y: 60, label: "Ship faster with fewer", tone: ink, size: 22, weight: 800}
-          - {p: text, x: 30, y: 94, label: "bugs", tone: red, size: 22, weight: 800}
-      - kind: scene
-        title: balanced
-        h: 140
-        els:
-          - {p: text, x: 30, y: 60, label: "Ship faster with", tone: ink, size: 22, weight: 800}
-          - {p: text, x: 30, y: 94, label: "fewer bugs", tone: accent, size: 22, weight: 800}
+    kind: scene
+    h: 178
+    els:
+      - {p: text, x: 24, y: 26, label: "the verb", tone: muted, size: 11}
+      - {p: text, x: 142, y: 26, label: "the same verb, turned into a noun", tone: muted, size: 11}
+      - {p: line, x: 24, y: 36, x2: 322, y2: 36, tone: line, sw: 1.5}
+      - {p: text, x: 24, y: 67, label: "validate", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 62, x2: 130, y2: 62, tone: muted}
+      - {p: text, x: 142, y: 67, label: "perform a", tone: muted, size: 15}
+      - {p: text, x: 225, y: 67, label: "validation", tone: red, size: 16, weight: 800}
+      - {p: text, x: 24, y: 111, label: "decide", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 106, x2: 130, y2: 106, tone: muted}
+      - {p: text, x: 142, y: 111, label: "make a", tone: muted, size: 15}
+      - {p: text, x: 225, y: 111, label: "decision", tone: red, size: 16, weight: 800}
+      - {p: text, x: 24, y: 155, label: "explain", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 150, x2: 130, y2: 150, tone: muted}
+      - {p: text, x: 142, y: 155, label: "give an", tone: muted, size: 15}
+      - {p: text, x: 225, y: 155, label: "explanation", tone: red, size: 16, weight: 800}
+
+- id: given-new-contract
+  term: given-new contract
+  def: The unspoken deal that a sentence starts from something the reader already knows and then adds what is new.
+  scenario: 'A design note says "A worker pool reads the queue. Failed jobs go to the queue from the API." Readers get lost. You reorder it: "The API puts jobs in a queue. The queue feeds a worker pool."'
+  long: Begin each sentence with something I've already told them, and put the new part at the end.
+  prompt: '"Rewrite this section to follow the given-new contract: open each sentence with something already mentioned, and end on the new idea."'
+  source: 'Herbert H. Clark and Susan E. Haviland, "Comprehension and the Given-New Contract" (1977).'
+  related: [signposting, front-loading, curse-of-knowledge, plain-language]
+  alt: "Three sentences. The new thing at the end of each one, a queue and then three workers, becomes the known start of the next."
+  art:
+    kind: scene
+    h: 208
+    L: 6
+    hide: ["given", "new"]
+    els:
+      - {p: text, x: 72, y: 20, label: "given", tone: muted, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 266, y: 20, label: "new", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 14, y: 30, w: 116, h: 34, fill: white, stroke: muted, label: "The API", size: 13}
+      - {p: text, x: 170, y: 51, label: "fills", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 30, w: 118, h: 34, fill: accent, stroke: accent, label: "a queue.", size: 13}
+      - {p: box, x: 14, y: 96, w: 116, h: 34, fill: white, stroke: muted, label: "The queue", size: 13}
+      - {p: text, x: 170, y: 117, label: "feeds", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 96, w: 118, h: 34, fill: accent, stroke: accent, label: "three workers.", size: 13}
+      - {p: box, x: 14, y: 162, w: 116, h: 34, fill: white, stroke: muted, label: "The workers", size: 13}
+      - {p: text, x: 170, y: 183, label: "send", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 162, w: 118, h: 34, fill: accent, stroke: accent, label: "the emails.", size: 13}
+      - {p: path, d: "M267 67 C267 84 72 76 72 92", tone: accent, head: true, dot: true}
+      - {p: path, d: "M267 133 C267 150 72 142 72 158", tone: accent, head: true, dot: true}

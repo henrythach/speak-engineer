@@ -209,7 +209,7 @@ words:
   def: Remembering a function's result for given inputs so the same call returns instantly next time.
   scenario: The first call to price(order 7) takes 800 ms. Every later call with order 7 returns the saved answer immediately.
   long: Save what this function returned for these arguments and give back the saved answer when it's called with the same arguments again.
-  prompt: '"Memoize shippingQuote by (zip, weight) with a small LRU."'
+  prompt: '"Memoize shippingQuote by (zip, weight) with a small least recently used (LRU) cache."'
   contrast: "<b>vs caching in general:</b> memoization caches a pure function's output keyed by its arguments, inside the program. A cache can hold anything (pages, query results), often shared and with expiry."
   related: [cache-hit-and-miss, render-memoization, lazy-evaluation]
   art:
@@ -395,7 +395,7 @@ words:
 
 - id: vectorization
   term: vectorization (SIMD)
-  def: Doing the same operation on several values with one CPU instruction.
+  def: Doing the same operation on several values with one CPU instruction. SIMD is short for single instruction, multiple data.
   scenario: Instead of adding two arrays one number at a time, the CPU adds eight pairs per instruction.
   long: Process several numbers at once with the CPU's wide instructions instead of one element per step.
   prompt: '"Restructure the loop so the compiler can vectorize it: no branches, contiguous floats."'
@@ -605,7 +605,7 @@ words:
   def: Agreed limits on speed or size metrics that a change is not allowed to exceed.
   scenario: The team agreed the main bundle stays under 170 KB. A pull request that pushes it to 182 KB fails the build.
   long: Set a hard limit for load time or file size, and have the build fail whenever a change goes over it.
-  prompt: '"Add a performance budget to CI: JS under 170 KB gzipped, LCP under 2.5 s on the test profile."'
+  prompt: '"Add a performance budget to CI: JS under 170 KB gzipped, largest contentful paint (LCP) under 2.5 s on the test profile."'
   related: [frame-budget, largest-contentful-paint, benchmark]
   art:
     kind: chart
@@ -620,7 +620,7 @@ words:
 
 - id: layout-thrashing
   term: layout thrashing
-  def: Alternating DOM reads and writes so the browser has to recalculate layout again and again in one frame.
+  def: Alternating DOM (Document Object Model) reads and writes so the browser has to recalculate layout again and again in one frame.
   scenario: A loop reads each card's height, then sets its style, then reads the next height. 100 cards cause 100 layout passes.
   long: Don't mix measuring the page and changing it in the same loop; do all the reads first, then all the writes, so layout only happens once.
   prompt: '"Fix the layout thrashing in resizeCards: read all heights first, then write styles."'

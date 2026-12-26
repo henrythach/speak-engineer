@@ -149,7 +149,7 @@ words:
 
 - id: aria-roles-and-states
   term: ARIA roles and states
-  def: Attributes that tell assistive tech what a custom widget is and its current state, like expanded or selected.
+  def: Attributes that tell assistive tech what a custom widget is and its current state, like expanded or selected. ARIA is short for Accessible Rich Internet Applications.
   scenario: A custom accordion header has role="button" and aria-expanded="false", which flips to "true" when it opens. The screen reader says "collapsed" or "expanded".
   long: When you build your own widget, add the attributes that announce what it is and whether it's open, checked or selected.
   prompt: '"Add aria-expanded to the accordion triggers and keep it in sync."'
@@ -170,7 +170,7 @@ words:
 
 - id: first-rule-of-aria
   term: first rule of ARIA
-  def: If a native HTML element already does the job, use it instead of adding ARIA to something else.
+  def: If a native HTML element already does the job, use it instead of adding ARIA to something else. ARIA is short for Accessible Rich Internet Applications.
   scenario: Instead of a span with role="checkbox", tabindex and key handlers, just use input type="checkbox", which already works everywhere.
   long: Don't recreate built-in controls with ARIA; the native element is more reliable, and wrong ARIA is worse than none.
   prompt: '"Follow the first rule of ARIA: swap the custom checkbox for a native one."'
@@ -414,7 +414,7 @@ words:
 - id: contrast-ratio
   term: contrast ratio
   def: How different the text color is from its background, from 1:1 to 21:1; at least 4.5:1 is needed for normal text.
-  scenario: Light grey placeholder text on white measures 2.3:1 and fails. Darkening it to 4.6:1 passes WCAG AA.
+  scenario: Light grey placeholder text on white measures 2.3:1 and fails. Darkening it to 4.6:1 passes level AA of the web accessibility guidelines (WCAG).
   long: Make sure text is dark enough against its background (4.5 to 1 for body text, 3 to 1 for large text) so everyone can read it.
   prompt: '"Fix contrast ratio failures; the grey helper text is 3.1:1."'
   source: WCAG 2.2, 1.4.3
@@ -585,6 +585,11 @@ words:
   scenario: Captions were added for deaf users, but most people who use them are watching in a noisy cafe or with the sound off.
   long: Accessibility improvements tend to benefit far more people than the group they were designed for.
   prompt: '"Mention the curb cut effect when pitching keyboard shortcuts."'
+  story:
+    kind: fact
+    text: 'Legend says disability activists in Berkeley smashed curbs at night. Asked in 1997 about tales of explosives and jackhammers, Eric Dibner, who was there, said neither was true. What he did, around 1970, was take a bag of cement and smooth a few corners to make them usable.'
+    source: 'The Berkeley Revolution, Smashing Curbs at Midnight (Dibner oral history, 1997)'
+    url: https://revolution.berkeley.edu/smashing-curbs-midnight/12076
   related: [inclusive-design, captions]
   art:
     kind: scene
@@ -600,7 +605,7 @@ words:
           - {p: ring, x: -4, y: -10, r: 10, tone: accent, sw: 2.5}
           - {p: ring, x: 12, y: -4, r: 4, tone: accent, sw: 2.5}
           - {p: path, d: "M-9 -30 L-6 -15 L7 -15 L11 -7", tone: accent, sw: 3}
-          - {p: dot, x: -10, y: -37, r: 5, tone: accent}
+          - {p: ring, x: -10, y: -36, r: 5.5, tone: accent, sw: 2.5}
       - p: group   # stroller
         anim: {preset: follow, d: "M-30 78 L110 78 L190 112 L370 112", at: [16, 78], base: 9, offset: 1.5, rest: 0.45}
         els:

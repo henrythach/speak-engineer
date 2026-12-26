@@ -1,0 +1,763 @@
+category: "Talking about code"
+words:
+
+- id: declarative-vs-imperative
+  term: declarative vs imperative
+  def: Declarative code states the result you want and lets the system work out the steps. Imperative code spells out the steps itself.
+  scenario: One script creates three servers, waits, then attaches them one by one. A teammate replaces it with a file that just says "three servers behind this load balancer", and the tool works out what to do.
+  long: Do we list every step in order, or only describe the end result and let the tool find the steps?
+  prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool work out what to create or change."'
+  choose: '<b>Declarative</b> when a good tool can work out the steps, such as SQL or a user interface. <b>Imperative</b> when the exact steps or their order matter.'
+  related: [infrastructure-as-code, domain-specific-language, replace-loop-with-pipeline]
+  alt: Two street maps. On one only the destination is given, and both routes there are drawn. On the other the exact turns are given.
+  art:
+    kind: scene
+    h: 182
+    L: 5
+    hide: [declarative, imperative]
+    els:
+      - {p: text, x: 85, y: 18, label: "declarative: say what", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 255, y: 18, label: "imperative: say how", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 172, tone: line, sw: 1.5}
+      # the blocks run to the edge of the map, so the drawn streets are all the streets there are
+      - {p: group, clip: [14, 34, 140, 98], rx: 8, els: [{p: box, x: 8, y: 28, w: 152, h: 110, fill: white, stroke: none}, {p: path, d: "M14 34 L54 34 L54 60 L14 60 Z M64 34 L104 34 L104 60 L64 60 Z M114 34 L154 34 L154 60 L114 60 Z M14 70 L54 70 L54 96 L14 96 Z M64 70 L104 70 L104 96 L64 96 Z M114 70 L154 70 L154 96 L114 96 Z M14 106 L54 106 L54 132 L14 132 Z M64 106 L104 106 L104 132 L64 132 Z M114 106 L154 106 L154 132 L114 132 Z", fill: muted, tone: line, sw: 1}]}
+      - {p: box, x: 14, y: 34, w: 140, h: 98, fill: none, stroke: muted}
+      - {p: path, d: "M59 122 L59 65 L109 65 L109 62", tone: accent, dashed: true, sw: 2}
+      - {p: path, d: "M59 122 L59 101 L109 101 L109 62", tone: accent, dashed: true, sw: 2}
+      - {p: dot, x: 59, y: 122, r: 6, tone: ink}
+      - {p: path, d: "M109 62 C109 57 101 54 101 48 C101 43 105 40 109 40 C113 40 117 43 117 48 C117 54 109 57 109 62 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: dot, x: 109, y: 48, r: 3, tone: accent}
+      - {p: text, x: 85, y: 154, label: "“Get me to the station”", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 85, y: 170, label: either route will do, size: 10, anchor: middle}
+      - {p: group, clip: [184, 34, 140, 98], rx: 8, els: [{p: box, x: 178, y: 28, w: 152, h: 110, fill: white, stroke: none}, {p: path, d: "M184 34 L224 34 L224 60 L184 60 Z M234 34 L274 34 L274 60 L234 60 Z M284 34 L324 34 L324 60 L284 60 Z M184 70 L224 70 L224 96 L184 96 Z M234 70 L274 70 L274 96 L234 96 Z M284 70 L324 70 L324 96 L284 96 Z M184 106 L224 106 L224 132 L184 132 Z M234 106 L274 106 L274 132 L234 132 Z M284 106 L324 106 L324 132 L284 132 Z", fill: muted, tone: line, sw: 1}]}
+      - {p: box, x: 184, y: 34, w: 140, h: 98, fill: none, stroke: muted}
+      - {p: path, d: "M229 122 L229 65 L279 65 L279 62", tone: ink, sw: 2.5, dot: true, dot_L: 5}
+      - {p: dot, x: 229, y: 122, r: 6, tone: ink}
+      - {p: chip, x: 200, y: 92, w: 20, h: 20, label: "1", fill: white, size: 10.5}
+      - {p: chip, x: 244, y: 73, w: 20, h: 20, label: "2", fill: white, size: 10.5}
+      - {p: path, d: "M279 62 C279 57 271 54 271 48 C271 43 275 40 279 40 C283 40 287 43 287 48 C287 54 279 57 279 62 Z", fill: muted, tone: ink, sw: 2.5}
+      - {p: dot, x: 279, y: 48, r: 3, tone: ink}
+      - {p: chip, x: 294, y: 37, w: 20, h: 20, label: "3", fill: white, size: 10.5}
+      - {p: text, x: 255, y: 154, label: "“Up two, right one, up one”", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 255, y: 170, label: every turn is spelled out, size: 10, anchor: middle}
+
+- id: boilerplate
+  term: boilerplate
+  def: Code you have to repeat almost unchanged in many places before you get to the part that is different.
+  scenario: Every new endpoint starts with the same 20 lines for logging, login checks and error handling. Only three lines in each file do something new.
+  long: The same standard setup lines we copy into every file, which say nothing about what this file is for.
+  prompt: '"Move the boilerplate out of these handlers into one wrapper, so each file only holds its own logic."'
+  story:
+    kind: origin
+    text: 'In the late 1800s, agencies sent ready-made text to small-town US newspapers. It became known as "boiler plate", probably because the slabs of type looked like the metal plates used to build steam boilers. Much of it was filler or disguised advertising.'
+    source: 'World Wide Words, Boilerplate'
+    url: https://worldwidewords.org/qa-boi1.html
+  source: The word comes from uniform steel plate, then ready-made newspaper text and standard contract clauses
+  related: [duplicated-code, dry, convention-over-configuration, sensible-defaults]
+  alt: Three files with the same gray lines at the top, and one different highlighted line in each
+  art:
+    kind: scene
+    h: 186
+    els:
+      - {p: text, x: 170, y: 18, label: the same lines in every file, size: 11.5, weight: 700, anchor: middle}
+      - {p: path, d: "M20 28 L100 28 L112 40 L112 160 L20 160 Z M124 28 L204 28 L216 40 L216 160 L124 160 Z M228 28 L308 28 L320 40 L320 160 L228 160 Z", fill: white, tone: ink, sw: 2}
+      - {p: path, d: "M21 49 L111 49 L111 117 L21 117 Z M125 49 L215 49 L215 117 L125 117 Z M229 49 L319 49 L319 117 L229 117 Z", fill: muted, tone: muted, sw: 0}
+      - {p: text, x: 28, y: 42, label: orders, tone: ink, size: 10.5, weight: 700}
+      - {p: text, x: 132, y: 42, label: users, tone: ink, size: 10.5, weight: 700}
+      - {p: text, x: 236, y: 42, label: refunds, tone: ink, size: 10.5, weight: 700}
+      - {p: text, x: 28, y: 62, label: "open log", size: 10.5}
+      - {p: text, x: 28, y: 78, label: "check login", size: 10.5}
+      - {p: text, x: 28, y: 94, label: "parse input", size: 10.5}
+      - {p: text, x: 28, y: 110, label: "catch errors", size: 10.5}
+      - {p: text, x: 132, y: 62, label: "open log", size: 10.5}
+      - {p: text, x: 132, y: 78, label: "check login", size: 10.5}
+      - {p: text, x: 132, y: 94, label: "parse input", size: 10.5}
+      - {p: text, x: 132, y: 110, label: "catch errors", size: 10.5}
+      - {p: text, x: 236, y: 62, label: "open log", size: 10.5}
+      - {p: text, x: 236, y: 78, label: "check login", size: 10.5}
+      - {p: text, x: 236, y: 94, label: "parse input", size: 10.5}
+      - {p: text, x: 236, y: 110, label: "catch errors", size: 10.5}
+      - {p: box, x: 26, y: 124, w: 80, h: 26, fill: accent, stroke: accent, label: "ship order", size: 10.5}
+      - {p: box, x: 130, y: 124, w: 80, h: 26, fill: accent, stroke: accent, label: "rename user", size: 10.5}
+      - {p: box, x: 234, y: 124, w: 80, h: 26, fill: accent, stroke: accent, label: "pay back", size: 10.5}
+      - {p: text, x: 170, y: 177, label: the only part that differs, tone: accent, size: 11.5, weight: 700, anchor: middle}
+
+- id: idiomatic
+  term: idiomatic
+  def: Written the way experienced users of a language normally write it, using its own features and habits.
+  scenario: A script written by someone new to the language works, but it counts through a list by index. A reviewer replaces four lines with the two-line loop everyone else there uses.
+  long: Don't just make it work. Write it the way people who know this language well would write it.
+  prompt: '"Port this module and make the result idiomatic. Don''t translate it line by line."'
+  related: [match-existing-conventions, linter, principle-of-least-surprise]
+  alt: Two loops that print the same names. The left one counts by hand, the right one uses the language's own short loop.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: text, x: 87, y: 20, label: "works, but sounds foreign", size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 253, y: 20, label: "how locals say it", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 30, w: 154, h: 98, stroke: muted}
+      - {p: text, x: 20, y: 52, label: "i = 0", tone: ink, size: 11.5}
+      - {p: text, x: 20, y: 72, label: "while i < count(names)", tone: ink, size: 11.5}
+      - {p: text, x: 34, y: 92, label: "print names[i]", tone: ink, size: 11.5}
+      - {p: text, x: 34, y: 112, label: "i = i + 1", tone: ink, size: 11.5}
+      - {p: box, x: 176, y: 30, w: 154, h: 98, fill: accent, stroke: accent}
+      - {p: text, x: 188, y: 72, label: "for name in names", tone: ink, size: 11.5}
+      - {p: text, x: 202, y: 92, label: "print name", tone: ink, size: 11.5}
+      - {p: line, x: 87, y: 129, x2: 87, y2: 154, tone: muted}
+      - {p: arrow, x: 87, y: 154, x2: 113, y2: 154, tone: muted}
+      - {p: line, x: 253, y: 129, x2: 253, y2: 154, tone: muted}
+      - {p: arrow, x: 253, y: 154, x2: 227, y2: 154, tone: muted}
+      - {p: chip, x: 118, y: 141, w: 104, h: 26, label: "Ada, Bo, Cy", size: 11}
+      - {p: text, x: 170, y: 179, label: same result, size: 10, anchor: middle}
+
+- id: footgun
+  term: footgun
+  def: A feature that is so easy to misuse that people regularly hurt themselves with it, even though it works as designed.
+  scenario: The cleanup function deletes every user when the filter is left empty. It is documented, and it has still caught three people this year.
+  long: This works as written, but its design almost invites people to make a costly mistake with it.
+  prompt: '"deleteUsers with an empty filter is a footgun. Make it throw, and add a separate deleteAllUsers."'
+  contrast: "<b>vs bug:</b> a bug does not do what was intended. This does, but the design makes the harmful use too easy."
+  source: From "shoot yourself in the foot"
+  related: [pit-of-success, boolean-trap, principle-of-least-surprise, secure-by-default]
+  alt: Two calls that look almost the same. One deletes one user, the one with an empty filter deletes all of them.
+  art:
+    kind: scene
+    h: 186
+    els:
+      - {p: text, x: 170, y: 20, label: "one small slip apart", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 152, h: 30, label: "deleteUsers({ id: 7 })", size: 11.5}
+      - {p: box, x: 178, y: 32, w: 152, h: 30, fill: red, stroke: red, label: "deleteUsers({ })", size: 11.5}
+      - {p: arrow, x: 86, y: 68, x2: 86, y2: 84, tone: muted}
+      - {p: arrow, x: 254, y: 68, x2: 254, y2: 84, tone: red}
+      - {p: person, x: 32, y: 97, s: 0.6, tone: muted}
+      - {p: person, x: 59, y: 97, s: 0.6, tone: muted}
+      - {p: person, x: 86, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M77 94 L95 119", tone: red, sw: 2.2}
+      - {p: person, x: 113, y: 97, s: 0.6, tone: muted}
+      - {p: person, x: 140, y: 97, s: 0.6, tone: muted}
+      - {p: person, x: 32, y: 132, s: 0.6, tone: muted}
+      - {p: person, x: 59, y: 132, s: 0.6, tone: muted}
+      - {p: person, x: 86, y: 132, s: 0.6, tone: muted}
+      - {p: person, x: 113, y: 132, s: 0.6, tone: muted}
+      - {p: person, x: 140, y: 132, s: 0.6, tone: muted}
+      - {p: person, x: 200, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M191 94 L209 119", tone: red, sw: 2.2}
+      - {p: person, x: 227, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M218 94 L236 119", tone: red, sw: 2.2}
+      - {p: person, x: 254, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M245 94 L263 119", tone: red, sw: 2.2}
+      - {p: person, x: 281, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M272 94 L290 119", tone: red, sw: 2.2}
+      - {p: person, x: 308, y: 97, s: 0.6, tone: red}
+      - {p: path, d: "M299 94 L317 119", tone: red, sw: 2.2}
+      - {p: person, x: 200, y: 132, s: 0.6, tone: red}
+      - {p: path, d: "M191 129 L209 154", tone: red, sw: 2.2}
+      - {p: person, x: 227, y: 132, s: 0.6, tone: red}
+      - {p: path, d: "M218 129 L236 154", tone: red, sw: 2.2}
+      - {p: person, x: 254, y: 132, s: 0.6, tone: red}
+      - {p: path, d: "M245 129 L263 154", tone: red, sw: 2.2}
+      - {p: person, x: 281, y: 132, s: 0.6, tone: red}
+      - {p: path, d: "M272 129 L290 154", tone: red, sw: 2.2}
+      - {p: person, x: 308, y: 132, s: 0.6, tone: red}
+      - {p: path, d: "M299 129 L317 154", tone: red, sw: 2.2}
+      - {p: text, x: 86, y: 176, label: "deletes 1 user", size: 11, anchor: middle}
+      - {p: text, x: 254, y: 176, label: "deletes all 10", tone: red, size: 11, anchor: middle}
+
+- id: greenfield-vs-brownfield
+  term: greenfield vs brownfield
+  def: A greenfield project starts from nothing. A brownfield project has to fit into a system that already exists and is in use.
+  scenario: Building the new app from an empty repository took two weeks. Adding the same feature to the ten-year-old billing system takes two months, because so much already depends on it.
+  long: Are we starting with an empty repository, or building inside an old system that people still rely on?
+  prompt: '"This is a brownfield codebase, not greenfield. Read the existing modules first and keep the current interfaces working."'
+  source: From city planning, where it means unbuilt land versus land that was used before
+  related: [technical-debt, strangler-fig-pattern, chestertons-fence, characterization-test]
+  alt: On the left a new house on an empty field. On the right a new house squeezed between old buildings and pipes.
+  art:
+    kind: scene
+    h: 184
+    hide: [greenfield, brownfield]
+    els:
+      - {p: text, x: 85, y: 20, label: greenfield, tone: ink, size: 12.5, weight: 700, anchor: middle}
+      - {p: text, x: 255, y: 20, label: brownfield, tone: ink, size: 12.5, weight: 700, anchor: middle}
+      - {p: path, d: "M10 112 L160 112 L160 152 L10 152 Z", fill: muted, tone: ink, sw: 2}
+      - {p: dot, x: 138, y: 54, r: 7, tone: amber}
+      - {p: path, d: "M138 43 L138 39 M138 65 L138 69 M127 54 L123 54 M149 54 L153 54 M130.2 46.2 L127.4 43.4 M145.8 46.2 L148.6 43.4 M130.2 61.8 L127.4 64.6 M145.8 61.8 L148.6 64.6", tone: amber, sw: 2}
+      - {p: path, d: "M66 112 L66 78 L85 62 L104 78 L104 112", fill: accent, tone: accent, sw: 2}
+      - {p: text, x: 85, y: 98, label: new, tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M180 112 L330 112 L330 152 L180 152 Z", fill: muted, tone: ink, sw: 2}
+      - {p: path, d: "M188 112 L188 54 L222 54 L222 112 M288 112 L288 74 L300 62 L300 74 L312 62 L312 74 L324 62 L324 112", fill: white, tone: ink, sw: 2}
+      - {p: path, d: "M196 64 L202 64 M208 64 L214 64 M196 76 L202 76 M208 76 L214 76 M196 88 L202 88 M208 88 L214 88 M297 88 L303 88 M309 88 L315 88", tone: ink, sw: 4}
+      - {p: path, d: "M205 112 L205 134 L306 134 L306 112 M255 134 L255 114", tone: ink, sw: 3}
+      - {p: path, d: "M236 112 L236 78 L255 62 L274 78 L274 112", fill: accent, tone: accent, sw: 2}
+      - {p: text, x: 255, y: 98, label: new, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 85, y: 172, label: "nothing else here", size: 10.5, anchor: middle}
+      - {p: text, x: 255, y: 172, label: "must fit what's already there", size: 10.5, anchor: middle}
+
+- id: opinionated
+  term: opinionated
+  def: "Describes a tool that has already made most choices for you and works best when you follow them."
+  scenario: You install a web toolkit and it already decides where files go, how routes are named and how tests run. The first page is live in an hour, but storing files your own way is a fight.
+  long: This tool has one built-in way of doing things. It is quick if you follow it and awkward if you don't.
+  prompt: '"Pick an opinionated starter kit for this admin tool. I would rather accept its choices than set up routing, tests and styling myself."'
+  related: [convention-over-configuration, sensible-defaults, library-vs-framework, escape-hatch]
+  alt: Two setup forms. In one every choice is left open, in the other every choice is already filled in.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: text, x: 85, y: 20, label: "you decide everything", size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 255, y: 20, label: "the tool has decided", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: window, x: 10, y: 30, w: 150, h: 122}
+      - {p: window, x: 180, y: 30, w: 150, h: 122}
+      - {p: text, x: 20, y: 70, label: files, tone: ink, size: 11}
+      - {p: field, x: 64, y: 55, w: 86, h: 22, label: "choose…", stroke: muted, size: 10.5, text_tone: muted}
+      - {p: text, x: 190, y: 70, label: files, tone: ink, size: 11}
+      - {p: field, x: 234, y: 55, w: 86, h: 22, fill: accent, stroke: accent, label: "pages/", size: 10.5}
+      - {p: text, x: 20, y: 102, label: routes, tone: ink, size: 11}
+      - {p: field, x: 64, y: 87, w: 86, h: 22, label: "choose…", stroke: muted, size: 10.5, text_tone: muted}
+      - {p: text, x: 190, y: 102, label: routes, tone: ink, size: 11}
+      - {p: field, x: 234, y: 87, w: 86, h: 22, fill: accent, stroke: accent, label: "by name", size: 10.5}
+      - {p: text, x: 20, y: 134, label: tests, tone: ink, size: 11}
+      - {p: field, x: 64, y: 119, w: 86, h: 22, label: "choose…", stroke: muted, size: 10.5, text_tone: muted}
+      - {p: text, x: 190, y: 134, label: tests, tone: ink, size: 11}
+      - {p: field, x: 234, y: 119, w: 86, h: 22, fill: accent, stroke: accent, label: "built in", size: 10.5}
+      - {p: text, x: 85, y: 172, label: "freedom, more setup", size: 10.5, anchor: middle}
+      - {p: text, x: 255, y: 172, label: "fast start, less freedom", size: 10.5, anchor: middle}
+
+- id: convention-over-configuration
+  term: convention over configuration
+  def: A design where the tool follows standard names and places by default, so you only write settings for the exceptions.
+  scenario: A class called Order is saved in the orders table without any setup. Only the class for an old table with an odd name needs a line that says which table to use.
+  long: If we all stick to the standard names, the tool can find everything by itself, and we only have to spell out the odd cases.
+  prompt: '"Use convention over configuration: load every file in jobs/ by its name, and only read a config entry when a job needs something different."'
+  source: Popularized by David Heinemeier Hansson with Ruby on Rails
+  related: [sensible-defaults, opinionated, boilerplate, composition-over-configuration]
+  alt: User and Order link to the users and orders tables by name. Only Client, whose table has an odd name, needs a line of setup.
+  art:
+    kind: scene
+    h: 184
+    L: 4
+    els:
+      - {p: text, x: 52, y: 18, label: class, size: 10.5, anchor: middle}
+      - {p: text, x: 280, y: 18, label: table, size: 10.5, anchor: middle}
+      - {p: text, x: 164, y: 36, label: "found by name", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 28, w: 84, h: 32, label: User, size: 12}
+      - {p: box, x: 10, y: 72, w: 84, h: 32, label: Order, size: 12}
+      - {p: box, x: 10, y: 132, w: 84, h: 32, label: Client, size: 12}
+      - {p: box, x: 232, y: 28, w: 98, h: 32, fill: accent, stroke: accent, label: users, size: 12}
+      - {p: box, x: 232, y: 72, w: 98, h: 32, fill: accent, stroke: accent, label: orders, size: 12}
+      - {p: box, x: 232, y: 132, w: 98, h: 32, fill: muted, label: tbl_kd_old, size: 12}
+      - {p: arrow, x: 100, y: 44, x2: 226, y2: 44, tone: accent, dot: true}
+      - {p: arrow, x: 100, y: 88, x2: 226, y2: 88, tone: accent, dot: true}
+      - {p: text, x: 164, y: 80, label: "no setup", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: line, x: 10, y: 118, x2: 330, y2: 118, tone: line, sw: 1.5}
+      - {p: arrow, x: 100, y: 148, x2: 226, y2: 148, tone: ink}
+      - {p: text, x: 164, y: 140, label: "one line of setup", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 164, y: 165, label: "for the odd name", tone: ink, size: 11, anchor: middle}
+
+- id: library-vs-framework
+  term: library vs framework
+  def: Your code calls a library when it needs something. A framework runs the show and calls your code.
+  scenario: To format a date, you call a small package from your own function. In the web tool it is the other way around, because you only fill in handlers and it decides when to run them.
+  long: Do we stay in charge and call this when we need it, or does it stay in charge and call the pieces we write?
+  prompt: '"I want a library, not a framework: something I can call from the existing server without giving up control of the main loop."'
+  source: 'Martin Fowler, "InversionOfControl" (2005), citing Johnson and Foote (1988)'
+  choose: '<b>Library</b> when you need one job done and want to stay in charge of the structure. <b>Framework</b> when you want the structure decided for you, and can live with its rules.'
+  related: [dependency-inversion, opinionated, template-method, vendor-lock-in]
+  alt: Your code is the big box that calls small library parts. On the other side the framework is the big box that calls small pieces of your code.
+  art:
+    kind: scene
+    h: 184
+    L: 3
+    hide: [library, framework]
+    els:
+      - {p: line, x: 170, y: 12, x2: 170, y2: 172, tone: line, sw: 1.5}
+      - {p: box, x: 10, y: 14, w: 148, h: 54, fill: accent, stroke: accent, label: your code, size: 13}
+      - {p: box, x: 10, y: 112, w: 148, h: 34, fill: muted, label: library, size: 12}
+      - {p: arrow, x: 84, y: 74, x2: 84, y2: 106, dot: true}
+      - {p: text, x: 94, y: 94, label: calls, tone: ink, size: 10.5}
+      - {p: box, x: 182, y: 14, w: 148, h: 54, fill: muted, label: framework, size: 13}
+      - {p: box, x: 182, y: 112, w: 68, h: 34, fill: accent, stroke: accent, label: your code, size: 10.5}
+      - {p: box, x: 262, y: 112, w: 68, h: 34, fill: accent, stroke: accent, label: your code, size: 10.5}
+      - {p: arrow, x: 216, y: 74, x2: 216, y2: 106, dot: true}
+      - {p: arrow, x: 296, y: 74, x2: 296, y2: 106, dot: true}
+      - {p: text, x: 256, y: 94, label: calls, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 84, y: 168, label: you are in charge, size: 11, anchor: middle}
+      - {p: text, x: 256, y: 168, label: it is in charge, size: 11, anchor: middle}
+
+- id: linter
+  term: linter
+  def: A tool that reads code without running it and points out likely mistakes and bad habits.
+  scenario: Before you even run the program, your editor underlines two lines. One sets a variable that is never used, and the other compares two values with "=" where you meant "==".
+  long: Run the tool that reads through the code and warns about things that look wrong, before anyone runs it.
+  prompt: '"Run the linter and fix every warning. Don''t switch a rule off just to make the message go away."'
+  contrast: "<b>vs formatter:</b> a formatter changes only the layout and never tells you that something looks wrong. Many linters can also fix simple problems themselves."
+  related: [formatter, static-analysis, pre-commit-hook, code-smell]
+  source: 'Named after lint, a program by Stephen C. Johnson that checked C code (Bell Labs, 1978).'
+  alt: Three lines of code in an editor, two of them underlined. Below, one message says that tax is never used and another asks if two equals signs were meant.
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: window, x: 14, y: 10, w: 312, h: 100, label: "shop code"}
+      - {p: text, x: 34, y: 49, label: "1", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 49, label: "tax = 5", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 34, y: 74, label: "2", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 74, label: "total = price", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 34, y: 99, label: "3", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 99, label: "if (total = 100)", tone: ink, size: 13, anchor: start}
+      - {p: path, d: "M46 54.5 L49.5 51 L53 54.5 L56.5 51 L60 54.5 L63.5 51 L67 54.5", tone: amber}
+      - {p: path, d: "M62 104.5 L65.5 101 L69 104.5 L72.5 101 L76 104.5 L79.5 101 L83 104.5 L86.5 101 L90 104.5 L93.5 101 L97 104.5 L100.5 101 L104 104.5 L107.5 101 L111 104.5 L114.5 101 L118 104.5 L121.5 101 L125 104.5 L128.5 101 L132 104.5", tone: red}
+      - {p: box, x: 14, y: 120, w: 312, h: 30, fill: amber, stroke: amber}
+      - {p: text, x: 26, y: 139, label: "line 1", tone: ink, size: 11, anchor: start, weight: 700}
+      - {p: text, x: 70, y: 139, label: "“tax” is never used", tone: ink, size: 11.5, anchor: start}
+      - {p: box, x: 14, y: 158, w: 312, h: 30, fill: red, stroke: red}
+      - {p: text, x: 26, y: 177, label: "line 3", tone: ink, size: 11, anchor: start, weight: 700}
+      - {p: text, x: 70, y: 177, label: "did you mean “==” here?", tone: ink, size: 11.5, anchor: start}
+
+- id: formatter
+  term: formatter
+  def: A tool that rewrites the layout of code, such as spacing, indentation and line breaks, without changing what the code does.
+  scenario: You paste in a messy function and save the file. The spaces, line breaks and brackets jump into the team's usual style, and reviews are no longer about spacing.
+  long: Let a tool tidy the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
+  prompt: '"Run the formatter in its own commit, so the diff of the real change stays small."'
+  contrast: "<b>vs linter:</b> a linter points out likely mistakes. This only changes how the code looks."
+  related: [linter, pre-commit-hook, nit, atomic-commit]
+  alt: The same three lines of code twice. On the left they are cramped and crooked, on the right they are evenly spaced and indented.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: text, x: 83, y: 22, label: "you type", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 257, y: 22, label: "after you save", tone: accent, size: 11, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 134, h: 96, stroke: muted}
+      - {p: box, x: 184, y: 32, w: 146, h: 96, fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 80, x2: 178, y2: 80, tone: accent}
+      - {p: text, x: 22, y: 58, label: "if(total>100){", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 22, y: 84, label: "price=90", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 46, y: 110, label: "}", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 196, y: 58, label: "if (total > 100) {", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 214, y: 84, label: "price = 90", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 196, y: 110, label: "}", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 170, y: 156, label: "the code does exactly the same,", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 171, label: "only the layout is tidier", tone: ink, size: 11, anchor: middle}
+
+- id: lexical-closure
+  term: closure (code)
+  def: A function that remembers the variables from the place where it was created, even after that place has finished running.
+  scenario: makeCounter() sets count to 0, returns a small function and ends. Each time you call that small function, it still knows the count and adds one.
+  long: 'Return a function that keeps hold of these variables and can still use and change them later, even though the function that made them has finished.'
+  prompt: '"Use a closure to keep the retry count private: return a function that remembers it, with no global variable."'
+  contrast: "<b>vs closure (Gestalt):</b> that one is about eyes filling in gaps in a shape."
+  source: Name introduced by Peter Landin (1964)
+  related: [higher-order-function, encapsulation, side-effect, shadowing]
+  alt: The outer function has finished, but the small function it returned still carries count in a backpack and adds one at every call
+  art:
+    kind: scene
+    h: 184
+    L: 6
+    els:
+      - {p: box, x: 10, y: 34, w: 110, h: 92, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 65, y: 26, label: "makeCounter()", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 65, y: 74, label: "count = 0", size: 12, anchor: middle}
+      - {p: text, x: 65, y: 95, label: "return next", size: 12, anchor: middle}
+      - {p: text, x: 65, y: 142, label: "has finished", size: 11, anchor: middle}
+      - {p: arrow, x: 126, y: 80, x2: 152, y2: 80, tone: muted}
+      - {p: path, d: "M196 58 C196 36 222 36 222 58", tone: accent, sw: 4}
+      - {p: path, d: "M170 72 Q170 56 188 56 L230 56 Q248 56 248 72 L248 116 Q248 126 238 126 L180 126 Q170 126 170 116 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: path, d: "M170 82 L248 82", tone: accent, sw: 2}
+      - {p: text, x: 209, y: 109, label: "count", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: box, x: 249, y: 66, w: 80, h: 50, label: "next()", size: 13}
+      - {p: text, x: 209, y: 26, label: "carried along", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 289, y: 56, label: "lives on", tone: ink, size: 11, anchor: middle}
+      - {p: chip, x: 124, y: 148, w: 66, h: 24, fill: accent, stroke: accent, label: "next() → 1", size: 10.5, step: 1}
+      - {p: chip, x: 194, y: 148, w: 66, h: 24, fill: accent, stroke: accent, label: "next() → 2", size: 10.5, step: 2}
+      - {p: chip, x: 264, y: 148, w: 66, h: 24, fill: accent, stroke: accent, label: "next() → 3", size: 10.5, step: 3}
+
+- id: higher-order-function
+  term: higher-order function
+  def: A function that takes another function as input or gives one back.
+  scenario: Three reports loop over the same list and differ only in one check. You write the loop once and pass the check in as a function.
+  long: Write the general part once and let the caller hand in the small step that changes, as a function.
+  prompt: '"Turn this into a higher-order function: withRetry takes any function and returns one that retries it three times."'
+  related: [lexical-closure, pure-function, strategy-pattern, decorator-pattern]
+  alt: The same filter machine used twice. With isOdd plugged in it keeps 1, 3 and 5. With isBig plugged in it keeps 4 and 5.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 170, y: 18, label: "same machine, another check plugged in", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: ring, x: 22, y: 52, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 22, y: 56, label: "1", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 46, y: 52, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 46, y: 56, label: "2", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 70, y: 52, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 70, y: 56, label: "3", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 34, y: 76, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 34, y: 80, label: "4", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 58, y: 76, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 58, y: 80, label: "5", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 88, y: 64, x2: 108, y2: 64, tone: muted}
+      - {p: path, d: "M114 30 L234 30 L234 98 L114 98 Z", fill: muted, tone: ink, sw: 2}
+      - {p: text, x: 174, y: 49, label: filter, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 132, y: 60, w: 84, h: 28, fill: accent, stroke: accent, label: isOdd, size: 13}
+      - {p: arrow, x: 240, y: 64, x2: 258, y2: 64, tone: muted}
+      - {p: ring, x: 274, y: 64, r: 10, tone: accent, sw: 2}
+      - {p: text, x: 274, y: 68, label: "1", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: ring, x: 298, y: 64, r: 10, tone: accent, sw: 2}
+      - {p: text, x: 298, y: 68, label: "3", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: ring, x: 322, y: 64, r: 10, tone: accent, sw: 2}
+      - {p: text, x: 322, y: 68, label: "5", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: ring, x: 22, y: 134, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 22, y: 138, label: "1", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 46, y: 134, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 46, y: 138, label: "2", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 70, y: 134, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 70, y: 138, label: "3", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 34, y: 158, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 34, y: 162, label: "4", tone: ink, size: 11, anchor: middle}
+      - {p: ring, x: 58, y: 158, r: 10, tone: ink, sw: 1.6}
+      - {p: text, x: 58, y: 162, label: "5", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 88, y: 146, x2: 108, y2: 146, tone: muted}
+      - {p: path, d: "M114 112 L234 112 L234 180 L114 180 Z", fill: muted, tone: ink, sw: 2}
+      - {p: text, x: 174, y: 131, label: filter, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: chip, x: 132, y: 142, w: 84, h: 28, fill: accent, stroke: accent, label: isBig, size: 13}
+      - {p: arrow, x: 240, y: 146, x2: 258, y2: 146, tone: muted}
+      - {p: ring, x: 274, y: 146, r: 10, tone: accent, sw: 2}
+      - {p: text, x: 274, y: 150, label: "4", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: ring, x: 298, y: 146, r: 10, tone: accent, sw: 2}
+      - {p: text, x: 298, y: 150, label: "5", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: static-vs-dynamic-typing
+  term: static vs dynamic typing
+  def: With static typing, types are checked before the program runs. With dynamic typing, they are checked while it runs.
+  scenario: Someone passes a name where a number belongs. In one project the build refuses it at once. In the other, it fails on Friday night, when a customer first reaches that line.
+  long: Should mix-ups like text where a number belongs be caught before we run it, or only when that line is reached?
+  prompt: '"We are moving this script from dynamic to static typing. Add types to the public functions first and make the type check part of the build."'
+  choose: '<b>Static</b> for code that is large, long-lived or shared by many people. <b>Dynamic</b> for scripts and quick experiments.'
+  contrast: "<b>vs strong and weak typing:</b> those are about how freely a language converts between types, not when it checks them."
+  related: [type-inference, duck-typing, fail-fast, static-analysis]
+  alt: The same mistake in two lanes. With static typing it is stopped at the check before running, with dynamic typing only when the line runs.
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    hide: [static, dynamic]
+    els:
+      - {p: chip, x: 95, y: 8, w: 150, h: 26, label: 'half("Ada")', size: 12.5}
+      - {p: text, x: 254, y: 25, label: "not a number", tone: red, size: 10.5}
+      - {p: text, x: 10, y: 74, label: static, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 72, y: 52, w: 64, h: 34, label: write, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 164, y: 52, w: 64, h: 34, label: check, size: 12, fill: red, stroke: red}
+      - {p: cross, x: 226, y: 54, r: 8}
+      - {p: box, x: 256, y: 52, w: 64, h: 34, label: run, size: 12, fill: none, stroke: muted, dashed: true, text_tone: muted}
+      - {p: arrow, x: 140, y: 69, x2: 160, y2: 69}
+      - {p: arrow, x: 232, y: 69, x2: 252, y2: 69, tone: line, dashed: true}
+      - {p: text, x: 196, y: 102, label: "stopped before it runs", tone: red, size: 11, anchor: middle}
+      - {p: text, x: 10, y: 144, label: dynamic, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 72, y: 122, w: 64, h: 34, label: write, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 256, y: 122, w: 64, h: 34, label: run, size: 12, fill: red, stroke: red}
+      - {p: cross, x: 318, y: 124, r: 8}
+      - {p: arrow, x: 140, y: 139, x2: 252, y2: 139}
+      - {p: text, x: 330, y: 172, label: "fails when that line runs", tone: red, size: 11, anchor: end}
+
+- id: type-inference
+  term: type inference
+  def: When the compiler or editor works out the type of a value by itself, so you don't have to write it down.
+  scenario: You write count = 3 without any type. Later you try to store a word in count, and the compiler still stops you, because it knew it was a number.
+  long: Let the tool figure out from the value what kind of thing this is, instead of making me write it everywhere.
+  prompt: '"Rely on type inference for local variables, but write out the types on exported functions."'
+  related: [static-vs-dynamic-typing, generics, syntactic-sugar]
+  alt: Three short lines of code. The editor adds the type of each variable, worked out from its value.
+  art:
+    kind: scene
+    h: 178
+    els:
+      - {p: window, x: 14, y: 32, w: 312, h: 122}
+      - {p: text, x: 28, y: 74, label: "count", tone: ink, size: 14}
+      - {p: chip, x: 74, y: 59, w: 74, h: 22, fill: accent, stroke: accent, dashed: true, label: ": number", size: 11.5}
+      - {p: text, x: 160, y: 74, label: "= 3", tone: ink, size: 14}
+      - {p: text, x: 28, y: 106, label: "name", tone: ink, size: 14}
+      - {p: chip, x: 74, y: 91, w: 74, h: 22, fill: accent, stroke: accent, dashed: true, label: ": text", size: 11.5}
+      - {p: text, x: 160, y: 106, label: '= "Ada"', tone: ink, size: 14}
+      - {p: text, x: 28, y: 138, label: "twice", tone: ink, size: 14}
+      - {p: chip, x: 74, y: 123, w: 74, h: 22, fill: accent, stroke: accent, dashed: true, label: ": number", size: 11.5}
+      - {p: text, x: 160, y: 138, label: "= count × 2", tone: ink, size: 14}
+      - {p: text, x: 111, y: 22, label: "worked out for you", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 240, y: 22, label: "you typed the rest", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 171, label: "the value on the right gives it away", size: 10.5, anchor: middle}
+
+- id: generics
+  term: generics
+  def: Code written once with a blank where the type goes, so it works for many types and still checks each one.
+  scenario: You have a UserList, an OrderList and an InvoiceList with identical code. One List&lt;T&gt; replaces all three, and a List&lt;User&gt; still refuses an order.
+  long: Write this once with a placeholder for the type, so it fits any type but never mixes them up.
+  prompt: '"Use generics here: one Cache&lt;T&gt; instead of UserCache and OrderCache, and no casts at the call site."'
+  related: [type-inference, static-vs-dynamic-typing, duplicated-code]
+  alt: One List of T, written once, becomes a list of users, a list of numbers and a list of files, each holding only its own kind
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 110, y: 10, w: 120, h: 40, fill: none, stroke: accent, dashed: true}
+      - {p: text, x: 134, y: 36, label: "List <", tone: ink, size: 15}
+      - {p: box, x: 178, y: 18, w: 24, h: 24, fill: accent, stroke: accent, label: "T", size: 14}
+      - {p: text, x: 206, y: 36, label: ">", tone: ink, size: 15}
+      - {p: text, x: 240, y: 34, label: "written once", size: 11}
+      - {p: text, x: 100, y: 34, label: "T = any type", tone: accent, size: 11, anchor: end}
+      - {p: path, d: "M140 56 L68 80 M170 56 L170 80 M200 56 L272 80", tone: muted, head: true, head_size: 7}
+      - {p: text, x: 62, y: 100, label: "List <User>", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 100, label: "List <Number>", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 278, y: 100, label: "List <File>", tone: ink, size: 11.5, anchor: middle}
+      - {p: box, x: 14, y: 108, w: 96, h: 54}
+      - {p: box, x: 122, y: 108, w: 96, h: 54}
+      - {p: box, x: 230, y: 108, w: 96, h: 54}
+      - {p: ring, x: 38, y: 122, r: 5, tone: accent}
+      - {p: ring, x: 62, y: 122, r: 5, tone: accent}
+      - {p: ring, x: 86, y: 122, r: 5, tone: accent}
+      - {p: path, d: "M38 127 L38 142 M31 137 L38 132 L45 137 M32.5 152 L38 142 L43.5 152 M62 127 L62 142 M55 137 L62 132 L69 137 M56.5 152 L62 142 L67.5 152 M86 127 L86 142 M79 137 L86 132 L93 137 M80.5 152 L86 142 L91.5 152", tone: accent}
+      - {p: text, x: 170, y: 142, label: "4   8   15", tone: accent, size: 18, weight: 700, anchor: middle}
+      - {p: doc, x: 239, y: 119, w: 22, h: 32, tone: accent}
+      - {p: doc, x: 267, y: 119, w: 22, h: 32, tone: accent}
+      - {p: doc, x: 295, y: 119, w: 22, h: 32, tone: accent}
+      - {p: text, x: 170, y: 180, label: "each list holds one kind only", size: 11, anchor: middle}
+
+- id: duck-typing
+  term: duck typing
+  def: Accepting any object that has the methods you need, without asking what type it officially is.
+  scenario: The import function only calls read() on what you give it. It was written for files, but a network stream and a small test fake work too, because both have a read().
+  long: Don't check what kind of object this is. If it can do what we need, use it.
+  prompt: '"Rely on duck typing here: accept anything with a read() method, and drop the check that it is a File."'
+  contrast: "<b>vs an interface:</b> with an interface, the type usually has to promise the methods up front. Here nobody has to declare anything."
+  story:
+    kind: origin
+    text: 'In a July 2000 post to a Python mailing list, Alex Martelli gave this advice: "don''t check whether it IS-a duck: check whether it QUACKS-like-a duck, WALKS-like-a duck". It is a twist on the old saying about things that walk and quack like a duck.'
+    source: 'Alex Martelli, python-list, July 26, 2000'
+    url: https://mail.python.org/pipermail/python-list/2000-July/046184.html
+  source: From the saying that if it walks and quacks like a duck, it is a duck
+  related: [static-vs-dynamic-typing, liskov-substitution, test-double]
+  alt: A function that needs read() accepts a file, a network stream and a test fake, which all have it, and turns away a date
+  art:
+    kind: scene
+    h: 188
+    L: 4
+    els:
+      - {p: box, x: 214, y: 32, w: 116, h: 84, fill: white, stroke: ink}
+      - {p: text, x: 272, y: 62, label: "import(x)", tone: ink, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 272, y: 82, label: "only needs", size: 11, anchor: middle}
+      - {p: text, x: 272, y: 101, label: "x.read()", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 10, w: 72, h: 32, label: File, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 86, y: 10, w: 58, h: 32, label: "read()", size: 12, fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 26, x2: 208, y2: 52, tone: accent, dot: true}
+      - {p: box, x: 10, y: 54, w: 72, h: 32, label: Stream, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 86, y: 54, w: 58, h: 32, label: "read()", size: 12, fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 70, x2: 208, y2: 74, tone: accent, dot: true}
+      - {p: box, x: 10, y: 98, w: 72, h: 32, label: TestFake, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 86, y: 98, w: 58, h: 32, label: "read()", size: 12, fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 114, x2: 208, y2: 96, tone: accent, dot: true}
+      - {p: box, x: 10, y: 142, w: 72, h: 32, label: Date, size: 12, fill: white, stroke: ink}
+      - {p: box, x: 86, y: 142, w: 58, h: 32, label: "year()", size: 12, fill: muted, stroke: muted}
+      - {p: cross, x: 162, y: 158, r: 9}
+      - {p: text, x: 178, y: 162, label: "no read(), no entry", size: 11}
+
+- id: shallow-vs-deep-copy
+  term: shallow vs deep copy
+  def: A shallow copy duplicates only the outer object and still shares everything inside it. A deep copy duplicates the inner objects too.
+  scenario: You copy an order to try out a change of address, and the original order changes too, because both point to the same address object.
+  long: Did you copy only the outside, or also everything inside it, so that a change to one can never touch the other?
+  prompt: '"Make a deep copy of the settings here. With a shallow copy, editing the draft also changes the saved version."'
+  choose: '<b>Shallow</b> when you change only the top level, because it is cheap. <b>Deep</b> when you will change things inside and the original must stay as it is.'
+  related: [immutability, side-effect, prototype-pattern, global-mutable-state]
+  alt: On the left two orders point to one shared address. On the right each order has its own address.
+  art:
+    kind: scene
+    h: 188
+    hide: [shallow, deep]
+    els:
+      - {p: text, x: 85, y: 20, label: shallow, tone: red, size: 12.5, weight: 700, anchor: middle}
+      - {p: text, x: 255, y: 20, label: deep, tone: accent, size: 12.5, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 178, tone: line, sw: 1.5}
+      - {p: box, x: 10, y: 34, w: 68, h: 34, label: order, size: 12}
+      - {p: box, x: 92, y: 34, w: 68, h: 34, dashed: true, label: copy, size: 12}
+      - {p: path, d: "M44 72 L70 102 M126 72 L100 102", tone: red, head: true, head_size: 7}
+      - {p: box, x: 32, y: 108, w: 106, h: 40, fill: red, stroke: red, label: "city: Rome", size: 12}
+      - {p: text, x: 85, y: 170, label: "one address, shared", tone: red, size: 11, anchor: middle}
+      - {p: box, x: 180, y: 34, w: 68, h: 34, label: order, size: 12}
+      - {p: box, x: 262, y: 34, w: 68, h: 34, dashed: true, label: copy, size: 12}
+      - {p: path, d: "M214 72 L214 102 M296 72 L296 102", tone: accent, head: true, head_size: 7}
+      - {p: box, x: 178, y: 108, w: 72, h: 40, fill: accent, stroke: accent, label: "city: Rome", size: 11}
+      - {p: box, x: 260, y: 108, w: 72, h: 40, fill: accent, stroke: accent, dashed: true, label: "city: Rome", size: 11}
+      - {p: text, x: 255, y: 170, label: "each has its own", tone: accent, size: 11, anchor: middle}
+
+- id: shadowing
+  term: shadowing
+  def: Giving an inner variable the same name as an outer one, so inside that block the name means the inner one and the outer one is out of reach.
+  scenario: Your function adds up a cart, but the total stays 0. Inside the loop someone wrote a new variable that is also called total, and the additions go to that one.
+  long: This inner variable has the same name as one outside, so the code here no longer touches the one you think it does.
+  prompt: '"The loop is shadowing total. Rename the inner one and turn on the lint rule that catches this."'
+  related: [lexical-closure, intention-revealing-name, linter]
+  alt: An outer total of 10 and an inner total of 3. A print inside the inner block finds the inner one, and the outer one is blocked.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 10, y: 10, w: 320, h: 168, stroke: muted}
+      - {p: text, x: 24, y: 42, label: "total = 10", tone: ink, size: 15}
+      - {p: text, x: 118, y: 41, label: "outer", size: 11}
+      - {p: box, x: 34, y: 62, w: 190, h: 72, fill: accent, stroke: accent}
+      - {p: text, x: 48, y: 88, label: "total = 3", tone: ink, size: 15}
+      - {p: text, x: 134, y: 87, label: "inner", size: 11}
+      - {p: text, x: 48, y: 120, label: "print total", tone: ink, size: 15}
+      - {p: arrow, x: 230, y: 115, x2: 254, y2: 115, tone: accent}
+      - {p: chip, x: 260, y: 102, w: 54, h: 26, fill: accent, stroke: accent, label: "3", size: 14}
+      - {p: text, x: 24, y: 160, label: "print total", tone: ink, size: 15}
+      - {p: arrow, x: 230, y: 155, x2: 254, y2: 155, tone: ink}
+      - {p: chip, x: 260, y: 142, w: 54, h: 26, label: "10", size: 14}
+      - {p: text, x: 234, y: 78, label: "same name,", tone: accent, size: 11}
+      - {p: text, x: 234, y: 92, label: "inner one wins", tone: accent, size: 11}
+
+- id: shim
+  term: shim
+  def: A thin piece of code placed between two parts that don't quite fit, so both keep working unchanged.
+  scenario: The new storage package names its functions differently. Instead of editing 200 calls, you add a tiny module with the old names that passes each call on to the new ones.
+  long: Put a small layer in between that takes the old calls and passes them on in the new form, so neither side has to change.
+  prompt: '"Write a shim with the old logger''s functions that forwards to the new one, so we can switch without touching every call."'
+  contrast: "<b>vs polyfill:</b> a polyfill adds a missing standard feature under its standard name. A shim is any thin layer that makes two parts fit, often with its own interface."
+  source: Named after the thin wedge used to fill a gap
+  related: [polyfill, adapter-pattern, backward-compatibility, monkey-patch]
+  alt: The app has round plugs for save, the new package has square sockets for write. A thin layer between them has round sockets on top and square plugs below, so both fit unchanged.
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    els:
+      - {p: path, d: "M22 12 L234 12 Q242 12 242 20 L242 62 L226 62 C226 78 202 78 202 62 L62 62 C62 78 38 78 38 62 L14 62 L14 20 Q14 12 22 12 Z", fill: white, tone: ink, sw: 2}
+      - {p: path, d: "M14 72 L34 72 C34 92 66 92 66 72 L198 72 C198 92 230 92 230 72 L242 72 L242 100 L226 100 L226 112 L202 112 L202 100 L62 100 L62 112 L38 112 L38 100 L14 100 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: path, d: "M14 110 L34 110 L34 122 L66 122 L66 110 L198 110 L198 122 L230 122 L230 110 L242 110 L242 164 Q242 172 234 172 L22 172 Q14 172 14 164 Z", fill: muted, tone: ink, sw: 2}
+      - {p: text, x: 132, y: 34, label: "your app", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 132, y: 50, label: "200 calls to save(x)", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 132, y: 90, label: "save(x) → write(x)", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 132, y: 142, label: "new package", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 132, y: 158, label: "only has write(x)", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 254, y: 41, label: "no change", size: 11}
+      - {p: text, x: 254, y: 90, label: "thin layer", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 254, y: 145, label: "no change", size: 11}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M50 36 L50 146", at: [8, 70], fade: true}}
+
+- id: monkey-patch
+  term: monkey patch
+  def: Changing code that isn't yours while the program is running, by swapping one of its functions for your own.
+  scenario: A payment package has a bug and the fix is weeks away. At startup, your app replaces its one broken function with a corrected version, without touching the package's files.
+  long: Leave the package's files alone, but replace its broken function with ours in memory when the app starts.
+  prompt: '"As a stopgap, monkey patch the date parser at startup, add a comment with the issue link, and fail loudly if the package version changes."'
+  contrast: "<b>vs a fork:</b> a fork changes a copy of the source. This changes only what is loaded in memory."
+  related: [shim, fork, side-effect, technical-debt]
+  source: Probably from "guerrilla patch", heard as "gorilla"
+  alt: The package file on disk keeps its own send function, while in the running program your send is sewn over it
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 62, y: 20, label: "file on disk", size: 11, weight: 700, anchor: middle}
+      - {p: path, d: "M14 30 L96 30 L110 44 L110 146 L14 146 Z", fill: white, tone: ink, sw: 2}
+      - {p: text, x: 62, y: 64, label: "open()", tone: ink, size: 12.5, anchor: middle}
+      - {p: text, x: 62, y: 95, label: "send()", tone: ink, size: 12.5, anchor: middle}
+      - {p: text, x: 62, y: 126, label: "close()", tone: ink, size: 12.5, anchor: middle}
+      - {p: text, x: 62, y: 168, label: "unchanged", size: 11, anchor: middle}
+      - {p: arrow, x: 116, y: 90, x2: 142, y2: 90, tone: muted}
+      - {p: text, x: 239, y: 20, label: "running program", size: 11, weight: 700, anchor: middle}
+      - {p: window, x: 150, y: 30, w: 178, h: 116}
+      - {p: text, x: 239, y: 62, label: "open()", tone: ink, size: 12.5, anchor: middle}
+      - {p: path, d: "M174 76 L304 76 L304 110 L174 110 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: path, d: "M184 72 L184 80 M202 72 L202 80 M220 72 L220 80 M238 72 L238 80 M256 72 L256 80 M274 72 L274 80 M292 72 L292 80 M184 106 L184 114 M202 106 L202 114 M220 106 L220 114 M238 106 L238 114 M256 106 L256 114 M274 106 L274 114 M292 106 L292 114", tone: ink, sw: 1.8}
+      - {p: text, x: 239, y: 98, label: "your send()", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 239, y: 133, label: "close()", tone: ink, size: 12.5, anchor: middle}
+      - {p: text, x: 239, y: 168, label: "swapped while it runs", tone: accent, size: 11, anchor: middle}
+
+- id: domain-specific-language
+  term: domain-specific language (DSL)
+  def: A small language made for one kind of job, instead of for writing any program.
+  scenario: To search a database you write SELECT name FROM users. You couldn't build a game in it, but for asking questions about tables it is short and clear.
+  long: Give people a tiny language with just the words this job needs, rather than making them write a full program.
+  prompt: '"Design a small DSL for our discount rules, so the sales team can read them: when cart is over 100, take 10% off."'
+  source: Martin Fowler, Domain-Specific Languages (2010)
+  related: [declarative-vs-imperative, fluent-interface, ubiquitous-language, abstract-syntax-tree]
+  alt: Three small languages, each with one job. One asks a table for names, one finds a year in text, one sets a daily time.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 98, y: 18, label: "a few words", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 270, y: 18, label: "one job", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 28, w: 176, h: 42, fill: accent, stroke: accent, label: "SELECT name FROM users", size: 11.5}
+      - {p: box, x: 10, y: 82, w: 176, h: 42, fill: accent, stroke: accent, label: "[0-9]{4}", size: 14}
+      - {p: box, x: 10, y: 136, w: 176, h: 42, fill: accent, stroke: accent, label: "0 9 * * *", size: 14}
+      - {p: arrow, x: 192, y: 49, x2: 212, y2: 49, tone: muted}
+      - {p: arrow, x: 192, y: 103, x2: 212, y2: 103, tone: muted}
+      - {p: arrow, x: 192, y: 157, x2: 212, y2: 157, tone: muted}
+      - {p: path, d: "M220 32 L254 32 L254 66 L220 66 Z M220 43 L254 43 M220 54 L254 54 M237 32 L237 66", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 264, y: 53, label: "ask a table", tone: ink, size: 11}
+      - {p: box, x: 218, y: 91, w: 38, h: 24, fill: green, stroke: green, label: "2031", size: 11.5}
+      - {p: text, x: 264, y: 107, label: "match text", tone: ink, size: 11}
+      - {p: ring, x: 237, y: 157, r: 16, tone: ink}
+      - {p: path, d: "M237 146 L237 157 L230 157", tone: ink, sw: 2}
+      - {p: text, x: 264, y: 154, label: "run daily", tone: ink, size: 11}
+      - {p: text, x: 264, y: 168, label: "at 9:00", tone: ink, size: 11}
+
+- id: abstract-syntax-tree
+  term: abstract syntax tree (AST)
+  def: Code turned into a tree of its parts, so a tool can work with what the code means instead of its raw characters.
+  scenario: You need to rename the function "log" in 300 files. Find and replace would also hit "login" and a word in a comment. A tool that first parses each file knows which "log" is a function call.
+  long: Parse the source into a nested structure of calls, names and operators, and make the change there instead of with text search.
+  prompt: '"Write a codemod that edits the AST, not a regex, so comments and strings stay untouched."'
+  related: [codemod, static-analysis, domain-specific-language, linter]
+  alt: The line price times 2 plus tax, drawn below as a tree with plus at the top
+  art:
+    kind: scene
+    h: 204
+    hide: ["tree"]
+    els:
+      - {p: text, x: 14, y: 32, label: the text}
+      - {p: field, x: 92, y: 12, w: 156, h: 32, label: "", stroke: ink}
+      - {p: text, x: 170, y: 33, label: price * 2 + tax, tone: ink, size: 14, anchor: middle}
+      - {p: arrow, x: 170, y: 48, x2: 170, y2: 66, tone: muted}
+      - {p: text, x: 14, y: 92, label: the same line}
+      - {p: text, x: 14, y: 106, label: as a tree}
+      - {p: line, x: 170, y: 88, x2: 122, y2: 134}
+      - {p: line, x: 170, y: 88, x2: 218, y2: 134}
+      - {p: line, x: 122, y: 134, x2: 82, y2: 180}
+      - {p: line, x: 122, y: 134, x2: 162, y2: 180}
+      - {p: chip, x: 145, y: 73, w: 50, h: 30, label: "+", size: 16, fill: accent, stroke: accent}
+      - {p: chip, x: 97, y: 119, w: 50, h: 30, label: "*", size: 16, fill: accent, stroke: accent}
+      - {p: chip, x: 193, y: 119, w: 50, h: 30, label: tax, size: 12}
+      - {p: chip, x: 57, y: 165, w: 50, h: 30, label: price, size: 12}
+      - {p: chip, x: 137, y: 165, w: 50, h: 30, label: "2", size: 12}
+      - {p: text, x: 206, y: 84, label: "add, last", tone: accent, size: 10}
+      - {p: text, x: 90, y: 138, label: "multiply, first", tone: accent, size: 10, anchor: end}
+
+- id: syntactic-sugar
+  term: syntactic sugar
+  def: A nicer way to write something the language could already do, which adds comfort but no new ability.
+  scenario: A teammate worries that "total += tax" is slower than "total = total + tax". Both mean the same thing; the first is only shorter to write.
+  long: It's just a shorthand. The language turns it into the longer form, so nothing new is happening underneath.
+  prompt: '"Is this decorator just syntactic sugar? Show me the plain code it expands to."'
+  related: [boilerplate, domain-specific-language, abstract-syntax-tree, idiomatic]
+  source: Peter Landin, "The Mechanical Evaluation of Expressions" (1964), is credited with the term.
+  alt: Three short forms on the left, each equal to a longer form on the right
+  art:
+    kind: scene
+    h: 176
+    hide: ["sugar"]
+    els:
+      - {p: text, x: 77, y: 22, label: nicer to write, tone: accent, anchor: middle}
+      - {p: text, x: 251, y: 22, label: what it stands for, anchor: middle}
+      - {p: box, x: 14, y: 32, w: 126, h: 36, fill: accent, stroke: accent, label: total += tax, size: 12}
+      - {p: box, x: 14, y: 78, w: 126, h: 36, fill: accent, stroke: accent, label: stop unless ready, size: 12}
+      - {p: box, x: 14, y: 124, w: 126, h: 36, fill: accent, stroke: accent, label: "names[0]", size: 12}
+      - {p: text, x: 158, y: 56, label: "=", tone: ink, size: 18, anchor: middle}
+      - {p: text, x: 158, y: 102, label: "=", tone: ink, size: 18, anchor: middle}
+      - {p: text, x: 158, y: 148, label: "=", tone: ink, size: 18, anchor: middle}
+      - {p: box, x: 176, y: 32, w: 150, h: 36, stroke: muted, label: total = total + tax, size: 12}
+      - {p: box, x: 176, y: 78, w: 150, h: 36, stroke: muted, label: if not ready then stop, size: 12}
+      - {p: box, x: 176, y: 124, w: 150, h: 36, stroke: muted, label: names.get(0), size: 12}

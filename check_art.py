@@ -41,7 +41,7 @@ MEASURE = r"""svg => {
   };
   const moving = document.getAnimations(); moving.forEach(a => a.pause());
   const loop = Math.max(1, ...moving.map(a => { const t = a.effect.getTiming(); return t.duration + Math.max(0, t.delay); }));
-  const words = [...root.querySelectorAll("text")].filter(e => e.textContent.trim() && getComputedStyle(e).display !== "none");
+  const words = [...root.querySelectorAll("text")].filter(e => e.textContent.trim() && e.getClientRects().length);  // not what only the question side shows
   const best = words.map(e => [e.textContent, 0, ""]);
   for (let m = 0; m < moments; m++) {
     moving.forEach(a => { a.currentTime = loop * (m + .5) / moments; });

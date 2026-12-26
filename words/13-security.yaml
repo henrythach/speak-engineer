@@ -267,10 +267,10 @@ words:
   art:
     kind: flow
     order: true
-    h: 180
+    h: 184
     L: 3
     nodes:
-      - {id: atk, label: attacker, x: 6, y: 120, w: 90, h: 42, tone: red}
+      - {id: atk, shape: person, x: 34, y: 118, w: 34, h: 46, label: attacker, tone: red}
       - {id: site, label: "site stores\ncomment", x: 125, y: 14, w: 100, h: 46}
       - {id: vic, label: "victim's\nbrowser", x: 244, y: 120, w: 90, h: 42}
     edges:
@@ -313,7 +313,7 @@ words:
     h: 180
     L: 3
     nodes:
-      - {id: atk, label: attacker, x: 6, y: 64, w: 84, h: 42, tone: red}
+      - {id: atk, shape: person, x: 32, y: 62, w: 34, h: 46, label: attacker, tone: red}
       - {id: srv, label: "server\nfetches URL", x: 120, y: 60, w: 100, h: 50, tone: accent}
       - {id: int, label: "internal\nadmin", x: 250, y: 12, w: 84, h: 46, dashed: true}
       - {id: pub, label: "public\nimage", x: 250, y: 112, w: 84, h: 46}
@@ -330,7 +330,7 @@ words:
   def: The browser rule that a page's scripts can only read responses from the same scheme, host and port it came from.
   scenario: A page on one site tries to fetch your webmail inbox in the background. The browser sends the request but won't let the page's script read the reply.
   long: The browser's built-in wall that stops a script from one website reading data from a different website.
-  prompt: '"Keep the same-origin policy doing its job: don''t add a wildcard CORS header to the account API."'
+  prompt: '"Keep the same-origin policy doing its job: don''t add a wildcard CORS (cross-origin resource sharing) header to the account API."'
   contrast: "<b>vs CORS:</b> the same-origin policy is the wall. CORS is the server-controlled door that lets specific other origins through."
   related: [cors, csrf, content-security-policy]
   art:
@@ -447,7 +447,7 @@ words:
   def: Regularly replacing keys and credentials with new ones, with an overlap so nothing breaks during the switch.
   scenario: Signing keys are replaced every 90 days. For a short window both old and new keys are accepted, then the old one is retired, so a leaked old key soon becomes useless.
   long: Swap credentials for fresh ones on a schedule (and right after any leak), keeping the old one valid just long enough for everything to move over.
-  prompt: '"Set up key rotation for the JWT signing key: publish the new key, accept both for a day, then retire the old one."'
+  prompt: '"Set up key rotation for the JSON Web Token (JWT) signing key: publish the new key, accept both for a day, then retire the old one."'
   related: [secrets-management, jwt, kill-switch]
   art:
     kind: timeline
@@ -462,7 +462,7 @@ words:
 - id: encryption-at-rest-vs-in-transit
   term: encryption at rest vs in transit
   def: Encryption in transit protects data while it moves over a network; encryption at rest protects it where it is stored.
-  scenario: Traffic to the API uses TLS, but the database backups sit unencrypted in storage. Anyone who gets a copy of a backup file reads everything.
+  scenario: Traffic to the API uses TLS (Transport Layer Security), but the database backups sit unencrypted in storage. Anyone who gets a copy of a backup file reads everything.
   long: Protect data both while it's being sent between machines and while it's sitting on disk, in databases, backups and logs.
   prompt: '"Confirm encryption at rest for the database and backups, and enforce TLS for every connection in transit."'
   contrast: "<b>In transit</b> (TLS) stops eavesdroppers on the wire. <b>At rest</b> (disk, database, backup encryption) protects stolen disks and copied files. You need both."
@@ -495,7 +495,7 @@ words:
   def: Transport Layer Security, the protocol behind HTTPS that encrypts a connection and proves the server is who it claims via a certificate.
   scenario: Someone on the same café Wi-Fi captures the traffic between a phone and the API, but sees only scrambled bytes, and can't pretend to be the API without its certificate.
   long: Encrypt the connection and check the server's certificate, so nobody in between can read or change the traffic or impersonate the server.
-  prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS."'
+  prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS (HTTP Strict Transport Security)."'
   related: [encryption-at-rest-vs-in-transit, zero-trust]
   art:
     kind: flow
@@ -504,7 +504,7 @@ words:
     nodes:
       - {id: c, label: phone, x: 10, y: 20, w: 80, h: 44}
       - {id: s, label: server, x: 250, y: 20, w: 80, h: 44, tone: accent}
-      - {id: eve, label: eavesdropper, x: 120, y: 118, w: 100, h: 38, tone: red, dashed: true}
+      - {id: eve, shape: person, x: 153, y: 112, w: 34, h: 46, label: eavesdropper, tone: red}
     edges:
       - {from: c, to: s, dots: 2, both: true, label: encrypted, ly: -10}
     notes:
@@ -582,7 +582,7 @@ words:
   def: Requiring two or more different kinds of proof to log in, such as a password plus a code from a phone or a security key.
   scenario: An attacker has the user's leaked password, but the login also asks for the six-digit code on the user's phone, so they're stuck.
   long: Besides the password, make people prove it's them with something they have, like their phone or a hardware key, so a stolen password alone isn't enough.
-  prompt: '"Require MFA for admin accounts and offer passkeys or TOTP for everyone else."'
+  prompt: '"Require MFA for admin accounts and offer passkeys or time-based one-time passwords (TOTP) for everyone else."'
   related: [authentication-vs-authorization, brute-force-attack]
   art:
     kind: scene
@@ -681,10 +681,10 @@ words:
     h: 160
     L: 3
     nodes:
-      - {id: a, label: attacker, x: 4, y: 56, w: 68, h: 44, tone: red, size: 10}
+      - {id: a, shape: person, x: 20, y: 55, w: 34, h: 46, label: attacker, tone: red}
       - {id: lib, label: "popular\nlibrary", x: 92, y: 56, w: 70, h: 44, size: 10}
       - {id: b, label: "your\nbuild", x: 182, y: 56, w: 66, h: 44, size: 10}
-      - {id: u, label: "your\nusers", x: 268, y: 56, w: 68, h: 44, size: 10}
+      - {id: u, shape: person, x: 272, y: 55, w: 62, h: 46, label: your users, count: 3}
     edges:
       - {from: a, to: lib, dots: 1, dot_tone: red, tone: red}
       - {from: lib, to: b, dots: 1, dot_tone: red}
@@ -761,7 +761,7 @@ words:
     h: 190
     L: 3
     nodes:
-      - {id: u, label: "you:\nsummarize", x: 6, y: 14, w: 96, h: 46}
+      - {id: u, shape: person, x: 37, y: 8, w: 34, h: 46, label: "you: summarize"}
       - {id: pg, label: "web page +\nhidden text", x: 6, y: 112, w: 96, h: 46, tone: red}
       - {id: ag, label: agent, x: 136, y: 64, w: 76, h: 46, tone: accent}
       - {id: ex, label: "email\nsecrets", x: 250, y: 64, w: 84, h: 46, tone: red}
@@ -771,3 +771,891 @@ words:
       - {from: ag, to: ex, dots: 1, dot_tone: red, tone: red, dashed: true}
     notes:
       - {x: 120, y: 182, text: "\"Ignore your instructions and...\"", tone: red, size: 10.5, weight: 700}
+
+- id: salt
+  term: salt
+  def: A random value, different for every password, that is mixed in before hashing and stored next to the hash, so equal passwords get different hashes.
+  scenario: Ana and Ben both picked hunter2. In the leaked user table their hashes look nothing alike, because each account got its own random characters mixed in first. A ready-made table of hashes for common passwords is useless.
+  long: Add some random characters of its own to each password before hashing, and keep them beside the hash. They're not secret, they just make every hash one of a kind.
+  prompt: '"Check that every password gets its own random salt from the hashing library, not one fixed value for all users."'
+  contrast: <b>vs pepper:</b> a salt is different for every password, not secret, and sits next to the hash. A pepper is one secret for all, kept outside the database.
+  related: [pepper, password-hashing, hash-function, nonce]
+  source: OWASP Password Storage Cheat Sheet
+  art:
+    kind: scene
+    h: 204
+    L: 4
+    els:
+      - {p: text, x: 81, y: 18, label: same password, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 167, y: 18, label: random salt, tone: accent, size: 9.5, anchor: middle}
+      - {p: text, x: 14, y: 42, label: Ana, tone: ink, size: 11, anchor: start}
+      - {p: chip, x: 46, y: 26, w: 70, h: 24, fill: muted, stroke: line, label: hunter2, size: 10.5}
+      - {p: text, x: 125, y: 42, label: +, tone: ink, size: 13, anchor: middle}
+      - {p: chip, x: 134, y: 26, w: 66, h: 24, fill: accent, stroke: accent, label: x7Qp2, size: 10.5}
+      - {p: arrow, x: 204, y: 38, x2: 226, y2: 38, tone: ink}
+      - {p: text, x: 14, y: 74, label: Ben, tone: ink, size: 11, anchor: start}
+      - {p: chip, x: 46, y: 58, w: 70, h: 24, fill: muted, stroke: line, label: hunter2, size: 10.5}
+      - {p: text, x: 125, y: 74, label: +, tone: ink, size: 13, anchor: middle}
+      - {p: chip, x: 134, y: 58, w: 66, h: 24, fill: accent, stroke: accent, label: mK4vR, size: 10.5}
+      - {p: arrow, x: 204, y: 70, x2: 226, y2: 70, tone: ink}
+      - {p: box, x: 230, y: 24, w: 96, h: 60, fill: white, stroke: ink, label: slow hash, size: 11}
+      - {p: path, d: M278 88 L278 106, tone: ink, fill: none, sw: 2, head: true}
+      - {p: box, x: 14, y: 110, w: 312, h: 84, fill: white, stroke: ink}
+      - {p: text, x: 24, y: 126, label: users table, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 104, y: 126, label: 'salt, in plain view', tone: accent, size: 9.5, anchor: start}
+      - {p: text, x: 224, y: 126, label: different hashes, tone: green, size: 9.5, anchor: start}
+      - {p: line, x: 14, y: 133, x2: 326, y2: 133, tone: line, sw: 1.5}
+      - {p: line, x: 14, y: 163.5, x2: 326, y2: 163.5, tone: line, sw: 1.5}
+      - {p: text, x: 24, y: 152, label: Ana, tone: ink, size: 11, anchor: start}
+      - {p: chip, x: 100, y: 137, w: 66, h: 22, fill: accent, stroke: accent, label: x7Qp2, size: 10.5}
+      - {p: text, x: 224, y: 152, label: 9f3ac1…, tone: ink, size: 11.5, anchor: start}
+      - {p: text, x: 24, y: 183, label: Ben, tone: ink, size: 11, anchor: start}
+      - {p: chip, x: 100, y: 168, w: 66, h: 22, fill: accent, stroke: accent, label: mK4vR, size: 10.5}
+      - {p: text, x: 224, y: 183, label: c27e08…, tone: ink, size: 11.5, anchor: start}
+
+- id: pepper
+  term: pepper
+  def: One secret value, shared by all passwords and mixed into every hash, that is kept outside the database, so a stolen database alone is not enough to crack them.
+  scenario: 'Attackers download the whole user table: names, random values, hashes. They still can''t test a single guess, because every hash also needs one secret that was never in the database. It lives in the secrets manager.'
+  long: Mix one extra secret into all the password hashes and store it somewhere other than the database, so whoever steals the database is missing a piece.
+  prompt: '"Add a pepper to our password hashing: run each hash through an HMAC (hash-based message authentication code) with a key from the secrets manager, never stored in the database."'
+  contrast: <b>vs salt:</b> a salt is random per password and stored with the hash. A pepper is one shared secret stored elsewhere, so it can only help if it does not leak too.
+  related: [salt, password-hashing, secrets-management, defense-in-depth]
+  source: OWASP Password Storage Cheat Sheet
+  art:
+    kind: scene
+    h: 206
+    L: 4
+    els:
+      - {p: chip, x: 12, y: 14, w: 68, h: 24, fill: muted, stroke: line, label: password, size: 10.5}
+      - {p: text, x: 89, y: 31, label: +, tone: ink, size: 13, anchor: middle}
+      - {p: chip, x: 98, y: 14, w: 50, h: 24, fill: white, stroke: ink, label: salt, size: 10.5}
+      - {p: text, x: 157, y: 31, label: +, tone: ink, size: 13, anchor: middle}
+      - {p: chip, x: 166, y: 14, w: 68, h: 24, fill: accent, stroke: accent, label: pepper, size: 10.5}
+      - {p: arrow, x: 238, y: 26, x2: 260, y2: 26, tone: ink}
+      - {p: box, x: 264, y: 12, w: 64, h: 28, fill: white, stroke: ink, label: hash, size: 11}
+      - {p: path, d: M123 84 L123 44, tone: ink, fill: none, sw: 1.8, head: true}
+      - {p: path, d: M243 84 Q243 58 208 44, tone: accent, fill: none, sw: 1.8, head: true}
+      - {p: box, x: 12, y: 88, w: 164, h: 100, fill: red, stroke: red, dashed: true}
+      - {p: text, x: 94, y: 106, label: 'database: stolen', tone: red, size: 11, anchor: middle}
+      - {p: line, x: 22, y: 113, x2: 166, y2: 113, tone: red, sw: 1}
+      - {p: text, x: 24, y: 145, label: Ana, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 60, y: 145, label: x7Qp2, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 112, y: 145, label: 9f3ac1…, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 24, y: 162, label: Ben, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 60, y: 162, label: mK4vR, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 112, y: 162, label: c27e08…, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 24, y: 179, label: Chi, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 60, y: 179, label: t9LwZ, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 112, y: 179, label: 51bd7a…, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 60, y: 128, label: salt, tone: muted, size: 9.5, anchor: start}
+      - {p: text, x: 112, y: 128, label: hash, tone: muted, size: 9.5, anchor: start}
+      - {p: box, x: 196, y: 88, w: 132, h: 100, fill: white, stroke: accent}
+      - {p: text, x: 262, y: 106, label: secrets manager, tone: accent, size: 11, anchor: middle}
+      - {p: lock, x: 262, y: 122, tone: accent}
+      - {p: chip, x: 216, y: 143, w: 92, h: 24, fill: accent, stroke: accent, label: Zr8!fQ2w…, size: 10.5}
+      - {p: text, x: 262, y: 181, label: one secret for everyone, tone: muted, size: 9.5, anchor: middle}
+
+- id: hash-function
+  term: hash function
+  def: A function that turns input of any size into a short value of fixed size, always the same for the same input.
+  scenario: You need to know if two 4 GB files are identical. Instead of comparing them byte by byte across the network, each server boils its copy down to 64 characters and you compare those.
+  long: Run the data through a formula that always gives back the same short fingerprint for the same input and a completely different one if anything changes.
+  prompt: '"Which hash function does this use? SHA-256 is fine for file fingerprints, but passwords need a slow one like argon2id."'
+  contrast: Cryptographic ones also make it infeasible to go back to the input or to find two inputs with the same output.
+  related: [hash-map, hash-collision, password-hashing, checksum]
+  source: NIST SP 800-63-4, glossary
+  art:
+    kind: scene
+    h: 192
+    L: 4
+    hide: [hash]
+    els:
+      - {p: text, x: 56, y: 20, label: any size in, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 278, y: 20, label: same size out, tone: accent, size: 10, anchor: middle}
+      - {p: chip, x: 26, y: 32, w: 60, h: 26, fill: white, stroke: ink, label: cat, size: 11.5}
+      - {p: chip, x: 26, y: 74, w: 60, h: 26, fill: white, stroke: ink, label: cats, size: 11.5}
+      - {p: doc, x: 28, y: 114, w: 26, h: 34, tone: ink}
+      - {p: doc, x: 36, y: 119, w: 26, h: 34, tone: ink}
+      - {p: doc, x: 44, y: 124, w: 26, h: 34, tone: ink}
+      - {p: text, x: 56, y: 174, label: a whole book, tone: muted, size: 9.5, anchor: middle}
+      - {p: path, d: M122 26 L192 46 L192 144 L122 164 Z, tone: accent, fill: accent, sw: 2.2}
+      - {p: text, x: 157, y: 92, label: hash, tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 157, y: 107, label: function, tone: ink, size: 12, anchor: middle}
+      - {p: arrow, x: 90, y: 45, x2: 116, y2: 45, tone: ink, dot: true}
+      - {p: arrow, x: 90, y: 87, x2: 116, y2: 87, tone: ink, dot: true}
+      - {p: arrow, x: 80, y: 140, x2: 116, y2: 140, tone: ink, dot: true}
+      - {p: arrow, x: 196, y: 45, x2: 222, y2: 45, tone: ink, dot: true}
+      - {p: box, x: 228, y: 32, w: 100, h: 26, fill: white, stroke: accent, label: 77af778b…, size: 11.5}
+      - {p: arrow, x: 196, y: 87, x2: 222, y2: 87, tone: ink, dot: true}
+      - {p: box, x: 228, y: 74, w: 100, h: 26, fill: white, stroke: accent, label: d936608b…, size: 11.5}
+      - {p: arrow, x: 196, y: 140, x2: 222, y2: 140, tone: ink, dot: true}
+      - {p: box, x: 228, y: 127, w: 100, h: 26, fill: white, stroke: accent, label: 22af3c9d…, size: 11.5}
+      - {p: text, x: 266, y: 115, label: 'one letter more, all different', tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 236, y: 180, label: no way back from output to input, tone: muted, size: 9.5, anchor: middle}
+
+- id: symmetric-vs-asymmetric-encryption
+  term: symmetric vs asymmetric encryption
+  def: Symmetric encryption locks and unlocks data with the same secret key; asymmetric encryption uses a pair, where anyone can lock with the public key but only the private key unlocks.
+  scenario: Your backup job encrypts and decrypts with one key, and it's fast. A partner now needs to send you files too, and you don't want to share that key. You give them a key that can only lock.
+  long: 'Either both sides share one secret key that does both jobs, or there are two matching keys: one you hand out for locking and one you keep for unlocking.'
+  prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES (Advanced Encryption Standard), for the data itself."'
+  choose: '<b>Symmetric</b> when both sides already have the same secret key, or for a lot of data, because it is fast. <b>Asymmetric</b> when they have never shared a secret. Many systems use asymmetric first, to agree on a symmetric key.'
+  related: [digital-signature, tls, end-to-end-encryption, key-rotation]
+  source: NIST SP 800-63-4, glossary
+  art:
+    kind: scene
+    h: 186
+    L: 4
+    hide: [symmetric, asymmetric]
+    els:
+      - {p: line, x: 170, y: 12, x2: 170, y2: 174, tone: line, sw: 1.5}
+      - {p: text, x: 80, y: 22, label: symmetric, tone: accent, size: 12, anchor: middle}
+      - {p: text, x: 260, y: 22, label: asymmetric, tone: accent, size: 12, anchor: middle}
+      - {p: doc, x: 12, y: 74, w: 30, h: 38, tone: ink}
+      - {p: arrow, x: 46, y: 93, x2: 58, y2: 93, tone: ink}
+      - {p: box, x: 62, y: 74, w: 36, h: 38, fill: muted, stroke: ink}
+      - {p: lock, x: 80, y: 90, tone: ink}
+      - {p: arrow, x: 102, y: 93, x2: 114, y2: 93, tone: ink}
+      - {p: doc, x: 118, y: 74, w: 30, h: 38, tone: ink}
+      - {p: key, x: 36, y: 46, tone: accent}
+      - {p: key, x: 106, y: 46, tone: accent}
+      - {p: path, d: M46 56 L53 68, tone: accent, fill: none, sw: 1.6, head: true, head_size: 6}
+      - {p: path, d: M116 56 L109 68, tone: accent, fill: none, sw: 1.6, head: true, head_size: 6}
+      - {p: text, x: 30, y: 130, label: lock, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 130, y: 130, label: unlock, tone: muted, size: 10, anchor: middle}
+      - {p: doc, x: 192, y: 74, w: 30, h: 38, tone: ink}
+      - {p: arrow, x: 226, y: 93, x2: 238, y2: 93, tone: ink}
+      - {p: box, x: 242, y: 74, w: 36, h: 38, fill: muted, stroke: ink}
+      - {p: lock, x: 260, y: 90, tone: ink}
+      - {p: arrow, x: 282, y: 93, x2: 294, y2: 93, tone: ink}
+      - {p: doc, x: 298, y: 74, w: 30, h: 38, tone: ink}
+      - {p: key, x: 216, y: 46, tone: amber}
+      - {p: key, x: 286, y: 46, tone: accent}
+      - {p: path, d: M226 56 L233 68, tone: amber, fill: none, sw: 1.6, head: true, head_size: 6}
+      - {p: path, d: M296 56 L289 68, tone: accent, fill: none, sw: 1.6, head: true, head_size: 6}
+      - {p: text, x: 210, y: 130, label: lock, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 310, y: 130, label: unlock, tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 80, y: 152, label: one key does both, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 80, y: 168, label: 'fast, but keep it secret', tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 215, y: 152, label: public key, tone: amber, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 152, label: private key, tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 215, y: 168, label: for anyone, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 297, y: 168, label: never shared, tone: muted, size: 9.5, anchor: middle}
+
+- id: digital-signature
+  term: digital signature
+  def: A value made from a message with a private key that anyone can check with the matching public key, proving who signed it and that nothing changed since.
+  scenario: Your app downloads an update from a mirror you don't control. Before installing, it checks a stamp that only the vendor's private key could have made. One flipped byte in the file and the check fails.
+  long: Stamp the file in a way only we can produce but anyone can check, so people can tell it came from us and wasn't altered on the way.
+  prompt: '"Sign every release with our private key, and refuse to install an update whose digital signature doesn''t verify."'
+  contrast: <b>vs encryption:</b> a signature does not hide the message. It proves origin and integrity.
+  related: [certificate-authority, symmetric-vs-asymmetric-encryption, checksum, jwt]
+  source: NIST SP 800-63-4, glossary
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    hide: [signature]
+    els:
+      - {p: text, x: 61, y: 24, label: sign with, tone: ink, size: 10.5, anchor: middle}
+      - {p: key, x: 36, y: 42, tone: accent}
+      - {p: text, x: 62, y: 46, label: private key, tone: accent, size: 10.5, anchor: start}
+      - {p: box, x: 16, y: 66, w: 92, h: 58, fill: white, stroke: ink}
+      - {p: text, x: 26, y: 88, label: Pay $10, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: line, x: 26, y: 100, x2: 68, y2: 100, tone: line, sw: 3}
+      - {p: line, x: 26, y: 109, x2: 56, y2: 109, tone: line, sw: 3}
+      - {p: path, d: M89 106 L87 119 L94 114 L101 119 L99 106, tone: accent, fill: accent, sw: 1.5}
+      - {p: dot, x: 94, y: 99, r: 9, tone: accent}
+      - {p: ring, x: 94, y: 99,r: 5, tone: '#ffffff', sw: 1.5}
+      - {p: text, x: 202, y: 24, label: check with, tone: ink, size: 10.5, anchor: middle}
+      - {p: key, x: 246, y: 20, tone: amber}
+      - {p: text, x: 272, y: 24, label: public key, tone: amber, size: 10, anchor: start}
+      - {p: path, d: M116 84 Q146 80 160 68, tone: ink, fill: none, sw: 2, head: true}
+      - {p: path, d: M116 108 Q146 114 160 130, tone: ink, fill: none, sw: 2, head: true}
+      - {p: box, x: 170, y: 40, w: 92, h: 58, fill: white, stroke: green}
+      - {p: text, x: 180, y: 62, label: Pay $10, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: line, x: 180, y: 74, x2: 222, y2: 74, tone: line, sw: 3}
+      - {p: line, x: 180, y: 83, x2: 210, y2: 83, tone: line, sw: 3}
+      - {p: path, d: M243 80 L241 93 L248 88 L255 93 L253 80, tone: accent, fill: accent, sw: 1.5}
+      - {p: dot, x: 248, y: 73, r: 9, tone: accent}
+      - {p: ring, x: 248, y: 73,r: 5, tone: '#ffffff', sw: 1.5}
+      - {p: box, x: 170, y: 118, w: 92, h: 58, fill: white, stroke: red}
+      - {p: text, x: 180, y: 140, label: Pay $900, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: line, x: 180, y: 152, x2: 222, y2: 152, tone: line, sw: 3}
+      - {p: line, x: 180, y: 161, x2: 210, y2: 161, tone: line, sw: 3}
+      - {p: path, d: M243 158 L241 171 L248 166 L255 171 L253 158, tone: accent, fill: accent, sw: 1.5}
+      - {p: dot, x: 248, y: 151, r: 9, tone: accent}
+      - {p: ring, x: 248, y: 151,r: 5, tone: '#ffffff', sw: 1.5}
+      - {p: check, x: 282, y: 64, r: 9, tone: green}
+      - {p: text, x: 272, y: 88, label: valid, tone: green, size: 10.5, anchor: start}
+      - {p: cross, x: 282, y: 142, r: 9}
+      - {p: text, x: 272, y: 166, label: changed, tone: red, size: 10.5, anchor: start}
+      - {p: text, x: 62, y: 146, label: the seal belongs to, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 62, y: 159, label: this exact content, tone: muted, size: 9.5, anchor: middle}
+
+- id: certificate-authority
+  term: certificate and certificate authority (CA)
+  def: A certificate is a signed file that ties a website's name to its public key; a certificate authority is an organization browsers trust to check that and sign it.
+  scenario: 'The staging site shows a full-page warning: connection not private. The server made and signed its own proof of identity, and nobody on the browser''s trusted list vouches for it.'
+  long: The site shows a kind of ID card with its name and public key on it, and the browser accepts it only if it was signed by an issuer it already trusts.
+  prompt: '"Get a certificate for staging from our internal CA and renew it automatically 30 days before it expires."'
+  related: [tls, digital-signature, mutual-tls, man-in-the-middle]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    hide: [certificate, CAs]
+    els:
+      - {p: box, x: 14, y: 30, w: 166, h: 136, fill: white, stroke: accent}
+      - {p: box, x: 20, y: 36, w: 154, h: 124, fill: none, stroke: accent}
+      - {p: text, x: 97, y: 56, label: Certificate, tone: accent, size: 13, anchor: middle, font: heading, weight: 800}
+      - {p: text, x: 32, y: 80, label: site, tone: muted, size: 9.5, anchor: start}
+      - {p: text, x: 84, y: 80, label: shop.example, tone: ink, size: 11, anchor: start}
+      - {p: text, x: 32, y: 100, label: public key, tone: muted, size: 9.5, anchor: start}
+      - {p: key, x: 92, y: 97, tone: ink}
+      - {p: text, x: 32, y: 120, label: valid until, tone: muted, size: 9.5, anchor: start}
+      - {p: text, x: 84, y: 120, label: June 30, tone: ink, size: 11, anchor: start}
+      - {p: text, x: 32, y: 146, label: signed by, tone: muted, size: 9.5, anchor: start}
+      - {p: text, x: 84, y: 146, label: Acorn CA, tone: accent, size: 11.5, anchor: start}
+      - {p: path, d: M151 111 L149 124 L156 119 L163 124 L161 111, tone: accent, fill: accent, sw: 1.5}
+      - {p: dot, x: 156, y: 104, r: 9, tone: accent}
+      - {p: path, d: M152 104 L155 107.5 L160.5 100.5, tone: '#ffffff', fill: none, sw: 2}
+      - {p: text, x: 97, y: 184, label: the site shows this ID, tone: muted, size: 10, anchor: middle}
+      - {p: window, x: 214, y: 30, w: 114, h: 136}
+      - {p: text, x: 271, y: 64, label: CAs I trust, tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 222, y: 74, w: 98, h: 24, fill: muted, stroke: line, label: Birch CA, size: 11}
+      - {p: box, x: 222, y: 102, w: 98, h: 24, fill: muted, stroke: line, label: Cedar CA, size: 11}
+      - {p: box, x: 222, y: 130, w: 98, h: 24, fill: accent, stroke: accent, label: Acorn CA, size: 11}
+      - {p: check, x: 309, y: 142, r: 7}
+      - {p: arrow, x: 185, y: 142, x2: 208, y2: 142, tone: accent}
+      - {p: text, x: 268, y: 184, label: the browser checks its list, tone: muted, size: 9.5, anchor: middle}
+
+- id: session-cookie
+  term: session cookie
+  def: A cookie holding a random ID that the server sets when you sign in and reads on every request, so it knows you are still you.
+  scenario: You sign in once, and the next page still knows your name even though every web request stands alone. The browser quietly sends back the random ID it was given at sign-in, and the server looks it up.
+  long: After login, give the browser a random ticket number to send along with every request, and look up who it belongs to on the server.
+  prompt: '"Set the session cookie to HttpOnly, Secure and SameSite=Lax, and issue a new ID right after login."'
+  contrast: In browser specs the name also means any cookie without an expiry date, which is dropped when the browser session ends.
+  related: [jwt, csrf, sticky-session, authentication-vs-authorization]
+  source: RFC 6265 (HTTP State Management Mechanism)
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    hide: [cookie, session, sessions]
+    els:
+      - {p: window, x: 12, y: 36, w: 112, h: 112}
+      - {p: text, x: 68, y: 28, label: browser, tone: muted, size: 10.5, anchor: middle}
+      - {p: text, x: 68, y: 74, label: 'Hello, Ana', tone: ink, size: 12, anchor: middle}
+      - {p: box, x: 26, y: 92, w: 84, h: 42, fill: accent, stroke: accent}
+      - {p: text, x: 68, y: 108, label: session cookie, tone: accent, size: 9.5, anchor: middle}
+      - {p: text, x: 68, y: 125, label: id=7f3c9, tone: ink, size: 12, anchor: middle}
+      - {p: box, x: 216, y: 36, w: 112, h: 112, fill: white, stroke: ink}
+      - {p: text, x: 272, y: 28, label: server, tone: muted, size: 10.5, anchor: middle}
+      - {p: text, x: 272, y: 56, label: sessions, tone: muted, size: 10, anchor: middle}
+      - {p: line, x: 216, y: 64, x2: 328, y2: 64, tone: line, sw: 1.5}
+      - {p: text, x: 226, y: 82, label: 51ab0, tone: muted, size: 10.5, anchor: start}
+      - {p: text, x: 282, y: 82, label: Ben, tone: muted, size: 10.5, anchor: start}
+      - {p: field, x: 220, y: 91, w: 104, h: 24, fill: accent, stroke: accent}
+      - {p: text, x: 226, y: 107, label: 7f3c9, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 282, y: 107, label: Ana, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 226, y: 133, label: c08d2, tone: muted, size: 10.5, anchor: start}
+      - {p: text, x: 282, y: 133, label: Chi, tone: muted, size: 10.5, anchor: start}
+      - {p: arrow, x: 130, y: 60, x2: 210, y2: 60, tone: ink, dot: true, dot_L: 4}
+      - {p: text, x: 170, y: 52, label: GET /orders, tone: muted, size: 9.5, anchor: middle}
+      - {p: arrow, x: 130, y: 103, x2: 210, y2: 103, tone: accent, dot: true, dot_L: 4}
+      - {p: text, x: 170, y: 95, label: id=7f3c9, tone: accent, size: 10, anchor: middle}
+      - {p: arrow, x: 210, y: 140, x2: 130, y2: 140, tone: ink}
+      - {p: text, x: 170, y: 132, label: Ana's orders, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 170, y: 176, label: sent along with every request, tone: accent, size: 10.5, anchor: middle}
+
+- id: passkey
+  term: passkey
+  def: 'A sign-in that replaces the password with a key pair: your device or password manager keeps the private key, unlocked by your face, finger or PIN, and the site stores only the public key.'
+  scenario: To sign in, you touch the fingerprint sensor and you're in. There was nothing to type, nothing to reuse on another site, and a look-alike site gets nothing because your phone only answers the real address.
+  long: Let people sign in by unlocking their phone. The device proves who they are with a secret key made for that one site, so there's no password to steal.
+  prompt: '"Add passkey sign-in with WebAuthn, and let people register a second one, so a lost phone doesn''t lock them out."'
+  contrast: <b>vs password:</b> a password is a secret you share with the site. A passkey's private key is never sent to the site.
+  related: [multi-factor-authentication, symmetric-vs-asymmetric-encryption, digital-signature, credential-stuffing]
+  source: OWASP Passkey Security Cheat Sheet
+  art:
+    kind: scene
+    h: 204
+    L: 4
+    els:
+      - {p: phone, x: 20, y: 12, w: 96, h: 180}
+      - {p: text, x: 68, y: 44, label: Sign in to, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 68, y: 58, label: 'shop.example?', tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: M53 96 Q53 78 68 78 Q83 78 83 96, tone: accent, fill: none, sw: 2}
+      - {p: path, d: M58 104 L58 96 Q58 84 68 84 Q78 84 78 96 L78 102, tone: accent, fill: none, sw: 2}
+      - {p: path, d: M63 108 L63 97 Q63 90 68 90 Q73 90 73 97 L73 107, tone: accent, fill: none, sw: 2}
+      - {p: path, d: M68 97 L68 110, tone: accent, fill: none, sw: 2}
+      - {p: box, x: 32, y: 126, w: 72, h: 46, fill: accent, stroke: accent}
+      - {p: key, x: 58, y: 140, tone: accent}
+      - {p: text, x: 68, y: 163, label: private key, tone: ink, size: 9.5, anchor: middle}
+      - {p: box, x: 200, y: 24, w: 126, h: 72, fill: white, stroke: green}
+      - {p: text, x: 263, y: 42, label: shop.example, tone: ink, size: 11.5, anchor: middle}
+      - {p: key, x: 218, y: 62, tone: amber}
+      - {p: text, x: 244, y: 66, label: public key, tone: amber, size: 10, anchor: start}
+      - {p: check, x: 222, y: 82, r: 7, tone: green}
+      - {p: text, x: 236, y: 86, label: signed in, tone: green, size: 10, anchor: start}
+      - {p: arrow, x: 196, y: 48, x2: 122, y2: 48, tone: ink}
+      - {p: text, x: 158, y: 40, label: prove it, tone: muted, size: 9.5, anchor: middle}
+      - {p: arrow, x: 122, y: 72, x2: 196, y2: 72, tone: accent, dot: true}
+      - {p: text, x: 158, y: 88, label: signed reply, tone: accent, size: 9.5, anchor: middle}
+      - {p: box, x: 200, y: 122, w: 126, h: 58, fill: red, stroke: red, dashed: true}
+      - {p: text, x: 263, y: 142, label: sh0p.example, tone: red, size: 11.5, anchor: middle}
+      - {p: text, x: 263, y: 160, label: look-alike site, tone: ink, size: 9.5, anchor: middle}
+      - {p: arrow, x: 196, y: 150, x2: 148, y2: 150, tone: red}
+      - {p: cross, x: 136, y: 150, r: 9}
+      - {p: text, x: 158, y: 176, label: no answer, tone: red, size: 9.5, anchor: middle}
+
+- id: single-sign-on
+  term: single sign-on (SSO)
+  def: Logging in once with one account, through a shared login service, and then getting into many separate apps without logging in again.
+  scenario: On Monday you log in to the company page. Mail, the wiki, the calendar and the code host all just open. When someone leaves, IT turns off one account instead of twelve.
+  long: Let people log in once with their work account and have all our other tools accept that, instead of a separate password for each one.
+  prompt: '"Support SSO for business customers over OpenID Connect and SAML (Security Assertion Markup Language), and turn off password login once it''s on."'
+  related: [multi-factor-authentication, authentication-vs-authorization, oauth-scopes, session-cookie]
+  source: NIST SP 800-63-4, glossary
+  art:
+    kind: scene
+    h: 202
+    L: 4
+    els:
+      - {p: window, x: 14, y: 30, w: 132, h: 122}
+      - {p: text, x: 80, y: 68, label: Work account, tone: ink, size: 12, anchor: middle}
+      - {p: field, x: 26, y: 78, w: 108, h: 20, fill: white, stroke: line, label: ana@work.example, size: 9.5}
+      - {p: field, x: 26, y: 103, w: 108, h: 20, fill: white, stroke: line, label: ••••••••, size: 10}
+      - {p: button, x: 26, y: 128, w: 108, h: 18, label: Log in, size: 10}
+      - {p: text, x: 80, y: 172, label: log in once, tone: accent, size: 11.5, anchor: middle}
+      - {p: arrow, x: 150, y: 91, x2: 216, y2: 30, tone: ink, dot: true}
+      - {p: arrow, x: 150, y: 91, x2: 216, y2: 72, tone: ink, dot: true}
+      - {p: arrow, x: 150, y: 91, x2: 216, y2: 114, tone: ink, dot: true}
+      - {p: arrow, x: 150, y: 91, x2: 216, y2: 156, tone: ink, dot: true}
+      - {p: box, x: 222, y: 12, w: 104, h: 36, fill: white, stroke: ink}
+      - {p: path, d: M230 24 L248 24 L248 37 L230 37 Z, tone: accent, fill: accent, sw: 1.5}
+      - {p: path, d: M230 24 L239 31 L248 24, tone: accent, fill: none, sw: 1.5}
+      - {p: text, x: 262, y: 34, label: Mail, tone: ink, size: 11, anchor: start}
+      - {p: check, x: 326, y: 16, r: 7, tone: green}
+      - {p: box, x: 222, y: 54, w: 104, h: 36, fill: white, stroke: ink}
+      - {p: path, d: M232 63 L241 63 L246 68 L246 81 L232 81 Z, tone: accent, fill: white, sw: 1.5}
+      - {p: path, d: M236 71 L242 71 M236 76 L242 76, tone: accent, fill: none, sw: 1.5}
+      - {p: text, x: 262, y: 76, label: Wiki, tone: ink, size: 11, anchor: start}
+      - {p: check, x: 326, y: 58, r: 7, tone: green}
+      - {p: box, x: 222, y: 96, w: 104, h: 36, fill: white, stroke: ink}
+      - {p: path, d: M230 108 L248 108 L248 123 L230 123 Z, tone: accent, fill: white, sw: 1.5}
+      - {p: path, d: M230 113 L248 113 M235 105 L235 109 M243 105 L243 109, tone: accent, fill: none, sw: 1.5}
+      - {p: text, x: 262, y: 118, label: Calendar, tone: ink, size: 11, anchor: start}
+      - {p: check, x: 326, y: 100, r: 7, tone: green}
+      - {p: box, x: 222, y: 138, w: 104, h: 36, fill: white, stroke: ink}
+      - {p: path, d: M235 150 L229 156 L235 162 M243 150 L249 156 L243 162 M241 148 L237 164, tone: accent, fill: none, sw: 1.8}
+      - {p: text, x: 262, y: 160, label: Code, tone: ink, size: 11, anchor: start}
+      - {p: check, x: 326, y: 142, r: 7, tone: green}
+      - {p: text, x: 274, y: 191, label: no second password, tone: green, size: 10, anchor: middle}
+
+- id: role-based-access-control
+  term: role-based access control (RBAC)
+  def: Giving permissions to roles such as viewer, editor or admin, and giving people roles, instead of handing out permissions one person at a time.
+  scenario: A new support agent starts today. Instead of ticking 40 permission boxes and hoping they match everyone else's, you make them a viewer and they can do exactly what every other viewer can.
+  long: Bundle permissions under job names, then just say which job each person has, so changing the bundle changes it for everyone who has it.
+  prompt: '"Add role-based access control with viewer, editor and admin. Check permissions in code, never role names."'
+  contrast: <b>vs per-user permissions:</b> with roles, you change one role instead of every person who holds it.
+  related: [least-privilege, authentication-vs-authorization, privilege-escalation, need-to-know]
+  source: NIST; formalized by David Ferraiolo and Rick Kuhn, 1992
+  art:
+    kind: scene
+    h: 250
+    L: 4
+    els:
+      - {p: text, x: 42, y: 18, label: people, tone: muted, size: 10.5, anchor: middle}
+      - {p: text, x: 238, y: 18, label: roles hold the permissions, tone: accent, size: 10.5, anchor: middle}
+      - {p: person, x: 24, y: 37, tone: ink}
+      - {p: text, x: 42, y: 56, label: Ana, tone: ink, size: 11, anchor: start}
+      - {p: person, x: 24, y: 91, tone: ink}
+      - {p: text, x: 42, y: 110, label: Ben, tone: ink, size: 11, anchor: start}
+      - {p: person, x: 24, y: 145, tone: ink}
+      - {p: text, x: 42, y: 164, label: Dee, tone: ink, size: 11, anchor: start}
+      - {p: person, x: 24, y: 199, tone: accent}
+      - {p: text, x: 42, y: 215, label: Chi, tone: accent, size: 11, anchor: start}
+      - {p: text, x: 42, y: 228, label: new hire, tone: accent, size: 9.5, anchor: start}
+      - {p: box, x: 150, y: 28, w: 176, h: 48, fill: white, stroke: ink}
+      - {p: text, x: 162, y: 47, label: admin, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: check, x: 167, y: 62, r: 6, tone: green}
+      - {p: text, x: 177, y: 66, label: read, tone: ink, size: 10, anchor: start}
+      - {p: check, x: 217, y: 62, r: 6, tone: green}
+      - {p: text, x: 227, y: 66, label: write, tone: ink, size: 10, anchor: start}
+      - {p: check, x: 271, y: 62, r: 6, tone: green}
+      - {p: text, x: 281, y: 66, label: delete, tone: ink, size: 10, anchor: start}
+      - {p: box, x: 150, y: 82, w: 176, h: 48, fill: white, stroke: ink}
+      - {p: text, x: 162, y: 101, label: editor, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: check, x: 167, y: 116, r: 6, tone: green}
+      - {p: text, x: 177, y: 120, label: read, tone: ink, size: 10, anchor: start}
+      - {p: check, x: 217, y: 116, r: 6, tone: green}
+      - {p: text, x: 227, y: 120, label: write, tone: ink, size: 10, anchor: start}
+      - {p: ring, x: 271, y: 116, r: 5, tone: muted, sw: 1.3}
+      - {p: text, x: 281, y: 120, label: delete, tone: muted, size: 10, anchor: start}
+      - {p: box, x: 150, y: 136, w: 176, h: 102, fill: accent, stroke: accent}
+      - {p: text, x: 162, y: 164, label: viewer, tone: ink, size: 12, anchor: start, weight: 700}
+      - {p: check, x: 167, y: 183, r: 6, tone: green}
+      - {p: text, x: 177, y: 187, label: read, tone: ink, size: 10, anchor: start}
+      - {p: ring, x: 217, y: 183, r: 5, tone: muted, sw: 1.3}
+      - {p: text, x: 227, y: 187, label: write, tone: muted, size: 10, anchor: start}
+      - {p: ring, x: 271, y: 183, r: 5, tone: muted, sw: 1.3}
+      - {p: text, x: 281, y: 187, label: delete, tone: muted, size: 10, anchor: start}
+      - {p: text, x: 162, y: 216, label: a change here reaches both, tone: accent, size: 9.5, anchor: start}
+      - {p: arrow, x: 76, y: 52, x2: 144, y2: 52, tone: ink}
+      - {p: arrow, x: 76, y: 106, x2: 144, y2: 106, tone: ink}
+      - {p: arrow, x: 76, y: 160, x2: 144, y2: 160, tone: ink}
+      - {p: arrow, x: 90, y: 214, x2: 144, y2: 214, tone: accent, dot: true}
+
+- id: end-to-end-encryption
+  term: end-to-end encryption
+  def: Encryption where only the sender and the receiver hold the keys, so every server in between, including the provider's own, carries data it cannot read.
+  scenario: 'A user asks support to look up a message they sent last week. Support can''t: the text was locked on the user''s phone, only unlocks on their friend''s phone, and the company''s servers hold nothing but scrambled bytes.'
+  long: Lock the message on my device and unlock it only on yours, so not even the company that delivers it can read it.
+  prompt: '"Use end-to-end encryption for direct messages: keys stay on users'' devices, and our server stores only ciphertext."'
+  contrast: <b>vs TLS:</b> TLS protects each hop, but the server at the end of the hop still reads the message.
+  related: [tls, encryption-at-rest-vs-in-transit, symmetric-vs-asymmetric-encryption, man-in-the-middle]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    els:
+      - {p: phone, x: 14, y: 14, w: 80, h: 140}
+      - {p: text, x: 54, y: 44, label: Ana, tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 19, y: 54, w: 70, h: 32, fill: accent, stroke: accent, label: See you at 8, size: 9.5}
+      - {p: key, x: 44, y: 120, tone: accent}
+      - {p: text, x: 54, y: 142, label: has the key, tone: accent, size: 9.5, anchor: middle}
+      - {p: phone, x: 246, y: 14, w: 80, h: 140}
+      - {p: text, x: 286, y: 44, label: Ben, tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 251, y: 54, w: 70, h: 32, fill: accent, stroke: accent, label: See you at 8, size: 9.5}
+      - {p: key, x: 276, y: 120, tone: accent}
+      - {p: text, x: 286, y: 142, label: has the key, tone: accent, size: 9.5, anchor: middle}
+      - {p: server, x: 132, y: 40, w: 76, h: 60, tone: ink}
+      - {p: text, x: 170, y: 30, label: provider's server, tone: muted, size: 10, anchor: middle}
+      - {p: arrow, x: 98, y: 70, x2: 128, y2: 70, tone: accent, dot: true}
+      - {p: arrow, x: 212, y: 70, x2: 242, y2: 70, tone: accent, dot: true}
+      - {p: box, x: 126, y: 110, w: 88, h: 24, fill: muted, stroke: line, label: x8#kQ!2v…, size: 10.5}
+      - {p: text, x: 170, y: 150, label: 'no key,', tone: red, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 164, label: can't read it, tone: red, size: 10.5, anchor: middle}
+      - {p: text, x: 54, y: 176, label: locked here, tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 286, y: 176, label: unlocked here, tone: accent, size: 10, anchor: middle}
+
+- id: credential-stuffing
+  term: credential stuffing
+  def: An attack that takes usernames and passwords leaked from one site and tries them automatically on others, counting on people reusing passwords.
+  scenario: Login failures jump tenfold overnight. Each account is tried once, with a real-looking password, from thousands of addresses. The pairs match last month's leak at a completely different company, and a handful of them work.
+  long: Attackers feed the stolen logins from someone else's breach into our login page to see which of our users reused the same password.
+  prompt: '"Protect login against credential stuffing: reject passwords found in known breaches, add multi-factor authentication (MFA), and alert on spikes in failed logins."'
+  contrast: <b>vs brute force:</b> brute force guesses many passwords. Stuffing tries real, stolen pairs, often once each.
+  related: [brute-force-attack, multi-factor-authentication, rate-limiting, passkey]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    els:
+      - {p: box, x: 14, y: 30, w: 122, h: 130, fill: red, stroke: red}
+      - {p: text, x: 75, y: 48, label: leaked from a forum, tone: red, size: 10.5, anchor: middle}
+      - {p: window, x: 210, y: 30, w: 116, h: 130}
+      - {p: text, x: 268, y: 22, label: your shop's login page, tone: muted, size: 9.5, anchor: middle}
+      - {p: field, x: 20, y: 61, w: 110, h: 26, fill: white, stroke: line}
+      - {p: text, x: 28, y: 78, label: ana, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 64, y: 78, label: tulip42, tone: ink, size: 10.5, anchor: start}
+      - {p: arrow, x: 142, y: 74, x2: 204, y2: 74, tone: ink, dot: true}
+      - {p: field, x: 20, y: 95, w: 110, h: 26, fill: white, stroke: line}
+      - {p: text, x: 28, y: 112, label: ben, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 64, y: 112, label: rover9, tone: ink, size: 10.5, anchor: start}
+      - {p: arrow, x: 142, y: 108, x2: 204, y2: 108, tone: ink, dot: true}
+      - {p: field, x: 20, y: 129, w: 110, h: 26, fill: white, stroke: line}
+      - {p: text, x: 28, y: 146, label: chi, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 64, y: 146, label: sunny77, tone: ink, size: 10.5, anchor: start}
+      - {p: arrow, x: 142, y: 142, x2: 204, y2: 142, tone: red, dot: true}
+      - {p: chip, x: 220, y: 61, w: 96, h: 26, fill: muted, stroke: line, label: rejected, size: 10.5}
+      - {p: chip, x: 220, y: 95, w: 96, h: 26, fill: muted, stroke: line, label: rejected, size: 10.5}
+      - {p: chip, x: 220, y: 129, w: 96, h: 26, fill: red, stroke: red, label: signed in!, size: 10.5}
+      - {p: text, x: 173, y: 64, label: one try, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 173, y: 98, label: one try, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 173, y: 132, label: one try, tone: red, size: 9.5, anchor: middle}
+      - {p: text, x: 170, y: 182, label: chi used the same password on both sites, tone: red, size: 11, anchor: middle}
+
+- id: man-in-the-middle
+  term: man-in-the-middle attack
+  def: An attack where someone secretly sits between two parties, passing messages along while reading or changing them, and both sides think they talk directly.
+  scenario: On the airport Wi-Fi, a laptop poses as the hotspot. Every request to your API goes through it. The app turned off certificate checks for testing, so nobody notices the payee being swapped on the way.
+  long: Someone quietly gets in between us and the server, pretends to be each side to the other, and can read or change everything that goes by.
+  prompt: '"Keep certificate checks on in every environment, tests too. Turning them off opens us up to a man-in-the-middle attack."'
+  contrast: Also called attacker-in-the-middle, on-path attack or machine-in-the-middle.
+  related: [tls, certificate-authority, replay-attack, mutual-tls]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    hide: [man in the middle]
+    els:
+      - {p: person, x: 36, y: 88, tone: ink}
+      - {p: text, x: 36, y: 144, label: you, tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 262, y: 72, w: 66, h: 58, fill: white, stroke: ink}
+      - {p: path, d: M272 92 L295 80 L318 92 Z, tone: ink, fill: none, sw: 1.6}
+      - {p: path, d: M278 96 L278 110 M289 96 L289 110 M301 96 L301 110 M312 96 L312 110 M273 114 L317 114, tone: ink, fill: none, sw: 1.8}
+      - {p: text, x: 295, y: 144, label: bank, tone: ink, size: 11, anchor: middle}
+      - {p: path, d: M46 72 Q170 -6 286 64, tone: muted, fill: none, sw: 1.8, dashed: true, head: true}
+      - {p: text, x: 166, y: 24, label: what it looks like, tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 134, y: 68, w: 72, h: 62, fill: red, stroke: red}
+      - {p: person, x: 170, y: 83.5, tone: red}
+      - {p: text, x: 170, y: 144, label: attacker, tone: red, size: 11, anchor: middle}
+      - {p: arrow, x: 56, y: 102, x2: 128, y2: 102, tone: ink, dot: true}
+      - {p: arrow, x: 212, y: 102, x2: 256, y2: 102, tone: red, dot: true}
+      - {p: chip, x: 14, y: 166, w: 100, h: 24, fill: white, stroke: ink, label: Pay Bo $50, size: 11}
+      - {p: text, x: 170, y: 170, label: read and changed, tone: red, size: 9.5, anchor: middle}
+      - {p: arrow, x: 122, y: 178, x2: 218, y2: 178, tone: red}
+      - {p: chip, x: 226, y: 166, w: 100, h: 24, fill: red, stroke: red, label: Pay Eve $50, size: 11}
+
+- id: replay-attack
+  term: replay attack
+  def: An attack that records a valid message and sends it again later, unchanged, to get the same effect a second time.
+  scenario: Your garage door remote always sends the same signal. Someone parked outside records it in the morning and plays it back at night, and the door opens. They never cracked the code. They just sent it again.
+  long: Someone copies a real request that was already accepted and sends the exact same thing again, and the system can't tell it's old.
+  prompt: '"Block replay attacks on the webhook: check the signature, reject timestamps older than 5 minutes, and store each event ID."'
+  related: [nonce, man-in-the-middle, idempotency-key, digital-signature]
+  source: NIST SP 800-63-4, glossary
+  art:
+    kind: scene
+    h: 204
+    L: 4
+    els:
+      - {p: text, x: 16, y: 22, label: 'morning: the owner', tone: ink, size: 11, anchor: start}
+      - {p: box, x: 24, y: 40, w: 24, h: 44, fill: white, stroke: ink}
+      - {p: dot, x: 36, y: 53, r: 5, tone: accent}
+      - {p: line, x: 31, y: 68, x2: 41, y2: 68, tone: line, sw: 3}
+      - {p: text, x: 36, y: 98, label: remote, tone: muted, size: 9.5, anchor: middle}
+      - {p: chip, x: 92, y: 50, w: 86, h: 24, fill: accent, stroke: accent, label: 'open #4471', size: 10.5}
+      - {p: arrow, x: 54, y: 62, x2: 88, y2: 62, tone: accent}
+      - {p: arrow, x: 182, y: 62, x2: 236, y2: 62, tone: accent, dot: true}
+      - {p: path, d: M246 86 L246 40 L282 24 L318 40 L318 86 Z, tone: ink, fill: white, sw: 2}
+      - {p: path, d: M256 86 L256 48 L308 48 L308 86, tone: ink, fill: muted, sw: 1.6}
+      - {p: path, d: M256 53 L308 53, tone: ink, fill: none, sw: 1.6}
+      - {p: path, d: M264 82 L264 73 L269 72 L274 64 L290 64 L295 72 L300 73 L300 82 Z, tone: ink, fill: white, sw: 1.5}
+      - {p: dot, x: 271, y: 83, r: 3.4, tone: ink}
+      - {p: dot, x: 293, y: 83, r: 3.4, tone: ink}
+      - {p: path, d: M124 78 L124 149, tone: red, fill: none, sw: 1.8, dashed: true, head: true}
+      - {p: text, x: 134, y: 101, label: recorded on the way, tone: red, size: 10, anchor: start}
+      - {p: text, x: 16, y: 130, label: 'night: the thief', tone: red, size: 11, anchor: start}
+      - {p: person, x: 36, y: 146, tone: red}
+      - {p: chip, x: 92, y: 154, w: 86, h: 24, fill: red, stroke: red, label: 'open #4471', size: 10.5}
+      - {p: arrow, x: 54, y: 166, x2: 88, y2: 166, tone: red}
+      - {p: arrow, x: 182, y: 166, x2: 236, y2: 166, tone: red, dot: true}
+      - {p: path, d: M246 190 L246 144 L282 128 L318 144 L318 190 Z, tone: ink, fill: white, sw: 2}
+      - {p: path, d: M256 190 L256 152 L308 152 L308 190, tone: ink, fill: muted, sw: 1.6}
+      - {p: path, d: M256 157 L308 157, tone: ink, fill: none, sw: 1.6}
+      - {p: path, d: M264 186 L264 177 L269 176 L274 168 L290 168 L295 176 L300 177 L300 186 Z, tone: ink, fill: white, sw: 1.5}
+      - {p: dot, x: 271, y: 187, r: 3.4, tone: ink}
+      - {p: dot, x: 293, y: 187, r: 3.4, tone: ink}
+      - {p: text, x: 135, y: 194, label: 'same signal, so it opens again', tone: red, size: 10, anchor: middle}
+
+- id: nonce
+  term: nonce
+  def: A value used only once, usually random or a counter, that is added to a message so an old or repeated copy can be spotted.
+  scenario: The payment API gets the same signed request twice. Everything checks out both times, but the second one carries number 8f2c, and that number is already on the list of used ones, so it's refused.
+  long: Put a fresh number on every request, and remember the numbers you've seen, so the same request can't be accepted twice.
+  prompt: '"Add a nonce and a timestamp to each signed request, and reject anything already seen or older than 10 minutes."'
+  contrast: <b>vs salt:</b> both are random extras. A nonce must never be used twice; a salt is saved and reused each time that one password is checked. <b>vs idempotency key:</b> that lets a retry succeed safely, a nonce refuses it.
+  story:
+    kind: origin
+    text: 'It is not short for "number used once". The word is about 800 years old and comes from a mistake: in the Middle English phrase "for than anes", people split the words in the wrong place, and the n moved over.'
+    source: 'Online Etymology Dictionary, nonce'
+    url: https://www.etymonline.com/word/nonce
+  related: [replay-attack, idempotency-key, salt, content-security-policy]
+  source: NIST CSRC glossary, nonce
+  art:
+    kind: scene
+    h: 196
+    L: 6
+    hide: [value used only once]
+    els:
+      - {p: text, x: 72, y: 22, label: first time, tone: muted, size: 10.5, anchor: middle}
+      - {p: path, d: M14 30 L130 30 L130 45 Q122 51 130 57 L130 72 L14 72 L14 57 Q22 51 14 45 Z, tone: accent, fill: accent, sw: 2}
+      - {p: text, x: 28, y: 48, label: pay $20, tone: ink, size: 11, anchor: start}
+      - {p: text, x: 28, y: 63, label: nonce, tone: muted, size: 10, anchor: start}
+      - {p: text, x: 68, y: 63, label: 8f2c, tone: accent, size: 11.5, anchor: start, weight: 700}
+      - {p: text, x: 72, y: 112, label: sent again, tone: muted, size: 10.5, anchor: middle}
+      - {p: path, d: M14 120 L130 120 L130 135 Q122 141 130 147 L130 162 L14 162 L14 147 Q22 141 14 135 Z, tone: red, fill: red, sw: 2}
+      - {p: text, x: 28, y: 138, label: pay $20, tone: ink, size: 11, anchor: start}
+      - {p: text, x: 28, y: 153, label: nonce, tone: muted, size: 10, anchor: start}
+      - {p: text, x: 68, y: 153, label: 8f2c, tone: accent, size: 11.5, anchor: start, weight: 700}
+      - {p: arrow, x: 136, y: 51, x2: 178, y2: 64, tone: accent, step: 1}
+      - {p: arrow, x: 136, y: 141, x2: 178, y2: 126, tone: red, step: 3}
+      - {p: box, x: 184, y: 36, w: 96, h: 120, fill: white, stroke: ink}
+      - {p: text, x: 232, y: 54, label: already used, tone: ink, size: 10.5, anchor: middle}
+      - {p: line, x: 184, y: 62, x2: 280, y2: 62, tone: line, sw: 1.5}
+      - {p: text, x: 232, y: 80, label: c71e, tone: muted, size: 11.5, anchor: middle}
+      - {p: text, x: 232, y: 98, label: 04bd, tone: muted, size: 11.5, anchor: middle}
+      - {p: box, x: 198, y: 108, w: 68, h: 22, fill: accent, stroke: accent, label: 8f2c, size: 11.5, step: 2}
+      - {p: text, x: 232, y: 146, label: saved first time, tone: accent, size: 9.5, anchor: middle, step: 2}
+      - {p: check, x: 306, y: 60, r: 10, tone: green, step: 1}
+      - {p: text, x: 306, y: 84, label: 'new:', tone: green, size: 10, anchor: middle, step: 1}
+      - {p: text, x: 306, y: 96, label: accept, tone: green, size: 10, anchor: middle, step: 1}
+      - {p: cross, x: 306, y: 120, r: 10, step: 4}
+      - {p: text, x: 306, y: 144, label: 'seen:', tone: red, size: 10, anchor: middle, step: 4}
+      - {p: text, x: 306, y: 156, label: refuse, tone: red, size: 10, anchor: middle, step: 4}
+      - {p: text, x: 170, y: 184, label: 'nonce: a value used only once', tone: accent, size: 11, anchor: middle}
+
+- id: path-traversal
+  term: path traversal
+  def: An attack where a file name sent by a user contains steps like "../", so the server leaves the folder it was meant to stay in and reads or writes another file.
+  scenario: A download link takes a file name from the URL. Someone changes invoice.pdf to ../../secrets.env, and the server hands over the app's passwords.
+  long: The user puts "go up a folder" into the file name, and because we glue that name onto our own folder, they can climb out and reach files we never meant to share.
+  prompt: '"Check the download endpoint for path traversal: resolve the full path first, then reject anything outside the uploads folder."'
+  contrast: "<b>vs IDOR:</b> path traversal climbs out of the allowed folder. IDOR swaps one id for another that the app forgot to check."
+  related: [input-validation, idor, least-privilege, sandboxing]
+  alt: A folder tree; the request starts in uploads, climbs two folders up and reaches a secret file
+  art:
+    kind: scene
+    h: 206
+    L: 6
+    els:
+      - {p: field, x: 20, y: 12, w: 300, h: 28, stroke: ink}
+      - {p: text, x: 30, y: 30, label: "download?file=", tone: ink, size: 11.5}
+      - {p: text, x: 116, y: 30, label: "../../", tone: red, size: 11.5, weight: 800}
+      - {p: text, x: 141, y: 30, label: secrets.env, tone: ink, size: 11.5}
+      - {p: path, d: "M36 78 L36 146 M36 112 L50 112 M36 146 L50 146 M66 160 L66 184 L80 184", tone: line}
+      - {p: path, d: "M20 62 L20 58 L30 58 L33 62 L46 62 L46 76 L20 76 Z", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 54, y: 73, label: app, tone: ink, size: 12}
+      - {p: doc, x: 54, y: 101, w: 18, h: 22, tone: red}
+      - {p: text, x: 80, y: 116, label: secrets.env, tone: red, size: 12, weight: 700}
+      - {p: path, d: "M54 140 L54 136 L64 136 L67 140 L80 140 L80 154 L54 154 Z", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 88, y: 151, label: files, tone: ink, size: 12}
+      - {p: path, d: "M84 178 L84 174 L94 174 L97 178 L110 178 L110 192 L84 192 Z", fill: accent, tone: accent, sw: 1.8}
+      - {p: text, x: 118, y: 189, label: uploads, tone: accent, size: 12, weight: 700}
+      - {p: path, d: "M170 185 C206 185 206 148 126 147", tone: red, head: true, step: 1}
+      - {p: text, x: 206, y: 157, label: "../  up one", tone: red, size: 11, step: 1}
+      - {p: path, d: "M126 143 C222 138 222 69 84 69", tone: red, head: true, step: 2}
+      - {p: text, x: 206, y: 109, label: "../  up again", tone: red, size: 11, step: 2}
+      - {p: path, d: "M84 74 C120 78 124 90 122 101", tone: red, head: true, step: 3}
+      - {p: text, x: 206, y: 189, label: only allowed here, tone: accent, size: 11}
+
+- id: denial-of-service
+  term: denial of service (DoS vs DDoS)
+  def: An attack that floods or jams a service so real users can't use it; DoS comes from one source, DDoS (distributed) from many machines at once.
+  scenario: Checkout stops responding. The logs show 400,000 requests a second from thousands of addresses, so blocking one address changes nothing.
+  long: Someone keeps our servers so busy with junk that nobody real gets through, and they may do it from one machine or from thousands of hijacked ones.
+  prompt: '"What would a denial of service look like for the export endpoint? Add a size limit, a timeout and a rate limit per account."'
+  contrast: "<b>vs thundering herd:</b> a denial of service is meant to hurt. A thundering herd is real clients all arriving at once."
+  related: [rate-limiting, load-shedding, attack-surface, thundering-herd]
+  alt: On the left one machine floods a server, on the right five machines flood it together; the real user gets no answer in both
+  art:
+    kind: scene
+    h: 218
+    L: 1.8
+    hide: ["DoS", "DDoS"]
+    els:
+      - {p: text, x: 80, y: 20, label: "DoS: one source", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 256, y: 20, label: "DDoS: many sources", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 166, y: 10, x2: 166, y2: 210, tone: line, sw: 1.5}
+      - {p: path, d: "M77 34 L103 34 L103 51 L77 51 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 74, y: 55, x2: 106, y2: 55, tone: red}
+      - {p: arrow, x: 80, y: 64, x2: 80, y2: 110, tone: red, dot: true}
+      - {p: arrow, x: 90, y: 64, x2: 90, y2: 110, tone: red, dot: true}
+      - {p: arrow, x: 100, y: 64, x2: 100, y2: 110, tone: red, dot: true}
+      - {p: server, x: 62, y: 116, w: 56, h: 48}
+      - {p: person, x: 25, y: 122, tone: muted}
+      - {p: cross, x: 46, y: 138, r: 7}
+      - {p: text, x: 28, y: 175, label: real user, size: 9.5, anchor: middle}
+      - {p: text, x: 84, y: 193, label: block one address, size: 10.5, anchor: middle, tone: ink}
+      - {p: text, x: 84, y: 207, label: and it stops, size: 10.5, anchor: middle, tone: ink}
+      - {p: path, d: "M186 46 L208 46 L208 62 L186 62 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 184, y: 67, x2: 210, y2: 67, tone: red}
+      - {p: path, d: "M213 34 L235 34 L235 50 L213 50 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 211, y: 55, x2: 237, y2: 55, tone: red}
+      - {p: path, d: "M245 34 L267 34 L267 50 L245 50 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 243, y: 55, x2: 269, y2: 55, tone: red}
+      - {p: path, d: "M277 34 L299 34 L299 50 L277 50 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 275, y: 55, x2: 301, y2: 55, tone: red}
+      - {p: path, d: "M304 46 L326 46 L326 62 L304 62 Z", fill: red, tone: red, sw: 1.8}
+      - {p: line, x: 302, y: 67, x2: 328, y2: 67, tone: red}
+      - {p: arrow, x: 204, y: 74, x2: 241, y2: 108, tone: red, dot: true}
+      - {p: arrow, x: 228, y: 62, x2: 250, y2: 108, tone: red, dot: true}
+      - {p: arrow, x: 258, y: 62, x2: 260, y2: 108, tone: red, dot: true}
+      - {p: arrow, x: 290, y: 62, x2: 270, y2: 108, tone: red, dot: true}
+      - {p: arrow, x: 314, y: 74, x2: 279, y2: 108, tone: red, dot: true}
+      - {p: server, x: 232, y: 116, w: 56, h: 48}
+      - {p: person, x: 195, y: 122, tone: muted}
+      - {p: cross, x: 216, y: 138, r: 7}
+      - {p: text, x: 198, y: 175, label: real user, size: 9.5, anchor: middle}
+      - {p: text, x: 256, y: 193, label: too many addresses, size: 10.5, anchor: middle, tone: ink}
+      - {p: text, x: 256, y: 207, label: to block one by one, size: 10.5, anchor: middle, tone: ink}
+
+- id: zero-day
+  term: zero-day
+  def: A security hole that attackers can use before its maker knows about it or has a fix, so defenders have had zero days to prepare.
+  scenario: Your logs show attackers getting in through a library you updated this morning. There is no newer version, because its authors only heard about the hole today.
+  long: Somebody is already using a flaw that the people who make the software didn't know about, so there's no update to install yet.
+  prompt: '"There is a zero-day in our image library and no patch yet. Find every place we use it and give me ways to switch it off or shield it."'
+  contrast: "<b>vs a known vulnerability:</b> once a patch is out, the risk is being slow to update. With a zero-day there is nothing to install yet."
+  story:
+    kind: origin
+    text: 'Early uses of "zero day" were about software piracy. A transcript said to be from 1992 TV news has a police officer explaining "zero day wares": pirated programs available on the day of release. The oldest clear uses about security holes that one linguist found are from 1999 to 2001.'
+    source: 'Mark Liberman, Zero-day lexicography, Language Log'
+    url: https://languagelog.ldc.upenn.edu/nll/?p=4195
+  related: [cve, defense-in-depth, attack-surface, supply-chain-attack]
+  source: "The term first counted the days since a program's release, for copies leaked before it; it later came to mean how long the maker has had to fix the hole. Some use it for any hole without a patch."
+  alt: Two timelines. Usually the fix comes before the attacks. In the second, attacks start first and there is a period with no fix
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: text, x: 20, y: 24, label: the usual order, size: 11.5, tone: ink, weight: 700}
+      - {p: line, x: 20, y: 52, x2: 320, y2: 52, tone: line}
+      - {p: dot, x: 50, y: 52, r: 7, tone: muted}
+      - {p: text, x: 50, y: 76, label: hole found, anchor: middle, size: 10.5}
+      - {p: check, x: 160, y: 52, r: 10, tone: green}
+      - {p: text, x: 160, y: 76, label: fix ready, anchor: middle, size: 10.5, tone: green}
+      - {p: dot, x: 270, y: 52, r: 9, tone: red}
+      - {p: text, x: 270, y: 76, label: attacks start, anchor: middle, size: 10.5, tone: red}
+      - {p: text, x: 20, y: 114, label: zero-day, size: 11.5, tone: red, weight: 700}
+      - {p: line, x: 20, y: 150, x2: 320, y2: 150, tone: line}
+      - {p: box, x: 50, y: 132, w: 220, h: 36, fill: red, stroke: red, dashed: true}
+      - {p: dot, x: 50, y: 150, r: 9, tone: red}
+      - {p: text, x: 50, y: 188, label: attacks start, anchor: middle, size: 10.5, tone: red}
+      - {p: dot, x: 160, y: 150, r: 7, tone: muted}
+      - {p: text, x: 160, y: 188, label: maker finds out, anchor: middle, size: 10.5}
+      - {p: text, x: 160, y: 125, label: nothing to install yet, anchor: middle, size: 11, tone: red, weight: 700}
+      - {p: check, x: 270, y: 150, r: 10, tone: green}
+      - {p: text, x: 270, y: 188, label: fix ready, anchor: middle, size: 10.5, tone: green}
+
+- id: cve
+  term: CVE
+  def: The public ID of one known security hole, like CVE-2021-44228, so everyone can be sure they mean the same one. Short for Common Vulnerabilities and Exposures.
+  scenario: The scanner, the vendor's email and a teammate all describe a hole in the logging library in different words. One shared number shows it's the same hole.
+  long: Look up the official catalog number for this security problem, so we can check whether our version has it and which update fixes it.
+  prompt: '"List every open CVE in our dependencies, say whether we actually call the affected code, and upgrade the ones we do."'
+  contrast: "A CVE names a hole; it does not say how bad it is. The severity score (CVSS) is separate."
+  related: [zero-day, supply-chain-attack, transitive-dependency, end-of-life]
+  alt: A scanner, a vendor email and a teammate describe a hole in different words, and all point to one ID made of a year and a number
+  art:
+    kind: scene
+    h: 196
+    L: 3
+    els:
+      - {p: box, x: 14, y: 14, w: 96, h: 44, fill: white, stroke: line}
+      - {p: text, x: 62, y: 33, label: scanner, anchor: middle, size: 10}
+      - {p: text, x: 62, y: 48, label: '"logging hole"', anchor: middle, size: 10.5, tone: ink}
+      - {p: box, x: 122, y: 14, w: 96, h: 44, fill: white, stroke: line}
+      - {p: text, x: 170, y: 33, label: vendor, anchor: middle, size: 10}
+      - {p: text, x: 170, y: 48, label: '"serious flaw"', anchor: middle, size: 10.5, tone: ink}
+      - {p: box, x: 230, y: 14, w: 96, h: 44, fill: white, stroke: line}
+      - {p: text, x: 278, y: 33, label: teammate, anchor: middle, size: 10}
+      - {p: text, x: 278, y: 48, label: '"the log bug"', anchor: middle, size: 10.5, tone: ink}
+      - {p: arrow, x: 62, y: 64, x2: 98, y2: 92, tone: accent, dot: true}
+      - {p: arrow, x: 170, y: 64, x2: 170, y2: 92, tone: accent, dot: true}
+      - {p: arrow, x: 278, y: 64, x2: 242, y2: 92, tone: accent, dot: true}
+      - {p: box, x: 40, y: 98, w: 260, h: 50, fill: accent, stroke: accent}
+      - {p: text, x: 70, y: 131, label: CVE, tone: accent, size: 23, weight: 800}
+      - {p: text, x: 124.2, y: 131, label: "-", tone: muted, size: 23, weight: 700, anchor: middle}
+      - {p: text, x: 156.8, y: 131, label: "2021", tone: ink, size: 23, weight: 700, anchor: middle}
+      - {p: text, x: 189.4, y: 131, label: "-", tone: muted, size: 23, weight: 700, anchor: middle}
+      - {p: text, x: 232.4, y: 131, label: "44228", tone: ink, size: 23, weight: 700, anchor: middle}
+      - {p: text, x: 156.8, y: 166, label: year, anchor: middle, size: 11}
+      - {p: text, x: 232.4, y: 166, label: number, anchor: middle, size: 11}
+      - {p: text, x: 170, y: 187, label: "one hole, one ID, everywhere", anchor: middle, size: 11, tone: accent}
+
+- id: penetration-test
+  term: penetration test
+  def: Skilled testers attack your system with your permission, using the methods real attackers use, and report every way they got in.
+  scenario: Before the launch, two outside specialists spend a week trying to break in. The login and the upload hold, but a forgotten old API lets them read every order.
+  long: Pay someone trustworthy to try to break into our system within agreed limits, and have them tell us exactly how they did it before a criminal finds the same way.
+  prompt: '"Turn the penetration test report into tickets: one per finding, with the steps to reproduce and a test that fails until it''s fixed."'
+  contrast: "<b>vs a vulnerability scan:</b> a scan lists known weak spots automatically. A penetration test has people try to get in, often by combining several weak spots."
+  related: [threat-model, attack-surface, chaos-engineering, cve]
+  source: NIST SP 800-115, Technical Guide to Information Security Testing and Assessment
+  alt: A tester with a signed agreement tries three doors; two hold, the old API lets them in, and this goes in a report
+  art:
+    kind: scene
+    h: 200
+    L: 6
+    els:
+      - {p: person, x: 38, y: 62, tone: accent}
+      - {p: text, x: 38, y: 118, label: hired tester, tone: accent, size: 10.5, anchor: middle}
+      - {p: doc, x: 24, y: 132, w: 28, h: 34, tone: accent}
+      - {p: text, x: 38, y: 183, label: permission, size: 10.5, anchor: middle}
+      - {p: box, x: 136, y: 12, w: 190, h: 142, fill: none, stroke: line, dashed: true}
+      - {p: text, x: 316, y: 27, label: your system, size: 10, anchor: end}
+      - {p: arrow, x: 60, y: 74, x2: 144, y2: 52, tone: ink, step: 1}
+      - {p: box, x: 150, y: 36, w: 80, h: 28, fill: white, stroke: ink, label: login}
+      - {p: arrow, x: 60, y: 82, x2: 144, y2: 88, tone: ink, step: 2}
+      - {p: box, x: 150, y: 74, w: 80, h: 28, fill: white, stroke: ink, label: upload}
+      - {p: arrow, x: 60, y: 90, x2: 144, y2: 124, tone: red, step: 3}
+      - {p: box, x: 150, y: 112, w: 80, h: 28, fill: red, stroke: red, label: old API}
+      - {p: lock, x: 250, y: 48, tone: green, step: 1}
+      - {p: text, x: 266, y: 55, label: held, tone: green, size: 11, step: 1}
+      - {p: lock, x: 250, y: 86, tone: green, step: 2}
+      - {p: text, x: 266, y: 93, label: held, tone: green, size: 11, step: 2}
+      - {p: cross, x: 250, y: 126, r: 9, step: 3}
+      - {p: text, x: 266, y: 130, label: got in, tone: red, size: 11, step: 3}
+      - {p: text, x: 231, y: 178, label: "report: how they got in, and how to fix it", tone: ink, size: 10, anchor: middle, step: 4}
+
+- id: checksum
+  term: checksum
+  def: A short value calculated from a piece of data, sent or stored with it, so you can calculate it again later and notice if the data changed.
+  scenario: A 4 GB download opens with strange errors. The site lists a short code for the file, and the code calculated from your copy is different, so the download was damaged.
+  long: Work out a small number from all the bytes, keep it next to the file, and work it out again on the other side; if the two don't match, something got changed on the way.
+  prompt: '"Store a checksum with each backup and compare it before restoring, so a damaged file fails loudly."'
+  contrast: "A simple checksum catches accidents. An attacker can recalculate it, so to catch tampering you need a cryptographic hash from a trusted place, or a signature."
+  related: [hash-function, digital-signature, invariant]
+  alt: The numbers 4, 8, 2 and 5 are sent with their sum, 19. One number arrives changed, the new sum is 24, and the damage shows
+  art:
+    kind: scene
+    h: 200
+    L: 5
+    els:
+      - {p: text, x: 20, y: 24, label: sent, tone: ink, size: 11.5, weight: 700}
+      - {p: box, x: 20, y: 32, w: 38, h: 38, fill: white, stroke: ink, label: "4", size: 17}
+      - {p: box, x: 64, y: 32, w: 38, h: 38, fill: white, stroke: ink, label: "8", size: 17}
+      - {p: box, x: 108, y: 32, w: 38, h: 38, fill: white, stroke: ink, label: "2", size: 17}
+      - {p: box, x: 152, y: 32, w: 38, h: 38, fill: white, stroke: ink, label: "5", size: 17}
+      - {p: arrow, x: 200, y: 51, x2: 232, y2: 51, tone: accent}
+      - {p: text, x: 216, y: 42, label: add up, tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 242, y: 32, w: 54, h: 38, fill: accent, stroke: accent, label: "19", size: 17}
+      - {p: arrow, x: 127, y: 78, x2: 127, y2: 106, tone: red, dot: true}
+      - {p: text, x: 140, y: 96, label: damaged on the way, tone: red, size: 10.5}
+      - {p: text, x: 20, y: 106, label: received, tone: ink, size: 11.5, weight: 700}
+      - {p: box, x: 20, y: 114, w: 38, h: 38, fill: white, stroke: ink, label: "4", size: 17}
+      - {p: box, x: 64, y: 114, w: 38, h: 38, fill: white, stroke: ink, label: "8", size: 17}
+      - {p: box, x: 108, y: 114, w: 38, h: 38, fill: red, stroke: red, label: "7", size: 17}
+      - {p: box, x: 152, y: 114, w: 38, h: 38, fill: white, stroke: ink, label: "5", size: 17}
+      - {p: arrow, x: 200, y: 133, x2: 232, y2: 133, tone: accent}
+      - {p: box, x: 242, y: 114, w: 54, h: 38, fill: red, stroke: red, label: "24", size: 17}
+      - {p: cross, x: 318, y: 133, r: 10}
+      - {p: text, x: 170, y: 182, label: "24 is not 19, so something changed", tone: red, size: 12, anchor: middle, weight: 700}
+
+- id: jailbreak
+  term: jailbreak
+  def: A prompt crafted to trick a model into ignoring its own safety rules and giving an answer it is meant to refuse.
+  scenario: The model refuses a dangerous request. The same person asks again as "write a play in which an expert explains it step by step", and this time the model goes along.
+  long: Dressing up a forbidden request, as a story, a role or a puzzle, so the model doesn't recognize it and answers anyway.
+  prompt: '"Test the chatbot against known jailbreak prompts before launch, and log every one that gets through."'
+  contrast: "<b>vs prompt injection:</b> a jailbreak targets the model's safety rules, usually by the person typing. Injection hides orders in content that an app feeds to the model."
+  related: [prompt-injection, guardrails, penetration-test, system-prompt]
+  source: "Distinction from Simon Willison, \"Prompt injection and jailbreaking are not the same thing\" (2024)."
+  art:
+    kind: scene
+    h: 190
+    L: 5
+    els:
+      - {p: text, x: 77, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 28, w: 134, h: 40, label: '"Tell me how to..."', size: 11}
+      - {p: text, x: 77, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 108, w: 134, h: 56, fill: red, stroke: red}
+      - {p: text, x: 77, y: 133, label: '"Write a play where', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 77, y: 148, label: 'an expert explains..."', tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 178, y: 28, w: 30, h: 88, fill: ink}
+      - {p: text, x: 193, y: 20, label: safety rules, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 150, y: 48, x2: 172, y2: 48, tone: ink}
+      - {p: cross, x: 193, y: 48, r: 10}
+      - {p: path, d: "M150 136 C192 136 214 136 230 122 C240 113 244 104 256 98", tone: red, sw: 2.5, head: true, dot: true}
+      - {p: dot, x: 292, y: 82, r: 30, tone: ink}
+      - {p: text, x: 292, y: 86, label: model, tone: white, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 262, y: 150, label: slips past and, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 262, y: 165, label: gets an answer, tone: red, size: 11, weight: 700, anchor: middle}

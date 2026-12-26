@@ -45,6 +45,7 @@ words:
   scenario: The permission service is unreachable. Should the door let everyone in so the app keeps working, or lock everyone out so nothing leaks?
   long: If the thing that decides yes or no is down, do we default to yes and stay available, or default to no and stay safe?
   prompt: '"If the rate limiter''s store is unreachable, fail open; if the auth service is unreachable, fail closed."'
+  choose: '<b>Open</b> when stopping people does more harm than letting a few through, such as a rate limiter. <b>Closed</b> when letting the wrong one through does more harm, such as a permission check.'
   contrast: "<b>Fail open</b> (fail-safe for availability) lets traffic through when the check is down. <b>Fail closed</b> (fail-secure) blocks it. Pick per check: auth usually fails closed."
   related: [graceful-degradation, fallback]
   art:
@@ -191,7 +192,7 @@ words:
     h: 140
     L: 2.4
     nodes:
-      - {id: u, label: user, x: 6, y: 40, w: 60, tone: accent}
+      - {id: u, shape: person, x: 20, y: 37, w: 34, h: 46, label: user, tone: accent}
       - {id: a, label: A, x: 96, y: 40, w: 60}
       - {id: b, label: B, x: 186, y: 40, w: 60}
       - {id: c, label: C, x: 276, y: 40, w: 60}
@@ -574,7 +575,7 @@ words:
   def: A message that makes its consumer fail every time it's processed, so retrying it can never succeed.
   scenario: One malformed event makes the worker crash. The worker restarts, picks up the same event, crashes again, and nothing behind it gets processed.
   long: A bad input that always breaks the processor, so it keeps getting retried and blocks everything queued behind it.
-  prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the DLQ and continue."'
+  prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the dead-letter queue (DLQ) and continue."'
   related: [dead-letter-queue, let-it-crash]
   art:
     kind: timeline
@@ -630,6 +631,11 @@ words:
   scenario: In a controlled experiment, the team kills a random server every hour and watches whether users notice anything.
   long: Break things on purpose, in a controlled way, so we find the weak spots before a real outage does.
   prompt: '"Write a chaos experiment that kills one cache node and verifies the error rate stays under 0.1%."'
+  story:
+    kind: origin
+    text: 'An early example is Netflix''s Chaos Monkey, named after the idea of "unleashing a wild monkey with a weapon in your data center". Netflix ran it in the middle of a business day, with engineers standing by. Chaos Gorilla simulated the loss of a whole Amazon zone.'
+    source: 'The Netflix Simian Army, Netflix Tech Blog, 2011'
+    url: https://techblog.netflix.com/2011/07/netflix-simian-army.html
   related: [game-day, redundancy, failover]
   source: Principles of Chaos Engineering (principlesofchaos.org), early 2010s.
   art:
@@ -642,7 +648,8 @@ words:
       - {p: server, x: 172, y: 24, w: 60, h: 60}
       - {p: cross, x: 126, y: 54, r: 14, anim: {preset: pop}}
       - {p: text, x: 126, y: 106, label: killed on purpose, anchor: middle, tone: red}
-      - {p: check, x: 282, y: 54, r: 14, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: person, x: 270, y: 34, tone: ink}
+      - {p: check, x: 300, y: 50, r: 10, tone: green}
       - {p: text, x: 282, y: 90, label: users, anchor: middle, tone: ink}
       - {p: text, x: 282, y: 104, label: "unaffected?", anchor: middle, tone: ink}
       - {p: text, x: 170, y: 146, label: "break it on purpose, then check", anchor: middle}

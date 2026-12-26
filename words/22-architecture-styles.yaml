@@ -175,14 +175,14 @@ words:
     h: 170
     L: 2.4
     nodes:
-      - {id: e, label: "domain\nexperts", x: 10, y: 50, w: 86, h: 50}
+      - {id: e, shape: person, x: 28, y: 52, w: 50, h: 46, label: "domain\nexperts", count: 2}
       - {id: m, label: "shared\nmodel", x: 127, y: 50, w: 86, h: 50, tone: accent}
       - {id: c, label: code, x: 244, y: 50, w: 86, h: 50}
     edges:
       - {from: e, to: m, dots: 1, both: true}
       - {from: m, to: c, dots: 1, both: true}
     notes:
-      - {x: 170, y: 140, text: "the code mirrors the business", anchor: middle, tone: ink, weight: 700, size: 11}
+      - {x: 170, y: 146, text: "the code mirrors the business", anchor: middle, tone: ink, weight: 700, size: 11}
 
 - id: ubiquitous-language
   term: ubiquitous language
@@ -268,7 +268,7 @@ words:
   def: An architecture where the business core defines ports (interfaces), and adapters plug the outside world, like HTTP, databases or email, into those ports.
   scenario: The pricing core declares "I need something that saves quotes". A Postgres adapter implements that in production; an in-memory adapter implements it in tests. The core never imports either.
   long: Keep the business logic in the middle with no knowledge of web or database code; it declares the interfaces it needs, and swappable plug-ins on the outside connect real technology to them.
-  prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK in an adapter we can swap for a fake in tests."'
+  prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK (software development kit) in an adapter we can swap for a fake in tests."'
   contrast: "<b>vs layered:</b> layers stack top to bottom and the business layer usually depends on the data layer; in hexagonal, the database is just another adapter, and every dependency points into the core."
   related: [clean-architecture, layered-architecture, anti-corruption-layer]
   source: Alistair Cockburn (2005).
@@ -296,7 +296,7 @@ words:
   def: An architecture of concentric rings where source code dependencies only point inward, toward the business rules, never out to frameworks or databases.
   scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way round.
   long: Arrange code in rings with the business rules in the middle and frameworks on the outside, and never let inner code import anything from an outer ring.
-  prompt: '"Follow clean architecture: the use case must not import the ORM; define a repository interface in the inner ring and implement it outside."'
+  prompt: '"Follow clean architecture: the use case must not import the object-relational mapper (ORM); define a repository interface in the inner ring and implement it outside."'
   contrast: "<b>vs hexagonal and onion:</b> all three keep business rules at the center with dependencies pointing inward; clean architecture names more rings (entities, use cases, adapters, frameworks). Onion architecture is a near-identical variant."
   related: [hexagonal-architecture, layered-architecture]
   source: Robert C. Martin (2012); onion architecture by Jeffrey Palermo (2008).
@@ -370,42 +370,59 @@ words:
       - {x: 170, y: 160, text: "producers and consumers never talk directly", anchor: middle, tone: muted, weight: 600}
 
 - id: message-queue-vs-event-stream
-  term: message queue vs event stream
-  def: A queue hands each message to one consumer and then deletes it; a stream keeps an ordered log that many readers replay at their own position.
-  scenario: Background jobs should each run once, by whichever worker is free. Order events, however, must be read by billing, search and analytics, and a new service may want to read last month's history.
-  long: Either jobs that get taken by one worker and disappear, or a kept, ordered history of events that any number of readers can go through, each at its own pace.
-  prompt: '"Use a stream, not a queue, for order events: three consumers need every event and we want to replay the last 7 days."'
-  related: [message-broker, append-only-log, at-least-once-delivery]
+  term: message queue
+  def: 'A waiting line for jobs between two programs: one adds messages, and each message goes to a single worker and is then deleted.'
+  scenario: Signing up should feel instant, but the welcome email takes 4 seconds to send. The signup page drops a "send email" job in a line and moves on. Whichever worker is free picks it up.
+  long: Put each job in a waiting line, let the next free worker take one, and remove it once it's done, so nobody has to stand and wait.
+  prompt: '"Put the welcome email on a message queue, so signup doesn''t wait for it."'
+  choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
+  related: [event-stream, message-broker, dead-letter-queue, at-least-once-delivery]
+  alt: A signup page adds jobs to a line of four. Arrows lead from the front of the line to worker A and worker B.
   art:
-    kind: split
-    title_tones: [ink, accent]
-    panels:
-      - kind: flow
-        title: queue
-        h: 260
-        L: 2
-        nodes:
-          - {id: q, label: "jobs", x: 20, y: 80, w: 110, h: 60, size: 20}
-          - {id: w1, label: worker, x: 200, y: 20, w: 130, h: 56, size: 20}
-          - {id: w2, label: worker, x: 200, y: 144, w: 130, h: 56, size: 20}
-        edges:
-          - {from: q, to: w1, dots: 1, step: 1}
-          - {from: q, to: w2, dots: 1, step: 2}
-        notes:
-          - {x: 170, y: 248, text: "each job: one worker", size: 20, anchor: middle, tone: muted, weight: 600}
-      - kind: flow
-        title: stream
-        h: 260
-        L: 2
-        nodes:
-          - {id: q, label: "log 1 2 3 4", x: 10, y: 80, w: 140, h: 60, size: 20, tone: accent}
-          - {id: w1, label: reader A, x: 200, y: 20, w: 130, h: 56, size: 20}
-          - {id: w2, label: reader B, x: 200, y: 144, w: 130, h: 56, size: 20}
-        edges:
-          - {from: q, to: w1, dots: 2, step: [1, 2]}
-          - {from: q, to: w2, dots: 2, step: [1, 2]}
-        notes:
-          - {x: 170, y: 248, text: "each event: every reader", size: 20, anchor: middle, tone: accent, weight: 600}
+    kind: scene
+    h: 176
+    L: 5
+    els:
+    - {p: box, x: 8, y: 60, w: 64, h: 44, label: signup, fill: white, stroke: ink}
+    - {p: arrow, x: 76, y: 82, x2: 100, y2: 82, tone: ink}
+    - {p: text, x: 156, y: 48, label: waiting jobs, tone: muted, size: 10.5, anchor: middle}
+    - {p: box, x: 104, y: 64, w: 24, h: 36, label: '4', fill: accent, stroke: accent, size: 12}
+    - {p: box, x: 130, y: 64, w: 24, h: 36, label: '3', fill: accent, stroke: accent, size: 12}
+    - {p: box, x: 156, y: 64, w: 24, h: 36, label: '2', fill: accent, stroke: accent, size: 12}
+    - {p: box, x: 182, y: 64, w: 24, h: 36, label: '1', fill: accent, stroke: accent, size: 12}
+    - {p: arrow, x: 214, y: 76, x2: 248, y2: 48, tone: accent, dot: true}
+    - {p: arrow, x: 214, y: 88, x2: 248, y2: 118, tone: accent, dot: true}
+    - {p: box, x: 252, y: 24, w: 80, h: 44, label: worker A, fill: white, stroke: ink}
+    - {p: box, x: 252, y: 98, w: 80, h: 44, label: worker B, fill: white, stroke: ink}
+    - {p: text, x: 170, y: 166, label: 'each job goes to one worker, then it is gone', tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: event-stream
+  term: event stream
+  def: An ordered record of things that happened, which is kept so that many programs can each read it at their own pace, and go back to re-read it.
+  scenario: Billing, search and analytics all need to know about every order. Next month a new fraud check joins, and it wants to go through the orders of the last 30 days first.
+  long: Write down everything that happens, in order, and keep it. Any program can read along from its own place in the list, or start again from last week.
+  prompt: '"Publish orders to an event stream and keep 30 days, so a new service can catch up."'
+  choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
+  related: [message-queue-vs-event-stream, append-only-log, publish-subscribe, event-sourcing]
+  alt: Six orders in a row, numbered 1 to 6. Billing has read up to 6, search up to 4, and a new fraud check starts at 1.
+  art:
+    kind: scene
+    h: 196
+    els:
+    - {p: text, x: 20, y: 24, label: 'orders, oldest first', tone: muted, size: 10.5, anchor: start}
+    - {p: box, x: 20, y: 34, w: 46, h: 38, label: '1', fill: accent, stroke: accent, size: 14}
+    - {p: box, x: 70, y: 34, w: 46, h: 38, label: '2', fill: accent, stroke: accent, size: 14}
+    - {p: box, x: 120, y: 34, w: 46, h: 38, label: '3', fill: accent, stroke: accent, size: 14}
+    - {p: box, x: 170, y: 34, w: 46, h: 38, label: '4', fill: accent, stroke: accent, size: 14}
+    - {p: box, x: 220, y: 34, w: 46, h: 38, label: '5', fill: accent, stroke: accent, size: 14}
+    - {p: box, x: 270, y: 34, w: 46, h: 38, label: '6', fill: accent, stroke: accent, size: 14}
+    - {p: arrow, x: 293, y: 124, x2: 293, y2: 78, tone: ink}
+    - {p: arrow, x: 193, y: 124, x2: 193, y2: 78, tone: ink}
+    - {p: arrow, x: 43, y: 124, x2: 43, y2: 78, tone: ink}
+    - {p: box, x: 258, y: 126, w: 70, h: 30, label: billing, fill: white, stroke: ink}
+    - {p: box, x: 158, y: 126, w: 70, h: 30, label: search, fill: white, stroke: ink}
+    - {p: box, x: 8, y: 126, w: 94, h: 30, label: new fraud check, fill: white, stroke: ink, size: 10.5}
+    - {p: text, x: 170, y: 184, label: 'reading deletes nothing, each reader has its own place', tone: accent, size: 11.5, anchor: middle, weight: 700}
 
 - id: serverless
   term: serverless
@@ -467,8 +484,8 @@ words:
     h: 180
     L: 2.2
     nodes:
-      - {id: u1, label: user A, x: 8, y: 30, w: 70, h: 34, shape: pill, tone: accent}
-      - {id: u2, label: user B, x: 8, y: 116, w: 70, h: 34, shape: pill}
+      - {id: u1, shape: person, x: 26, y: 24, w: 34, h: 46, label: user A, tone: accent}
+      - {id: u2, shape: person, x: 26, y: 108, w: 34, h: 46, label: user B}
       - {id: lb, label: balancer, x: 120, y: 72, w: 80, h: 36}
       - {id: a, label: server 1, x: 250, y: 14, w: 80, h: 34, tone: accent}
       - {id: b, label: server 2, x: 250, y: 72, w: 80, h: 34}
@@ -483,7 +500,7 @@ words:
 
 - id: sidecar
   term: sidecar
-  def: A helper process deployed right next to each service instance that handles shared concerns like TLS, retries, logs or config for it.
+  def: A helper process deployed right next to each service instance that handles shared concerns like encryption (TLS), retries, logs or config for it.
   scenario: Every service needs encrypted traffic and request metrics. Instead of adding that code to each one, a small proxy runs alongside every instance and does it for whatever app sits next to it.
   long: Run a small companion process next to each app copy that takes care of networking, security or logging, so the app itself doesn't have to.
   prompt: '"Move the log shipping out of the app into a sidecar container that tails stdout."'
@@ -509,7 +526,7 @@ words:
 - id: service-mesh
   term: service mesh
   def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security and telemetry.
-  scenario: Forty services need mutual TLS, retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
+  scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
   long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries and metrics come for free.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
   related: [sidecar, distributed-tracing, retry]
@@ -564,7 +581,7 @@ words:
   def: A translation layer between your model and a legacy or outside system, so their awkward concepts and names don't leak into your code.
   scenario: The old system returns CUST_REC rows with flags like STAT_CD='X'. A thin translator turns them into clean Customer objects with an isClosed field, and nothing else in the new code knows about CUST_REC.
   long: Wrap the old system in an adapter that converts its messy model into ours at the border, so our code never has to deal with its shapes and quirks.
-  prompt: '"Add an anti-corruption layer around the ERP client; map its codes into our domain types and never pass ERP DTOs past that module."'
+  prompt: '"Add an anti-corruption layer around the ERP (enterprise resource planning) client; map its codes into our domain types and never pass ERP data transfer objects (DTOs) past that module."'
   related: [bounded-context, strangler-fig-pattern, hexagonal-architecture]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:
@@ -648,17 +665,19 @@ words:
     panels:
       - kind: flow
         title: teams
-        h: 230
+        h: 236
         nodes:
-          - {id: a, label: team A, x: 110, y: 14, w: 120, h: 54, size: 20, shape: pill}
-          - {id: b, label: team B, x: 14, y: 156, w: 120, h: 54, size: 20, shape: pill}
-          - {id: c, label: team C, x: 206, y: 156, w: 120, h: 54, size: 20, shape: pill}
+          - {id: a, shape: person, x: 118, y: 4, w: 104, h: 56, size: 20, count: 3}
+          - {id: b, shape: person, x: 22, y: 146, w: 104, h: 56, label: team B, size: 20, count: 3}
+          - {id: c, shape: person, x: 214, y: 146, w: 104, h: 56, label: team C, size: 20, count: 3}
+        notes:
+          - {x: 232, y: 40, text: team A, size: 20, tone: ink, weight: 600}
         edges:
           - {from: a, to: b, both: true}
           - {from: a, to: c, both: true}
       - kind: flow
         title: system
-        h: 230
+        h: 236
         nodes:
           - {id: a, label: part A, x: 110, y: 14, w: 120, h: 54, size: 20, tone: accent}
           - {id: b, label: part B, x: 14, y: 156, w: 120, h: 54, size: 20, tone: accent}
@@ -690,41 +709,6 @@ words:
       - {p: bars, x: 140, y: 134, w: 120, h: 14, n: 2}
       - {p: text, x: 76, y: 176, label: Consequences, size: 10, tone: accent, weight: 700}
       - {p: bars, x: 160, y: 168, w: 100, h: 14, n: 2}
-
-- id: one-way-vs-two-way-door
-  term: one-way vs two-way door decisions
-  def: Sorting decisions by whether they are easy to undo (two-way door, decide fast) or costly to reverse (one-way door, decide carefully).
-  scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
-  long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
-  prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
-  related: [architecture-decision-record]
-  source: Jeff Bezos, letter to shareholders (2015).
-  art:
-    kind: split
-    title_tones: [accent, red]
-    panels:
-      - kind: flow
-        title: two-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: try it, x: 216, y: 70, w: 110, h: 60, size: 20, tone: accent}
-        edges:
-          - {from: a, to: b, dots: 2, both: true}
-        notes:
-          - {x: 170, y: 190, text: "easy undo: go fast", size: 20, anchor: middle, tone: accent, weight: 700}
-      - kind: flow
-        title: one-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: locked in, x: 196, y: 70, w: 130, h: 60, size: 20, tone: red}
-        edges:
-          - {from: a, to: b, dots: 1}
-        notes:
-          - {x: 170, y: 190, text: "no undo: go slow", size: 20, anchor: middle, tone: red, weight: 700}
 
 - id: temporal-coupling
   term: temporal coupling
@@ -858,3 +842,80 @@ words:
       - {from: app, to: da, dots: 1}
       - {from: app, to: dbb}
       - {from: app, to: dc}
+
+- id: galls-law
+  term: Gall's law
+  def: A complex system that works has grown out of a simple system that worked; one designed complex from scratch doesn't work and can't be patched until it does.
+  scenario: The plan for the new notes app starts with sync, sharing, search and plugins all at once. Six months in, nothing runs end to end. The team starts over with an app that saves one note, and adds one thing at a time.
+  long: Start with something small that really works and grow it step by step, because a big design built all in one go won't work and can't be fixed into working.
+  prompt: '"Remember Gall''s law: ship the version that saves one note first, then add sync once that works."'
+  related: [walking-skeleton, iterative-vs-incremental, minimum-viable-product, yagni]
+  source: John Gall, "Systemantics" (1975). A rule of thumb, not a tested finding.
+  alt: On top a small working app grows in steps and works at each one. Below, the same big app built in one go fails
+  art:
+    kind: scene
+    h: 206
+    L: 8
+    els:
+      - {p: text, x: 14, y: 18, label: "grown, working at every step", tone: accent}
+      - {p: group, step: 1, els: [
+          {p: dot, x: 26, y: 58, r: 5.5, tone: accent},
+          {p: check, x: 26, y: 100, r: 8, tone: green},
+          {p: text, x: 26, y: 82, label: save, size: 10, anchor: middle, tone: ink}]}
+      - {p: arrow, x: 40, y: 58, x2: 62, y2: 58, tone: muted}
+      - {p: group, step: 2, els: [
+          {p: line, x: 75, y: 58, x2: 89, y2: 58}, {p: dot, x: 75, y: 58, r: 5.5, tone: accent}, {p: dot, x: 89, y: 58, r: 5.5, tone: accent},
+          {p: check, x: 82, y: 100, r: 8, tone: green},
+          {p: text, x: 82, y: 82, label: + sync, size: 10, anchor: middle, tone: ink}]}
+      - {p: arrow, x: 100, y: 58, x2: 120, y2: 58, tone: muted}
+      - {p: group, step: 3, els: [
+          {p: line, x: 131, y: 58, x2: 159, y2: 58}, {p: dot, x: 131, y: 58, r: 5.5, tone: accent}, {p: dot, x: 145, y: 58, r: 5.5, tone: accent}, {p: dot, x: 159, y: 58, r: 5.5, tone: accent},
+          {p: check, x: 145, y: 100, r: 8, tone: green},
+          {p: text, x: 145, y: 82, label: + sharing, size: 10, anchor: middle, tone: ink}]}
+      - {p: arrow, x: 169, y: 58, x2: 187, y2: 58, tone: muted}
+      - {p: group, step: 4, els: [
+          {p: line, x: 197, y: 58, x2: 239, y2: 58}, {p: dot, x: 197, y: 58, r: 5.5, tone: accent}, {p: dot, x: 211, y: 58, r: 5.5, tone: accent}, {p: dot, x: 225, y: 58, r: 5.5, tone: accent}, {p: dot, x: 239, y: 58, r: 5.5, tone: accent},
+          {p: check, x: 218, y: 100, r: 8, tone: green},
+          {p: text, x: 218, y: 82, label: + search, size: 10, anchor: middle, tone: ink}]}
+      - {p: arrow, x: 249, y: 58, x2: 267, y2: 58, tone: muted}
+      - {p: group, step: 5, els: [
+          {p: line, x: 277, y: 58, x2: 319, y2: 58}, {p: line, x: 291, y: 58, x2: 305, y2: 40}, {p: line, x: 305, y: 40, x2: 319, y2: 58},
+          {p: dot, x: 277, y: 58, r: 5.5, tone: accent}, {p: dot, x: 291, y: 58, r: 5.5, tone: accent}, {p: dot, x: 305, y: 58, r: 5.5, tone: accent}, {p: dot, x: 319, y: 58, r: 5.5, tone: accent}, {p: dot, x: 305, y: 40, r: 5.5, tone: accent},
+          {p: check, x: 298, y: 100, r: 8, tone: green},
+          {p: text, x: 298, y: 82, label: + plugins, size: 10, anchor: middle, tone: ink}]}
+      - {p: line, x: 14, y: 118, x2: 326, y2: 118, tone: line, sw: 1.5}
+      - {p: text, x: 14, y: 138, label: all five parts at once, tone: red}
+      - {p: box, x: 26, y: 154, w: 92, h: 32, stroke: muted, dashed: true, label: nothing yet, size: 10.5, text_tone: muted}
+      - {p: arrow, x: 126, y: 170, x2: 190, y2: 170, tone: muted}
+      - {p: line, x: 214, y: 180, x2: 304, y2: 180, tone: red, dashed: true}
+      - {p: line, x: 244, y: 180, x2: 274, y2: 158, tone: red, dashed: true}
+      - {p: line, x: 274, y: 158, x2: 304, y2: 180, tone: red, dashed: true}
+      - {p: dot, x: 214, y: 180, r: 8, tone: muted}
+      - {p: dot, x: 244, y: 180, r: 8, tone: muted}
+      - {p: dot, x: 274, y: 180, r: 8, tone: muted}
+      - {p: dot, x: 304, y: 180, r: 8, tone: muted}
+      - {p: dot, x: 274, y: 158, r: 8, tone: muted}
+      - {p: cross, x: 226, y: 152, r: 8}
+
+- id: plugin-architecture
+  term: plugin architecture
+  def: A small core that defines extension points, with features added as separate plugins that the core loads.
+  scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
+  long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
+  prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
+  related: [registry-pattern, template-method, strategy-pattern]
+  art:
+    kind: flow
+    h: 180
+    L: 3
+    nodes:
+      - {id: c, label: "core\n+ plugin API", x: 120, y: 62, w: 100, h: 52, tone: ink}
+      - {id: a, label: PDF export, x: 6, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3}}
+      - {id: b, label: spell check, x: 238, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 0.6}}
+      - {id: d, label: dark theme, x: 6, y: 134, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 1.2}}
+      - {id: e, label: your plugin, x: 238, y: 134, w: 96, h: 34, dashed: true, tone: accent, anim: {preset: pop, L: 3, delay: 1.8}}
+    edges:
+      - {from: a, to: c, tone: muted}
+      - {from: b, to: c, tone: muted}
+      - {from: d, to: c, tone: muted}
+      - {from: e, to: c, tone: accent, dots: 1}

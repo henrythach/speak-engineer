@@ -12,14 +12,14 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 184
     L: 2.4
     nodes:
-      - {id: a, label: dev A, x: 6, y: 12, w: 70, h: 34}
-      - {id: b, label: dev B, x: 6, y: 68, w: 70, h: 34}
-      - {id: c, label: dev C, x: 6, y: 124, w: 70, h: 34}
-      - {id: m, label: main, x: 128, y: 62, w: 76, h: 46, tone: accent}
-      - {id: t, label: "build +\ntests", x: 250, y: 62, w: 84, h: 46}
+      - {id: a, shape: person, x: 28, y: 4, w: 34, h: 40, label: dev A}
+      - {id: b, shape: person, x: 28, y: 64, w: 34, h: 40, label: dev B}
+      - {id: c, shape: person, x: 28, y: 124, w: 34, h: 40, label: dev C}
+      - {id: m, label: main, x: 128, y: 61, w: 76, h: 46, tone: accent}
+      - {id: t, label: "build +\ntests", x: 250, y: 61, w: 84, h: 46}
     edges:
       - {from: a, to: m, dots: 1}
       - {from: b, to: m, dots: 1}
@@ -35,6 +35,7 @@ words:
   scenario: Both teams run the same pipeline. On one team a person presses "Deploy" when they choose; on the other, anything that passes the tests is live a few minutes later.
   long: Every change that passes is packaged and ready to go out, but do we still want a human to press the button, or should it go straight to production on its own?
   prompt: '"We want continuous delivery, not deployment: build and stage every merge, but keep a manual approve step before prod."'
+  choose: '<b>Delivery</b> when someone must pick the moment, such as for a launch or an approval. <b>Deployment</b> when your tests and monitoring are good enough that nobody has to approve each release.'
   contrast: "<b>Continuous delivery:</b> always releasable, a human decides when. <b>Continuous deployment:</b> no human step; every green change goes live."
   related: [continuous-integration, build-pipeline, deploy-vs-release]
   source: Jez Humble and David Farley, Continuous Delivery (2010).
@@ -45,31 +46,31 @@ words:
       - kind: flow
         order: true
         title: delivery
-        h: 170
+        h: 184
         L: 2
         nodes:
-          - {id: t, label: tests, x: 6, y: 55, w: 90, h: 60, size: 20}
-          - {id: h, label: "human\nclicks", x: 125, y: 55, w: 90, h: 60, size: 20, dashed: true}
-          - {id: p, label: prod, x: 244, y: 55, w: 90, h: 60, size: 20}
+          - {id: t, label: tests, x: 6, y: 50, w: 90, h: 60, size: 20}
+          - {id: h, shape: person, x: 145, y: 45, w: 50, h: 70, label: human clicks, size: 20}
+          - {id: p, label: prod, x: 244, y: 50, w: 90, h: 60, size: 20}
         edges:
           - {from: t, to: h, dots: 1}
           - {from: h, to: p, dashed: true}
         notes:
-          - {x: 170, y: 155, text: ready, size: 22, anchor: middle, tone: ink}
+          - {x: 170, y: 170, text: ready, size: 22, anchor: middle, tone: ink}
       - kind: flow
         order: true
         title: deployment
-        h: 170
+        h: 184
         L: 2
         nodes:
-          - {id: t, label: tests, x: 6, y: 55, w: 90, h: 60, size: 20}
-          - {id: h, label: auto, x: 125, y: 55, w: 90, h: 60, size: 20}
-          - {id: p, label: prod, x: 244, y: 55, w: 90, h: 60, size: 20, tone: accent}
+          - {id: t, label: tests, x: 6, y: 50, w: 90, h: 60, size: 20}
+          - {id: h, label: auto, x: 125, y: 50, w: 90, h: 60, size: 20}
+          - {id: p, label: prod, x: 244, y: 50, w: 90, h: 60, size: 20, tone: accent}
         edges:
           - {from: t, to: h, dots: 1}
           - {from: h, to: p, dots: 1}
         notes:
-          - {x: 170, y: 155, text: live, size: 22, anchor: middle, tone: accent}
+          - {x: 170, y: 170, text: live, size: 22, anchor: middle, tone: accent}
 
 - id: build-pipeline
   term: build pipeline
@@ -350,40 +351,62 @@ words:
       - {p: text, x: 170, y: 162, label: "replace, never patch in place", tone: ink, anchor: middle}
 
 - id: containers-vs-virtual-machines
-  term: containers vs virtual machines
-  def: A virtual machine emulates a whole computer with its own operating system; a container is an isolated process sharing the host's OS kernel.
-  scenario: Running 3 apps as VMs means 3 full guest operating systems booting in a minute each. As containers, they share one kernel and start in under a second.
-  long: Should each app get its own fully simulated computer with its own OS, or just its own sealed-off process and files on one shared OS?
-  prompt: '"Run the test databases as containers instead of VMs so CI spins them up in seconds."'
-  contrast: "<b>VM:</b> own kernel, strong isolation, heavy and slow to boot. <b>Container:</b> shares the host kernel, light and fast, weaker isolation."
-  related: [container-image, container-orchestration]
+  term: container
+  def: A running app that is closed off with its own files and settings, while it shares the core of the operating system with everything else on the machine.
+  scenario: The app works on your laptop and breaks on the server, which has an older version of Node. Packed together with the exact version it needs, it runs the same in both places and starts in about a second.
+  long: Pack the app with everything it needs and run it closed off from the other apps, so it behaves the same on every machine.
+  prompt: '"Run the test database in a container, so every test run starts with a clean one in seconds."'
+  choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
+  related: [virtual-machine, container-image, container-orchestration, immutable-infrastructure]
+  alt: Three closed boxes side by side, each with an app and its own version of Node or Python. All three stand on one shared operating system.
   art:
-    kind: split
-    title_tones: [muted, accent]
-    panels:
-      - kind: scene
-        title: virtual machines
-        h: 210
-        L: 3
-        els:
-          - {p: box, x: 10, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
-          - {p: box, x: 120, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
-          - {p: box, x: 230, y: 52, w: 100, h: 36, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 10, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 120, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 230, y: 94, w: 100, h: 40, label: guest OS, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 10, y: 140, w: 320, h: 30, label: hypervisor, size: 18}
-          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
-      - kind: scene
-        title: containers
-        h: 210
-        L: 3
-        els:
-          - {p: box, x: 10, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop}}
-          - {p: box, x: 120, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.2}}
-          - {p: box, x: 230, y: 94, w: 100, h: 40, label: app, size: 18, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 10, y: 140, w: 320, h: 30, label: one shared OS kernel, size: 18, fill: muted, stroke: ink}
-          - {p: box, x: 10, y: 176, w: 320, h: 30, label: hardware, size: 18}
+    kind: scene
+    h: 196
+    els:
+    - {p: box, x: 14, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 24, y: 26, w: 78, h: 28, label: shop, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 24, y: 62, w: 78, h: 28, label: Node 18, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 121, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 131, y: 26, w: 78, h: 28, label: search, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 131, y: 62, w: 78, h: 28, label: Node 22, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 228, y: 16, w: 98, h: 84, fill: accent, stroke: accent}
+    - {p: box, x: 238, y: 26, w: 78, h: 28, label: reports, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 238, y: 62, w: 78, h: 28, label: Python 3, fill: white, stroke: ink, size: 11}
+    - {p: box, x: 14, y: 108, w: 312, h: 30, label: one shared operating system, fill: muted, stroke: ink}
+    - {p: box, x: 14, y: 144, w: 312, h: 24, label: one machine, fill: white, stroke: ink}
+    - {p: text, x: 170, y: 187, label: each app brings its own files and versions, tone: accent, size: 11.5, anchor: middle, weight: 700}
+
+- id: virtual-machine
+  term: virtual machine
+  def: A whole computer simulated in software, with its own operating system, that runs inside a real one. Often shortened to VM.
+  scenario: Your laptop runs Linux, but a customer's bug only shows up on Windows. You start a simulated Windows computer in a window, with its own disk and memory, and delete it when you're done.
+  long: Make a pretend computer inside the real one, with its own operating system, disk and memory, closed off from everything around it.
+  prompt: '"Give each customer''s code its own virtual machine, so one customer can''t get into another''s data."'
+  choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
+  related: [containers-vs-virtual-machines, multi-tenancy, infrastructure-as-code, immutable-infrastructure]
+  alt: One real computer with two complete computers inside it. One runs Windows and one runs Linux, and each has its own app, disk and memory.
+  art:
+    kind: scene
+    h: 214
+    els:
+    - {p: box, x: 10, y: 10, w: 320, h: 178, fill: white, stroke: ink}
+    - {p: text, x: 170, y: 28, label: one real computer, tone: ink, size: 11.5, anchor: middle, weight: 700}
+    - {p: box, x: 20, y: 40, w: 144, h: 94, fill: accent, stroke: accent}
+    - {p: path, d: M78 134 L74 146 L110 146 L106 134, fill: accent, tone: accent}
+    - {p: path, d: M60 147 L124 147, tone: accent, sw: 3}
+    - {p: box, x: 30, y: 50, w: 124, h: 22, label: app, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 30, y: 76, w: 124, h: 24, label: Windows, fill: muted, stroke: ink, size: 11.5}
+    - {p: box, x: 30, y: 104, w: 59, h: 22, label: disk, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 95, y: 104, w: 59, h: 22, label: memory, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 176, y: 40, w: 144, h: 94, fill: accent, stroke: accent}
+    - {p: path, d: M234 134 L230 146 L266 146 L262 134, fill: accent, tone: accent}
+    - {p: path, d: M216 147 L280 147, tone: accent, sw: 3}
+    - {p: box, x: 186, y: 50, w: 124, h: 22, label: app, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 186, y: 76, w: 124, h: 24, label: Linux, fill: muted, stroke: ink, size: 11.5}
+    - {p: box, x: 186, y: 104, w: 59, h: 22, label: disk, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 251, y: 104, w: 59, h: 22, label: memory, fill: white, stroke: ink, size: 10.5}
+    - {p: text, x: 170, y: 174, label: two complete computers inside it, tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 206, label: each has its own operating system, tone: accent, size: 11.5, anchor: middle, weight: 700}
 
 - id: container-image
   term: container image
@@ -442,6 +465,11 @@ words:
   long: Bring up a complete second copy with the new version, test it, then point all users at it in one switch, and keep the old copy around so we can point back instantly.
   prompt: '"Use blue-green for this release: deploy to the idle environment, smoke test it, then switch the load balancer and keep blue for an hour."'
   contrast: "<b>vs canary:</b> blue-green switches 100% at once with an instant way back. A canary moves a small slice first and grows it while watching metrics."
+  story:
+    kind: origin
+    text: 'Around 2005, Dan North and Jez Humble wanted names that did not make one environment sound best, so they picked colors. They avoided red because it "just sounded dangerous". Of all the colors, they only ever needed blue and green.'
+    source: 'Origin Story: The Blue-Green Deployment Method, nodramadevops.com, 2019'
+    url: https://nodramadevops.com/2019/04/origin-story-the-blue-green-deployment-method/
   related: [canary-release, deploy-rollback, zero-downtime-deployment]
   art:
     kind: scene
@@ -463,6 +491,11 @@ words:
   scenario: The new version gets 5% of users. Error rate and latency match the old version for 30 minutes, so it goes to 25%, then 100%.
   long: Don't give the new version to everyone at once; let a few users hit it first, compare how it behaves with the old one, and roll it out further only if it's fine.
   prompt: '"Canary the release at 5% for 30 minutes and auto-rollback if the error rate is more than 1 point above baseline."'
+  story:
+    kind: origin
+    text: 'Coal miners carried canaries because the birds reacted to toxic gas before people did. Miners whistled to them and treated them as pets, and some cages had an oxygen tank to revive a bird that passed out. British mines still used them in the 1980s.'
+    source: 'Smithsonian Magazine, The Story of the Real Canary in the Coal Mine'
+    url: https://www.smithsonianmag.com/smart-news/story-real-canary-coal-mine-180961570/
   related: [blue-green-deployment, rolling-deployment, feature-flag]
   source: Named after the canaries miners carried to detect gas early.
   art:
@@ -470,7 +503,7 @@ words:
     h: 170
     L: 2
     nodes:
-      - {id: u, label: users, x: 6, y: 63, w: 70, h: 44}
+      - {id: u, shape: person, x: 8, y: 62, w: 62, h: 46, label: users, count: 3}
       - {id: r, label: router, x: 112, y: 63, w: 80, h: 44}
       - {id: a, label: "v1 · 95%", x: 236, y: 14, w: 98, h: 44}
       - {id: b, label: "v2 · 5%", x: 236, y: 112, w: 98, h: 44, tone: accent}
@@ -556,7 +589,7 @@ words:
     h: 170
     L: 2
     nodes:
-      - {id: u, label: user, x: 6, y: 63, w: 64, h: 44}
+      - {id: u, shape: person, x: 20, y: 62, w: 34, h: 46, label: user}
       - {id: a, label: app, x: 110, y: 63, w: 74, h: 44}
       - {id: o, label: "old code\n(answers)", x: 236, y: 12, w: 98, h: 46}
       - {id: n, label: "new code\n(hidden)", x: 236, y: 112, w: 98, h: 46, tone: accent, dashed: true}
@@ -817,7 +850,7 @@ words:
   def: On a stop signal, stop taking new work, finish what's in flight, release resources, then exit.
   scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections and exits.
   long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
-  prompt: '"Handle SIGTERM gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
+  prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
   related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
   art:
     kind: timeline
@@ -844,3 +877,245 @@ words:
       - {label: v1 running, windows: [{from: 0.2, to: 3.4, label: v1, tone: muted}]}
       - {label: v2 running, windows: [{from: 2.4, to: 5.8, label: v2}]}
       - {label: requests ok, tone: green, dots: [0.3, 0.7, 1.1, 1.5, 1.9, 2.3, 2.7, 3.1, 3.5, 3.9, 4.3, 4.7, 5.1, 5.5]}
+
+- id: golden-path
+  term: golden path (paved road)
+  def: The recommended, well-supported way to build and ship something in your organization; other ways are allowed, but you're on your own.
+  scenario: A new service made from the company template gets a pipeline, alerts and docs on day one. A team that picks an unusual language may do so, but has to set up and maintain all of that itself.
+  long: Offer one standard way that is by far the easiest, with everything already set up, instead of forbidding everything else.
+  prompt: '"Use our golden path for the new service: the standard template, pipeline and dashboards. Tell me before you leave it."'
+  contrast: "<b>vs happy path:</b> the happy path is a user's flow with no errors. A golden path is the supported route for the engineers who build things."
+  related: [pit-of-success, sensible-defaults, opinionated, build-pipeline]
+  alt: A broad straight route from idea to live with everything set up, and a thin winding one you make yourself
+  art:
+    kind: scene
+    h: 206
+    L: 6
+    els:
+      - {p: line, x: 60, y: 70, x2: 280, y2: 70, tone: accent, sw: 14}
+      - {p: path, d: "M42 92 C40 160 84 176 104 146 C122 118 150 128 160 152 C172 180 214 178 222 148 C230 120 296 150 300 96", tone: muted, dashed: true, head: true}
+      - {p: box, x: 10, y: 50, w: 62, h: 40, label: idea, size: 12}
+      - {p: box, x: 268, y: 50, w: 62, h: 40, label: live, size: 12}
+      - {p: dot, x: 108, y: 70, r: 9, tone: white}
+      - {p: ring, x: 108, y: 70, r: 9, tone: accent}
+      - {p: dot, x: 170, y: 70, r: 9, tone: white}
+      - {p: ring, x: 170, y: 70, r: 9, tone: accent}
+      - {p: dot, x: 232, y: 70, r: 9, tone: white}
+      - {p: ring, x: 232, y: 70, r: 9, tone: accent}
+      - {p: text, x: 108, y: 50, label: template, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 50, label: pipeline, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 232, y: 50, label: alerts, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 22, label: "the easy way: all of this is ready for you", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 196, label: "your own way: allowed, but you build it all", size: 11, anchor: middle}
+
+- id: recovery-point-vs-recovery-time
+  term: recovery point vs recovery time (RPO vs RTO)
+  def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down. RPO and RTO are short for recovery point objective and recovery time objective."
+  scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the shop is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
+  long: Agree on two numbers up front, how old the restored data may be, and how quickly we must be running again.
+  prompt: '"Our RPO is one hour and our RTO is two hours. Check that this backup plan meets both."'
+  related: [mean-time-to-recovery, failover, snapshot, sla]
+  source: Recovery point objective as defined in NIST SP 800-34 Rev. 1
+  alt: A timeline with a backup at 10:00, a crash at 10:45 and the service back at 12:15. The gap before the crash is lost data, the gap after it is downtime
+  art:
+    kind: scene
+    h: 200
+    hide: ["recovery point", "recovery time"]
+    els:
+      - {p: line, x: 16, y: 98, x2: 324, y2: 98, tone: muted, sw: 3}
+      - {p: box, x: 60, y: 80, w: 78, h: 36, fill: amber, stroke: amber, label: 45 min, size: 12}
+      - {p: box, x: 138, y: 80, w: 156, h: 36, fill: accent, stroke: accent, label: 90 min, size: 12}
+      - {p: text, x: 128, y: 30, label: recovery point, tone: amber, size: 13, weight: 700, anchor: end}
+      - {p: text, x: 128, y: 46, label: data you lose, size: 10.5, anchor: end}
+      - {p: text, x: 148, y: 30, label: recovery time, tone: accent, size: 13, weight: 700}
+      - {p: text, x: 148, y: 46, label: time you are down, size: 10.5}
+      - {p: line, x: 138, y: 16, x2: 138, y2: 124, tone: red, dashed: true}
+      - {p: check, x: 60, y: 98, r: 10, tone: green}
+      - {p: cross, x: 138, y: 98, r: 12}
+      - {p: check, x: 294, y: 98, r: 10, tone: green}
+      - {p: text, x: 60, y: 138, label: last backup, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 60, y: 151, label: "10:00", size: 10, anchor: middle}
+      - {p: text, x: 138, y: 138, label: crash, tone: red, size: 10, anchor: middle}
+      - {p: text, x: 138, y: 151, label: "10:45", size: 10, anchor: middle}
+      - {p: text, x: 294, y: 138, label: running again, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 294, y: 151, label: "12:15", size: 10, anchor: middle}
+      - {p: text, x: 128, y: 184, label: "limit: 1 hour of data", tone: amber, size: 10.5, anchor: end}
+      - {p: text, x: 148, y: 184, label: "limit: 2 hours down", tone: accent, size: 10.5}
+
+- id: incident-commander
+  term: incident commander
+  def: The one person who runs the response to an incident, deciding, handing out tasks and keeping everyone informed, usually without fixing anything themselves.
+  scenario: Checkout is down and nine people are typing in the same channel. One of them says "I'm coordinating. You check the database, you update the status page, everyone else please wait", and it calms down.
+  long: Name one person who coordinates while the others do the hands-on work, so nobody has to ask who is deciding.
+  prompt: '"I''m the incident commander. List what we know, who is doing what, and which decision I need to make next."'
+  related: [incident, directly-responsible-individual, on-call, delegation]
+  source: 'Adapted from the Incident Command System, which California firefighters developed in the 1970s to manage wildfires'
+  alt: One person in the middle gives tasks to three others and gets their reports back
+  art:
+    kind: scene
+    h: 206
+    L: 4
+    hide: ["commander"]
+    els:
+      - {p: chip, x: 14, y: 12, w: 120, h: 26, fill: red, stroke: red, label: checkout is down}
+      - {p: person, x: 170, y: 56, tone: accent}
+      - {p: text, x: 194, y: 60, label: one person in charge, tone: accent, size: 11.5}
+      - {p: text, x: 194, y: 75, label: "decides, hands out tasks,", size: 10}
+      - {p: text, x: 194, y: 88, label: keeps everyone informed, size: 10}
+      - {p: arrow, x: 152, y: 100, x2: 74, y2: 128, tone: accent, dot: true}
+      - {p: arrow, x: 170, y: 104, x2: 170, y2: 126, tone: accent, dot: true}
+      - {p: arrow, x: 188, y: 100, x2: 266, y2: 128, tone: accent, dot: true}
+      - {p: person, x: 58, y: 140}
+      - {p: person, x: 170, y: 140}
+      - {p: person, x: 282, y: 140}
+      - {p: text, x: 58, y: 195, label: fixes the database, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 195, label: updates customers, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 282, y: 195, label: writes the log, tone: ink, size: 10, anchor: middle}
+
+- id: transitive-dependency
+  term: transitive dependency
+  def: A package you never chose, which is in your project because something you did choose needs it.
+  scenario: A security scan flags a date parser nobody on the team has heard of. It isn't in your list of packages; the chart library uses a date library, and that one uses the parser.
+  long: It's a dependency of one of our dependencies, so we ship it without ever having asked for it.
+  prompt: '"Which direct dependency pulls in this vulnerable parser? Upgrade that one instead of adding the transitive dependency to our list."'
+  related: [lockfile, supply-chain-attack, cve, software-rot]
+  alt: You asked for one package, charts. Four got installed, and the one with a security hole sits three levels down
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: text, x: 65, y: 22, label: you asked for 1, tone: ink, anchor: middle}
+      - {p: window, x: 18, y: 32, w: 94, h: 112}
+      - {p: box, x: 28, y: 58, w: 74, h: 28, fill: accent, stroke: accent, label: charts, size: 12}
+      - {p: arrow, x: 118, y: 72, x2: 142, y2: 72, tone: muted}
+      - {p: text, x: 238, y: 22, label: you got 4, tone: ink, anchor: middle}
+      - {p: box, x: 150, y: 32, w: 176, h: 156, stroke: muted}
+      - {p: path, d: "M172 78 L172 136 M172 100 L188 100 M172 136 L188 136 M206 148 L206 168 L222 168", tone: muted}
+      - {p: box, x: 160, y: 52, w: 74, h: 28, fill: accent, stroke: accent, label: charts, size: 12}
+      - {p: box, x: 188, y: 88, w: 66, h: 24, label: colors, stroke: muted}
+      - {p: box, x: 188, y: 124, w: 66, h: 24, label: dates, stroke: muted}
+      - {p: box, x: 222, y: 156, w: 66, h: 24, label: parser, fill: red, stroke: red}
+      - {p: text, x: 242, y: 70, label: your choice, tone: accent, size: 10}
+      - {p: text, x: 262, y: 116, label: came along, size: 10}
+      - {p: text, x: 65, y: 170, label: "the security hole is", tone: red, size: 10, anchor: middle}
+      - {p: text, x: 65, y: 183, label: in one you never chose, tone: red, size: 10, anchor: middle}
+
+- id: end-of-life
+  term: end of life (EOL)
+  def: The date after which the maker stops fixing a product version, even for security holes, although your copy keeps running.
+  scenario: The runtime under your service reached this date in April. Nothing broke and nobody noticed. In June a security hole is published, and only the newer versions get a fix.
+  long: It still works, but nobody will repair it anymore, so every hole found from now on stays open until we upgrade.
+  prompt: '"List everything we run that reaches end of life in the next 12 months, with the version to move to."'
+  contrast: "<b>vs sunset:</b> after a sunset an API stops answering. After end of life the software still runs, but gets no more fixes."
+  related: [deprecation-and-sunset, software-rot, backport, zero-day]
+  alt: Three versions over time. A new security hole is fixed in versions 4 and 5, but stays open in version 3, which still runs
+  art:
+    kind: scene
+    h: 200
+    hide: ["end"]
+    els:
+      - {p: text, x: 14, y: 65, label: v3, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 107, label: v4, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 14, y: 149, label: v5, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 40, y: 46, w: 110, h: 30, fill: accent, stroke: accent, label: gets fixes}
+      - {p: box, x: 150, y: 46, w: 176, h: 30, stroke: muted, dashed: true, label: ""}
+      - {p: text, x: 160, y: 65, label: still runs, tone: ink}
+      - {p: box, x: 94, y: 88, w: 206, h: 30, fill: accent, stroke: accent, label: ""}
+      - {p: text, x: 106, y: 107, label: gets fixes, tone: ink}
+      - {p: box, x: 176, y: 130, w: 150, h: 30, fill: accent, stroke: accent, label: ""}
+      - {p: text, x: 186, y: 149, label: gets fixes, tone: ink}
+      - {p: line, x: 150, y: 38, x2: 150, y2: 82, tone: red, sw: 3}
+      - {p: text, x: 150, y: 30, label: fixes stop here, tone: red, size: 11, anchor: middle}
+      - {p: line, x: 262, y: 38, x2: 262, y2: 168, tone: ink, dashed: true, sw: 1.5}
+      - {p: text, x: 262, y: 17, label: new security, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 262, y: 30, label: hole found, tone: ink, size: 10, anchor: middle}
+      - {p: cross, x: 262, y: 61, r: 9}
+      - {p: check, x: 262, y: 103, r: 9, tone: green}
+      - {p: check, x: 262, y: 145, r: 9, tone: green}
+      - {p: text, x: 262, y: 186, label: "open forever in v3, fixed in v4 and v5", size: 10.5, anchor: end, tone: muted}
+      - {p: arrow, x: 278, y: 182, x2: 326, y2: 182, tone: muted}
+      - {p: text, x: 302, y: 176, label: time, size: 9, anchor: middle}
+
+- id: cron-job
+  term: cron job
+  def: A task the computer runs by itself on a schedule, such as every night at 3:00.
+  scenario: Old uploads fill the disk until someone remembers to delete them. Now a small script does it every night at 3:00, and nobody has to think about it.
+  long: Have the server start this script on its own at fixed times, with nobody pressing a button.
+  prompt: '"Add a cron job that deletes expired uploads daily at 03:00 UTC, and alert us if a run fails or is skipped."'
+  related: [time-zone-vs-utc-offset, idempotence, infrastructure-as-code, serverless]
+  alt: The five schedule fields 0 3 star star star, and four days that each have a clock at 3:00
+  art:
+    kind: scene
+    h: 200
+    L: 7
+    els:
+      - {p: box, x: 18, y: 14, w: 56, h: 36, fill: accent, stroke: accent, label: "0", size: 16}
+      - {p: box, x: 80, y: 14, w: 56, h: 36, fill: accent, stroke: accent, label: "3", size: 16}
+      - {p: box, x: 142, y: 14, w: 56, h: 36, stroke: muted, label: "*", size: 16}
+      - {p: box, x: 204, y: 14, w: 56, h: 36, stroke: muted, label: "*", size: 16}
+      - {p: box, x: 266, y: 14, w: 56, h: 36, stroke: muted, label: "*", size: 16}
+      - {p: text, x: 46, y: 65, label: minute, size: 10, anchor: middle}
+      - {p: text, x: 108, y: 65, label: hour, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 65, label: any date, size: 10, anchor: middle}
+      - {p: text, x: 232, y: 65, label: any month, size: 10, anchor: middle}
+      - {p: text, x: 294, y: 65, label: any day, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 96, label: "= clean up files every night at 3:00", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: group, step: 1, els: [{p: dot, x: 50, y: 138, r: 22, tone: white}, {p: ring, x: 50, y: 138, r: 22, tone: ink}, {p: path, d: "M50 122 L50 138 L60 138", tone: accent, sw: 2.5}, {p: check, x: 68, y: 156, r: 8, tone: green}, {p: text, x: 50, y: 184, label: Fri, size: 10.5, anchor: middle, tone: ink}]}
+      - {p: group, step: 2, els: [{p: dot, x: 130, y: 138, r: 22, tone: white}, {p: ring, x: 130, y: 138, r: 22, tone: ink}, {p: path, d: "M130 122 L130 138 L140 138", tone: accent, sw: 2.5}, {p: check, x: 148, y: 156, r: 8, tone: green}, {p: text, x: 130, y: 184, label: Sat, size: 10.5, anchor: middle, tone: ink}]}
+      - {p: group, step: 3, els: [{p: dot, x: 210, y: 138, r: 22, tone: white}, {p: ring, x: 210, y: 138, r: 22, tone: ink}, {p: path, d: "M210 122 L210 138 L220 138", tone: accent, sw: 2.5}, {p: check, x: 228, y: 156, r: 8, tone: green}, {p: text, x: 210, y: 184, label: Sun, size: 10.5, anchor: middle, tone: ink}]}
+      - {p: group, step: 4, els: [{p: dot, x: 290, y: 138, r: 22, tone: white}, {p: ring, x: 290, y: 138, r: 22, tone: ink}, {p: path, d: "M290 122 L290 138 L300 138", tone: accent, sw: 2.5}, {p: check, x: 308, y: 156, r: 8, tone: green}, {p: text, x: 290, y: 184, label: Mon, size: 10.5, anchor: middle, tone: ink}]}
+
+- id: on-call
+  term: on-call
+  def: A rotation where one engineer at a time is responsible for responding to alerts and incidents, including outside work hours.
+  scenario: This week you carry the pager for the payments service; next week a teammate takes it, with a secondary as backup.
+  long: Take turns being the person who gets woken up and handles production problems for a set period.
+  prompt: '"Add the new service to the payments on-call rotation and route its pages there."'
+  related: [runbook, alert-fatigue, actionable-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: primary, windows: [{from: 0, to: 2.4, label: you}, {from: 2.6, to: 5, tone: muted, label: teammate}], dots: [1.3], kind: cross}
+      - {label: secondary, windows: [{from: 0, to: 2.4, tone: muted, label: teammate}, {from: 2.6, to: 5, label: you}]}
+    axis: week 1 / week 2
+
+- id: runbook
+  term: runbook
+  def: A written step-by-step guide for handling a specific alert or operational task.
+  scenario: At 3 a.m. the "replication lag" alert fires. The linked page says what it means, which graph to check, and the three commands that usually fix it.
+  long: Write down how to diagnose and fix this problem, step by step, so whoever is on call can do it without the expert.
+  prompt: '"Write a runbook for the queue backlog alert: symptoms, checks, fixes, escalation."'
+  contrast: "<b>vs playbook:</b> often used loosely as synonyms; a runbook tends to be the concrete steps for one task, a playbook the broader strategy for a kind of incident."
+  related: [actionable-alert, on-call, mean-time-to-recovery]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: doc, x: 24, y: 16, w: 100, h: 140, tone: ink}
+      - {p: chip, x: 144, y: 22, w: 140, h: 28, fill: white, stroke: ink, label: 1 check lag graph, size: 10}
+      - {p: check, x: 304, y: 36, r: 9, step: 1}
+      - {p: chip, x: 144, y: 62, w: 140, h: 28, fill: white, stroke: ink, label: 2 restart replica, size: 10}
+      - {p: check, x: 304, y: 76, r: 9, step: 2}
+      - {p: chip, x: 144, y: 102, w: 140, h: 28, fill: white, stroke: ink, label: 3 verify recovery, size: 10}
+      - {p: check, x: 304, y: 116, r: 9, step: 3}
+      - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
+
+- id: mean-time-to-recovery
+  term: MTTR (mean time to recovery)
+  def: The average time from when something breaks to when service is restored.
+  scenario: Outages used to last 2 hours on average. After better alerts, runbooks and one-click rollback, they last 15 minutes.
+  long: On average, how long users suffer once something breaks, from detection through fix.
+  prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
+  contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
+  related: [runbook, on-call, burn-rate-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 50
+    tracks:
+      - {label: incident, windows: [{from: 0.5, to: 1.6, tone: red, label: MTTD}, {from: 1.6, to: 4.3, label: fixing}], dots: [0.5], kind: cross}
+      - {label: "", dots: [1.6, 4.3], kind: check, labels: [{t: 0.5, text: breaks}, {t: 1.6, text: detected}, {t: 4.3, text: recovered}]}
+    axis: "MTTR: breaks to recovered"
