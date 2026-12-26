@@ -39,7 +39,7 @@ __CSS__
   document.addEventListener("readystatechange", all, { once: true });
 })();
 </script>
-<script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src="__ROOT__app.js";document.head.append(s)}</script>
+<script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src=new URL("__ROOT__app.js",location)/* in full: the library can change its address before app.js runs */;document.head.append(s)}</script>
 <!-- /head -->
 <!-- theme -->
 <button class="theme" type="button" aria-label="Switch light or dark mode" title="Light or dark"><span aria-hidden="true"></span></button>

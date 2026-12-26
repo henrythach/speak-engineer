@@ -131,6 +131,9 @@ def run(browser, url, old, new):
     page.locator("a[data-id=event-sourcing]").first.dispatch_event("click")
     page.wait_for_function("document.querySelector('dialog[open] .entry .pic svg')")
     yield "offline: what's new opens, and a word on it opens in the library", page.url.endswith("/words/event-sourcing/")
+    # app.js finds sw.js from its own address, which must stay right when the library changes the one of the page.
+    app = page.evaluate("[...document.scripts].map(s => s.src).find(s => /\\/app\\.\\w+\\.js$/.test(s))")
+    yield "app.js keeps its address when the page changes its own", bool(app) and app.rsplit("/", 1)[0] + "/" == url
 
     SITE.update(online=True, folder=new)
     page.goto(url + "words/")
