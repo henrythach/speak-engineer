@@ -1,0 +1,39 @@
+single-source-of-truth: one place that is always right; which spreadsheet is correct; two systems disagree | master one correct official copies authoritative duplicate
+derived-data: can be calculated from other data; rebuild it any time; totals and caches | computed calculate rebuild summary report secondary
+normalization: store every fact once; split into tables; no duplicate data | duplicate tables split database clean once redundancy
+denormalization: copy data to read faster; avoid joins; store it twice on purpose | duplicate faster join copy reading speed
+cache-invalidation: when to throw away the saved copy; still shows the old price; hard refresh fixes it | old stale clear refresh outdated purge expire
+cache-hit-and-miss: found it or had to fetch it; how often is it already saved; hit rate | found fetch saved rate redis ratio lookup
+time-to-live: expires after an hour; how long to keep it; delete it automatically | expire expiration hour age keep dns seconds
+write-through-cache: save in the cache and the database together; cache always matches; slower but safe writes | both together database sync save store
+write-back-cache: save it now, store it later; fast writes that can get lost; flush to disk later | later flush fast lost delay buffer
+stale-data: old information on the screen; not up to date; someone already changed it | old outdated expired behind refresh wrong
+event-sourcing: store every change and not only the result; like a bank statement; replay the history | history bank ledger replay changes past log
+projection: view built from events; table made for one screen; shape the data for reading | view events read model screen build
+cqrs: one model to write and another to read; split commands and queries; separate database for reads | separate read write split model commands
+snapshot: picture of the data at one moment; do not replay everything; saved state | moment backup photo copy freeze point state
+soft-delete: hide it instead of removing it; trash bin; can bring it back; deleted flag | trash hidden recover flag archive restore undo
+tombstone: mark that says it is deleted; deleted row comes back; grave marker | deleted marker grave gone cassandra resurrect
+append-only-log: only add at the end; never change old lines; journal | journal add history kafka ledger end record
+schema-evolution: change the fields without breaking anything; add a column later; format changes over time | change fields version format grow avro column
+backward-compatibility: old files still open; do not break existing users; new version reads old data | old existing version legacy support upgrade
+forward-compatibility: old version survives new data; ignore unknown fields; older app opens a newer file | future unknown ignore newer older version
+data-migration: move everything to the new system; convert old records; switch databases | move transfer convert old new import switch
+backfill: fill the new column for old rows; add missing history; run it for last year | old missing history past rows populate gap
+dual-write: save it in two places; two systems get out of sync; write to old and new during the move | both two sync inconsistent twice systems
+change-data-capture: follow every change in the database; stream updates to another system; listen to the log | stream listen sync debezium changes replicate kafka
+upsert: update it or insert it; create if it does not exist; insert on conflict | insert update exists merge or save
+natural-key: use the email as the id; real world identifier; ISBN or license plate | email isbn passport real identifier primary business
+surrogate-key: made up id; number that means nothing; auto increment | id number generated artificial autoincrement meaningless primary
+referential-integrity: points to a customer that does not exist; links between tables must be valid; cannot delete it while orders use it | link broken tables parent foreign exists valid
+orphaned-record: order without a customer; parent is deleted but the child remains; leftover rows | lost parent child leftover cleanup dangling alone
+state-machine: which status can follow which; order goes from paid to shipped; allowed transitions | status transitions flow order steps traffic light diagram
+make-illegal-states-unrepresentable: the types prevent wrong combinations; loading and error at the same time; impossible by design | types impossible union wrong combination compiler booleans
+serialization: turn an object into text; save it to a file or send it; convert to JSON and back | json convert object text file send parse
+character-escaping: quote in the text breaks it; put a backslash before it; special characters | backslash quote special symbols ampersand string html
+etl: copy data to the warehouse every night; clean it and load it; data pipeline | pipeline nightly import clean warehouse job convert
+time-zone-vs-utc-offset: clock changes in summer; meeting is one hour off; plus two is not a place | daylight saving summer hour clock date city
+floating-point-error: 0.1 plus 0.2 is not 0.3; rounding goes wrong; cents are missing | decimal rounding cents money math 0.30000004 precision
+uuid: long random id; unique without asking the server; string of letters and numbers with dashes | random unique identifier guid long hex string
+unicode-and-utf-8: weird symbols instead of accents; emoji broken; question marks in names | emoji accents encoding characters garbled text bytes
+integer-overflow: number got too big and became negative; counter wraps around; ran out of numbers | negative big wrap limit max 2147483647 counter

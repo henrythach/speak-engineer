@@ -119,6 +119,9 @@ def run(browser, url, old, new):
     page.evaluate("document.querySelector('#l-list [data-k=visual-design]').scrollIntoView()")
     page.wait_for_function("(() => { const s = document.querySelector('#l-list [data-k=visual-design] .pic'); return s && s.querySelector('svg'); })()")
     yield "offline: every word is there, with its picture", page.locator("#l-list .it").count() > 1000
+    page.goto(url + "words/?q=sends+the+form+twice")
+    page.wait_for_function("document.querySelector('#l-list .it')?.dataset.id === 'debounce'")
+    yield "offline: search still knows the search phrases", True
     page.goto(url + "words/debounce/")
     page.wait_for_function("document.querySelector('dialog[open] .entry .pic svg')")
     yield "offline: the page of a word opens that word", page.locator("dialog[open] .term").inner_text() == "debounce" and page.url.endswith("/words/debounce/")
