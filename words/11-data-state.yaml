@@ -241,7 +241,7 @@ words:
 
 - id: cqrs
   term: CQRS
-  def: Using separate models for writing data (commands) and for reading it (queries).
+  def: Using separate models for writing data (commands) and for reading it (queries). Short for command query responsibility segregation.
   scenario: Orders are written to a strict, normalized store with all the rules. The order history screen reads from a separate flattened copy that is fast to query.
   long: Have one path and data shape for making changes and a different, read-optimized one for displaying data, and keep the read side updated from the write side.
   prompt: '"Split this into CQRS: commands go to the order store, the history page reads from a read model."'
@@ -491,7 +491,7 @@ words:
   def: Insert a record if it doesn't exist yet, or update it if it does, in one operation.
   scenario: A nightly import receives 5,000 products. New ones should be added and existing ones updated, without first checking each one.
   long: For each record, if one with this key is already there, update it; if not, create it, and do it as one step.
-  prompt: '"Upsert products by SKU during the import instead of select-then-insert."'
+  prompt: '"Upsert products by stock-keeping unit (SKU) during the import instead of select-then-insert."'
   related: [natural-key, surrogate-key]
   art:
     kind: flow
@@ -507,7 +507,7 @@ words:
 
 - id: natural-key
   term: natural key
-  def: An identifier that comes from the data itself, like an email address or an ISBN.
+  def: An identifier that comes from the data itself, like an email address or an ISBN (International Standard Book Number).
   scenario: The books table uses the ISBN as its key, since every book already has one and it's unique.
   long: Use a value that already identifies the thing in the real world as its id, instead of making up a new number.
   prompt: '"Use the ISBN as a natural key for de-duplication, but keep a surrogate id as the primary key."'
@@ -696,7 +696,7 @@ words:
 
 - id: time-zone-vs-utc-offset
   term: time zone vs UTC offset
-  def: A UTC offset is just how far a clock is from UTC at one moment, like −05:00; a time zone is a place's full set of rules, like America/New_York, including when its offset changes.
+  def: A UTC offset is just how far a clock is from UTC at one moment, like −05:00; a time zone is a place's full set of rules, like America/New_York, including when its offset changes. UTC is Coordinated Universal Time, the world's reference clock.
   scenario: A weekly 9:00 meeting was saved as "09:00, five hours behind UTC". When the clocks change in March, it shows up at 10:00 for everyone in New York.
   long: Don't only save how many hours the user is from UTC today; save which region's clock rules they follow, because that number changes when daylight saving starts.
   prompt: '"Store the time zone name with each recurring event, not the UTC offset, or the reminders will be an hour off after the clocks change."'
@@ -763,7 +763,7 @@ words:
 
 - id: uuid
   term: UUID
-  def: A 128-bit ID that any machine can make on its own, with so little chance of a clash that nobody has to hand out the numbers.
+  def: A 128-bit ID that any machine can make on its own, with so little chance of a clash that nobody has to hand out the numbers. Short for universally unique identifier.
   scenario: The phone app creates notes while offline. Each note gets a long random ID right there, and nothing clashes when all the devices sync later.
   long: Give each record a long, practically unique ID made on the spot, so we don't have to ask the database for the next number.
   prompt: '"Use a UUID as the primary key, version 7 so new rows sort by time, and create it on the client so offline items can sync."'
@@ -794,7 +794,7 @@ words:
 
 - id: unicode-and-utf-8
   term: Unicode and UTF-8
-  def: Unicode gives every character in the world's writing systems a number; UTF-8 is the most common way to turn those numbers into bytes, using one to four bytes each.
+  def: Unicode gives every character in the world's writing systems a number; UTF-8 is the most common way to turn those numbers into bytes, using one to four bytes each. UTF-8 is short for Unicode Transformation Format, 8-bit.
   scenario: The name "Zoé" is stored correctly, but one service shows "ZoÃ©". The bytes for é are fine; that service read them with the wrong rules.
   long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
   prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'

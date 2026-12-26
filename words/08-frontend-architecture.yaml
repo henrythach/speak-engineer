@@ -94,7 +94,7 @@ words:
 
 - id: uncontrolled-component
   term: uncontrolled component
-  def: An input that keeps its own value inside the DOM; your code reads it only when needed, for example on submit.
+  def: An input that keeps its own value inside the page itself (the DOM, or Document Object Model); your code reads it only when needed, for example on submit.
   scenario: A simple contact form doesn't track each keystroke. When the user presses Send, the code reads the three field values once.
   long: Let the browser field hold its own value and just grab it at the end, instead of mirroring every keystroke in our state.
   prompt: '"Keep the file input uncontrolled and read it from a ref on submit."'
@@ -356,7 +356,7 @@ words:
 
 - id: virtual-dom
   term: virtual DOM
-  def: A lightweight in-memory copy of the page structure that a framework renders into first, then diffs to update the real DOM efficiently.
+  def: A lightweight in-memory copy of the page structure that a framework renders into first, then diffs to update the real DOM efficiently. DOM is short for Document Object Model, the browser's live tree of the page.
   scenario: Your code describes the whole list again after every change. The framework compares that description with the last one and makes only two real DOM edits.
   long: The framework builds a cheap model of the page in memory, compares it with the previous model, and then patches only what changed in the real page.
   prompt: '"Explain whether this list update hits the virtual DOM diff or bypasses it with direct DOM writes."'
@@ -444,7 +444,7 @@ words:
 - id: static-site-generation
   term: static site generation (SSG)
   def: Rendering pages to plain HTML files once at build time, then serving the same files to everyone.
-  scenario: The documentation has 400 pages that change only when someone merges an edit. They're built into HTML on deploy and served straight from a CDN.
+  scenario: The documentation has 400 pages that change only when someone merges an edit. They're built into HTML on deploy and served straight from a content delivery network (CDN).
   long: Generate all the pages ahead of time during the build and host them as static files, so nothing is rendered when a visitor arrives.
   prompt: '"Statically generate the blog posts at build time and rebuild on publish."'
   contrast: "<b>vs server-side rendering:</b> SSG is fastest and cheapest but the same for everyone until the next build. SSR is fresh per request but costs server work each time."
@@ -469,7 +469,7 @@ words:
   def: Sending a mostly empty HTML page plus JavaScript, which then builds the whole UI in the browser.
   scenario: An internal dashboard behind a login sends a blank page and a big script. Users see a spinner until the script fetches data and draws everything.
   long: 'Let the browser do all the work: download the app code, fetch the data, and build the page there, instead of the server sending finished HTML.'
-  prompt: '"This admin tool can be client-side rendered; no SSR needed."'
+  prompt: '"This admin tool can be client-side rendered; no server-side rendering (SSR) needed."'
   related: [server-side-rendering, static-site-generation, code-splitting]
   art:
     kind: scene
@@ -600,7 +600,7 @@ words:
 - id: headless-component
   term: headless component
   def: A component that provides behaviour, state and accessibility but no styling, so you supply all the visuals.
-  scenario: You need a combobox with correct keyboard handling and ARIA, but it must match your own design exactly. A headless one gives you the logic and you draw it.
+  scenario: You need a combobox with correct keyboard handling and screen reader labels (ARIA), but it must match your own design exactly. A headless one gives you the logic and you draw it.
   long: A reusable piece that handles all the tricky logic like keyboard, focus and ARIA, but leaves the look entirely up to us.
   prompt: '"Use a headless dropdown and style it with our tokens instead of overriding a themed one."'
   related: [component, slots, design-token]
@@ -745,7 +745,7 @@ words:
 
 - id: shadow-dom
   term: shadow DOM
-  def: A hidden, encapsulated DOM subtree attached to an element, whose styles and markup are isolated from the rest of the page.
+  def: A hidden, encapsulated DOM subtree attached to an element, whose styles and markup are isolated from the rest of the page. DOM is short for Document Object Model, the browser's live tree of the page.
   scenario: 'An embeddable chat widget uses shadow DOM, so the host site''s "button { color: red }" can''t restyle it, and its CSS can''t leak out.'
   long: Give this widget its own sealed-off inner DOM so the page's CSS can't reach in and its CSS can't leak out.
   prompt: '"Build the widget as a web component with shadow DOM so host page styles don''t break it."'

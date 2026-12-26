@@ -467,7 +467,7 @@ words:
 
 - id: check-then-act
   term: check-then-act (TOCTOU)
-  def: A bug where you check a condition and then act on it, but the world changes in the gap between the two.
+  def: A bug where you check a condition and then act on it, but the world changes in the gap between the two. TOCTOU is short for time of check to time of use.
   scenario: The code checks that the username is free, then creates the account. In between, another signup takes the same name.
   long: We check if it's OK and then do the thing as two separate steps, but something else can change it in between, so the check is stale by the time we act.
   prompt: '"This is a check-then-act race; replace exists() + insert() with a single insert that fails on a unique key."'
@@ -583,7 +583,7 @@ words:
   def: The same input always produces the same output and the same steps, every run.
   scenario: The test passes on your machine and fails one time in fifty in CI. Thread timing and an unseeded random number make each run different.
   long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values or the clock.
-  prompt: '"Make the simulation deterministic: seed the RNG and inject the clock."'
+  prompt: '"Make the simulation deterministic: seed the random number generator (RNG) and inject the clock."'
   related: [idempotence, immutability, race-condition]
   art:
     kind: flow

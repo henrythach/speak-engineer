@@ -574,7 +574,7 @@ words:
   def: A message that makes its consumer fail every time it's processed, so retrying it can never succeed.
   scenario: One malformed event makes the worker crash. The worker restarts, picks up the same event, crashes again, and nothing behind it gets processed.
   long: A bad input that always breaks the processor, so it keeps getting retried and blocks everything queued behind it.
-  prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the DLQ and continue."'
+  prompt: '"Detect poison messages: after 3 crashes on the same message, move it to the dead-letter queue (DLQ) and continue."'
   related: [dead-letter-queue, let-it-crash]
   art:
     kind: timeline

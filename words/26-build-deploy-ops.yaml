@@ -817,7 +817,7 @@ words:
   def: On a stop signal, stop taking new work, finish what's in flight, release resources, then exit.
   scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections and exits.
   long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
-  prompt: '"Handle SIGTERM gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
+  prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
   related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
   art:
     kind: timeline
@@ -877,7 +877,7 @@ words:
 
 - id: recovery-point-vs-recovery-time
   term: recovery point vs recovery time (RPO vs RTO)
-  def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down."
+  def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down. RPO and RTO are short for recovery point objective and recovery time objective."
   scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the shop is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
   long: Agree on two numbers up front, how old the restored data may be, and how quickly we must be running again.
   prompt: '"Our RPO is one hour and our RTO is two hours. Check that this backup plan meets both."'

@@ -394,7 +394,7 @@ words:
 
 - id: slo
   term: SLO (service level objective)
-  def: An internal target for an SLI over a time window, like 99.9% of requests succeed each 30 days.
+  def: An internal target for a service level indicator (SLI) over a time window, like 99.9% of requests succeed each 30 days.
   scenario: The team agrees that 99.9% of uploads must succeed over any 30-day window; below that, reliability work beats new features.
   long: Set a goal for how reliable the service should be, measured over a period, that the team commits to and plans around.
   prompt: '"Propose an SLO for the notifications API based on the last 90 days of data."'
@@ -430,7 +430,7 @@ words:
 
 - id: error-budget
   term: error budget
-  def: The amount of failure an SLO allows (100% minus the target), which the team can spend on risk like releases and experiments.
+  def: The amount of failure a service level objective (SLO) allows (100% minus the target), which the team can spend on risk like releases and experiments.
   scenario: A 99.9% monthly SLO allows about 43 minutes of failure. One bad deploy used 30 of them, so the team slows releases until the budget recovers.
   long: Treat the allowed unreliability as a budget; while there's some left we ship freely, when it runs out we focus on stability.
   prompt: '"Add an error budget panel showing how much of this month''s 99.9% budget is left."'
@@ -451,7 +451,7 @@ words:
   def: An alert based on how fast the error budget is being used up, rather than on a raw error threshold.
   scenario: Errors are at 1.4%, which would spend the whole month's budget in two days, so someone is paged now; a slow 0.15% drip only opens a ticket.
   long: Alert when we're consuming the allowed failures much faster than normal, with a fast window for big spikes and a slow one for steady leaks.
-  prompt: '"Replace the 1% error alert with multi-window burn rate alerts on the checkout SLO."'
+  prompt: '"Replace the 1% error alert with multi-window burn rate alerts on the checkout service level objective (SLO)."'
   source: Google SRE Workbook, "Alerting on SLOs".
   related: [error-budget, slo, actionable-alert]
   art:

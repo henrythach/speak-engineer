@@ -150,6 +150,7 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 ## Content and style rules
 
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
+- Spell out every abbreviation once on the card that uses it, also when it is the word itself. If the title doesn't do it ("CDN (content delivery network)"), the last sentence of `def` does: "Short for Common Vulnerabilities and Exposures." Don't lengthen a title for this: the card counts its words. Inside a prompt or scenario, write "call to action (CTA)". Everyday ones need nothing (API, UI, HTML, CSS, SQL, URL, HTTP, JSON, ID, IP, AI, CPU, CI, PR), and neither do names (SHA-256, IKEA) or a card whose lesson is the unexplained one (`jargon`).
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.

@@ -330,7 +330,7 @@ words:
   def: The browser rule that a page's scripts can only read responses from the same scheme, host and port it came from.
   scenario: A page on one site tries to fetch your webmail inbox in the background. The browser sends the request but won't let the page's script read the reply.
   long: The browser's built-in wall that stops a script from one website reading data from a different website.
-  prompt: '"Keep the same-origin policy doing its job: don''t add a wildcard CORS header to the account API."'
+  prompt: '"Keep the same-origin policy doing its job: don''t add a wildcard CORS (cross-origin resource sharing) header to the account API."'
   contrast: "<b>vs CORS:</b> the same-origin policy is the wall. CORS is the server-controlled door that lets specific other origins through."
   related: [cors, csrf, content-security-policy]
   art:
@@ -447,7 +447,7 @@ words:
   def: Regularly replacing keys and credentials with new ones, with an overlap so nothing breaks during the switch.
   scenario: Signing keys are replaced every 90 days. For a short window both old and new keys are accepted, then the old one is retired, so a leaked old key soon becomes useless.
   long: Swap credentials for fresh ones on a schedule (and right after any leak), keeping the old one valid just long enough for everything to move over.
-  prompt: '"Set up key rotation for the JWT signing key: publish the new key, accept both for a day, then retire the old one."'
+  prompt: '"Set up key rotation for the JSON Web Token (JWT) signing key: publish the new key, accept both for a day, then retire the old one."'
   related: [secrets-management, jwt, kill-switch]
   art:
     kind: timeline
@@ -462,7 +462,7 @@ words:
 - id: encryption-at-rest-vs-in-transit
   term: encryption at rest vs in transit
   def: Encryption in transit protects data while it moves over a network; encryption at rest protects it where it is stored.
-  scenario: Traffic to the API uses TLS, but the database backups sit unencrypted in storage. Anyone who gets a copy of a backup file reads everything.
+  scenario: Traffic to the API uses TLS (Transport Layer Security), but the database backups sit unencrypted in storage. Anyone who gets a copy of a backup file reads everything.
   long: Protect data both while it's being sent between machines and while it's sitting on disk, in databases, backups and logs.
   prompt: '"Confirm encryption at rest for the database and backups, and enforce TLS for every connection in transit."'
   contrast: "<b>In transit</b> (TLS) stops eavesdroppers on the wire. <b>At rest</b> (disk, database, backup encryption) protects stolen disks and copied files. You need both."
@@ -495,7 +495,7 @@ words:
   def: Transport Layer Security, the protocol behind HTTPS that encrypts a connection and proves the server is who it claims via a certificate.
   scenario: Someone on the same café Wi-Fi captures the traffic between a phone and the API, but sees only scrambled bytes, and can't pretend to be the API without its certificate.
   long: Encrypt the connection and check the server's certificate, so nobody in between can read or change the traffic or impersonate the server.
-  prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS."'
+  prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS (HTTP Strict Transport Security)."'
   related: [encryption-at-rest-vs-in-transit, zero-trust]
   art:
     kind: flow
@@ -582,7 +582,7 @@ words:
   def: Requiring two or more different kinds of proof to log in, such as a password plus a code from a phone or a security key.
   scenario: An attacker has the user's leaked password, but the login also asks for the six-digit code on the user's phone, so they're stuck.
   long: Besides the password, make people prove it's them with something they have, like their phone or a hardware key, so a stolen password alone isn't enough.
-  prompt: '"Require MFA for admin accounts and offer passkeys or TOTP for everyone else."'
+  prompt: '"Require MFA for admin accounts and offer passkeys or time-based one-time passwords (TOTP) for everyone else."'
   related: [authentication-vs-authorization, brute-force-attack]
   art:
     kind: scene
@@ -818,7 +818,7 @@ words:
   def: One secret value, shared by all passwords and mixed into every hash, that is kept outside the database, so a stolen database alone is not enough to crack them.
   scenario: 'Attackers download the whole user table: names, random values, hashes. They still can''t test a single guess, because every hash also needs one secret that was never in the database. It lives in the secrets manager.'
   long: Mix one extra secret into all the password hashes and store it somewhere other than the database, so whoever steals the database is missing a piece.
-  prompt: '"Add a pepper to our password hashing: HMAC each hash with a key from the secrets manager, never stored in the database."'
+  prompt: '"Add a pepper to our password hashing: run each hash through an HMAC (hash-based message authentication code) with a key from the secrets manager, never stored in the database."'
   contrast: <b>vs salt:</b> a salt is random per password and stored with the hash. A pepper is one shared secret stored elsewhere, so it can only help if it does not leak too.
   related: [salt, password-hashing, secrets-management, defense-in-depth]
   source: OWASP Password Storage Cheat Sheet
@@ -899,7 +899,7 @@ words:
   def: Symmetric encryption locks and unlocks data with the same secret key; asymmetric encryption uses a pair, where anyone can lock with the public key but only the private key unlocks.
   scenario: Your backup job encrypts and decrypts with one key, and it's fast. A partner now needs to send you files too, and you don't want to share that key. You give them a key that can only lock.
   long: 'Either both sides share one secret key that does both jobs, or there are two matching keys: one you hand out for locking and one you keep for unlocking.'
-  prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES-GCM, for the data itself."'
+  prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES (Advanced Encryption Standard), for the data itself."'
   related: [digital-signature, tls, end-to-end-encryption, key-rotation]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1116,7 +1116,7 @@ words:
   def: Logging in once with one account, through a shared login service, and then getting into many separate apps without logging in again.
   scenario: On Monday you log in to the company page. Mail, the wiki, the calendar and the code host all just open. When someone leaves, IT turns off one account instead of twelve.
   long: Let people log in once with their work account and have all our other tools accept that, instead of a separate password for each one.
-  prompt: '"Support SSO for business customers over OpenID Connect and SAML, and turn off password login once it''s on."'
+  prompt: '"Support SSO for business customers over OpenID Connect and SAML (Security Assertion Markup Language), and turn off password login once it''s on."'
   related: [multi-factor-authentication, authentication-vs-authorization, oauth-scopes, session-cookie]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1248,7 +1248,7 @@ words:
   def: An attack that takes usernames and passwords leaked from one site and tries them automatically on others, counting on people reusing passwords.
   scenario: Login failures jump tenfold overnight. Each account is tried once, with a real-looking password, from thousands of addresses. The pairs match last month's leak at a completely different company, and a handful of them work.
   long: Attackers feed the stolen logins from someone else's breach into our login page to see which of our users reused the same password.
-  prompt: '"Protect login against credential stuffing: reject passwords found in known breaches, add MFA, and alert on spikes in failed logins."'
+  prompt: '"Protect login against credential stuffing: reject passwords found in known breaches, add multi-factor authentication (MFA), and alert on spikes in failed logins."'
   contrast: <b>vs brute force:</b> brute force guesses many passwords. Stuffing tries real, stolen pairs, often once each.
   related: [brute-force-attack, multi-factor-authentication, rate-limiting, passkey]
   art:
@@ -1516,7 +1516,7 @@ words:
 
 - id: cve
   term: CVE
-  def: The public ID of one known security hole, like CVE-2021-44228, so everyone can be sure they mean the same one.
+  def: The public ID of one known security hole, like CVE-2021-44228, so everyone can be sure they mean the same one. Short for Common Vulnerabilities and Exposures.
   scenario: The scanner, the vendor's email and a teammate all describe a hole in the logging library in different words. One shared number shows it's the same hole.
   long: Look up the official catalog number for this security problem, so we can check whether our version has it and which update fixes it.
   prompt: '"List every open CVE in our dependencies, say whether we actually call the affected code, and upgrade the ones we do."'

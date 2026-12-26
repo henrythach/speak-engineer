@@ -268,7 +268,7 @@ words:
   def: An architecture where the business core defines ports (interfaces), and adapters plug the outside world, like HTTP, databases or email, into those ports.
   scenario: The pricing core declares "I need something that saves quotes". A Postgres adapter implements that in production; an in-memory adapter implements it in tests. The core never imports either.
   long: Keep the business logic in the middle with no knowledge of web or database code; it declares the interfaces it needs, and swappable plug-ins on the outside connect real technology to them.
-  prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK in an adapter we can swap for a fake in tests."'
+  prompt: '"Use ports and adapters: define a PaymentGateway port in the core and put the provider SDK (software development kit) in an adapter we can swap for a fake in tests."'
   contrast: "<b>vs layered:</b> layers stack top to bottom and the business layer usually depends on the data layer; in hexagonal, the database is just another adapter, and every dependency points into the core."
   related: [clean-architecture, layered-architecture, anti-corruption-layer]
   source: Alistair Cockburn (2005).
@@ -296,7 +296,7 @@ words:
   def: An architecture of concentric rings where source code dependencies only point inward, toward the business rules, never out to frameworks or databases.
   scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way round.
   long: Arrange code in rings with the business rules in the middle and frameworks on the outside, and never let inner code import anything from an outer ring.
-  prompt: '"Follow clean architecture: the use case must not import the ORM; define a repository interface in the inner ring and implement it outside."'
+  prompt: '"Follow clean architecture: the use case must not import the object-relational mapper (ORM); define a repository interface in the inner ring and implement it outside."'
   contrast: "<b>vs hexagonal and onion:</b> all three keep business rules at the center with dependencies pointing inward; clean architecture names more rings (entities, use cases, adapters, frameworks). Onion architecture is a near-identical variant."
   related: [hexagonal-architecture, layered-architecture]
   source: Robert C. Martin (2012); onion architecture by Jeffrey Palermo (2008).
@@ -483,7 +483,7 @@ words:
 
 - id: sidecar
   term: sidecar
-  def: A helper process deployed right next to each service instance that handles shared concerns like TLS, retries, logs or config for it.
+  def: A helper process deployed right next to each service instance that handles shared concerns like encryption (TLS), retries, logs or config for it.
   scenario: Every service needs encrypted traffic and request metrics. Instead of adding that code to each one, a small proxy runs alongside every instance and does it for whatever app sits next to it.
   long: Run a small companion process next to each app copy that takes care of networking, security or logging, so the app itself doesn't have to.
   prompt: '"Move the log shipping out of the app into a sidecar container that tails stdout."'
@@ -509,7 +509,7 @@ words:
 - id: service-mesh
   term: service mesh
   def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security and telemetry.
-  scenario: Forty services need mutual TLS, retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
+  scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
   long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries and metrics come for free.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
   related: [sidecar, distributed-tracing, retry]
@@ -564,7 +564,7 @@ words:
   def: A translation layer between your model and a legacy or outside system, so their awkward concepts and names don't leak into your code.
   scenario: The old system returns CUST_REC rows with flags like STAT_CD='X'. A thin translator turns them into clean Customer objects with an isClosed field, and nothing else in the new code knows about CUST_REC.
   long: Wrap the old system in an adapter that converts its messy model into ours at the border, so our code never has to deal with its shapes and quirks.
-  prompt: '"Add an anti-corruption layer around the ERP client; map its codes into our domain types and never pass ERP DTOs past that module."'
+  prompt: '"Add an anti-corruption layer around the ERP (enterprise resource planning) client; map its codes into our domain types and never pass ERP data transfer objects (DTOs) past that module."'
   related: [bounded-context, strangler-fig-pattern, hexagonal-architecture]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
   art:

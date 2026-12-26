@@ -579,7 +579,7 @@ words:
   def: Put a new operation over a fixed set of node types into its own object, which visits each node and runs the right code for its type.
   scenario: A syntax tree has Number, Add and Call nodes. You keep adding operations (print, type-check, optimize), and each one means editing every node class.
   long: Keep the node classes as they are and write each new operation as a separate object with one method per node type, then walk the tree with it.
-  prompt: '"Write the type checker as a visitor over the AST so the node classes stay untouched."'
+  prompt: '"Write the type checker as a visitor over the abstract syntax tree (AST) so the node classes stay untouched."'
   contrast: "<b>Trade-off:</b> visitors make new operations cheap and new node types expensive (every visitor must learn the new type). Plain methods on nodes are the reverse."
   related: [composite-pattern, exhaustive-match]
   source: Gang of Four, <i>Design Patterns</i>, 1994.

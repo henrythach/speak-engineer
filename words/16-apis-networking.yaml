@@ -3,7 +3,7 @@ words:
 
 - id: rest
   term: REST
-  def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods.
+  def: An API style where everything is a resource at a URL, and you act on it with the standard HTTP methods. Short for representational state transfer.
   scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT or DELETE it.
   long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change and DELETE to remove, and let status codes say what happened.
   prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
@@ -351,7 +351,7 @@ words:
 
 - id: grpc
   term: gRPC
-  def: An RPC framework where the API is defined in a schema file and calls go as compact binary over HTTP/2.
+  def: An RPC framework where the API is defined in a schema file and calls go as compact binary over HTTP/2. RPC is short for remote procedure call.
   scenario: Two internal services call each other thousands of times a second, and both teams want typed client code generated from one shared definition.
   long: Describe the services and messages in a .proto file, generate typed clients and servers in each language, and send binary messages over HTTP/2, including streams.
   prompt: '"Define the inventory service in a .proto and expose it over gRPC with a server-streaming Watch method."'
@@ -455,7 +455,7 @@ words:
   term: DNS lookup
   def: Asking the domain name system to turn a host name into an IP address before connecting.
   scenario: The first call to a new host takes 200 ms longer than the rest, and nothing in the app's code explains why.
-  long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its TTL).
+  long: Before you can connect to a name like api.example.com, something has to look up which address it points to; that answer is cached for a while (its time to live, or TTL).
   prompt: '"Add DNS lookup time to the request timing breakdown and check the TTL on the API record."'
   related: [time-to-live, tcp-handshake, round-trip-time]
   art:
@@ -473,9 +473,9 @@ words:
 
 - id: tcp-handshake
   term: TCP handshake
-  def: The three-message exchange that opens a TCP connection before any data can be sent.
+  def: The three-message exchange that opens a TCP connection before any data can be sent. TCP is short for Transmission Control Protocol.
   scenario: Every request opens a fresh connection, and on a far-away mobile network the setup alone costs more than the request.
-  long: To start a connection the client and server trade three setup messages (SYN, SYN-ACK, ACK), which costs a full round trip, plus more for TLS, before the first byte of data.
+  long: To start a connection the client and server trade three setup messages (SYN for synchronize, SYN-ACK, then ACK for acknowledge), which costs a full round trip, plus more for encryption (TLS), before the first byte of data.
   prompt: '"We pay a TCP and TLS handshake per request; reuse connections with keep-alive."'
   related: [keep-alive, round-trip-time, tls]
   art:
@@ -663,7 +663,7 @@ words:
   term: reverse proxy
   def: A server that sits in front of your app servers, receives client requests and forwards them on.
   scenario: TLS, compression, request size limits and static files are each handled differently inside every app, and the apps are exposed directly to the internet.
-  long: Put one server at the front door that clients talk to; it handles shared jobs like TLS, compression, caching and routing, and passes requests to the apps behind it.
+  long: Put one server at the front door that clients talk to; it handles shared jobs like encryption (TLS), compression, caching and routing, and passes requests to the apps behind it.
   prompt: '"Put a reverse proxy in front: terminate TLS there, gzip responses and route /api to the app."'
   contrast: "<b>vs forward proxy:</b> a forward proxy acts for clients going out. A reverse proxy acts for servers taking requests in. <b>vs load balancer:</b> a load balancer is a reverse proxy whose main job is spreading traffic."
   related: [load-balancer, api-gateway, tls]
