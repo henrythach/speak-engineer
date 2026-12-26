@@ -1,6 +1,6 @@
 name: Check site layout
 
-# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine).
+# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
 # Fails on a broken layout rule. The report shows, before and after, every screen the pull request changes.
 on:
   pull_request:
@@ -34,7 +34,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install -r requirements.txt -r site/check-requirements.txt
-          playwright install --with-deps chromium webkit
+          playwright install --with-deps chromium webkit firefox
 
       - name: Check the layout
         run: python site/check.py --against HEAD^1
