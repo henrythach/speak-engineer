@@ -10,20 +10,20 @@ words:
   related: [cap-theorem, split-brain, quorum]
   art:
     kind: flow
-    h: 180
+    h: 190
     L: 2.2
     nodes:
-      - {id: a1, label: node 1, x: 14, y: 20, w: 90}
-      - {id: a2, label: node 2, x: 14, y: 110, w: 90}
-      - {id: b1, label: node 3, x: 236, y: 20, w: 90}
-      - {id: b2, label: node 4, x: 236, y: 110, w: 90}
+      - {id: a1, shape: server, label_at: top, label: node 1, x: 32, y: 26, w: 54, h: 42}
+      - {id: a2, shape: server, label: node 2, x: 32, y: 108, w: 54, h: 42}
+      - {id: b1, shape: server, label_at: top, label: node 3, x: 254, y: 26, w: 54, h: 42}
+      - {id: b2, shape: server, label: node 4, x: 254, y: 108, w: 54, h: 42}
     edges:
       - {from: a1, to: a2, dots: 1, both: true}
       - {from: b1, to: b2, dots: 1, both: true}
       - {from: a1, to: b1, blocked: true, tone: red, dashed: true}
       - {from: a2, to: b2, blocked: true, tone: red, dashed: true}
     notes:
-      - {x: 170, y: 172, text: "both sides up, can't reach each other", anchor: middle, tone: red, weight: 600}
+      - {x: 170, y: 182, text: "both sides up, can't reach each other", anchor: middle, tone: red, weight: 600}
 
 - id: cap-theorem
   term: CAP theorem
@@ -40,30 +40,30 @@ words:
     panels:
       - kind: flow
         title: choose consistency
-        h: 200
+        h: 204
         L: 2
         nodes:
-          - {id: n1, label: node A, x: 10, y: 14, w: 120, h: 56, size: 20}
-          - {id: n2, label: node B, x: 210, y: 14, w: 120, h: 56, size: 20, tone: red}
-          - {id: c, label: write, x: 210, y: 116, w: 120, h: 50, size: 20, tone: accent}
+          - {id: n1, shape: server, label_at: top, label: node A, x: 28, y: 34, w: 84, h: 62, size: 20}
+          - {id: n2, shape: server, label_at: top, label: node B, x: 228, y: 34, w: 84, h: 62, size: 20, tone: red}
+          - {id: c, label: write, x: 210, y: 142, w: 120, h: 50, size: 20, tone: accent}
         edges:
           - {from: n1, to: n2, blocked: true}
           - {from: c, to: n2, dots: 1}
         notes:
-          - {x: 90, y: 150, text: error, size: 26, anchor: middle, tone: red, weight: 700}
+          - {x: 90, y: 174, text: error, size: 26, anchor: middle, tone: red, weight: 700}
       - kind: flow
         title: choose availability
-        h: 200
+        h: 204
         L: 2
         nodes:
-          - {id: n1, label: "A: old", x: 10, y: 14, w: 120, h: 56, size: 20}
-          - {id: n2, label: "B: new", x: 210, y: 14, w: 120, h: 56, size: 20, tone: accent}
-          - {id: c, label: write, x: 210, y: 116, w: 120, h: 50, size: 20, tone: accent}
+          - {id: n1, shape: server, label_at: top, label: "A: old", x: 28, y: 34, w: 84, h: 62, size: 20}
+          - {id: n2, shape: server, label_at: top, label: "B: new", x: 228, y: 34, w: 84, h: 62, size: 20, tone: accent}
+          - {id: c, label: write, x: 210, y: 142, w: 120, h: 50, size: 20, tone: accent}
         edges:
           - {from: n1, to: n2, blocked: true}
           - {from: c, to: n2, dots: 1}
         notes:
-          - {x: 90, y: 150, text: ok, size: 26, anchor: middle, tone: accent, weight: 700}
+          - {x: 90, y: 174, text: ok, size: 26, anchor: middle, tone: accent, weight: 700}
 
 - id: pacelc
   term: PACELC
@@ -772,17 +772,17 @@ words:
   source: Lamport, Shostak, and Pease, "The Byzantine Generals Problem" (1982).
   art:
     kind: flow
-    h: 172
+    h: 198
     L: 2.2
     nodes:
-      - {id: x, label: faulty node, x: 116, y: 10, w: 108, tone: red, anim: {preset: shake}}
-      - {id: a, label: peer A, x: 10, y: 116, w: 96}
-      - {id: b, label: peer B, x: 234, y: 116, w: 96}
+      - {id: x, shape: server, label_at: top, label: faulty node, x: 142, y: 26, w: 56, h: 44, tone: red, anim: {preset: shake}}
+      - {id: a, shape: server, label: peer A, x: 30, y: 112, w: 56, h: 44}
+      - {id: b, shape: server, label: peer B, x: 254, y: 112, w: 56, h: 44}
     edges:
       - {from: x, to: a, dots: 1, dot_tone: red, label: "\"it worked\"", lx: -26, ly: 0, label_tone: ink}
       - {from: x, to: b, dots: 1, dot_tone: red, label: "\"it failed\"", lx: 26, ly: 0, label_tone: ink}
     notes:
-      - {x: 170, y: 166, text: "alive, but inconsistent or lying", anchor: middle, tone: red, weight: 600}
+      - {x: 170, y: 188, text: "alive, but inconsistent or lying", anchor: middle, tone: red, weight: 600}
 
 - id: crdt
   term: CRDT

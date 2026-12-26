@@ -55,7 +55,7 @@ words:
       - {p: server, x: 108, y: 48, w: 44, h: 34}
       - {p: server, x: 188, y: 48, w: 44, h: 34}
       - {p: server, x: 148, y: 106, w: 44, h: 34}
-      - {p: path, d: "M154 65 L186 65 M140 84 L156 104 M200 84 L184 104", tone: accent, sw: 3, anim: {preset: pulse}}
+      - {p: path, d: "M147 65 L193 65 M140 84 L156 104 M200 84 L184 104", tone: accent, sw: 3, anim: {preset: pulse}}
       - {p: server, x: 14, y: 76, w: 40, h: 34, tone: muted}
       - {p: server, x: 286, y: 76, w: 40, h: 34, tone: muted}
       - {p: text, x: 34, y: 126, label: "someone", tone: muted, size: 10, anchor: middle}
@@ -85,10 +85,10 @@ words:
       - {p: text, x: 272, y: 129, label: "private", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: text, x: 272, y: 144, label: "subnet", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: box, x: 126, y: 26, w: 92, h: 40, stroke: accent, label: "load balancer"}
-      - {p: box, x: 126, y: 112, w: 92, h: 40, label: "database"}
+      - {p: db, x: 126, y: 110, w: 92, h: 44, label: "database"}
       - {p: chip, x: 10, y: 28, w: 70, h: 36, label: "internet"}
       - {p: arrow, x: 84, y: 46, x2: 122, y2: 46, tone: accent}
-      - {p: arrow, x: 172, y: 70, x2: 172, y2: 108, tone: accent}
+      - {p: arrow, x: 172, y: 70, x2: 172, y2: 106, tone: accent}
       - {p: path, d: "M45 68 L45 132 L122 132", tone: red, dashed: true, head: true}
       - {p: cross, x: 74, y: 132, r: 11}
       - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M84 46 L122 46", at: [2, 30], fade: true}}
@@ -105,10 +105,10 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 180
     nodes:
-      - {id: a, x: 12, y: 24, w: 88, h: 42, label: "app server", tone: accent, stroke: accent}
-      - {id: b, x: 12, y: 106, w: 88, h: 42, label: "laptop"}
+      - {id: a, shape: server, x: 28, y: 14, w: 56, h: 46, label: "app server", tone: accent}
+      - {id: b, shape: laptop, x: 22, y: 104, w: 68, h: 46, label: "laptop"}
       - {id: d, x: 236, y: 58, w: 92, h: 56, label: "database", shape: db}
     edges:
       - {from: a, to: d, dots: 1, tone: green, dot_tone: green, step: 1, label: "port 5432", ly: -12, lx: 6, label_tone: green}
@@ -126,20 +126,20 @@ words:
   related: [subnet, ingress-vs-egress, port-exhaustion, ip-allowlist]
   art:
     kind: flow
-    h: 176
+    h: 200
     nodes:
-      - {id: a, x: 10, y: 14, w: 80, h: 32, label: "10.0.1.7"}
-      - {id: b, x: 10, y: 66, w: 80, h: 32, label: "10.0.1.8"}
-      - {id: c, x: 10, y: 118, w: 80, h: 32, label: "10.0.1.9"}
-      - {id: n, x: 134, y: 56, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
-      - {id: w, x: 262, y: 60, w: 70, h: 44, label: "internet", shape: pill}
+      - {id: a, shape: server, x: 28, y: 8, w: 46, h: 34, label: "10.0.1.7"}
+      - {id: b, shape: server, x: 28, y: 66, w: 46, h: 34, label: "10.0.1.8"}
+      - {id: c, shape: server, x: 28, y: 124, w: 46, h: 34, label: "10.0.1.9"}
+      - {id: n, x: 134, y: 57, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
+      - {id: w, x: 262, y: 61, w: 70, h: 44, label: "internet", shape: pill}
     edges:
       - {from: a, to: n, dots: 1, step: 1}
       - {from: b, to: n, dots: 1, step: 1}
       - {from: c, to: n, dots: 1, step: 1}
       - {from: n, to: w, dots: 1, step: 2, tone: accent}
     notes:
-      - {x: 50, y: 168, text: "private addresses", anchor: middle}
+      - {x: 50, y: 192, text: "private addresses", anchor: middle}
       - {x: 236, y: 40, text: "all seen as 203.0.113.5", anchor: middle, tone: accent, weight: 700}
 
 - id: ingress-vs-egress
@@ -211,9 +211,9 @@ words:
       - {p: server, x: 26, y: 88, w: 44, h: 40}
       - {p: box, x: 122, y: 92, w: 50, h: 32, stroke: accent, label: "10.0.4.2", size: 10}
       - {p: box, x: 244, y: 84, w: 84, h: 48, label: "storage"}
-      - {p: arrow, x: 74, y: 108, x2: 118, y2: 108, tone: accent}
+      - {p: arrow, x: 67, y: 108, x2: 118, y2: 108, tone: accent}
       - {p: arrow, x: 176, y: 108, x2: 240, y2: 108, tone: accent}
-      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M76 108 L116 108", at: [6, 34], fade: true}}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M69 108 L116 108", at: [6, 34], fade: true}}
       - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M178 108 L236 108", at: [44, 80], fade: true}}
       - {p: path, d: "M48 86 C52 34 86 30 104 30", tone: muted, dashed: true}
       - {p: path, d: "M236 30 C262 32 284 48 286 80", tone: muted, dashed: true, head: true}
@@ -230,20 +230,23 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 178
     nodes:
-      - {id: p, shape: person, x: 30, y: 59, w: 34, h: 46, label: "engineer"}
-      - {id: b, x: 124, y: 52, w: 80, h: 60, label: "one\nguarded\ndoor", tone: accent, stroke: accent}
-      - {id: x, x: 250, y: 12, w: 78, h: 36, label: "server"}
-      - {id: y, x: 250, y: 64, w: 78, h: 36, label: "server"}
-      - {id: z, x: 250, y: 116, w: 78, h: 36, label: "server"}
+      - {id: p, shape: person, x: 22, y: 58, w: 34, h: 46, label: "engineer"}
+      - {id: b, shape: server, x: 132, y: 50, w: 60, h: 62, label: "one guarded door", tone: accent}
+      - {id: x, shape: server, x: 264, y: 10, w: 48, h: 38}
+      - {id: y, shape: server, x: 264, y: 62, w: 48, h: 38}
+      - {id: z, shape: server, x: 264, y: 114, w: 48, h: 38}
     edges:
       - {from: p, to: b, dots: 1, step: 1, tone: accent}
       - {from: b, to: x, tone: muted}
       - {from: b, to: y, dots: 1, step: 2, tone: accent}
       - {from: b, to: z, tone: muted}
     notes:
-      - {x: 164, y: 132, text: "every visit logged", anchor: middle}
+      - {x: 162, y: 142, text: "every visit logged", anchor: middle}
+      - {x: 288, y: 169, text: "private servers", anchor: middle, size: 11, tone: ink, weight: 600}
+    els:
+      - {p: lock, x: 162, y: 32, tone: accent}
 
 - id: availability-zone
   term: availability zone (AZ)
@@ -436,7 +439,7 @@ words:
     order: true
     h: 166
     nodes:
-      - {id: u, x: 10, y: 58, w: 70, h: 44, label: "browser", shape: pill}
+      - {id: u, x: 14, y: 57, w: 64, h: 46, label: "browser", shape: browser}
       - {id: l, x: 134, y: 50, w: 82, h: 60, label: "load\nbalancer", tone: accent, stroke: accent}
       - {id: a, x: 264, y: 22, w: 66, h: 38, label: "app 1"}
       - {id: b, x: 264, y: 100, w: 66, h: 38, label: "app 2"}
