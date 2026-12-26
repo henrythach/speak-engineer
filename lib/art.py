@@ -567,6 +567,8 @@ def runner(el, cx, L, col):
 
 
 def prim(el, cx, L):
+    if el.get("side"):  # shown only on the answer side, or only on the question side, of a card
+        return f'<g class="{ {"answer": "ans", "question": "ans-gap"}[el["side"]] }">{prim({**el, "side": None}, cx, L)}</g>'
     if el.get("step") or el.get("drop"):
         return in_steps(el, cx, L)
     if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
