@@ -15,8 +15,8 @@ let todo = null;
 const indexUntil = end => {
   while (todo.length && performance.now() < end) {
     const w = todo.pop(), v = w.v = {};
-    for (const [k, n] of [["term", 5], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
-      for (const t of new Set(terms(plain(w[k] || "")))) v[t] = (v[t] || 0) + n;
+    for (const [k, n] of [["term", 5], ["aka", 4], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
+      for (const t of new Set(terms(plain([].concat(w[k] || "").join(" "))))) v[t] = (v[t] || 0) + n;
     for (const t in v) df[t] = (df[t] || 0) + 1;
   }
 };
@@ -32,6 +32,7 @@ const search = (words, q, max = 80) => {
     for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; hit++; }
     s *= 1 + .35 * (hit - 1);
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90;
+    if (w.aka?.some(a => a.toLowerCase() === q)) s += 400;  // another name for it, typed in full
     if (s > 0) out.push([s, w]);
   }
   out.sort((a, b) => b[0] - a[0]);

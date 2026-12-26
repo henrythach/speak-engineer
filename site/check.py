@@ -284,6 +284,13 @@ def extras(page, size):
     settle(page)
 
 
+def other_name(page, size):
+    """The other name of a word, "Also called", finds that word first."""
+    first = page.evaluate("[...document.querySelectorAll('#l-list .it')].find(e => e.checkVisibility())?.dataset.id")
+    if first != "soft-delete":
+        yield f"\"logical deletion\" finds {first} first, not soft delete"
+
+
 def story(page, size):
     """The word's story, or its "when to use which", is there with a heading and, for a story, a link to the source."""
     box = "[...document.querySelectorAll('#l-pane .entry h3, dialog[open] .entry h3')].find(h => h.checkVisibility() && ['Where the word comes from', 'Did you know?', 'When to use which'].includes(h.textContent))?.parentNode"
@@ -602,6 +609,7 @@ SCREENS = {
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
     "A search and back": ("words/", back_to_results, {}),
     "A search, from its link": ("words/?q=slow", None, {}),
+    "A search, by another name": ("words/?q=logical+deletion", other_name, {}),
     "A search, from the front page": ("", from_front, {}),
     "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
