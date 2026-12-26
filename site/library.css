@@ -53,6 +53,9 @@
 #l-index small{flex:none;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}#l-index [aria-current] small{color:inherit}
 /* The topic you are in is thickened by an outline, because real bold is wider: some names would wrap, and the list would jump as you scroll. */
 #l-index:not(.abc) button[aria-current]{font-weight:inherit;-webkit-text-stroke:.45px}
+/* While the mark travels to another topic: .lit is a copy of the whole index with every topic marked, of which only a moving window shows (travel() in library.js). */
+#l-index{position:relative}#l-side .lit{position:absolute;inset:0 0 auto;padding:inherit;background:var(--accent);pointer-events:none}#l-side .lit button{background:none!important}
+#l-side .moving>button[aria-current]{background:none;color:inherit;-webkit-text-stroke:0}#l-side .moving>button[aria-current] small{color:var(--muted)}
 #l-side .abc{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#l-side .abc button{min-height:40px;font-weight:650;text-align:center}
 /* The edge you drag, laid over the gap beside the list so it never covers a scrollbar. The short bar shows it is there. */
 .grip{position:sticky;top:61px;z-index:1;grid-row:1;grid-column:2;justify-self:start;width:14px;height:calc(100vh - 61px);height:calc(100dvh - 61px);cursor:col-resize;touch-action:none;outline-offset:-3px}
