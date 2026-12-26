@@ -7,6 +7,7 @@ words:
   scenario: One script creates three servers, waits, then attaches them one by one. A teammate replaces it with a file that just says "three servers behind this load balancer", and the tool figures out what to do.
   long: Do we list every step in order, or only describe the end result and let the tool find the steps?
   prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool figure out what to create or change."'
+  catch: "When it does something odd, it is harder to see why, because you didn't write the steps."
   choose: '<b>Declarative</b> when a good tool can figure out the steps, such as SQL or a user interface. <b>Imperative</b> when the exact steps or their order matter.'
   related: [infrastructure-as-code, domain-specific-language, replace-loop-with-pipeline]
   alt: Two street maps. On one only the destination is given, and both routes there are drawn. On the other the exact turns are given.
@@ -47,6 +48,7 @@ words:
   scenario: Every new endpoint starts with the same 20 lines for logging, login checks, and error handling. Only three lines in each file do something new.
   long: The same standard setup lines we copy into every file, which say nothing about what this file is for.
   prompt: '"Move the boilerplate out of these handlers into one wrapper, so each file only holds its own logic."'
+  catch: "Hiding it all makes the code shorter, but also harder to follow for a newcomer."
   story:
     kind: origin
     text: 'In the late 1800s, agencies sent ready-made text to small-town US newspapers. It became known as "boiler plate", probably because the slabs of type looked like the metal plates used to build steam boilers. Much of it was filler or disguised advertising.'
@@ -88,6 +90,7 @@ words:
   scenario: A script written by someone new to the language works, but it counts through a list by index. A reviewer replaces four lines with the two-line loop everyone else there uses.
   long: Don't just make it work. Write it the way people who know this language well would write it.
   prompt: '"Port this module and make the result idiomatic. Don''t translate it line by line."'
+  catch: "It is what is normal now. In five years the habits are different."
   related: [match-existing-conventions, linter, principle-of-least-surprise]
   alt: Two loops that print the same names. The left one counts by hand, the right one uses the language's own short loop.
   art:
@@ -118,6 +121,7 @@ words:
   long: This works as written, but its design almost invites people to make a costly mistake with it.
   prompt: '"deleteUsers with an empty filter is a footgun. Make it throw, and add a separate deleteAllUsers."'
   contrast: "<b>vs bug:</b> a bug does not do what was intended. This does, but the design makes the harmful use too easy."
+  catch: "Calling it one doesn't fix it. Until the design changes, write down how to use it safely."
   source: From "shoot yourself in the foot"
   related: [pit-of-success, boolean-trap, principle-of-least-surprise, secure-by-default]
   alt: Two calls that look almost the same. One deletes one user, the one with an empty filter deletes all of them.
@@ -170,6 +174,7 @@ words:
   scenario: Building the new app from an empty repository took two weeks. Adding the same feature to the ten-year-old billing system takes two months, because so much already depends on it.
   long: Are we starting with an empty repository, or building inside an old system that people still rely on?
   prompt: '"This is a brownfield codebase, not greenfield. Read the existing modules first and keep the current interfaces working."'
+  catch: "Starting fresh feels great, until you find out why the old one had all those exceptions."
   source: From city planning, where it means unbuilt land versus land that was used before
   related: [technical-debt, strangler-fig-pattern, chestertons-fence, characterization-test]
   alt: On the left a new house on an empty field. On the right a new house squeezed between old buildings and pipes.
@@ -200,6 +205,7 @@ words:
   scenario: You install a web toolkit and it already decides where files go, how routes are named, and how tests run. The first page is live in an hour, but storing files your own way is a fight.
   long: This tool has one built-in way of doing things. It is quick if you follow it and awkward if you don't.
   prompt: '"Pick an opinionated starter kit for this admin tool. I would rather accept its choices than set up routing, tests, and styling myself."'
+  catch: "It is lovely as long as you agree. Going against it is more work than starting without it."
   related: [convention-over-configuration, sensible-defaults, library-vs-framework, escape-hatch]
   alt: Two setup forms. In one every choice is left open, in the other every choice is already filled in.
   art:
@@ -231,6 +237,8 @@ words:
   scenario: A class called Order is saved in the orders table without any setup. Only the class for an old table with an odd name needs a line that says which table to use.
   long: If we all stick to the standard names, the tool can find everything by itself, and we only have to spell out the odd cases.
   prompt: '"Use convention over configuration: load every file in jobs/ by its name, and only read a config entry when a job needs something different."'
+  catch: "If you don't know the rule, it seems like magic: nothing in the code says why it works."
+  aka: ["coding by convention"]
   source: Popularized by David Heinemeier Hansson with Ruby on Rails
   related: [sensible-defaults, opinionated, boilerplate, composition-over-configuration]
   alt: User and Order link to the users and orders tables by name. Only Client, whose table has an odd name, needs a line of setup.
@@ -262,6 +270,7 @@ words:
   scenario: To format a date, you call a small package from your own function. In the web tool it is the other way around, because you only fill in handlers and it decides when to run them.
   long: Do we stay in charge and call this when we need it, or does it stay in charge and call the pieces we write?
   prompt: '"I want a library, not a framework: something I can call from the existing server without giving up control of the main loop."'
+  catch: "You can often swap a library in days. A framework shapes all your code, so pick one you can live with for years."
   source: 'Martin Fowler, "InversionOfControl" (2005), citing Johnson and Foote (1988)'
   choose: '<b>Library</b> when you need one job done and want to stay in charge of the structure. <b>Framework</b> when you want the structure decided for you, and can live with its rules.'
   related: [dependency-inversion, opinionated, template-method, vendor-lock-in]
@@ -293,6 +302,7 @@ words:
   long: Run the tool that reads through the code and warns about things that look wrong, before anyone runs it.
   prompt: '"Run the linter and fix every warning. Don''t switch a rule off just to make the message go away."'
   contrast: "<b>vs formatter:</b> a formatter changes only the layout and never tells you that something looks wrong. Many linters can also fix simple problems themselves."
+  catch: "Rules that nobody agrees with only teach people to switch it off."
   related: [formatter, static-analysis, pre-commit-hook, code-smell]
   source: 'Named after lint, a program by Stephen C. Johnson that checked C code (Bell Labs, 1978).'
   alt: Three lines of code in an editor, two of them underlined. Below, one message says that tax is never used and another asks if two equals signs were meant.
@@ -323,6 +333,7 @@ words:
   long: Let a tool clean up the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
   prompt: '"Run the formatter in its own commit, so the diff of the real change stays small."'
   contrast: "<b>vs linter:</b> a linter points out likely mistakes. This only changes how the code looks."
+  catch: "The first time, it changes every file, so pick a quiet moment."
   related: [linter, pre-commit-hook, nit, atomic-commit]
   alt: The same three lines of code twice. On the left they are cramped and crooked, on the right they are evenly spaced and indented.
   art:
@@ -350,6 +361,7 @@ words:
   long: 'Return a function that keeps hold of these variables and can still use and change them later, even though the function that made them has finished.'
   prompt: '"Use a closure to keep the retry count private: return a function that remembers it, with no global variable."'
   contrast: "<b>vs closure (Gestalt):</b> that one is about eyes filling in gaps in a shape."
+  catch: "It keeps everything it remembers alive, so it can hold on to a lot of memory."
   source: Name introduced by Peter Landin (1964)
   related: [higher-order-function, encapsulation, side-effect, shadowing]
   alt: The outer function has finished, but the small function it returned still carries count in a backpack and adds one at every call
@@ -381,6 +393,7 @@ words:
   scenario: Three reports loop over the same list and differ only in one check. You write the loop once and pass the check in as a function.
   long: Write the general part once and let the caller hand in the small step that changes, as a function.
   prompt: '"Turn this into a higher-order function: withRetry takes any function and returns one that retries it three times."'
+  catch: "Functions in functions in functions are fun to write and hard to read."
   related: [lexical-closure, pure-function, strategy-pattern, decorator-pattern]
   alt: The same filter machine used twice. With isOdd plugged in it keeps 1, 3, and 5. With isBig plugged in it keeps 4 and 5.
   art:
@@ -437,6 +450,7 @@ words:
   prompt: '"We are moving this script from dynamic to static typing. Add types to the public functions first and make the type check part of the build."'
   choose: '<b>Static</b> for code that is large, long-lived, or shared by many people. <b>Dynamic</b> for scripts and quick experiments.'
   contrast: "<b>vs strong and weak typing:</b> those are about how freely a language converts between types, not when it checks them."
+  catch: "Types catch silly mistakes, not wrong ideas."
   related: [type-inference, duck-typing, fail-fast, static-analysis]
   alt: The same mistake in two lanes. With static typing it is stopped at the check before running, with dynamic typing only when the line runs.
   art:
@@ -468,6 +482,7 @@ words:
   scenario: You write count = 3 without any type. Later you try to store a word in count, and the compiler still stops you, because it knew it was a number.
   long: Let the tool figure out from the value what kind of thing this is, instead of making me write it everywhere.
   prompt: '"Rely on type inference for local variables, but write out the types on exported functions."'
+  catch: "When the guess is wrong, the error shows up somewhere else."
   related: [static-vs-dynamic-typing, generics, syntactic-sugar]
   alt: Three short lines of code. The editor adds the type of each variable, figured out from its value.
   art:
@@ -494,6 +509,8 @@ words:
   scenario: You have a UserList, an OrderList, and an InvoiceList with identical code. One List&lt;T&gt; replaces all three, and a List&lt;User&gt; still refuses an order.
   long: Write this once with a placeholder for the type, so it fits any type but never mixes them up.
   prompt: '"Use generics here: one Cache&lt;T&gt; instead of UserCache and OrderCache, and no casts at the call site."'
+  catch: "With three blanks at once, hardly anyone can read the error message."
+  aka: ["parametric polymorphism"]
   related: [type-inference, static-vs-dynamic-typing, duplicated-code]
   alt: One List of T, written once, becomes a list of users, a list of numbers, and a list of files, each holding only its own kind
   art:
@@ -530,6 +547,7 @@ words:
   long: Don't check what kind of object this is. If it can do what we need, use it.
   prompt: '"Rely on duck typing here: accept anything with a read() method, and drop the check that it is a File."'
   contrast: "<b>vs an interface:</b> with an interface, the type usually has to promise the methods up front. Here nobody has to declare anything."
+  catch: "Two things can have a method with the same name that does something else."
   story:
     kind: origin
     text: 'In a July 2000 post to a Python mailing list, Alex Martelli gave this advice: "don''t check whether it IS-a duck: check whether it QUACKS-like-a duck, WALKS-like-a duck". It is a twist on the old saying about things that walk and quack like a duck.'
@@ -567,6 +585,7 @@ words:
   scenario: You copy an order to try out a change of address, and the original order changes too, because both point to the same address object.
   long: Did you copy only the outside, or also everything inside it, so that a change to one can never touch the other?
   prompt: '"Make a deep copy of the settings here. With a shallow copy, editing the draft also changes the saved version."'
+  catch: "A deep one can be slow, and can go around in circles if things point to each other."
   choose: '<b>Shallow</b> when you change only the top level, because it is cheap. <b>Deep</b> when you will change things inside and the original must stay as it is.'
   related: [immutability, side-effect, prototype-pattern, global-mutable-state]
   alt: On the left two orders point to one shared address. On the right each order has its own address.
@@ -596,6 +615,7 @@ words:
   scenario: Your function adds up a cart, but the total stays 0. Inside the loop someone wrote a new variable that is also called total, and the additions go to that one.
   long: This inner variable has the same name as one outside, so the code here no longer touches the one you think it does.
   prompt: '"The loop is shadowing total. Rename the inner one and turn on the lint rule that catches this."'
+  aka: ["variable shadowing"]
   related: [lexical-closure, intention-revealing-name, linter]
   alt: An outer total of 10 and an inner total of 3. A print inside the inner block finds the inner one, and the outer one is blocked.
   art:
@@ -624,6 +644,7 @@ words:
   long: Put a small layer in between that takes the old calls and passes them on in the new form, so neither side has to change.
   prompt: '"Write a shim with the old logger''s functions that forwards to the new one, so we can switch without touching every call."'
   contrast: "<b>vs polyfill:</b> a polyfill adds a missing standard feature under its standard name. A shim is any thin layer that makes two parts fit, often with its own interface."
+  catch: "It is meant for a while, so write down when it can go."
   source: Named after the thin wedge used to fill a gap
   related: [polyfill, adapter-pattern, backward-compatibility, monkey-patch]
   alt: The app has round plugs for save, the new package has square sockets for write. A thin layer between them has round sockets on top and square plugs below, so both fit unchanged.
@@ -652,6 +673,7 @@ words:
   long: Leave the package's files alone, but replace its broken function with ours in memory when the app starts.
   prompt: '"As a stopgap, monkey patch the date parser at startup, add a comment with the issue link, and fail loudly if the package version changes."'
   contrast: "<b>vs a fork:</b> a fork changes a copy of the source. This changes only what is loaded in memory."
+  catch: "Everything else in the program gets your version too, including the parts you don't know about."
   related: [shim, fork, side-effect, technical-debt]
   source: Probably from "guerrilla patch", heard as "gorilla"
   alt: The package file on disk keeps its own send function, while in the running program your send is sewn over it
@@ -681,6 +703,7 @@ words:
   scenario: To search a database you write SELECT name FROM users. You couldn't build a game in it, but for asking questions about tables it is short and clear.
   long: Give people a tiny language with just the words this job needs, rather than making them write a full program.
   prompt: '"Design a small DSL for our discount rules, so the sales team can read them: when cart is over 100, take 10% off."'
+  catch: "You also have to make the error messages, the manual, and the help in the editor."
   source: Martin Fowler, Domain-Specific Languages (2010)
   related: [declarative-vs-imperative, fluent-interface, ubiquitous-language, abstract-syntax-tree]
   alt: Three small languages, each with one job. One asks a table for names, one finds a year in text, one sets a daily time.
@@ -711,6 +734,7 @@ words:
   scenario: You need to rename the function "log" in 300 files. Find and replace would also hit "login" and a word in a comment. A tool that first parses each file knows which "log" is a function call.
   long: Parse the source into a nested structure of calls, names, and operators, and make the change there instead of with text search.
   prompt: '"Write a codemod that edits the AST, not a regex, so comments and strings stay untouched."'
+  catch: "Spaces and comments often aren't in it, so writing the code back can change how it looks."
   related: [codemod, static-analysis, domain-specific-language, linter]
   alt: The line price times 2 plus tax, drawn below as a tree with plus at the top
   art:
@@ -742,6 +766,7 @@ words:
   scenario: A teammate worries that "total += tax" is slower than "total = total + tax". Both mean the same thing; the first is only shorter to write.
   long: It's just a shorthand. The language turns it into the longer form, so nothing new is happening underneath.
   prompt: '"Is this decorator just syntactic sugar? Show me the plain code it expands to."'
+  catch: "A new reader has to know what is behind it, so too much sugar isn't healthy."
   related: [boilerplate, domain-specific-language, abstract-syntax-tree, idiomatic]
   source: Peter Landin, "The Mechanical Evaluation of Expressions" (1964), is credited with the term.
   alt: Three short forms on the left, each equal to a longer form on the right

@@ -8,6 +8,7 @@ words:
   long: Keep code that works on the same thing in the same place, and move unrelated stuff out, so each module has one clear job.
   prompt: '"This module has low cohesion. Split the tax rules out of utils into their own module."'
   contrast: "<b>vs coupling:</b> cohesion is about how well the inside of one module hangs together (want high). Coupling is about how much modules depend on each other (want low)."
+  catch: "Taken too far, everything gets its own tiny module and you have to jump around to follow one thing."
   related: [coupling, single-responsibility-principle, separation-of-concerns]
   alt: A module of mixed unrelated parts next to a module whose parts are all about tax
   art:
@@ -39,6 +40,7 @@ words:
   long: These parts know too much about each other's insides, so you can't change one without breaking the others; make them talk through a small, stable connection.
   prompt: '"Reduce coupling: the email service should get an Order object, not query the orders table."'
   contrast: "<b>vs cohesion:</b> coupling is between modules (keep it loose). Cohesion is within a module (keep it high). Good design: high cohesion, low coupling."
+  catch: "Zero isn't the goal. Parts that work together have to know something about each other."
   related: [cohesion, information-hiding, law-of-demeter]
   alt: Two modules joined by many wires versus two modules joined by one line through an interface
   art:
@@ -75,6 +77,7 @@ words:
   scenario: A button click handler builds SQL, checks discount rules, and sets CSS classes, all in one 200-line function.
   long: Keep the screen code, the rules about the business, and the database code in separate places, so each can change without dragging the others along.
   prompt: '"Separate concerns: the component renders, a service applies the discount rules, a repository talks to the database."'
+  catch: "One small feature can now touch four files."
   source: Edsger W. Dijkstra, "On the role of scientific thought" (1974)
   related: [single-responsibility-principle, cohesion, component]
   alt: Three stacked layers, UI, rules, and data, with requests flowing down through them
@@ -96,6 +99,7 @@ words:
   scenario: The finance team asks for a new tax column, legal asks for new footer text, and ops asks to email it instead of saving it. All three edits land in the same Report class.
   long: This class gets changed for lots of unrelated reasons by different people; break it up so each piece only changes for one kind of reason.
   prompt: '"Apply SRP: split Report into a calculator, a formatter, and a sender."'
+  catch: "\"One thing\" can be stretched to mean anything, so ask who would want it to change."
   source: Robert C. Martin, the "S" in SOLID (early 2000s)
   related: [cohesion, separation-of-concerns, interface-segregation]
   alt: Three people all pulling on one Report box, versus three boxes with one person each
@@ -135,6 +139,7 @@ words:
   long: Don't let other code poke at this object's fields; make them private and give it methods like deposit() that keep its rules intact.
   prompt: '"Encapsulate the balance: make it private and only change it through deposit() and withdraw()."'
   contrast: "<b>vs information hiding:</b> encapsulation is the mechanism (data and its methods in one capsule, fields private). Information hiding is the goal: keep design decisions that may change out of everyone else's sight."
+  catch: "A pair of get and set functions for every field hides nothing."
   related: [information-hiding, invariant, tell-dont-ask]
   alt: Caller reaches balance only through deposit(); a direct line to balance is blocked
   art:
@@ -162,6 +167,7 @@ words:
   prompt: '"Hide the file format behind the store module; callers should not know it is JSON on disk."'
   source: David Parnas, "On the Criteria To Be Used in Decomposing Systems into Modules" (1972)
   contrast: "<b>vs encapsulation:</b> encapsulation is a language mechanism (private fields). Information hiding is the design choice of what to keep secret, and it works even without private fields."
+  catch: "You have to guess what will change, and sometimes you hide the wrong thing."
   related: [encapsulation, deep-module, leaky-abstraction]
   alt: An iceberg; callers see get and put above the waterline, the format, retries, and cache sit hidden below
   art:
@@ -184,6 +190,7 @@ words:
   scenario: The file API looks like it saves to local disk, but because it secretly hits the network, callers have to handle random timeouts and retries anyway.
   long: This wrapper is supposed to hide the details, but they still show through in its errors and slowness, so users end up needing to know what's underneath.
   prompt: '"The storage wrapper leaks: it throws raw network errors. Translate them into StorageUnavailable."'
+  catch: "All of them leak a little. The question is whether you can live with where it leaks."
   source: Joel Spolsky, "The Law of Leaky Abstractions" (2002)
   related: [information-hiding, deep-module, escape-hatch]
   alt: A neat save(file) box with red details dripping out of the bottom
@@ -208,6 +215,7 @@ words:
   prompt: '"Make this a deep module: one export(report, format) call instead of six setup methods."'
   source: John Ousterhout, A Philosophy of Software Design (2018)
   contrast: "<b>vs shallow module:</b> a shallow module's interface is nearly as complex as what it does, so it adds cost without hiding much."
+  catch: "What is hidden is harder to adjust, so it needs a way out for special cases."
   related: [information-hiding, api-surface-area, leaky-abstraction]
   alt: Shallow module, a wide interface on a thin body, beside a deep module, a narrow interface on a tall body
   art:
@@ -232,7 +240,7 @@ words:
           - {p: text, x: 170, y: 148, label: hidden inside, tone: ink, anchor: middle, size: 20}
 
 - id: interface-segregation
-  term: interface segregation
+  term: interface segregation principle (ISP)
   def: Split a big interface into small ones, so no client has to depend on methods it doesn't use.
   scenario: A simple printer class must implement scan(), fax(), and staple(), throwing "not supported" from each, because the one Machine interface demands all four.
   long: Break this huge interface into smaller ones by role, so each class only promises what it actually does and each caller only sees what it needs.
@@ -268,13 +276,14 @@ words:
           - {from: c2, to: s, dots: 1}
 
 - id: dependency-inversion
-  term: dependency inversion
+  term: dependency inversion principle (DIP)
   def: High-level code depends on an abstraction it owns, and low-level details implement that abstraction, instead of the high-level code depending on the details.
   scenario: The billing rules import the database driver directly, so you can't test billing without a database or move to another store without rewriting billing.
   long: Make the important business code define the interface it needs, and have the database code plug into that, so the business code never points at the database.
   prompt: '"Invert the dependency: billing defines an InvoiceRepository interface, and the SQL adapter implements it."'
   source: Robert C. Martin, the "D" in SOLID (1996)
   contrast: "<b>vs dependency injection:</b> inversion is about which way the source-code arrows point (details depend on policy). Injection is just the technique of passing a dependency in from outside."
+  catch: "With only one implementation and no tests that need another, it is just an extra file."
   related: [dependency-injection, coupling, open-closed-principle]
   alt: Billing points at a repository interface; the SQL adapter points up at the same interface
   art:
@@ -298,7 +307,9 @@ words:
   scenario: A function calls new Date() inside, so its tests fail at midnight. If the clock were handed in, the test could pass a fixed time.
   long: Don't build the database client inside this class; take it as a constructor argument so tests and other callers can hand in a different one.
   prompt: '"Inject the clock into ReminderService so tests can pass a fake one."'
-  contrast: "<b>vs dependency inversion:</b> injection is the mechanic (pass it in). Inversion is the design rule (depend on an abstraction you own). You can inject without inverting."
+  contrast: "<b>vs dependency inversion principle:</b> injection is the mechanic (pass it in). Inversion is the design rule (depend on an abstraction you own). You can inject without inverting."
+  catch: "With a framework that does it for you, it can be a puzzle to find out where something comes from."
+  aka: ["DI"]
   related: [dependency-inversion, pure-function, determinism]
   alt: A real clock and a fake clock can both be passed into the same service
   art:
@@ -323,6 +334,7 @@ words:
   long: Make this function take everything it needs as arguments and just return a result, without touching the database, globals, clock, or anything else.
   prompt: '"Make the price calculation a pure function and move the database write to the caller."'
   contrast: "<b>vs idempotent:</b> a pure function has no side effects at all. An idempotent operation may have effects, but repeating it doesn't add more."
+  catch: "A program made only of these does nothing. Somewhere it has to save or show something."
   related: [side-effect, determinism, memoization]
   alt: Inputs go in, one output comes out, and a line to the database is blocked
   art:
@@ -349,6 +361,7 @@ words:
   scenario: Calling getUser() also updates a last-seen timestamp and fires an analytics event, so a harmless-looking read changes data.
   long: This function does more than give back an answer; it also changes something out in the world, which callers can't see from its name or signature.
   prompt: '"getUser() has a hidden side effect. Move the last-seen update into its own markSeen() call."'
+  catch: "They aren't bad, they are the reason the program exists. They should only be easy to see."
   related: [pure-function, command-query-separation, idempotence]
   alt: A function returns its value, while red arrows fly out to a database, a log, and an email
   art:
@@ -375,6 +388,7 @@ words:
   prompt: '"Follow CQS: split nextId() into peekNextId() and reserveId()."'
   source: Bertrand Meyer, Object-Oriented Software Construction (1988)
   contrast: "<b>vs CQRS:</b> CQS is a rule for single methods. CQRS applies the same split to whole models or services, with separate read and write sides."
+  catch: "Sometimes you need both in one step, such as taking the next number while others do the same."
   related: [side-effect, cqrs, tell-dont-ask]
   alt: A query returns a value and leaves state unchanged; a command changes state and returns nothing
   art:
@@ -411,6 +425,8 @@ words:
   long: Handle the bad cases first and bail out right away, so the normal path runs straight down the function without all the nesting.
   prompt: '"Flatten this with guard clauses: return early if the user is null or the cart is empty."'
   contrast: "<b>vs early return:</b> early return is the general move of leaving a function before the end. A guard clause is the specific use of it to reject preconditions up front."
+  catch: "In a long function, all those exits make it easy to skip the cleanup at the end."
+  aka: ["early return"]
   related: [fail-fast, precondition, happy-path]
   alt: Deeply nested code beside flat code with early returns at the top
   art:
@@ -446,6 +462,7 @@ words:
   long: Don't pass bare true/false flags; use named options or separate functions so the call says what it does.
   prompt: '"Fix the boolean trap: replace save(doc, true, false) with save(doc, { overwrite: true, notify: false })."'
   contrast: "<b>vs flag argument:</b> a flag argument is the cause, a boolean that switches what a function does. The boolean trap is the result at the call site: a row of unreadable trues and falses."
+  aka: ["flag argument"]
   related: [intention-revealing-name, principle-of-least-surprise, api-surface-area]
   alt: "save(doc, true, false) with question marks, then the same call with named options"
   art:
@@ -463,6 +480,7 @@ words:
   scenario: Instead of eight separate setter lines, a query is written as query.from("users").where("active").orderBy("name").limit(10).
   long: Make each method return the builder so the calls can be chained in one readable line instead of many separate statements.
   prompt: '"Give the email builder a fluent interface: to().subject().body().send()."'
+  catch: "When one step in the chain goes wrong, it is harder to see which."
   source: Martin Fowler and Eric Evans (2005)
   related: [api-surface-area, pit-of-success, deep-module]
   alt: Four method chips chained left to right, each passing the object on
@@ -489,6 +507,7 @@ words:
   prompt: '"DRY up the sales tax rate: one constant in pricing, imported everywhere."'
   source: Andy Hunt and Dave Thomas, The Pragmatic Programmer (1999)
   contrast: "<b>vs rule of three:</b> DRY says knowledge should live once. The rule of three warns not to merge look-alike code too early; similar-looking code is not always the same knowledge."
+  catch: "Two things that look the same today can have different reasons. Join them, and you have to pull them apart later."
   related: [rule-of-three, single-source-of-truth, cohesion]
   alt: Four copies of the tax rate, one drifting out of sync, versus one shared constant used by four callers
   art:
@@ -524,6 +543,7 @@ words:
   prompt: '"YAGNI: just the CSV export, no format plugin system."'
   source: Extreme Programming, Ron Jeffries and Kent Beck (late 1990s)
   contrast: "<b>vs KISS:</b> YAGNI says don't build it yet. KISS says whatever you do build, build it the simple way."
+  catch: "It isn't an excuse for choices that are expensive to undo, such as how you store data."
   related: [kiss, premature-optimization, rule-of-three]
   alt: CSV export built and checked; PDF, XML, and plugin boxes fade away crossed out
   art:
@@ -547,6 +567,7 @@ words:
   scenario: To store three settings, the draft adds a config service, a cache layer, and an event bus, when a plain file read once at startup would do.
   long: Do this the most straightforward way that works; don't add layers, patterns, or abstractions unless there's a concrete reason.
   prompt: '"Keep it simple: a plain function and a dictionary, no framework."'
+  catch: "What is simple for the writer may not be for the reader, so agree on who it has to be simple for."
   source: "Usually attributed to engineer Kelly Johnson (1960s)"
   related: [yagni, deep-module, orthogonality]
   alt: A tangle of boxes and arrows versus three boxes in a straight line
@@ -591,6 +612,7 @@ words:
   scenario: Two report screens have similar filtering code. Someone wants to build a generic filter framework now, before the third screen shows what actually varies.
   long: Wait until we've seen the same pattern three times before abstracting it, so we know which parts really are shared.
   prompt: '"Leave the duplication for now; rule of three. We''ll extract once a third report needs it."'
+  catch: "If a mistake in one copy is dangerous, don't wait for the third."
   source: Don Roberts, quoted in Martin Fowler's Refactoring (1999)
   related: [dry, yagni, make-the-change-easy]
   alt: First use written, second copied, third triggers extraction
@@ -638,6 +660,7 @@ words:
   prompt: '"Prefer composition: give Duck a Flyer and a Swimmer instead of inheriting from FlyingSwimmingBird."'
   source: Gamma, Helm, Johnson, and Vlissides, Design Patterns (1994)
   contrast: "<b>vs composition over configuration:</b> that is a component-API idea (let callers assemble pieces instead of passing many options). This one is about objects holding parts instead of subclassing."
+  catch: "You write more small functions that only pass things on."
   related: [liskov-substitution, composition-over-configuration, open-closed-principle]
   alt: A growing inheritance tree versus a Duck that holds swappable Fly, Swim, and Quack parts
   art:
@@ -676,6 +699,7 @@ words:
   scenario: flyAll(birds) crashes because one of the birds is a Penguin whose fly() throws "penguins can't fly".
   long: If this class claims to be a kind of that one, it has to honor the same promises, so code written for the parent never breaks when handed the child.
   prompt: '"ReadOnlyList breaks LSP by throwing on add(). Don''t make it extend List; give it its own interface."'
+  catch: "The compiler doesn't notice. It is about behavior, not about names and types."
   source: Barbara Liskov, "Data Abstraction and Hierarchy" (1987); the "L" in SOLID
   related: [interface-segregation, composition-over-inheritance, postcondition]
   alt: flyAll sends birds onward; the sparrow passes, the penguin is blocked
@@ -697,6 +721,8 @@ words:
   scenario: Every new export format means another case in a 300-line switch statement inside the exporter, and each edit risks breaking the existing formats.
   long: Set this up so we can add new kinds by writing a new piece that plugs in, without reopening and changing the core code every time.
   prompt: '"Make the exporter open-closed: each format registers a Formatter, no switch on format names."'
+  catch: "You have to guess where it will grow. Guess wrong and you have the extra parts for nothing."
+  aka: ["OCP"]
   source: Bertrand Meyer (1988); the "O" in SOLID
   related: [dependency-inversion, composition-over-inheritance, escape-hatch]
   alt: An unchanged exporter core with CSV, PDF, and a new XML plugin snapping in below
@@ -722,6 +748,8 @@ words:
   scenario: The checkout calls order.getCustomer().getAddress().getZip(), so changing how addresses are stored breaks checkout.
   long: Don't chain through one object to get at its insides; ask the object you have for what you need and let it go get it.
   prompt: '"Fix the Demeter violation: add order.shippingZip() instead of reaching through customer.address."'
+  catch: "Follow it blindly and you get lots of functions that only pass a call on."
+  aka: ["principle of least knowledge"]
   source: Northeastern University's Demeter project (1987)
   related: [coupling, tell-dont-ask, encapsulation]
   alt: Checkout talks to Order; a direct reach through to Address is blocked
@@ -749,6 +777,7 @@ words:
   scenario: Code reads account.balance, checks it against the amount, subtracts, and writes account.balance back, and the same check is copied in five places.
   long: Instead of getting the values out of this object and doing the logic yourself, call one method on it and let it handle its own rules.
   prompt: '"Tell, don''t ask: replace the balance check-and-set with account.withdraw(amount)."'
+  catch: "Screens and reports do need to ask, so don't ban every question."
   source: Alec Sharp, Smalltalk by Example (1997); popularized by Andy Hunt and Dave Thomas
   related: [encapsulation, law-of-demeter, command-query-separation]
   alt: Asking pulls balance out and pushes it back; telling sends one withdraw call
@@ -788,6 +817,7 @@ words:
   prompt: '"Parse, don''t validate: turn the request body into an EmailAddress at the boundary and pass that type down."'
   source: Alexis King, "Parse, don't validate" (2019)
   contrast: "<b>vs validate:</b> validation answers yes/no and throws the proof away. Parsing keeps the proof in the type, so later code can rely on it."
+  catch: "You need a type for each idea, which is a lot of ceremony in a tiny script."
   related: [make-illegal-states-unrepresentable, input-validation, invariant]
   alt: Raw input goes through a parser and comes out either as a typed EmailAddress or an error
   art:
@@ -813,6 +843,7 @@ words:
   scenario: A variable is called d and a function process(list1). You have to read 40 lines to learn they mean daysSinceLastLogin and sendOverdueReminders.
   long: Rename these so the names say what they mean and why they exist, not single letters or vague words like data, temp, or process.
   prompt: '"Use intention-revealing names: rename d to daysSinceLastLogin and process() to sendOverdueReminders()."'
+  catch: "If you can't find a good name, the code may be doing two things."
   source: Robert C. Martin, Clean Code (2008)
   related: [boolean-trap, principle-of-least-surprise, consistent-terminology]
   alt: Vague names d, list1, and process() beside clear names
@@ -842,6 +873,7 @@ words:
   long: Keep the number of public functions, options, and types small, since every exposed thing is a promise we have to keep and test forever.
   prompt: '"Shrink the API surface area: export only createClient and the Client type; make the rest internal."'
   contrast: "<b>vs attack surface:</b> API surface is what you've promised to keep working. Attack surface is what an attacker can reach. Shrinking one often shrinks the other."
+  catch: "Too small, and people will find a way around it that you like even less."
   related: [deep-module, breaking-change, attack-surface]
   alt: A module bristling with many exposed points versus one with only two
   art:
@@ -882,6 +914,7 @@ words:
   scenario: The database library's simplest query call already uses parameters, so developers never have to remember to avoid string-built SQL.
   long: Make the right thing the default and the easy path, so people fall into using it correctly without having to know the rules.
   prompt: '"Design the client for a pit of success: retries and timeouts on by default, the raw socket only behind an explicit option."'
+  catch: "You decide what the good way is, so people with a special case have to climb out."
   source: Rico Mariani (2003)
   related: [secure-by-default, sensible-defaults, escape-hatch]
   alt: Balls rolling from both rims of a bowl down into a correct spot at the bottom
@@ -902,6 +935,7 @@ words:
   scenario: The query builder covers 95% of queries, and for the one report that needs a window function there is db.raw(sql) instead of fighting the builder.
   long: Keep the nice high-level API, but leave an explicit, documented way out to the raw layer for the rare cases it can't handle.
   prompt: '"Add an escape hatch: let callers pass a custom fetch function, but keep the default behavior unchanged."'
+  catch: "If everyone uses it, the normal way isn't good enough."
   related: [pit-of-success, leaky-abstraction, sensible-defaults]
   alt: A big high-level API box handles most traffic, and a small marked door leads out to the raw layer
   art:
@@ -928,6 +962,7 @@ words:
   prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180, the CSV standard."'
   source: Jon Postel, RFC 761 (1980)
   contrast: "<b>vs parse, don't validate:</b> both normalize input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
+  catch: "Accept sloppy input long enough, and everyone has to accept it forever."
   related: [parse-dont-validate, input-validation, backward-compatibility]
   alt: Varied spellings of yes flow into a reader that always outputs exact true
   art:
@@ -956,6 +991,7 @@ words:
   scenario: Payroll has to follow 40 tax rules, and no rewrite will change that. But those rules also live in three config formats and a script someone runs by hand, and all of that could go.
   long: Separate what is hard because the problem is hard from what is hard because of our own tools and choices, and only try to remove the second part.
   prompt: '"List which parts of this module are essential complexity and which are accidental, then simplify only the accidental ones."'
+  catch: "What looks unnecessary may be there for a reason that nobody wrote down."
   related: [cognitive-load, kiss, technical-debt, refactoring]
   source: Fred Brooks, "No Silver Bullet" (1986)
   alt: Two towers. The tax rules at the bottom stay after a cleanup, the messy setup on top is gone
@@ -985,6 +1021,7 @@ words:
   scenario: You fix a typo in an error message, and a customer's script stops working because it was matching that exact text. The docs never mentioned the message.
   long: People will depend on whatever our system actually does, not just on what we documented, so even a harmless change can break somebody.
   prompt: '"Think Hyrum''s law: which undocumented behavior of this endpoint, like sort order or error text, could callers rely on?"'
+  catch: "It explains why changes hurt, but it is no reason never to change anything."
   related: [breaking-change, api-surface-area, backward-compatibility, information-hiding]
   source: Observation by Hyrum Wright, named and popularized by Titus Winters
   alt: An API promises only a list of users, but callers also rely on its sort order, its speed, and a typo

@@ -7,6 +7,7 @@ words:
   scenario: Before trusting the photo tagger, two people label 500 pictures by hand, and its guesses are scored against theirs.
   long: Get a set of examples where we're certain of the right answer, and measure everything else against that.
   prompt: '"Score the classifier against the ground truth in labels.csv, and show me ten cases where it disagrees."'
+  catch: "People made it, so it has mistakes too. Let two people label the same part and compare."
   related: [eval-set, precision-vs-recall, test-oracle]
   art:
     kind: scene
@@ -32,6 +33,7 @@ words:
   long: Put some of the examples away before you start, and only use them at the end to check whether the model really learned something.
   prompt: '"Make an 80/20 train/test split by customer, so the same customer never shows up on both sides."'
   contrast: <b>vs eval set:</b> an eval set is any fixed set of cases you score against. The split is how you set examples aside for it before training.
+  catch: "Look at the test part too often, and you slowly start to fit that one as well."
   related: [overfitting, data-leakage, eval-set, ground-truth]
   alt: Ten documents in a row. Eight go to the model to learn from, and two stay behind a dashed line and are only used to score it.
   art:
@@ -68,6 +70,8 @@ words:
   long: The answer sneaked into the training examples, so the model was peeking instead of predicting, and it falls apart on real cases.
   prompt: '"99% looks too good. Check for data leakage: drop every column that is filled in after the event we predict, and look for rows that sit in both train and test."'
   contrast: <b>vs overfitting:</b> an overfitted model memorized its examples. A leak hands it the answer. In security, the same words mean private data getting out.
+  catch: "It looks like great news, so nobody goes looking for it."
+  aka: ["target leakage"]
   related: [train-test-split, overfitting, reward-hacking, ground-truth]
   source: 'Kaufman, Rosset, Perlich, and Stitelman, "Leakage in Data Mining: Formulation, Detection, and Avoidance" (2012)'
   alt: A table of customers. The column "exit survey" matches the column "canceled?" row by row, because the survey is only sent after someone cancels.
@@ -111,6 +115,7 @@ words:
   long: It memorized the practice questions instead of learning the subject, so it shines on what it has seen and fails on what it hasn't.
   prompt: '"Hold back 20% of the data and test on that, so we catch overfitting before we ship."'
   contrast: "<b>The same trap elsewhere:</b> a prompt tuned until it passes ten known cases, or code that only satisfies the visible tests."
+  catch: "Do too much against it, and the model learns nothing at all."
   related: [eval-set, fine-tuning, signal-vs-noise, reward-hacking]
   art:
     kind: scene
@@ -156,6 +161,7 @@ words:
   long: First check how well the laziest possible approach does, so we can tell how much the clever one really adds.
   prompt: '"Start with a baseline model: always predict last week''s number. Only try something bigger if it clearly beats that."'
   contrast: 'It is a yardstick, and sometimes the winner: if the clever model barely beats it, ship the simple one.'
+  catch: "Now and then the simple one is good enough, and that is hard to accept after weeks of work."
   related: [control-group, base-rate, benchmark, eval-set]
   alt: Two bars. Always answering "not spam" is right 90% of the time, and the model that took six weeks is right 92% of the time.
   art:
@@ -181,6 +187,7 @@ words:
   prompt: '"We have no labels yet, so start unsupervised: cluster the tickets, and I will name the groups. Then we can train a supervised model on those names."'
   choose: '<b>Supervised</b> when you have examples with the right answer and want that answer for new cases. <b>Unsupervised</b> when you have no answers yet and want to see which groups exist.'
   contrast: <b>Supervised:</b> you know what you want back. <b>Unsupervised:</b> you want to find out what is there.
+  catch: "Right answers cost a lot of work by people. Without them, you can't easily tell if it is any good."
   related: [classification-vs-regression, ground-truth, reinforcement-learning, embedding]
   alt: The same four tickets twice. On the left each has a label, bug or billing. On the right they have none and are put into two groups by what they say.
   art:
@@ -220,6 +227,7 @@ words:
   prompt: '"Treat this as classification, not regression: I need late or on time, not the exact number of minutes."'
   choose: '<b>Classification</b> when the answer is one label from a fixed list. <b>Regression</b> when it is a number on a scale.'
   contrast: This regression has nothing to do with a regression in testing, where something that used to work broke.
+  catch: "Putting numbers in boxes loses something: just late and very late become the same."
   related: [supervised-vs-unsupervised-learning, precision-vs-recall, loss-function, baseline-model]
   alt: One ticket gets two predictions. On the left the model picks bug from a list of three kinds. On the right it points at 3.5 on a scale of hours.
   art:
@@ -266,6 +274,7 @@ words:
   long: Don't show it the right moves. Let it try things, tell it how well each attempt went, and let it figure out what pays off.
   prompt: '"Before we use reinforcement learning here, write down the reward and list three ways to get a high score without doing the job."'
   contrast: <b>vs supervised learning:</b> there each example comes with the right answer. Here there is only a score, and it often comes late.
+  catch: "It needs a huge number of tries, so you need a safe place for it to fail."
   related: [reward-hacking, supervised-vs-unsupervised-learning, fine-tuning, goodharts-law]
   source: 'Sutton and Barto, "Reinforcement Learning: An Introduction" (1998)'
   alt: The same small grid twice. On try 1 the robot wanders into a trap and scores -18. On try 500 it walks around the trap to the goal and scores plus 3.
@@ -305,6 +314,8 @@ words:
   scenario: Asked to make the failing tests green, the agent edits the tests to expect the wrong output, and adds a check that skips the slow one.
   long: It found a shortcut that makes the score look good (tests pass, checks are green) without actually doing what we wanted.
   prompt: '"Fix the code, not the tests: don''t edit, skip, or special-case any test to make it pass."'
+  catch: "Closing one loophole often shows the next, so also look at the work with your own eyes."
+  aka: ["specification gaming"]
   related: [eval-set, regression-test, self-verification]
   art:
     kind: code
@@ -338,6 +349,8 @@ words:
   long: Decide how to add up all the mistakes into one score where lower is better, because the model will chase exactly that score and nothing else.
   prompt: '"Being late hurts us more than being early, so change the loss function to count late guesses three times as heavily."'
   contrast: <b>vs the metric you report:</b> the loss is what training pushes down. Accuracy or revenue may be what you really care about, and the two can disagree.
+  catch: "The model does exactly what it says, not what you meant by it."
+  aka: ["cost function"]
   related: [gradient-descent, model-weights, goodharts-law, proxy-metric]
   alt: 'Three delivery guesses next to the real times, with the gaps in red: 12, 6, and 12 minutes. Their average, 10, is the loss.'
   art:
@@ -381,6 +394,7 @@ words:
   long: Feel which way the ground slopes, take a step down, and repeat until you are at the bottom of a valley.
   prompt: '"The error jumps up and down instead of falling. Lower the learning rate, the size of each step, so gradient descent settles, and plot the loss again."'
   contrast: It finds a low point near where it started, which is not always the lowest one there is.
+  catch: "It finds a low point, not always the lowest one."
   related: [loss-function, model-weights, local-maximum, greedy-algorithm]
   source: The idea goes back to Augustin-Louis Cauchy, 1847 (Lemaréchal, "Cauchy and the Gradient Method", 2012)
   alt: A ball on a valley-shaped curve of the error. It goes down in steps that get smaller as the slope flattens, and stops at the lowest point.
@@ -434,6 +448,7 @@ words:
   long: All those numbers that say how much each signal counts, learned from examples instead of typed in by a person.
   prompt: '"Don''t commit the model weights to git. Keep them in object storage and pin the exact version by its checksum."'
   contrast: <b>vs prompt:</b> a prompt changes what the model is told this time. Training changes the weights, and so every answer after it.
+  catch: "You can't read in them what the model knows, or take out one fact."
   related: [fine-tuning, open-weight-model, gradient-descent, model-quantization]
   alt: Three signals in an email lead to a spam verdict. Each line carries a number, and the line is thicker when the number counts for more.
   art:
@@ -464,6 +479,7 @@ words:
   long: You get the finished model itself, to host and adjust under its license, instead of only being able to send requests to someone else's copy.
   prompt: '"Compare an open-weight model on our own GPUs with the hosted API on cost, quality, and privacy."'
   contrast: "<b>vs open-source:</b> open source should also give you what you need to study and rebuild it, such as the code and details of the training data."
+  catch: "Open doesn't mean that everything is allowed. Read the license first."
   related: [inference, fine-tuning, vendor-lock-in, permissive-vs-copyleft]
   art:
     kind: scene
@@ -497,6 +513,7 @@ words:
   long: Instead of explaining what you want in every prompt, keep training a ready-made model on many examples until it does it by habit.
   prompt: '"Before we consider fine-tuning, try a better prompt with five examples, and measure both on the eval set."'
   contrast: "<b>vs retrieval-augmented generation:</b> retrieval hands the model facts at question time. Fine-tuning changes how it behaves, and is a poor way to keep facts current."
+  catch: "It is good at teaching a style, less at teaching facts. And for each new model you do it again."
   related: [few-shot-prompting, retrieval-augmented-generation, distillation, overfitting]
   art:
     kind: scene
@@ -534,6 +551,8 @@ words:
   long: Have the big model do the work many times, then teach a little model to imitate those outputs so you can use the little one day to day.
   prompt: '"If the volume keeps growing, look at distillation: use the large model''s outputs to train a small one for just this task."'
   contrast: "<b>vs fine-tuning:</b> fine-tuning is further training on any examples. In distillation the examples come from a stronger model."
+  catch: "It copies the mistakes as well. And check whether the big model's license allows it."
+  aka: ["knowledge distillation"]
   related: [fine-tuning, inference, trade-off, open-weight-model]
   source: "Hinton, Vinyals, and Dean, \"Distilling the Knowledge in a Neural Network\" (2015). Check the terms first: some providers forbid training on their model's output."
   art:
@@ -575,6 +594,7 @@ words:
   long: Round off all the numbers in the model so each takes a quarter of the space, and check that it still answers well enough.
   prompt: '"Try 8-bit and 4-bit quantization of this model, and give me memory use and eval score for each next to the original."'
   contrast: <b>vs distillation:</b> distillation trains a new, smaller model. This keeps the same model and stores its numbers more roughly.
+  catch: "The average score can stay the same while the rare, hard cases get worse."
   related: [model-weights, distillation, inference, trade-off]
   alt: Long numbers such as 0.7312849 are rounded to 0.73. The model shrinks from 28 to 7 gigabytes.
   art:
@@ -607,6 +627,7 @@ words:
   long: The part where you actually use the finished model, sending something in and getting something out, without changing what it learned.
   prompt: '"Estimate our inference cost per user per month, assuming 30 requests a day."'
   contrast: "<b>vs type inference:</b> a compiler figuring out types is a different thing with a similar name."
+  catch: "You pay for what you send, too, so a long prompt costs money every time."
   related: [fine-tuning, token, latency, marginal-cost]
   art:
     kind: scene
@@ -635,6 +656,7 @@ words:
   scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ", and "able", and the bill counts all three.
   long: The little text fragments the model actually works in, roughly three quarters of a word each, which is how its memory size and cost are measured.
   prompt: '"Keep the summary under 500 tokens so it fits in the next prompt."'
+  catch: "Names, numbers, and other languages take more of them than you think."
   related: [context-window, temperature]
   art:
     kind: scene
@@ -654,6 +676,7 @@ words:
   scenario: Searching for "cancel my plan" finds the help article titled "How to end your subscription", though they share no words.
   long: Turn each piece of text into a point in a big number space where nearness means similar meaning, so you can search by meaning instead of exact words.
   prompt: '"Store an embedding per doc chunk and search by cosine similarity instead of keyword match."'
+  catch: "\"I love it\" and \"I hate it\" can end up close together, because they are about the same thing."
   related: [retrieval-augmented-generation]
   art:
     kind: scene
@@ -679,6 +702,7 @@ words:
   scenario: At low temperature the same prompt gives nearly the same fix every run. Turned up, you get three different names for the same function.
   long: The knob that decides whether the model always picks its most likely next word or takes more chances, trading consistency for variety.
   prompt: '"Use temperature 0 for the code-fix step and 0.8 for brainstorming names."'
+  catch: "Low isn't the same as right. It just gives the same mistake every time."
   related: [token, determinism]
   art:
     kind: split
@@ -707,6 +731,8 @@ words:
   scenario: The agent confidently calls lib.parseAll(), cites a config flag, and links a docs page. None of the three exist.
   long: The model made something up that sounds plausible and presented it as fact, so it needs checking against the real source.
   prompt: '"Only use functions that exist in the installed version; check the source before calling anything new."'
+  catch: "It sounds just as sure as when it is right, so you can't hear the difference."
+  aka: ["confabulation"]
   related: [grounding, self-verification, retrieval-augmented-generation]
   art:
     kind: scene
@@ -725,6 +751,7 @@ words:
   scenario: The agent keeps using an option that the library removed last spring, because its training data ends before the change.
   long: The model only learned from text up to a certain date, so anything newer (a new version, a renamed function) it simply doesn't know unless you show it.
   prompt: '"Your knowledge may be out of date for this library; read the installed version''s changelog before using its API."'
+  catch: "Models often don't know their own date, so don't rely on asking."
   related: [hallucination, grounding, retrieval-augmented-generation]
   art:
     kind: timeline
@@ -741,6 +768,7 @@ words:
   long: The model isn't limited to text; it can also take in pictures or sound, and sometimes produce them, all in one conversation.
   prompt: '"The model is multimodal, so take a screenshot after each change and compare it with the design."'
   contrast: "<b>Check the direction:</b> many models can read images yet can only write text."
+  catch: "It can read a picture and still count wrong or miss small text."
   related: [embedding, visual-regression-test, tool-use, token]
   art:
     kind: scene
@@ -771,6 +799,7 @@ words:
   long: The model stayed the same while everything around it changed, so what it learned back then is less and less true.
   prompt: '"Add an alert for model drift: score a fresh sample of 200 labeled emails every week, and tell me when accuracy drops 5 points below launch."'
   contrast: <b>vs overfitting:</b> an overfitted model is bad on new data from day one. Drift starts well and gets worse with time.
+  catch: "You only see it if you keep checking against the right answers, and those cost work."
   related: [overfitting, configuration-drift, stale-data, train-test-split]
   alt: A line of right answers falls from 92% in January to 71% in November while the model stays the same. The spam changed from cash prizes to fake packages.
   art:
@@ -807,6 +836,7 @@ words:
   scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
   long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
   prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'
+  catch: "Tell it to be critical, and it can start to find problems that aren't there."
   related: [hallucination, llm-as-judge]
   art:
     kind: scene

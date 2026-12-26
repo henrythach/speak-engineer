@@ -8,6 +8,8 @@ words:
   long: Draw each step as a box and each decision as a diamond, and connect them with arrows so we can follow every possible route from start to finish.
   prompt: '"Turn this checkout function into a flowchart, with every branch, and point out any path that never reaches an end."'
   contrast: "<b>vs sequence diagram:</b> that one shows who sends what to whom. This shows steps and choices."
+  catch: "With more than about twenty boxes, nobody can follow it, so split it up."
+  aka: ["flow diagram"]
   related: [decision-tree, swimlane-diagram, user-flow, cyclomatic-complexity]
   source: Grew out of the "flow process chart" that Frank and Lillian Gilbreth presented in 1921
   alt: Start, charge card, then a diamond asking if it is paid. Yes leads to done, no leads to asking for a new card and back
@@ -39,6 +41,8 @@ words:
   long: Draw the steps in order, but give every team its own row, so we can see who does what and where one team waits for another.
   prompt: '"Turn this support process into a swimlane diagram, one lane per team, and count the handoffs."'
   contrast: "<b>vs flowchart:</b> a plain flowchart shows the steps, but not who does them."
+  catch: "It shows who does what, but not how long everything waits in between."
+  aka: ["cross-functional flowchart"]
   related: [flowchart, raci, value-stream-map, handoff-note]
   source: The name comes from Geary Rummler and Alan Brache, Improving Performance (1990)
   alt: Three rows for customer, support, and engineer, with a bug report crossing from row to row
@@ -76,6 +80,7 @@ words:
   scenario: Three people disagree about whether the server checks the password before or after it loads the profile. You draw a column for the browser, the server, and the database, add the messages from top to bottom, and the argument is over.
   long: Draw each part of the system as a vertical line and show every message between them as an arrow, in the order they happen from top to bottom.
   prompt: '"Draw a sequence diagram of the login flow, including what happens when the token has expired."'
+  catch: "It is good at one story. With every exception in it, you can't read it anymore."
   related: [distributed-tracing, user-flow, design-doc, round-trip-time]
   source: Part of UML, the Unified Modeling Language
   alt: Browser, server, and database as three columns, with four messages between them from top to bottom
@@ -105,6 +110,8 @@ words:
   long: Draw a bubble for each status this thing can have, and an arrow for each event that changes it, so any change without an arrow is a bug.
   prompt: '"Draw a state diagram of the upload component, with the event on every arrow, and list states you can''t get out of."'
   contrast: "<b>vs state machine:</b> the state machine is the model or the code. This is the drawing of it. <b>vs flowchart:</b> bubbles are situations, not steps."
+  catch: "With two things that change at the same time, the number of states explodes."
+  aka: ["state machine diagram"]
   related: [state-machine, flowchart, make-illegal-states-unrepresentable, sequence-diagram]
   source: The version in UML (Unified Modeling Language) builds on David Harel's statecharts (1987)
   alt: Stopped, playing, and paused as bubbles, with arrows named after the buttons play, pause, and stop
@@ -136,6 +143,8 @@ words:
   long: Show where the data enters, which parts change it, where we store it, and who gets it in the end, and write on each arrow what is being passed along.
   prompt: '"Draw a data flow diagram for sign-up, label every arrow with the data it carries, and mark where personal data leaves our system."'
   contrast: "<b>vs flowchart:</b> a flowchart follows steps and decisions. This follows the data."
+  catch: "It doesn't show what comes first, and people always read it that way."
+  aka: ["DFD"]
   related: [threat-model, data-lineage, data-inventory, flowchart]
   source: Larry Constantine proposed it in the 1970s; Tom DeMarco, Edward Yourdon, Chris Gane, and Trish Sarson made it popular
   alt: A customer sends an order to a process, which saves it in a store; a second process reads the address and passes it to the carrier
@@ -172,6 +181,8 @@ words:
   long: Draw a box for each kind of thing we store, connect the ones that belong together, and mark on each line whether it is one or many.
   prompt: '"Draw an entity relationship diagram of our database from the migrations, with primary keys, foreign keys, and one-to-many marks."'
   contrast: "<b>vs class diagram:</b> a class diagram shows code, including methods. This shows stored data."
+  catch: "A picture of a hundred tables is only wall decoration. Draw the ten you talk about."
+  aka: ["ER diagram"]
   related: [foreign-key, normalization, class-diagram, referential-integrity]
   source: Peter Chen introduced the entity-relationship model in 1976. The fork mark for "many" is called crow's foot notation.
   alt: Customer, order, and order item tables joined by lines, with a double bar at the "one" end and a crow's foot at the "many" end
@@ -210,6 +221,7 @@ words:
   long: Draw a box for each type in the code with its fields and methods, and lines that show which ones build on or use which others.
   prompt: '"Generate a class diagram of the notifications module. Leave out private methods, and show inheritance and references."'
   contrast: "<b>vs entity relationship diagram:</b> that one shows stored data. This shows code, including what each class can do."
+  catch: "Drawn by hand it is out of date in a week, so let a tool make it."
   related: [entity-relationship-diagram, composition-over-inheritance, c4-model, coupling]
   source: Part of UML, the Unified Modeling Language
   alt: A User linked to many Messages; Email and Text both point at Message with a hollow triangle
@@ -251,6 +263,7 @@ words:
   scenario: You want to move billing to its own package, but the build breaks every time. Drawing which module imports which shows that billing and users import each other.
   long: Make a map of what needs what, so we can see what breaks if we change this part and which ones are tangled together.
   prompt: '"Build a dependency graph of our packages, flag any cycles, and tell me what is affected if I change the date helpers."'
+  catch: "Things that are only looked up while the program runs aren't in it."
   related: [graph, transitive-dependency, topological-sort, coupling]
   source: In some fields the arrows point the other way, so say what an arrow means
   alt: Five packages joined by arrows; billing and users point at each other in red
@@ -281,6 +294,7 @@ words:
   long: Don't put everything in one picture. Draw the system and its users first, then the apps and databases inside it, then the parts of one app, and go down to the code only if it helps.
   prompt: '"Document this repo with the C4 model. Do the context and container diagrams, and skip the code level."'
   contrast: "A <b>container</b> here is an app or a database that runs, which is broader than the packaged kind you deploy."
+  catch: "Its \"container\" isn't a Docker container, and that causes confusion every time."
   related: [design-doc, diagrams-as-code, service-boundary, progressive-disclosure]
   source: Simon Brown. It grew out of his architecture workshops, and the name dates from about 2011.
   alt: Four panels, each a closer look inside the blue box of the one before, named context, containers, components, and code
@@ -329,6 +343,7 @@ words:
   scenario: The architecture picture is two years out of date, and the person who drew it has left with the original file. Now the picture is a few lines in the repo, and the PR that adds the email service updates it too.
   long: Describe the picture in a text file in the repo and let a tool draw it, so we can change it in a pull request like anything else.
   prompt: '"Use diagrams as code for this: keep the text in the docs folder, and update it in the same PR whenever a service is added."'
+  catch: "The tool decides where the boxes go, and that isn't always where you want them."
   related: [c4-model, sequence-diagram, infrastructure-as-code, design-doc]
   alt: Three lines of text on the left, one of them new, and the picture they draw on the right, with the new part in blue
   art:
@@ -361,6 +376,7 @@ words:
   long: Put the topic in the center, write down everything it makes us think of around it, and hang the details on the idea they belong to.
   prompt: '"Turn these messy notes on offline mode into a mind map: one center, four to six main branches, short labels only."'
   contrast: "<b>vs decision tree:</b> a mind map collects ideas. A decision tree leads you to one choice."
+  catch: "It is clear to whoever made it, and much less to someone who wasn't there."
   related: [decision-tree, brainwriting, chunking, information-architecture]
   source: Made popular by Tony Buzan from the 1970s on. Drawing ideas as branches is much older.
   alt: Offline mode in the center, with branches for storage, conflicts, screens, and testing, each with two smaller ideas
@@ -391,6 +407,7 @@ words:
   long: Write down the first thing to check, what to ask next for each answer, and what to do at the end of every path.
   prompt: '"Turn our incident guide into a decision tree: yes or no questions only, and one clear action at the end of each path."'
   contrast: "<b>vs flowchart:</b> a flowchart can loop back. A decision tree only splits, and each path ends."
+  catch: "It asks one thing at a time, while real cases often have three things going on."
   related: [flowchart, runbook, expected-value, decision-matrix]
   source: Also the name of a machine learning model that learns its questions from data
   alt: Are users affected? No leads to fix it tomorrow. Yes leads to a second question, which ends in roll back or call for help
@@ -423,6 +440,8 @@ words:
   long: Write the problem at one end, group everything that might cause it into a few kinds, and collect ideas for each kind before you pick one to look into.
   prompt: '"Make a fishbone diagram for the slow checkout: group possible causes by code, data, servers, and people, and say how to check each one."'
   contrast: "<b>vs five whys:</b> five whys digs down one chain of causes. This spreads out many possible ones."
+  catch: "It collects ideas, not proof. You still have to check which one it is."
+  aka: ["Ishikawa diagram", "cause-and-effect diagram"]
   related: [five-whys, root-cause, blameless-postmortem, brainwriting]
   source: Also called an Ishikawa diagram or cause-and-effect diagram, after Kaoru Ishikawa, who made it popular in the 1960s
   alt: A fish skeleton with "slow checkout" in the head and possible causes on the ribs, grouped under code, data, servers, and people
@@ -457,6 +476,7 @@ words:
   long: Show what is only in the first group, what is only in the second, and what is in both, as two circles that partly cover each other.
   prompt: '"Compare the old and new API as a Venn diagram: only in the old one, only in the new one, and in both."'
   contrast: "In the strict sense every possible overlap is drawn, even an empty one. A drawing that leaves empty overlaps out is an Euler diagram."
+  catch: "With more than three circles, hardly anyone can read it."
   story:
     kind: fact
     text: 'John Venn also built a cricket machine. In the early 1900s he made a bowling machine that throws the ball with an arm powered by elastic rope. In 1909 it bowled out players from the visiting Australian team. Cambridge engineers rebuilt it in 2024.'
@@ -485,12 +505,14 @@ words:
       - {p: text, x: 170, y: 90, label: both, tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: two-by-two
-  term: two-by-two
+  term: 2x2 matrix
   def: A square split into four boxes by two questions, so that every item lands in one box and similar ones end up together.
   scenario: Twenty ideas compete for one sprint. You draw one line for how much each idea helps and another for how much work it takes, and place every idea on it. Four of them are cheap and useful.
   long: Pick the two things that matter most, make one the up-and-down line and the other the side-to-side line, and see which corner each option falls in.
-  prompt: '"Put our backlog ideas in a two-by-two of user value against effort, and list the ones that are high value and low effort."'
+  prompt: '"Put our backlog ideas in a 2x2 matrix of user value against effort, and list the ones that are high value and low effort."'
   contrast: "<b>vs decision matrix:</b> a decision matrix scores options on many points and adds them up. This uses only two, so you can see it."
+  catch: "Everything lands in the good corner if people place their own ideas."
+  aka: ["two-by-two"]
   related: [eisenhower-matrix, stakeholder-map, decision-matrix, rice-scoring]
   source: Also written 2x2, and called a 2x2 matrix
   alt: Ideas placed by how much they help and how much work they take; the corner with much help and little work is blue
@@ -528,6 +550,7 @@ words:
   long: Put the weeks along the top and the tasks down the side, and draw a bar from the start to the end of each task, so we can see what happens at the same time.
   prompt: '"Turn this project plan into a Gantt chart by week, show which task waits for which, and mark the launch date."'
   contrast: "<b>vs roadmap:</b> a roadmap shows goals and direction. This shows tasks with dates."
+  catch: "It looks very certain, so people forget that every bar is a guess."
   related: [critical-path, product-roadmap, burndown-chart]
   source: Named after Henry Gantt, who used it around 1910 to 1915. Karol Adamiecki had made a similar chart in 1896, but published it only in Polish and Russian.
   alt: Rows for design, build, docs, test, and launch, with bars across eight weeks and a line at today
@@ -573,6 +596,7 @@ words:
   long: Follow one piece of work from start to finish, note how long each step takes and how long it sits between steps, and see where most of the time goes.
   prompt: '"From the pull request history, draw a value stream map from first commit to production, with work time and waiting time for each step."'
   contrast: "<b>vs flowchart:</b> a flowchart shows steps and choices. This adds how long everything takes, waiting included."
+  catch: "It shows how it went on that day. Do it with the people who do the work, or it shows how it should go."
   related: [lead-time-vs-cycle-time, theory-of-constraints, swimlane-diagram, bottleneck]
   source: Comes from lean manufacturing; made popular by Mike Rother and John Shook, Learning to See (1998)
   alt: Write code, review, and deploy with two waits between them; below, a line that is high while waiting and low while working
@@ -613,6 +637,7 @@ words:
   long: Show the total as one thick stream that splits into smaller ones, each as wide as its share, so the biggest parts stand out.
   prompt: '"Draw last month''s cloud bill as a Sankey diagram: from total, to service, to in use or idle."'
   contrast: "<b>vs conversion funnel:</b> a funnel follows one path and counts who is left. This shows every path the amount takes."
+  catch: "It is hard to compare two bands that look nearly the same, so write the numbers next to them."
   related: [conversion-funnel, flame-graph, value-stream-map, data-flow-diagram]
   source: Named after Matthew Sankey, who drew the energy of a steam engine this way in 1898. Charles Minard used the idea earlier.
   alt: A cloud bill of $100 splits into servers $50, storage $30, and network $20; servers split into $30 in use and $20 idle

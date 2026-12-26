@@ -8,6 +8,7 @@ words:
   long: Count only the money that comes in again every month by itself, not the one-time setup fees.
   prompt: '"Add MRR to the dashboard. Leave out one-time fees, and count a yearly plan as one twelfth of its price each month."'
   contrast: "<b>vs run rate:</b> a run rate stretches one recent period over a year, whatever was in it. ARR counts only subscriptions and contracts that really repeat."
+  catch: "It is a promise, not money in the bank. People can cancel next month."
   related: [churn, net-revenue-retention, run-rate]
   art:
     kind: split
@@ -38,6 +39,8 @@ words:
   long: Look at how many people leave each month, because winning new ones doesn't help if they walk right back out the door.
   prompt: '"Show monthly churn by sign-up month and by plan, and list what people did in the two weeks before they canceled."'
   contrast: "<b>Customer churn vs revenue churn:</b> the first counts people and the second counts money. Losing one huge customer barely shows in the first and hurts in the second."
+  details: ["<b>What you count:</b> customers or money, because losing one big one can matter more than ten small ones."]
+  catch: "It tells you that people left, not why, and by then it is too late to ask."
   related: [net-revenue-retention, cohort-analysis, lifetime-value, switching-cost]
   alt: A store with customers inside. 100 people walk in on the left and 95 walk out on the right, so the store gains only 5.
   art:
@@ -70,6 +73,8 @@ words:
   long: Take only the customers we already had a year ago and see whether they pay us more or less in total today.
   prompt: '"Calculate net revenue retention for customers who were active twelve months ago. Leave out anyone who joined since."'
   contrast: "<b>vs gross revenue retention:</b> gross leaves out the upgrades, so it can never pass 100%. It shows how leaky things are before growth hides it."
+  catch: "A few big customers who buy more can hide that many small ones leave."
+  aka: ["net dollar retention"]
   related: [churn, recurring-revenue, cohort-analysis]
   art:
     kind: scene
@@ -97,6 +102,7 @@ words:
   long: Add up all we spent to win new customers, including salaries, and divide it by how many we actually won.
   prompt: '"Calculate customer acquisition cost per channel, with sales salaries included, and flag any channel that costs more than it brings in."'
   contrast: "<b>vs cost per lead:</b> a lead is somebody who showed interest. This counts only the ones who became paying customers."
+  catch: "Customers who came by themselves pull the average down, so look at the paid ones separately."
   related: [lifetime-value, unit-economics, conversion-funnel]
   art:
     kind: scene
@@ -121,6 +127,8 @@ words:
   long: Judge a customer by what they bring in over all the years they stay, not by their first payment.
   prompt: '"Estimate lifetime value per plan from gross margin and churn, state your assumptions, and compare it with what each customer costs to win."'
   contrast: "<b>vs customer acquisition cost:</b> that is what you pay to win them, and this is what they bring back. A common rule of thumb is that this should be at least three times higher."
+  catch: "For a young company it is mostly a guess about years that haven't happened yet."
+  aka: ["customer lifetime value", "CLV"]
   related: [customer-acquisition-cost, churn, gross-margin, unit-economics]
   art:
     kind: chart
@@ -140,6 +148,7 @@ words:
   long: Figure out whether one single order makes money before we try to get a thousand times more of them.
   prompt: '"Model the unit economics of one AI request: price, tokens, hosting, and support. Where do we break even?"'
   contrast: "<b>vs economies of scale:</b> growth can lower the cost of each unit, and that can rescue a loss. Check that it really does before counting on it."
+  catch: "It leaves out the salaries and the office, so good numbers here don't mean a profit."
   related: [gross-margin, marginal-cost, customer-acquisition-cost, economies-of-scale]
   art:
     kind: split
@@ -171,6 +180,7 @@ words:
   long: Of every $100 we take in, how much is left after paying what it costs to make and deliver the thing?
   prompt: '"How does this AI feature change our gross margin? Include model calls and hosting per customer, but not our salaries."'
   contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent, and taxes. A product can have a great gross margin in a company that loses money."
+  catch: "Companies choose what they count as direct cost, so compare with care."
   related: [unit-economics, top-line-vs-bottom-line, marginal-cost]
   art:
     kind: scene
@@ -192,6 +202,7 @@ words:
   long: Say whether this brings in more sales or leaves us with more profit, because those aren't the same thing.
   prompt: '"For each project on this list, say whether it helps the top line, the bottom line, or neither, and give your reason in one sentence."'
   contrast: "<b>Top line:</b> grows when you sell more or charge more. <b>Bottom line:</b> also grows when you spend less, for example by halving the cloud bill."
+  catch: "\"The bottom line\" also just means \"the main point\", so make clear that you mean money."
   related: [gross-margin, cash-flow-vs-profit, vanity-metric]
   art:
     kind: scene
@@ -223,6 +234,7 @@ words:
   prompt: '"Compare owning the GPUs with renting them. Split each option into capex and opex per year, over three years."'
   choose: '<b>Capex</b> when you will use it for years and can pay up front. <b>Opex</b> when you want to start small, or be able to stop.'
   contrast: "<b>Capex:</b> its cost is spread over the years you use it, and it usually needs approval up front. <b>Opex:</b> counts in full right away, and is easier to stop."
+  catch: "Which one it is changes the taxes and the budget, so ask finance before you decide."
   related: [depreciation, total-cost-of-ownership, build-vs-buy]
   art:
     kind: split
@@ -256,6 +268,7 @@ words:
   long: Count a third of the price in each year we use it, rather than the whole price at once.
   prompt: '"Add depreciation to the cost comparison: spread the server price over four years, and show the yearly figure next to the cloud bill."'
   contrast: "<b>vs amortization:</b> the same idea for things you can't touch, such as a patent or, in some cases, software you built."
+  catch: "The money is gone on the first day, whatever the books say."
   related: [capex-vs-opex, cash-flow-vs-profit, amortized-cost]
   art:
     kind: scene
@@ -283,6 +296,7 @@ words:
   long: We'll make money on this, but it arrives in three months and the bills come first, so check that we can wait.
   prompt: '"This deal is profitable, but is the cash flow safe? Show the bank balance week by week if they pay after 90 days."'
   contrast: "<b>Profit:</b> tells you whether the work is worth doing. <b>Cash flow:</b> tells you whether you'll still be here to finish it."
+  catch: "A fast-growing company can go broke while it makes a profit."
   related: [runway, depreciation, top-line-vs-bottom-line]
   art:
     kind: scene
@@ -306,6 +320,7 @@ words:
   long: At the rate we're spending, the money lasts six more months, so what we build now has to pay off before then.
   prompt: '"We have nine months of runway. Which two of these projects could bring in money before it ends, and what should we drop?"'
   contrast: "<b>vs burn rate:</b> burn rate is how much you lose each month. Divide the cash by it and you get the runway."
+  catch: "Finding new money can take half a year, so the last six months don't really count."
   related: [cash-flow-vs-profit, cost-of-delay, run-rate]
   art:
     kind: scene
@@ -344,6 +359,7 @@ words:
   long: That yearly number is just one month times twelve, so check whether that month was a normal one.
   prompt: '"This slide quotes a run rate. Which month is it based on, and what does it look like using the last six months instead?"'
   contrast: "<b>vs forecast:</b> a forecast takes in seasons, deals, and trends. A run rate only multiplies."
+  catch: "A good December makes the whole year look good. Watch out for seasons."
   related: [recurring-revenue, budget-vs-forecast, sample-size]
   art:
     kind: scene
@@ -364,6 +380,7 @@ words:
   long: The deal is signed for the full amount, but we can only count each month's share once we've provided that month.
   prompt: '"The sales and finance dashboards disagree. Label one as bookings and the other as revenue, and show how one turns into the other."'
   contrast: "<b>Bookings:</b> a promise, counted on signing. <b>Revenue:</b> earned over time as you deliver. <b>Cash</b> is a third thing: when the money actually lands."
+  catch: "Signed isn't paid, and paid isn't earned."
   related: [recurring-revenue, cash-flow-vs-profit, ubiquitous-language]
   art:
     kind: scene
@@ -392,6 +409,7 @@ words:
   long: Tell me what we said we'd spend and, separately, what you now think we'll actually spend.
   prompt: '"Show the cloud spend against budget, then forecast the rest of the year from the last three months, and explain the gap."'
   contrast: "<b>Budget:</b> set once and used as the yardstick. <b>Forecast:</b> updated as you learn more. Changing the budget to match the forecast hides the problem."
+  catch: "If you may not go over it but lose what is left, people spend it in December."
   related: [run-rate, leading-vs-lagging-indicator, planning-fallacy]
   art:
     kind: scene
@@ -415,6 +433,8 @@ words:
   long: Use what an engineer costs us in total, not just what's on their paycheck.
   prompt: '"Redo this build-or-buy estimate with a fully loaded cost per engineer. Use a placeholder rate I can change."'
   contrast: "<b>vs total cost of ownership:</b> the same thinking applied to a thing you buy instead of a person you employ."
+  catch: "Most people don't know this number, so say what is in it."
+  aka: ["fully burdened cost"]
   related: [total-cost-of-ownership, build-vs-buy, opportunity-cost]
   art:
     kind: scene
@@ -439,6 +459,7 @@ words:
   long: Add up what it costs to run and maintain for three years, not just what we pay to get it.
   prompt: '"Compare self-hosting with the paid service on total cost of ownership over three years, engineer hours included."'
   contrast: "<b>vs switching cost:</b> that is what it takes to leave. This is what it takes to stay."
+  catch: "Your own hours are the part that gets forgotten, and often the largest."
   related: [build-vs-buy, capex-vs-opex, fully-loaded-cost, switching-cost]
   art:
     kind: scene
@@ -468,6 +489,8 @@ words:
   long: Count how many people make it through each step, and fix the step where we lose the most.
   prompt: '"Build a conversion funnel from the event log: visit, sign-up, setup done, paid. Show the drop between steps by device."'
   contrast: "<b>vs user journey:</b> a journey describes what one person does and feels. A funnel counts how many people get to each step."
+  catch: "Real people jump in, leave, and come back, so it is a simple picture of something messy."
+  aka: ["sales funnel"]
   related: [user-journey, friction, customer-acquisition-cost, bottleneck]
   art:
     kind: scene
@@ -496,6 +519,7 @@ words:
   prompt: '"We''re moving from seat-based to usage-based pricing. What do we need to meter, and how do we warn customers before a surprise bill?"'
   choose: '<b>Seats</b> when each person gets similar value, and buyers want a bill they can predict. <b>Usage</b> when customers differ a lot in how much they use, or machines do most of the work.'
   contrast: "<b>Seat-based:</b> a predictable bill, but customers share logins and hold back on adding people. <b>Usage-based:</b> starts small and grows with use, but the bill is harder to predict."
+  catch: "Per person is easy to plan, but people share accounts. Per use is fair, but the bill is a surprise."
   related: [recurring-revenue, perverse-incentive, unit-economics, value-proposition]
   art:
     kind: split
@@ -531,6 +555,7 @@ words:
   long: Tell me how big the whole market is, then how much of it we could really reach and win.
   prompt: '"Estimate the total addressable market from the bottom up: number of companies times price. Then narrow it to what we can reach this year."'
   contrast: "<b>vs SAM and SOM:</b> the serviceable addressable market (SAM) is the part your product and countries cover. The serviceable obtainable market (SOM) is the part you can realistically win."
+  catch: "\"If we get only 1%\" is easy to say. Nobody gives you that 1%."
   related: [market-segment, beachhead, back-of-the-envelope-estimate, anchoring]
   art:
     kind: scene

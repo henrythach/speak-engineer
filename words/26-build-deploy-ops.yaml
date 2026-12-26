@@ -7,6 +7,7 @@ words:
   scenario: Three people each push small changes to main several times a day. Each push kicks off a build and the full test suite within minutes, and a red result is fixed right away.
   long: Don't let branches drift apart for weeks; get everyone's work into the shared branch often, and have a machine build and test every change automatically.
   prompt: '"Set up CI so every push to main and every PR runs lint, type check, and the test suite."'
+  catch: "It is only as good as the tests. A green build says little if they cover little."
   related: [build-pipeline, continuous-delivery-vs-deployment]
   source: Grady Booch (1991); popularised by Extreme Programming and Martin Fowler's 2000 article.
   art:
@@ -37,6 +38,7 @@ words:
   prompt: '"We want continuous delivery, not deployment: build and stage every merge, but keep a manual approve step before prod."'
   choose: '<b>Delivery</b> when someone must pick the moment, such as for a launch or an approval. <b>Deployment</b> when your tests and monitoring are good enough that nobody has to approve each release.'
   contrast: "<b>Continuous delivery:</b> always releasable, a human decides when. <b>Continuous deployment:</b> no human step; every green change goes live."
+  catch: "Both are shortened to CD, so ask which one people mean."
   related: [continuous-integration, build-pipeline, deploy-vs-release]
   source: Jez Humble and David Farley, Continuous Delivery (2010).
   art:
@@ -73,11 +75,13 @@ words:
           - {x: 170, y: 170, text: live, size: 22, anchor: middle, tone: accent}
 
 - id: build-pipeline
-  term: build pipeline
-  def: The automated chain of stages a change goes through, from checkout to build, test, package, and deploy.
+  term: CI/CD pipeline
+  def: The automated chain of stages a change goes through, from checkout to build, test, package, and deploy. Short for continuous integration and continuous delivery.
   scenario: A commit lands. A machine checks it out, compiles it, runs the tests, packages it, and deploys it to staging, stopping at the first stage that fails.
   long: The series of automatic steps that take a code change, build it, test it, package it, and push it out, where any failing step stops the rest.
-  prompt: '"Add a security scan stage to the pipeline between test and package, and fail the build on high findings."'
+  prompt: '"Add a security scan stage to the CI/CD pipeline between test and package, and fail the build on high findings."'
+  catch: "Every check makes it slower, and a slow one makes people save up big changes."
+  aka: ["build pipeline"]
   related: [continuous-integration, build-artifact]
   art:
     kind: flow
@@ -104,6 +108,7 @@ words:
   scenario: Build 812 produces one file. That exact file goes to staging, and after testing, the same file goes to production. Nobody rebuilds it for prod.
   long: Build the thing once, give it a version, store it, and ship that exact same file to every environment instead of rebuilding it each time.
   prompt: '"Build once and promote the artifact: deploy to prod by artifact version, never by rebuilding from the branch."'
+  details: ["<b>How long to keep old ones,</b> since you need them to go back."]
   related: [build-pipeline, container-image, reproducible-build]
   art:
     kind: flow
@@ -127,12 +132,14 @@ words:
       - {x: 266, y: 94, text: everywhere, tone: accent, weight: 700}
 
 - id: asset-fingerprinting
-  term: asset fingerprinting (cache busting)
+  term: cache busting
   def: Putting a short code made from a file's content into its name, so a changed file gets a new name and no cache can serve the old one.
   scenario: You fix the styles, but visitors keep the old look for days. Their browser saved style.css and has no reason to ask again.
   long: Give the file a new name every time its content changes, so browsers have to fetch it and can keep everything else.
-  prompt: '"Use asset fingerprinting in the build, cache those files for a year, and keep the HTML itself on a short cache."'
-  contrast: "<b>vs browser fingerprinting:</b> the same word, but unrelated. That is recognizing a person by their device's settings, usually to track them."
+  prompt: '"Add cache busting to the build: put a content hash in each file name, cache those files for a year, and keep the HTML itself on a short cache."'
+  contrast: "<b>vs browser fingerprinting:</b> cache busting is also called asset fingerprinting, but the two are unrelated. Browser fingerprinting is recognizing a person by their device's settings, usually to track them."
+  catch: "Keep the old files on the server for a while too, because a page that someone already has open still asks for them."
+  aka: ["asset fingerprinting"]
   related: [cache-invalidation, cache-control, etag, build-artifact]
   art:
     kind: flow
@@ -160,6 +167,8 @@ words:
   scenario: Two machines build release 3.2 from the same commit a month apart, and the output files have exactly the same checksum.
   long: Make sure that if anyone rebuilds this version from the same code, they get exactly the same output file, byte for byte, so it can be verified.
   prompt: '"Make the build reproducible: pin the toolchain, strip timestamps, sort file order, then check two builds match by hash."'
+  catch: "One tool that adds something random, or one machine with a different setup, can spoil it, so keep checking it in CI."
+  aka: ["deterministic build"]
   related: [hermetic-build, lockfile, determinism]
   art:
     kind: flow
@@ -186,6 +195,7 @@ words:
   scenario: The build fails on purpose when a script tries to download a package mid-build or call a tool that happens to be installed on the laptop.
   long: The build may only use the exact inputs listed for it, nothing from whatever's installed on this machine and nothing fetched from the internet while it runs.
   prompt: '"Make the build hermetic: vendor all dependencies, block network access during the build step, and use the pinned toolchain only."'
+  catch: "You have to bring everything yourself, and also keep it up to date yourself."
   related: [reproducible-build, lockfile]
   art:
     kind: flow
@@ -211,6 +221,7 @@ words:
   long: Write down the exact version of every package we use, including the packages they pull in, and always install exactly those until we choose to upgrade.
   prompt: '"Commit the lockfile, install with the frozen-lockfile flag in CI, and open a separate PR for dependency upgrades."'
   contrast: "<b>vs version range:</b> the manifest says what versions are <i>allowed</i> (^2.1). The lockfile says what was <i>actually installed</i> (2.1.7), including transitive dependencies."
+  catch: "It also freezes known security holes, so someone has to update it."
   related: [reproducible-build, semantic-versioning, supply-chain-attack]
   art:
     kind: code
@@ -238,6 +249,7 @@ words:
   scenario: A library goes from 2.4.1 to 2.4.2 for a bug fix, 2.5.0 for a new optional feature, and 3.0.0 when it removes a function people used.
   long: 'Number releases so the number itself tells people whether upgrading is safe: last number for fixes, middle for additions, first for anything that breaks callers.'
   prompt: '"This removes a public method, so bump the major version per semver and add it to the changelog under Breaking."'
+  catch: "It is a promise by people. A \"small fix\" can still break your code."
   related: [breaking-change, backward-compatibility, lockfile]
   source: Tom Preston-Werner, semver.org (2010).
   art:
@@ -259,14 +271,17 @@ words:
       - {p: text, x: 270, y: 108, label: bug fix only, anchor: middle, size: 9.5}
 
 - id: environment-parity
-  term: environment parity (dev/prod parity)
+  term: dev/prod parity
   def: Keeping development, staging, and production as alike as possible, so what works in one works in the others.
   scenario: Tests pass locally on SQLite but fail in production on Postgres. After the change, every environment runs the same database version in a container.
   long: Make the developer setup and the test servers run the same kinds and versions of things as production, so we don't get "works on my machine" surprises.
   prompt: '"Improve dev/prod parity: run the same Postgres 16 and Redis versions locally via containers instead of SQLite and an in-memory fake."'
+  catch: "You can never fully copy real traffic and real messy data, so some bugs still show up only in production."
+  aka: ["environment parity"]
   related: [twelve-factor-app, container-image, configuration-drift]
   art:
     kind: scene
+    show_term: true
     h: 188
     els:
       - {p: text, x: 54, y: 18, label: "dev", tone: muted, size: 11, anchor: middle, weight: 600}
@@ -295,6 +310,7 @@ words:
   scenario: Adding a new queue means editing a file, reviewing the PR, and letting the tool create it. Nobody clicks around in a cloud console.
   long: Write down all our servers and settings as code in the repo, review changes like any other code, and have a tool create or update the real thing from that.
   prompt: '"Move the staging database and its firewall rules into infrastructure as code; no more console changes."'
+  catch: "A typo can now delete a database, so look at the plan before you run it."
   related: [configuration-drift, immutable-infrastructure]
   art:
     kind: flow
@@ -319,6 +335,7 @@ words:
   scenario: Two servers were built identically. During an outage someone edited a setting by hand on one of them, and months later only that server behaves strangely.
   long: The machines don't match what's written down anymore because people changed things directly on them over time, and nobody remembers what or why.
   prompt: '"Detect configuration drift: run a nightly plan against prod and alert if the live state differs from the code."'
+  catch: "It often starts with a quick fix by hand during an emergency."
   related: [infrastructure-as-code, immutable-infrastructure, cattle-not-pets]
   art:
     kind: timeline
@@ -335,6 +352,7 @@ words:
   scenario: A security patch is due. Instead of logging in to 40 servers to update them, the team builds a new image and swaps every server for a fresh one.
   long: Don't log in and patch servers; make a new server image with the change and replace the old servers with new ones, so every server is exactly what the image says.
   prompt: '"Treat these hosts as immutable: bake the config into the image and redeploy instead of running the update script over SSH."'
+  catch: "Changing one line now takes as long as making a whole new machine."
   related: [cattle-not-pets, configuration-drift, container-image]
   art:
     kind: scene
@@ -356,6 +374,8 @@ words:
   scenario: The app works on your laptop and breaks on the server, which has an older version of Node. Packed together with the exact version it needs, it runs the same in both places and starts in about a second.
   long: Pack the app with everything it needs and run it closed off from the other apps, so it behaves the same on every machine.
   prompt: '"Run the test database in a container, so every test run starts with a clean one in seconds."'
+  details: ["<b>Which data has to stay,</b> because everything else is gone when it stops."]
+  catch: "The wall is thinner than that of a virtual machine, so don't run a stranger's code in just this."
   choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
   related: [virtual-machine, container-image, container-orchestration, immutable-infrastructure]
   alt: Three closed boxes side by side, each with an app and its own version of Node or Python. All three stand on one shared operating system.
@@ -382,6 +402,7 @@ words:
   scenario: Your laptop runs Linux, but a customer's bug only shows up on Windows. You start a simulated Windows computer in a window, with its own disk and memory, and delete it when you're done.
   long: Make a pretend computer inside the real one, with its own operating system, disk, and memory, closed off from everything around it.
   prompt: '"Give each customer''s code its own virtual machine, so one customer can''t get into another''s data."'
+  catch: "Each one carries a whole operating system, so it starts slower and takes more memory."
   choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
   related: [containers-vs-virtual-machines, multi-tenancy, infrastructure-as-code, immutable-infrastructure]
   alt: One real computer with two complete computers inside it. One runs Windows and one runs Linux, and each has its own app, disk, and memory.
@@ -414,6 +435,7 @@ words:
   scenario: One image holds the OS base, the runtime, the dependencies, and the app. The same image starts 3 containers on a laptop and 30 in production.
   long: Package the app together with its runtime and libraries into one sealed bundle, and start every running copy from that exact bundle.
   prompt: '"Slim the container image: use a minimal base, multi-stage build, and put dependencies in a layer before the app code so it caches."'
+  catch: "What is inside gets old, so build it again now and then, even if your code didn't change."
   related: [containers-vs-virtual-machines, build-artifact, immutable-infrastructure]
   art:
     kind: scene
@@ -436,6 +458,7 @@ words:
   scenario: You declare "3 copies of the API". A machine dies and takes one copy with it; within seconds the orchestrator starts a replacement elsewhere.
   long: Instead of starting containers by hand on specific servers, tell a system how many of what you want, and let it decide where they run and fix things when they die.
   prompt: '"Declare the worker as 3 replicas with CPU and memory limits and let the orchestrator reschedule them; no pinning to specific nodes."'
+  catch: "It is a lot to learn and look after, and for a few containers you may not need it."
   related: [container-image, cattle-not-pets, readiness-probe]
   art:
     kind: flow
@@ -465,6 +488,8 @@ words:
   long: Bring up a complete second copy with the new version, test it, then point all users at it in one switch, and keep the old copy around so we can point back instantly.
   prompt: '"Use blue-green for this release: deploy to the idle environment, smoke test it, then switch the load balancer and keep blue for an hour."'
   contrast: "<b>vs canary:</b> blue-green switches 100% at once with an instant way back. A canary moves a small slice first and grows it while watching metrics."
+  catch: "Both versions often share one database, so any change to it has to work with the old version and the new one."
+  aka: ["red/black deployment"]
   story:
     kind: origin
     text: 'Around 2005, Dan North and Jez Humble wanted names that did not make one environment sound best, so they picked colors. They avoided red because it "just sounded dangerous". Of all the colors, they only ever needed blue and green.'
@@ -491,6 +516,9 @@ words:
   scenario: The new version gets 5% of users. Error rate and latency match the old version for 30 minutes, so it goes to 25%, then 100%.
   long: Don't give the new version to everyone at once; let a few users hit it first, compare how it behaves with the old one, and roll it out further only if it's fine.
   prompt: '"Canary the release at 5% for 30 minutes and auto-rollback if the error rate is more than 1 point above baseline."'
+  details: ["<b>Who gets it first,</b> and whether the same person keeps seeing the same version."]
+  catch: "With few visitors, 5% is too little to notice anything."
+  aka: ["canary deployment"]
   story:
     kind: origin
     text: 'Coal miners carried canaries because the birds reacted to toxic gas before people did. Miners whistled to them and treated them as pets, and some cages had an oxygen tank to revive a bird that passed out. British mines still used them in the 1980s.'
@@ -520,6 +548,8 @@ words:
   scenario: Of 4 servers, one is taken out, updated, and put back, then the next, until all 4 run the new version. The site never goes down.
   long: Update the servers in small batches rather than all at once, so most of them are always up and serving while the change goes through.
   prompt: '"Do a rolling deploy, 25% at a time, and pause the rollout if readiness checks fail."'
+  catch: "For a while two versions run at once, so they have to be able to share the same data."
+  aka: ["rolling update"]
   related: [canary-release, zero-downtime-deployment, readiness-probe]
   art:
     kind: scene
@@ -560,6 +590,8 @@ words:
   long: Ship the new code hidden behind an on/off setting we can change while the app is running, and decide later who gets to see it.
   prompt: '"Put the new checkout behind a feature flag, default off, enabled for internal users first."'
   contrast: "<b>vs kill switch:</b> a feature flag controls who gets a new feature; a kill switch is an emergency off for something already live. Same mechanism, different job."
+  details: ["<b>When the flag gets removed,</b> and by whom."]
+  catch: "Old flags pile up, and each one adds another combination that can break."
   related: [deploy-vs-release, dark-launch, kill-switch]
   art:
     kind: scene
@@ -582,6 +614,8 @@ words:
   scenario: Every search request also goes to the new search engine. Its answers are logged and compared with the old one's, but users only ever see the old results.
   long: Turn the new thing on in production for real requests but don't show its output to anyone yet; just measure how fast and correct it is.
   prompt: '"Dark launch the new ranking service: mirror 10% of search traffic to it, log latency and diffs, never return its results."'
+  details: ["<b>What must not happen twice,</b> such as sending an email or charging a card."]
+  aka: ["shadow testing"]
   related: [feature-flag, canary-release, deploy-vs-release]
   art:
     kind: flow
@@ -607,6 +641,7 @@ words:
   long: Getting the code onto the servers and letting users actually see the feature are two separate steps, and we want to control them separately.
   prompt: '"Decouple deploy from release here: ship the code dark this week, release it with the flag on launch day."'
   contrast: "<b>Deploy</b> is a technical event (new code running). <b>Release</b> is a product event (users get the change). Feature flags let you separate them."
+  catch: "Code that is live but hidden still has to be cleaned up, or it stays forever."
   related: [feature-flag, dark-launch, continuous-delivery-vs-deployment]
   art:
     kind: timeline
@@ -624,6 +659,7 @@ words:
   long: The new version is broken, so put the last version that worked back live right away, and figure out what went wrong afterward.
   prompt: '"If the error rate doubles in the first 10 minutes, roll back automatically to the previous release."'
   contrast: "<b>vs roll forward:</b> a rollback goes back to the old version; rolling forward ships a new fix on top. <b>vs database rollback:</b> that undoes one transaction, not a release."
+  catch: "The code goes back, but the data doesn't."
   related: [roll-forward, blue-green-deployment, rollback]
   art:
     kind: timeline
@@ -641,6 +677,8 @@ words:
   long: Instead of going back to the old version, quickly push out another new version that fixes the problem.
   prompt: '"The migration isn''t reversible, so roll forward: hotfix the query and ship it as 42.1."'
   contrast: "<b>vs rollback:</b> rollback returns to known-good code; roll forward needs a fast, safe pipeline and is the only option when the change can't be undone."
+  catch: "You are writing a fix in a hurry while things are still broken."
+  aka: ["fix forward"]
   related: [deploy-rollback, build-pipeline]
   art:
     kind: timeline
@@ -657,6 +695,8 @@ words:
   scenario: From Black Friday week to the new year, nothing ships except urgent fixes approved by the on-call lead.
   long: For this stretch of time, don't push any normal changes to production; only emergency fixes, and only with approval.
   prompt: '"Add a deploy freeze check to the pipeline: block prod deploys between Dec 20 and Jan 2 unless the hotfix label is set."'
+  catch: "Everything that waited tends to go out at once afterward, so spread it over several days."
+  aka: ["code freeze"]
   related: [release-train, on-call]
   art:
     kind: timeline
@@ -673,6 +713,7 @@ words:
   scenario: Every other Wednesday a release is cut from main. A feature that misses Tuesday night's cutoff simply goes out two weeks later.
   long: We ship on a regular schedule no matter what; we don't hold the release for a feature, the feature catches the next one.
   prompt: '"Move the mobile app to a two-week release train with a code cutoff on Tuesday."'
+  catch: "Just before it leaves, people push in things that aren't ready."
   related: [deploy-freeze, semantic-versioning]
   art:
     kind: timeline
@@ -689,6 +730,7 @@ words:
   scenario: The service reads all its settings from environment variables, keeps no data on local disk, logs to stdout, and can be killed and restarted at any moment.
   long: 'Build the service the well-known cloud-friendly way: one codebase, settings from outside, no local state, logs as a stream, quick to start and stop.'
   prompt: '"Make this service twelve-factor: move config to env vars, log to stdout, and remove the local file cache."'
+  catch: "It was written for web apps in the cloud. Not every rule fits something else."
   related: [environment-variable, environment-parity, stateless-service]
   source: Adam Wiggins and colleagues, 12factor.net (2011).
   art:
@@ -714,6 +756,8 @@ words:
   scenario: The same build runs in staging and production. Only DATABASE_URL differs, set by each environment, so no code or file changes between them.
   long: Don't hard-code the database address or settings; let whoever starts the program pass them in from the outside, so the same build works anywhere.
   prompt: '"Read the port and database URL from environment variables, fail fast if they''re missing, and document them in .env.example."'
+  catch: "They are only text, and they easily end up in error reports, so take care with secrets."
+  aka: ["env var"]
   related: [twelve-factor-app, secrets-management, build-artifact]
   art:
     kind: flow
@@ -736,6 +780,7 @@ words:
   scenario: Checkout errors jump to 30%. An alert fires, someone declares an incident, a lead coordinates, a fix is applied, and status updates go out until it's resolved.
   long: Something in production is broken or badly degraded for users, so we stop normal work and handle it together, with someone in charge, until it's fixed.
   prompt: '"Write an incident checklist: declare, assign a lead, open a channel, post status every 30 minutes, then schedule the postmortem."'
+  catch: "Calling it too late costs more than calling it once too often."
   related: [severity-levels, blameless-postmortem, on-call]
   art:
     kind: timeline
@@ -752,6 +797,7 @@ words:
   scenario: After the outage, the write-up says "the deploy script allowed prod without a review", not "Sam pushed a bad config", and lists fixes with owners.
   long: Write up what happened and why our systems let it happen, assuming everyone acted reasonably with what they knew, and decide what to change so it can't happen again.
   prompt: '"Draft a blameless postmortem for yesterday''s outage: timeline, contributing factors, what went well, and action items with owners."'
+  catch: "It works best when the leaders join in too, and when someone really does the follow-up."
   related: [incident, severity-levels]
   source: Popularised by John Allspaw, "Blameless PostMortems and a Just Culture" (2012).
   art:
@@ -777,6 +823,7 @@ words:
   scenario: A full outage is SEV1, so people are paged at 3 a.m. A broken export with a workaround is SEV3 and waits until morning.
   long: Agree on a few levels of how bad an incident is, with what each level means for who gets woken up and how fast we respond.
   prompt: '"Add severity levels to the incident template, SEV1 to SEV4, each with an example and the expected response time."'
+  catch: "They work best when people may pick the higher one first and lower it later."
   related: [incident, on-call, slo]
   art:
     kind: scene
@@ -798,6 +845,7 @@ words:
   scenario: Every week someone restarts the stuck job by hand, rotates the full disk, and re-runs the failed import. The hours grow as traffic grows.
   long: The boring hands-on ops chores we keep doing over and over, that a script could do, and that grow as we grow.
   prompt: '"List our top sources of toil from the on-call log and automate the stuck-job restart first."'
+  catch: "Sometimes automating takes more time than doing it by hand for years."
   related: [runbook, on-call]
   source: Google's Site Reliability Engineering book (2016), which suggests capping it at 50% of an engineer's time.
   art:
@@ -818,6 +866,8 @@ words:
   scenario: One server is misbehaving. Instead of logging in to debug it for an hour, the team deletes it and the system starts an identical new one.
   long: Don't treat any one server as special; they should all be the same and numbered, so if one acts up we just throw it away and get a fresh one.
   prompt: '"Make the workers cattle, not pets: no hand-edited state on any host, so we can terminate and replace any of them at will."'
+  catch: "Databases are still partly pets, because their data can't just be replaced."
+  aka: ["pets vs. cattle"]
   related: [immutable-infrastructure, container-orchestration, configuration-drift]
   source: Bill Baker (around 2012), popularised by Randy Bias.
   art:
@@ -851,6 +901,7 @@ words:
   scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections, and exits.
   long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
   prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
+  catch: "The power can still fail, so it has to survive a hard stop too."
   related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
   art:
     kind: timeline
@@ -868,6 +919,7 @@ words:
   scenario: Version 2 starts and passes its checks while version 1 still serves. Traffic moves over, version 1 drains and stops. No request fails along the way.
   long: Deploy so that the site never goes down or drops a request while the new version replaces the old one.
   prompt: '"Make deploys zero-downtime: start new instances first, wait for readiness, then drain the old ones; schema changes must be backward compatible."'
+  catch: "For an internal tool, five minutes down at night may be much cheaper."
   related: [rolling-deployment, blue-green-deployment, graceful-shutdown]
   art:
     kind: timeline
@@ -885,6 +937,7 @@ words:
   long: Offer one standard way that is by far the easiest, with everything already set up, instead of forbidding everything else.
   prompt: '"Use our golden path for the new service: the standard template, pipeline, and dashboards. Tell me before you leave it."'
   contrast: "<b>vs happy path:</b> the happy path is a user's flow with no errors. A golden path is the supported route for the engineers who build things."
+  catch: "It works best when someone looks after it, and asks the teams what still gets in their way."
   related: [pit-of-success, sensible-defaults, opinionated, build-pipeline]
   alt: A broad straight route from idea to live with everything set up, and a thin winding one you make yourself
   art:
@@ -909,11 +962,12 @@ words:
       - {p: text, x: 170, y: 196, label: "your own way: allowed, but you build it all", size: 11, anchor: middle}
 
 - id: recovery-point-vs-recovery-time
-  term: recovery point vs recovery time (RPO vs RTO)
+  term: RPO vs RTO
   def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down. RPO and RTO are short for recovery point objective and recovery time objective."
   scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the store is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
   long: Agree on two numbers up front, how old the restored data may be, and how quickly we must be running again.
   prompt: '"Our RPO is one hour and our RTO is two hours. Check that this backup plan meets both."'
+  catch: "These are wishes until you have really put a backup back."
   related: [mean-time-to-recovery, failover, snapshot, sla]
   source: Recovery point objective as defined in NIST SP 800-34 Rev. 1
   alt: A timeline with a backup at 10:00, a crash at 10:45, and the service back at 12:15. The gap before the crash is lost data, the gap after it is downtime
@@ -948,6 +1002,7 @@ words:
   scenario: Checkout is down and nine people are typing in the same channel. One of them says "I'm coordinating. You check the database, you update the status page, everyone else please wait", and things calm down.
   long: Name one person who coordinates while the others do the hands-on work, so nobody has to ask who is deciding.
   prompt: '"I''m the incident commander. List what we know, who is doing what, and which decision I need to make next."'
+  catch: "It works best when everyone knows who it is, and when the role is handed over out loud before that person gets tired."
   related: [incident, directly-responsible-individual, on-call, delegation]
   source: 'Adapted from the Incident Command System, which California firefighters developed in the 1970s to manage wildfires'
   alt: One person in the middle gives tasks to three others and gets their reports back
@@ -978,6 +1033,8 @@ words:
   scenario: A security scan flags a date parser nobody on the team has heard of. It isn't in your list of packages; the chart library uses a date library, and that one uses the parser.
   long: It's a dependency of one of our dependencies, so we ship it without ever having asked for it.
   prompt: '"Which direct dependency pulls in this vulnerable parser? Upgrade that one instead of adding the transitive dependency to our list."'
+  catch: "Most of the code you ship is this, and hardly anyone looks at it."
+  aka: ["indirect dependency"]
   related: [lockfile, supply-chain-attack, cve, software-rot]
   alt: You asked for one package, charts. Four got installed, and the one with a security hole sits three levels down
   art:
@@ -1007,6 +1064,7 @@ words:
   long: It still works, but nobody will repair it anymore, so every hole found from now on stays open until we upgrade.
   prompt: '"List everything we run that reaches end of life in the next 12 months, with the version to move to."'
   contrast: "<b>vs sunset:</b> after a sunset an API stops answering. After end of life the software still runs, but gets no more fixes."
+  catch: "Nothing happens on the day itself, which is why it gets forgotten."
   related: [deprecation-and-sunset, software-rot, backport, zero-day]
   alt: Three versions over time. A new security hole is fixed in versions 4 and 5, but stays open in version 3, which still runs
   art:
@@ -1042,6 +1100,8 @@ words:
   scenario: Old uploads fill the disk until someone remembers to delete them. Now a small script does it every night at 3:00, and nobody has to think about it.
   long: Have the server start this script on its own at fixed times, with nobody pressing a button.
   prompt: '"Add a cron job that deletes expired uploads daily at 03:00 UTC, and alert us if a run fails or is skipped."'
+  details: ["<b>What happens if the last run isn't finished yet.</b>"]
+  catch: "When it stops, nobody hears it."
   related: [time-zone-vs-utc-offset, idempotence, infrastructure-as-code, serverless]
   alt: The five schedule fields 0 3 star star star, and four days that each have a clock at 3:00
   art:
@@ -1071,6 +1131,8 @@ words:
   scenario: This week you carry the pager for the payments service; next week a teammate takes it, with a secondary as backup.
   long: Take turns being the person who gets woken up and handles production problems for a set period.
   prompt: '"Add the new service to the payments on-call rotation and route its pages there."'
+  details: ["<b>How fast someone has to answer,</b> and who is next if they don't."]
+  catch: "It works best when the people who are called at night may also fix the cause during the day."
   related: [runbook, alert-fatigue, actionable-alert]
   art:
     kind: timeline
@@ -1088,6 +1150,7 @@ words:
   long: Write down how to diagnose and fix this problem, step by step, so whoever is on call can do it without the expert.
   prompt: '"Write a runbook for the queue backlog alert: symptoms, checks, fixes, escalation."'
   contrast: "<b>vs playbook:</b> often used loosely as synonyms; a runbook tends to be the concrete steps for one task, a playbook the broader strategy for a kind of incident."
+  catch: "An old one is worse than none, because people trust it at three in the morning."
   related: [actionable-alert, on-call, mean-time-to-recovery]
   art:
     kind: scene
@@ -1110,6 +1173,8 @@ words:
   long: On average, how long users suffer once something breaks, from detection through fix.
   prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
   contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
+  catch: "One very long outage pulls the average up, so look at the separate ones too."
+  aka: ["mean time to restore"]
   related: [runbook, on-call, burn-rate-alert]
   art:
     kind: timeline

@@ -375,6 +375,24 @@ def linked_words(page, size):
         yield f"the words linked to debounce are under: {heads}"
 
 
+def extras(page, size):
+    """A word with every extra shows its other name, "Details to give" and "The catch", in that order and with their icons."""
+    got = page.evaluate("[...document.querySelectorAll('#l-pane .entry .aka, #l-pane .entry h3, dialog[open] .entry .aka, dialog[open] .entry h3')].filter(e => e.checkVisibility()).map(e => e.matches('.aka') ? 'Also called' : (e.querySelector('svg') ? '' : 'no icon: ') + e.textContent.trim())")
+    want = ["Also called", "Details to give", "The catch"]
+    if [g for g in got if any(w in g for w in want)] != want:
+        yield f"the extras are not all there, in order and with icons: {got}"
+        return
+    page.evaluate("[...document.querySelectorAll('#l-pane .entry h3, dialog[open] .entry h3')].find(h => h.checkVisibility() && h.textContent.trim() === 'The catch').scrollIntoView({ block: 'center' })")
+    settle(page)
+
+
+def other_name(page, size):
+    """The other name of a word, "Also called", finds that word first."""
+    first = page.evaluate("[...document.querySelectorAll('#l-list .it')].find(e => e.checkVisibility())?.dataset.id")
+    if first != "soft-delete":
+        yield f"\"logical deletion\" finds {first} first, not soft delete"
+
+
 def story(page, size):
     """The word's story, or its "when to use which", is there with a heading and, for a story, a link to the source."""
     box = "[...document.querySelectorAll('#l-pane .entry h3, dialog[open] .entry h3')].find(h => h.checkVisibility() && ['Where the word comes from', 'Did you know?', 'When to use which'].includes(h.textContent))?.parentNode"
@@ -688,6 +706,8 @@ SCREENS = {
     "A word, dark": ("words/debounce/", word, {"dark": True}),
     "A word with a story": ("words/accordion/", story, {}),
     "A word with a story, dark": ("words/accordion/", story, {"dark": True}),
+    "A word with every extra": ("words/soft-delete/", extras, {}),
+    "A word with every extra, dark": ("words/soft-delete/", extras, {"dark": True}),
     "A word, when to use which": ("words/continuous-delivery-vs-deployment/", story, {}),
     "A word, before its script": ("words/debounce/", own_page, {}),
     "A word, old link": ("words/#debounce", old_link, {}),
@@ -701,6 +721,7 @@ SCREENS = {
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
     "A search and back": ("words/", back_to_results, {}),
     "A search, from its link": ("words/?q=slow", None, {}),
+    "A search, by another name": ("words/?q=logical+deletion", other_name, {}),
     "A search, from the front page": ("", from_front, {}),
     "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),

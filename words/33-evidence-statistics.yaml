@@ -7,6 +7,7 @@ words:
   scenario: An alarm for a rare break-in is 99% accurate. It just went off. Because break-ins hit one house in 10,000, it is still almost certainly a false alarm.
   long: Before getting excited about this one signal, check how often this kind of thing happens at all.
   prompt: '"What''s the base rate? Tell me how often this error appears on a normal day before we call today''s count a problem."'
+  catch: "You have to choose how general to go, and each group gives another number."
   related: [bayesian-updating, false-positive-vs-false-negative, reference-class-forecasting]
   art:
     kind: scene
@@ -28,6 +29,7 @@ words:
   long: Just because these two numbers rise together doesn't mean one is causing the other; something else may be driving both.
   prompt: '"You''ve shown correlation, not causation. What experiment would tell us whether the setting actually makes people stay?"'
   contrast: "<b>Correlation:</b> they rise together. <b>Causation:</b> change one and the other changes because of it. Only an experiment, or something close to one, shows the second."
+  catch: "It isn't a reason to ignore it. It is often the first sign of where to look."
   related: [confounder, control-group, counterfactual]
   art:
     kind: split
@@ -56,6 +58,8 @@ words:
   scenario: Ice cream sales and drownings rise in the same weeks. Neither causes the other. It's summer.
   long: Look for another cause sitting behind both numbers that explains why they seem linked.
   prompt: '"Mobile users convert less, but check for confounders first: are they also newer, or on slower connections?"'
+  catch: "You can only correct for the ones you thought of and measured."
+  aka: ["confounding variable", "lurking variable"]
   related: [correlation-vs-causation, simpsons-paradox, control-group]
   art:
     kind: flow
@@ -76,6 +80,7 @@ words:
   scenario: Two out of three testers preferred the new menu. With 300 testers it came out dead even.
   long: Tell me how many cases this is based on, because with only a few the result could easily be chance.
   prompt: '"What''s the sample size behind that average? If it''s under 100 requests, say so and don''t draw a conclusion."'
+  catch: "A big one doesn't help if the wrong people are in it."
   related: [statistical-significance, confidence-interval, statistical-power]
   art:
     kind: split
@@ -105,6 +110,7 @@ words:
   long: Check whether luck alone could easily have produced this difference before we treat it as real.
   prompt: '"Is that difference statistically significant? Run the right test, give me the p-value, and say what it does and doesn''t tell us."'
   contrast: "<b>vs effect size:</b> significance says the difference probably isn't luck. Effect size says whether it is big enough to care about."
+  catch: "With enough visitors, even a difference that nobody will ever notice counts as real."
   related: [effect-size, null-hypothesis, p-hacking]
   art:
     kind: scene
@@ -126,6 +132,7 @@ words:
   scenario: With ten million visits, the test proves the new page is faster beyond doubt. It is faster by two milliseconds.
   long: Tell me how much it changed, and whether that amount is enough for anyone to notice or care.
   prompt: '"Report the effect size, not only the p-value. How many milliseconds faster is it, and would a user notice?"'
+  catch: "In the first small test it often looks larger than it is."
   related: [statistical-significance, relative-vs-absolute-change, confidence-interval]
   art:
     kind: scene
@@ -147,6 +154,7 @@ words:
   scenario: 'The survey says satisfaction is 72%, but with 40 answers the honest statement is "somewhere between 57% and 84%".'
   long: Don't give me one exact number; give me the range the true value could reasonably be in.
   prompt: '"Add 95% confidence intervals to this benchmark table, and flag any pair of results whose difference could be noise."'
+  catch: "It only covers chance. If you measured the wrong thing or the wrong people, it won't show that."
   related: [sample-size, statistical-significance, calibration]
   art:
     kind: scene
@@ -170,6 +178,7 @@ words:
   long: The people we asked aren't typical of everyone, because of how they ended up being asked.
   prompt: '"Check this dataset for selection bias: how did these rows get in here, and who is missing?"'
   contrast: "<b>vs survivorship bias:</b> survivorship bias is one kind of this, where the missing group is the ones that failed or left."
+  catch: "More data of the same kind makes you more sure of the wrong answer."
   related: [survivorship-bias, sample-size, confounder]
   art:
     kind: scene
@@ -196,6 +205,7 @@ words:
   scenario: In a well-known wartime story, returning planes had bullet holes in the wings, so engineers wanted armor there. The planes hit in the engine never came back to be counted.
   long: We're only looking at the successes, so ask what happened to the ones that aren't here anymore.
   prompt: '"Watch for survivorship bias: this survey only covers current customers. What would the people who canceled say?"'
+  catch: "The ones who are gone are hard to find, so it takes real effort to ask them."
   story:
     kind: fact
     text: 'The scene where Abraham Wald tells officers to armor the spots without bullet holes is mostly "plausible reconstruction". His wartime memos on aircraft damage are real, but they do not tell the military what to do. A colleague, W. Allen Wallis, did later link his work to survivorship bias.'
@@ -218,6 +228,8 @@ words:
   scenario: The team gets a stern talking-to after its worst month ever. The next month is better, and the manager decides that a stern talking-to works.
   long: A very bad or very good result is partly luck, so expect the next one to be more ordinary without any help from us.
   prompt: '"Could this improvement be regression to the mean? We only acted because last week was the worst on record."'
+  catch: "It also hides real progress, so keep a group where you change nothing."
+  aka: ["reversion to the mean"]
   related: [outlier, counterfactual, signal-vs-noise]
   source: Francis Galton (1886)
   art:
@@ -242,6 +254,8 @@ words:
   long: Tell me which kind of mistake it makes, flagging things that are fine or missing things that aren't, because we care about one more.
   prompt: '"For this fraud check, a false negative costs far more than a false positive. Tune it to catch more, and tell me how many good orders get flagged."'
   contrast: "<b>False positive:</b> it cried wolf. <b>False negative:</b> there was a wolf and it stayed quiet."
+  catch: "You can't push both down at once with the same check. You have to say which one hurts more."
+  aka: ["type I and type II errors"]
   related: [precision-vs-recall, base-rate, alert-fatigue]
   art:
     kind: scene
@@ -264,6 +278,7 @@ words:
   long: Say whether we want fewer wrong hits or fewer misses, since pushing one up usually pushes the other down.
   prompt: '"In this code review, favor precision over recall: only report bugs you''re sure about, even if you miss a few."'
   contrast: "<b>Precision:</b> of what I caught, how much was right? <b>Recall:</b> of what was there, how much did I catch?"
+  catch: "You can get a perfect score on either one by cheating: flag everything, or flag almost nothing."
   related: [false-positive-vs-false-negative, eval-set, ground-truth]
   art:
     kind: split
@@ -294,6 +309,7 @@ words:
   scenario: Nineteen page loads take about a second. One takes ninety, because that laptop went to sleep halfway through.
   long: One of these numbers is nothing like the rest; find out why before you keep it or drop it.
   prompt: '"There''s an outlier at 90 seconds. Find out what happened there before you exclude it, and report the results both ways."'
+  catch: "Throwing it out feels like cleaning, but it may be the most important thing you found."
   related: [mean-vs-median, percentile, standard-deviation]
   art:
     kind: scene
@@ -316,6 +332,7 @@ words:
   prompt: '"Report the median as well as the mean for response times. If they''re far apart, show me the distribution."'
   choose: '<b>Median</b> for what is typical when a few values are huge, such as salaries or response times. <b>Mean</b> when the total matters, such as cost per order.'
   contrast: "<b>Mean:</b> total divided by count; every extreme value moves it. <b>Median:</b> the one in the middle; extremes barely touch it."
+  catch: "The median doesn't tell you the bill. For total cost you need the mean."
   related: [outlier, percentile, distribution]
   art:
     kind: scene
@@ -344,6 +361,7 @@ words:
   scenario: '"Average delivery: 3 days." Plotted out, half arrive the next day and half take five. Almost nothing takes three.'
   long: Show me how all the values are spread out, not only the average, because the shape might tell a different story.
   prompt: '"Don''t just give me the average. Plot the distribution of build times and tell me if there are two humps."'
+  catch: "A picture is harder to follow over time than one number."
   related: [mean-vs-median, histogram-metric, standard-deviation]
   art:
     kind: scene
@@ -368,6 +386,7 @@ words:
   scenario: Two bus lines both average a ten-minute wait. One is always nine to eleven. The other is anywhere from nothing to forty.
   long: Tell me how much these numbers jump around the average, not just what the average is.
   prompt: '"Show the standard deviation next to each benchmark, and rerun any test where it''s more than 10% of the mean."'
+  catch: "It suggests that both sides are alike. With waiting times, the long side is much longer."
   related: [distribution, outlier, jitter]
   art:
     kind: scene
@@ -389,6 +408,7 @@ words:
   scenario: Half the stores get the new cash register. Sales rise 4% there, and also 4% in the stores that got nothing.
   long: Keep one similar group exactly as it is, so we can tell our change apart from everything else going on.
   prompt: '"Hold back 10% of traffic as a control group, and compare against that instead of against last month."'
+  catch: "Some people miss out on something good for a while, so don't let it run longer than needed."
   related: [a-b-test, counterfactual, confounder]
   art:
     kind: scene
@@ -414,6 +434,8 @@ words:
   scenario: Overall, the test showed nothing. After trying twenty groups, the report announces a win among left-handed users on Tuesdays.
   long: If you check enough combinations, one will look like a hit by pure luck, so say how many you tried.
   prompt: '"Avoid p-hacking: write down the one metric and the end date before the test starts, and report every slice you looked at."'
+  catch: "It often happens without bad intentions, just by looking once more."
+  aka: ["data dredging", "data snooping"]
   related: [statistical-significance, cherry-picking, null-hypothesis]
   art:
     kind: scene
@@ -433,6 +455,7 @@ words:
   scenario: The new form converts better on phones and better on laptops, yet worse overall, because it was shown mostly to phone users, who convert less.
   long: The total can point the opposite way from every part of it, so always split the numbers by group before deciding.
   prompt: '"Before trusting the overall number, check for Simpson''s paradox: break it down by device and by country."'
+  catch: "You can split forever. Which split is right depends on how things really work."
   related: [confounder, cohort-analysis, normalizing]
   source: Named after Edward H. Simpson (1951); noticed earlier by Karl Pearson (1899) and Udny Yule (1903)
   art:
@@ -455,6 +478,7 @@ words:
   long: Figure out which part of this is a real pattern and which part is just normal wobble we should ignore.
   prompt: '"Separate signal from noise here: which of these metric changes are bigger than the usual day-to-day variation?"'
   contrast: "<b>Signal:</b> a change worth acting on. <b>Noise:</b> the wobble you'd see even if nothing changed."
+  catch: "What is noise for one question can be the answer to another."
   related: [regression-to-the-mean, alert-fatigue, sample-size]
   art:
     kind: scene
@@ -471,6 +495,7 @@ words:
   scenario: Whether it takes 40 or 60 milliseconds hardly matters. Whether it takes 50 or 5,000 decides the whole design.
   long: I don't need the exact number, just whether it's closer to ten, a hundred, or a thousand.
   prompt: '"Order of magnitude only: is this table going to hold thousands, millions, or billions of rows?"'
+  catch: "Fine for a first choice, too rough for a bill."
   related: [back-of-the-envelope-estimate, big-o-notation, constant-factors]
   art:
     kind: scene
@@ -493,6 +518,7 @@ words:
   long: Compare them per user or per request instead of by raw totals, because one is simply much bigger than the other.
   prompt: '"Normalize errors by traffic: show errors per thousand requests for each region, not the raw count."'
   contrast: "<b>vs normalization (databases):</b> that word is about storing each fact once. This one is about dividing so that comparisons are fair."
+  catch: "Divide by the wrong thing and you make a new mistake that looks fair."
   related: [relative-vs-absolute-change, simpsons-paradox, normalization]
   art:
     kind: split
@@ -525,6 +551,7 @@ words:
   scenario: Total active users look flat. Split by sign-up month, each new month's group leaves faster than the last.
   long: Group people by when they joined and track each group separately, so newcomers don't hide what's happening to everyone else.
   prompt: '"Do a cohort analysis: group users by sign-up month and show what share is still active after 1, 2, and 3 months."'
+  catch: "It takes patience: to see how this month's sign-ups behave after six months, you have to wait six months."
   related: [simpsons-paradox, vanity-metric, survivorship-bias]
   art:
     kind: scene
@@ -552,6 +579,7 @@ words:
   long: Don't only handle the few popular cases; the huge number of rare ones matter as much when you add them up.
   prompt: '"Cover the top 20 file types with real parsers, and give me a reasonable fallback for the long tail."'
   contrast: "<b>vs tail latency:</b> tail latency is about the slowest few requests. This is about the many rare items in a list ranked by popularity."
+  catch: "Serving it usually pays off only when each small case costs you very little."
   related: [pareto-principle, distribution, edge-case]
   source: Popularised by Chris Anderson, Wired (2004)
   art:
@@ -570,6 +598,7 @@ words:
   scenario: 'A teammate says "I''m 90% sure" about everything and is right half the time. When another says 60%, it happens about six times in ten.'
   long: When you say how sure you are, make that number match how often you actually turn out to be right.
   prompt: '"Give a confidence for each finding, and be calibrated: I''ll check whether your 90% ones are right nine times out of ten."'
+  catch: "Someone who always says 50% can be perfectly calibrated and no help at all."
   related: [confidence-interval, hallucination, overconfidence-effect]
   art:
     kind: scene
@@ -592,6 +621,7 @@ words:
   scenario: Before testing a "faster" build, the team assumes it's no faster at all and asks whether the timings could still look like this.
   long: Assume the change did nothing, and only give that up if the results would be really strange otherwise.
   prompt: '"State the null hypothesis for this experiment, then tell me whether the data is strong enough to reject it."'
+  catch: "Not being able to reject it doesn't prove that there is no effect."
   related: [statistical-significance, burden-of-proof, hypothesis-driven-development]
   source: Ronald A. Fisher, The Design of Experiments (1935)
   art:
@@ -612,6 +642,7 @@ words:
   scenario: Nobody can measure "understood the article", so the team counts how far people scroll, and tries to remember that isn't the same thing.
   long: We can't measure what we want directly, so we track something close to it and keep checking that the two still go together.
   prompt: '"Test coverage is only a proxy metric for quality here. Write tests that would catch real bugs, not tests that raise the number."'
+  catch: "As soon as people are judged on it, the two start to drift apart."
   related: [goodharts-law, north-star-metric, map-is-not-the-territory]
   art:
     kind: scene
@@ -631,6 +662,7 @@ words:
   scenario: You think it's 20% likely that the network is to blame. A second office reports the same fault, and now you'd say 70%.
   long: Don't jump from "no" to "yes"; adjust how sure you are a bit with each clue, more for strong clues and less for weak ones.
   prompt: '"List the possible causes with rough probabilities, then update them, Bayesian style, after each check you run."'
+  catch: "If you start out completely sure, no evidence will ever change your mind."
   related: [base-rate, calibration, confirmation-bias]
   source: Thomas Bayes (published 1763)
   art:
@@ -658,6 +690,7 @@ words:
   long: You picked only the results that make it look good; show me all of them, including the bad ones.
   prompt: '"Don''t cherry-pick: show every benchmark you ran, including the ones where the new version is slower."'
   contrast: "<b>vs cherry-pick (git):</b> in version control it means copying one commit to another branch, which is perfectly fine."
+  catch: "Everyone picks examples. Just say how you picked them."
   related: [cherry-pick, confirmation-bias, p-hacking]
   art:
     kind: scene
@@ -707,6 +740,7 @@ words:
   scenario: The test ran for a day with 200 visitors and "found nothing". It could only ever have spotted a change as big as 50%.
   long: Check that we ran the test long enough, with enough people, to notice the change we were hoping for.
   prompt: '"Do a power calculation first: how many users do we need to detect a 2% lift, and how many days is that at our traffic?"'
+  catch: "To see a small effect you may need more visitors than you will ever have."
   related: [sample-size, a-b-test, false-positive-vs-false-negative]
   art:
     kind: split
@@ -736,6 +770,7 @@ words:
   scenario: '"My cousin switched and it crashed twice, so nobody should use it." Thousands of others have used it for years without trouble.'
   long: That's a single story, not proof; one case can suggest a question but it can't answer it.
   prompt: '"These three complaints are anecdotal evidence. Query the logs and tell me how many users are actually affected."'
+  catch: "One story proves little, but it is often the first sign that something is wrong."
   related: [sample-size, availability-heuristic, base-rate]
   art:
     kind: scene

@@ -7,6 +7,7 @@ words:
   scenario: Three teams each invented a way to "wrap an old library so it looks like our interface". It turns out the solution already has a name everyone can look up.
   long: Use the well-known, standard way of structuring this kind of code that many people already know, instead of inventing our own.
   prompt: '"Is there a standard design pattern for this? Name it before you write the code."'
+  catch: "Not every problem needs one. A plain function often does the job."
   related: [adapter-pattern, strategy-pattern, observer-pattern]
   source: "Gamma, Helm, Johnson, Vlissides (the \"Gang of Four\"), <i>Design Patterns</i>, 1994; idea from Christopher Alexander's <i>A Pattern Language</i>, 1977."
   art:
@@ -31,6 +32,7 @@ words:
   long: Don't call the constructors directly everywhere; put the "which class do I create" decision in one function that hands back the right object.
   prompt: '"Replace the scattered constructors with a factory method that returns the right exporter for the format."'
   contrast: "<b>vs abstract factory:</b> a factory method makes one kind of thing. An abstract factory makes a whole matching family (button + menu + dialog) and you swap the entire family at once."
+  catch: "One more place to look before you know what you really get."
   related: [abstract-factory, builder-pattern, registry-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -56,6 +58,7 @@ words:
   long: Have one object per theme that makes all of its pieces, so the rest of the code asks it for a button or a menu and always gets matching ones.
   prompt: '"Add an abstract factory per theme so components never mix light and dark parts."'
   contrast: "<b>vs factory method:</b> one creation method for one product. The abstract factory groups several creation methods so the whole set stays consistent."
+  catch: "Adding a new kind of part means changing every factory."
   related: [factory-method, bridge-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -85,6 +88,7 @@ words:
   long: Instead of one giant constructor with many arguments in a row, let callers set the options one named step at a time and create the object at the end.
   prompt: '"Add a builder for HttpRequest so callers set only the options they need, then call build()."'
   contrast: "<b>vs factory:</b> a factory picks <i>which</i> object to create in one call. A builder controls <i>how</i> one object is put together across many steps."
+  catch: "You only find out at the end that you forgot something required."
   related: [factory-method, prototype-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994; the fluent style popularised by Joshua Bloch, <i>Effective Java</i>.
   art:
@@ -108,6 +112,7 @@ words:
   long: Make sure there is only ever one of this object in the whole program, and let any code reach that one copy.
   prompt: '"Make the config loader a singleton, but pass it in where you can so tests can swap it."'
   contrast: "<b>Careful:</b> a singleton is global state in disguise. It makes code hard to test and hides dependencies; passing the one instance in is usually better."
+  catch: "It is a global variable in disguise, so tests can get in each other's way."
   related: [registry-pattern, service-locator]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -130,6 +135,7 @@ words:
   scenario: A level editor has a fully set-up "goblin" with stats, sprite, and AI. Placing a new enemy duplicates it and changes only its position.
   long: Instead of building each new object from scratch, keep a ready-made example and make a copy of it, then change only what differs.
   prompt: '"Spawn enemies by cloning a prototype instead of re-reading the config each time."'
+  details: ["<b>How deep the copy goes.</b> Things inside it may still be shared with the original."]
   related: [builder-pattern, flyweight-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -152,6 +158,7 @@ words:
   long: Write a translation layer that takes the calls our code makes and turns them into what the other library expects, so neither side has to change.
   prompt: '"Write an adapter so the new payment client implements our existing PaymentGateway interface."'
   contrast: "<b>vs facade:</b> an adapter converts one interface into a <i>different, expected</i> one. A facade invents a <i>simpler</i> interface over many parts."
+  catch: "When the two differ in what they mean, not only in their names, a wrapper can't hide that."
   related: [facade-pattern, decorator-pattern, proxy-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -178,6 +185,7 @@ words:
   long: Put one simple function or class in front of all these parts that does the common job, so callers don't have to coordinate them themselves.
   prompt: '"Add a facade with a single checkout() so the controllers stop calling five services directly."'
   contrast: "<b>vs adapter:</b> a facade simplifies many things into one easy interface. An adapter makes one thing fit an interface that already exists."
+  catch: "Everyone adds one more function to it, until it is as big as what it hides."
   related: [adapter-pattern, mediator-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -206,6 +214,7 @@ words:
   long: Wrap the object in another object that has the same methods, does a little extra like logging, and then calls the original; you can stack several.
   prompt: '"Add retries as a decorator around the HTTP client instead of editing the client itself."'
   contrast: "<b>vs proxy:</b> both wrap with the same interface. A decorator <i>adds</i> behavior and is often stacked. A proxy <i>controls access</i> to the real object (lazy load, cache, permission, remote)."
+  catch: "The order matters: retrying around a log isn't the same as logging around a retry."
   related: [proxy-pattern, middleware-pipeline, adapter-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -227,6 +236,7 @@ words:
   long: Put an object in front of the real one that looks identical to callers but decides when and whether to call the real thing, for example only when it's first needed, or only if you're allowed.
   prompt: '"Put a caching proxy in front of the pricing client; same interface, cache reads for 60 s."'
   contrast: "<b>vs decorator:</b> a proxy guards or delays access to one real object. A decorator adds extra behavior, and you often stack several."
+  catch: "It looks like the real thing, so people don't expect that it can be slow or out of date."
   related: [decorator-pattern, reverse-proxy, lazy-loading]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -251,6 +261,7 @@ words:
   scenario: In a drawing app you can group shapes, group groups, then move or draw the whole group with the same call you use for one circle.
   long: Make groups follow the same interface as individual items, so code can call draw() on either and a group just passes the call down to its children.
   prompt: '"Use the composite pattern so a Group is a Shape and draw() recurses into children."'
+  catch: "Some things only make sense for a group, and then the single item has to pretend."
   related: [visitor-pattern, iterator-pattern, component]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -280,6 +291,7 @@ words:
   long: Keep the shapes and the drawing back-ends as two independent sets of classes, and have each shape hold a renderer it calls, so we don't need a class for every combination.
   prompt: '"Use a bridge: shapes hold a Renderer, so adding WebGL is one class, not one per shape."'
   contrast: "<b>vs adapter:</b> a bridge is designed up front to keep two dimensions apart. An adapter is added afterward to make existing pieces fit."
+  catch: "It only pays off when both sides really grow."
   related: [strategy-pattern, adapter-pattern, abstract-factory]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -308,6 +320,7 @@ words:
   scenario: A forest scene has 50,000 trees. Each one stores its own copy of the same mesh and texture, and memory explodes.
   long: Keep one shared copy of the data that's the same for all of them, and let each item store only what's unique to it, like its position.
   prompt: '"Use flyweights for the glyphs: share font data, store only position and color per character."'
+  catch: "The shared part must never change, or it changes for all of them."
   related: [object-pooling, immutability, prototype-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -337,6 +350,7 @@ words:
   long: Make each way of calculating it its own small object with the same method, and have the caller just hold whichever one applies instead of branching.
   prompt: '"Turn the shipping if/else into strategies, one class per pricing rule, picked from store settings."'
   contrast: "<b>vs state pattern:</b> with strategy the <i>caller</i> picks the behavior and it rarely changes. With state, the object switches behavior <i>itself</i> as its state changes."
+  catch: "For two short cases, a plain \"if\" is easier to read."
   related: [state-pattern, template-method, bridge-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -362,6 +376,7 @@ words:
   long: Let other parts register themselves with this object, and whenever it changes, call each registered function so they can react.
   prompt: '"Use an observer here: components subscribe to the cart and re-render on change."'
   contrast: "<b>vs pub/sub:</b> in observer, the subject holds its listeners and calls them itself. In pub/sub, a broker sits in between, so publishers and subscribers never know each other."
+  catch: "Forget to unsubscribe, and things that should be gone keep listening."
   related: [publish-subscribe, mediator-pattern, unidirectional-data-flow]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -387,6 +402,8 @@ words:
   long: The sender just announces "order placed" to a channel, and any service that's interested listens on that channel; new listeners can join without changing the sender.
   prompt: '"Publish an order.placed event and let invoicing and email subscribe, instead of calling them directly."'
   contrast: "<b>vs observer:</b> observer is in-process and the subject calls its listeners itself. Pub/sub decouples through a topic or broker, often across services."
+  details: ["<b>What happens to a message when nobody is listening.</b>"]
+  catch: "Reading the code no longer tells you what happens after a message is sent."
   related: [observer-pattern, fan-out, at-least-once-delivery]
   art:
     kind: flow
@@ -413,6 +430,7 @@ words:
   scenario: Every edit in the text editor (type, bold, delete) should be undoable, replayable in a macro, and shown in a history list.
   long: Turn each action into a little object that knows how to do itself and how to undo itself, then keep those objects in a list.
   prompt: '"Model editor actions as commands with execute() and undo(), and keep them on a history stack."'
+  catch: "Undo is only as good as each action's own way back, and you have to write all of those."
   related: [memento-pattern, undo-window, event-sourcing]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -438,6 +456,7 @@ words:
   scenario: Callers want to loop over results the same way whether they live in an array, a tree, or pages fetched from a server.
   long: Give the caller something they can keep asking for "the next one" until it's done, without them knowing whether it's a list, a tree, or paged data.
   prompt: '"Expose the paged API as an iterator so callers just loop and pages load as needed."'
+  catch: "Changing the list while you walk through it is asking for trouble."
   related: [composite-pattern, lazy-evaluation, cursor-pagination]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -458,6 +477,7 @@ words:
   long: Make each status its own class that knows how to handle pay, ship, and cancel, and have the order hand each call to whichever status object it currently has.
   prompt: '"Replace the status switch in Order with the state pattern: one class per status."'
   contrast: "<b>vs strategy:</b> both swap an object behind an interface. In the state pattern the object changes its own state object as it moves along; with strategy, the caller chooses."
+  catch: "The rules for moving from one state to the next get spread over many files."
   related: [state-machine, strategy-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -483,6 +503,7 @@ words:
   long: Write the overall sequence once in a parent class, and let each specific version override just the steps that differ, without being able to reorder the rest.
   prompt: '"Use a template method: the base Report.run() fixes the steps, subclasses override render() only."'
   contrast: "<b>vs strategy:</b> template method varies steps through inheritance (override a hook). Strategy varies the whole algorithm by passing in a different object."
+  catch: "You have to read the parent and the child together to know what happens."
   related: [strategy-pattern, plugin-architecture]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -509,6 +530,7 @@ words:
   scenario: A support ticket goes to the bot first. If the bot can't solve it, it goes to an agent, and only then to a specialist.
   long: Line up the handlers in order and give the request to the first; each decides whether it can deal with it or passes it on down the line.
   prompt: '"Implement the validators as a chain of responsibility so we can add or reorder rules without touching the others."'
+  catch: "A request can fall off the end without anyone having handled it."
   related: [middleware-pipeline, command-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -537,6 +559,7 @@ words:
   long: Have the widgets only talk to one coordinator that decides who needs to update, instead of each widget calling all the others.
   prompt: '"Introduce a mediator for the booking form so widgets only talk to it, not to each other."'
   contrast: "<b>vs observer:</b> observer is one-to-many broadcast. A mediator is many-to-many coordination with the rules living in one place."
+  catch: "It takes over all the tangles, and can become the one place nobody dares to touch."
   related: [observer-pattern, facade-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -581,6 +604,7 @@ words:
   long: Keep the node classes as they are and write each new operation as a separate object with one method per node type, then walk the tree with it.
   prompt: '"Write the type checker as a visitor over the abstract syntax tree (AST) so the node classes stay untouched."'
   contrast: "<b>Trade-off:</b> visitors make new operations cheap and new node types expensive (every visitor must learn the new type). Plain methods on nodes are the reverse."
+  catch: "Adding an operation is easy. Adding a new kind of node means changing every visitor."
   related: [composite-pattern, exhaustive-match]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -604,6 +628,7 @@ words:
   long: Before changing it, take a sealed copy of its state that only it knows how to read, and keep that copy so we can roll back to it.
   prompt: '"Save a memento of the editor state before each AI rewrite so the user can revert."'
   contrast: "<b>vs command undo:</b> a memento stores the whole <i>before</i> state. A command stores the action and knows how to reverse it."
+  catch: "Saving everything each time takes a lot of memory."
   related: [command-pattern, snapshot, undo-window]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
   art:
@@ -620,6 +645,7 @@ words:
   scenario: Half the code is "if (logger != null) logger.info(...)". Someone forgets one check and production crashes.
   long: Instead of passing null when there's nothing to use, pass an object that has all the right methods but does nothing, so the code can call it without checking.
   prompt: '"Use a null object: default to a NoopLogger instead of null and delete the null checks."'
+  catch: "It can hide a real mistake, because a missing value no longer causes an error."
   related: [sensible-defaults, null-vs-empty, strategy-pattern]
   source: Bobby Woolf, "Null Object", <i>Pattern Languages of Program Design 3</i>, 1998.
   art:
@@ -653,6 +679,7 @@ words:
   long: Put all the "get and save users" code behind one class with simple methods like findById and save, so the rest of the app never writes queries directly.
   prompt: '"Move the user queries into a UserRepository and give tests an in-memory implementation."'
   contrast: "<b>vs ORM:</b> an ORM maps rows to objects generically. A repository is your own narrow, domain-shaped interface, often built on top of an ORM."
+  catch: "Each new screen wants its own query, until the repository has fifty functions."
   related: [unit-of-work, orm, specification-pattern]
   source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002; Eric Evans, <i>Domain-Driven Design</i>, 2003.
   art:
@@ -680,6 +707,7 @@ words:
   long: Collect all the inserts and updates for this operation in memory, and only at the end write them together so they either all happen or none do.
   prompt: '"Wrap the checkout in a unit of work so inventory, order, and points commit together or not at all."'
   contrast: "<b>vs repository:</b> a repository is where you get and add objects. The unit of work decides <i>when</i> all the pending changes are written."
+  catch: "You can't see in the code when something is really saved."
   related: [repository-pattern, transaction, batching]
   source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002.
   art:
@@ -698,6 +726,7 @@ words:
   long: Put each cross-cutting step in its own function that runs before the handler, in order, where each one can stop the request or pass it along.
   prompt: '"Move the auth check into middleware that runs before every /api route."'
   contrast: "<b>vs chain of responsibility:</b> in a classic chain one handler takes the request and stops. In a middleware pipeline every step usually runs, wrapping the next."
+  catch: "The order is easy to get wrong, such as logging before you know who it is."
   related: [chain-of-responsibility, decorator-pattern]
   art:
     kind: flow
@@ -725,6 +754,7 @@ words:
   scenario: "\"Active customer with an overdue invoice\" is checked in the UI, in a nightly job, and in a database query, and the three copies have drifted apart."
   long: Write each business rule once as its own small object that answers yes or no, combine them like building blocks, and use the same rule everywhere.
   prompt: '"Turn the eligibility rules into specifications and reuse them for both validation and the query filter."'
+  catch: "Turning the same rule into a database query is harder than it looks."
   related: [repository-pattern, single-source-of-truth]
   source: Eric Evans and Martin Fowler, "Specifications", 1997; Evans, <i>Domain-Driven Design</i>, 2003.
   art:
@@ -754,6 +784,7 @@ words:
   scenario: Each export format registers itself under "csv", "pdf", or "xlsx", and the export button just looks up whichever format the user picked.
   long: Keep a central map from names to handlers that things add themselves to, so code can find the right one by name instead of a growing switch statement.
   prompt: '"Replace the format switch with a registry: exporters register by key, the endpoint looks them up."'
+  catch: "A typo in the key only shows up when the program runs."
   related: [plugin-architecture, factory-method, service-locator]
   source: Martin Fowler, <i>Patterns of Enterprise Application Architecture</i>, 2002.
   art:
@@ -777,6 +808,7 @@ words:
   long: There's one global object every class asks for its helpers, so each class pulls what it needs from there rather than getting it handed in.
   prompt: '"Replace the service locator calls in OrderService with constructor parameters."'
   contrast: "<b>vs dependency injection:</b> a locator makes the class <i>pull</i> its dependencies, which hides them. Injection <i>pushes</i> them in through the constructor, so they're visible and easy to fake."
+  catch: "You can't tell from the outside what a piece of code needs, until it is missing."
   related: [registry-pattern, singleton, dependency-injection]
   source: Martin Fowler, "Inversion of Control Containers and the Dependency Injection pattern", 2004.
   art:

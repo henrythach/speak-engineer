@@ -7,6 +7,7 @@ words:
   scenario: You set the box at the left at 0% and at the right, rotated, at 100%. The browser figures out every frame in between.
   long: Mark the important poses at specific moments, and let the computer fill in the motion between them.
   prompt: '"Add a keyframe at 60% where the card is slightly past its final position."'
+  catch: "The computer fills in the rest in the plainest way, so the feel comes from the timing, not from more keyframes."
   related: [tweening, easing-curve, hold-frame]
   art:
     kind: motion
@@ -22,6 +23,7 @@ words:
   scenario: You only draw the ball at the top and at the bottom; the software creates the 20 frames in between.
   long: Let the computer calculate all the frames between two set states so the motion is smooth.
   prompt: '"Tween the progress value from 0 to 100 over 400 ms."'
+  catch: "Numbers and colors go smoothly, but for a drawing the frames in between often look wrong and need a hand."
   related: [keyframe, easing-curve, lerp]
   art:
     kind: scene
@@ -44,6 +46,7 @@ words:
   scenario: A toggle that takes 600 ms feels sluggish; at 150 ms it feels snappy. Big panel moves can take 300 ms.
   long: How long the motion lasts; small UI changes should be quick (100–200 ms), bigger moves a little longer.
   prompt: '"Cut the dropdown animation duration to 150 ms."'
+  catch: "The same time feels slow over a short distance and rushed over a long one."
   related: [easing-curve, stagger]
   art:
     kind: motion
@@ -60,6 +63,8 @@ words:
   scenario: When the list appears, each row fades in 40 ms after the one above, so it ripples down instead of popping in all at once.
   long: Animate a group one after another with a tiny offset, so the eye can follow the order.
   prompt: '"Stagger the list items'' entrance by 30 ms each."'
+  details: ["<b>A limit on the total.</b> With 40 items, 30 ms each is more than a second of waiting."]
+  catch: "The last item is always late, and it may be the one people want."
   related: [choreography, duration]
   art:
     kind: motion
@@ -77,6 +82,7 @@ words:
   scenario: When a card expands, first the card grows, then its content fades in, then the close button appears, instead of everything at once.
   long: Plan which parts move first and which follow, so a complex transition reads as one clear story.
   prompt: '"Choreograph the expand: card grows, then content fades, then actions appear."'
+  catch: "Everything that waits its turn makes the whole thing longer."
   related: [stagger, shared-element-transition, staging]
   art:
     kind: timeline
@@ -93,6 +99,7 @@ words:
   long: The motion begins gently and gets faster; good for things leaving the screen.
   prompt: '"Use ease-in for the exit animation."'
   contrast: "<b>vs ease-out:</b> ease-in starts slow and ends fast (for exits). Ease-out starts fast and ends slow (for entrances)."
+  catch: "It starts so slowly that a click can feel ignored, so avoid it for things that open."
   related: [ease-out, easing-curve, cubic-bezier]
   art:
     kind: motion
@@ -110,6 +117,7 @@ words:
   long: The motion starts quickly and decelerates at the end; it feels responsive and is the usual choice for things entering.
   prompt: '"Use ease-out for menus opening."'
   contrast: "<b>vs ease-in:</b> ease-out responds immediately and lands softly. Ease-in feels delayed at the start, so save it for exits."
+  catch: "It feels quick, but it can look as if things were thrown on the screen when they travel far."
   related: [ease-in, easing-curve, cubic-bezier]
   art:
     kind: motion
@@ -126,6 +134,7 @@ words:
   scenario: The design spec says cubic-bezier(0.2, 0.8, 0.2, 1), a curve that shoots out fast and settles very gently.
   long: A precise, custom easing written as four numbers, used when the standard ease-in or ease-out isn't quite right.
   prompt: '"Use cubic-bezier(0.2, 0.8, 0.2, 1) for the drawer."'
+  catch: "One curve can overshoot once, but it can't bounce several times. For that you need a spring or the linear() function."
   related: [easing-curve, ease-out, ease-in]
   art:
     kind: scene
@@ -148,6 +157,7 @@ words:
   scenario: A character stops running, but their scarf and hair keep swinging forward for a moment before settling.
   long: When something stops, let the loose parts lag behind and catch up, so the motion looks natural and has weight.
   prompt: '"Add follow-through: the badge on the card should wobble briefly after the card lands."'
+  catch: "Everything keeps moving a little longer, so it can feel slow in a tool people use all day."
   related: [overshoot, secondary-action, spring-physics]
   art:
     kind: motion
@@ -164,6 +174,7 @@ words:
   scenario: As a button is pressed (main action), a small sparkle bursts from its corner (secondary action).
   long: Add a little extra motion that goes along with the main one, without stealing attention from it.
   prompt: '"Add a subtle secondary action: the icon tilts as the menu opens."'
+  catch: "When people remember the small motion and miss the main one, it is too much."
   related: [follow-through, juice]
   art:
     kind: scene
@@ -204,6 +215,7 @@ words:
   scenario: A wrong password doesn't just turn red; the whole field shakes side to side, like a head saying "no".
   long: Make the motion a bit bigger or stronger than real life so the message is impossible to miss.
   prompt: '"Exaggerate the error: shake the field 3 times by 8 px."'
+  catch: "What is clear and funny once is tiring the tenth time."
   related: [screen-shake, juice]
   art:
     kind: split
@@ -230,6 +242,7 @@ words:
   scenario: When the success message appears, everything else dims and stays still, so the message is the only thing moving.
   long: Set up the scene so the important motion is the only thing happening and the eye knows exactly where to look.
   prompt: '"Stage the achievement: dim the page and animate only the badge."'
+  catch: "Dimming everything else stops people in their work, so save it for moments that deserve it."
   related: [choreography, focal-point]
   art:
     kind: scene
@@ -245,6 +258,9 @@ words:
   scenario: Tapping a photo thumbnail makes it grow smoothly into the full-screen photo, instead of the screen just cutting.
   long: Animate the same item from its spot on the old screen to its spot on the new one, so people see how the screens connect.
   prompt: '"Use a shared element transition from the product card image to the detail header."'
+  details: ["<b>What happens on the way back,</b> and when the picture is no longer on the screen."]
+  catch: "It is a lot of work, and one wrong size or a late image breaks the effect."
+  aka: ["hero animation"]
   related: [choreography, crossfade, flip-technique]
   art:
     kind: scene
@@ -262,6 +278,7 @@ words:
   scenario: Switching tabs, the old content dissolves as the new content appears in its place.
   long: Fade the old content out while fading the new content in, so the change is smooth instead of a hard cut.
   prompt: '"Crossfade between the chart views over 200 ms."'
+  catch: "Halfway, both are see-through at once, so text on top of text is unreadable for a moment."
   related: [shared-element-transition, enter-and-exit-transitions]
   art:
     kind: scene
@@ -279,6 +296,7 @@ words:
   scenario: The play button's triangle reshapes into two pause bars when you tap it.
   long: Animate a shape changing into a different shape, so it's clear the two states are the same control.
   prompt: '"Morph the hamburger icon into a close X."'
+  catch: "Two shapes with little in common look like a crumpled mess halfway."
   related: [microinteraction, tweening]
   art:
     kind: scene
@@ -294,6 +312,8 @@ words:
   scenario: As you scroll the landing page, the mountains in the back drift slowly while the text in front scrolls at normal speed.
   long: Move layers at different speeds as the page scrolls, so nearer things move more and it feels three-dimensional.
   prompt: '"Add a subtle parallax to the hero background (0.3× scroll speed)."'
+  details: ["<b>What people get who turned motion down:</b> no movement at all."]
+  catch: "It can make people feel sick, and it is easy to make scrolling stutter with it."
   related: [scroll-driven-animation, reduced-motion]
   art:
     kind: motion
@@ -310,6 +330,8 @@ words:
   scenario: A toast slides up and fades in when it appears, then slides down and fades out when it goes, instead of popping.
   long: Give things a short appear and disappear animation so they don't just blink into existence.
   prompt: '"Add enter and exit transitions to the toast: slide up and fade."'
+  details: ["<b>Which one is faster.</b> Leaving is usually quicker than arriving."]
+  catch: "The item has to stay on the page until it is done leaving, which makes the code harder."
   related: [ease-in, ease-out, crossfade]
   art:
     kind: scene
@@ -344,6 +366,7 @@ words:
   scenario: A breathing "listening" dot grows and shrinks forever, smoothly, because it plays forward then reverses.
   long: Instead of snapping back to the start, play the animation in reverse every other time so the loop is seamless.
   prompt: '"Use animation-direction: alternate so the pulse loops without a jump."'
+  aka: ["yoyo"]
   related: [keyframe, duration]
   art:
     kind: motion
@@ -360,6 +383,7 @@ words:
   long: Make the row keep sliding sideways forever, and join the end to the start so you never see where it repeats.
   prompt: '"Turn the logo row into a slow marquee with no visible seam. Pause it on hover, and stop it when reduced motion is on."'
   contrast: "<b>vs carousel:</b> a carousel shows one group at a time and lets people move through it. This just keeps moving, so never put anything in it that people must read or click."
+  catch: "People can't read it at their own speed, so never put anything they need in it."
   story:
     kind: fact
     text: 'In 1996, HTML''s editors wanted two showy tags out of the standard: the sliding MARQUEE and the blinking BLINK. Netscape would only give up BLINK if Microsoft gave up MARQUEE. An early history of HTML says all parties considered both "slightly goofy".'
@@ -398,6 +422,7 @@ words:
   scenario: A panel slides in and then jumps back out of sight the moment the animation ends, because it wasn't told to keep the end state.
   long: Tell the animation to stay at its last frame when finished, instead of snapping back to how it was before.
   prompt: '"Set animation-fill-mode: forwards so the panel stays open."'
+  catch: "The animation keeps overriding your normal styles after it ends, which is confusing to debug."
   related: [keyframe, enter-and-exit-transitions]
   art:
     kind: motion
@@ -413,6 +438,7 @@ words:
   scenario: At 60 fps, a scrolling list looks smooth. When it drops to 20 fps, you can see it step.
   long: How many times per second the picture updates; higher looks smoother.
   prompt: '"Keep the canvas animation at a steady 60 fps."'
+  catch: "A steady 30 often looks better than a 60 that drops now and then."
   related: [frame-budget, jank, delta-time]
   art:
     kind: motion
@@ -429,6 +455,7 @@ words:
   scenario: Someone who gets dizzy from motion turns on "Reduce motion". The parallax and sliding transitions become simple fades.
   long: When the user has asked for less motion, replace big movements with gentle fades or no animation at all.
   prompt: '"Respect prefers-reduced-motion: swap slides for fades."'
+  catch: "Less motion isn't the same as none. A change that people need to notice still needs a sign."
   related: [parallax, screen-shake]
   art:
     kind: split
@@ -453,6 +480,7 @@ words:
   scenario: You start swiping a panel closed, change your mind halfway, and it smoothly follows your finger back open.
   long: Let the user take over or reverse an animation at any point, instead of forcing it to finish first.
   prompt: '"Make the drawer animation interruptible: tapping again mid-close reopens from the current spot."'
+  catch: "Keyframe animations can't easily do this. Transitions and springs can, and a spring also keeps its speed, so the turn looks natural."
   related: [spring-physics, direct-manipulation]
   art:
     kind: motion
@@ -467,6 +495,7 @@ words:
   scenario: A dropdown should grow out of the button that opened it, top-left corner, not from its own center.
   long: Set the anchor point so the element grows or spins from the right place, usually where it came from.
   prompt: '"Set transform-origin to top left so the menu grows from the button."'
+  catch: "When there is no room and the menu opens upward, the point has to move too."
   related: [keyframe, shared-element-transition]
   art:
     kind: split
@@ -488,11 +517,12 @@ words:
           - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: grow}}
 
 - id: compositor-friendly-properties
-  term: compositor-friendly properties (transform, opacity)
+  term: compositor-only properties (transform, opacity)
   def: Properties the browser can animate cheaply on the GPU without recalculating layout.
   scenario: 'Animating "left" makes the browser redo the layout every frame and the motion stutters. Animating "transform: translateX" stays smooth.'
   long: Animate only transform and opacity when you can, because changing size or position properties forces expensive layout work every frame.
   prompt: '"Animate transform and opacity only; don''t animate top/left or height."'
+  catch: "Making things bigger this way stretches what is inside, so text and corners look off for a moment."
   related: [jank, frame-budget, flip-technique]
   art:
     kind: motion
@@ -509,6 +539,7 @@ words:
   scenario: When a list re-sorts, each row jumps to its new spot, gets transformed back to where it was, then animates smoothly to its new place.
   long: Let the layout change instantly, then use a transform to make it look like it started at the old position and slide it to the new one.
   prompt: '"Use FLIP to animate the reordering of the grid."'
+  catch: "Measuring takes time as well, so with hundreds of items it can stutter at the start."
   source: Paul Lewis (2015)
   related: [compositor-friendly-properties, shared-element-transition]
   art:
@@ -527,6 +558,8 @@ words:
   scenario: A reading progress bar at the top fills from 0 to 100% as you scroll from the start to the end of the article.
   long: Instead of playing over a set time, the animation moves forward and backward exactly as the user scrolls.
   prompt: '"Make the header shrink as a scroll-driven animation over the first 200 px."'
+  details: ["<b>What it looks like where it isn't supported.</b>"]
+  catch: "People scroll at very different speeds, so it has to look right at any of them."
   related: [parallax, reduced-motion]
   art:
     kind: scene
@@ -565,6 +598,7 @@ words:
   scenario: With low damping, a panel bounces five times before settling. With high damping, it glides in and stops with no bounce.
   long: The setting that controls how much a spring animation wobbles; more damping means fewer, smaller bounces.
   prompt: '"Increase the spring damping; the modal bounces too much."'
+  catch: "With too much, the motion loses its life and just creeps into place."
   related: [spring-physics, overshoot]
   art:
     kind: motion
@@ -582,6 +616,7 @@ words:
   scenario: The checkmark draws in, holds still for 400 ms, then the dialog closes, so the user actually sees the success.
   long: Pause on an important pose for a beat before moving on, so the viewer has time to notice it.
   prompt: '"Hold the success state for 600 ms before closing."'
+  catch: "Every pause is time that people wait. If they do this often, make it shorter."
   related: [hitstop, keyframe, choreography]
   art:
     kind: timeline
@@ -597,6 +632,7 @@ words:
   scenario: Three dots travel the same distance in the same time. One moves at a constant speed, one slows at the end, one speeds up then slows.
   long: Make the animation not move at a constant speed but start fast and slow down gently as it arrives, so it feels natural.
   prompt: '"Use an ease-out curve for the drawer, 250 ms."'
+  aka: ["easing function"]
   related: [spring-physics, overshoot, anticipation]
   art:
     kind: motion
@@ -614,6 +650,7 @@ words:
   scenario: Before the ball shoots right, it pulls back and squashes a little, like a crouch before a jump.
   long: Before the object moves, have it first move slightly the other way as if gathering energy, then go.
   prompt: '"Give the card a little anticipation: pull back 4 px before it flies out."'
+  catch: "It delays the real movement, so on a button people press all day it feels slow."
   related: [easing-curve, squash-and-stretch, overshoot]
   art:
     kind: motion
@@ -630,6 +667,7 @@ words:
   scenario: The ball flattens when it hits the floor and stretches tall as it leaps back up.
   long: Make the object squish flat when it lands and get a bit taller and thinner when it moves fast, so it feels soft and alive.
   prompt: '"Add squash and stretch to the bouncing icon."'
+  catch: "It makes things feel soft and playful, which is wrong for something that should feel solid."
   story:
     kind: fact
     text: 'A 1987 computer animation paper by John Lasseter explains the rule with a sack of flour. Drop it and it squashes to its fullest shape. Pick it up by the top corners and it stretches to its longest. The amount of flour never changes, and neither should your shape''s volume.'
@@ -651,6 +689,7 @@ words:
   scenario: The panel slides in, goes a few pixels too far, and springs back into place.
   long: When the thing animates to its spot, let it go a tiny bit past where it should stop and then settle back, so it feels lively.
   prompt: '"Animate the toast in with a slight overshoot."'
+  catch: "At the edge of a screen, going too far can show a gap behind the panel."
   related: [spring-physics, easing-curve]
   art:
     kind: motion
@@ -662,11 +701,13 @@ words:
       - {label: overshoot, timing: ease-out, frames: [[0, 0], [40, 0.92], [55, 0.76], [68, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
 
 - id: spring-physics
-  term: spring physics
+  term: spring animation
   def: Motion driven by a simulated spring (stiffness and damping) instead of a fixed duration.
   scenario: Drag the sheet and let go. It springs to its spot with a natural little wobble, and fast flicks feel faster.
   long: Instead of a fixed-time animation, move it like it's attached to a spring so it reacts to how hard you flick it and wobbles a bit before settling.
   prompt: '"Use a spring (stiffness 300, damping 25) for the sheet instead of a duration."'
+  catch: "You can't say exactly when it ends, which makes it hard to line up with something else."
+  aka: ["spring physics"]
   related: [overshoot, easing-curve, momentum-scrolling]
   art:
     kind: motion

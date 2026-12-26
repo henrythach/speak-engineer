@@ -15,8 +15,8 @@ let todo = null;
 const indexUntil = end => {
   while (todo.length && performance.now() < end) {
     const w = todo.pop(), v = w.v = {};
-    for (const [k, n] of [["term", 5], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
-      for (const t of new Set(terms(plain(w[k] || "")))) v[t] = (v[t] || 0) + n;
+    for (const [k, n] of [["term", 5], ["aka", 1], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
+      for (const t of new Set(terms(plain([].concat(w[k] || "").join(" "))))) v[t] = (v[t] || 0) + n;
     for (const t in v) df[t] = (df[t] || 0) + 1;
   }
 };
@@ -66,6 +66,7 @@ const search = (words, q, max = 80) => {
     if (p) s += BEST * p.best + LOOSE * p.loose;
     if (hit) s *= 1 + MORE * (hit - 1);
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
+    if (w.aka?.some(a => a.toLowerCase() === q)) { s += 400; named = 1; }  // another name for it, typed in full
     if (s > 0) out.push([s, w, named]);
   }
   const top = Math.max(0, ...out.map(x => x[0]));
@@ -96,8 +97,8 @@ const bare = s => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, 
 let known = null;
 const learn = words => {
   known = new Map();
-  for (const w of words) for (const [k, n] of [["term", 0], ["def", .3], ["long", .3], ["scen", .3], ["say", .3]])
-    for (const t of plain(w[k] || "").toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
+  for (const w of words) for (const [k, n] of [["term", 0], ["aka", 0], ["def", .3], ["long", .3], ["scen", .3], ["say", .3]])
+    for (const t of plain([].concat(w[k] || "").join(" ")).toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
 };
 /* What you probably meant, or "" when what you typed can be found as it is. A word the library knows is never "corrected". */
 const guess = (words, q) => {

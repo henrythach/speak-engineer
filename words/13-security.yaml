@@ -7,6 +7,8 @@ words:
   scenario: Before launching file sharing, the team lists who might abuse it (spammers, curious users, insiders), what they could steal or break, and which defenses cover each case.
   long: Sit down and think through who would want to attack this feature, what they'd go after, how they'd try, and which of those we actually guard against.
   prompt: '"Write a short threat model for the new file upload endpoint before we build it."'
+  details: ["<b>What is worth protecting most,</b> and from whom."]
+  catch: "It is only right for the design it was made for, so look again when the design changes."
   related: [attack-surface, defense-in-depth, least-privilege]
   source: Adam Shostack's four questions, Threat Modeling (2014)
   art:
@@ -26,6 +28,7 @@ words:
   scenario: The service exposes a public API, an admin panel, a file upload, a webhook receiver, and an old debug endpoint nobody uses. Every one is a door someone could try.
   long: Every endpoint, input, port, file format, and dependency someone outside can reach; the more of them, the more ways in.
   prompt: '"Reduce the attack surface: remove the unused debug endpoints and close the admin port to the internet."'
+  catch: "You can only shrink what you know about. Old test servers are often the way in."
   related: [threat-model, least-privilege, secure-by-default]
   art:
     kind: split
@@ -61,6 +64,7 @@ words:
   scenario: The nightly report job only reads the orders table, yet its database user can drop every table. If the job's credentials leak, the attacker gets all of that.
   long: Don't hand out admin rights for convenience; give each thing the smallest set of access that lets it do its work, so a leak or bug can't do much damage.
   prompt: '"Apply least privilege: give the report job a read-only role on the orders table only."'
+  catch: "It takes work to find out what something really needs, and too little access stops people at bad moments."
   related: [blast-radius, privilege-escalation, oauth-scopes]
   source: Saltzer and Schroeder, The Protection of Information in Computer Systems (1975)
   art:
@@ -82,6 +86,7 @@ words:
   long: Don't rely on one check; put several separate protections in a row so an attacker has to beat all of them, not just one.
   prompt: '"Add defense in depth: keep the gateway check, but also verify ownership inside the service."'
   contrast: "<b>vs security through obscurity:</b> hiding things can be one extra layer, but defense in depth means real, independent controls, each of which would stop an attacker on its own."
+  catch: "More layers are more to look after, and each team may think the other layer catches it."
   related: [zero-trust, security-through-obscurity, blast-radius]
   art:
     kind: scene
@@ -107,6 +112,7 @@ words:
   long: Stop treating "inside the company network" as safe; make every service check who is calling and whether they're allowed, every time.
   prompt: '"Move to zero trust between services: require a signed service identity on every internal call."'
   contrast: "<b>vs perimeter security:</b> the perimeter model trusts everything inside the wall. Zero trust treats the inside like the internet."
+  catch: "You can't buy it as a product. It takes years, and every old system in between is a gap."
   related: [defense-in-depth, authentication-vs-authorization, least-privilege]
   art:
     kind: split
@@ -145,6 +151,7 @@ words:
   long: First prove the user is who they say they are, then separately decide whether that person may do this particular thing.
   prompt: '"Logged-in isn''t enough: add an authorization check that the user owns the project before deleting it."'
   contrast: "<b>Authentication (authn)</b> = who are you? Fails with 401. <b>Authorization (authz)</b> = may you do this? Fails with 403."
+  catch: "Both are often shortened to \"auth\", so ask which one someone means."
   related: [idor, multi-factor-authentication, privilege-escalation]
   art:
     kind: scene
@@ -172,6 +179,7 @@ words:
   scenario: A new storage bucket starts private, debug mode starts off, and the admin API listens only on localhost. Making anything public takes a deliberate change.
   long: Make the default choice the locked-down one, so someone who never touches the settings is safe, and only people who really need it open things up.
   prompt: '"Make it secure by default: new shared links should be private and expire unless the user opts out."'
+  catch: "The safe setting often asks more of people, so some will look for the switch to turn it off."
   related: [attack-surface, least-privilege, fail-open-vs-fail-closed]
   art:
     kind: scene
@@ -195,6 +203,8 @@ words:
   long: Before doing anything with what the user or another system sent, check it's the right shape and within sensible limits, and reject it if not.
   prompt: '"Validate the request body at the API boundary: types, required fields, length, and range limits."'
   contrast: "<b>vs output encoding:</b> validation checks data on the way in (is this a sane age?). Encoding makes data safe on the way out, for the place it's going (HTML, SQL, shell)."
+  details: ["<b>What to do with bad input:</b> refuse it, or clean it up and go on."]
+  catch: "It doesn't stop attacks by itself. A perfectly valid name can still have an apostrophe in it."
   related: [output-encoding, sql-injection, fail-fast]
   art:
     kind: flow
@@ -218,6 +228,8 @@ words:
   scenario: A user's display name is "&lt;script&gt;alert(1)&lt;/script&gt;". On the profile page it appears literally as that text, instead of running as a script.
   long: When you put user data into HTML, SQL, a URL, or a shell command, escape it for that specific context so special characters lose their meaning.
   prompt: '"Use context-aware output encoding everywhere user text is rendered; no raw innerHTML."'
+  catch: "Safe in one place isn't safe in another. Text for a page needs a different treatment than text in a link."
+  aka: ["output escaping"]
   related: [input-validation, cross-site-scripting, content-security-policy]
   art:
     kind: scene
@@ -239,6 +251,7 @@ words:
   long: Someone types special characters into a field and, because we build the query with string concatenation, their text becomes part of our SQL command.
   prompt: '"Fix the SQL injection in search: use parameterized queries, never string concatenation."'
   contrast: "<b>Fix:</b> parameterized queries (prepared statements) send the SQL and the values separately, so input is always data, never code."
+  aka: ["SQLi"]
   related: [input-validation, output-encoding]
   art:
     kind: scene
@@ -263,6 +276,7 @@ words:
   long: Untrusted text ends up in our page as live HTML or JavaScript, so an attacker's code runs with our site's permissions in visitors' browsers.
   prompt: '"Audit the comments page for XSS: escape all user content and remove dangerouslySetInnerHTML."'
   contrast: "<b>vs CSRF:</b> XSS runs the attacker's code inside your site. CSRF never runs code on your site; it tricks the browser into sending a request your site trusts."
+  catch: "If you want to allow some formatting, escaping everything is no longer enough. Use a well-tested HTML sanitizer."
   related: [output-encoding, content-security-policy, csrf]
   art:
     kind: flow
@@ -284,6 +298,8 @@ words:
   scenario: You're logged in to your bank. A page you visit elsewhere has a hidden form that posts "transfer $500" to the bank, and your browser attaches your bank cookie automatically.
   long: A malicious page tricks the browser into sending a real-looking request, with my cookies attached, to a site where I'm already signed in.
   prompt: '"Protect state-changing endpoints from CSRF: SameSite cookies plus a CSRF token on every form."'
+  catch: "These tokens don't help when someone can already run a script on your own site."
+  aka: ["XSRF", "session riding"]
   related: [cross-site-scripting, same-origin-policy, cors]
   art:
     kind: flow
@@ -306,6 +322,7 @@ words:
   scenario: A "preview this link" feature fetches any URL. An attacker submits an internal address, and the server happily returns the internal admin page or cloud credentials.
   long: Our server fetches URLs that users give it, and someone uses that to make it call addresses inside our private network on their behalf.
   prompt: '"Prevent SSRF in the link preview: allow only public http(s) hosts and block private and metadata IP ranges."'
+  catch: "A name can point to a safe address when you check it and to another one a moment later."
   related: [input-validation, zero-trust, prompt-injection]
   art:
     kind: flow
@@ -332,6 +349,7 @@ words:
   long: The browser's built-in wall that stops a script from one website reading data from a different website.
   prompt: '"Keep the same-origin policy doing its job: don''t add a wildcard CORS (cross-origin resource sharing) header to the account API."'
   contrast: "<b>vs CORS:</b> the same-origin policy is the wall. CORS is the server-controlled door that lets specific other origins through."
+  catch: "It stops other sites from reading the response, but often not from sending the request."
   related: [cors, csrf, content-security-policy]
   art:
     kind: flow
@@ -351,6 +369,7 @@ words:
   scenario: The web app on app.example calls api.example. The browser blocks the reply until the API answers with a header allowing app.example.
   long: Have the API send headers saying which other websites' scripts are allowed to read its responses, so the browser lets those through.
   prompt: '"Configure CORS on the API to allow only our app origin, with credentials, no wildcard."'
+  catch: "It protects people in a browser. Anyone else can still call your server directly."
   related: [same-origin-policy, csrf]
   art:
     kind: flow
@@ -372,6 +391,8 @@ words:
   scenario: Even though an attacker managed to inject a script tag pointing at their server, the browser refuses to load it because the policy only allows scripts from the site itself.
   long: Send a header listing exactly where the page may load code from, so injected scripts from anywhere else are blocked by the browser.
   prompt: '"Add a strict content security policy: script-src self plus nonces, no unsafe-inline."'
+  details: ["<b>Whether to only report first,</b> so you see what would break before you block it."]
+  catch: "Every tool from outside, such as a chat window, needs its own exception."
   related: [cross-site-scripting, output-encoding, defense-in-depth]
   art:
     kind: scene
@@ -394,6 +415,7 @@ words:
   long: Don't keep passwords, keep a scrambled fingerprint made with a slow algorithm and a random salt per user, and compare fingerprints at login.
   prompt: '"Hash passwords with argon2id and a per-user salt; migrate old SHA-1 hashes on next login."'
   contrast: "<b>vs encryption:</b> encryption can be reversed with the key; a password hash can't. <b>Salt</b> = random value per user mixed in, so identical passwords hash differently and precomputed tables are useless."
+  catch: "Slow is the point, so many sign-ins at once cost real computer time."
   related: [secrets-management, brute-force-attack, encryption-at-rest-vs-in-transit]
   art:
     kind: flow
@@ -418,6 +440,8 @@ words:
   scenario: A database password sits in a config file in the repository, so everyone with repo access, every CI log, and every fork has it.
   long: Don't put keys and passwords in the code or committed files; load them at runtime from a secure secret store with access control and an audit log.
   prompt: '"Move the API keys out of the repo into the secrets manager and load them from the environment at startup."'
+  details: ["<b>What to do with the old keys.</b> Once they were in the code, they count as leaked."]
+  catch: "You still need one first secret to get at the others."
   related: [key-rotation, least-privilege, password-hashing]
   art:
     kind: split
@@ -448,6 +472,7 @@ words:
   scenario: Signing keys are replaced every 90 days. For a short window both old and new keys are accepted, then the old one is retired, so a leaked old key soon becomes useless.
   long: Swap credentials for fresh ones on a schedule (and right after any leak), keeping the old one valid just long enough for everything to move over.
   prompt: '"Set up key rotation for the JSON Web Token (JWT) signing key: publish the new key, accept both for a day, then retire the old one."'
+  catch: "Doing it by hand gets forgotten, and then the first time is in the middle of an emergency."
   related: [secrets-management, jwt, kill-switch]
   art:
     kind: timeline
@@ -466,6 +491,7 @@ words:
   long: Protect data both while it's being sent between machines and while it's sitting on disk, in databases, backups, and logs.
   prompt: '"Confirm encryption at rest for the database and backups, and enforce TLS for every connection in transit."'
   contrast: "<b>In transit</b> (TLS) stops eavesdroppers on the wire. <b>At rest</b> (disk, database, backup encryption) protects stolen disks and copied files. You need both."
+  catch: "Neither one helps when the app itself is broken into, because the app can read everything."
   related: [tls, secrets-management, password-hashing]
   art:
     kind: split
@@ -496,6 +522,8 @@ words:
   scenario: Someone on the same coffee shop Wi-Fi captures the traffic between a phone and the API, but sees only scrambled bytes, and can't pretend to be the API without its certificate.
   long: Encrypt the connection and check the server's certificate, so nobody in between can read or change the traffic or impersonate the server.
   prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS (HTTP Strict Transport Security)."'
+  catch: "HTTPS says that the connection is private, not that the site is honest."
+  aka: ["SSL"]
   related: [encryption-at-rest-vs-in-transit, zero-trust]
   art:
     kind: flow
@@ -518,6 +546,7 @@ words:
   long: A self-contained, signed string that says who the user is and when it expires; anyone can read it, but only the issuer can create a valid one.
   prompt: '"Verify the JWT signature and the exp, iss, and aud claims on every request; reject alg=none."'
   contrast: "<b>vs opaque session ID:</b> a session ID is a random lookup key the server checks in its store, easy to revoke. A JWT carries its own claims, so it's hard to revoke before it expires. Keep JWTs short-lived."
+  catch: "You can't easily take one back before it expires. And anyone who has it can read what is inside."
   source: RFC 7519
   related: [refresh-token, key-rotation, oauth-scopes]
   art:
@@ -544,6 +573,7 @@ words:
   long: Give out access tokens that expire quickly, plus a separate, better-protected token whose only job is to get a new access token when the old one runs out.
   prompt: '"Make access tokens expire in 15 minutes and add refresh token rotation, revoking the family on reuse."'
   contrast: "<b>vs access token:</b> the access token goes with every API call and expires fast. The refresh token is sent only to the auth server, lives longer, and can be revoked."
+  details: ["<b>Where it is kept,</b> since it is worth far more than the short one."]
   related: [jwt, oauth-scopes, key-rotation]
   art:
     kind: timeline
@@ -560,6 +590,7 @@ words:
   scenario: A photo-printing app asks to read your photos. It does not ask to delete them or read your email, so its token simply can't.
   long: Have the third-party app request only the specific kinds of access it needs, and make the token it gets work only for those.
   prompt: '"Request only the read:photos scope; drop the write and email scopes we never use."'
+  catch: "People click \"Allow\" without reading, so asking for less is your job, not theirs."
   source: OAuth 2.0, RFC 6749
   related: [least-privilege, jwt, refresh-token]
   art:
@@ -583,6 +614,8 @@ words:
   scenario: An attacker has the user's leaked password, but the login also asks for the six-digit code on the user's phone, so they're stuck.
   long: Besides the password, make people prove it's them with something they have, like their phone or a hardware key, so a stolen password alone isn't enough.
   prompt: '"Require MFA for admin accounts and offer passkeys or time-based one-time passwords (TOTP) for everyone else."'
+  details: ["<b>How people get back in</b> when they lose their phone."]
+  catch: "Codes by text message or app can still be tricked out of someone. Keys and passkeys can't."
   related: [authentication-vs-authorization, brute-force-attack]
   art:
     kind: scene
@@ -605,6 +638,7 @@ words:
   long: Someone just keeps guessing, very fast, and we need to make each guess slow, limited, or locked out so guessing never pays off.
   prompt: '"Add brute-force protection to login: rate limit per account and IP, with growing delays after failures."'
   contrast: "<b>vs credential stuffing:</b> brute force guesses passwords; credential stuffing replays real username and password pairs leaked from other sites."
+  catch: "Locking accounts after a few tries lets a stranger lock out your users on purpose."
   related: [multi-factor-authentication, password-hashing, idor]
   art:
     kind: scene
@@ -632,6 +666,7 @@ words:
   long: The server trusts whatever record id the client sends and returns it, without checking that the logged-in user is allowed to see that record.
   prompt: '"Fix the IDOR on /invoices/:id: check that the invoice belongs to the current user and return 404 otherwise."'
   contrast: "<b>vs authentication bug:</b> the user is logged in correctly; the app just never checks that this object is theirs. Also called broken object level authorization (BOLA)."
+  catch: "IDs that are hard to guess only hide the problem. The check is what fixes it."
   related: [authentication-vs-authorization, privilege-escalation]
   art:
     kind: scene
@@ -674,6 +709,7 @@ words:
   scenario: An attacker takes over a small, popular package and publishes a new version that steals environment variables. Thousands of projects install it on their next build.
   long: Malicious code gets into our product through a third-party package or tool we trust, so we ship it to our own users without knowing.
   prompt: '"Reduce supply chain risk: pin dependency versions with a lockfile, verify checksums, and review new packages before adding them."'
+  catch: "Never updating isn't safe either, because known holes stay open."
   related: [sandboxing, least-privilege, defense-in-depth]
   art:
     kind: flow
@@ -699,6 +735,8 @@ words:
   scenario: The admin panel has no login; it's "protected" by living at /admin-7f3q9. Someone finds the URL in a browser history export and walks right in.
   long: Hiding a thing, or keeping the design secret, isn't protection by itself; assume attackers will find it, and still require a real check.
   prompt: '"Don''t rely on security through obscurity: put the admin routes behind auth, even though the URL is unlisted."'
+  catch: "Hiding something is fine as an extra. It is only a mistake when nothing else protects it."
+  aka: ["security by obscurity"]
   related: [defense-in-depth, secure-by-default, attack-surface]
   source: Kerckhoffs's principle (1883)
   art:
@@ -729,6 +767,7 @@ words:
   scenario: User-submitted plugins run in an isolated process with no network and no access to files outside their own folder, so a bad plugin can't read customer data.
   long: Run the untrusted code somewhere locked down, where it can only reach the few things it needs and nothing else on the machine.
   prompt: '"Run the user scripts in a sandbox: no network, read-only file system, 256 MB memory, 2 second CPU limit."'
+  catch: "Every hole you make for something useful, such as saving a file, is also a way out."
   related: [least-privilege, blast-radius, prompt-injection]
   art:
     kind: flow
@@ -754,6 +793,7 @@ words:
   long: Content the AI reads as data sneaks in its own commands, and the model follows them as if they came from the user.
   prompt: '"Treat fetched pages as untrusted: guard against prompt injection, and require confirmation before the agent sends anything outside."'
   contrast: "<b>vs SQL injection:</b> same idea, data mixed into instructions, but there's no parameterized query for natural language. Defend with least privilege, sandboxing, and human confirmation for risky actions."
+  catch: "No filter catches all of it, so limit what the model is able to do."
   related: [sandboxing, sql-injection, least-privilege]
   art:
     kind: flow
@@ -820,6 +860,7 @@ words:
   long: Mix one extra secret into all the password hashes and store it somewhere other than the database, so whoever steals the database is missing a piece.
   prompt: '"Add a pepper to our password hashing: run each hash through an HMAC (hash-based message authentication code) with a key from the secrets manager, never stored in the database."'
   contrast: <b>vs salt:</b> a salt is random per password and stored with the hash. A pepper is one shared secret stored elsewhere, so it can only help if it does not leak too.
+  details: ["<b>What to do if it has to change,</b> because every stored hash was made with it."]
   related: [salt, password-hashing, secrets-management, defense-in-depth]
   source: OWASP Password Storage Cheat Sheet
   art:
@@ -863,6 +904,7 @@ words:
   long: Run the data through a formula that always gives back the same short fingerprint for the same input and a completely different one if anything changes.
   prompt: '"Which hash function does this use? SHA-256 is fine for file fingerprints, but passwords need a slow one like argon2id."'
   contrast: Cryptographic ones also make it infeasible to go back to the input or to find two inputs with the same output.
+  catch: "You can't turn it back, but you can guess. Short or common inputs are found quickly."
   related: [hash-map, hash-collision, password-hashing, checksum]
   source: NIST SP 800-63-4, glossary
   art:
@@ -900,6 +942,7 @@ words:
   scenario: Your backup job encrypts and decrypts with one key, and it's fast. A partner now needs to send you files too, and you don't want to share that key. You give them a key that can only lock.
   long: 'Either both sides share one secret key that does both jobs, or there are two matching keys: one you hand out for locking and one you keep for unlocking.'
   prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES (Advanced Encryption Standard), for the data itself."'
+  catch: "You still have to know that the public key really belongs to the one you think."
   choose: '<b>Symmetric</b> when both sides already have the same secret key, or for a lot of data, because it is fast. <b>Asymmetric</b> when they have never shared a secret. Many systems use asymmetric first, to agree on a symmetric key.'
   related: [digital-signature, tls, end-to-end-encryption, key-rotation]
   source: NIST SP 800-63-4, glossary
@@ -950,6 +993,7 @@ words:
   long: Stamp the file in a way only we can produce but anyone can check, so people can tell it came from us and wasn't altered on the way.
   prompt: '"Sign every release with our private key, and refuse to install an update whose digital signature doesn''t verify."'
   contrast: <b>vs encryption:</b> a signature does not hide the message. It proves origin and integrity.
+  catch: "It proves who signed, not that what they signed is any good."
   related: [certificate-authority, symmetric-vs-asymmetric-encryption, checksum, jwt]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1000,6 +1044,7 @@ words:
   scenario: 'The staging site shows a full-page warning: connection not private. The server made and signed its own proof of identity, and nobody on the browser''s trusted list vouches for it.'
   long: The site shows a kind of ID card with its name and public key on it, and the browser accepts it only if it was signed by an issuer it already trusts.
   prompt: '"Get a certificate for staging from our internal CA and renew it automatically 30 days before it expires."'
+  catch: "You trust all of them. If one is careless, it can vouch for a fake site."
   related: [tls, digital-signature, mutual-tls, man-in-the-middle]
   art:
     kind: scene
@@ -1038,6 +1083,8 @@ words:
   long: After login, give the browser a random ticket number to send along with every request, and look up who it belongs to on the server.
   prompt: '"Set the session cookie to HttpOnly, Secure, and SameSite=Lax, and issue a new ID right after login."'
   contrast: In browser specs the name also means any cookie without an expiry date, which is dropped when the browser session ends.
+  details: ["<b>How long someone stays signed in,</b> and what \"sign out everywhere\" does."]
+  catch: "Whoever steals it is signed in as you, without a password."
   related: [jwt, csrf, sticky-session, authentication-vs-authorization]
   source: RFC 6265 (HTTP State Management Mechanism)
   art:
@@ -1078,6 +1125,7 @@ words:
   long: Let people sign in by unlocking their phone. The device proves who they are with a secret key made for that one site, so there's no password to steal.
   prompt: '"Add passkey sign-in with WebAuthn, and let people register a second one, so a lost phone doesn''t lock them out."'
   contrast: <b>vs password:</b> a password is a secret you share with the site. A passkey's private key is never sent to the site.
+  catch: "Moving between different kinds of phones and computers can still be a puzzle for people."
   related: [multi-factor-authentication, symmetric-vs-asymmetric-encryption, digital-signature, credential-stuffing]
   source: OWASP Passkey Security Cheat Sheet
   art:
@@ -1118,6 +1166,8 @@ words:
   scenario: On Monday you log in to the company page. Mail, the wiki, the calendar, and the code host all just open. When someone leaves, IT turns off one account instead of twelve.
   long: Let people log in once with their work account and have all our other tools accept that, instead of a separate password for each one.
   prompt: '"Support SSO for business customers over OpenID Connect and SAML (Security Assertion Markup Language), and turn off password login once it''s on."'
+  details: ["<b>What happens to an account</b> when someone leaves the company."]
+  catch: "When that one login service is down, nobody can get into anything."
   related: [multi-factor-authentication, authentication-vs-authorization, oauth-scopes, session-cookie]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1163,6 +1213,7 @@ words:
   long: Bundle permissions under job names, then just say which job each person has, so changing the bundle changes it for everyone who has it.
   prompt: '"Add role-based access control with viewer, editor, and admin. Check permissions in code, never role names."'
   contrast: <b>vs per-user permissions:</b> with roles, you change one role instead of every person who holds it.
+  catch: "Every exception wants its own role, and after a few years there are more roles than people."
   related: [least-privilege, authentication-vs-authorization, privilege-escalation, need-to-know]
   source: NIST; formalized by David Ferraiolo and Rick Kuhn, 1992
   art:
@@ -1218,6 +1269,8 @@ words:
   long: Lock the message on my device and unlock it only on yours, so not even the company that delivers it can read it.
   prompt: '"Use end-to-end encryption for direct messages: keys stay on users'' devices, and our server stores only ciphertext."'
   contrast: <b>vs TLS:</b> TLS protects each hop, but the server at the end of the hop still reads the message.
+  details: ["<b>What happens when someone loses their device.</b> Nobody else can bring back the messages."]
+  catch: "You can't search, scan, or recover what you can't read."
   related: [tls, encryption-at-rest-vs-in-transit, symmetric-vs-asymmetric-encryption, man-in-the-middle]
   art:
     kind: scene
@@ -1251,6 +1304,7 @@ words:
   long: Attackers feed the stolen logins from someone else's breach into our login page to see which of our users reused the same password.
   prompt: '"Protect login against credential stuffing: reject passwords found in known breaches, add multi-factor authentication (MFA), and alert on spikes in failed logins."'
   contrast: <b>vs brute force:</b> brute force guesses many passwords. Stuffing tries real, stolen pairs, often once each.
+  catch: "The passwords are right, so it looks like ordinary people signing in."
   related: [brute-force-attack, multi-factor-authentication, rate-limiting, passkey]
   art:
     kind: scene
@@ -1288,6 +1342,7 @@ words:
   long: Someone quietly gets in between us and the server, pretends to be each side to the other, and can read or change everything that goes by.
   prompt: '"Keep certificate checks on in every environment, tests too. Turning them off opens us up to a man-in-the-middle attack."'
   contrast: Also called attacker-in-the-middle, on-path attack, or machine-in-the-middle.
+  aka: ["on-path attack"]
   related: [tls, certificate-authority, replay-attack, mutual-tls]
   art:
     kind: scene
@@ -1319,6 +1374,7 @@ words:
   scenario: Your garage door remote always sends the same signal. Someone parked outside records it in the morning and plays it back at night, and the door opens. They never cracked the code. They just sent it again.
   long: Someone copies a real request that was already accepted and sends the exact same thing again, and the system can't tell it's old.
   prompt: '"Block replay attacks on the webhook: check the signature, reject timestamps older than 5 minutes, and store each event ID."'
+  aka: ["playback attack"]
   related: [nonce, man-in-the-middle, idempotency-key, digital-signature]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1362,6 +1418,7 @@ words:
   long: Put a fresh number on every request, and remember the numbers you've seen, so the same request can't be accepted twice.
   prompt: '"Add a nonce and a timestamp to each signed request, and reject anything already seen or older than 10 minutes."'
   contrast: <b>vs salt:</b> both are random extras. A nonce must never be used twice; a salt is saved and reused each time that one password is checked. <b>vs idempotency key:</b> that lets a retry succeed safely, a nonce refuses it.
+  catch: "You have to remember every used one for a while, or you can't tell that it came back."
   story:
     kind: origin
     text: 'It is not short for "number used once". The word is about 800 years old and comes from a mistake: in the Middle English phrase "for than anes", people split the words in the wrong place, and the n moved over.'
@@ -1409,6 +1466,8 @@ words:
   long: The user puts "go up a folder" into the file name, and because we glue that name onto our own folder, they can climb out and reach files we never meant to share.
   prompt: '"Check the download endpoint for path traversal: resolve the full path first, then reject anything outside the uploads folder."'
   contrast: "<b>vs IDOR:</b> path traversal climbs out of the allowed folder. IDOR swaps one id for another that the app forgot to check."
+  catch: "Just removing \"../\" from the name isn't enough, because it can be written in other ways."
+  aka: ["directory traversal"]
   related: [input-validation, idor, least-privilege, sandboxing]
   alt: A folder tree; the request starts in uploads, climbs two folders up, and reaches a secret file
   art:
@@ -1443,6 +1502,7 @@ words:
   long: Someone keeps our servers so busy with junk that nobody real gets through, and they may do it from one machine or from thousands of hijacked ones.
   prompt: '"What would a denial of service look like for the export endpoint? Add a size limit, a timeout, and a rate limit per account."'
   contrast: "<b>vs thundering herd:</b> a denial of service is meant to hurt. A thundering herd is real clients all arriving at once."
+  catch: "A sudden crowd of real visitors looks almost the same."
   related: [rate-limiting, load-shedding, attack-surface, thundering-herd]
   alt: On the left one machine floods a server, on the right five machines flood it together; the real user gets no answer in both
   art:
@@ -1488,6 +1548,7 @@ words:
   long: Somebody is already using a flaw that the people who make the software didn't know about, so there's no update to install yet.
   prompt: '"There is a zero-day in our image library and no patch yet. Find every place we use it and give me ways to turn it off or shield it."'
   contrast: "<b>vs a known vulnerability:</b> once a patch is out, the risk is being slow to update. With a zero-day there is nothing to install yet."
+  catch: "Most break-ins use old holes with a known fix, so updating on time helps more than fearing these."
   story:
     kind: origin
     text: 'Early uses of "zero day" were about software piracy. A transcript said to be from 1992 TV news has a police officer explaining "zero day wares": pirated programs available on the day of release. The oldest clear uses about security holes that one linguist found are from 1999 to 2001.'
@@ -1526,6 +1587,7 @@ words:
   long: Look up the official catalog number for this security problem, so we can check whether our version has it and which update fixes it.
   prompt: '"List every open CVE in our dependencies, say whether we actually call the affected code, and upgrade the ones we do."'
   contrast: "A CVE names a hole; it does not say how bad it is. The severity score (CVSS) is separate."
+  catch: "A high severity score doesn't mean that you are in danger. It depends on how you use the affected part."
   related: [zero-day, supply-chain-attack, transitive-dependency, end-of-life]
   alt: A scanner, a vendor email, and a teammate describe a hole in different words, and all point to one ID made of a year and a number
   art:
@@ -1562,6 +1624,9 @@ words:
   long: Pay someone trustworthy to try to break into our system within agreed limits, and have them tell us exactly how they did it before a criminal finds the same way.
   prompt: '"Turn the penetration test report into tickets: one per finding, with the steps to reproduce and a test that fails until it''s fixed."'
   contrast: "<b>vs a vulnerability scan:</b> a scan lists known weak spots automatically. A penetration test has people try to get in, often by combining several weak spots."
+  details: ["<b>What is off limits,</b> and when they may do it."]
+  catch: "It shows what was wrong in that week, not that everything else is safe."
+  aka: ["pen test"]
   related: [threat-model, attack-surface, chaos-engineering, cve]
   source: NIST SP 800-115, Technical Guide to Information Security Testing and Assessment
   alt: A tester with a signed agreement tries three doors; two hold, the old API lets them in, and this goes in a report
@@ -1597,6 +1662,7 @@ words:
   long: Calculate a small number from all the bytes, keep it next to the file, and calculate it again on the other side; if the two don't match, something got changed on the way.
   prompt: '"Store a checksum with each backup and compare it before restoring, so a damaged file fails loudly."'
   contrast: "A simple checksum catches accidents. An attacker can recalculate it, so to catch tampering you need a cryptographic hash from a trusted place, or a signature."
+  catch: "It finds damage, not an attacker. Whoever changes the file can change the checksum too."
   related: [hash-function, digital-signature, invariant]
   alt: The numbers 4, 8, 2, and 5 are sent with their sum, 19. One number arrives changed, the new sum is 24, and the damage shows
   art:
@@ -1631,6 +1697,7 @@ words:
   long: Dressing up a forbidden request, as a story, a role, or a puzzle, so the model doesn't recognize it and answers anyway.
   prompt: '"Test the chatbot against known jailbreak prompts before launch, and log every one that gets through."'
   contrast: "<b>vs prompt injection:</b> a jailbreak targets the model's safety rules, usually by the person typing. Injection hides orders in content that an app feeds to the model."
+  catch: "New ones turn up every week, so passing the test today says little about next month."
   related: [prompt-injection, guardrails, penetration-test, system-prompt]
   source: "Distinction from Simon Willison, \"Prompt injection and jailbreaking are not the same thing\" (2024)."
   art:

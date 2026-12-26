@@ -8,6 +8,7 @@ words:
   long: Reserve every address that begins with 10.0, which is about 65,000 of them, and keep the last two parts free for machines.
   prompt: '"Plan CIDR blocks for dev, staging, and production. Leave room to grow, and make sure none overlap with the office network."'
   contrast: "<b>vs subnet:</b> CIDR is the way of writing a range. A subnet is a real slice of your network, and its size is written in CIDR."
+  catch: "Once things run in it, you can hardly make it bigger, so start with more room than you need."
   related: [subnet, virtual-private-cloud, ip-allowlist]
   source: RFC 1519 (1993), now RFC 4632
   art:
@@ -44,6 +45,7 @@ words:
   long: Give us our own walled-off part of the cloud, where our servers can talk to each other and nobody else can reach them.
   prompt: '"Put the database and the workers in one VPC with no public addresses, and list every way traffic can get in or out."'
   contrast: "<b>vs subnet:</b> the VPC is the whole private network. Subnets are the smaller parts you divide it into."
+  catch: "Private isn't the same as safe. Whoever gets in once can often reach everything."
   related: [subnet, private-endpoint, multi-tenancy]
   art:
     kind: scene
@@ -72,6 +74,7 @@ words:
   long: Split the network in two, one part the internet can reach and one it can't, and put the database in the second.
   prompt: '"Move the database to a private subnet. Only the load balancer should stay in a public one."'
   contrast: "<b>vs security group:</b> a subnet decides whether a route exists at all. A security group decides which traffic may use it."
+  catch: "Private machines can't fetch updates by themselves either, so arrange a way out."
   related: [virtual-private-cloud, cidr, security-group, nat]
   art:
     kind: scene
@@ -101,6 +104,7 @@ words:
   long: Let only our app servers connect to the database, only on the one port it needs, and silently ignore everyone else.
   prompt: '"Tighten the security group on the database: allow port 5432 from the app servers'' group only, and remove the 0.0.0.0/0 rule."'
   contrast: "<b>vs IP allowlist:</b> an IP allowlist names addresses. A security group rule can also name another group, so new servers are covered without editing a list."
+  catch: "The rules of years ago stay, because nobody dares to remove them. Write down why each one is there."
   related: [ip-allowlist, subnet, least-privilege]
   art:
     kind: flow
@@ -123,6 +127,7 @@ words:
   long: Let the private servers call out through one shared public address, without the outside being able to call in to them.
   prompt: '"The workers need to call an outside API but must stay private. Route them through NAT, and tell me the public address to share with the vendor."'
   contrast: "<b>vs proxy:</b> a proxy makes its own request for you and can read it. NAT only rewrites the address on the packets passing through."
+  catch: "In the cloud you often pay for every gigabyte through it, and with a lot of traffic that adds up fast."
   related: [subnet, ingress-vs-egress, port-exhaustion, ip-allowlist]
   art:
     kind: flow
@@ -149,6 +154,7 @@ words:
   long: Traffic coming in and traffic going out are priced and controlled separately, so say which direction you mean.
   prompt: '"Estimate the monthly egress cost of this design. Then lock down the firewall: ingress only on port 443, egress only to our payment provider."'
   contrast: "<b>Ingress</b> comes in, <b>egress</b> goes out. In firewall rules you usually worry about who gets in. On a cloud bill you usually worry about what goes out."
+  catch: "Every daily copy to another region or provider is billed again, so a design that moves data around gets expensive unnoticed."
   related: [cdn, nat, vendor-lock-in, security-group]
   art:
     kind: scene
@@ -175,6 +181,7 @@ words:
   long: Only accept connections from this short list of known addresses, and turn everyone else away before they can even log in.
   prompt: '"The partner uses an IP allowlist. Send all our calls to them from fixed addresses, and give me the list to pass on."'
   contrast: "<b>vs authentication:</b> an allowlist checks where a call comes from, not who is calling. Use it as an extra layer, not as the only lock."
+  catch: "Whoever works from home or a phone gets a new address all the time."
   related: [nat, security-group, authentication-vs-authorization, defense-in-depth]
   art:
     kind: scene
@@ -200,6 +207,7 @@ words:
   long: Give that outside service an address inside our own network, so we can use it without ever going over the internet.
   prompt: '"Reach object storage through a private endpoint, then block the workers'' internet access and check that uploads still work."'
   contrast: "<b>vs NAT:</b> NAT lets private machines go out to anywhere on the internet. A private endpoint opens a path to one service only."
+  catch: "Each service needs its own, and many cost money by the hour, so check the price before you add ten."
   related: [virtual-private-cloud, ingress-vs-egress, nat]
   art:
     kind: scene
@@ -226,6 +234,8 @@ words:
   scenario: An engineer needs to look at a private server. They sign in to a small, closely watched machine first, and hop from there.
   long: Close every direct way in, and make everyone go through one locked-down machine that records who came and went.
   prompt: '"Remove SSH from the public internet. Allow it only through a bastion host with multi-factor sign-in, and log every session."'
+  catch: "It is the one door that everyone knows, so keep it up to date before anything else."
+  aka: ["jump server", "jump host"]
   related: [subnet, attack-surface, multi-factor-authentication, audit-log]
   art:
     kind: flow
@@ -255,6 +265,7 @@ words:
   long: Spread the servers over separate buildings with separate power, close enough to stay fast, so one outage doesn't stop us.
   prompt: '"Run the API in three availability zones, and check that two of them can carry the full load if one goes down."'
   contrast: "<b>vs region:</b> a region is a whole area, such as a city, made up of several zones. Zones protect you from a building failing, and a second region from the whole area failing."
+  catch: "Three of them don't help if all your data sits in one."
   related: [redundancy, failover, single-point-of-failure, blast-radius]
   art:
     kind: scene
@@ -282,6 +293,7 @@ words:
   long: We're slow because somebody we share this machine with is using most of it, not because of anything we did.
   prompt: '"Could this be a noisy neighbor? Compare our own load with the shared database''s total, and suggest a limit per customer."'
   contrast: "<b>vs tragedy of the commons:</b> there, everyone overuses a shared thing a little until it's ruined. Here, one heavy user spoils it for the rest."
+  catch: "Your own place all to yourself solves it, and costs a lot more."
   related: [multi-tenancy, rate-limiting, bulkhead, tragedy-of-the-commons]
   art:
     kind: scene
@@ -306,6 +318,8 @@ words:
   long: Make the plain address without www work too. It needs a different kind of DNS (Domain Name System) record from the names in front of it.
   prompt: '"Set up DNS for the new site: serve it from www, redirect the apex domain to it, and keep the mail records on the apex working."'
   contrast: "<b>vs top-level domain (TLD):</b> the TLD is only the last part, such as .com or .org. The apex is the name you registered under it."
+  catch: "The bare name can't point to another name everywhere, so check what your provider allows."
+  aka: ["root domain", "naked domain"]
   related: [a-record-vs-cname, dns-lookup, dns-propagation]
   art:
     kind: scene
@@ -327,6 +341,7 @@ words:
   scenario: You rent a server at 192.0.2.10 and buy the domain shop.example. One entry in the domain settings ties the two together, and from then on the name opens your store.
   long: Add an entry that says this name lives at this exact number, and change it yourself if the number ever changes.
   prompt: '"Add an A record that points shop.example to 192.0.2.10."'
+  catch: "When the machine gets a new address, you have to change it by hand."
   choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
   related: [cname, apex-domain, dns-lookup, dns-propagation]
   source: RFC 1035 (1987)
@@ -350,6 +365,7 @@ words:
   scenario: Another company hosts your help pages at docs.shop.example. Your entry points at that company's name. When it moves to new servers with new addresses, your site keeps working and you change nothing.
   long: Point our name at their name instead of at a fixed number, so it still works when they change the number.
   prompt: '"Point docs.shop.example to our host''s name with a CNAME, so we don''t have to change anything when their address does."'
+  catch: "A name with one of these can have nothing else, so it often can't be used on the bare domain."
   choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
   related: [a-record-vs-cname, apex-domain, dns-lookup, dns-propagation]
   source: RFC 1034 (1987)
@@ -380,6 +396,7 @@ words:
   long: The change is made, but some people will see the old address until the copy their provider saved runs out.
   prompt: '"We move servers on Friday. Lower the time to live (TTL) to 60 seconds two days before to shorten DNS propagation, and keep the old server running after."'
   contrast: "<b>Despite the name</b>, nothing is being pushed out. Old copies are simply timing out, so the TTL you set <i>before</i> the change decides how long it takes."
+  catch: "You can only shorten it beforehand. Once the old answer is out there, you have to wait."
   related: [time-to-live, stale-data, dns-lookup, cache-invalidation]
   art:
     kind: timeline
@@ -399,6 +416,7 @@ words:
   prompt: '"Do we need layer 7 here? We route by path and add headers. If layer 4 is enough, say so, since it''s simpler and faster."'
   choose: '<b>Layer 7</b> to route by path, header, or cookie. <b>Layer 4</b> when speed matters most, or the traffic isn''t HTTP.'
   contrast: "<b>Layer 4:</b> reads the outside of the envelope, so it is fast and works for any protocol. <b>Layer 7:</b> opens the letter, so it can route by its content but has more work to do."
+  catch: "To read the request, the balancer has to open the encryption, so it needs your certificate."
   related: [load-balancer, reverse-proxy, api-gateway, tls-termination]
   source: The layer numbers come from the OSI model
   art:
@@ -433,6 +451,8 @@ words:
   long: Handle the encryption in one place at the edge, so the servers behind it don't each need certificates.
   prompt: '"Do TLS termination at the load balancer, then encrypt again from there to the app, because this traffic contains health records."'
   contrast: "<b>vs end-to-end encryption:</b> there, nothing in the middle can read the data. With termination, the front door can, and past it the traffic is only encrypted if you do it again."
+  catch: "Behind that door, the traffic is open for everyone inside to read, unless you lock it again."
+  aka: ["SSL termination", "SSL offloading"]
   related: [tls, reverse-proxy, encryption-at-rest-vs-in-transit, mutual-tls]
   art:
     kind: flow
@@ -459,6 +479,8 @@ words:
   long: Make the two services prove who they are to each other before they talk, not just the server to the client.
   prompt: '"Use mutual TLS between the internal services, rotate the certificates automatically, and reject callers without one."'
   contrast: "<b>vs ordinary TLS:</b> normally only the server proves who it is, and the client signs in some other way. Here both sides prove it as they connect."
+  catch: "When a certificate runs out, everything stops at once, so let a machine renew them."
+  aka: ["two-way SSL"]
   related: [tls, zero-trust, service-mesh, key-rotation]
   art:
     kind: scene
@@ -480,6 +502,7 @@ words:
   long: Look at the calls between our own services as well, not only at what comes in from outside.
   prompt: '"We only inspect north-south traffic. Show which east-west calls happen between services, and which ones shouldn''t be allowed."'
   contrast: "<b>North-south:</b> crosses the edge, like a user opening the site. <b>East-west:</b> stays inside, like orders calling payments. On most network diagrams the outside is at the top, hence the names."
+  catch: "There is usually far more traffic inside than in and out, so looking at all of it isn't cheap."
   related: [zero-trust, service-mesh, api-gateway, defense-in-depth]
   art:
     kind: scene
@@ -508,6 +531,7 @@ words:
   long: Don't hard-code where the other service lives. Look it up by name each time, since it moves.
   prompt: '"Replace the hard-coded addresses with service discovery, and make sure copies that fail their health check drop off the list."'
   contrast: "<b>vs load balancing:</b> discovery tells you which copies exist and where. Load balancing picks one of them."
+  catch: "If the list itself is down, nobody can find anybody."
   related: [health-check, container-orchestration, dns-lookup, load-balancer]
   art:
     kind: flow

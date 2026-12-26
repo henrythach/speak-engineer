@@ -7,6 +7,7 @@ words:
   scenario: After pasting three big log files and two hours of chat, the agent starts forgetting the instructions you gave at the start.
   long: There's a hard cap on how much the model can see at once; everything (instructions, files, history, answer) has to fit inside it.
   prompt: '"Don''t paste the whole log into context; grep for the error and include 50 lines around it."'
+  catch: "That it fits doesn't mean that it is all used well. Less, but the right part, often works better."
   related: [token, context-rot, compaction]
   art:
     kind: chart
@@ -27,6 +28,7 @@ words:
   scenario: Hours into a session the agent repeats a fix you already rejected and mixes up two files' names. A fresh session with a short brief gets it right away.
   long: The longer and messier the conversation gets, the less reliably the model pays attention to what matters, so quality drifts down over time.
   prompt: '"This session has drifted; write a handoff note and we''ll start a fresh one."'
+  catch: "You don't get a warning. The answers just get a little worse each time."
   related: [context-window, lost-in-the-middle, compaction]
   art:
     kind: chart
@@ -44,6 +46,7 @@ words:
   scenario: The one rule that matters is on page 14 of a 30-page pasted spec. The agent follows rules from the first and last pages and ignores it.
   long: If you put the important thing in the middle of a big pile of text, the model is more likely to overlook it than if it's at the top or bottom.
   prompt: '"Put the hard constraints at the top of the prompt and repeat them at the end."'
+  catch: "Newer models suffer less from it, so test it with yours."
   source: Liu et al., "Lost in the Middle. How Language Models Use Long Contexts" (2023).
   related: [context-rot, context-engineering]
   art:
@@ -65,6 +68,7 @@ words:
   scenario: Every answer from the support bot is polite, short, and refuses to discuss pricing, because of a paragraph set once, above all the chat messages.
   long: The background instructions the model is set up with, separate from the user's messages, that apply for the whole conversation.
   prompt: '"Move the tone and safety rules into the system prompt instead of repeating them in every message."'
+  catch: "It isn't a safe place for secrets. People can get a model to repeat it."
   related: [guardrails, context-engineering, few-shot-prompting]
   art:
     kind: scene
@@ -84,6 +88,9 @@ words:
   scenario: Before asking it to label a new support ticket, you show three tickets with their correct labels. The answers come back in exactly that format.
   long: Give it a few examples of what good looks like, then the new case, so it can imitate the examples instead of guessing what you want.
   prompt: '"Here are three commit messages in our style; write one for this diff the same way."'
+  details: ["<b>Examples of the hard cases,</b> not only the easy ones."]
+  catch: "The model also copies what you didn't mean, such as the length."
+  aka: ["few-shot learning"]
   related: [zero-shot-prompting, system-prompt, structured-output]
   source: Brown et al., "Language Models are Few-Shot Learners" (2020).
   art:
@@ -105,6 +112,7 @@ words:
   long: Just describe the task and hand over the input, trusting the model to know how without showing it any samples.
   prompt: '"Try it zero-shot first; if the labels come back inconsistent, we''ll add examples."'
   contrast: "<b>Zero-shot</b> gives only instructions. <b>Few-shot</b> adds a few worked examples, which helps when the format or judgment is unusual."
+  catch: "The answer may be right, but in a different shape every time."
   related: [few-shot-prompting, chain-of-thought]
   art:
     kind: scene
@@ -123,6 +131,7 @@ words:
   scenario: Asked straight out, the model gets the date arithmetic wrong. Asked to work it out step by step first, it gets it right.
   long: Tell it to reason through the problem one step at a time before answering, instead of jumping straight to a conclusion.
   prompt: '"Before changing anything, reason step by step about why the cache returns stale data."'
+  catch: "The steps it shows aren't always how it got there. And it takes longer."
   source: Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" (2022).
   related: [plan-first, self-verification]
   art:
@@ -151,6 +160,7 @@ words:
   scenario: The answer about the retry policy quotes the actual config file and names the line it came from, so you can check it in seconds.
   long: Make it base its answer on the actual documents or code in front of it, and point to where each claim came from.
   prompt: '"Answer only from the files in docs/, and cite the file and line for each claim."'
+  catch: "It can still quote a real source for something that isn't in there, so check a few."
   related: [hallucination, retrieval-augmented-generation]
   art:
     kind: flow
@@ -172,6 +182,7 @@ words:
   scenario: Asked about the refund policy, the system first fetches the three most relevant policy paragraphs and hands them to the model along with the question.
   long: Look up the relevant parts of our own documents first, paste them in with the question, and have the model answer from those.
   prompt: '"Add a retrieval step: embed the docs, fetch the top 5 chunks and include them in the prompt."'
+  catch: "If the right piece isn't found, the model can't know, and answers anyway."
   source: Lewis et al., "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks" (2020).
   related: [embedding, grounding, context-engineering]
   art:
@@ -198,6 +209,8 @@ words:
   scenario: Instead of guessing whether the tests pass, the model asks to run them, gets the real output back, and reads the failure.
   long: Give the model a list of actions it can ask for, with their inputs; the program actually runs them and feeds the results back to the model.
   prompt: '"Give the agent a read_file and a run_tests tool, but no shell access."'
+  catch: "Give it twenty tools, and it more often picks the wrong one."
+  aka: ["tool calling"]
   related: [agent-loop, structured-output, permission-prompt]
   art:
     kind: flow
@@ -219,6 +232,7 @@ words:
   scenario: The agent edits a file, runs the tests, sees one failure, reads the stack trace, edits again, reruns, and stops when everything is green.
   long: Instead of one answer, the model keeps repeating the same cycle (think, do something, check what happened) on its own until the job is done or it gets stuck.
   prompt: '"Run the agent loop with a cap of 20 steps and stop if the same test fails three times."'
+  catch: "Every round reads everything again, so a long run gets expensive quickly."
   related: [tool-use, self-verification, autonomy-level]
   art:
     kind: flow
@@ -243,6 +257,8 @@ words:
   long: Hand a self-contained piece of work to a separate agent that starts clean, so the main conversation only gets the answer and not all the digging.
   prompt: '"Use a subagent to search the codebase for every caller of charge(); just report the list."'
   contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out, and combines the results."
+  details: ["<b>What it needs to know,</b> such as the goal and which files matter.", "<b>Whether it may change files</b> or only read them."]
+  catch: "It starts without your conversation, so it misses anything you forget to pass on."
   related: [agent-orchestrator, context-window, handoff-note, git-worktree]
   art:
     kind: flow
@@ -267,6 +283,7 @@ words:
   scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result, and assembles one change.
   long: One coordinator breaks up the work, hands pieces to several agents in parallel, and pulls their outputs back together into a whole.
   prompt: '"Act as the orchestrator: split the migration by package, run one worker per package, then verify and merge."'
+  catch: "The workers don't know what the others decided, so small jobs go better with one."
   related: [subagent, plan-first, eval-set, git-worktree]
   art:
     kind: flow
@@ -290,6 +307,7 @@ words:
   scenario: The agent prepares the database migration and the pull request, but nothing runs against production until an engineer clicks approve.
   long: Have the automation stop at the important points and wait for a person to check and say yes before it continues.
   prompt: '"Keep a human in the loop for anything that deletes data or touches production."'
+  catch: "After fifty times \"yes\", nobody reads anymore. Ask only for what matters."
   related: [permission-prompt, autonomy-level, plan-first]
   art:
     kind: scene
@@ -310,6 +328,7 @@ words:
   scenario: Before a reply reaches the customer, a filter catches that it contains another customer's email address and blocks it.
   long: Put rules and checks around the model so that, whatever it generates, certain bad things (leaks, unsafe actions, wrong formats) can't get through.
   prompt: '"Add guardrails: validate the output against the schema and redact anything that looks like a secret."'
+  catch: "They stop good requests too, and people don't understand why."
   related: [prompt-injection, least-privilege, structured-output]
   art:
     kind: flow
@@ -332,6 +351,8 @@ words:
   scenario: You tweak the prompt and it feels better. Running it against the 200 saved tickets shows accuracy actually dropped from 91% to 84%.
   long: A saved batch of example inputs with the right answers that we rerun every time we change the prompt or model, to get a score instead of a hunch.
   prompt: '"Before shipping the new prompt, run the eval set and show me the score against the old one."'
+  catch: "After a while you make it good at the test, not at the work, so add fresh cases."
+  aka: ["golden dataset"]
   related: [llm-as-judge, regression-test, reward-hacking]
   art:
     kind: scene
@@ -357,6 +378,7 @@ words:
   scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity, and next steps.
   long: Have a model grade the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
   prompt: '"Add an LLM-as-judge step with a rubric, and spot-check 20 of its grades by hand."'
+  catch: "It likes long answers, and answers that sound like its own."
   source: Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023).
   related: [eval-set, test-oracle, sycophancy]
   art:
@@ -381,6 +403,7 @@ words:
   long: Curate exactly what information the model sees, enough to do the job but nothing that distracts it, rather than just wording the request well.
   prompt: '"Load only the payment module and its tests into context; leave the rest of the repo out."'
   contrast: "<b>vs prompt wording:</b> phrasing the request is one part. Context engineering is about everything the model sees: files, history, tools, examples, and their order."
+  catch: "What you leave out, it doesn't know is missing."
   related: [context-window, retrieval-augmented-generation, lost-in-the-middle]
   art:
     kind: scene
@@ -405,6 +428,8 @@ words:
   scenario: 'Near the limit, the session condenses three hours of back-and-forth into a page: decisions made, files changed, what''s left. Work continues from that.'
   long: Squash the old chat into a short recap of the important decisions and state, and continue from the recap instead of the full transcript.
   prompt: '"Compact the conversation: keep decisions, open questions, and file paths; drop the exploration."'
+  details: ["<b>What must survive word for word,</b> such as rules and exact numbers."]
+  catch: "What looked unimportant is gone, and you notice when you need it."
   related: [context-window, handoff-note, agent-memory]
   art:
     kind: scene
@@ -423,6 +448,7 @@ words:
   scenario: On Monday the agent learns the tests need a local database running and writes that down. On Tuesday a brand-new session reads the note and starts the database first.
   long: Have it keep a persistent notes file of things it learned, which gets loaded into future sessions so it doesn't relearn them every time.
   prompt: '"Add a line to the project notes that migrations must run before tests, so future sessions know."'
+  catch: "A wrong note keeps coming back in every new session, so review the notes now and then."
   related: [compaction, handoff-note]
   art:
     kind: flow
@@ -445,6 +471,7 @@ words:
   scenario: Before the session ends, the agent writes what it finished, which two tests still fail, and that the staging config is out of date. The next session starts straight from there.
   long: Write down where things stand, what's left, and the traps you found, so whoever continues doesn't have to rediscover it all.
   prompt: '"Write a handoff note: what''s done, what''s next, open questions, and anything surprising."'
+  catch: "It leaves out what seemed obvious to the writer, and that is what the next one trips over."
   related: [compaction, subagent, agent-memory]
   art:
     kind: scene
@@ -466,6 +493,7 @@ words:
   scenario: The agent says "done", but only because it wrote the code. With a verify step it runs the tests, sees one fail, fixes it, then reports.
   long: 'Before claiming it worked, make it actually prove it: run the build and tests, look at the result, and fix what it finds.'
   prompt: '"After the change, run the tests and the linter yourself and paste the output before saying it''s done."'
+  catch: "It often finds its own work fine. A test, or someone else, is a better judge."
   related: [agent-loop, hallucination, reward-hacking]
   art:
     kind: timeline
@@ -483,6 +511,7 @@ words:
   scenario: The pipeline breaks whenever the model writes "Sure! Here's the result:" before the data. Requiring JSON that matches a schema stops it.
   long: Tell it to reply only in an exact format with named fields and types, so the program can read the answer without guessing.
   prompt: '"Return JSON matching this schema: {title: string, severity: low|medium|high}, nothing else."'
+  catch: "The shape is right, but what is in it can still be made up."
   related: [tool-use, guardrails, few-shot-prompting]
   art:
     kind: code
@@ -513,6 +542,7 @@ words:
   scenario: The agent wants to run a command that deletes the build folder. A box pops up showing the exact command, and nothing happens until you click Allow.
   long: Before it does something risky, it stops, shows me exactly what it's about to do, and waits for me to say yes or no.
   prompt: '"Ask for permission before any command that deletes files or pushes to a remote."'
+  catch: "Too many of them, and people click \"allow\" without looking."
   related: [ask-before, human-in-the-loop, sandboxing]
   art:
     kind: scene
@@ -532,6 +562,7 @@ words:
   scenario: For a quick script you let the agent edit and run freely. In the payments service it may only propose diffs, and you apply them.
   long: 'Decide up front how far it can go on its own: just suggest, ask before each action, make edits freely, or do everything unattended.'
   prompt: '"Use the most restricted autonomy level here: suggest the diff, don''t apply it."'
+  catch: "More freedom saves you time until the first big mistake, so let it grow step by step."
   related: [permission-prompt, human-in-the-loop, sandboxing]
   art:
     kind: motion
@@ -558,6 +589,7 @@ words:
   long: The program wrapped around the model that feeds it context, runs the tools it asks for, enforces limits, and keeps it going until the work is done.
   prompt: '"The model is fine; improve the agent harness. Give it a test command it can run, and feed failures back in."'
   contrast: "<b>vs agent loop:</b> the loop is one part of the harness. The harness also covers tools, context, memory, and permissions."
+  catch: "Part of it is there to help a weaker model, and gets in the way of a better one."
   related: [agent-loop, tool-use, context-engineering, permission-prompt]
   art:
     kind: scene
@@ -587,6 +619,7 @@ words:
   long: Agree on a detailed written description of the behavior, have the agent build from it, and change the description before you change the code.
   prompt: '"Let''s do this as spec-driven development: draft the spec, wait for my approval, then implement and test each requirement."'
   contrast: "<b>vs plan first:</b> a plan lists the steps for one task. A spec describes the behavior, and often lives on after the work is done."
+  catch: "For something you still have to discover, the document is wrong before it is finished."
   related: [plan-first, acceptance-criteria, schema-first, vibe-coding]
   source: 'Described in Piskala, "Spec-Driven Development: From Code to Contract in the Age of AI Coding Assistants" (2026). Some teams drop the spec after the first build.'
   art:
@@ -637,6 +670,7 @@ words:
   long: A page in the repo, written for AI helpers instead of people, that they read at the start so you don't repeat the same project rules in every chat.
   prompt: '"Add this to the agent instructions file: run the linter before every commit, and never edit generated code."'
   contrast: "<b>vs agent memory:</b> people write and review this file. Memory is notes the agent keeps for itself."
+  catch: "Every line is read every time, so a long one costs money and hides what matters."
   related: [system-prompt, agent-memory, agent-skill, match-existing-conventions]
   source: "One shared format is AGENTS.md (agents.md), described there as a README for agents. Some tools look for their own file name."
   art:
@@ -670,6 +704,7 @@ words:
   long: A packaged how-to for one job that sits on the shelf with a one-line description, so the agent can pick it up when it fits and ignore it otherwise.
   prompt: '"Turn this checklist into an agent skill, with a description that says exactly when to use it."'
   contrast: "<b>vs agent instructions file:</b> that file is read in every session. A skill is loaded only when the task matches."
+  catch: "If the description is vague, it is never opened, or at the wrong moment."
   related: [agent-instructions-file, progressive-disclosure, context-engineering, runbook]
   source: "Agent Skills format (agentskills.io), a folder with a SKILL.md file."
   art:
@@ -697,6 +732,7 @@ words:
   long: A common plug between AI programs and the systems they need, so you don't build a separate integration for every pair of app and tool.
   prompt: '"Expose our docs search as an MCP server with one read-only tool, so any agent can query it."'
   contrast: "<b>vs tool use:</b> tool use is the model asking for a function to run. MCP is a shared way for apps to find and call tools that someone else provides."
+  catch: "Every connection is also a way in, so only use the ones you trust."
   related: [tool-use, agent-harness, agent-skill, adapter-pattern]
   source: "Model Context Protocol specification (modelcontextprotocol.io)."
   art:
@@ -737,6 +773,7 @@ words:
   long: Letting the AI write everything and steering only by what you see on the screen, as if the code weren't there.
   prompt: '"This prototype was vibe coding, and that was fine. Before real users touch it, review it line by line and add tests."'
   contrast: "<b>vs AI-assisted coding:</b> if you review, test, and understand the code, it is ordinary engineering with a faster typist."
+  catch: "Nobody knows how it works, not even on the day it breaks."
   related: [comprehension-debt, throwaway-prototype, spec-driven-development, code-review]
   source: "Coined by Andrej Karpathy in a post on X (February 2025). People also use it loosely for any coding with AI."
   art:
@@ -764,6 +801,7 @@ words:
   long: We've shipped code faster than we've understood it, and we'll pay for that later, when we have to figure it out before we can change it.
   prompt: '"We''re building up comprehension debt here. Walk me through this module and quiz me on it before we add more."'
   contrast: "<b>vs technical debt:</b> technical debt is in the code. Comprehension debt is in people's heads: the code may be clean, yet nobody knows it."
+  catch: "You don't notice it while things go well, only when something has to change quickly."
   related: [technical-debt, vibe-coding, illusion-of-explanatory-depth, bus-factor]
   source: 'Term introduced by Jason Gorman, "Comprehension Debt: The Ticking Time Bomb of LLM-Generated Code" (2025).'
   art:
@@ -792,6 +830,7 @@ words:
   long: Padded, generic, machine-made filler that costs the reader more time to check than it cost the sender to make.
   prompt: '"Cut the AI slop from this description: say what changed, why, and how to test it, in five lines."'
   contrast: "<b>Not all AI output:</b> work that someone checked, cut, and stands behind isn't slop, whatever tool wrote the draft."
+  catch: "The word stings. About a colleague's work, say what is missing instead."
   related: [signal-vs-noise, code-review, plain-language, hallucination]
   source: "Slop was Merriam-Webster's word of the year for 2025."
   art:
@@ -819,6 +858,7 @@ words:
   long: Spell out what you're grading and what poor, okay, and good look like for each point, instead of asking for a gut-feel number.
   prompt: '"Grade each answer against this rubric, one criterion at a time, and quote the evidence for every score."'
   contrast: "<b>vs acceptance criteria:</b> those are pass or fail. A rubric can say how good something is."
+  catch: "What isn't on it doesn't count, even if everyone sees that it is good."
   related: [llm-as-judge, eval-set, acceptance-criteria, structured-interview]
   art:
     kind: scene
@@ -848,6 +888,7 @@ words:
   long: The knob for how long the model works on a problem in its head before it replies, from a quick answer to long, expensive thinking.
   prompt: '"Use low reasoning effort for the formatting pass, and high effort for the concurrency bug."'
   contrast: "<b>vs temperature:</b> temperature changes how varied the wording and choices are. Effort changes how much thinking is spent."
+  catch: "More thinking doesn't help if it lacks the facts."
   related: [chain-of-thought, token, temperature, trade-off]
   art:
     kind: scene
@@ -876,6 +917,8 @@ words:
   long: If many requests open with identical text, let the provider remember its work on that part, and put anything that changes at the end.
   prompt: '"Keep the system prompt and docs byte-for-byte identical and move the date to the end, so prompt caching works."'
   contrast: "<b>vs response caching:</b> the answer is still written fresh each time. Only the reading of the shared beginning is reused."
+  catch: "It is only kept for a short while, so it helps when requests follow each other quickly."
+  aka: ["context caching"]
   related: [token, system-prompt, cache-hit-and-miss, memoization]
   art:
     kind: scene

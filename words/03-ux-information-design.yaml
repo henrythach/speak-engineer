@@ -7,6 +7,7 @@ words:
   scenario: The export dialog shows just "Format" and "Export". A small "Advanced options" link expands to reveal compression, page range, and metadata.
   long: Keep the screen simple by hiding the less common settings behind a "more" link, and show them only when someone wants them.
   prompt: '"Use progressive disclosure: hide the advanced filters behind a ''More filters'' toggle."'
+  catch: "What you hide, many people will never find. So hide only what most people don't need."
   related: [cognitive-load, hicks-law, sensible-defaults]
   art:
     kind: scene
@@ -33,6 +34,7 @@ words:
   scenario: Looking for refund status, you see menu items "Billing", "Account", and "Help". "Billing" smells right, so you click it.
   long: Make links and labels clearly hint at what's behind them, so people can tell which way to go without guessing.
   prompt: '"Improve information scent in the nav: rename ''Resources'' to ''Guides & API docs''."'
+  catch: "A label that is clear to your team may mean nothing to a visitor, so test it with someone new."
   related: [wayfinding, information-architecture, breadcrumbs]
   art:
     kind: scene
@@ -54,6 +56,7 @@ words:
   long: Make something look like what it does, so people can tell it can be clicked, dragged, or typed into without being told.
   prompt: '"The cards are draggable but nothing suggests it; improve the affordance."'
   contrast: "<b>vs signifier:</b> the affordance is what you can do. The signifier is the visible hint that tells you so (a grip handle, an underline)."
+  catch: "Many people say affordance when they mean the visible hint. That hint is the signifier."
   related: [signifier, discoverability]
   art:
     kind: split
@@ -98,6 +101,7 @@ words:
   scenario: People think of "Trash" as a folder they can still open. If deleting is instant and permanent, it breaks their mental model.
   long: The way the user imagines it works, which may differ from how it really works; design to match it or teach it clearly.
   prompt: '"Users expect archived items to be searchable; match that mental model."'
+  catch: "Different groups have different pictures in their heads, so ask whose model you mean."
   related: [jakobs-law, principle-of-least-surprise, mode-error]
   art:
     kind: scene
@@ -119,6 +123,7 @@ words:
   scenario: A signup form asks 18 questions at once in two columns. People abandon it. Split into 3 short steps, more finish.
   long: Don't make people hold too much in their head at once; cut, group, or spread out what they need to think about.
   prompt: '"Reduce cognitive load on the checkout: one decision per step."'
+  catch: "Fewer things on a screen isn't always less effort, if people then have to remember what was on the last one."
   related: [progressive-disclosure, chunking, hicks-law]
   art:
     kind: split
@@ -154,6 +159,9 @@ words:
   scenario: A menu with 30 equal options makes people hesitate. Grouping them, and highlighting the 3 common ones, speeds them up.
   long: Each extra option adds decision time, so limit or group choices, and make the likely one stand out.
   prompt: '"Apply Hick''s law to the new-project dialog: 3 templates up front, the rest under ''More''."'
+  details: ["<b>Which choices most people need,</b> so you know what stays on top."]
+  catch: "It is about choices you have to weigh. A long list in alphabetical order is still quick."
+  aka: ["Hick–Hyman law"]
   source: Hick (1952), Hyman (1953)
   related: [cognitive-load, progressive-disclosure, sensible-defaults]
   art:
@@ -171,6 +179,7 @@ words:
   scenario: The tiny "Submit" link in the corner is slow to hit. A big button right under the last field is quick.
   long: Make important targets big and put them close to where the pointer or thumb already is.
   prompt: '"Per Fitts''s law, make the primary button full-width on mobile and place it under the last field."'
+  catch: "What is easy to hit is also easy to hit by accident, so keep delete buttons away from it."
   source: Fitts (1954)
   related: [touch-target, primary-action]
   art:
@@ -191,6 +200,7 @@ words:
   scenario: Instead of asking you to type a command name from memory, the app shows a searchable list of commands with descriptions.
   long: Show the choices so people can recognize the right one, rather than making them remember exact names or codes.
   prompt: '"Recognition over recall: show recent files instead of asking for a path."'
+  catch: "For things people do all day, typing from memory is faster than picking from a list."
   related: [cognitive-load, discoverability]
   art:
     kind: split
@@ -216,6 +226,7 @@ words:
   scenario: Users look for the shopping cart in the top-right corner because nearly every store puts it there.
   long: Follow common conventions people already know from other apps, unless there's a strong reason to be different.
   prompt: '"Follow Jakob''s law: put search in the header where users expect it."'
+  catch: "Copying what everyone does also copies their mistakes. Break the habit only where you are clearly better."
   source: Jakob Nielsen
   related: [mental-model, principle-of-least-surprise]
   art:
@@ -235,6 +246,8 @@ words:
   scenario: Pressing Escape closes the dialog and discards nothing. Nobody is surprised. If Escape deleted the draft, that would be a nasty surprise.
   long: Make it do what people would naturally guess it does; if they'd be surprised, change it.
   prompt: '"Least surprise: Cancel should never save changes."'
+  details: ["<b>Who must not be surprised.</b> A new user and a long-time user expect different things."]
+  aka: ["principle of least astonishment"]
   related: [jakobs-law, mental-model, mode-error]
   art:
     kind: scene
@@ -253,6 +266,7 @@ words:
   scenario: A new user opens Projects and sees a friendly illustration, "No projects yet", and a "Create your first project" button instead of a blank table.
   long: When a list or page has nothing in it, show a helpful message and the next step instead of leaving it blank.
   prompt: '"Design the empty state for the inbox with a call to action (CTA) to connect an account."'
+  details: ["<b>Why it is empty:</b> first use, no search results, or everything done. Each needs its own text."]
   related: [onboarding, call-to-action, error-state]
   art:
     kind: scene
@@ -270,6 +284,8 @@ words:
   scenario: The dashboard fails to load. Instead of a blank panel, it says "Couldn't load sales data" with a "Try again" button.
   long: Design what the user sees when things fail; say what happened in plain words and give them a way to recover.
   prompt: '"Add an error state to the chart with a retry button."'
+  details: ["<b>What went wrong and what is safe,</b> such as \"your draft is saved\"."]
+  catch: "A retry button is no help when the same thing will fail again."
   related: [empty-state, inline-validation]
   art:
     kind: scene
@@ -287,6 +303,8 @@ words:
   scenario: Sign up, confirm email, land on the dashboard. That's the happy path. A typo'd email or an expired link are off it.
   long: The normal, ideal sequence of steps when nothing goes wrong; make sure it's smooth, then handle the exceptions.
   prompt: '"The happy path works; now handle expired links and duplicate emails."'
+  catch: "It is what you show in a demo, but most of the work is in everything around it."
+  aka: ["sunny day scenario"]
   related: [user-flow, error-state]
   art:
     kind: flow
@@ -309,6 +327,8 @@ words:
   scenario: After signup, a 3-step checklist walks you through connecting your calendar, inviting a teammate, and creating a first event.
   long: Guide new users through the few setup steps that matter so they get real value quickly, without a long tour.
   prompt: '"Build an onboarding checklist that gets new users to their first published page."'
+  details: ["<b>How to skip it, and how to get it back.</b>"]
+  catch: "People came to do something, not to take a tour. Every step before that loses some of them."
   related: [empty-state, progressive-disclosure]
   art:
     kind: scene
@@ -329,6 +349,7 @@ words:
   scenario: On the pricing page, a bright "Start free trial" button stands out from everything else.
   long: The obvious button or link telling the user what to do next, styled so it's easy to spot.
   prompt: '"Make the CTA on the landing page say ''Start free trial'' and stand out."'
+  catch: "Two of them that shout equally loud compete with each other."
   related: [primary-action, empty-state]
   art:
     kind: scene
@@ -345,6 +366,7 @@ words:
   scenario: In a dialog, "Publish" is a solid blue button. "Save draft" and "Cancel" are plain outlined buttons beside it.
   long: Pick the one thing most people should do here and make that button the most prominent; keep the others quieter.
   prompt: '"There are three equal buttons; make Publish the primary action."'
+  catch: "Once people click the bold button without reading, it must never be the dangerous one."
   related: [call-to-action, destructive-action, fitts-law]
   art:
     kind: scene
@@ -362,6 +384,7 @@ words:
   scenario: "\"Delete workspace\" is red, sits apart from the other settings, and asks you to type the workspace name to confirm."
   long: Actions that destroy something should look dangerous, be kept away from common buttons, and be hard to trigger by accident.
   prompt: '"Style ''Delete account'' as a destructive action and require typing the name."'
+  catch: "If you ask \"Are you sure?\" every time, people stop reading it. Undo often works better."
   related: [confirmation-dialog, undo-window, primary-action]
   art:
     kind: scene
@@ -380,6 +403,8 @@ words:
   scenario: As soon as you leave the email field, a red note under it says "That email looks incomplete", before you hit Submit.
   long: Check each field when the user finishes it and show the problem right there, instead of listing all errors after submitting.
   prompt: '"Add inline validation on blur for email and password."'
+  details: ["<b>When the error goes away:</b> as soon as it is fixed, not only after leaving the field."]
+  catch: "Shown too early, it tells people they are wrong while they are still typing."
   related: [error-state, immediate-feedback]
   art:
     kind: scene
@@ -397,6 +422,7 @@ words:
   scenario: The meeting scheduler starts with 30 minutes, your time zone, and video on. Most people just click "Create".
   long: Pre-select the option most people want so they can go with it, while still letting them change it.
   prompt: '"Pick sensible defaults for the new-repo form: private, main branch, README on."'
+  catch: "Most people never change them, so a default is really a decision you make for them."
   related: [progressive-disclosure, hicks-law]
   art:
     kind: scene
@@ -416,6 +442,7 @@ words:
   scenario: The current section is highlighted in the sidebar, the page title matches it, and breadcrumbs show the path back.
   long: Give people clear cues about where they are in the app and how to move around, so they never feel lost.
   prompt: '"Improve wayfinding: highlight the active nav item and add a page title."'
+  catch: "Not everyone comes in through the front page, so every page has to say where you are."
   related: [breadcrumbs, information-scent, information-architecture, scrollspy]
   art:
     kind: scene
@@ -435,6 +462,8 @@ words:
   scenario: Settings had 40 items in one long list. After reorganizing into Account, Billing, Team, and Notifications, people find things twice as fast.
   long: Decide how to group and name all the pages and features so the structure makes sense to the people using it.
   prompt: '"Rework the IA of the settings: group into four sections with clear labels."'
+  details: ["<b>Who it is for, and what they come to find.</b>"]
+  catch: "Moving things around makes regular users feel lost for a while, even when the new order is better."
   related: [card-sorting, wayfinding, information-scent]
   art:
     kind: flow
@@ -458,6 +487,7 @@ words:
   scenario: Twelve users sort 40 cards like "Invoices" and "Change password" into piles. Most put "Invoices" with "Plans", so that becomes Billing.
   long: Ask real users to group a set of topics however feels natural to them, and use the patterns to organize the navigation.
   prompt: '"Run an open card sort on the help topics before we redo the menu."'
+  catch: "It shows how people group words, not whether they can find anything. For that, ask people to find things in the finished menu."
   related: [information-architecture]
   art:
     kind: scene
@@ -478,6 +508,7 @@ words:
   scenario: To reset a password, the flow is Login → Forgot password → Check email → New password → Logged in.
   long: The full path, screen by screen, that someone goes through to get one job done.
   prompt: '"Map the user flow for inviting a teammate, including the email step."'
+  catch: "Real people go back, stop halfway, and return next week. The drawing rarely shows that."
   related: [happy-path, friction]
   art:
     kind: flow
@@ -500,6 +531,7 @@ words:
   scenario: Checkout asks you to create an account, confirm your email, and re-enter your address. Each step is friction, and people drop off.
   long: Extra steps, waits, or decisions that make something harder to do; remove it where you want people to succeed, add it where you want them to slow down.
   prompt: '"Remove friction from signup: allow Google sign-in and skip email confirmation until later."'
+  catch: "Some of it protects people. A moment to think before sending money is worth keeping."
   related: [user-flow, cognitive-load, dark-pattern]
   art:
     kind: chart
@@ -515,6 +547,8 @@ words:
   scenario: '"Cancel subscription" is hidden in tiny gray text, while "Keep my plan" is a huge button. A pre-checked box adds insurance.'
   long: Designs that manipulate people against their own interest, like hiding the cancel option or pre-checking add-ons; avoid them.
   prompt: '"Audit the cancel flow for dark patterns and make canceling as easy as signing up."'
+  catch: "It works on the numbers this month and costs trust, and sometimes a fine, later."
+  aka: ["deceptive pattern"]
   related: [friction, principle-of-least-surprise]
   art:
     kind: scene
@@ -532,6 +566,7 @@ words:
   scenario: Few people knew you could drag files into a chat until a hint "Drop files here" appeared on hover.
   long: Make sure people can actually notice features, not just use them once they know they're there.
   prompt: '"Bulk edit has low discoverability; show it when two rows are selected."'
+  catch: "Making everything easy to find makes everything harder to see. Choose what deserves it."
   related: [signifier, affordance, recognition-over-recall]
   art:
     kind: scene
@@ -550,6 +585,7 @@ words:
   scenario: You start typing a sentence, but Caps Lock is on, or the editor is in "command mode", so your keystrokes do something else.
   long: When the same action means different things depending on a hidden state, people will slip; make modes visible or avoid them.
   prompt: '"Avoid mode errors: show a clear banner when the editor is in read-only mode."'
+  catch: "A banner helps only if people look at it. Having fewer modes helps more."
   related: [modal-dialog, mental-model, principle-of-least-surprise]
   art:
     kind: scene
@@ -566,6 +602,7 @@ words:
   scenario: '"4155550123" is hard to read back. "(415) 555-0123" splits it into three chunks you can hold in your head.'
   long: Break long information into small groups, like digits in a phone number or settings in sections, so it's easier to process.
   prompt: '"Chunk the recovery code into groups of four characters."'
+  catch: "The pieces have to mean something, or match how people read them out loud."
   related: [cognitive-load, information-density]
   art:
     kind: scene
@@ -584,6 +621,7 @@ words:
   scenario: Eye-tracking on a blog post shows people read the first lines, then mostly skim the left edge of each paragraph.
   long: People skim in an F shape, so put the key words at the start of headings and lines where their eyes actually land.
   prompt: '"Front-load the headings for F-pattern scanning."'
+  catch: "It describes how people skim a page that gives them no help. Good headings change the pattern."
   source: Nielsen Norman Group eye-tracking studies (2006)
   related: [chunking, information-density]
   art:
@@ -623,6 +661,8 @@ words:
   scenario: "Tapping a link in an email opens the app straight to invoice #1042, already scrolled to the unpaid line."
   long: Make every important screen reachable by its own URL so a link can take someone straight there.
   prompt: '"Support deep links to individual comments so we can share them."'
+  details: ["<b>What happens when the person isn't signed in,</b> or the item is gone."]
+  catch: "Once shared, a link has to keep working, even after you change the app."
   related: [wayfinding, breadcrumbs]
   art:
     kind: scene
@@ -644,6 +684,9 @@ words:
   scenario: You click a task's title in the list, it becomes a text box in place, you type, press Enter, and it saves.
   long: Let people click on the text itself to change it, instead of going to a separate edit page.
   prompt: '"Allow inline editing of row titles; Enter saves, Escape cancels."'
+  details: ["<b>What a click outside does:</b> save or cancel."]
+  catch: "It is easy to change something by accident, and easy to miss that it can be changed at all."
+  aka: ["edit in place"]
   related: [direct-manipulation, immediate-feedback]
   art:
     kind: scene

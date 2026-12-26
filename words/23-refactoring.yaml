@@ -8,6 +8,8 @@ words:
   long: Clean up and reorganize the code, but don't change any behavior; it should do exactly the same thing afterward, just be easier to work with.
   prompt: '"This is a pure refactoring: no behavior changes, keep every test green, and commit after each step."'
   contrast: "<b>vs rewrite:</b> a refactoring keeps behavior identical and moves in small, always-working steps. A rewrite builds a replacement from scratch and only works again at the end."
+  details: ["<b>How you know that nothing changed,</b> such as which tests cover it."]
+  catch: "The people who pay see no difference, so tie it to something they do want."
   related: [preparatory-refactoring, extract-function, parallel-change]
   source: Martin Fowler, Refactoring (2nd ed., 2018)
   alt: Tangled code on the left and clean code on the right, both marked with the same passing tests
@@ -42,6 +44,8 @@ words:
   long: Take these few lines, put them in a new function with a name that says what they do, and call that function here instead.
   prompt: '"Extract function: pull the discount math out of checkout() into calculateDiscount(order)."'
   contrast: "<b>vs inline function:</b> they are exact opposites. Extract makes a new function from some lines; inline puts a function's body back into its callers and deletes it."
+  catch: "Taken too far, you have to jump through ten tiny functions to read one story."
+  aka: ["extract method"]
   related: [inline-function, extract-variable, decompose-conditional]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three highlighted lines move out of a long function into a new named function
@@ -76,6 +80,7 @@ words:
   long: This little function isn't helping; put its one line straight into the place that calls it and get rid of the function.
   prompt: '"Inline function: getRating() is only used once and is no clearer than its body."'
   contrast: "<b>vs extract function:</b> exact opposites. Inline removes a needless function; extract creates a useful one."
+  aka: ["inline method"]
   related: [extract-function, inline-variable, remove-middle-man]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A one-line function disappears and its body takes the place of the call
@@ -152,6 +157,7 @@ words:
   scenario: A variable called d holds the days left on a trial. You rename it to trialDaysLeft in all 14 places, using the editor's rename so nothing is missed.
   long: Change this name to something clearer, and update every place that uses it, not just this one.
   prompt: '"Rename the symbol d to trialDaysLeft across the codebase, including tests."'
+  catch: "Names that live outside the code, such as in saved data or in your customers' programs, don't change with it."
   related: [change-function-signature, codemod, boy-scout-rule]
   source: Martin Fowler, Refactoring (2nd ed.), "Rename Variable", "Rename Field"
   alt: A cryptic name in several places changes to a clear name in every place at once
@@ -209,6 +215,7 @@ words:
   scenario: Five functions all take startDate, endDate, and timezone, in that order. You bundle them into a DateRange and pass one argument instead of three.
   long: These same three arguments are passed around together everywhere; wrap them in one object and pass that instead.
   prompt: '"Introduce a parameter object: replace (start, end, tz) with a DateRange in all the report functions."'
+  catch: "If the values only happen to stand next to each other, the new object means nothing."
   related: [change-function-signature, replace-primitive-with-object, extract-class]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three loose parameters repeated in several calls become a single range object
@@ -234,6 +241,7 @@ words:
   scenario: Phone numbers are plain strings, and four places each check and format them differently. A PhoneNumber type validates once and knows how to format itself.
   long: Stop passing this around as a bare string; make a little type for it that checks it's valid and holds the logic for it.
   prompt: '"Replace the primitive email string with an Email value object that validates on creation."'
+  catch: "Every place that saves or sends it has to turn it back into plain text."
   related: [introduce-parameter-object, extract-class, encapsulate-variable]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Scattered checks on a plain string collapse into one small type that owns them
@@ -263,6 +271,7 @@ words:
   scenario: The code says if (elapsed &gt; 86400). Nobody remembers why. It becomes if (elapsed &gt; SECONDS_PER_DAY).
   long: This raw number in the middle of the code means something; give it a name that says what, and use the name.
   prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES."'
+  catch: "A name such as SEVEN explains nothing. Say what it is for."
   related: [extract-variable, rename-symbol]
   source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
   alt: A bare 86400 becomes SECONDS_PER_DAY
@@ -323,6 +332,7 @@ words:
   long: All these checks do the same thing at the end; combine them into one check and give it a name that says why.
   prompt: '"Consolidate the three early-return-zero checks into one isNotEligible() condition."'
   contrast: "<b>vs decompose conditional:</b> consolidate merges many checks with the same outcome into one. Decompose breaks one hard-to-read condition into named pieces."
+  catch: "Keep them apart if the reasons differ, or people get a vague message."
   related: [decompose-conditional, replace-nested-conditional-with-guard-clauses]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three separate ifs that all return zero become one named check
@@ -352,6 +362,7 @@ words:
   scenario: Five functions each switch on bird.type to decide speed, sound, and plumage. You make African, Norwegian, and European subclasses, each with its own speed() and sound().
   long: Instead of checking the type in a switch everywhere, give each type its own class with its own version of the method, and just call the method.
   prompt: '"Replace the conditional on shape.kind with polymorphism: give Circle, Square, and Triangle their own area()."'
+  catch: "The cases are now spread over files, so for two short ones the \"if\" is easier to read."
   related: [decompose-conditional, extract-class, move-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A switch over three types becomes three classes, each with its own method
@@ -417,6 +428,7 @@ words:
   long: This loop is doing two separate jobs at once; give each job its own loop so they can be understood and moved separately.
   prompt: '"Split the loop in summary(): one loop for totalSalary, one for youngestAge."'
   contrast: "<b>vs split phase:</b> split loop separates two independent jobs done in one pass. Split phase separates two stages where the second uses the first one's output."
+  catch: "It goes through the list twice. That is nearly always fine, but check it for very long ones."
   related: [replace-loop-with-pipeline, split-phase, extract-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: One loop with two mixed jobs becomes two loops with one job each
@@ -444,6 +456,7 @@ words:
   scenario: A loop skips inactive users, pulls out their emails, and pushes them into a list. It becomes users.filter(isActive).map(u =&gt; u.email).
   long: Instead of a for loop with ifs and pushes, write it as a chain of filter and map steps so each step is visible.
   prompt: '"Replace the loop in activeEmails() with a pipeline: filter active users, then map to email."'
+  catch: "Stepping through it to find a mistake is harder than in a plain loop."
   related: [split-loop, extract-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A for-loop with an if and a push becomes a filter then a map
@@ -493,6 +506,7 @@ words:
   long: This function mostly uses the other class's data, so put it in that class instead of where it is now.
   prompt: '"Move function: overdraftCharge() belongs on AccountType, not Account."'
   contrast: "<b>vs extract class:</b> move function relocates one function to an existing home. Extract class creates a new home and moves a group of fields and functions into it."
+  aka: ["move method"]
   related: [extract-class, slide-statements, hide-delegate]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A function chip slides from one class box to the class whose data it uses
@@ -515,6 +529,7 @@ words:
   long: This class has a whole second job tucked inside it; pull those related fields and methods out into their own class.
   prompt: '"Extract class: move the phone fields and formatting out of User into a PhoneNumber class."'
   contrast: "<b>vs inline class:</b> opposites. Extract class splits a crowded class in two; inline class folds a class that does too little back into another."
+  catch: "If the two halves keep talking to each other all the time, it was one thing after all."
   related: [inline-class, move-function, replace-primitive-with-object]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: One crowded class splits into a smaller class and a new class holding the phone details
@@ -561,6 +576,7 @@ words:
   long: Don't make callers dig through this object to get to the one behind it; give this object a method that does the reaching for them.
   prompt: '"Hide the delegate: add order.customerName() so callers stop writing order.customer.profile.name."'
   contrast: "<b>vs remove middle man:</b> opposites. Hide delegate adds forwarding methods to hide a chain; remove middle man deletes forwarding methods that have piled up and lets callers talk to the real object."
+  catch: "Do it for everything and the object turns into a list of functions that only pass things on."
   related: [remove-middle-man, encapsulate-variable, move-function]
   source: Martin Fowler, Refactoring (2nd ed.); related to the Law of Demeter
   alt: The client talks only to Person, which asks Department behind the scenes; the direct client-to-department line is cut
@@ -609,6 +625,7 @@ words:
   scenario: Twenty files read and write a global defaultOwner directly. You add getDefaultOwner() and setDefaultOwner(), switch every use to them, then make the variable private.
   long: Stop letting code poke this data directly; put a getter and setter in front of it and make everyone go through those.
   prompt: '"Encapsulate the global config variable behind getConfig()/setConfig() and make the raw variable private."'
+  aka: ["encapsulate field"]
   related: [hide-delegate, replace-primitive-with-object, parallel-change]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Several modules reach the data only through a getter-setter gate; a direct line is cut
@@ -636,6 +653,7 @@ words:
   long: Instead of calculating this into a local variable, make it a method so anything in the class can ask for it.
   prompt: '"Replace the temp basePrice with a query: add a basePrice() method and use it everywhere."'
   contrast: "<b>vs extract variable:</b> extract variable names a value inside one function. Replace temp with query makes the value a function, which is what you want when several places need it."
+  catch: "The work is now done each time, so leave it if it is slow."
   related: [extract-variable, inline-variable, extract-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A local variable computed in each method becomes one method that all of them call
@@ -693,6 +711,7 @@ words:
   scenario: getTotalAndSendBill() returns the total but also emails the customer, so calling it twice sends two bills. You split it into getTotal() and sendBill().
   long: This function both answers a question and does something with side effects; make one function that just answers and another that just does.
   prompt: '"Separate the query from the modifier: findMiscreant() should only return the name, and alerting should be its own function."'
+  catch: "If others can come in between the two steps, you may need to keep them together."
   related: [split-phase, extract-function]
   source: Martin Fowler, Refactoring (2nd ed.); based on Bertrand Meyer's command-query separation
   alt: One function that reads and sends becomes a safe read-only function and a separate action
@@ -721,6 +740,7 @@ words:
   scenario: save() returns -1 or -2 on failure, and half the callers never check. You make it throw SaveError, so a forgotten check can no longer hide a failure.
   long: Instead of returning a magic number when it fails and hoping every caller checks it, make it throw an error.
   prompt: '"Replace the -1 error codes in save() with a thrown SaveError and update the callers."'
+  catch: "For something that happens all the time, such as \"not found\", an exception is too heavy."
   related: [introduce-assertion, replace-magic-number-with-constant]
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
@@ -750,6 +770,7 @@ words:
   scenario: The discount code assumes the rate is never negative but nothing says so. You add assert(rate &gt;= 0) at the top, and a bad value now fails right there instead of corrupting a bill later.
   long: Write down the thing this code assumes is always true as a check that blows up if it's ever false.
   prompt: '"Introduce an assertion that the cart is non-empty at the top of checkout()."'
+  catch: "It is for mistakes of the programmer, not for what people type in."
   related: [replace-nested-conditional-with-guard-clauses, replace-error-code-with-exception, invariant]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: An assert line at the top of a function flashes red when a bad value arrives
@@ -772,6 +793,7 @@ words:
   scenario: A legacy export function has had no callers for two years and a commented-out block sits below it. You delete both; version control remembers them if anyone ever needs them.
   long: Get rid of the code that nothing calls anymore; don't comment it out, just delete it, it's in the history.
   prompt: '"Remove dead code: delete unused exports and the commented-out block in utils.ts."'
+  details: ["<b>How you know that it is dead.</b> Some code is only called once a year, or by name."]
   related: [boy-scout-rule, inline-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Lines marked as never called fade away, leaving shorter code
@@ -797,6 +819,7 @@ words:
   long: Before building the feature, clean up the code around it so the feature itself is easy, and do that cleanup as a separate step.
   prompt: '"Do a preparatory refactoring first: pull the shipping rules into one module, then add the new carrier in a separate commit."'
   contrast: "<b>vs boy scout rule:</b> preparatory refactoring is cleanup aimed at the change you're about to make. The boy scout rule is small, opportunistic cleanup of whatever you touch."
+  catch: "It is easy to keep tidying. Stop when the change has become simple."
   related: [refactoring, boy-scout-rule, parallel-change]
   source: 'Kent Beck: "Make the change easy (warning: this may be hard), then make the easy change."'
   alt: A longer refactor window comes first, then a short feature window
@@ -822,6 +845,7 @@ words:
   long: 'While you''re in here anyway, clean up a little: small improvements in the code you touch, nothing sweeping.'
   prompt: '"Follow the boy scout rule in files you touch, but keep cleanups small and in a separate commit from the fix."'
   contrast: "<b>vs preparatory refactoring:</b> the boy scout rule is small, opportunistic cleanup. Preparatory refactoring is deliberate restructuring to make a specific change easy."
+  catch: "Mixed with a real change, the reviewer can't see what matters."
   related: [preparatory-refactoring, remove-dead-code, rename-symbol]
   source: Robert C. Martin, Clean Code (2008), after the scouts' rule "leave the campground cleaner than you found it"
   alt: A bug fix line plus two small cleanups beside it
@@ -849,6 +873,7 @@ words:
   scenario: An old API call appears in 800 files. Instead of editing them by hand, you write a codemod that finds every call and rewrites it to the new form, then review the diff.
   long: Write a script that makes this same change in every file automatically, rather than editing them one by one.
   prompt: '"Write a codemod that rewrites every oldFetch(url) call to request.get(url), run it, and show me the diff."'
+  catch: "It does the 95% that look alike. The odd ones are still for you."
   related: [rename-symbol, change-function-signature, parallel-change]
   alt: One script sends the same edit out to many files at once
   art:
@@ -868,16 +893,20 @@ words:
       - {from: s, to: d, dots: 1}
 
 - id: parallel-change
-  term: parallel change (expand/contract)
+  term: expand and contract
   def: Change an interface in three safe steps, adding the new form beside the old, moving every user over, then removing the old.
   scenario: You want to rename a column used by three services. First add the new column and write both, then switch each reader to it, then drop the old column once nothing uses it.
   long: Don't change it in one breaking step. Add the new version alongside the old, move everyone over, and only then delete the old one.
-  prompt: '"Use parallel change: add the new field next to the old one, migrate callers, and remove the old field in a later PR."'
+  prompt: '"Use expand and contract: add the new field next to the old one, migrate callers, and remove the old field in a later PR."'
+  details: ["<b>How you know that nobody uses the old one anymore.</b>"]
+  catch: "The last step gets forgotten, and then you have two of everything."
+  aka: ["parallel change"]
   related: [online-schema-migration, change-function-signature, preparatory-refactoring]
   source: Danilo Sato, "ParallelChange" (martinfowler.com, 2014)
   alt: The old form and new form overlap during a migrate phase between expand and contract
   art:
     kind: timeline
+    hide: ["expand", "contract"]
     L: 6
     rowh: 48
     tracks:

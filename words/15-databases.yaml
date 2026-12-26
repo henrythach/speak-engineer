@@ -8,6 +8,7 @@ words:
   long: Wrap these writes so they either all happen or none of them happen, and nobody ever sees the halfway state.
   prompt: '"Do the debit, the credit, and the ledger insert in one transaction."'
   contrast: "<b>vs batch:</b> a batch just sends many statements together to save round trips. A transaction promises all-or-nothing; a batch can half-succeed."
+  catch: "It covers the database only. An email that you sent halfway doesn't come back."
   related: [acid, rollback, atomic-operation]
   alt: Three steps inside a BEGIN to COMMIT box, all applied together
   art:
@@ -30,6 +31,7 @@ words:
   scenario: You are choosing a datastore for payments and need to know that a half-finished transfer can never be saved and a confirmed one survives a power outage.
   long: I need the database to apply each change completely or not at all, keep the rules valid, stop concurrent changes from tripping over each other, and never lose what it said was saved.
   prompt: '"We need ACID guarantees for the ledger, so keep it in the relational database, not the cache."'
+  catch: "Databases mean different things by the I. Many don't give you the strictest version unless you ask."
   source: Coined by Theo Härder and Andreas Reuter (1983), building on Jim Gray's transaction work.
   related: [transaction, isolation-level, serializability]
   art:
@@ -56,7 +58,8 @@ words:
   scenario: Halfway through creating an order, the inventory check fails. The order row and its line items that were already inserted must disappear.
   long: Something failed partway, so throw away everything this unit of work did and put the data back exactly how it was before.
   prompt: '"If the payment call fails, roll back the transaction so no order rows are left behind."'
-  contrast: "<b>vs compensating action:</b> a rollback undoes uncommitted work inside the database. A compensating action is a new, forward step that reverses something already committed or done elsewhere."
+  contrast: "<b>vs compensating transaction:</b> a rollback undoes uncommitted work inside the database. A compensating transaction is a new, forward step that reverses something already committed or done elsewhere."
+  catch: "Numbers that were handed out aren't given back, so gaps in the order numbers are normal."
   related: [transaction, compensating-action, orphaned-record]
   art:
     kind: timeline
@@ -72,6 +75,7 @@ words:
   scenario: A report reads the same table twice within one transaction and gets different totals because other writes landed in between. You can ask the database for a stricter mode.
   long: How strictly should the database keep simultaneous transactions from seeing each other's changes, trading safety against speed.
   prompt: '"Run the transfer at the serializable isolation level and retry on serialization failures."'
+  catch: "Stricter is safer, but more work is refused and has to be tried again."
   source: Defined in the ANSI SQL-92 standard; critiqued by Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
   related: [dirty-read, snapshot-isolation, serializability]
   alt: A ladder of four isolation levels from read uncommitted to serializable
@@ -143,6 +147,7 @@ words:
   long: Both of them loaded the record, both saved, and the second save overwrote the first without anyone noticing that a change disappeared.
   prompt: '"Prevent lost updates on ticket edits with a version column and reject stale saves."'
   contrast: "<b>vs write skew:</b> in a lost update both write the same row and one write vanishes. In write skew they write different rows, each looks fine alone, but together they break a rule."
+  catch: "Both people saw \"saved\", so nobody reports it."
   related: [optimistic-locking, write-skew, race-condition]
   art:
     kind: timeline
@@ -159,6 +164,7 @@ words:
   long: Each one looked at the data, saw it was safe to make their change, and changed a different row, but the two changes together made the data invalid.
   prompt: '"Going off call has a write skew; lock both shift rows with SELECT FOR UPDATE or use serializable."'
   contrast: "<b>vs lost update:</b> write skew touches different rows, so row locks on what you write don't catch it. A lost update overwrites the same row."
+  catch: "Neither one did anything wrong by itself, which makes it very hard to find."
   related: [lost-update, serializability, check-then-act]
   source: Described in Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
   art:
@@ -186,6 +192,7 @@ words:
   prompt: '"Run the export under snapshot isolation so it gets a consistent view without blocking writes."'
   source: Multi-version concurrency control (MVCC) is how most databases implement it; named in Berenson et al. (1995).
   contrast: "<b>vs serializable:</b> snapshot isolation stops dirty and non-repeatable reads but still allows write skew. Serializable also forbids that."
+  catch: "You may be deciding on a picture that is already out of date."
   related: [isolation-level, write-skew, snapshot]
   art:
     kind: flow
@@ -209,6 +216,7 @@ words:
   long: Lock only the specific record I'm changing, not the whole table, so work on other records can keep going.
   prompt: '"Use SELECT ... FOR UPDATE to take a row-level lock on just this account."'
   contrast: "<b>vs table lock:</b> a table lock blocks everyone working on that table. A row-level lock only blocks people who want the same rows."
+  catch: "In some databases, such as MySQL, a change without the right index locks every row it has to look at."
   related: [pessimistic-locking, lock-contention, deadlock]
   art:
     kind: scene
@@ -231,6 +239,7 @@ words:
   scenario: Every request updates one shared counter row. At low traffic it's fine; under load most requests spend their time waiting for that row.
   long: Too many things are trying to grab the same lock at once, so they mostly sit in line instead of doing work.
   prompt: '"Profile the lock contention on the stats row; shard the counter or batch the increments."'
+  catch: "Adding more servers makes it worse, because more of them stand in the same line."
   related: [row-level-lock, starvation, long-running-transaction]
   art:
     kind: flow
@@ -272,6 +281,7 @@ words:
   long: Keep a sorted copy of this column with pointers to the rows, so searching by it is a quick lookup instead of checking every row.
   prompt: '"Add an index on orders(customer_id); the lookup is doing a full table scan."'
   contrast: "<b>vs full table scan:</b> an index jumps to the matching rows. A full table scan reads every row and checks each one."
+  catch: "Every write gets a little slower, because the index has to be updated too."
   related: [full-table-scan, composite-index, index-selectivity]
   art:
     kind: flow
@@ -294,6 +304,8 @@ words:
   scenario: Most queries filter by country and then city. One index on both, country first, serves them, but a query on city alone can't use it well.
   long: Make one index that sorts by this column first and then by that one, so queries that filter on both, or just the first, are fast.
   prompt: '"Replace the two single-column indexes with a composite index on (tenant_id, created_at)."'
+  details: ["<b>The queries it has to serve,</b> because they decide the order of the columns."]
+  aka: ["multi-column index", "compound index"]
   source: The leftmost-prefix rule follows from how B-tree indexes sort multi-column keys.
   related: [database-index, covering-index, index-selectivity]
   art:
@@ -316,6 +328,7 @@ words:
   scenario: A list page only shows order id, status, and date. Putting all three in the index lets the query skip the big table entirely.
   long: Include the extra columns this query reads in the index itself, so it never has to go back to the main table to fetch them.
   prompt: '"Make it a covering index by including status and total so the list query is index-only."'
+  catch: "Add one more column to the query, and the advantage is gone."
   related: [database-index, composite-index, query-plan]
   art:
     kind: flow
@@ -337,6 +350,8 @@ words:
   scenario: Out of fifty million jobs only a few hundred are pending, and the worker only ever queries pending ones. Indexing all fifty million rows wastes space.
   long: Only index the rows where this condition is true, since those are the only ones we ever search, and skip the rest.
   prompt: '"Add a partial index on jobs(created_at) WHERE status = ''pending''."'
+  catch: "The database only uses it when the query clearly falls inside that condition."
+  aka: ["filtered index"]
   related: [database-index, index-selectivity, covering-index]
   art:
     kind: scene
@@ -359,6 +374,7 @@ words:
   scenario: An index on is_active barely helps because half the rows are true. An index on email finds exactly one row.
   long: How many rows does a typical value of this column match? If each value matches a big chunk of the table, indexing it won't help.
   prompt: '"Check index selectivity before adding it; a boolean column alone won''t be worth an index."'
+  catch: "One value can be common and another rare, so the average can mislead you."
   related: [database-index, query-plan, composite-index]
   art:
     kind: split
@@ -375,6 +391,8 @@ words:
   long: To answer this, the database is going through every single row in the table one by one instead of jumping to the right ones.
   prompt: '"EXPLAIN shows a full table scan on orders; add an index on reference or rewrite the filter."'
   contrast: "<b>vs index scan:</b> a full scan reads every row; an index scan reads only the matching entries. On small tables a full scan can actually be faster."
+  catch: "On a small table, or when you need most rows anyway, it is the fastest way."
+  aka: ["sequential scan"]
   related: [database-index, query-plan, index-selectivity]
   art:
     kind: scene
@@ -398,6 +416,8 @@ words:
   scenario: A report is slow and you need to know whether the database used the index, which table it read first, and where the time went.
   long: Show me how the database actually decided to run this query, which indexes and joins and in what order, and how long each step took.
   prompt: '"Run EXPLAIN ANALYZE on the report query and tell me which step dominates the time."'
+  catch: "The database can choose another one tomorrow, when there is more data."
+  aka: ["execution plan"]
   related: [full-table-scan, database-index, n-plus-one-query]
   alt: A plan tree with a slow sequential scan in red and an index scan in green feeding a join
   art:
@@ -421,6 +441,8 @@ words:
   scenario: The blog page loads 50 posts, then runs a separate query for each post's author. The page fires 51 queries to show one list.
   long: We load the list, then loop over it and hit the database again for every single item, so the number of queries grows with the list.
   prompt: '"Fix the N+1 query on the posts page by eager-loading authors in one query."'
+  catch: "With ten rows on your own computer you never notice it."
+  aka: ["N+1 query problem"]
   related: [orm, query-plan, request-waterfall]
   art:
     kind: timeline
@@ -437,6 +459,7 @@ words:
   long: Put these two tables together on this key and only give me rows where both sides have a match.
   prompt: '"Inner join orders to customers on customer_id and return name and total."'
   contrast: "<b>vs outer join:</b> an inner join drops rows with no match. An outer join keeps them and fills the missing side with nulls."
+  catch: "Rows without a match vanish without a word, so totals can be too low."
   related: [outer-join, foreign-key, n-plus-one-query]
   alt: Two overlapping circles, only the overlap is shaded
   art:
@@ -458,6 +481,7 @@ words:
   long: Join these two tables but don't drop the rows that have nothing on the other side; keep them and leave those columns empty.
   prompt: '"Use a left join from customers to orders so customers with no orders still show up with zero."'
   contrast: "<b>vs inner join:</b> an outer join keeps unmatched rows from the chosen side. An inner join keeps only the matches."
+  catch: "A condition on the other table in the wrong place quietly turns it back into an inner join."
   related: [inner-join, foreign-key, orphaned-record]
   alt: Two overlapping circles, the whole left circle is shaded
   art:
@@ -478,6 +502,7 @@ words:
   scenario: An order points at customer 99, but customer 99 was deleted. The database should have refused either the order or the delete.
   long: Make the database check that this column always points at a real row in that other table, and reject anything that doesn't.
   prompt: '"Add a foreign key from orders.customer_id to customers.id with ON DELETE RESTRICT."'
+  catch: "Loading a lot of data at once gets slower, and it can't point to a table on another server."
   related: [referential-integrity, orphaned-record, unique-constraint]
   art:
     kind: flow
@@ -498,6 +523,7 @@ words:
   long: Make the database itself refuse a second row with the same value here, instead of only checking in code first.
   prompt: '"Add a unique constraint on lower(email) and handle the duplicate-key error as already registered."'
   contrast: "<b>vs app-side check:</b> checking for a duplicate in code first is a check-then-act race. The constraint is enforced atomically by the database."
+  catch: "Adding one to an old table fails if there are duplicates already, so clean up first."
   related: [check-then-act, upsert, foreign-key]
   art:
     kind: scene
@@ -517,6 +543,7 @@ words:
   scenario: A bug in an import script wrote orders with negative quantities. Nothing stopped it, and the bad rows broke the inventory report a week later.
   long: Put this rule in the database itself so any row that breaks it is rejected, no matter which code tries to write it.
   prompt: '"Add a check constraint so quantity &gt; 0 and end_date &gt;= start_date."'
+  catch: "It can only look at its own row, and people get an ugly error unless the app checks too."
   related: [unique-constraint, invariant, foreign-key]
   art:
     kind: scene
@@ -537,6 +564,7 @@ words:
   long: Run this expensive query ahead of time, store the result as its own table, and refresh it every so often instead of computing it on each request.
   prompt: '"Turn the sales summary into a materialized view refreshed every hour."'
   contrast: "<b>vs view:</b> a plain view is a saved query that runs every time you read it. A materialized view stores the result, so reads are fast but can be stale."
+  details: ["<b>How old the numbers may be,</b> and say so next to them."]
   related: [derived-data, denormalization, stale-data]
   art:
     kind: flow
@@ -560,6 +588,7 @@ words:
   scenario: Each request opens a fresh database connection, which takes 30 ms and under load hits the server's connection limit.
   long: Keep a handful of connections open and hand them out to requests as needed, then take them back, instead of connecting every time.
   prompt: '"Use a connection pool capped at 20 and make requests wait at most 2 s for a free connection."'
+  catch: "Bigger isn't better. Too many at once makes the database slower for all."
   related: [prepared-statement, bulkhead, backpressure]
   art:
     kind: flow
@@ -585,6 +614,8 @@ words:
   scenario: A loop builds SQL by pasting user input into a string. It's slow to parse each time, and a name like O'Brien breaks it.
   long: Send the query shape once with blanks in it, then fill the blanks with values separately each time, never by gluing strings together.
   prompt: '"Use a prepared statement with a parameter for the user id instead of string concatenation."'
+  catch: "You can only fill in values this way, not the name of a table or column."
+  aka: ["parameterized query"]
   related: [connection-pool, query-builder, orm]
   art:
     kind: scene
@@ -604,6 +635,8 @@ words:
   long: Instead of saying skip this many rows, remember the last item's id or date and ask for the ones after it, so every page is equally fast.
   prompt: '"Switch the feed to keyset pagination on (created_at, id) instead of OFFSET."'
   contrast: "<b>vs offset pagination:</b> OFFSET skips N rows, so deep pages get slower and rows shift when new ones are inserted. Keyset continues after a key, so it stays fast and stable but can't jump to page 37."
+  catch: "People can't jump to page 7, only to the next one."
+  aka: ["seek method"]
   related: [pagination, database-index, composite-index]
   art:
     kind: split
@@ -619,6 +652,7 @@ words:
   long: Keep a copy of the database that stays in sync with the main one and send the read-only traffic there to take load off the main.
   prompt: '"Route the analytics queries to the read replica; keep anything that reads its own writes on the primary."'
   contrast: "<b>vs backup:</b> a backup is a point-in-time copy for recovery. A replica is live, constantly updated, and serves traffic, but it can lag slightly."
+  catch: "It runs a little behind, so someone may not see what they just saved."
   related: [stale-data, redundancy, failover]
   art:
     kind: flow
@@ -642,6 +676,7 @@ words:
   long: A library that lets me work with database records as normal objects in my language and turns that into SQL behind the scenes.
   prompt: '"Do this through the ORM, but check the generated SQL; drop to raw SQL if it causes an N+1."'
   contrast: "<b>vs query builder:</b> an ORM maps whole rows to objects and tracks changes. A query builder only helps you compose SQL in code; you still think in tables."
+  catch: "The easy things get easier, and the hard ones get harder, because there is a layer in between."
   related: [query-builder, n-plus-one-query, prepared-statement]
   art:
     kind: flow
@@ -663,6 +698,7 @@ words:
   long: Build up the SQL in code step by step with function calls, adding clauses conditionally, rather than concatenating strings.
   prompt: '"Build the search with the query builder: add each where clause only if that filter is set."'
   contrast: "<b>vs ORM:</b> a query builder writes SQL for you but returns plain rows. An ORM also maps rows to objects and saves them back."
+  catch: "You still need to know SQL. It only saves you from gluing text together."
   related: [orm, prepared-statement]
   art:
     kind: scene
@@ -683,6 +719,8 @@ words:
   scenario: Renaming a column on a 200-million-row table would lock it for an hour. Instead you add the new column, copy data, switch code over, then drop the old one.
   long: Change the database structure without taking the app down, by adding the new shape first, moving everything over gradually, and only then removing the old shape.
   prompt: '"Do the rename as an online schema migration: add, backfill, dual-read, then drop in a later deploy."'
+  catch: "One simple change becomes four or five releases, and it is easy to forget the last."
+  aka: ["online schema change"]
   source: Often called the expand-and-contract (or parallel change) pattern.
   related: [schema-evolution, backfill, backward-compatibility]
   art:
@@ -699,6 +737,7 @@ words:
   scenario: A queue table holds only a few thousand rows, yet it takes 40 GB on disk and scans are slow, because millions of updated and deleted versions were never cleaned up.
   long: The table is much bigger on disk than the data actually in it, because old deleted and updated row copies are still taking up space.
   prompt: '"Check the jobs table for bloat and tune autovacuum so dead rows get reclaimed."'
+  catch: "The full cleanup often locks the whole table, so don't start it in the middle of the day."
   related: [long-running-transaction, snapshot-isolation, tombstone]
   art:
     kind: scene
@@ -763,6 +802,8 @@ words:
   scenario: Ana has placed forty orders. Her address is stored once, with the customers, and every order only carries her customer number. When she moves, one row changes.
   long: Keep each kind of thing in its own table, give every row a number, and use those numbers to point from one table to another.
   prompt: '"Use a relational database, with customers, orders, and items in their own tables, so we can add new reports later."'
+  catch: "The shape has to be decided first, and changing it with a lot of data takes planning."
+  aka: ["RDBMS"]
   choose: <b>Relational database</b> when the data is full of links between things, or you will ask questions you can't predict yet. <b>Document database</b> when you mostly read and write one whole thing at a time, and its shape varies.
   related: [document-database, foreign-key, inner-join, normalization]
   alt: A customers table where Ana is number 7, and an orders table where two orders carry the number 7. A line links them to her row.
@@ -815,6 +856,8 @@ words:
   scenario: The online store sells shoes with sizes, lamps with a wattage, and books with an author. Each product is saved whole, with only the details it has, and its page loads in one read.
   long: Save everything about one thing together in one piece, and let each piece have its own fields.
   prompt: '"Store products in a document database, each with its variants and photos inside, so the product page needs one read."'
+  catch: "As soon as two documents have to agree with each other, you have to arrange that yourself."
+  aka: ["document store"]
   choose: <b>Relational database</b> when the data is full of links between things, or you will ask questions you can't predict yet. <b>Document database</b> when you mostly read and write one whole thing at a time, and its shape varies.
   related: [relational-database, denormalization, schema-evolution]
   alt: 'Three separate documents: a shoe with sizes, a lamp with watts, and a book with an author and pages. Each holds all its own details.'
@@ -849,6 +892,7 @@ words:
   long: When someone's search has a typo, still show the things that are almost spelled that way, with the closest ones on top.
   prompt: '"Add fuzzy search to the command menu: allow one typo for short words and two for long ones, and rank exact matches first."'
   contrast: "<b>vs full-text search:</b> fuzzy search forgives spelling. Full-text search finds whole words inside long texts. <b>vs semantic search:</b> that one matches meaning."
+  catch: "Too forgiving, and people get things they never asked for."
   related: [full-text-search, semantic-search, incremental-search, command-palette]
   alt: The letters of the typed word calender lined up with calendar; one letter differs, so it still counts as a match
   art:
@@ -894,6 +938,8 @@ words:
   long: Look through the whole body of every article for these words, count "run" and "running" as the same, and show the most relevant ones on top.
   prompt: '"Replace the LIKE query with full-text search over title and body, weight the title higher, and rank by relevance."'
   contrast: "<b>vs fuzzy search:</b> full-text search finds words inside long texts, often in other forms. Fuzzy search forgives typos."
+  details: ["<b>Which languages,</b> because the forms of a word differ in each."]
+  catch: "It looks for words, not for meaning. \"Cheap\" doesn't find \"affordable\"."
   related: [fuzzy-search, semantic-search, database-index, faceted-search]
   alt: A search for running shoes and three articles with the matching words marked; the article with both words comes first
   art:
@@ -928,6 +974,7 @@ words:
   long: Write a script that fills an empty database with a sensible set of example records, so everyone can run the app and see something real.
   prompt: '"Write seed data for local development: two teams, ten users with different roles, and orders in every status, including edge cases."'
   contrast: "<b>vs a backfill:</b> seed data fills a new, empty database. A backfill adds missing values to records that already exist."
+  catch: "Ten neat users hide problems that show up with ten thousand messy ones."
   related: [backfill, data-migration, edge-case, idempotence]
   alt: The same app screen twice, empty with a fresh database, and with customers in it after a script has run
   art:
@@ -956,6 +1003,7 @@ words:
   scenario: Checkout reads and updates one order in milliseconds. The finance report adds up every order of the last three years, and it slows checkout down when both use the same database.
   long: Keep the everyday work on single records apart from the heavy reports that read millions of rows, because each needs a database built for its own kind of question.
   prompt: '"This dashboard runs OLAP queries on our OLTP database. Move them to the warehouse, or to a read replica for now."'
+  catch: "A separate copy for reports is often a little behind, so its numbers may not match the live ones."
   choose: '<b>OLTP</b> for the app itself, where people read and change single records. <b>OLAP</b> for reports over millions of records. Many teams run both and copy data from the first to the second.'
   related: [data-warehouse, read-replica, transaction, full-table-scan]
   alt: The same table twice. On the left one row is marked, on the right the whole amount column is marked and added up to 90
@@ -1018,6 +1066,7 @@ words:
   scenario: The online store, the support desk, and the payment system each count customers their own way. Every night their data is cleaned and put into one set of shared tables, and finance builds every report from those.
   long: Bring the data from all our systems together in one place, cleaned and in shared tables, so everyone reports the same numbers.
   prompt: '"Load the cleaned daily sales into the data warehouse, and build the finance dashboard on that, not on the live database."'
+  catch: "When the numbers differ from the app, people stop trusting both, so agree on what each word means."
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
   related: [data-lake, etl, oltp-vs-olap, derived-data]
   alt: Data from the online store, support, and payments is cleaned first and then goes onto neat shelves, where every shelf holds one kind of box.
@@ -1057,6 +1106,7 @@ words:
   prompt: '"Keep the raw click events in the data lake as they arrive, so we can go back to them when we have new questions."'
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
   contrast: 'A lake nobody maintains turns into a data swamp: everything is in there and nobody can find or trust it.'
+  catch: "Without anyone who describes what is in it, it turns into a swamp."
   related: [data-warehouse, etl, schema-evolution, derived-data]
   source: James Dixon coined "data lake" in 2010, according to Martin Fowler, "DataLake"
   alt: A lake with logs, photos, and clicks floating in it, just as they came in.
@@ -1143,6 +1193,7 @@ words:
   long: Chop words down to the part they share before comparing them, so it does not matter which form someone typed.
   prompt: '"Turn on English stemming for the article index, but leave product names and error codes alone."'
   contrast: <b>vs lemmatization:</b> lemmatization looks up the dictionary form ("ran" becomes "run"). Stemming only cuts, so it is cheaper, and sometimes lumps unrelated words together ("universe" and "university").
+  catch: "It is crude: \"universe\" and \"university\" can end up as the same word."
   related: [full-text-search, normalization, relevance-ranking, fuzzy-search]
   source: 'A classic set of rules for English: M. F. Porter, "An algorithm for suffix stripping" (1980)'
   alt: Invoices, invoiced, and invoicing lose their endings and are all stored as invoic, so a search for invoice finds all three.
@@ -1176,6 +1227,8 @@ words:
   long: Finding the right page is not enough. Give each result a score for how well it answers the search, and show the highest first.
   prompt: '"Add relevance ranking to the help search: a match in the title counts more than one in the body, and recent articles win a tie."'
   contrast: <b>vs filtering:</b> a filter decides what is in the list. Ranking decides what comes first.
+  details: ["<b>A few searches with the answer you expect on top,</b> so you can check it."]
+  catch: "Improving one search often makes another one worse."
   related: [full-text-search, semantic-search, precision-vs-recall, faceted-search]
   alt: The same four results twice for the search "reset password". Sorted by date, the right article comes last. Sorted by score, it comes first.
   art:
@@ -1218,6 +1271,9 @@ words:
   long: Go through all the lists and decide which entries are really the same customer, using clues like email and phone, so we can treat them as one.
   prompt: '"Before we merge the two customer tables, do entity resolution on email and phone. Link the definite matches, and give me the uncertain ones to check by hand."'
   contrast: <b>vs removing duplicates by key:</b> that works when both rows share an exact ID. This is for when no shared ID exists. It is also called record linkage.
+  details: ["<b>What is worse:</b> joining two different people, or missing a match."]
+  catch: "Two people really can have the same name and birthday, and splitting them again is hard."
+  aka: ["record linkage"]
   related: [natural-key, edit-distance, false-positive-vs-false-negative, single-source-of-truth]
   source: 'A founding paper on the method: Fellegi and Sunter, "A Theory for Record Linkage" (1969)'
   alt: Four records. Three with different spellings share an email or a phone number and lead to one customer. The fourth has the same name but another number and birth date, and is someone else.
@@ -1256,6 +1312,7 @@ words:
   long: Find the pages that are about the same thing as the question, even when they use completely different words.
   prompt: '"Add semantic search over the help center, but keep keyword search for error codes and product names."'
   contrast: "<b>vs full-text search:</b> that one looks for the words themselves, which is better for exact codes and names. Many systems combine both."
+  catch: "It always finds something, even when nothing fits, and it can't tell you why."
   related: [embedding, full-text-search, retrieval-augmented-generation, fuzzy-search]
   art:
     kind: scene

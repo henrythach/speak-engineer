@@ -7,6 +7,7 @@ words:
   scenario: 'Dana argues against the vendor for two weeks and loses. The next morning she writes the rollout plan, and it''s a good one.'
   long: I've told you why I'd do it differently, but it's decided now, so I'll work to make it succeed.
   prompt: '"Tell me once, clearly, if you think this approach is wrong. If I still want it, disagree and commit: build it properly."'
+  catch: "It works best when everyone had a real chance to speak before the decision."
   related: [consensus-vs-consent, psychological-safety, buy-in]
   art:
     kind: scene
@@ -29,6 +30,7 @@ words:
   scenario: Only Omar can release the billing system. When he goes on vacation, releases stop for two weeks.
   long: If one person leaving would stop this work, make sure somebody else learns it now.
   prompt: '"Check the git history: which parts of this codebase have a bus factor of one? List the files and the person."'
+  aka: ["truck factor", "lottery factor"]
   related: [tribal-knowledge, single-point-of-failure, code-owners]
   art:
     kind: scene
@@ -51,6 +53,8 @@ words:
   long: For each piece of work, write down who does it, who has the final say, who we ask first, and who we tell afterward.
   prompt: '"Make a RACI table for this launch from the meeting notes, and flag any row without exactly one accountable person."'
   contrast: "<b>Responsible:</b> does the work. <b>Accountable:</b> owns the result, one person only. <b>Consulted:</b> asked beforehand. <b>Informed:</b> told afterward."
+  catch: "It works best when the people named in it help fill it in, and when it is updated as roles change."
+  aka: ["responsibility assignment matrix"]
   related: [directly-responsible-individual, stakeholder, escalation-path]
   art:
     kind: scene
@@ -79,6 +83,7 @@ words:
   scenario: '"The team will look into it" means nobody does. "Priya will look into it" gets an answer by Thursday.'
   long: Put one name on it, not a group, so everybody knows who to ask and who is making sure it happens.
   prompt: '"Turn these meeting notes into action items, each with one DRI and a date. Flag any that only say ''the team''."'
+  catch: "It works best when that person also gets the time and the say to do it."
   related: [raci, bystander-effect, delegation]
   art:
     kind: scene
@@ -101,6 +106,7 @@ words:
   long: Decide in advance who gets pulled in when someone is stuck, after how long, and who comes after them.
   prompt: '"Write the escalation path into the runbook: who to call, after how many minutes, and what they need to know."'
   contrast: "<b>vs privilege escalation:</b> that is a security attack where someone gains access they shouldn't have. This is simply asking for help in a known order."
+  catch: "It works best when using it is normal, and not seen as telling on someone."
   related: [on-call, runbook, ask-before]
   art:
     kind: flow
@@ -123,6 +129,7 @@ words:
   scenario: 'Instead of "we have a problem", she writes, "We''ll miss May unless we drop reports. I recommend dropping them. OK by Friday?"'
   long: Bring your boss the situation, the choices, and what you recommend, before they have to come and ask.
   prompt: '"Help me manage up: turn this problem into a short note with two options, my recommendation, and the decision I need."'
+  catch: "It works best when you ask your manager how they like to hear things."
   related: [bluf, skip-level, influence-without-authority]
   art:
     kind: scene
@@ -142,6 +149,7 @@ words:
   scenario: She needs four teams to change their logging, and none report to her. She fixes one team's pain first, and the others ask to be next.
   long: You can't order them to, so show what's in it for them, build some trust, and make it easy to say yes.
   prompt: '"I have no authority over these three teams. For each, tell me what they care about and how this change helps them."'
+  catch: "It works best when you have already helped them once, before you need something."
   related: [buy-in, pre-wiring, managing-up]
   art:
     kind: scene
@@ -164,6 +172,7 @@ words:
   scenario: The engineer comparing three vendors owns stock in one of them. He says so and lets a colleague score them instead.
   long: You stand to gain from one of the answers, so say so openly and let someone else decide.
   prompt: '"Check this review process for conflicts of interest: is anyone approving their own work or budget?"'
+  catch: "It helps to mention it early. Having one isn't wrong, and saying so builds trust."
   related: [separation-of-duties, principal-agent-problem, motivated-reasoning]
   art:
     kind: scene
@@ -183,6 +192,7 @@ words:
   scenario: She wrote the docs, ran the planning, and got two teams talking. At review time someone says she "didn't ship much".
   long: Count the work that keeps everyone else moving, divide it up fairly, and give credit for it.
   prompt: '"From my notes, list the glue work I did this quarter and what each piece made possible, so I can put it in my review."'
+  catch: "It works best when you write it down for a few weeks first, because much of it goes unseen."
   related: [outcome-vs-output, toil, bus-factor]
   source: Tanya Reilly, "Being Glue" (2019)
   art:
@@ -204,6 +214,7 @@ words:
   scenario: 'After months of fixing other teams'' bugs, Noor asks everyone to freeze features for two weeks. They grumble and agree. Asking again next month won''t work.'
   long: People will back you on a hard request because you've helped them before, but only so many times, so choose it well.
   prompt: '"I can only push hard on one of these this quarter. Which is worth spending political capital on, and which should I let go?"'
+  catch: "It grows back when you keep promises and give others the credit."
   related: [influence-without-authority, buy-in, opportunity-cost]
   art:
     kind: scene
@@ -239,6 +250,7 @@ words:
   long: Let's sit at one screen; you write the code while I watch for mistakes and think about what comes next, and then we switch.
   prompt: '"Let''s do pair programming: I''m the driver. You navigate, so point out risks and the next step, but don''t write the code."'
   contrast: "<b>Driver:</b> has the keyboard and the current line. <b>Navigator:</b> has the overview and the next step."
+  catch: "It works best when you switch roles often and take breaks, because it is tiring."
   related: [code-review, rubber-duck-debugging]
   source: 'Hannay and others, "The effectiveness of pair programming" (2009): quality tends to go up, and so do the total hours'
   art:
@@ -272,6 +284,8 @@ words:
   long: These teams don't tell each other what they know, so they keep solving the same problem separately.
   prompt: '"Look through these three repos for signs of silos: the same helper written more than once, or docs only one team can open."'
   contrast: "In software it also means a system whose data can't be reached from other systems, a data silo."
+  catch: "They often start because people are busy, so make sharing easy before you ask for it."
+  aka: ["information silo"]
   related: [tribal-knowledge, conways-law, community-of-practice]
   source: Phil Ensor wrote about "functional silo syndrome" in 1988
   art:
@@ -314,6 +328,8 @@ words:
   long: List the people this affects, ask how much power and how much interest each one has, and give the most time to those who are high on both.
   prompt: '"Draft a stakeholder map for the login migration: put these ten people on a power-interest grid and suggest how often to update each one."'
   contrast: "<b>vs RACI:</b> RACI says who does what. This says how closely to involve each person."
+  catch: "It works best as a private aid. Write it so that nobody on it would be hurt to read it."
+  aka: ["power–interest matrix"]
   related: [stakeholder, raci, buy-in, pre-wiring]
   source: The four-box grid is usually credited to Aubrey Mendelow
   art:
@@ -353,6 +369,7 @@ words:
   long: Ask someone you trust in private, outside the meeting or the formal process, to hear what isn't being said there.
   prompt: '"The worry about the date came to me through a backchannel. Help me raise it in the open without naming who told me."'
   contrast: "<b>vs pre-wiring:</b> pre-wiring talks to people before a decision to prepare it. This runs beside the official talk, for good or bad."
+  catch: "It works best for a quick check. Bring what matters back to where everyone can see it."
   related: [pre-wiring, psychological-safety, silo, political-capital]
   art:
     kind: scene
@@ -378,6 +395,7 @@ words:
   long: A new team usually needs time to get to know each other, disagree, and agree on how to work before it works well, though not always in that order.
   prompt: '"I think we''re storming, not failing. Suggest three working agreements that could help us get to norming."'
   contrast: Handy words for talking about a team, not a schedule. Teams don't move through it in fixed steps.
+  catch: "It works best as a way to talk about how things are going, not as a plan to follow."
   related: [working-agreement, psychological-safety, brookss-law, retrospective]
   source: 'Bruce Tuckman (1965), from a review of 50 articles, many on therapy and training groups; evidence for a fixed order in work teams is limited'
   art:
@@ -439,6 +457,7 @@ words:
   long: Make it safe to speak up, so people tell us about problems early instead of hiding them.
   prompt: '"Rewrite my reply to this mistake to protect psychological safety: thank them for telling us fast, then focus on the fix."'
   contrast: "<b>vs being nice:</b> it isn't about avoiding hard conversations. It is what makes honest ones possible."
+  catch: "It works best together with clear goals: people can say anything, and the work still has to be good."
   related: [blameless-postmortem, radical-candor, active-listening]
   source: Term from Carl Rogers (1950s); studied in work teams by Amy Edmondson (1999)
   art:
@@ -470,6 +489,7 @@ words:
   scenario: 'On the wall it says reviews within a day, no meetings before ten, and cameras optional. When someone forgets, they point at the wall.'
   long: Let's agree on a handful of rules for how we work together, write them down, and change them when they stop helping.
   prompt: '"Draft a working agreement for me and you: when to ask, when to just decide, and how to report results. Keep it to six lines."'
+  catch: "It works best when the whole team writes it, and looks at it again after a few months."
   related: [definition-of-done, retrospective, psychological-safety]
   art:
     kind: scene
@@ -489,6 +509,7 @@ words:
   scenario: The team ships a new data export, then learns too late that support wasn't trained, legal needed to review it, and sales had promised a different format.
   long: The people outside the team who care about this, depend on it, or can block it, and who should be consulted or kept informed.
   prompt: '"List the stakeholders for this migration (who is affected, who must approve) and draft a two-line update for each."'
+  catch: "It works best to ask them early, when what they say can still change something."
   related: [conways-law, product-roadmap, user-interview]
   art:
     kind: flow
@@ -515,6 +536,7 @@ words:
   long: Lots of people can do parts of this, but tell me the one person who has to answer for the result.
   prompt: '"You''re responsible for writing the migration, but I stay accountable for it, so show me the plan and the rollback before you run it."'
   contrast: "You can share responsibility and hand it over. Accountability stays with one person, even after they delegate."
+  catch: "It works best when the one who answers for it can also say yes or no."
   related: [raci, directly-responsible-individual, delegation, human-in-the-loop]
   art:
     kind: scene

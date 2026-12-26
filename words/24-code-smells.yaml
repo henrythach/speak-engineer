@@ -8,6 +8,7 @@ words:
   long: Nothing here is broken yet, but this pattern usually means the design has a problem, so it's worth a closer look.
   prompt: '"Review this module for code smells and list them with the refactoring you would apply to each."'
   contrast: "<b>vs anti-pattern:</b> a code smell is a hint to look closer; it may be fine. An anti-pattern is a known bad solution that people keep reaching for."
+  catch: "It is a hint, not a verdict. Sometimes the code is fine and only looks odd."
   related: [anti-pattern, refactoring, technical-debt]
   source: Kent Beck, in Martin Fowler, Refactoring (1999)
   alt: Code where one highlighted line blinks as a warning
@@ -32,6 +33,7 @@ words:
   long: This is a well-known kind of fix that seems fine and people use it a lot, but it reliably backfires later, so don't do it.
   prompt: '"Is this sleep-and-retry loop a known anti-pattern? If so, name it and replace it with the usual fix."'
   contrast: "<b>vs code smell:</b> an anti-pattern is a recognized bad solution with a known better alternative. A smell is only a symptom that might or might not be a problem."
+  catch: "What is wrong in one place can be right in another, so say why, not only the name."
   related: [code-smell, golden-hammer, cargo-cult-programming]
   source: Andrew Koenig (1995); Brown et al., AntiPatterns (1998)
   alt: An obvious fix leads to a quick win and then to long-term pain
@@ -56,6 +58,8 @@ words:
   scenario: To change how tax is rounded, you scroll through 400 lines of one function that validates, prices, taxes, saves, and emails an order.
   long: This function is way too big and does too many things; it's hard to read and change, so it should be split into smaller pieces with clear names.
   prompt: '"process() is a long function. Break it into named steps of under 30 lines each, no behavior change."'
+  catch: "Length alone is no crime. A long list of simple steps can be easier than ten small functions."
+  aka: ["long method"]
   related: [extract-function, god-object, cyclomatic-complexity]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: One very long function next to a short one that calls named steps
@@ -93,6 +97,8 @@ words:
   scenario: AppManager has 4,000 lines and handles users, billing, email, PDFs, caching, and settings. Every feature touches it, and every merge conflicts in it.
   long: This one class has become responsible for almost everything in the app; break it up so each part has its own focused class.
   prompt: '"AppManager has become a god object. Propose how to split it into focused classes, starting with billing."'
+  catch: "Don't split it all at once. Everything hangs on it, so take one piece at a time."
+  aka: ["god class"]
   related: [extract-class, single-responsibility-principle, cohesion]
   source: Arthur Riel, Object-Oriented Design Heuristics (1996); also called large class or blob
   alt: One huge box holding every unrelated job, next to small idle classes
@@ -125,6 +131,7 @@ words:
   long: This function takes too many arguments; it's easy to pass them in the wrong order, so group them or cut them down.
   prompt: '"createUser has a long parameter list. Replace the eight arguments with one options object."'
   contrast: "<b>vs data clumps:</b> a long parameter list is about one function taking too much. Data clumps are the same few values traveling together through many functions."
+  catch: "Putting them all in one object hides the number, not the problem."
   related: [introduce-parameter-object, data-clumps, boolean-trap]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Eight argument chips in a row, two of them swapped
@@ -214,6 +221,7 @@ words:
   long: Stop passing these values around as free-form text; use an enum or a proper type so typos and invalid values are caught before running.
   prompt: '"status is stringly typed. Replace the strings with a Status enum and fix every caller."'
   contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavor of primitive obsession, often used for things like states, keys, and commands."
+  catch: "At the edges, such as in files and web requests, it is still text, so convert it there."
   related: [primitive-obsession, make-illegal-states-unrepresentable, magic-number]
   alt: A typo in a status string slips through, while an enum value is checked
   art:
@@ -244,6 +252,8 @@ words:
   long: There's an unexplained raw number here; nobody can tell what it means or whether it's safe to change.
   prompt: '"Find the magic numbers in the scheduler and list what each one seems to mean before we name them."'
   contrast: "<b>vs replace magic number with named constant:</b> the magic number is the smell; giving it a named constant is the fix."
+  catch: "Not every number needs a name. Dividing by 2 to get half is clear."
+  aka: ["magic constant"]
   related: [replace-magic-number-with-constant, stringly-typed, intention-revealing-name]
   alt: A bare 7 inside a condition, circled, asking why
   art:
@@ -264,6 +274,7 @@ words:
   long: This same chunk of logic is copied in several places; merge it into one shared piece so a fix only has to happen once.
   prompt: '"checkout and refund duplicate the rounding code. Extract it once and call it from both."'
   contrast: "<b>vs copy-paste that should stay:</b> two blocks that look alike but change for different reasons are not real duplication; merging them couples unrelated rules. That's why the rule of three says wait for a third copy."
+  catch: "The wrong shared function is worse than two copies."
   related: [dry, rule-of-three, extract-function]
   source: Martin Fowler, Refactoring (2nd ed.); also copy-paste programming
   alt: The same highlighted block in two functions; it is fixed in one and still broken in the other
@@ -325,6 +336,7 @@ words:
   long: This one file changes for lots of different, unrelated reasons; split it so each reason to change lives in its own module.
   prompt: '"Report.js shows divergent change. Split the tax rules, the data access, and the formatting into separate modules."'
   contrast: "<b>vs shotgun surgery:</b> divergent change is many reasons converging on one module. Shotgun surgery is one reason spreading across many modules."
+  catch: "Look at the history of changes. You can't see it in the code itself."
   related: [shotgun-surgery, single-responsibility-principle, separation-of-concerns]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three unrelated reasons to change all point into one module
@@ -401,6 +413,7 @@ words:
   long: Don't walk through a whole chain of objects to get one value; ask the first object for what you need directly.
   prompt: '"Replace the message chain order.customer.address.city.zone with an order.deliveryZone() method."'
   contrast: "<b>vs fluent interface:</b> a fluent chain returns the same builder each step, so callers don't learn the structure. A message chain navigates through different objects and couples the caller to all of them."
+  catch: "A row of filter and map calls looks the same, but is fine."
   related: [law-of-demeter, hide-delegate, fluent-interface]
   source: Martin Fowler, Refactoring (2nd ed.); also called a train wreck
   alt: A call hops through four objects one after another
@@ -450,6 +463,7 @@ words:
   long: We built all these layers and options for "someday" and nothing uses them; remove the extra flexibility until we actually need it.
   prompt: '"Remove the speculative generality in payments: collapse the factory and interface into the one real implementation."'
   contrast: "<b>vs lazy class:</b> speculative generality is extra structure built for an imagined future. A lazy class is any class too small to earn its keep, whatever the reason."
+  catch: "Something may look unused because it is only used by others, so check before you delete it."
   related: [yagni, lazy-class, inline-class]
   source: Brian Foote, named in Fowler, Refactoring (1999)
   alt: A caller goes through a factory and an interface to reach the only implementation
@@ -478,6 +492,7 @@ words:
   long: This class barely does anything; fold it into whatever uses it so there's one less thing to read and keep track of.
   prompt: '"StringHelper is a lazy class. Inline it into its one caller and delete the file."'
   contrast: "<b>vs speculative generality:</b> a lazy class is simply too small to be worth it, often after its job shrank. Speculative generality was built big for a future that never came."
+  aka: ["lazy element"]
   related: [inline-class, speculative-generality, remove-middle-man]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Busy classes full of code next to a dashed, nearly empty one
@@ -500,6 +515,7 @@ words:
   scenario: Above a tangle of nested ifs sits a ten-line comment explaining what the variables x2, tmp, and flag actually mean.
   long: These comments are covering up messy code; rename things and split it up so the code explains itself, and keep comments for the why.
   prompt: '"These comments are deodorant. Rename the variables and extract functions so most of them become unnecessary."'
+  catch: "Comments that say why are worth keeping. No name can explain a strange rule from the tax office."
   source: Martin Fowler, Refactoring (2nd ed.), the Comments smell
   related: [intention-revealing-name, extract-function, code-smell]
   alt: Long comments propping up tangled code, next to clear code that needs none
@@ -528,6 +544,7 @@ words:
   scenario: The real work happens on line 40, eight levels deep, inside an if inside a loop inside an if inside a try. Each closing brace has a different meaning.
   long: This code is nested way too deep; flatten it with early returns so the main path runs down the left edge.
   prompt: '"Flatten this arrow code with guard clauses so the happy path isn''t nested more than two levels."'
+  aka: ["pyramid of doom"]
   related: [guard-clause, replace-nested-conditional-with-guard-clauses, cyclomatic-complexity]
   alt: Code lines indent further and further, then back, forming an arrow shape
   art:
@@ -554,6 +571,8 @@ words:
   scenario: A linter flags a function with a score of 27. It has 26 ifs, loops, and boolean branches, and testing every path would take dozens of cases.
   long: This function has too many branches and paths through it; it's hard to test and reason about, so cut down the number of decisions in it.
   prompt: '"Bring every function in pricing under a cyclomatic complexity of 10 and show the before and after scores."'
+  catch: "A long simple switch scores badly, and clever unreadable code can score well."
+  aka: ["McCabe complexity"]
   source: Thomas McCabe, A Complexity Measure (1976)
   related: [long-function, arrow-code, guard-clause]
   alt: A small control-flow graph with two decisions, giving complexity 3
@@ -620,6 +639,7 @@ words:
   scenario: A test passes alone but fails in the full suite, because an earlier test changed the global config.currency to EUR and never set it back.
   long: Lots of different code can change this shared value from anywhere, so you can't tell who changed it or when; pass it in explicitly or make it read-only.
   prompt: '"Remove the global mutable state in config: pass settings in through constructors and make them read-only."'
+  catch: "Passing everything along instead can feel clumsy, but at least you see who needs what."
   related: [singleton, immutability, side-effect]
   alt: Four modules all writing to one shared global value, which flickers
   art:
@@ -647,6 +667,7 @@ words:
   long: The flow of this code jumps all over the place and is impossible to follow; restructure it so it reads top to bottom.
   prompt: '"This handler is spaghetti code. Untangle it into a straight sequence of named steps and draw the new flow."'
   contrast: "<b>vs big ball of mud:</b> spaghetti code is tangled control flow inside a piece of code. A big ball of mud is a whole system with no real structure between its parts."
+  catch: "Rewriting it from scratch loses all the small fixes that nobody wrote down."
   related: [big-ball-of-mud, arrow-code, cyclomatic-complexity]
   source: Brown et al., AntiPatterns (1998)
   alt: Lines loop and cross between steps in a tangle
@@ -669,6 +690,7 @@ words:
   long: This whole codebase has no real structure; everything is connected to everything, so start drawing boundaries and enforcing them.
   prompt: '"The app is a big ball of mud. Map the actual dependencies and propose three module boundaries we can enforce."'
   contrast: "<b>vs spaghetti code:</b> a big ball of mud is the whole system lacking structure. Spaghetti code is tangled flow within a piece of code."
+  catch: "It is often what worked while nobody had time, so don't be too hard on whoever made it."
   related: [spaghetti-code, modular-monolith, coupling]
   source: Brian Foote and Joseph Yoder, Big Ball of Mud (1997)
   alt: Seven parts all wired to each other
@@ -694,6 +716,7 @@ words:
   long: There's a pile of old code here that nobody understands or dares delete; find out what is really used and remove the rest.
   prompt: '"Audit the lava flow in legacy/: find which functions have no callers or traffic and propose what to delete."'
   contrast: "<b>vs dead code:</b> dead code is provably unused. Lava flow is code nobody can prove is unused, so it stays and gets built around."
+  catch: "Before you delete it, find out who might still need it. Sometimes the fear is right."
   related: [remove-dead-code, technical-debt, software-rot]
   source: Brown et al., AntiPatterns (1998)
   alt: Layers of hardened old code with new code on top
@@ -714,6 +737,7 @@ words:
   scenario: Every handler starts with sleep(200) and a try/catch that swallows errors, because the first handler had them. Nobody remembers why.
   long: We keep including this piece of code everywhere just because other code has it; find out whether it actually does anything and drop it if not.
   prompt: '"Every handler has the same sleep and empty catch. Check whether any of it is needed; this looks like cargo cult code."'
+  catch: "Everyone does this sometimes. \"Do we know why this is here?\" works better than the label."
   story:
     kind: origin
     text: 'In 1974, physicist Richard Feynman described islanders who made things like runways, but "the planes don''t land". Writer Ken Shirriff calls the popular picture "inaccurate and fictionalized". Real cargo cults were a response to decades of colonial mistreatment, and expected ships much more often than planes.'
@@ -747,6 +771,8 @@ words:
   scenario: The team knows regular expressions well, so they parse HTML, validate dates, and do arithmetic on version numbers with them.
   long: We're forcing our favorite tool onto problems it wasn't made for; pick the tool that fits this problem instead.
   prompt: '"Before reaching for the same queue again, compare it with two simpler options for this job. Avoid a golden hammer."'
+  catch: "A tool that the whole team knows well has real value too."
+  aka: ["law of the instrument", "Maslow's hammer"]
   related: [anti-pattern, not-invented-here, cargo-cult-programming]
   source: "Abraham Maslow (1966): if all you have is a hammer, everything looks like a nail"
   alt: One favorite tool pointed at every different problem
@@ -770,6 +796,8 @@ words:
   scenario: Instead of using a well-tested date library, the team writes its own. Six months later it still gets leap years and time zones wrong.
   long: Don't build our own version of this; a well-tested one already exists, so use it unless there's a real reason not to.
   prompt: '"Before writing our own CSV parser, list the mature libraries and why each would or wouldn''t fit. No not-invented-here."'
+  catch: "Sometimes building it yourself is right, such as when it is what sets you apart."
+  aka: ["NIH syndrome"]
   related: [golden-hammer, anti-pattern, yagni]
   alt: A proven library is blocked, and the app builds its own buggy copy
   art:
@@ -818,6 +846,8 @@ words:
   long: We took shortcuts that made things faster at the time, and now they're slowing down every change; we should pay some of that back.
   prompt: '"List the technical debt in this service, rank it by how much it slows us down, and propose what to pay down first."'
   contrast: "<b>vs software rot:</b> technical debt comes from choices you made (shortcuts). Software rot happens to code you didn't touch while the world around it changed."
+  catch: "Used for everything someone dislikes, it means nothing. Say what it costs you each week."
+  aka: ["tech debt"]
   story:
     kind: origin
     text: 'Ward Cunningham was building financial software when he used debt to explain to his boss why the team was refactoring. He did not mean sloppy code. "I am never in favor of writing code poorly," he said later.'
@@ -844,6 +874,8 @@ words:
   long: This code hasn't been changed in ages, and the world around it has, so it no longer builds or works the way it used to.
   prompt: '"This repo has software rot. Get it building on current versions and list each dependency that had to change."'
   contrast: "<b>vs technical debt:</b> rot needs no bad decision; neglect plus a changing environment is enough. Debt is a cost from shortcuts someone chose."
+  catch: "Updating a little all the time is dull. Doing it once every five years is a project."
+  aka: ["bit rot", "code rot"]
   related: [technical-debt, broken-windows, lava-flow]
   source: Also called bit rot or code rot
   alt: The code stays the same while the language, dependencies, and API change, and it stops working
@@ -857,11 +889,12 @@ words:
       - {label: breaks, kind: cross, dots: [4.4]}
 
 - id: broken-windows
-  term: broken windows
+  term: broken windows theory
   def: The idea that visible small messes signal nobody cares, so more mess soon follows.
   scenario: One ignored lint warning becomes fifty. Once a file has a few hacks in it, the next person adds another without a second thought.
   long: Fix the small messes as soon as you see them, because once some are left lying around, people stop caring and it gets worse fast.
   prompt: '"Fix the broken windows in this folder first: the failing lint rules, the commented-out code, and the TODOs older than a year."'
+  catch: "The theory is disputed where it came from, in fighting crime. For code it is a good reminder, not a proof."
   story:
     kind: fact
     text: 'The famous 1982 article says a car sat untouched in Palo Alto until psychologist Philip Zimbardo hit it with a sledgehammer, then passersby joined in. It left something out: he had moved the car to the Stanford campus, and his own students helped wreck it.'
