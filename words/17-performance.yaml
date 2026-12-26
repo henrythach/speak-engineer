@@ -503,7 +503,7 @@ words:
   def: Running the system at its expected peak traffic to check it stays fast and correct.
   scenario: Before launch, you simulate 2,000 users browsing for 30 minutes and check that p95 stays under 300 ms.
   long: Simulate the amount of traffic we expect at our busiest and confirm response times stay acceptable.
-  prompt: '"Write a load test at 1.5x last Black-Friday-style peak and fail if p95 goes over 300 ms."'
+  prompt: '"Write a load test at 1.5x last year''s Black Friday peak and fail if p95 goes over 300 ms."'
   contrast: "<b>vs stress test and soak test:</b> a load test checks expected peak. A stress test pushes past it to find the breaking point. A soak test holds normal load for hours to find slow problems."
   related: [stress-test, soak-test, percentile]
   art:
@@ -539,7 +539,7 @@ words:
   term: soak test
   def: Running normal load for many hours to surface problems that only appear over time.
   scenario: The service is fine for an hour, but after 18 hours of steady traffic memory runs out and the disk fills with logs.
-  long: Leave it running under normal traffic for a long time to catch leaks and slow build-ups that a short test misses.
+  long: Leave it running under normal traffic for a long time to catch leaks and slow buildups that a short test misses.
   prompt: '"Add a 24-hour soak test and chart memory, file handles, and latency over time."'
   contrast: "<b>vs load test:</b> both use realistic traffic. A load test lasts minutes; a soak test lasts hours or days to catch leaks and drift."
   related: [memory-leak, load-test, stress-test]

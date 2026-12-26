@@ -3,11 +3,11 @@ words:
 
 - id: declarative-vs-imperative
   term: declarative vs imperative
-  def: Declarative code states the result you want and lets the system work out the steps. Imperative code spells out the steps itself.
-  scenario: One script creates three servers, waits, then attaches them one by one. A teammate replaces it with a file that just says "three servers behind this load balancer", and the tool works out what to do.
+  def: Declarative code states the result you want and lets the system figure out the steps. Imperative code spells out the steps itself.
+  scenario: One script creates three servers, waits, then attaches them one by one. A teammate replaces it with a file that just says "three servers behind this load balancer", and the tool figures out what to do.
   long: Do we list every step in order, or only describe the end result and let the tool find the steps?
-  prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool work out what to create or change."'
-  choose: '<b>Declarative</b> when a good tool can work out the steps, such as SQL or a user interface. <b>Imperative</b> when the exact steps or their order matter.'
+  prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool figure out what to create or change."'
+  choose: '<b>Declarative</b> when a good tool can figure out the steps, such as SQL or a user interface. <b>Imperative</b> when the exact steps or their order matter.'
   related: [infrastructure-as-code, domain-specific-language, replace-loop-with-pipeline]
   alt: Two street maps. On one only the destination is given, and both routes there are drawn. On the other the exact turns are given.
   art:
@@ -27,7 +27,7 @@ words:
       - {p: dot, x: 59, y: 122, r: 6, tone: ink}
       - {p: path, d: "M109 62 C109 57 101 54 101 48 C101 43 105 40 109 40 C113 40 117 43 117 48 C117 54 109 57 109 62 Z", fill: accent, tone: accent, sw: 2.5}
       - {p: dot, x: 109, y: 48, r: 3, tone: accent}
-      - {p: text, x: 85, y: 154, label: "“Get me to the station”", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 85, y: 154, label: "“Get me to the airport”", tone: ink, size: 11, anchor: middle}
       - {p: text, x: 85, y: 170, label: either route will do, size: 10, anchor: middle}
       - {p: group, clip: [184, 34, 140, 98], rx: 8, els: [{p: box, x: 178, y: 28, w: 152, h: 110, fill: white, stroke: none}, {p: path, d: "M184 34 L224 34 L224 60 L184 60 Z M234 34 L274 34 L274 60 L234 60 Z M284 34 L324 34 L324 60 L284 60 Z M184 70 L224 70 L224 96 L184 96 Z M234 70 L274 70 L274 96 L234 96 Z M284 70 L324 70 L324 96 L284 96 Z M184 106 L224 106 L224 132 L184 132 Z M234 106 L274 106 L274 132 L234 132 Z M284 106 L324 106 L324 132 L284 132 Z", fill: muted, tone: line, sw: 1}]}
       - {p: box, x: 184, y: 34, w: 140, h: 98, fill: none, stroke: muted}
@@ -320,7 +320,7 @@ words:
   term: formatter
   def: A tool that rewrites the layout of code, such as spacing, indentation, and line breaks, without changing what the code does.
   scenario: You paste in a messy function and save the file. The spaces, line breaks, and brackets jump into the team's usual style, and reviews are no longer about spacing.
-  long: Let a tool tidy the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
+  long: Let a tool clean up the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
   prompt: '"Run the formatter in its own commit, so the diff of the real change stays small."'
   contrast: "<b>vs linter:</b> a linter points out likely mistakes. This only changes how the code looks."
   related: [linter, pre-commit-hook, nit, atomic-commit]
@@ -341,7 +341,7 @@ words:
       - {p: text, x: 214, y: 84, label: "price = 90", tone: ink, size: 13, anchor: start}
       - {p: text, x: 196, y: 110, label: "}", tone: ink, size: 13, anchor: start}
       - {p: text, x: 170, y: 156, label: "the code does exactly the same,", tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 170, y: 171, label: "only the layout is tidier", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 171, label: "only the layout is neater", tone: ink, size: 11, anchor: middle}
 
 - id: lexical-closure
   term: closure (code)
@@ -464,12 +464,12 @@ words:
 
 - id: type-inference
   term: type inference
-  def: When the compiler or editor works out the type of a value by itself, so you don't have to write it down.
+  def: When the compiler or editor figures out the type of a value by itself, so you don't have to write it down.
   scenario: You write count = 3 without any type. Later you try to store a word in count, and the compiler still stops you, because it knew it was a number.
   long: Let the tool figure out from the value what kind of thing this is, instead of making me write it everywhere.
   prompt: '"Rely on type inference for local variables, but write out the types on exported functions."'
   related: [static-vs-dynamic-typing, generics, syntactic-sugar]
-  alt: Three short lines of code. The editor adds the type of each variable, worked out from its value.
+  alt: Three short lines of code. The editor adds the type of each variable, figured out from its value.
   art:
     kind: scene
     h: 178
@@ -484,7 +484,7 @@ words:
       - {p: text, x: 28, y: 138, label: "twice", tone: ink, size: 14}
       - {p: chip, x: 74, y: 123, w: 74, h: 22, fill: accent, stroke: accent, dashed: true, label: ": number", size: 11.5}
       - {p: text, x: 160, y: 138, label: "= count × 2", tone: ink, size: 14}
-      - {p: text, x: 111, y: 22, label: "worked out for you", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 111, y: 22, label: "figured out for you", tone: accent, size: 11.5, weight: 700, anchor: middle}
       - {p: text, x: 240, y: 22, label: "you typed the rest", tone: ink, size: 11.5, weight: 700, anchor: middle}
       - {p: text, x: 170, y: 171, label: "the value on the right gives it away", size: 10.5, anchor: middle}
 

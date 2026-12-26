@@ -317,7 +317,7 @@ words:
   term: configuration drift
   def: Servers or environments slowly diverge from their intended, recorded setup through manual or untracked changes.
   scenario: Two servers were built identically. During an outage someone edited a setting by hand on one of them, and months later only that server behaves strangely.
-  long: The machines don't match what's written down any more because people changed things directly on them over time, and nobody remembers what or why.
+  long: The machines don't match what's written down anymore because people changed things directly on them over time, and nobody remembers what or why.
   prompt: '"Detect configuration drift: run a nightly plan against prod and alert if the live state differs from the code."'
   related: [infrastructure-as-code, immutable-infrastructure, cattle-not-pets]
   art:
@@ -621,7 +621,7 @@ words:
   term: rollback (deploy)
   def: Put the previous known-good version back into production when a new release causes problems.
   scenario: Errors spike two minutes after version 42 goes out. The team redeploys version 41 and the errors stop, then investigates at leisure.
-  long: The new version is broken, so put the last version that worked back live right away, and figure out what went wrong afterwards.
+  long: The new version is broken, so put the last version that worked back live right away, and figure out what went wrong afterward.
   prompt: '"If the error rate doubles in the first 10 minutes, roll back automatically to the previous release."'
   contrast: "<b>vs roll forward:</b> a rollback goes back to the old version; rolling forward ships a new fix on top. <b>vs database rollback:</b> that undoes one transaction, not a release."
   related: [roll-forward, blue-green-deployment, rollback]
@@ -670,8 +670,8 @@ words:
 - id: release-train
   term: release train
   def: Releases leave on a fixed schedule; whatever is ready by the cutoff ships, and anything late waits for the next one.
-  scenario: Every second Wednesday a release is cut from main. A feature that misses Tuesday night's cutoff simply goes out two weeks later.
-  long: We ship on a regular timetable no matter what; we don't hold the release for a feature, the feature catches the next one.
+  scenario: Every other Wednesday a release is cut from main. A feature that misses Tuesday night's cutoff simply goes out two weeks later.
+  long: We ship on a regular schedule no matter what; we don't hold the release for a feature, the feature catches the next one.
   prompt: '"Move the mobile app to a two-week release train with a code cutoff on Tuesday."'
   related: [deploy-freeze, semantic-versioning]
   art:
@@ -774,7 +774,7 @@ words:
 - id: severity-levels
   term: severity levels (SEV)
   def: A shared scale that ranks incidents by impact, so everyone knows how urgently and how broadly to respond.
-  scenario: A full outage is SEV1, so people are paged at 3 a.m. A broken export with a workaround is SEV3 and waits for the morning.
+  scenario: A full outage is SEV1, so people are paged at 3 a.m. A broken export with a workaround is SEV3 and waits until morning.
   long: Agree on a few levels of how bad an incident is, with what each level means for who gets woken up and how fast we respond.
   prompt: '"Add severity levels to the incident template, SEV1 to SEV4, each with an example and the expected response time."'
   related: [incident, on-call, slo]
@@ -911,7 +911,7 @@ words:
 - id: recovery-point-vs-recovery-time
   term: recovery point vs recovery time (RPO vs RTO)
   def: "Two limits you set for a disaster: the recovery point is how much recent data you may lose, the recovery time is how long you may be down. RPO and RTO are short for recovery point objective and recovery time objective."
-  scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the shop is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
+  scenario: The database dies at 10:45. The last backup is from 10:00, so 45 minutes of orders are gone, and the store is back at 12:15, after 90 minutes. Whether that is acceptable should have been decided long before today.
   long: Agree on two numbers up front, how old the restored data may be, and how quickly we must be running again.
   prompt: '"Our RPO is one hour and our RTO is two hours. Check that this backup plan meets both."'
   related: [mean-time-to-recovery, failover, snapshot, sla]
@@ -945,7 +945,7 @@ words:
 - id: incident-commander
   term: incident commander
   def: The one person who runs the response to an incident, deciding, handing out tasks, and keeping everyone informed, usually without fixing anything themselves.
-  scenario: Checkout is down and nine people are typing in the same channel. One of them says "I'm coordinating. You check the database, you update the status page, everyone else please wait", and it calms down.
+  scenario: Checkout is down and nine people are typing in the same channel. One of them says "I'm coordinating. You check the database, you update the status page, everyone else please wait", and things calm down.
   long: Name one person who coordinates while the others do the hands-on work, so nobody has to ask who is deciding.
   prompt: '"I''m the incident commander. List what we know, who is doing what, and which decision I need to make next."'
   related: [incident, directly-responsible-individual, on-call, delegation]

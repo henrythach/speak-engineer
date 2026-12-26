@@ -5,7 +5,7 @@ words:
   term: recurring revenue (MRR, ARR)
   def: Income that repeats without selling again, such as subscriptions. MRR is monthly recurring revenue and ARR is annual recurring revenue.
   scenario: One company sells 50 big projects a year and starts from zero every January. Another has 2,000 subscribers, and most of next month's income is already settled.
-  long: Count only the money that comes in again every month by itself, not the one-off setup fees.
+  long: Count only the money that comes in again every month by itself, not the one-time setup fees.
   prompt: '"Add MRR to the dashboard. Leave out one-time fees, and count a yearly plan as one twelfth of its price each month."'
   contrast: "<b>vs run rate:</b> a run rate stretches one recent period over a year, whatever was in it. ARR counts only subscriptions and contracts that really repeat."
   related: [churn, net-revenue-retention, run-rate]
@@ -14,7 +14,7 @@ words:
     title_tones: [muted, accent]
     panels:
       - kind: scene
-        title: "one-off sales"
+        title: "one-time sales"
         h: 190
         L: 6
         els:
@@ -35,11 +35,11 @@ words:
   term: churn
   def: The share of customers, or of their money, that you lose in a given period.
   scenario: Marketing wins 100 new customers a month, yet the total hardly moves. About 95 old ones leave in the same month.
-  long: Look at how many people leave each month, because winning new ones doesn't help if they go straight out the back.
-  prompt: '"Show monthly churn by sign-up month and by plan, and list what people did in the two weeks before they cancelled."'
+  long: Look at how many people leave each month, because winning new ones doesn't help if they walk right back out the door.
+  prompt: '"Show monthly churn by sign-up month and by plan, and list what people did in the two weeks before they canceled."'
   contrast: "<b>Customer churn vs revenue churn:</b> the first counts people and the second counts money. Losing one huge customer barely shows in the first and hurts in the second."
   related: [net-revenue-retention, cohort-analysis, lifetime-value, switching-cost]
-  alt: A shop with customers inside. 100 people walk in on the left and 95 walk out on the right, so the shop gains only 5.
+  alt: A store with customers inside. 100 people walk in on the left and 95 walk out on the right, so the store gains only 5.
   art:
     kind: scene
     h: 176
@@ -47,7 +47,7 @@ words:
       - {p: line, x: 8, y: 130, x2: 332, y2: 130, tone: muted, sw: 2}
       - {p: path, d: "M118 62 V130 H222 V62 Z", fill: accent, tone: ink, sw: 2.5}
       - {p: path, d: "M110 62 L122 34 H218 L230 62 Z", fill: accent, tone: ink, sw: 2.5}
-      - {p: text, x: 170, y: 53, label: "your shop", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 53, label: "your store", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: person, x: 144, y: 99, s: 0.75, tone: ink}
       - {p: person, x: 170, y: 99, s: 0.75, tone: ink}
       - {p: person, x: 196, y: 99, s: 0.75, tone: ink}
@@ -66,7 +66,7 @@ words:
 - id: net-revenue-retention
   term: net revenue retention (NRR)
   def: How much last year's customers pay you now, compared with what they paid then, counting upgrades, downgrades, and those who left. Over 100% means you grow even without new customers.
-  scenario: A year ago these customers paid 100,000. Some left and some cut back, but others bought more, and together they now pay 112,000.
+  scenario: A year ago these customers paid $100,000. Some left and some cut back, but others bought more, and together they now pay $112,000.
   long: Take only the customers we already had a year ago and see whether they pay us more or less in total today.
   prompt: '"Calculate net revenue retention for customers who were active twelve months ago. Leave out anyone who joined since."'
   contrast: "<b>vs gross revenue retention:</b> gross leaves out the upgrades, so it can never pass 100%. It shows how leaky things are before growth hides it."
@@ -93,23 +93,23 @@ words:
 - id: customer-acquisition-cost
   term: customer acquisition cost (CAC)
   def: Everything you spend on sales and marketing to win customers, divided by the number of new customers you won.
-  scenario: The ads cost 10,000 and brought 100 sign-ups, so that looks like 100 each. Add the sales team's pay, and each one really cost 300.
+  scenario: The ads cost $10,000 and brought 100 sign-ups, so that looks like $100 each. Add the sales team's pay, and each one really cost $300.
   long: Add up all we spent to win new customers, including salaries, and divide it by how many we actually won.
-  prompt: '"Work out customer acquisition cost per channel, with sales salaries included, and flag any channel that costs more than it brings in."'
+  prompt: '"Calculate customer acquisition cost per channel, with sales salaries included, and flag any channel that costs more than it brings in."'
   contrast: "<b>vs cost per lead:</b> a lead is somebody who showed interest. This counts only the ones who became paying customers."
   related: [lifetime-value, unit-economics, conversion-funnel]
   art:
     kind: scene
     h: 170
     els:
-      - {p: box, x: 16, y: 26, w: 112, h: 32, fill: accent, stroke: accent, label: "ads 10,000"}
-      - {p: box, x: 16, y: 62, w: 112, h: 64, fill: accent, stroke: accent, label: "sales 20,000"}
+      - {p: box, x: 16, y: 26, w: 112, h: 32, fill: accent, stroke: accent, label: "ads $10,000"}
+      - {p: box, x: 16, y: 62, w: 112, h: 64, fill: accent, stroke: accent, label: "sales $20,000"}
       - {p: text, x: 148, y: 84, label: "÷", tone: ink, size: 22, weight: 700, anchor: middle}
       - {p: person, x: 178, y: 52}
       - {p: person, x: 202, y: 52}
       - {p: person, x: 226, y: 52}
       - {p: text, x: 252, y: 84, label: "=", tone: ink, size: 22, weight: 700, anchor: middle}
-      - {p: text, x: 297, y: 85, label: "300", tone: accent, size: 26, weight: 800, anchor: middle}
+      - {p: text, x: 299, y: 84, label: "$300", tone: accent, size: 22, weight: 800, anchor: middle}
       - {p: text, x: 72, y: 148, label: "all you spent", tone: muted, size: 11, anchor: middle}
       - {p: text, x: 202, y: 148, label: "100 people won", tone: muted, size: 11, anchor: middle}
       - {p: text, x: 297, y: 148, label: "for each one", tone: accent, size: 11, anchor: middle}
@@ -117,7 +117,7 @@ words:
 - id: lifetime-value
   term: lifetime value (LTV)
   def: The total profit you expect from one customer over the whole time they stay with you.
-  scenario: It costs 300 to win a customer who pays only 50 a month. That sounds bad until you learn that most of them stay for three years.
+  scenario: It costs $300 to win a customer who pays only $50 a month. That sounds bad until you learn that most of them stay for three years.
   long: Judge a customer by what they bring in over all the years they stay, not by their first payment.
   prompt: '"Estimate lifetime value per plan from gross margin and churn, state your assumptions, and compare it with what each customer costs to win."'
   contrast: "<b>vs customer acquisition cost:</b> that is what you pay to win them, and this is what they bring back. A common rule of thumb is that this should be at least three times higher."
@@ -129,15 +129,15 @@ words:
     highlight: [6, 7, 8, 9, 10, 11]
     limit: 300
     limit_at: start
-    limit_label: "300: what it cost to win them"
+    limit_label: "$300: what it cost to win them"
     stagger: 0.15
     labels: [{i: 0, text: "month 1"}, {i: 5, text: "6"}, {i: 11, text: "12"}]
 
 - id: unit-economics
   term: unit economics
   def: What you earn and spend on one single unit, such as one customer or one order. If one loses money, selling more only loses it faster.
-  scenario: Every delivery brings in 10 and costs 12. The plan is to make up for it by growing.
-  long: Work out whether one single order makes money before we try to get a thousand times more of them.
+  scenario: Every delivery brings in $10 and costs $12. The plan is to make up for it by growing.
+  long: Figure out whether one single order makes money before we try to get a thousand times more of them.
   prompt: '"Model the unit economics of one AI request: price, tokens, hosting, and support. Where do we break even?"'
   contrast: "<b>vs economies of scale:</b> growth can lower the cost of each unit, and that can rescue a loss. Check that it really does before counting on it."
   related: [gross-margin, marginal-cost, customer-acquisition-cost, economies-of-scale]
@@ -150,10 +150,10 @@ words:
         h: 200
         L: 4
         els:
-          - {p: box, x: 24, y: 40, w: 208, h: 42, fill: accent, stroke: accent, label: "price 10", size: 22}
-          - {p: box, x: 24, y: 98, w: 208, h: 42, stroke: muted, label: "cost 12", size: 22}
-          - {p: box, x: 232, y: 98, w: 42, h: 42, fill: red, stroke: red, label: "-2", size: 22, anim: {preset: pulse}}
-          - {p: text, x: 170, y: 182, label: "loses 2", tone: red, size: 24, weight: 700, anchor: middle}
+          - {p: box, x: 24, y: 40, w: 208, h: 42, fill: accent, stroke: accent, label: "price $10", size: 22}
+          - {p: box, x: 24, y: 98, w: 208, h: 42, stroke: muted, label: "cost $12", size: 22}
+          - {p: box, x: 232, y: 98, w: 42, h: 42, fill: red, stroke: red, label: "-$2", size: 19, anim: {preset: pulse}}
+          - {p: text, x: 170, y: 182, label: "loses $2", tone: red, size: 24, weight: 700, anchor: middle}
       - kind: scene
         title: "a thousand orders"
         h: 200
@@ -162,15 +162,15 @@ words:
           - {p: line, x: 30, y: 40, x2: 310, y2: 40, tone: muted, sw: 3}
           - {p: path, d: "M30 40 L300 142", tone: red, sw: 6}
           - {p: dot, x: 0, y: 0, r: 11, tone: red, anim: {preset: follow, d: "M30 40 L300 142", at: [4, 75], fade: true}}
-          - {p: text, x: 170, y: 182, label: "loses 2,000", tone: red, size: 24, weight: 700, anchor: middle}
+          - {p: text, x: 170, y: 182, label: "loses $2,000", tone: red, size: 24, weight: 700, anchor: middle}
 
 - id: gross-margin
   term: gross margin
   def: The share of each sale you keep after paying the direct cost of delivering it, such as hosting or materials.
-  scenario: Two products each bring in a million. One costs 200,000 to deliver and the other 700,000. They look the same on the sales chart and are nothing alike.
-  long: Of every 100 we take in, how much is left after paying what it costs to make and deliver the thing?
+  scenario: Two products each bring in $1 million. One costs $200,000 to deliver and the other $700,000. They look the same on the sales chart and are nothing alike.
+  long: Of every $100 we take in, how much is left after paying what it costs to make and deliver the thing?
   prompt: '"How does this AI feature change our gross margin? Include model calls and hosting per customer, but not our salaries."'
-  contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent, and tax. A product can have a great gross margin in a company that loses money."
+  contrast: "<b>vs net margin:</b> net margin is what is left after <i>everything</i>, including salaries, rent, and taxes. A product can have a great gross margin in a company that loses money."
   related: [unit-economics, top-line-vs-bottom-line, marginal-cost]
   art:
     kind: scene
@@ -178,12 +178,12 @@ words:
     L: 6
     els:
       - {p: text, x: 16, y: 28, label: "software", tone: ink, size: 12}
-      - {p: box, x: 16, y: 36, w: 60, h: 36, stroke: muted, label: "20"}
-      - {p: box, x: 80, y: 36, w: 244, h: 36, fill: accent, stroke: accent, label: "keep 80", size: 14, anim: {preset: extend}}
+      - {p: box, x: 16, y: 36, w: 60, h: 36, stroke: muted, label: "$20"}
+      - {p: box, x: 80, y: 36, w: 244, h: 36, fill: accent, stroke: accent, label: "keep $80", size: 14, anim: {preset: extend}}
       - {p: text, x: 16, y: 98, label: "hardware", tone: ink, size: 12}
-      - {p: box, x: 16, y: 106, w: 214, h: 36, stroke: muted, label: "70 to build and ship"}
-      - {p: box, x: 234, y: 106, w: 90, h: 36, fill: accent, stroke: accent, label: "keep 30", size: 14, anim: {preset: extend}}
-      - {p: text, x: 170, y: 160, label: "out of every 100 in sales", tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 16, y: 106, w: 214, h: 36, stroke: muted, label: "$70 to build and ship"}
+      - {p: box, x: 234, y: 106, w: 90, h: 36, fill: accent, stroke: accent, label: "keep $30", size: 14, anim: {preset: extend}}
+      - {p: text, x: 170, y: 160, label: "out of every $100 in sales", tone: muted, size: 11, anchor: middle}
 
 - id: top-line-vs-bottom-line
   term: top line vs bottom line
@@ -207,7 +207,7 @@ words:
       - {p: text, x: 262, y: 72, label: "-300", tone: muted, size: 11, anchor: end}
       - {p: text, x: 80, y: 92, label: "Salaries", tone: muted, size: 11}
       - {p: text, x: 262, y: 92, label: "-500", tone: muted, size: 11, anchor: end}
-      - {p: text, x: 80, y: 112, label: "Rent, tax, and the rest", tone: muted, size: 11}
+      - {p: text, x: 80, y: 112, label: "Rent, taxes, and the rest", tone: muted, size: 11}
       - {p: text, x: 262, y: 112, label: "-120", tone: muted, size: 11, anchor: end}
       - {p: box, x: 68, y: 128, w: 204, h: 34, fill: green, stroke: green, anim: {preset: pulse}}
       - {p: text, x: 80, y: 150, label: "Profit", tone: ink, size: 13, weight: 700}
@@ -218,7 +218,7 @@ words:
 - id: capex-vs-opex
   term: capex vs opex
   def: Capex (capital expenditure) is money spent on something that lasts for years. Opex (operating expenditure) is the running cost of keeping things going.
-  scenario: Buying servers costs 60,000 once. Renting the same power costs 2,000 a month. Finance cares which it is, even when the total is close.
+  scenario: Buying servers costs $60,000 once. Renting the same power costs $2,000 a month. Finance cares which it is, even when the total is close.
   long: Say whether we're buying something we'll own for years or paying a bill that comes back every month.
   prompt: '"Compare owning the GPUs with renting them. Split each option into capex and opex per year, over three years."'
   choose: '<b>Capex</b> when you will use it for years and can pay up front. <b>Opex</b> when you want to start small, or be able to stop.'
@@ -252,7 +252,7 @@ words:
 - id: depreciation
   term: depreciation
   def: Spreading the cost of something you bought over the years you'll use it, instead of counting it all on the day you paid.
-  scenario: The team buys a 3,000 laptop that should last three years. The books show 1,000 a year, not one bad month.
+  scenario: The team buys a $3,000 laptop that should last three years. The books show $1,000 a year, not one bad month.
   long: Count a third of the price in each year we use it, rather than the whole price at once.
   prompt: '"Add depreciation to the cost comparison: spread the server price over four years, and show the yearly figure next to the cloud bill."'
   contrast: "<b>vs amortization:</b> the same idea for things you can't touch, such as a patent or, in some cases, software you built."
@@ -302,7 +302,7 @@ words:
 - id: runway
   term: runway
   def: How many months the money lasts if you keep spending at the current rate.
-  scenario: There is 600,000 in the bank and the company loses 100,000 a month. Everyone suddenly wants to know which features can ship before summer.
+  scenario: There is $600,000 in the bank and the company loses $100,000 a month. Everyone suddenly wants to know which features can ship before summer.
   long: At the rate we're spending, the money lasts six more months, so what we build now has to pay off before then.
   prompt: '"We have nine months of runway. Which two of these projects could bring in money before it ends, and what should we drop?"'
   contrast: "<b>vs burn rate:</b> burn rate is how much you lose each month. Divide the cash by it and you get the runway."
@@ -340,7 +340,7 @@ words:
 - id: run-rate
   term: run rate
   def: A guess at the full year made by taking a recent month or quarter and assuming the rest will be the same.
-  scenario: 'December brought in 100,000, so the slide says "1.2 million a year". December is also the month when everybody buys presents.'
+  scenario: 'December brought in $100,000, so the slide says "$1.2 million a year". December is also the month when everybody buys gifts.'
   long: That yearly number is just one month times twelve, so check whether that month was a normal one.
   prompt: '"This slide quotes a run rate. Which month is it based on, and what does it look like using the last six months instead?"'
   contrast: "<b>vs forecast:</b> a forecast takes in seasons, deals, and trends. A run rate only multiplies."
@@ -355,12 +355,12 @@ words:
       - {p: path, d: "M44 116 V46 H62 V116 Z M70 116 V46 H88 V116 Z M96 116 V46 H114 V116 Z M122 116 V46 H140 V116 Z M148 116 V46 H166 V116 Z M174 116 V46 H192 V116 Z M200 116 V46 H218 V116 Z M226 116 V46 H244 V116 Z M252 116 V46 H270 V116 Z M278 116 V46 H296 V116 Z M304 116 V46 H322 V116 Z", tone: muted, dashed: true, sw: 1.5, anim: {preset: pulse}}
       - {p: text, x: 18, y: 32, label: "one real month", tone: accent, size: 12, weight: 700}
       - {p: text, x: 322, y: 32, label: "eleven copies of it", tone: muted, size: 12, anchor: end}
-      - {p: text, x: 170, y: 146, label: "100,000 x 12 = 1.2 million?", tone: ink, size: 14, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 146, label: "$100,000 x 12 = $1.2 million?", tone: ink, size: 14, weight: 700, anchor: middle}
 
 - id: bookings-vs-revenue
   term: bookings vs revenue
   def: Bookings are what customers have signed up to pay. Revenue is the part you have earned so far by delivering it.
-  scenario: Sales rings the bell for a 12,000 one-year contract in January. Finance records 1,000 for January, and both of them are right.
+  scenario: Sales rings the bell for a $12,000 one-year contract in January. Finance records $1,000 for January, and both of them are right.
   long: The deal is signed for the full amount, but we can only count each month's share once we've provided that month.
   prompt: '"The sales and finance dashboards disagree. Label one as bookings and the other as revenue, and show how one turns into the other."'
   contrast: "<b>Bookings:</b> a promise, counted on signing. <b>Revenue:</b> earned over time as you deliver. <b>Cash</b> is a third thing: when the money actually lands."
@@ -387,8 +387,8 @@ words:
 
 - id: budget-vs-forecast
   term: budget vs forecast
-  def: The budget is the plan you agreed at the start of the year. The forecast is your best guess now of where you'll really end up.
-  scenario: In June the cloud bill is running well above what was agreed in January. Leadership wants two numbers, the one you promised and the one you now expect.
+  def: The budget is the plan you agreed on at the start of the year. The forecast is your best guess now of where you'll really end up.
+  scenario: In June the cloud bill is running well above what was agreed on in January. Leadership wants two numbers, the one you promised and the one you now expect.
   long: Tell me what we said we'd spend and, separately, what you now think we'll actually spend.
   prompt: '"Show the cloud spend against budget, then forecast the rest of the year from the last three months, and explain the gap."'
   contrast: "<b>Budget:</b> set once and used as the yardstick. <b>Forecast:</b> updated as you learn more. Changing the budget to match the forecast hides the problem."
@@ -411,8 +411,8 @@ words:
 - id: fully-loaded-cost
   term: fully loaded cost
   def: What a person really costs a company, counting pay plus taxes, benefits, equipment, and office, not the salary alone.
-  scenario: The business case says building it takes one engineer on 100,000 for a year. Finance corrects that to about 135,000.
-  long: Use what an engineer costs us in total, not just what's on their payslip.
+  scenario: The business case says building it takes a full year from one engineer, who makes $100,000. Finance corrects that to about $135,000.
+  long: Use what an engineer costs us in total, not just what's on their paycheck.
   prompt: '"Redo this build-or-buy estimate with a fully loaded cost per engineer. Use a placeholder rate I can change."'
   contrast: "<b>vs total cost of ownership:</b> the same thinking applied to a thing you buy instead of a person you employ."
   related: [total-cost-of-ownership, build-vs-buy, opportunity-cost]
@@ -422,12 +422,12 @@ words:
     L: 6
     els:
       - {p: path, d: "M112 156 V56 H196 V156 Z", fill: accent, tone: accent, step: 1}
-      - {p: text, x: 154, y: 110, label: "salary 100", tone: ink, size: 12, anchor: middle, step: 1}
+      - {p: text, x: 154, y: 110, label: "salary $100k", tone: ink, size: 11, anchor: middle, step: 1}
       - {p: group, els: [{p: path, d: "M112 52 V41 H196 V52 Z", fill: white, tone: ink}, {p: text, x: 104, y: 50, label: "taxes", tone: ink, size: 10, anchor: end}], step: 2}
       - {p: group, els: [{p: path, d: "M112 38 V27 H196 V38 Z", fill: white, tone: ink}, {p: text, x: 104, y: 36, label: "benefits", tone: ink, size: 10, anchor: end}], step: 3}
       - {p: group, els: [{p: path, d: "M112 24 V13 H196 V24 Z", fill: white, tone: ink}, {p: text, x: 104, y: 22, label: "laptop, tools, desk", tone: ink, size: 10, anchor: end}], step: 4}
       - {p: path, d: "M206 13 h8 V156 h-8", tone: muted, step: 5}
-      - {p: text, x: 226, y: 84, label: "135", tone: ink, size: 26, weight: 800, step: 5}
+      - {p: text, x: 226, y: 84, label: "$135k", tone: ink, size: 26, weight: 800, step: 5}
       - {p: text, x: 226, y: 102, label: "what one person", tone: muted, size: 11, step: 5}
       - {p: text, x: 226, y: 116, label: "really costs", tone: muted, size: 11, step: 5}
       - {p: person, x: 56, y: 100, tone: accent}
@@ -436,7 +436,7 @@ words:
   term: total cost of ownership (TCO)
   def: Everything something costs over the years you use it, not only its price. Setup, running, support, training, and finally replacing it all count.
   scenario: The open-source tool is free. Then there's the server, the upgrades, and one engineer spending every Friday on it.
-  long: Add up what it costs to run and look after for three years, not just what we pay to get it.
+  long: Add up what it costs to run and maintain for three years, not just what we pay to get it.
   prompt: '"Compare self-hosting with the paid service on total cost of ownership over three years, engineer hours included."'
   contrast: "<b>vs switching cost:</b> that is what it takes to leave. This is what it takes to stay."
   related: [build-vs-buy, capex-vs-opex, fully-loaded-cost, switching-cost]
@@ -527,7 +527,7 @@ words:
 - id: total-addressable-market
   term: total addressable market (TAM)
   def: All the money you could earn in a year if every possible customer bought your product.
-  scenario: 'The pitch says "it''s a 10 billion opportunity". Only a tenth of that is in countries you can sell to, and you might win a small slice of it.'
+  scenario: 'The pitch says "it''s a $10 billion opportunity". Only a tenth of that is in countries you can sell to, and you might win a small slice of it.'
   long: Tell me how big the whole market is, then how much of it we could really reach and win.
   prompt: '"Estimate the total addressable market from the bottom up: number of companies times price. Then narrow it to what we can reach this year."'
   contrast: "<b>vs SAM and SOM:</b> the serviceable addressable market (SAM) is the part your product and countries cover. The serviceable obtainable market (SOM) is the part you can realistically win."

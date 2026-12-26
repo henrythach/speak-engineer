@@ -5,12 +5,12 @@ words:
   term: refactoring
   def: Changing the structure of code without changing what it does, in small safe steps.
   scenario: Before adding a feature, you rename things, split a long function, and remove duplication. Every test still passes after each step, and users see no difference.
-  long: Clean up and reorganize the code, but don't change any behavior; it should do exactly the same thing afterwards, just be easier to work with.
+  long: Clean up and reorganize the code, but don't change any behavior; it should do exactly the same thing afterward, just be easier to work with.
   prompt: '"This is a pure refactoring: no behavior changes, keep every test green, and commit after each step."'
   contrast: "<b>vs rewrite:</b> a refactoring keeps behavior identical and moves in small, always-working steps. A rewrite builds a replacement from scratch and only works again at the end."
   related: [preparatory-refactoring, extract-function, parallel-change]
   source: Martin Fowler, Refactoring (2nd ed., 2018)
-  alt: Tangled code on the left and tidy code on the right, both marked with the same passing tests
+  alt: Tangled code on the left and clean code on the right, both marked with the same passing tests
   art:
     kind: code
     panels:
@@ -38,7 +38,7 @@ words:
 - id: extract-function
   term: extract function
   def: Pull a chunk of code out into its own well-named function and call it from where it was.
-  scenario: A 60-line checkout function has six lines that work out the discount. You move them into calculateDiscount() and the checkout code now reads like a list of steps.
+  scenario: A 60-line checkout function has six lines that calculate the discount. You move them into calculateDiscount() and the checkout code now reads like a list of steps.
   long: Take these few lines, put them in a new function with a name that says what they do, and call that function here instead.
   prompt: '"Extract function: pull the discount math out of checkout() into calculateDiscount(order)."'
   contrast: "<b>vs inline function:</b> they are exact opposites. Extract makes a new function from some lines; inline puts a function's body back into its callers and deletes it."
@@ -102,7 +102,7 @@ words:
   term: extract variable
   def: Give part of a complicated expression a name by storing it in a well-named local variable.
   scenario: A return line multiplies quantity by price, subtracts a discount, and adds shipping, all at once. You pull each piece into basePrice, discount, and shipping, then add them up.
-  long: This expression is too hard to read in one go; break it into a few named pieces and then combine them.
+  long: This expression is too hard to read all at once; break it into a few named pieces and then combine them.
   prompt: '"Extract variable: name the parts of that price formula (basePrice, discount, shipping) before returning."'
   contrast: "<b>vs replace temp with query:</b> extract variable keeps the named value local to one function. Replace temp with query turns it into a function so other code can reuse it."
   related: [inline-variable, replace-temp-with-query, extract-function]
@@ -534,7 +534,7 @@ words:
   term: inline class
   def: Fold a class that no longer pulls its weight into the class that uses it, and delete it.
   scenario: After earlier changes, TrackingInfo has just one field and one getter, used only by Shipment. You move them into Shipment and delete TrackingInfo.
-  long: This class barely does anything anymore; merge its bits back into the class that uses it and remove it.
+  long: This class barely does anything anymore; merge its pieces back into the class that uses it and remove it.
   prompt: '"Inline class: fold TrackingInfo into Shipment; it only has one field left."'
   contrast: "<b>vs extract class:</b> opposites. Inline merges a too-small class away; extract splits a too-big class apart."
   related: [extract-class, inline-function, remove-middle-man]
@@ -663,12 +663,12 @@ words:
   term: split phase
   def: Separate code that does two stages of work into two parts joined by a simple data structure that the first hands to the second.
   scenario: One function parses an order string and calculates its price in the same tangle. You split it into parseOrder(), which returns a plain object, and price(order), which only computes.
-  long: 'Do this in two clear stages: first turn the input into a tidy data structure, then do the real work on that structure, with no mixing.'
+  long: 'Do this in two clear stages: first turn the input into a clean data structure, then do the real work on that structure, with no mixing.'
   prompt: '"Split phase: first parse the CSV row into an OrderRecord, then compute the total from the record."'
   contrast: "<b>vs split loop:</b> split phase separates stages where the second depends on the first's output. Split loop separates independent jobs that happened to share one loop."
   related: [split-loop, extract-function, separate-query-from-modifier]
   source: Martin Fowler, Refactoring (2nd ed.)
-  alt: Raw input flows into a parse stage, out as a tidy record, then into a compute stage
+  alt: Raw input flows into a parse stage, out as a clean record, then into a compute stage
   art:
     kind: flow
     order: true
@@ -796,7 +796,7 @@ words:
   scenario: Adding a new payment method would mean touching six tangled switches. You first collapse them into one place, merge that, and the feature becomes a ten-line change.
   long: Before building the feature, clean up the code around it so the feature itself is easy, and do that cleanup as a separate step.
   prompt: '"Do a preparatory refactoring first: pull the shipping rules into one module, then add the new carrier in a separate commit."'
-  contrast: "<b>vs boy scout rule:</b> preparatory refactoring is cleanup aimed at the change you're about to make. The boy scout rule is small opportunistic tidying of whatever you touch."
+  contrast: "<b>vs boy scout rule:</b> preparatory refactoring is cleanup aimed at the change you're about to make. The boy scout rule is small, opportunistic cleanup of whatever you touch."
   related: [refactoring, boy-scout-rule, parallel-change]
   source: 'Kent Beck: "Make the change easy (warning: this may be hard), then make the easy change."'
   alt: A longer refactor window comes first, then a short feature window
@@ -819,9 +819,9 @@ words:
   term: boy scout rule
   def: Leave the code a little cleaner than you found it whenever you work in it.
   scenario: While fixing a bug in a function, you also rename a confusing variable and delete an unused import nearby. The fix stays small and the area improves a bit each visit.
-  long: 'While you''re in here anyway, tidy up a little: small cleanups in the code you touch, nothing sweeping.'
+  long: 'While you''re in here anyway, clean up a little: small improvements in the code you touch, nothing sweeping.'
   prompt: '"Follow the boy scout rule in files you touch, but keep cleanups small and in a separate commit from the fix."'
-  contrast: "<b>vs preparatory refactoring:</b> the boy scout rule is small, opportunistic tidying. Preparatory refactoring is deliberate restructuring to make a specific change easy."
+  contrast: "<b>vs preparatory refactoring:</b> the boy scout rule is small, opportunistic cleanup. Preparatory refactoring is deliberate restructuring to make a specific change easy."
   related: [preparatory-refactoring, remove-dead-code, rename-symbol]
   source: Robert C. Martin, Clean Code (2008), after the scouts' rule "leave the campground cleaner than you found it"
   alt: A bug fix line plus two small cleanups beside it
@@ -835,7 +835,7 @@ words:
           - {w: 0.3, i: 1, tone: accent, hl: accent, label: bug fixed}
           - {w: 0.4, i: 1, tone: muted, label: x (unclear name)}
           - {w: 0.4, tone: muted, label: unused import}
-      - title: plus a little tidy
+      - title: plus a little cleanup
         title_tone: green
         lines:
           - {w: 0.6, tone: ink}
@@ -896,11 +896,11 @@ words:
   term: make the change easy, then make the easy change
   def: Before adding a feature, first reshape the code so the feature becomes simple, then add it as a small separate step.
   scenario: Adding a third payment method means touching ten tangled if-statements. You first refactor payment methods into one shape, then the new one is a ten-line addition.
-  long: Don't force the feature into the code as it is; first tidy the code (without changing behaviour) so the feature fits naturally, then add it.
+  long: Don't force the feature into the code as it is; first clean up the code (without changing behavior) so the feature fits naturally, then add it.
   prompt: '"First a refactor-only commit that makes payment methods pluggable, then a second commit that adds the new one."'
   source: Kent Beck (2012)
   related: [rule-of-three, open-closed-principle, yagni]
-  alt: A long refactor step that changes no behaviour, followed by a short feature step
+  alt: A long refactor step that changes no behavior, followed by a short feature step
   art:
     kind: timeline
     L: 6

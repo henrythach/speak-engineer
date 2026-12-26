@@ -21,7 +21,7 @@ import art  # noqa: E402
 WORDS = [
     ("01-interaction-feel", "debounce", "Wait until they stop typing, then run the search just once."),
     ("10-correctness-concurrency", "race-condition", "Two things ran at once and one wrote over the other."),
-    ("02-perceived-performance", "skeleton-screen", "Show grey shapes where the posts will go while they load."),
+    ("02-perceived-performance", "skeleton-screen", "Show gray shapes where the posts will go while they load."),
     ("09-resilience", "circuit-breaker", "If it keeps failing, stop calling it for a while, then test it once."),
 ]
 SLOT = 6  # matches the 6 s loop of the timeline pictures, so each one starts from its beginning

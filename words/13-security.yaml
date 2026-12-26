@@ -493,7 +493,7 @@ words:
 - id: tls
   term: TLS
   def: Transport Layer Security, the protocol behind HTTPS that encrypts a connection and proves the server is who it claims via a certificate.
-  scenario: Someone on the same café Wi-Fi captures the traffic between a phone and the API, but sees only scrambled bytes, and can't pretend to be the API without its certificate.
+  scenario: Someone on the same coffee shop Wi-Fi captures the traffic between a phone and the API, but sees only scrambled bytes, and can't pretend to be the API without its certificate.
   long: Encrypt the connection and check the server's certificate, so nobody in between can read or change the traffic or impersonate the server.
   prompt: '"Enforce TLS 1.2+ on all endpoints, redirect HTTP to HTTPS, and turn on HSTS (HTTP Strict Transport Security)."'
   related: [encryption-at-rest-vs-in-transit, zero-trust]
@@ -1159,7 +1159,7 @@ words:
 - id: role-based-access-control
   term: role-based access control (RBAC)
   def: Giving permissions to roles such as viewer, editor, or admin, and giving people roles, instead of handing out permissions one person at a time.
-  scenario: A new support agent starts today. Instead of ticking 40 permission boxes and hoping they match everyone else's, you make them a viewer and they can do exactly what every other viewer can.
+  scenario: A new support agent starts today. Instead of checking 40 permission boxes and hoping they match everyone else's, you make them a viewer and they can do exactly what every other viewer can.
   long: Bundle permissions under job names, then just say which job each person has, so changing the bundle changes it for everyone who has it.
   prompt: '"Add role-based access control with viewer, editor, and admin. Check permissions in code, never role names."'
   contrast: <b>vs per-user permissions:</b> with roles, you change one role instead of every person who holds it.
@@ -1260,7 +1260,7 @@ words:
       - {p: box, x: 14, y: 30, w: 122, h: 130, fill: red, stroke: red}
       - {p: text, x: 75, y: 48, label: leaked from a forum, tone: red, size: 10.5, anchor: middle}
       - {p: window, x: 210, y: 30, w: 116, h: 130}
-      - {p: text, x: 268, y: 22, label: your shop's login page, tone: muted, size: 9.5, anchor: middle}
+      - {p: text, x: 268, y: 22, label: your store's login page, tone: muted, size: 9.5, anchor: middle}
       - {p: field, x: 20, y: 61, w: 110, h: 26, fill: white, stroke: line}
       - {p: text, x: 28, y: 78, label: ana, tone: ink, size: 10.5, anchor: start}
       - {p: text, x: 64, y: 78, label: tulip42, tone: ink, size: 10.5, anchor: start}
@@ -1486,7 +1486,7 @@ words:
   def: A security hole that attackers can use before its maker knows about it or has a fix, so defenders have had zero days to prepare.
   scenario: Your logs show attackers getting in through a library you updated this morning. There is no newer version, because its authors only heard about the hole today.
   long: Somebody is already using a flaw that the people who make the software didn't know about, so there's no update to install yet.
-  prompt: '"There is a zero-day in our image library and no patch yet. Find every place we use it and give me ways to switch it off or shield it."'
+  prompt: '"There is a zero-day in our image library and no patch yet. Find every place we use it and give me ways to turn it off or shield it."'
   contrast: "<b>vs a known vulnerability:</b> once a patch is out, the risk is being slow to update. With a zero-day there is nothing to install yet."
   story:
     kind: origin
@@ -1594,7 +1594,7 @@ words:
   term: checksum
   def: A short value calculated from a piece of data, sent or stored with it, so you can calculate it again later and notice if the data changed.
   scenario: A 4 GB download opens with strange errors. The site lists a short code for the file, and the code calculated from your copy is different, so the download was damaged.
-  long: Work out a small number from all the bytes, keep it next to the file, and work it out again on the other side; if the two don't match, something got changed on the way.
+  long: Calculate a small number from all the bytes, keep it next to the file, and calculate it again on the other side; if the two don't match, something got changed on the way.
   prompt: '"Store a checksum with each backup and compare it before restoring, so a damaged file fails loudly."'
   contrast: "A simple checksum catches accidents. An attacker can recalculate it, so to catch tampering you need a cryptographic hash from a trusted place, or a signature."
   related: [hash-function, digital-signature, invariant]

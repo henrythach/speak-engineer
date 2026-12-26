@@ -4,7 +4,7 @@ words:
 - id: monolith
   term: monolith
   def: An application built, deployed, and run as one single unit, with all its features in one codebase and one process.
-  scenario: The shop's catalog, checkout, billing, and admin screens all live in one repository, ship together in one deploy, and run as one server process.
+  scenario: The online store's catalog, checkout, billing, and admin screens all live in one repository, ship together in one deploy, and run as one server process.
   long: Everything is in one app that we build and deploy as a single piece, rather than split into separately running services.
   prompt: '"Keep this as a monolith for now; add the reports feature as a new folder, not a new service."'
   contrast: "<b>vs microservices:</b> a monolith is one deployable unit; microservices are many small ones that talk over the network. Neither is a defect on its own."
@@ -109,7 +109,7 @@ words:
 
 - id: service-boundary
   term: service boundary
-  def: The line around what one service owns, its data and its behaviour, which others may cross only through its interface.
+  def: The line around what one service owns, its data and its behavior, which others may cross only through its interface.
   scenario: Billing owns invoices. When checkout needs an invoice total it calls billing's API instead of querying the invoices table itself.
   long: The edge of what this service is responsible for; outside code has to go through its front door and never touch its insides.
   prompt: '"Draw the service boundary around refunds: refunds owns its table and exposes one endpoint; nothing else writes to it."'
@@ -140,7 +140,7 @@ words:
   def: A part of the system inside which every term has one exact meaning; the same word may mean something else in another context.
   scenario: To Sales a "customer" is a lead with deals in progress. To Support a "customer" is an account with tickets and a service plan. Forcing one shared Customer class pleases neither.
   long: Let each area of the business keep its own model and its own meaning of shared words, and translate at the edges instead of building one giant model for everything.
-  prompt: '"Treat shipping as its own bounded context: its Order has only address and parcels; map to it from the sales Order at the edge."'
+  prompt: '"Treat shipping as its own bounded context: its Order has only address and packages; map to it from the sales Order at the edge."'
   contrast: "<b>vs service boundary:</b> a bounded context is a boundary of meaning and model; a service boundary is a boundary of deployment and ownership. One context often maps to one service, but not always."
   related: [domain-driven-design, ubiquitous-language, anti-corruption-layer]
   source: Eric Evans, <i>Domain-Driven Design</i> (2003).
@@ -163,7 +163,7 @@ words:
 
 - id: domain-driven-design
   term: domain-driven design (DDD)
-  def: An approach that shapes the software's structure and names around a model of the business, worked out together with domain experts.
+  def: An approach that shapes the software's structure and names around a model of the business, developed together with domain experts.
   scenario: Before writing the claims system, developers sit with claims adjusters, agree on what "claim", "reserve", and "settlement" mean, and make the classes and modules match that model.
   long: Model the code on how the business actually works and talks, built together with the people who know the business, and split it along the business's own seams.
   prompt: '"Apply domain-driven design here: name the modules after the lending domain concepts the underwriters use, not after database tables."'
@@ -294,7 +294,7 @@ words:
 - id: clean-architecture
   term: clean architecture
   def: An architecture of concentric rings where source code dependencies only point inward, toward the business rules, never out to frameworks or databases.
-  scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way round.
+  scenario: The "approve loan" use case lives in plain code with no web framework imports. The web controller and the database repository sit in outer rings and depend on it, not the other way around.
   long: Arrange code in rings with the business rules in the middle and frameworks on the outside, and never let inner code import anything from an outer ring.
   prompt: '"Follow clean architecture: the use case must not import the object-relational mapper (ORM); define a repository interface in the inner ring and implement it outside."'
   contrast: "<b>vs hexagonal and onion:</b> all three keep business rules at the center with dependencies pointing inward; clean architecture names more rings (entities, use cases, adapters, frameworks). Onion architecture is a near-identical variant."
@@ -321,8 +321,8 @@ words:
   term: event-driven architecture
   def: An architecture where components announce facts ("order placed") as events, and other components react to them without the sender knowing who listens.
   scenario: Checkout publishes OrderPlaced and moves on. Email, analytics, and warehouse each pick the event up on their own; adding a loyalty-points service later needs no change to checkout.
-  long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts in their own time.
-  prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and stock updates become subscribers instead of direct calls."'
+  long: Instead of calling each other directly, parts of the system broadcast what just happened, and whoever cares reacts at their own pace.
+  prompt: '"Make this event-driven: checkout publishes OrderPlaced, and the email and inventory updates become subscribers instead of direct calls."'
   related: [message-broker, services-choreography, event-sourcing]
   art:
     kind: flow
@@ -372,7 +372,7 @@ words:
 - id: message-queue-vs-event-stream
   term: message queue
   def: 'A waiting line for jobs between two programs: one adds messages, and each message goes to a single worker and is then deleted.'
-  scenario: Signing up should feel instant, but the welcome email takes 4 seconds to send. The signup page drops a "send email" job in a line and moves on. Whichever worker is free picks it up.
+  scenario: Signing up should feel instant, but the welcome email takes 4 seconds to send. The signup page puts a "send email" job in line and moves on. Whichever worker is free picks it up.
   long: Put each job in a waiting line, let the next free worker take one, and remove it once it's done, so nobody has to stand and wait.
   prompt: '"Put the welcome email on a message queue, so signup doesn''t wait for it."'
   choose: <b>Message queue</b> when each message is a job that one worker should do once. <b>Event stream</b> when several systems need the same events, or you may want to replay them.
@@ -653,7 +653,7 @@ words:
 
 - id: conways-law
   term: Conway's law
-  def: The observation that a system's structure ends up mirroring the communication structure of the organisation that builds it.
+  def: The observation that a system's structure ends up mirroring the communication structure of the organization that builds it.
   scenario: Three teams build a compiler and it ends up a three-pass compiler. A company with separate web, mobile, and backend teams ends up with exactly three big components with awkward seams between them.
   long: The way the teams are split and talk to each other is how the software will end up split, whether you plan it or not.
   prompt: '"Given Conway''s law, propose service boundaries that match the three teams, so no feature needs two teams to coordinate."'
@@ -847,11 +847,11 @@ words:
   term: Gall's law
   def: A complex system that works has grown out of a simple system that worked; one designed complex from scratch doesn't work and can't be patched until it does.
   scenario: The plan for the new notes app starts with sync, sharing, search, and plugins all at once. Six months in, nothing runs end to end. The team starts over with an app that saves one note, and adds one thing at a time.
-  long: Start with something small that really works and grow it step by step, because a big design built all in one go won't work and can't be fixed into working.
+  long: Start with something small that really works and grow it step by step, because a big design built all at once won't work and can't be fixed into working.
   prompt: '"Remember Gall''s law: ship the version that saves one note first, then add sync once that works."'
   related: [walking-skeleton, iterative-vs-incremental, minimum-viable-product, yagni]
   source: John Gall, "Systemantics" (1975). A rule of thumb, not a tested finding.
-  alt: On top a small working app grows in steps and works at each one. Below, the same big app built in one go fails
+  alt: On top a small working app grows in steps and works at each one. Below, the same big app built all at once fails
   art:
     kind: scene
     h: 206
