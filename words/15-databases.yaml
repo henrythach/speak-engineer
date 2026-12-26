@@ -6,7 +6,7 @@ words:
   def: A group of database changes that succeed together or not at all.
   scenario: Moving money means taking 50 from Ana and giving 50 to Bo. If the server dies between the two steps, neither change may stick.
   long: Wrap these writes so they either all happen or none of them happen, and nobody ever sees the halfway state.
-  prompt: '"Do the debit, the credit and the ledger insert in one transaction."'
+  prompt: '"Do the debit, the credit, and the ledger insert in one transaction."'
   contrast: "<b>vs batch:</b> a batch just sends many statements together to save round trips. A transaction promises all-or-nothing; a batch can half-succeed."
   related: [acid, rollback, atomic-operation]
   alt: Three steps inside a BEGIN to COMMIT box, all applied together
@@ -313,7 +313,7 @@ words:
 - id: covering-index
   term: covering index
   def: An index that contains every column a query needs, so the database answers from the index without touching the table.
-  scenario: A list page only shows order id, status and date. Putting all three in the index lets the query skip the big table entirely.
+  scenario: A list page only shows order id, status, and date. Putting all three in the index lets the query skip the big table entirely.
   long: Include the extra columns this query reads in the index itself, so it never has to go back to the main table to fetch them.
   prompt: '"Make it a covering index by including status and total so the list query is index-only."'
   related: [database-index, composite-index, query-plan]
@@ -453,7 +453,7 @@ words:
 
 - id: outer-join
   term: outer join
-  def: Combining two tables but keeping rows from one side (left, right or both) even when there is no match, with nulls for the missing side.
+  def: Combining two tables but keeping rows from one side (left, right, or both) even when there is no match, with nulls for the missing side.
   scenario: You want every customer, including those who never ordered, with their order count showing zero instead of vanishing from the list.
   long: Join these two tables but don't drop the rows that have nothing on the other side; keep them and leave those columns empty.
   prompt: '"Use a left join from customers to orders so customers with no orders still show up with zero."'
@@ -717,7 +717,7 @@ words:
   def: In a one-to-many relationship each item on one side has many on the other, but each of those belongs to one; in many-to-many, both sides can have many of each other.
   scenario: Every order belongs to one customer, so the order can store the customer's id. A post can have many tags and a tag many posts, so neither can store a single id.
   long: Work out whether each thing belongs to exactly one parent, or whether both sides can link to several of the other; in that second case we need a separate table for the links.
-  prompt: '"Users to teams is many-to-many now, not one-to-many: add a memberships table with user_id, team_id and role."'
+  prompt: '"Users to teams is many-to-many now, not one-to-many: add a memberships table with user_id, team_id, and role."'
   related: [foreign-key, inner-join, normalization, relational-database]
   alt: On the left each order has one line to a customer. On the right posts and tags are connected with lines in both directions, each with several
   art:
@@ -762,7 +762,7 @@ words:
   def: A database that keeps data in tables of rows and links them with keys, so each fact is stored once and tables can be combined to answer a question.
   scenario: Ana has placed forty orders. Her address is stored once, with the customers, and every order only carries her customer number. When she moves, one row changes.
   long: Keep each kind of thing in its own table, give every row a number, and use those numbers to point from one table to another.
-  prompt: '"Use a relational database, with customers, orders and items in their own tables, so we can add new reports later."'
+  prompt: '"Use a relational database, with customers, orders, and items in their own tables, so we can add new reports later."'
   choose: <b>Relational database</b> when the data is full of links between things, or you will ask questions you can't predict yet. <b>Document database</b> when you mostly read and write one whole thing at a time, and its shape varies.
   related: [document-database, foreign-key, inner-join, normalization]
   alt: A customers table where Ana is number 7, and an orders table where two orders carry the number 7. A line links them to her row.
@@ -812,12 +812,12 @@ words:
 - id: document-database
   term: document database
   def: A database that stores each thing as one document, similar to JSON, with everything that belongs to it nested inside.
-  scenario: The shop sells shoes with sizes, lamps with a wattage and books with an author. Each product is saved whole, with only the details it has, and its page loads in one read.
+  scenario: The shop sells shoes with sizes, lamps with a wattage, and books with an author. Each product is saved whole, with only the details it has, and its page loads in one read.
   long: Save everything about one thing together in one piece, and let each piece have its own fields.
   prompt: '"Store products in a document database, each with its variants and photos inside, so the product page needs one read."'
   choose: <b>Relational database</b> when the data is full of links between things, or you will ask questions you can't predict yet. <b>Document database</b> when you mostly read and write one whole thing at a time, and its shape varies.
   related: [relational-database, denormalization, schema-evolution]
-  alt: 'Three separate documents: a shoe with sizes, a lamp with watts and a book with an author and pages. Each holds all its own details.'
+  alt: 'Three separate documents: a shoe with sizes, a lamp with watts, and a book with an author and pages. Each holds all its own details.'
   art:
     kind: scene
     h: 190
@@ -1015,12 +1015,12 @@ words:
 - id: data-warehouse
   term: data warehouse
   def: A database that collects cleaned data from many systems, in one agreed structure, for reports and analysis.
-  scenario: The shop, the support desk and the payment system each count customers their own way. Every night their data is cleaned and put into one set of agreed tables, and finance builds every report from those.
+  scenario: The shop, the support desk, and the payment system each count customers their own way. Every night their data is cleaned and put into one set of agreed tables, and finance builds every report from those.
   long: Bring the data from all our systems together in one place, cleaned and in agreed tables, so everyone reports the same numbers.
   prompt: '"Load the cleaned daily sales into the data warehouse, and build the finance dashboard on that, not on the live database."'
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
   related: [data-lake, etl, oltp-vs-olap, derived-data]
-  alt: Data from the shop, support and payments is cleaned first and then goes onto neat shelves, where every shelf holds one kind of box.
+  alt: Data from the shop, support, and payments is cleaned first and then goes onto neat shelves, where every shelf holds one kind of box.
   art:
     kind: scene
     h: 190
@@ -1052,14 +1052,14 @@ words:
 - id: data-lake
   term: data lake
   def: One large store that keeps raw data of any kind just as it came in, and leaves the shaping to whoever reads it later.
-  scenario: Clicks, photos and server logs all go into one cheap store, exactly as they arrive. A year later someone uses the photos for a project that nobody had planned when they were saved.
+  scenario: Clicks, photos, and server logs all go into one cheap store, exactly as they arrive. A year later someone uses the photos for a project that nobody had planned when they were saved.
   long: Keep everything exactly as it came in, all in one place, and make sense of it when someone needs it.
   prompt: '"Keep the raw click events in the data lake as they arrive, so we can go back to them when we have new questions."'
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
   contrast: 'A lake nobody looks after turns into a data swamp: everything is in there and nobody can find or trust it.'
   related: [data-warehouse, etl, schema-evolution, derived-data]
   source: James Dixon coined "data lake" in 2010, according to Martin Fowler, "DataLake"
-  alt: A lake with logs, photos and clicks floating in it, just as they came in.
+  alt: A lake with logs, photos, and clicks floating in it, just as they came in.
   art:
     kind: scene
     h: 196
@@ -1078,9 +1078,9 @@ words:
 
 - id: edit-distance
   term: edit distance
-  def: The smallest number of small changes that turns one piece of text into another. The best-known kind, Levenshtein distance, counts each letter you add, remove or change.
+  def: The smallest number of small changes that turns one piece of text into another. The best-known kind, Levenshtein distance, counts each letter you add, remove, or change.
   scenario: 'Someone types "git comit". The tool compares it with every command it knows, sees that "commit" is one added letter away, and asks: "Did you mean commit?"'
-  long: Count how many letters you have to add, take out or replace to get from this word to that one, and use the fewest.
+  long: Count how many letters you have to add, take out, or replace to get from this word to that one, and use the fewest.
   prompt: '"For an unknown command, suggest the one with the smallest edit distance, but only if it is 2 or less."'
   contrast: <b>vs embedding:</b> edit distance compares spelling, so "cat" is close to "car". An embedding compares meaning, so "cat" is close to "kitten".
   related: [fuzzy-search, embedding, diff, entity-resolution]
@@ -1134,18 +1134,18 @@ words:
       - {p: box, x: 268, y: 132, w: 28, h: 30, fill: white, stroke: ink, label: n, size: 15}
       - {p: box, x: 300, y: 132, w: 28, h: 30, fill: accent, stroke: accent, label: g, size: 15}
     - {p: text, x: 170, y: 190, label: 3 edits apart, tone: accent, size: 14, anchor: middle, weight: 700}
-    - {p: text, x: 170, y: 208, label: 'changing, adding or removing a letter counts as 1', tone: muted, size: 10.5, anchor: middle}
+    - {p: text, x: 170, y: 208, label: 'changing, adding, or removing a letter counts as 1', tone: muted, size: 10.5, anchor: middle}
 
 - id: stemming
   term: stemming
   def: Cutting the endings off words by simple rules, so that different forms of a word count as the same one in a search.
-  scenario: A search for "invoice" misses the article "Invoicing your first client". Once the index and the search both turn "invoice", "invoices" and "invoicing" into "invoic", every form finds every other.
+  scenario: A search for "invoice" misses the article "Invoicing your first client". Once the index and the search both turn "invoice", "invoices", and "invoicing" into "invoic", every form finds every other.
   long: Chop words down to the part they share before comparing them, so it does not matter which form someone typed.
   prompt: '"Turn on English stemming for the article index, but leave product names and error codes alone."'
   contrast: <b>vs lemmatization:</b> lemmatization looks up the dictionary form ("ran" becomes "run"). Stemming only cuts, so it is cheaper, and sometimes lumps unrelated words together ("universe" and "university").
   related: [full-text-search, normalization, relevance-ranking, fuzzy-search]
   source: 'A classic set of rules for English: M. F. Porter, "An algorithm for suffix stripping" (1980)'
-  alt: Invoices, invoiced and invoicing lose their endings and are all stored as invoic, so a search for invoice finds all three.
+  alt: Invoices, invoiced, and invoicing lose their endings and are all stored as invoic, so a search for invoice finds all three.
   art:
     kind: scene
     h: 194
@@ -1213,8 +1213,8 @@ words:
 
 - id: entity-resolution
   term: entity resolution
-  def: Working out which records are about the same real person, company or thing, even when they are written differently.
-  scenario: Sales has "Ana Silva", billing has "A. Silva" and support has "SILVA, ANA". Shared emails and phone numbers show they are one customer. A fourth "Ana Silva" has another email, another phone number and another birth date, so that is someone else.
+  def: Working out which records are about the same real person, company, or thing, even when they are written differently.
+  scenario: Sales has "Ana Silva", billing has "A. Silva" and support has "SILVA, ANA". Shared emails and phone numbers show they are one customer. A fourth "Ana Silva" has another email, another phone number, and another birth date, so that is someone else.
   long: Go through all the lists and decide which entries are really the same customer, using clues like email and phone, so we can treat them as one.
   prompt: '"Before we merge the two customer tables, do entity resolution on email and phone. Link sure matches, and give me the doubtful ones to check by hand."'
   contrast: <b>vs removing duplicates by key:</b> that works when both rows share an exact ID. This is for when no shared ID exists. It is also called record linkage.

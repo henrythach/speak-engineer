@@ -4,7 +4,7 @@ words:
 - id: single-source-of-truth
   term: single source of truth
   def: One place owns a piece of data; everything else reads from it or copies it from there.
-  scenario: The price used to live in the cart, the invoice and the search index, and they disagreed. Now only the catalog stores it and the others look it up.
+  scenario: The price used to live in the cart, the invoice, and the search index, and they disagreed. Now only the catalog stores it and the others look it up.
   long: Keep this value in exactly one place that is the official version, and have every other part of the app get it from there instead of keeping its own copy.
   prompt: '"Make the catalog the single source of truth for prices; the cart should read from it, not store its own."'
   contrast: "<b>vs derived data:</b> the source of truth is the original you edit. Derived data is computed from it and can always be rebuilt."
@@ -399,9 +399,9 @@ words:
 - id: data-migration
   term: data migration
   def: A one-time job that moves or reshapes existing data to fit a new structure or system.
-  scenario: Addresses were one text field. A script splits every existing address into street, city and postcode and writes them into the new columns.
+  scenario: Addresses were one text field. A script splits every existing address into street, city, and postcode and writes them into the new columns.
   long: Write a script that goes through all the existing data and converts it into the new format or moves it to the new place.
-  prompt: '"Write a data migration that splits the address field into street, city and postcode for existing rows."'
+  prompt: '"Write a data migration that splits the address field into street, city, and postcode for existing rows."'
   contrast: "<b>vs backfill:</b> a migration reshapes or moves existing data. A backfill fills in a value that old records are missing."
   related: [backfill, schema-evolution, dual-write]
   art:
@@ -467,7 +467,7 @@ words:
 
 - id: change-data-capture
   term: change data capture (CDC)
-  def: Reading every insert, update and delete from a database's change stream and sending it to other systems.
+  def: Reading every insert, update, and delete from a database's change stream and sending it to other systems.
   scenario: Instead of the app updating the search index itself, a connector watches the database's log and forwards each change to search and to the analytics store.
   long: Don't make the app tell every other system about changes; listen to the database's own record of changes and pass each one along automatically.
   prompt: '"Use change data capture on the orders table to keep the search index in sync."'
@@ -610,7 +610,7 @@ words:
 - id: make-illegal-states-unrepresentable
   term: make illegal states unrepresentable
   def: Design data types so that invalid combinations simply can't be built.
-  scenario: A request has isLoading, hasError and data flags, and a bug sets all three. Replacing them with one status that is loading, error or success makes that impossible.
+  scenario: A request has isLoading, hasError, and data flags, and a bug sets all three. Replacing them with one status that is loading, error, or success makes that impossible.
   long: Shape the data so nonsense combinations can't even be written down, instead of relying on every piece of code to avoid them.
   prompt: '"Make illegal states unrepresentable: replace the three booleans with a single status union."'
   related: [state-machine]
@@ -776,7 +776,7 @@ words:
   contrast: "Version 4 is almost entirely random. Version 7 starts with the time, so IDs sort by creation. A UUID is an ID, not a password: don't use it to protect anything."
   related: [surrogate-key, hash-collision, idempotency-key, database-index]
   source: RFC 9562, Universally Unique IDentifiers (2024)
-  alt: A phone, a laptop and a server each make their own ID without asking anyone, and the three IDs land in one table without a clash
+  alt: A phone, a laptop, and a server each make their own ID without asking anyone, and the three IDs land in one table without a clash
   art:
     kind: scene
     h: 206
@@ -802,14 +802,14 @@ words:
   scenario: The name "Zoé" is stored correctly, but one service shows "ZoÃ©". The bytes for é are fine; that service read them with the wrong rules.
   long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
   prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'
-  contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16 and UTF-32 are different ways to store those numbers as bytes."
+  contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16, and UTF-32 are different ways to store those numbers as bytes."
   story:
     kind: origin
     text: 'According to Rob Pike, UTF-8 was designed "on a placemat in a New Jersey diner one night in September or so 1992", by Ken Thompson as Pike watched. By that Friday, their Plan 9 operating system was running on it.'
     source: 'Rob Pike, UTF-8 history, email, 2003'
     url: https://www.cl.cam.ac.uk/~mgk25/ucs/utf-8-history.txt
   related: [serialization, character-escaping, internationalization, string-externalization]
-  alt: "Four characters with their number and their bytes: A takes one byte, é two, the euro sign three and a smiley four"
+  alt: "Four characters with their number and their bytes: A takes one byte, é two, the euro sign three, and a smiley four"
   art:
     kind: scene
     h: 218

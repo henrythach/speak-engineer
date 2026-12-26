@@ -53,7 +53,7 @@ words:
 - id: long-function
   term: long function
   def: A function that has grown so long it does many things and no longer fits in your head.
-  scenario: To change how tax is rounded, you scroll through 400 lines of one function that validates, prices, taxes, saves and emails an order.
+  scenario: To change how tax is rounded, you scroll through 400 lines of one function that validates, prices, taxes, saves, and emails an order.
   long: This function is way too big and does too many things; it's hard to read and change, so it should be split into smaller pieces with clear names.
   prompt: '"process() is a long function. Break it into named steps of under 30 lines each, no behavior change."'
   related: [extract-function, god-object, cyclomatic-complexity]
@@ -90,7 +90,7 @@ words:
 - id: god-object
   term: god object
   def: One class that knows too much and does too much, so nearly every change has to go through it.
-  scenario: AppManager has 4,000 lines and handles users, billing, email, PDFs, caching and settings. Every feature touches it, and every merge conflicts in it.
+  scenario: AppManager has 4,000 lines and handles users, billing, email, PDFs, caching, and settings. Every feature touches it, and every merge conflicts in it.
   long: This one class has become responsible for almost everything in the app; break it up so each part has its own focused class.
   prompt: '"AppManager has become a god object. Propose how to split it into focused classes, starting with billing."'
   related: [extract-class, single-responsibility-principle, cohesion]
@@ -147,9 +147,9 @@ words:
 - id: data-clumps
   term: data clumps
   def: The same small group of values that always travel together as separate variables or arguments.
-  scenario: street, city and zip are passed side by side into ship(), bill() and validate(), and stored as three separate fields in four classes.
+  scenario: street, city, and zip are passed side by side into ship(), bill(), and validate(), and stored as three separate fields in four classes.
   long: These few values always go around together; bundle them into one object so they move as one thing.
-  prompt: '"street, city and zip are a data clump. Introduce an Address type and pass that instead."'
+  prompt: '"street, city, and zip are a data clump. Introduce an Address type and pass that instead."'
   contrast: "<b>vs long parameter list:</b> data clumps are a recurring group across many places. A long parameter list is one function with too many inputs, related or not."
   related: [introduce-parameter-object, long-parameter-list, primitive-obsession]
   source: Martin Fowler, Refactoring (2nd ed.)
@@ -184,10 +184,10 @@ words:
   scenario: Money is a float, a phone number is a string, a currency is another string. Someone adds dollars to yen and the compiler never complains.
   long: Don't keep using plain strings and numbers for things like money and emails; give them their own types so they can't be mixed up or be invalid.
   prompt: '"Fix the primitive obsession in billing: introduce Money and Currency types instead of float and string."'
-  contrast: "<b>vs stringly typed:</b> stringly typed is the string-only special case, where text stands in for enums, flags and structure. Primitive obsession covers any bare primitive used for a domain idea."
+  contrast: "<b>vs stringly typed:</b> stringly typed is the string-only special case, where text stands in for enums, flags, and structure. Primitive obsession covers any bare primitive used for a domain idea."
   related: [replace-primitive-with-object, stringly-typed, make-illegal-states-unrepresentable]
   source: Martin Fowler, Refactoring (2nd ed.)
-  alt: Bare string and number chips on the left, named Money, Email and Phone types on the right
+  alt: Bare string and number chips on the left, named Money, Email, and Phone types on the right
   art:
     kind: split
     title_tones: [red, accent]
@@ -209,11 +209,11 @@ words:
 
 - id: stringly-typed
   term: stringly typed
-  def: Code that passes plain strings around where an enum, a type or a structure should be.
+  def: Code that passes plain strings around where an enum, a type, or a structure should be.
   scenario: setStatus("actve") compiles, ships, and silently does nothing because the code only checks for "active".
   long: Stop passing these values around as free-form text; use an enum or a proper type so typos and invalid values are caught before running.
   prompt: '"status is stringly typed. Replace the strings with a Status enum and fix every caller."'
-  contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavour of primitive obsession, often used for things like states, keys and commands."
+  contrast: "<b>vs primitive obsession:</b> stringly typed is the string flavour of primitive obsession, often used for things like states, keys, and commands."
   related: [primitive-obsession, make-illegal-states-unrepresentable, magic-number]
   alt: A typo in a status string slips through, while an enum value is checked
   art:
@@ -291,7 +291,7 @@ words:
 - id: shotgun-surgery
   term: shotgun surgery
   def: One small change forces many small edits scattered across many files.
-  scenario: Adding a new currency means editing the price formatter, three API handlers, the report, the CSV export, two tests and a config file.
+  scenario: Adding a new currency means editing the price formatter, three API handlers, the report, the CSV export, two tests, and a config file.
   long: Every time we make this one kind of change we have to touch a dozen different places; pull that knowledge together so it lives in one spot.
   prompt: '"Adding a field here is shotgun surgery across 9 files. Gather the currency logic into one module."'
   contrast: "<b>vs divergent change:</b> shotgun surgery is one reason to change hitting many modules. Divergent change is many reasons to change hitting one module."
@@ -323,7 +323,7 @@ words:
   def: One module keeps getting edited for many unrelated reasons.
   scenario: Report.js changes when the tax law changes, when the database moves, and when marketing wants a new chart colour. Three teams keep colliding in it.
   long: This one file changes for lots of different, unrelated reasons; split it so each reason to change lives in its own module.
-  prompt: '"Report.js shows divergent change. Split the tax rules, the data access and the formatting into separate modules."'
+  prompt: '"Report.js shows divergent change. Split the tax rules, the data access, and the formatting into separate modules."'
   contrast: "<b>vs shotgun surgery:</b> divergent change is many reasons converging on one module. Shotgun surgery is one reason spreading across many modules."
   related: [shotgun-surgery, single-responsibility-principle, separation-of-concerns]
   source: Martin Fowler, Refactoring (2nd ed.)
@@ -345,7 +345,7 @@ words:
 - id: feature-envy
   term: feature envy
   def: A method that uses another object's data more than its own, so it probably belongs over there.
-  scenario: Invoice.discount() reads customer.tier, customer.joinDate, customer.region and customer.orders, and touches nothing of Invoice itself.
+  scenario: Invoice.discount() reads customer.tier, customer.joinDate, customer.region, and customer.orders, and touches nothing of Invoice itself.
   long: This method is mostly poking at another object's fields; move it into that object, where the data it needs already lives.
   prompt: '"Invoice.discount() has feature envy for Customer. Move it to Customer and call it from Invoice."'
   contrast: "<b>vs inappropriate intimacy:</b> feature envy is one method reaching into another object's public data. Inappropriate intimacy is two classes digging into each other's private internals."
@@ -445,8 +445,8 @@ words:
 
 - id: speculative-generality
   term: speculative generality
-  def: Abstractions, hooks and options built for future needs that never arrived.
-  scenario: There is a PaymentProviderFactory, an IPaymentProvider interface and a plugin registry. There is still exactly one payment provider, and there always has been.
+  def: Abstractions, hooks, and options built for future needs that never arrived.
+  scenario: There is a PaymentProviderFactory, an IPaymentProvider interface, and a plugin registry. There is still exactly one payment provider, and there always has been.
   long: We built all these layers and options for "someday" and nothing uses them; remove the extra flexibility until we actually need it.
   prompt: '"Remove the speculative generality in payments: collapse the factory and interface into the one real implementation."'
   contrast: "<b>vs lazy class:</b> speculative generality is extra structure built for an imagined future. A lazy class is any class too small to earn its keep, whatever the reason."
@@ -497,7 +497,7 @@ words:
 - id: comments-as-deodorant
   term: comments as deodorant
   def: Comments written to explain confusing code, when the code itself should be made clear.
-  scenario: Above a tangle of nested ifs sits a ten-line comment explaining what the variables x2, tmp and flag actually mean.
+  scenario: Above a tangle of nested ifs sits a ten-line comment explaining what the variables x2, tmp, and flag actually mean.
   long: These comments are covering up messy code; rename things and split it up so the code explains itself, and keep comments for the why.
   prompt: '"These comments are deodorant. Rename the variables and extract functions so most of them become unnecessary."'
   source: Martin Fowler, Refactoring (2nd ed.), the Comments smell
@@ -551,7 +551,7 @@ words:
 - id: cyclomatic-complexity
   term: cyclomatic complexity
   def: A count of the independent paths through a piece of code, roughly its number of decisions plus one.
-  scenario: A linter flags a function with a score of 27. It has 26 ifs, loops and boolean branches, and testing every path would take dozens of cases.
+  scenario: A linter flags a function with a score of 27. It has 26 ifs, loops, and boolean branches, and testing every path would take dozens of cases.
   long: This function has too many branches and paths through it; it's hard to test and reason about, so cut down the number of decisions in it.
   prompt: '"Bring every function in pricing under a cyclomatic complexity of 10 and show the before and after scores."'
   source: Thomas McCabe, A Complexity Measure (1976)
@@ -584,7 +584,7 @@ words:
 - id: repeated-switch
   term: repeated switch
   def: The same switch on the same type code copied across several functions, so a new case must be added to all of them.
-  scenario: area(), draw() and export() each switch on shape.kind. Someone adds triangle to two of them, and export() silently falls through to the default.
+  scenario: area(), draw(), and export() each switch on shape.kind. Someone adds triangle to two of them, and export() silently falls through to the default.
   long: We're switching on the same kind of thing in many places; give each kind its own class or table entry so a new kind is added in one place.
   prompt: '"There are three repeated switches on shape.kind. Replace them with polymorphism so a new shape is one new class."'
   related: [replace-conditional-with-polymorphism, shotgun-surgery, exhaustive-match]
@@ -690,7 +690,7 @@ words:
 - id: lava-flow
   term: lava flow
   def: Old, unexplained code that has hardened in place because nobody dares to remove it.
-  scenario: A module still holds a 2019 experiment, a half-finished v1 API and a "temporary" fix. Nobody knows if anything calls them, so every new feature is built around them.
+  scenario: A module still holds a 2019 experiment, a half-finished v1 API, and a "temporary" fix. Nobody knows if anything calls them, so every new feature is built around them.
   long: There's a pile of old code here that nobody understands or dares delete; find out what is really used and remove the rest.
   prompt: '"Audit the lava flow in legacy/: find which functions have no callers or traffic and propose what to delete."'
   contrast: "<b>vs dead code:</b> dead code is provably unused. Lava flow is code nobody can prove is unused, so it stays and gets built around."
@@ -744,7 +744,7 @@ words:
 - id: golden-hammer
   term: golden hammer
   def: Using one familiar tool or technique for every problem, whether it fits or not.
-  scenario: The team knows regular expressions well, so they parse HTML, validate dates and do arithmetic on version numbers with them.
+  scenario: The team knows regular expressions well, so they parse HTML, validate dates, and do arithmetic on version numbers with them.
   long: We're forcing our favourite tool onto problems it wasn't made for; pick the tool that fits this problem instead.
   prompt: '"Before reaching for the same queue again, compare it with two simpler options for this job. Avoid a golden hammer."'
   related: [anti-pattern, not-invented-here, cargo-cult-programming]
@@ -793,7 +793,7 @@ words:
   long: The inheritance tree is so deep that following one method means jumping up and down through many classes; flatten it.
   prompt: '"save() has a yo-yo problem across five levels. Flatten the hierarchy and use composition where it makes sense."'
   related: [composition-over-inheritance, refused-bequest, template-method]
-  source: Taenzer, Ganti and Podar, Problems in Object-Oriented Software Reuse (1989)
+  source: Taenzer, Ganti, and Podar, Problems in Object-Oriented Software Reuse (1989)
   alt: A reader's eye bounces up and down a stack of five classes
   art:
     kind: scene
@@ -840,13 +840,13 @@ words:
 - id: software-rot
   term: software rot
   def: Code that slowly stops working or gets harder to change even though nobody touched it, because everything around it moved on.
-  scenario: A tool that ran fine two years ago now fails to build. Its dependencies, the language version and an API it calls have all changed.
+  scenario: A tool that ran fine two years ago now fails to build. Its dependencies, the language version, and an API it calls have all changed.
   long: This code hasn't been changed in ages, and the world around it has, so it no longer builds or works the way it used to.
   prompt: '"This repo has software rot. Get it building on current versions and list each dependency that had to change."'
   contrast: "<b>vs technical debt:</b> rot needs no bad decision; neglect plus a changing environment is enough. Debt is a cost from shortcuts someone chose."
   related: [technical-debt, broken-windows, lava-flow]
   source: Also called bit rot or code rot
-  alt: The code stays the same while the language, dependencies and API change, and it stops working
+  alt: The code stays the same while the language, dependencies, and API change, and it stops working
   art:
     kind: timeline
     L: 6
@@ -861,7 +861,7 @@ words:
   def: The idea that visible small messes signal nobody cares, so more mess soon follows.
   scenario: One ignored lint warning becomes fifty. Once a file has a few hacks in it, the next person adds another without a second thought.
   long: Fix the small messes as soon as you see them, because once some are left lying around, people stop caring and it gets worse fast.
-  prompt: '"Fix the broken windows in this folder first: the failing lint rules, the commented-out code and the TODOs older than a year."'
+  prompt: '"Fix the broken windows in this folder first: the failing lint rules, the commented-out code, and the TODOs older than a year."'
   story:
     kind: fact
     text: 'The famous 1982 article says a car sat untouched in Palo Alto until psychologist Philip Zimbardo hit it with a sledgehammer, then passersby joined in. It left something out: he had moved the car to the Stanford campus, and his own students helped wreck it.'

@@ -41,7 +41,7 @@ words:
   contrast: "<b>vs flowchart:</b> a plain flowchart shows the steps, but not who does them."
   related: [flowchart, raci, value-stream-map, handoff-note]
   source: The name comes from Geary Rummler and Alan Brache, Improving Performance (1990)
-  alt: Three rows for customer, support and engineer, with a bug report crossing from row to row
+  alt: Three rows for customer, support, and engineer, with a bug report crossing from row to row
   art:
     kind: scene
     h: 200
@@ -73,12 +73,12 @@ words:
 - id: sequence-diagram
   term: sequence diagram
   def: A drawing of who sends what to whom and in which order, with one column per participant and time running down the page.
-  scenario: Three people disagree about whether the server checks the password before or after it loads the profile. You draw a column for the browser, the server and the database, add the messages from top to bottom, and the argument is over.
+  scenario: Three people disagree about whether the server checks the password before or after it loads the profile. You draw a column for the browser, the server, and the database, add the messages from top to bottom, and the argument is over.
   long: Draw each part of the system as a vertical line and show every message between them as an arrow, in the order they happen from top to bottom.
   prompt: '"Draw a sequence diagram of the login flow, including what happens when the token has expired."'
   related: [distributed-tracing, user-flow, design-doc, round-trip-time]
   source: Part of UML, the Unified Modeling Language
-  alt: Browser, server and database as three columns, with four messages between them from top to bottom
+  alt: Browser, server, and database as three columns, with four messages between them from top to bottom
   art:
     kind: scene
     h: 206
@@ -107,7 +107,7 @@ words:
   contrast: "<b>vs state machine:</b> the state machine is the model or the code. This is the drawing of it. <b>vs flowchart:</b> bubbles are situations, not steps."
   related: [state-machine, flowchart, make-illegal-states-unrepresentable, sequence-diagram]
   source: The version in UML (Unified Modeling Language) builds on David Harel's statecharts (1987)
-  alt: Stopped, playing and paused as bubbles, with arrows named after the buttons play, pause and stop
+  alt: Stopped, playing, and paused as bubbles, with arrows named after the buttons play, pause, and stop
   art:
     kind: scene
     h: 194
@@ -131,13 +131,13 @@ words:
 
 - id: data-flow-diagram
   term: data flow diagram
-  def: A drawing of where data comes from, what is done to it, where it is kept and where it goes. The arrows carry data, not the order of steps.
+  def: A drawing of where data comes from, what is done to it, where it is kept, and where it goes. The arrows carry data, not the order of steps.
   scenario: A security review asks where customer addresses end up. Reading the code takes days, but one picture shows them going to the order table and out to the courier.
-  long: Show where the data enters, which parts change it, where we store it and who gets it in the end, and write on each arrow what is being passed along.
+  long: Show where the data enters, which parts change it, where we store it, and who gets it in the end, and write on each arrow what is being passed along.
   prompt: '"Draw a data flow diagram for sign-up, label every arrow with the data it carries, and mark where personal data leaves our system."'
   contrast: "<b>vs flowchart:</b> a flowchart follows steps and decisions. This follows the data."
   related: [threat-model, data-lineage, data-inventory, flowchart]
-  source: Larry Constantine proposed it in the 1970s; Tom DeMarco, Edward Yourdon, Chris Gane and Trish Sarson made it popular
+  source: Larry Constantine proposed it in the 1970s; Tom DeMarco, Edward Yourdon, Chris Gane, and Trish Sarson made it popular
   alt: A customer sends an order to a process, which saves it in a store; a second process reads the address and passes it to the courier
   art:
     kind: scene
@@ -170,11 +170,11 @@ words:
   def: A drawing of the things a system stores, such as customers and orders, and how many of one can belong to the other.
   scenario: Before anyone writes the first table for a new shop, the team asks whether an order can exist without a customer and whether one order can hold several products. Ten minutes at the whiteboard settles both.
   long: Draw a box for each kind of thing we store, connect the ones that belong together, and mark on each line whether it is one or many.
-  prompt: '"Draw an entity relationship diagram of our database from the migrations, with primary keys, foreign keys and one-to-many marks."'
+  prompt: '"Draw an entity relationship diagram of our database from the migrations, with primary keys, foreign keys, and one-to-many marks."'
   contrast: "<b>vs class diagram:</b> a class diagram shows code, including methods. This shows stored data."
   related: [foreign-key, normalization, class-diagram, referential-integrity]
   source: Peter Chen introduced the entity-relationship model in 1976. The fork mark for "many" is called crow's foot notation.
-  alt: Customer, order and order item tables joined by lines, with a double bar at the "one" end and a crow's foot at the "many" end
+  alt: Customer, order, and order item tables joined by lines, with a double bar at the "one" end and a crow's foot at the "many" end
   art:
     kind: scene
     h: 204
@@ -205,7 +205,7 @@ words:
 
 - id: class-diagram
   term: class diagram
-  def: A drawing of the classes in a program, showing what data each one holds, what it can do and how they relate.
+  def: A drawing of the classes in a program, showing what data each one holds, what it can do, and how they relate.
   scenario: You join a project with forty kinds of messages. A colleague draws the main ones as boxes, and you see at once that they all build on one parent.
   long: Draw a box for each type in the code with its fields and methods, and lines that show which ones build on or use which others.
   prompt: '"Generate a class diagram of the notifications module. Leave out private methods, and show inheritance and references."'
@@ -276,14 +276,14 @@ words:
 
 - id: c4-model
   term: C4 model
-  def: 'A way to draw software at four zoom levels, from the whole system and its users down to the code. The four Cs are context, containers (here: apps and databases that run), components and code.'
-  scenario: Your architecture picture mixes customers, servers and class names, and nobody can follow it. You redraw it as a set, like zooming in on a map, and show the business only the first one.
+  def: 'A way to draw software at four zoom levels, from the whole system and its users down to the code. The four Cs are context, containers (here: apps and databases that run), components, and code.'
+  scenario: Your architecture picture mixes customers, servers, and class names, and nobody can follow it. You redraw it as a set, like zooming in on a map, and show the business only the first one.
   long: Don't put everything in one picture. Draw the system and its users first, then the apps and databases inside it, then the parts of one app, and go down to the code only if it helps.
   prompt: '"Document this repo with the C4 model. Do the context and container diagrams, and skip the code level."'
   contrast: "A <b>container</b> here is an app or a database that runs, which is broader than the packaged kind you deploy."
   related: [design-doc, diagrams-as-code, service-boundary, progressive-disclosure]
   source: Simon Brown. It grew out of his architecture workshops, and the name dates from about 2011.
-  alt: Four panels, each a closer look inside the blue box of the one before, named context, containers, components and code
+  alt: Four panels, each a closer look inside the blue box of the one before, named context, containers, components, and code
   art:
     kind: scene
     h: 196
@@ -363,7 +363,7 @@ words:
   contrast: "<b>vs decision tree:</b> a mind map collects ideas. A decision tree leads you to one choice."
   related: [decision-tree, brainwriting, chunking, information-architecture]
   source: Made popular by Tony Buzan from the 1970s on. Drawing ideas as branches is much older.
-  alt: Offline mode in the center, with branches for storage, conflicts, screens and testing, each with two smaller ideas
+  alt: Offline mode in the center, with branches for storage, conflicts, screens, and testing, each with two smaller ideas
   art:
     kind: scene
     h: 196
@@ -419,13 +419,13 @@ words:
 - id: fishbone-diagram
   term: fishbone diagram
   def: A drawing that sorts the possible causes of a problem into groups, drawn as ribs along a spine that ends at the problem.
-  scenario: Checkout has become slow, and everyone has a different theory. You put the problem on the right of the whiteboard and hang every theory under code, data, servers or people. Now you can check them one by one.
+  scenario: Checkout has become slow, and everyone has a different theory. You put the problem on the right of the whiteboard and hang every theory under code, data, servers, or people. Now you can check them one by one.
   long: Write the problem at one end, group everything that might cause it into a few kinds, and collect ideas for each kind before you pick one to look into.
-  prompt: '"Make a fishbone diagram for the slow checkout: group possible causes by code, data, servers and people, and say how to check each one."'
+  prompt: '"Make a fishbone diagram for the slow checkout: group possible causes by code, data, servers, and people, and say how to check each one."'
   contrast: "<b>vs five whys:</b> five whys digs down one chain of causes. This spreads out many possible ones."
   related: [five-whys, root-cause, blameless-postmortem, brainwriting]
   source: Also called an Ishikawa diagram or cause-and-effect diagram, after Kaoru Ishikawa, who made it popular in the 1960s
-  alt: A fish skeleton with "slow checkout" in the head and possible causes on the ribs, grouped under code, data, servers and people
+  alt: A fish skeleton with "slow checkout" in the head and possible causes on the ribs, grouped under code, data, servers, and people
   art:
     kind: scene
     h: 204
@@ -523,14 +523,14 @@ words:
 
 - id: gantt-chart
   term: Gantt chart
-  def: A plan drawn as bars on a calendar, one row per task, showing when each one starts, how long it takes and what overlaps.
+  def: A plan drawn as bars on a calendar, one row per task, showing when each one starts, how long it takes, and what overlaps.
   scenario: Marketing has to know when to book the launch event, and three teams depend on each other. You lay out the tasks against the weeks, and everyone sees that testing starts before the docs are done.
   long: Put the weeks along the top and the tasks down the side, and draw a bar from the start to the end of each task, so we can see what happens at the same time.
   prompt: '"Turn this project plan into a Gantt chart by week, show which task waits for which, and mark the launch date."'
   contrast: "<b>vs roadmap:</b> a roadmap shows goals and direction. This shows tasks with dates."
   related: [critical-path, product-roadmap, burndown-chart]
   source: Named after Henry Gantt, who used it around 1910 to 1915. Karol Adamiecki had made a similar chart in 1896, but published it only in Polish and Russian.
-  alt: Rows for design, build, docs, test and launch, with bars across eight weeks and a line at today
+  alt: Rows for design, build, docs, test, and launch, with bars across eight weeks and a line at today
   art:
     kind: scene
     h: 204
@@ -575,7 +575,7 @@ words:
   contrast: "<b>vs flowchart:</b> a flowchart shows steps and choices. This adds how long everything takes, waiting included."
   related: [lead-time-vs-cycle-time, theory-of-constraints, swimlane-diagram, bottleneck]
   source: Comes from lean manufacturing; made popular by Mike Rother and John Shook, Learning to See (1998)
-  alt: Write code, review and deploy with two waits between them; below, a line that is high while waiting and low while working
+  alt: Write code, review, and deploy with two waits between them; below, a line that is high while waiting and low while working
   art:
     kind: scene
     h: 208
@@ -615,7 +615,7 @@ words:
   contrast: "<b>vs conversion funnel:</b> a funnel follows one path and counts who is left. This shows every path the amount takes."
   related: [conversion-funnel, flame-graph, value-stream-map, data-flow-diagram]
   source: Named after Matthew Sankey, who drew the energy of a steam engine this way in 1898. Charles Minard used the idea earlier.
-  alt: A cloud bill of $100 splits into servers $50, storage $30 and network $20; servers split into $30 in use and $20 idle
+  alt: A cloud bill of $100 splits into servers $50, storage $30, and network $20; servers split into $30 in use and $20 idle
   art:
     kind: scene
     h: 206

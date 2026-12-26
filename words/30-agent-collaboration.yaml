@@ -3,7 +3,7 @@ words:
 
 - id: context-window
   term: context window
-  def: The maximum amount of text, in tokens, a model can take in at once, including the conversation, files and its own reply.
+  def: The maximum amount of text, in tokens, a model can take in at once, including the conversation, files, and its own reply.
   scenario: After pasting three big log files and two hours of chat, the agent starts forgetting the instructions you gave at the start.
   long: There's a hard cap on how much the model can see in one go; everything (instructions, files, history, answer) has to fit inside it.
   prompt: '"Don''t paste the whole log into context; grep for the error and include 50 lines around it."'
@@ -23,7 +23,7 @@ words:
 
 - id: context-rot
   term: context rot
-  def: The way a model's answers get worse as its context fills with long, stale or noisy material, even before it hits the limit.
+  def: The way a model's answers get worse as its context fills with long, stale, or noisy material, even before it hits the limit.
   scenario: Hours into a session the agent repeats a fix you already rejected and mixes up two files' names. A fresh session with a short brief gets it right at once.
   long: The longer and messier the conversation gets, the less reliably the model pays attention to what matters, so quality drifts down over time.
   prompt: '"This session has drifted; write a handoff note and we''ll start a fresh one."'
@@ -62,7 +62,7 @@ words:
 - id: system-prompt
   term: system prompt
   def: Standing instructions given to the model before the conversation, which shape every reply that follows.
-  scenario: Every answer from the support bot is polite, short and refuses to discuss pricing, because of a paragraph set once, above all the chat messages.
+  scenario: Every answer from the support bot is polite, short, and refuses to discuss pricing, because of a paragraph set once, above all the chat messages.
   long: The background instructions the model is set up with, separate from the user's messages, that apply for the whole conversation.
   prompt: '"Move the tone and safety rules into the system prompt instead of repeating them in every message."'
   related: [guardrails, context-engineering, few-shot-prompting]
@@ -101,7 +101,7 @@ words:
 - id: zero-shot-prompting
   term: zero-shot prompting
   def: Asking the model to do a task from instructions alone, with no examples.
-  scenario: You write "Classify this ticket as bug, billing or praise" and give it the ticket, nothing else. It usually works for simple, well-known tasks.
+  scenario: You write "Classify this ticket as bug, billing, or praise" and give it the ticket, nothing else. It usually works for simple, well-known tasks.
   long: Just describe the task and hand over the input, trusting the model to know how without showing it any samples.
   prompt: '"Try it zero-shot first; if the labels come back inconsistent, we''ll add examples."'
   contrast: "<b>Zero-shot</b> gives only instructions. <b>Few-shot</b> adds a few worked examples, which helps when the format or judgement is unusual."
@@ -111,7 +111,7 @@ words:
     h: 160
     L: 2.6
     els:
-      - {p: box, x: 20, y: 16, w: 300, h: 32, fill: white, stroke: ink, label: "Classify as bug, billing or praise.", size: 11}
+      - {p: box, x: 20, y: 16, w: 300, h: 32, fill: white, stroke: ink, label: "Classify as bug, billing, or praise.", size: 11}
       - {p: box, x: 20, y: 60, w: 150, h: 32, fill: muted, stroke: line, label: '"cannot log in"', size: 11}
       - {p: arrow, x: 180, y: 76, x2: 222, y2: 76, tone: ink}
       - {p: chip, x: 232, y: 62, w: 80, h: 28, fill: accent, stroke: accent, label: bug, size: 12, anim: {preset: pop}}
@@ -215,7 +215,7 @@ words:
 
 - id: agent-loop
   term: agent loop
-  def: The repeating cycle where a model decides on an action, takes it with a tool, looks at the result and decides again until the goal is met.
+  def: The repeating cycle where a model decides on an action, takes it with a tool, looks at the result, and decides again until the goal is met.
   scenario: The agent edits a file, runs the tests, sees one failure, reads the stack trace, edits again, reruns, and stops when everything is green.
   long: Instead of one answer, the model keeps going round (think, do something, check what happened) on its own until the job is done or it gets stuck.
   prompt: '"Run the agent loop with a cap of 20 steps and stop if the same test fails three times."'
@@ -242,7 +242,7 @@ words:
   scenario: Rather than reading forty files itself, the main agent sends a helper to find where sessions are created. The helper reports back two file paths.
   long: Hand a self-contained piece of work to a separate agent that starts clean, so the main conversation only gets the answer and not all the digging.
   prompt: '"Use a subagent to search the codebase for every caller of charge(); just report the list."'
-  contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out and combines the results."
+  contrast: "<b>vs agent orchestrator:</b> a subagent is the helper doing one side task. The orchestrator is the agent that splits the work up, hands it out, and combines the results."
   related: [agent-orchestrator, context-window, handoff-note, git-worktree]
   art:
     kind: flow
@@ -264,7 +264,7 @@ words:
 - id: agent-orchestrator
   term: agent orchestrator
   def: An agent (or program) that splits a big job into tasks, assigns them to worker agents, and checks and merges what comes back.
-  scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result and assembles one change.
+  scenario: For a 40-file migration, one agent writes the task list, starts five workers on separate folders, reviews each result, and assembles one change.
   long: One coordinator breaks up the work, hands pieces to several agents in parallel, and pulls their outputs back together into a whole.
   prompt: '"Act as the orchestrator: split the migration by package, run one worker per package, then verify and merge."'
   related: [subagent, plan-first, eval-set, git-worktree]
@@ -306,7 +306,7 @@ words:
 
 - id: guardrails
   term: guardrails
-  def: Automatic checks around a model's input and output that block or fix unsafe, off-topic or malformed results.
+  def: Automatic checks around a model's input and output that block or fix unsafe, off-topic, or malformed results.
   scenario: Before a reply reaches the customer, a filter catches that it contains another customer's email address and blocks it.
   long: Put rules and checks around the model so that, whatever it generates, certain bad things (leaks, unsafe actions, wrong formats) can't get through.
   prompt: '"Add guardrails: validate the output against the schema and redact anything that looks like a secret."'
@@ -328,7 +328,7 @@ words:
 
 - id: eval-set
   term: eval set
-  def: A fixed collection of test cases with expected results, used to measure how well a model, prompt or agent performs and whether a change helped.
+  def: A fixed collection of test cases with expected results, used to measure how well a model, prompt, or agent performs and whether a change helped.
   scenario: You tweak the prompt and it feels better. Running it against the 200 saved tickets shows accuracy actually dropped from 91% to 84%.
   long: A saved batch of example inputs with the right answers that we rerun every time we change the prompt or model, to get a score instead of a hunch.
   prompt: '"Before shipping the new prompt, run the eval set and show me the score against the old one."'
@@ -354,7 +354,7 @@ words:
 - id: llm-as-judge
   term: LLM-as-judge
   def: Using a language model with a scoring guide to grade another model's outputs, when exact-match checks can't capture quality. LLM is short for large language model.
-  scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity and next steps.
+  scenario: There's no single right summary of a bug report, so a second model scores each summary from 1 to 5 against a rubric of accuracy, brevity, and next steps.
   long: Have a model mark the answers against a written checklist, because a simple string comparison can't tell good free-text answers from bad ones.
   prompt: '"Add an LLM-as-judge step with a rubric, and spot-check 20 of its grades by hand."'
   source: Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023).
@@ -377,10 +377,10 @@ words:
 - id: context-engineering
   term: context engineering
   def: Deliberately choosing what goes into the model's context (task, relevant files, rules, examples) and what stays out.
-  scenario: Instead of dumping the whole repo in, you give the agent the task, the two relevant modules, the coding rules and one example PR, and it nails it.
+  scenario: Instead of dumping the whole repo in, you give the agent the task, the two relevant modules, the coding rules, and one example PR, and it nails it.
   long: Curate exactly what information the model sees, enough to do the job but nothing that distracts it, rather than just wording the request well.
   prompt: '"Load only the payment module and its tests into context; leave the rest of the repo out."'
-  contrast: "<b>vs prompt wording:</b> phrasing the request is one part. Context engineering is about everything the model sees: files, history, tools, examples and their order."
+  contrast: "<b>vs prompt wording:</b> phrasing the request is one part. Context engineering is about everything the model sees: files, history, tools, examples, and their order."
   related: [context-window, retrieval-augmented-generation, lost-in-the-middle]
   art:
     kind: scene
@@ -404,7 +404,7 @@ words:
   def: Replacing a long conversation history with a short summary of what matters, to free up the context window and keep working.
   scenario: 'Near the limit, the session condenses three hours of back-and-forth into a page: decisions made, files changed, what''s left. Work continues from that.'
   long: Squash the old chat into a short recap of the important decisions and state, and carry on from the recap instead of the full transcript.
-  prompt: '"Compact the conversation: keep decisions, open questions and file paths; drop the exploration."'
+  prompt: '"Compact the conversation: keep decisions, open questions, and file paths; drop the exploration."'
   related: [context-window, handoff-note, agent-memory]
   art:
     kind: scene
@@ -442,9 +442,9 @@ words:
 - id: handoff-note
   term: handoff note
   def: A short written summary of the state of the work (done, next, gotchas) so another agent or person can pick it up cold.
-  scenario: Before the session ends, the agent writes what it finished, which two tests still fail and that the staging config is out of date. The next session starts straight from there.
-  long: Write down where things stand, what's left and the traps you found, so whoever continues doesn't have to rediscover it all.
-  prompt: '"Write a handoff note: what''s done, what''s next, open questions and anything surprising."'
+  scenario: Before the session ends, the agent writes what it finished, which two tests still fail, and that the staging config is out of date. The next session starts straight from there.
+  long: Write down where things stand, what's left, and the traps you found, so whoever continues doesn't have to rediscover it all.
+  prompt: '"Write a handoff note: what''s done, what''s next, open questions, and anything surprising."'
   related: [compaction, subagent, agent-memory]
   art:
     kind: scene
@@ -528,7 +528,7 @@ words:
 
 - id: autonomy-level
   term: autonomy level
-  def: How much an agent may do without asking, from only suggesting changes to editing, running commands and shipping on its own.
+  def: How much an agent may do without asking, from only suggesting changes to editing, running commands, and shipping on its own.
   scenario: For a quick script you let the agent edit and run freely. In the payments service it may only propose diffs, and you apply them.
   long: 'Decide up front how far it can go on its own: just suggest, ask before each action, make edits freely, or do everything unattended.'
   prompt: '"Use the most restricted autonomy level here: suggest the diff, don''t apply it."'
@@ -666,7 +666,7 @@ words:
 - id: agent-skill
   term: agent skill
   def: A folder of instructions, and often scripts, for one kind of task, which an agent opens only when a task calls for it.
-  scenario: Your team writes release notes in a strict way. The steps, a template and a script sit in one folder, and the agent reads them only when someone asks for release notes.
+  scenario: Your team writes release notes in a strict way. The steps, a template, and a script sit in one folder, and the agent reads them only when someone asks for release notes.
   long: A packaged how-to for one job that sits on the shelf with a one-line description, so the agent can pick it up when it fits and ignore it otherwise.
   prompt: '"Turn this checklist into an agent skill, with a description that says exactly when to use it."'
   contrast: "<b>vs agent instructions file:</b> that file is read in every session. A skill is loaded only when the task matches."
@@ -693,7 +693,7 @@ words:
 - id: model-context-protocol
   term: Model Context Protocol (MCP)
   def: An open standard for connecting AI apps to outside tools and data, so one connector works in every app that supports it.
-  scenario: Your team writes one small server for the issue tracker. The chat app, the editor and the coding agent can all use it, with no custom code for each.
+  scenario: Your team writes one small server for the issue tracker. The chat app, the editor, and the coding agent can all use it, with no custom code for each.
   long: A common plug between AI programs and the systems they need, so you don't build a separate integration for every pair of app and tool.
   prompt: '"Expose our docs search as an MCP server with one read-only tool, so any agent can query it."'
   contrast: "<b>vs tool use:</b> tool use is the model asking for a function to run. MCP is a shared way for apps to find and call tools that someone else provides."
@@ -816,7 +816,7 @@ words:
   term: rubric
   def: A scoring guide that lists what you will judge and describes what each score looks like, so different graders give similar scores.
   scenario: Two reviewers rate the same agent answer 9 and 4 out of 10. After you write down three criteria with a description for each score, their ratings nearly match.
-  long: Spell out what you're grading and what poor, okay and good look like for each point, instead of asking for a gut-feel number.
+  long: Spell out what you're grading and what poor, okay, and good look like for each point, instead of asking for a gut-feel number.
   prompt: '"Grade each answer against this rubric, one criterion at a time, and quote the evidence for every score."'
   contrast: "<b>vs acceptance criteria:</b> those are pass or fail. A rubric can say how good something is."
   related: [llm-as-judge, eval-set, acceptance-criteria, structured-interview]

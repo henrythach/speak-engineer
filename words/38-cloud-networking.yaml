@@ -6,7 +6,7 @@ words:
   def: A range of IP addresses written as a start address and a slash number. The number says how much of the address is fixed, so a smaller number means a bigger range. CIDR is short for Classless Inter-Domain Routing.
   scenario: 'Someone asks how big the new network should be. "10.0.0.0/16" answers it in one go, start and size: about 65,000 addresses.'
   long: Reserve every address that begins with 10.0, which is about 65,000 of them, and keep the last two parts free for machines.
-  prompt: '"Plan CIDR blocks for dev, staging and production. Leave room to grow, and make sure none overlap with the office network."'
+  prompt: '"Plan CIDR blocks for dev, staging, and production. Leave room to grow, and make sure none overlap with the office network."'
   contrast: "<b>vs subnet:</b> CIDR is the way of writing a range. A subnet is a real slice of your network, and its size is written in CIDR."
   related: [subnet, virtual-private-cloud, ip-allowlist]
   source: RFC 1519 (1993), now RFC 4632
@@ -397,7 +397,7 @@ words:
   scenario: You want /api to go to one group of servers and /images to another. The current load balancer can't, because it never looks inside the request.
   long: We need one that opens the request and reads the path, not one that only sees which address and port it's going to.
   prompt: '"Do we need layer 7 here? We route by path and add headers. If layer 4 is enough, say so, since it''s simpler and faster."'
-  choose: '<b>Layer 7</b> to route by path, header or cookie. <b>Layer 4</b> when speed matters most, or the traffic isn''t HTTP.'
+  choose: '<b>Layer 7</b> to route by path, header, or cookie. <b>Layer 4</b> when speed matters most, or the traffic isn''t HTTP.'
   contrast: "<b>Layer 4:</b> reads the outside of the envelope, so it is fast and works for any protocol. <b>Layer 7:</b> opens the letter, so it can route by its content but has more work to do."
   related: [load-balancer, reverse-proxy, api-gateway, tls-termination]
   source: The layer numbers come from the OSI model
