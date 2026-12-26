@@ -200,7 +200,7 @@ def word_page(library, w, by_id, topic, in_order, i):
     return page
 
 
-MANY, FEW = 100, 40  # "What's new" folds more new words than this, and more changed texts or moved words than this
+MANY, FEW = 100, 20  # "What's new" folds more new words than this, and more changed texts or moved words than this
 
 
 def changes_page(log, by_id, files):
