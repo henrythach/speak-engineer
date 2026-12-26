@@ -453,7 +453,7 @@ words:
   term: stash
   def: Put unfinished, uncommitted changes aside temporarily, leaving a clean working copy, and bring them back later.
   scenario: You're halfway through an edit when an urgent fix comes in. You shelve the half-done edits, fix the bug, then pull the edits back out.
-  long: Save my uncommitted changes somewhere temporary so my files are clean, and let me restore them afterwards.
+  long: Save my uncommitted changes somewhere temporary so my files are clean, and let me restore them afterward.
   prompt: '"Stash my local changes, switch to main for the hotfix, then pop the stash back."'
   related: [git-reset, branch, commit]
   art:
@@ -773,7 +773,7 @@ words:
 - id: diff
   term: diff
   def: The line-by-line difference between two versions of the code, showing what was removed and what was added.
-  scenario: Instead of rereading the whole file, you look at just the two red lines that went and the three green lines that came in.
+  scenario: Instead of rereading the whole file, you look at just the two red lines that were removed and the three green lines that were added.
   long: Show me only what changed between the old version and the new one, line by line, not the whole file.
   prompt: '"Show me the diff before you commit, and keep unrelated formatting out of it."'
   related: [hunk, code-review, commit]
@@ -891,7 +891,7 @@ words:
 - id: merge-queue
   term: merge queue
   def: A waiting line for approved changes, where each one is tested together with everything ahead of it and only joins main if that combination passes.
-  scenario: Two pull requests are green on their own. One renames a function, the other adds a new call to the old name. Merged together, they would break main; tested in line, the second one is stopped.
+  scenario: Two pull requests are green on their own. One renames a function, the other adds a new call to the old name. Merged together, they would break main; tested in order, the second one is stopped.
   long: Don't merge straight to main. Line the approved changes up, test each on top of the latest main plus the ones in front, and drop whichever fails.
   prompt: '"Turn on a merge queue for main, so every PR is tested on top of the ones ahead of it before it lands."'
   related: [continuous-integration, pull-request, merge-conflict, trunk-based-development]

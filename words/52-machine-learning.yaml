@@ -263,7 +263,7 @@ words:
   term: reinforcement learning
   def: 'Training by trial and error: the program tries actions, gets a score for the result, and learns to do more of what scored well.'
   scenario: A robot has to cross a warehouse floor. No one gives it a route. It gets points for arriving and loses points for each step and each crash, and after 500 tries it goes straight there.
-  long: Don't show it the right moves. Let it try things, tell it how well each attempt went, and let it work out what pays off.
+  long: Don't show it the right moves. Let it try things, tell it how well each attempt went, and let it figure out what pays off.
   prompt: '"Before we use reinforcement learning here, write down the reward and list three ways to get a high score without doing the job."'
   contrast: <b>vs supervised learning:</b> there each example comes with the right answer. Here there is only a score, and it often comes late.
   related: [reward-hacking, supervised-vs-unsupervised-learning, fine-tuning, goodharts-law]
@@ -377,7 +377,7 @@ words:
 - id: gradient-descent
   term: gradient descent
   def: Training a model in many small steps, each time nudging its settings in the direction that lowers the error most.
-  scenario: 'The error starts at 9.0. Each round, training works out which way is downhill from where the model stands and takes a step that way: 6.1, 4.4, 3.5, until it stops getting lower.'
+  scenario: 'The error starts at 9.0. Each round, training figures out which way is downhill from where the model stands and takes a step that way: 6.1, 4.4, 3.5, until it stops getting lower.'
   long: Feel which way the ground slopes, take a step down, and repeat until you are at the bottom of a valley.
   prompt: '"The error jumps up and down instead of falling. Lower the learning rate, the size of each step, so gradient descent settles, and plot the loss again."'
   contrast: It finds a low point near where it started, which is not always the lowest one there is.
@@ -606,7 +606,7 @@ words:
   scenario: The model was trained once, months ago. Your bill still grows every day, because each question from each user runs the model again.
   long: The part where you actually use the finished model, sending something in and getting something out, without changing what it learned.
   prompt: '"Estimate our inference cost per user per month, assuming 30 requests a day."'
-  contrast: "<b>vs type inference:</b> a compiler working out types is a different thing with a similar name."
+  contrast: "<b>vs type inference:</b> a compiler figuring out types is a different thing with a similar name."
   related: [fine-tuning, token, latency, marginal-cost]
   art:
     kind: scene
@@ -767,12 +767,12 @@ words:
 - id: model-drift
   term: model drift
   def: When a model slowly gets worse in use because the world has moved away from the examples it learned from.
-  scenario: The spam filter was right 92% of the time in January and 71% in November. Nobody touched the model. Spammers moved on from cash prizes to fake parcel messages.
+  scenario: The spam filter was right 92% of the time in January and 71% in November. Nobody touched the model. Spammers moved on from cash prizes to fake package delivery messages.
   long: The model stayed the same while everything around it changed, so what it learned back then is less and less true.
   prompt: '"Add an alert for model drift: score a fresh sample of 200 labeled emails every week, and tell me when accuracy drops 5 points below launch."'
   contrast: <b>vs overfitting:</b> an overfitted model is bad on new data from day one. Drift starts well and gets worse with time.
   related: [overfitting, configuration-drift, stale-data, train-test-split]
-  alt: A line of right answers falls from 92% in January to 71% in November while the model stays the same. The spam changed from cash prizes to fake parcels.
+  alt: A line of right answers falls from 92% in January to 71% in November while the model stays the same. The spam changed from cash prizes to fake packages.
   art:
     kind: scene
     h: 212
@@ -799,7 +799,7 @@ words:
     - {p: box, x: 14, y: 170, w: 132, h: 30, fill: white, stroke: ink, label: “You won cash!”, size: 11}
     - {p: arrow, x: 154, y: 185, x2: 186, y2: 185, tone: red}
     - {p: text, x: 194, y: 164, label: spam people send now, tone: red, size: 10.5}
-    - {p: box, x: 194, y: 170, w: 132, h: 30, fill: white, stroke: red, label: “Your parcel is held”, size: 11}
+    - {p: box, x: 194, y: 170, w: 132, h: 30, fill: white, stroke: red, label: “Your package is held”, size: 11}
 
 - id: sycophancy
   term: sycophancy

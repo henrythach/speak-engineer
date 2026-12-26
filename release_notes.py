@@ -36,7 +36,8 @@ def featured(e):
     return sorted(rounds[:9], key=e["new"].index)
 
 
-def notes(e, todos):
+def notes(e, todos, brief=False):
+    """The text of the release. `brief` only names the words whose text changed; the "What's new" page shows how."""
     v, name = e["v"], f"v{e['version']}"
     link = lambda i: f"[{plain(v.words[i][1]['term'])}]({SITE_URL}words/{i}/)"
     links = lambda some: ", ".join(map(link, some))
@@ -59,7 +60,11 @@ def notes(e, todos):
             out += [image("Before and now: " + terms(e["show"])), "\n".join(f"- **{link(i)}:** {plain(t)}" for i, t in e["show"].items())]
         every = "\n".join(f"- **{plain(t)}** ({len(some)}): {links(some)}" for t, some in e["redrawn"])
         out.append(f"<details>\n<summary>All redrawn pictures, by topic</summary>\n\n{every}\n\n</details>")
-    if e["text"]:
+    if e["text"] and brief:
+        some = list(dict.fromkeys(i for i, *_ in e["text"]))
+        out += ["## Changed text", f"{len(some)} words read differently. [See each one before and after]({SITE_URL}changes/#{name.replace('.', '-')}).",
+                f"<details>\n<summary>All words with changed text</summary>\n\n{links(some)}\n\n</details>"]
+    elif e["text"]:
         out += ["## Changed text", "\n".join(f"- **{link(i)}**, {part.lower()}: <del>{prose(was)}</del> {prose(now)}" for i, part, was, now in e["text"])]
     other = [f"- **Renamed:** {plain(was)} is now {link(i)}" for i, was, _ in e["renamed"]] + [f"- **Moved:** {link(i)}, from {plain(a)} to {plain(b)}" for i, a, b in e["moved"]]
     other += [f"- **Retired:** {plain(was)}. Anki keeps its cards until you delete the note." for _, was in e["retired"]]
@@ -73,6 +78,8 @@ def notes(e, todos):
             "Anki replaces everything else on an updated note, so first copy out anything you typed in MyNotes and any tags you added.", *map(plain, todos),
             f"{len(v.words):,} words in {len({t for t, _ in v.words.values()})} topics. [See this update with moving pictures]({SITE_URL}changes/#{name.replace('.', '-')}){compare}"]
     text = "\n\n".join(out) + "\n"
+    if len(text) >= 125_000 and not brief:
+        return notes(e, todos, brief=True)
     assert len(text) < 125_000, f"GitHub takes at most 125,000 characters, and these notes have {len(text):,}"
     return text
 

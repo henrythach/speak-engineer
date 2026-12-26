@@ -566,8 +566,15 @@ CARD = """() => { const c = document.querySelector("#l-list .it[aria-current]"),
   const r = c.getBoundingClientRect(); return { off: Math.round((r.top + r.bottom) / 2 - (t + innerHeight) / 2), seen: r.top >= t - 1 && r.bottom <= innerHeight + 1, id: c.dataset.id }; }"""
 # Counts the different places the list is in on the way, because a jump has none. The page's clock moves 16 ms per frame meanwhile:
 # in real time, a busy computer draws so few frames that a slide looks like a jump.
+# The same for the mark in the side index, which travels to the topic of the word meanwhile (travel() in library.js).
 SLIDE = """() => { const seen = new Set([scrollY]), from = performance.now(); let n = 0; window.places = seen; performance.now = () => from + n * 16;
-  const f = () => { seen.add(scrollY); n++; if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
+  const side = document.querySelector("#l-index"), marked = () => side.querySelector(":scope > [aria-current]")?.dataset.k; window.was = marked(); window.marks = new Set();
+  const f = () => { seen.add(scrollY); n++; const lit = side.querySelector(".lit"); if (lit) window.marks.add(lit.style.clipPath); if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
+
+TRAVELLED = """() => { const side = document.querySelector("#l-index"), m = side.querySelectorAll("[aria-current]"), n = side.getBoundingClientRect(), r = m[0]?.getBoundingClientRect();
+  if (m.length !== 1 || side.querySelector(".lit")) return `${m.length} topics are marked at the side after the slide`;
+  if (r.top < n.top - 1 || r.bottom > n.bottom + 1) return "the marked topic at the side is out of sight";
+  return window.was && window.was !== m[0].dataset.k && window.marks.size < 4 ? "the mark at the side jumps instead of travelling" : ""; }"""
 
 
 def slides(page, what, act, home=None):
@@ -579,6 +586,8 @@ def slides(page, what, act, home=None):
     settle(page)
     if page.evaluate("window.places.size") < 4:
         yield f"{what}: the list jumps instead of sliding"
+    if page.evaluate(TRAVELLED):
+        yield f"{what}: {page.evaluate(TRAVELLED)}"
     card = page.evaluate(CARD)
     if home is not None:
         if abs(page.evaluate("scrollY") - home) > 1:

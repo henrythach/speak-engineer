@@ -111,9 +111,9 @@ words:
 - id: deadlock
   term: deadlock
   def: Two or more threads each hold something the other needs, so all of them wait forever.
-  scenario: Thread A holds the orders lock and wants the stock lock. Thread B holds the stock lock and wants the orders lock. Neither ever moves again.
+  scenario: Thread A holds the orders lock and wants the inventory lock. Thread B holds the inventory lock and wants the orders lock. Neither ever moves again.
   long: The program froze because each of these two things is waiting for the other to let go first, so nobody ever continues.
-  prompt: '"Fix the deadlock by always taking the orders lock before the stock lock."'
+  prompt: '"Fix the deadlock by always taking the orders lock before the inventory lock."'
   source: Coffman, Elphick, and Shoshani (1971) named the four conditions needed for deadlock.
   contrast: "<b>vs livelock:</b> in a deadlock everyone is stuck waiting and nothing runs. In a livelock everyone is busy reacting to each other, but still nothing gets done."
   related: [livelock, mutex, starvation]
@@ -173,7 +173,7 @@ words:
   term: priority inversion
   def: A high-priority task is stuck behind a low-priority one that holds a lock, while medium tasks keep running.
   scenario: The urgent task needs a lock held by a background task. The background task never gets CPU because medium tasks keep taking it, so the urgent task waits.
-  long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps pre-empting it.
+  long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps preempting it.
   prompt: '"Use priority inheritance on this lock to avoid priority inversion."'
   source: Lampson and Redell, "Experience with Processes and Monitors in Mesa" (1980).
   related: [starvation, mutex]
@@ -189,7 +189,7 @@ words:
   term: atomic operation
   def: An operation that happens all at once from every other thread's point of view; nobody can see it half done.
   scenario: '"count = count + 1" is really read, add, write, and another thread can sneak in between. An atomic increment does all three as one step.'
-  long: Make this update happen in one go, so no other thread can jump in between the read and the write.
+  long: Make this update happen all at once, so no other thread can jump in between the read and the write.
   prompt: '"Replace the counter with an atomic integer and use an atomic increment."'
   related: [compare-and-swap, race-condition, lock-free]
   art:
@@ -309,7 +309,7 @@ words:
   term: linearizability
   def: Every operation appears to take effect at one instant between its start and its end, in an order consistent with real time.
   scenario: A write finishes. Any read that starts after that, from any client, must return the new value; never the old one.
-  long: Once a write has completed, everyone who reads afterwards should see it, as if there were a single copy and each operation happened at one exact moment.
+  long: Once a write has completed, everyone who reads afterward should see it, as if there were a single copy and each operation happened at one exact moment.
   prompt: '"Does this key-value store give linearizable reads, or can a read after a write return stale data?"'
   source: Herlihy and Wing, "Linearizability" (1990).
   contrast: "<b>vs serializability:</b> linearizability is about single operations on one object and respects real time. Serializability is about whole transactions over many objects and only promises some serial order."
@@ -658,13 +658,13 @@ words:
     L: 6
     tracks:
       - {label: user, tone: accent, dots: [0.6, 2.4], labels: [{t: 0.6, text: search "ca"}, {t: 2.4, text: search "cat"}]}
-      - {label: old request, kind: cross, dots: [2.4], windows: [{from: 0.6, to: 2.4, tone: muted, label: cancelled}]}
+      - {label: old request, kind: cross, dots: [2.4], windows: [{from: 0.6, to: 2.4, tone: muted, label: canceled}]}
       - {label: new request, kind: check, tone: accent, dots: [4.6], windows: [{from: 2.4, to: 4.6, label: runs}]}
 
 - id: structured-concurrency
   term: structured concurrency
   def: Concurrent tasks are started inside a scope that waits for all of them and cancels the rest if one fails, so no task outlives its parent.
-  scenario: A page loads profile, posts, and ads in parallel. If posts fails, the other two are cancelled and the error comes back to one place; nothing keeps running in the background.
+  scenario: A page loads profile, posts, and ads in parallel. If posts fails, the other two are canceled and the error comes back to one place; nothing keeps running in the background.
   long: Start these tasks together under the parent so it waits for all of them, and if one fails, stop the others and report the error, without leaving stray tasks behind.
   prompt: '"Use a task group so the three fetches are structured: if one fails, cancel the others."'
   source: Martin Sústrik (2016) and Nathaniel J. Smith, "Notes on structured concurrency" (2018).
@@ -683,9 +683,9 @@ words:
       - {from: p, to: b, dots: 1}
       - {from: p, to: c, dots: 1}
     notes:
-      - {x: 57, y: 156, text: cancelled, anchor: middle}
+      - {x: 57, y: 156, text: canceled, anchor: middle}
       - {x: 170, y: 156, text: fails, tone: red, anchor: middle, weight: 700}
-      - {x: 283, y: 156, text: cancelled, anchor: middle}
+      - {x: 283, y: 156, text: canceled, anchor: middle}
       - {x: 170, y: 172, text: no task outlives its parent, tone: accent, anchor: middle, weight: 700}
 
 - id: optimistic-locking

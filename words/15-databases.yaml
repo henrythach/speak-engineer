@@ -27,7 +27,7 @@ words:
 - id: acid
   term: ACID
   def: The four promises of a database transaction - Atomicity, Consistency, Isolation, Durability.
-  scenario: You are choosing a datastore for payments and need to know that a half-finished transfer can never be saved and a confirmed one survives a power cut.
+  scenario: You are choosing a datastore for payments and need to know that a half-finished transfer can never be saved and a confirmed one survives a power outage.
   long: I need the database to apply each change completely or not at all, keep the rules valid, stop concurrent changes from tripping over each other, and never lose what it said was saved.
   prompt: '"We need ACID guarantees for the ledger, so keep it in the relational database, not the cache."'
   source: Coined by Theo Härder and Andreas Reuter (1983), building on Jim Gray's transaction work.
@@ -53,7 +53,7 @@ words:
 - id: rollback
   term: rollback
   def: Undoing every change a transaction made so far, as if it never started.
-  scenario: Halfway through creating an order, the stock check fails. The order row and its line items that were already inserted must disappear.
+  scenario: Halfway through creating an order, the inventory check fails. The order row and its line items that were already inserted must disappear.
   long: Something failed partway, so throw away everything this unit of work did and put the data back exactly how it was before.
   prompt: '"If the payment call fails, roll back the transaction so no order rows are left behind."'
   contrast: "<b>vs compensating action:</b> a rollback undoes uncommitted work inside the database. A compensating action is a new, forward step that reverses something already committed or done elsewhere."
@@ -63,7 +63,7 @@ words:
     L: 6
     tracks:
       - {label: writes, dots: [0.8, 1.8, 2.8], labels: [{t: 0.8, text: order}, {t: 1.8, text: item 1}, {t: 2.8, text: item 2}]}
-      - {label: stock check, kind: cross, dots: [3.7], labels: [{t: 3.7, text: fails}]}
+      - {label: inventory, kind: cross, dots: [3.7], labels: [{t: 3.7, text: fails}]}
       - {label: result, kind: check, tone: green, dots: [4.8], windows: [{from: 4.2, to: 5.6, tone: green}], labels: [{t: 4.9, text: back to before}]}
 
 - id: isolation-level
@@ -93,7 +93,7 @@ words:
   term: dirty read
   def: Reading another transaction's change before it commits, which may later be rolled back.
   scenario: One transaction sets a price to 0 by mistake and then rolls back. In that moment a checkout read the 0 and sold the item for free.
-  long: We read a value someone else was still in the middle of writing, and then they cancelled, so we acted on data that never officially existed.
+  long: We read a value someone else was still in the middle of writing, and then they canceled, so we acted on data that never officially existed.
   prompt: '"Make sure nothing runs at read uncommitted; the dashboard showed a dirty read of a rolled-back price."'
   related: [isolation-level, rollback, non-repeatable-read]
   art:
@@ -155,9 +155,9 @@ words:
 - id: write-skew
   term: write skew
   def: Two transactions each check a rule, then change different rows, and together they break the rule neither broke alone.
-  scenario: The rule is that at least one doctor stays on call. Two doctors on call both check, see two, and both sign off at the same time. Now nobody is on call.
+  scenario: The rule is that at least one doctor stays on call. Two doctors on call both check, see two, and both go off call at the same time. Now nobody is on call.
   long: Each one looked at the data, saw it was safe to make their change, and changed a different row, but the two changes together made the data invalid.
-  prompt: '"Signing off on call has a write skew; lock both shift rows with SELECT FOR UPDATE or use serializable."'
+  prompt: '"Going off call has a write skew; lock both shift rows with SELECT FOR UPDATE or use serializable."'
   contrast: "<b>vs lost update:</b> write skew touches different rows, so row locks on what you write don't catch it. A lost update overwrites the same row."
   related: [lost-update, serializability, check-then-act]
   source: Described in Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
@@ -206,7 +206,7 @@ words:
   term: row-level lock
   def: A lock on just the rows being changed, so other rows in the same table stay free for others.
   scenario: Updating one customer's balance shouldn't freeze the whole accounts table. Other customers' payments should go through while that one row is busy.
-  long: Lock only the specific record I'm changing, not the whole table, so work on other records can carry on.
+  long: Lock only the specific record I'm changing, not the whole table, so work on other records can keep going.
   prompt: '"Use SELECT ... FOR UPDATE to take a row-level lock on just this account."'
   contrast: "<b>vs table lock:</b> a table lock blocks everyone working on that table. A row-level lock only blocks people who want the same rows."
   related: [pessimistic-locking, lock-contention, deadlock]
@@ -514,7 +514,7 @@ words:
 - id: check-constraint
   term: check constraint
   def: A rule attached to a table that every row must satisfy, such as quantity greater than zero.
-  scenario: A bug in an import script wrote orders with negative quantities. Nothing stopped it, and the bad rows broke the stock report a week later.
+  scenario: A bug in an import script wrote orders with negative quantities. Nothing stopped it, and the bad rows broke the inventory report a week later.
   long: Put this rule in the database itself so any row that breaks it is rejected, no matter which code tries to write it.
   prompt: '"Add a check constraint so quantity &gt; 0 and end_date &gt;= start_date."'
   related: [unique-constraint, invariant, foreign-key]
@@ -716,7 +716,7 @@ words:
   term: one-to-many vs many-to-many
   def: In a one-to-many relationship each item on one side has many on the other, but each of those belongs to one; in many-to-many, both sides can have many of each other.
   scenario: Every order belongs to one customer, so the order can store the customer's id. A post can have many tags and a tag many posts, so neither can store a single id.
-  long: Work out whether each thing belongs to exactly one parent, or whether both sides can link to several of the other; in that second case we need a separate table for the links.
+  long: Figure out whether each thing belongs to exactly one parent, or whether both sides can link to several of the other; in that second case we need a separate table for the links.
   prompt: '"Users to teams is many-to-many now, not one-to-many: add a memberships table with user_id, team_id, and role."'
   related: [foreign-key, inner-join, normalization, relational-database]
   alt: On the left each order has one line to a customer. On the right posts and tags are connected with lines in both directions, each with several
@@ -812,7 +812,7 @@ words:
 - id: document-database
   term: document database
   def: A database that stores each thing as one document, similar to JSON, with everything that belongs to it nested inside.
-  scenario: The shop sells shoes with sizes, lamps with a wattage, and books with an author. Each product is saved whole, with only the details it has, and its page loads in one read.
+  scenario: The online store sells shoes with sizes, lamps with a wattage, and books with an author. Each product is saved whole, with only the details it has, and its page loads in one read.
   long: Save everything about one thing together in one piece, and let each piece have its own fields.
   prompt: '"Store products in a document database, each with its variants and photos inside, so the product page needs one read."'
   choose: <b>Relational database</b> when the data is full of links between things, or you will ask questions you can't predict yet. <b>Document database</b> when you mostly read and write one whole thing at a time, and its shape varies.
@@ -1014,18 +1014,18 @@ words:
 
 - id: data-warehouse
   term: data warehouse
-  def: A database that collects cleaned data from many systems, in one agreed structure, for reports and analysis.
-  scenario: The shop, the support desk, and the payment system each count customers their own way. Every night their data is cleaned and put into one set of agreed tables, and finance builds every report from those.
-  long: Bring the data from all our systems together in one place, cleaned and in agreed tables, so everyone reports the same numbers.
+  def: A database that collects cleaned data from many systems, in one shared structure, for reports and analysis.
+  scenario: The online store, the support desk, and the payment system each count customers their own way. Every night their data is cleaned and put into one set of shared tables, and finance builds every report from those.
+  long: Bring the data from all our systems together in one place, cleaned and in shared tables, so everyone reports the same numbers.
   prompt: '"Load the cleaned daily sales into the data warehouse, and build the finance dashboard on that, not on the live database."'
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
   related: [data-lake, etl, oltp-vs-olap, derived-data]
-  alt: Data from the shop, support, and payments is cleaned first and then goes onto neat shelves, where every shelf holds one kind of box.
+  alt: Data from the online store, support, and payments is cleaned first and then goes onto neat shelves, where every shelf holds one kind of box.
   art:
     kind: scene
     h: 190
     els:
-    - {p: box, x: 6, y: 34, w: 64, h: 28, label: shop, fill: white, stroke: ink, size: 10.5}
+    - {p: box, x: 6, y: 34, w: 64, h: 28, label: web store, fill: white, stroke: ink, size: 10.5}
     - {p: box, x: 6, y: 74, w: 64, h: 28, label: support, fill: white, stroke: ink, size: 10.5}
     - {p: box, x: 6, y: 114, w: 64, h: 28, label: payments, fill: white, stroke: ink, size: 10.5}
     - {p: arrow, x: 73, y: 48, x2: 92, y2: 48, tone: ink}
@@ -1056,7 +1056,7 @@ words:
   long: Keep everything exactly as it came in, all in one place, and make sense of it when someone needs it.
   prompt: '"Keep the raw click events in the data lake as they arrive, so we can go back to them when we have new questions."'
   choose: <b>Data warehouse</b> when you know the questions and people need numbers they can trust. <b>Data lake</b> when you want to keep raw data of any kind now and decide later how to use it.
-  contrast: 'A lake nobody looks after turns into a data swamp: everything is in there and nobody can find or trust it.'
+  contrast: 'A lake nobody maintains turns into a data swamp: everything is in there and nobody can find or trust it.'
   related: [data-warehouse, etl, schema-evolution, derived-data]
   source: James Dixon coined "data lake" in 2010, according to Martin Fowler, "DataLake"
   alt: A lake with logs, photos, and clicks floating in it, just as they came in.
@@ -1213,10 +1213,10 @@ words:
 
 - id: entity-resolution
   term: entity resolution
-  def: Working out which records are about the same real person, company, or thing, even when they are written differently.
+  def: Figuring out which records are about the same real person, company, or thing, even when they are written differently.
   scenario: Sales has "Ana Silva", billing has "A. Silva" and support has "SILVA, ANA". Shared emails and phone numbers show they are one customer. A fourth "Ana Silva" has another email, another phone number, and another birth date, so that is someone else.
   long: Go through all the lists and decide which entries are really the same customer, using clues like email and phone, so we can treat them as one.
-  prompt: '"Before we merge the two customer tables, do entity resolution on email and phone. Link sure matches, and give me the doubtful ones to check by hand."'
+  prompt: '"Before we merge the two customer tables, do entity resolution on email and phone. Link the definite matches, and give me the uncertain ones to check by hand."'
   contrast: <b>vs removing duplicates by key:</b> that works when both rows share an exact ID. This is for when no shared ID exists. It is also called record linkage.
   related: [natural-key, edit-distance, false-positive-vs-false-negative, single-source-of-truth]
   source: 'A founding paper on the method: Fellegi and Sunter, "A Theory for Record Linkage" (1969)'

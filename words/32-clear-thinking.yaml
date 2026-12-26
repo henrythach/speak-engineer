@@ -3,7 +3,7 @@ words:
 
 - id: pre-mortem
   term: pre-mortem
-  def: An exercise done before starting, where you imagine the project has already failed and work out why.
+  def: An exercise done before starting, where you imagine the project has already failed and figure out why.
   scenario: 'The week before launch, the lead says, "It is six months from now and this was a disaster. Everyone write down what went wrong." The answers become the fix list.'
   long: Before we begin, pretend it already went badly, list the most likely reasons, and deal with those reasons now while it is still cheap.
   prompt: '"Run a pre-mortem on this migration plan: assume it failed, give me the five most likely causes, and add a guard for each."'
@@ -30,8 +30,8 @@ words:
   term: second-order effect
   def: The consequence of a consequence; what happens next, after people and systems react to your change.
   scenario: Support starts answering chat within a minute. Customers love it, so they stop reading the help pages, and chat volume triples.
-  long: Don't stop at what this change does directly; work out how everyone will react to it, and what that reaction then causes.
-  prompt: '"Before we add this limit, list the second-order effects: how will users change their behaviour, and what does that break?"'
+  long: Don't stop at what this change does directly; figure out how everyone will react to it, and what that reaction then causes.
+  prompt: '"Before we add this limit, list the second-order effects: how will users change their behavior, and what does that break?"'
   related: [perverse-incentive, feedback-loop, chestertons-fence]
   art:
     kind: flow
@@ -173,7 +173,7 @@ words:
       - {p: group, els: [{p: text, x: 264, y: 130, label: "why?", tone: accent, size: 10}, {p: box, x: 162, y: 146, w: 166, h: 28, fill: accent, stroke: accent, label: "nobody reviews forms", size: 10}], step: 5}
 
 - id: inversion
-  term: inversion (thinking backwards)
+  term: inversion (thinking backward)
   def: Solving a problem from the other end, by asking what would guarantee failure and then avoiding that.
   scenario: 'Instead of "how do we make sign-up great?", the team lists every way to make people quit it, and finds they are already doing three.'
   long: Turn the question around; ask how we would make this go as badly as possible, then make sure we do none of those things.
@@ -195,7 +195,7 @@ words:
 - id: expected-value
   term: expected value
   def: The average result you would get over many tries, found by weighing each outcome by how likely it is.
-  scenario: A bug hits one order in a thousand but costs 5,000 each time. Another hits one in ten and costs 20. The rare one is the more expensive.
+  scenario: A bug hits one order in a thousand but costs $5,000 each time. Another hits one in ten and costs $20. The rare one is the more expensive.
   long: Multiply how bad or good each result is by how often it happens, add those up, and compare the options by that total.
   prompt: '"Rank these bugs by expected value, probability times cost, not by how scary the worst case sounds."'
   related: [asymmetric-risk, rice-scoring, base-rate]
@@ -209,20 +209,20 @@ words:
       - {p: text, x: 284, y: 20, label: "per order", tone: accent, size: 10, anchor: middle}
       - {p: box, x: 40, y: 32, w: 80, h: 40, label: "1 in 10", size: 13}
       - {p: text, x: 134, y: 57, label: "×", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 148, y: 32, w: 64, h: 40, label: "20", size: 13}
+      - {p: box, x: 148, y: 32, w: 64, h: 40, label: "$20", size: 13}
       - {p: text, x: 228, y: 57, label: "=", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 244, y: 32, w: 80, h: 40, label: "2", size: 16}
+      - {p: box, x: 244, y: 32, w: 80, h: 40, label: "$2", size: 16}
       - {p: box, x: 40, y: 98, w: 80, h: 40, label: "1 in 1,000", size: 12}
       - {p: text, x: 134, y: 123, label: "×", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 148, y: 98, w: 64, h: 40, label: "5,000", size: 13}
+      - {p: box, x: 148, y: 98, w: 64, h: 40, label: "$5,000", size: 13}
       - {p: text, x: 228, y: 123, label: "=", tone: ink, size: 16, anchor: middle}
-      - {p: box, x: 244, y: 98, w: 80, h: 40, fill: accent, stroke: accent, label: "5", size: 16}
+      - {p: box, x: 244, y: 98, w: 80, h: 40, fill: accent, stroke: accent, label: "$5", size: 16}
       - {p: text, x: 284, y: 158, label: "costs more", tone: accent, size: 10, anchor: middle}
 
 - id: local-maximum
   term: local maximum
   def: A point where every small change makes things worse, even though a much better option exists further away.
-  scenario: Fifty button-colour tests later, the sign-up page can't be improved. A rival with a completely different flow converts twice as well.
+  scenario: Fifty button-color tests later, the sign-up page can't be improved. A rival with a completely different flow converts twice as well.
   long: We've polished this version as far as it goes, and only a big change of approach will get us somewhere better.
   prompt: '"I think we''re at a local maximum with this layout. Stop tweaking and propose three fundamentally different approaches."'
   related: [greedy-algorithm, satisficing, diminishing-returns]
@@ -382,7 +382,7 @@ words:
 - id: margin-of-safety
   term: margin of safety
   def: Extra room built in on purpose, so that being somewhat wrong doesn't cause a failure.
-  scenario: The lift is rated for ten people and the cable can hold a hundred. Someone's guess about weight can be badly off and nobody falls.
+  scenario: The elevator is rated for ten people and the cable can hold a hundred. Someone's guess about weight can be way off and nobody falls.
   long: Leave a big enough gap between what we expect and what would break us that a bad estimate doesn't hurt.
   prompt: '"Add a margin of safety: size the queue for three times the peak we expect, and tell me what happens at four."'
   related: [utilization-knee, error-budget, planning-fallacy]
@@ -492,8 +492,8 @@ words:
 - id: map-is-not-the-territory
   term: the map is not the territory
   def: A model, diagram, or dashboard is a simplified picture of reality, and it can be wrong or out of date.
-  scenario: The architecture diagram shows two services talking. In production there are five, and one of them was meant to be gone last year.
-  long: Remember that the document only describes the real thing, so go and check the real thing before you trust it.
+  scenario: The architecture diagram shows two services talking. In production there are five, and one of them was supposed to be gone last year.
+  long: Remember that the document only describes the real thing, so go check the real thing before you trust it.
   prompt: '"The map is not the territory: don''t trust the README. Check how the code actually behaves and list every mismatch."'
   related: [mental-model, proxy-metric, ground-truth]
   source: Alfred Korzybski (1931)
@@ -619,7 +619,7 @@ words:
 
 - id: heuristic
   term: heuristic
-  def: A quick rule of thumb that is usually right and much cheaper than working out the exact answer.
+  def: A quick rule of thumb that is usually right and much cheaper than finding the exact answer.
   scenario: Rather than parse every log line, the script flags any file that grew more than 10% overnight. It misses a few and catches nearly all.
   long: Use a simple shortcut that works most of the time, and accept that it will sometimes be wrong.
   prompt: '"An exact match isn''t needed. Use a simple heuristic for detecting duplicates, and tell me which cases it will miss."'
@@ -642,7 +642,7 @@ words:
 - id: known-unknowns
   term: known unknowns vs unknown unknowns
   def: Known unknowns are questions you know you haven't answered; unknown unknowns are problems you don't even know to ask about.
-  scenario: 'The plan lists "exact traffic: to be measured". It says nothing about the vendor closing in June, because no one thought to check.'
+  scenario: 'The plan lists "exact traffic: to be measured". It says nothing about the vendor going out of business in June, because no one thought to check.'
   long: Separate the gaps we can already list from the surprises we can't, and leave time for the second kind.
   prompt: '"List the known unknowns in this plan. Then do a short spike to turn up unknown unknowns before we commit to a date."'
   contrast: "<b>Known unknown:</b> a question on your list. <b>Unknown unknown:</b> a question missing from your list. Research answers the first; only trying things uncovers the second."
@@ -658,7 +658,7 @@ words:
       - {p: text, x: 26, y: 102, label: "deadline: ?", tone: accent, size: 12}
       - {p: text, x: 87, y: 160, label: "on the list", tone: accent, size: 10, anchor: middle}
       - {p: box, x: 182, y: 22, w: 146, h: 120, keep: true, fill: ink, stroke: "#a8a29e"}
-      - {p: group, els: [{p: box, x: 200, y: 62, w: 110, h: 36, fill: red, stroke: red, label: "vendor closes", size: 11}]}
+      - {p: group, els: [{p: box, x: 200, y: 62, w: 110, h: 36, fill: red, stroke: red, label: "vendor folds", size: 11}]}
       - {p: text, x: 255, y: 160, label: "nobody thought to ask", tone: red, size: 10, anchor: middle}
 
 - id: analysis-paralysis
@@ -727,7 +727,7 @@ words:
   def: A choice where getting more of one good thing means accepting less of another.
   scenario: Caching the prices makes the page three times faster, but customers may see a price that's up to a minute old.
   long: There's no option that's best at everything; say which quality we're giving up to get the other, and whether that's acceptable.
-  prompt: '"Optimise for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
+  prompt: '"Optimize for readability over speed here; this runs once a day. Call out any other trade-offs you make."'
   related: [constraint, time-space-tradeoff, stated-assumption]
   art:
     kind: scene

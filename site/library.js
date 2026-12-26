@@ -77,7 +77,7 @@
   /* The number beside a topic is all its words, also during a search: pressing a topic leaves the search and shows them all. */
   const index = () => {
     const keys = sort === "az" && [...new Set(words.map(letter))].sort((a, b) => a.localeCompare(b));
-    $("#l-index").className = keys ? "abc" : "";
+    land(); $("#l-index").className = keys ? "abc" : "";
     $("#l-index").innerHTML = keys ? keys.map(k => `<button type="button" data-k="${k}">${k}</button>`).join("")
       : topics.map(t => `<button type="button" data-k="${t.slug}"><span>${esc(t.name)}</span> <small>${inTopic(t.slug).length}<span class="sr"> words</span></small></button>`).join("");
     $("#l-jump").innerHTML = keys ? keys.map(k => `<option>${k}</option>`).join("")
@@ -86,24 +86,52 @@
   };
   /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
   const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
-  /* Marks the section you are in, in the side index and the phone menu. */
-  const spy = to => {
+  /* The section you are in, or will be in when the page has scrolled d further. */
+  const here = (d = 0) => $$("section", list).filter(s => s.getBoundingClientRect().top - d < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list);
+  /* Marks the section you are in, in the side index and the phone menu. With T, the mark travels there in that many milliseconds. */
+  const spy = (to, T) => {
     if (gliding && !to) return;
-    const at = to || (q ? null : $$("section", list).filter(s => s.getBoundingClientRect().top < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list));
+    const at = to || (q ? null : here()), was = $("#l-index > [aria-current]");
     if (at) $("#l-jump").value = at.dataset.k;
-    $$("#l-index button").forEach(b => {
+    $$("#l-index > button").forEach(b => {
       const on = !!at && b.dataset.k === at.dataset.k; if (on === b.hasAttribute("aria-current")) return;
       b.toggleAttribute("aria-current", on); if (!on) return;
       const r = b.getBoundingClientRect(), n = side.getBoundingClientRect();
-      if (r.top < n.top + 60 || r.bottom > n.bottom - 20) side.scrollTop += r.top - n.top - n.height / 2;
+      const by = r.top < n.top + 60 || r.bottom > n.bottom - 20 ? r.top - n.top - n.height / 2 : 0;
+      if (was && (T || trip)) travel(was, b, by, T); else side.scrollTop += by;
     });
+  };
+  /* The mark on its way to another topic. A second copy of the index, all of it marked, lies over the real one and shows only through a window
+     the size of one button. The window moves, so every name it passes stays readable. The index scrolls along at the same pace, which keeps the mark in sight.
+     A new destination on the way takes over from wherever the mark is; without a time of its own it uses what was left. */
+  let trip = null;
+  const land = () => { if (!trip) return; cancelAnimationFrame(trip.frame); trip.lit.remove(); side.classList.remove("moving"); trip = null; };
+  const travel = (a, b, by, T) => {
+    const edges = e => [e.offsetTop, e.offsetLeft + e.offsetWidth, e.offsetTop + e.offsetHeight, e.offsetLeft], start = performance.now();
+    if (!trip) {
+      const lit = document.createElement("div"); lit.className = `lit ${side.className}`; lit.inert = true; lit.innerHTML = side.innerHTML;
+      $$("button", lit).forEach(x => x.setAttribute("aria-current", ""));
+      side.append(lit); side.classList.add("moving"); trip = { lit, at: edges(a) };
+    }
+    cancelAnimationFrame(trip.frame);
+    const end = trip.end = T ? start + T : Math.max(trip.end, start + 120), from = trip.at, to = edges(b), top = side.scrollTop;
+    const goal = Math.max(0, Math.min(top + by, side.scrollHeight - side.clientHeight)), W = trip.lit.offsetWidth, H = trip.lit.offsetHeight;
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / (end - start)), k = t < .5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3;
+      side.scrollTop = top + (goal - top) * k; if (t === 1) return land();
+      const [y, r, u, x] = trip.at = from.map((v, i) => v + (to[i] - v) * k);
+      trip.lit.style.clipPath = `inset(${y}px ${W - r}px ${H - u}px ${x}px round 7px)`;
+      trip.frame = requestAnimationFrame(step);
+    };
+    step();
   };
   const clear = () => { if (!q) return; q = ""; box.value = ""; unask(); draw(); };
   /* A quick slide that takes the same short time however far away the target is: it skips to within a screen of it first.
-     gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way. */
+     gap() is how far there is left to scroll. It is asked again on every frame, in case the page changes height on the way.
+     along: the mark in the side index travels to its new topic in the same time. */
   let gliding = 0;
   const halt = () => { if (gliding) { cancelAnimationFrame(gliding); gliding = 0; spy(); } };
-  const slideTo = (gap, T = 240) => {
+  const slideTo = (gap, T = 240, along) => {
     cancelAnimationFrame(gliding); gliding = 0;
     if (calm.matches) return scrollBy(0, gap());
     const d = gap(), from = Math.sign(d) * Math.min(Math.abs(d), innerHeight * .7), start = performance.now();
@@ -114,6 +142,7 @@
       if (t < 1) gliding = requestAnimationFrame(step); else { gliding = 0; spy(); }
     };
     gliding = requestAnimationFrame(step);
+    if (along && !q) spy(here(gap()), T);
   };
   /* The part of a scroll that the page has room for, at the very top and the very bottom. */
   const room = d => Math.max(-scrollY, Math.min(d, document.documentElement.scrollHeight - innerHeight - scrollY));
@@ -232,7 +261,7 @@
     const off = () => { const r = i.getBoundingClientRect(); return r.top + r.height / 2 - under(); }, high = innerHeight - under();
     if (off() > 0 && off() < high) return;
     const gap = () => room(Math.max(off() - high / 2, i.closest("section").getBoundingClientRect().top - under()));
-    if (slide) slideTo(gap, 400); else scrollBy(0, gap());
+    if (slide) slideTo(gap, 400, true); else scrollBy(0, gap());
   };
   /* last: the word or topic in the address before this one, null while the page opens. home: the way back to where the list was before a word was opened. */
   let last = null, home = null;
@@ -253,7 +282,7 @@
     routed = location.href;
     document.title = w ? `${w.term} · Speak Engineer` : title;
     canon.href = canon.dataset.root + (w ? `${w.id}/` : location.search);  // what an iPhone's Share button sends
-    if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; clear(); draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400); return; }
+    if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; clear(); draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400, true); return; }
     current = w; mark();
     if (!wide.matches) { open(w); if (slid !== true && !(opening && w.id === given.id)) rise(dlg); return; }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
@@ -554,6 +583,7 @@
       if (shown[0]) go(url(shown[0].id));
     });
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
+    ["wheel", "touchstart", "pointerdown"].forEach(n => side.addEventListener(n, land, { passive: true }));  // touch the index and the mark is there at once
     /* With only words on screen, pointing at one plays its picture beside the list. */
     let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });

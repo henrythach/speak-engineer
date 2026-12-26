@@ -25,9 +25,9 @@ words:
 
 - id: fail-fast
   term: fail fast
-  def: Stop and report a problem the moment you detect it, instead of limping on or waiting.
+  def: Stop and report a problem the moment you detect it, instead of limping along or waiting.
   scenario: The service checks its config at startup, sees the database URL is missing, and exits with a clear error before taking any traffic.
-  long: As soon as something is clearly wrong, error out immediately with a clear message, rather than carrying on and failing later in a confusing way.
+  long: As soon as something is clearly wrong, error out immediately with a clear message, rather than continuing and failing later in a confusing way.
   prompt: '"Fail fast if API_KEY is missing: validate config at startup and exit with a clear message."'
   related: [timeout, circuit-breaker, crash-only-software]
   art:
@@ -379,7 +379,7 @@ words:
   def: One component failing pushes its load or errors onto others, which then fail too, one after another.
   scenario: The database slows down, the API's threads all get stuck waiting on it, then the web tier's calls to the API pile up, and the whole site goes down.
   long: A problem in one piece spreads to the things that depend on it, and then to the things that depend on those, until everything is down.
-  prompt: '"Find where a slow database could cause a cascading failure, and add timeouts and bulkheads to stop it spreading."'
+  prompt: '"Find where a slow database could cause a cascading failure, and add timeouts and bulkheads to stop it from spreading."'
   related: [bulkhead, circuit-breaker, blast-radius]
   art:
     kind: scene
@@ -588,7 +588,7 @@ words:
 
 - id: idempotency-key
   term: idempotency key
-  def: A unique id sent with a request so that if it's retried, the server recognises it and doesn't do the work twice.
+  def: A unique id sent with a request so that if it's retried, the server recognizes it and doesn't do the work twice.
   scenario: The pay button's request times out and the app retries. The server sees the same key and returns the first result instead of charging again.
   long: Attach a unique id to each operation so a repeat of the same request is detected and treated as the same, not a new one.
   prompt: '"Require an Idempotency-Key header on POST /payments and return the stored response on repeats."'
@@ -627,7 +627,7 @@ words:
 
 - id: chaos-engineering
   term: chaos engineering
-  def: Deliberately injecting failures into a system to check that it copes the way you expect.
+  def: Deliberately injecting failures into a system to check that it holds up the way you expect.
   scenario: In a controlled experiment, the team kills a random server every hour and watches whether users notice anything.
   long: Break things on purpose, in a controlled way, so we find the weak spots before a real outage does.
   prompt: '"Write a chaos experiment that kills one cache node and verifies the error rate stays under 0.1%."'
@@ -656,8 +656,8 @@ words:
 
 - id: game-day
   term: game day
-  def: A scheduled exercise where a team simulates an outage on purpose to practise their response.
-  scenario: Tuesday at 2 pm the team turns off the primary database in staging and practises the recovery steps while a facilitator times them.
+  def: A scheduled exercise where a team simulates an outage on purpose to practice their response.
+  scenario: Tuesday at 2 p.m. the team turns off the primary database in staging and practices the recovery steps while a facilitator times them.
   long: Pick a time, break something on purpose together, and rehearse how we detect it and recover, so the real thing isn't the first time.
   prompt: '"Draft a game day plan for losing the message broker: scenario, steps, roles, and success criteria."'
   contrast: "<b>vs chaos engineering:</b> chaos engineering is the ongoing practice (often automated). A game day is one planned, people-driven drill."
@@ -699,7 +699,7 @@ words:
 - id: crash-only-software
   term: crash-only software
   def: Software built so that crashing is the only way it stops and starting is always a recovery, with no separate clean-shutdown path.
-  scenario: The service never relies on a graceful shutdown. Kill it at any moment and on restart it replays its log and carries on safely.
+  scenario: The service never relies on a graceful shutdown. Kill it at any moment and on restart it replays its log and safely picks up where it left off.
   long: Design it so pulling the plug at any time is safe and startup always knows how to recover, instead of trusting a special shutdown routine.
   prompt: '"Make the worker crash-safe: write state atomically so killing it mid-job and restarting never corrupts data."'
   related: [let-it-crash, fail-fast]

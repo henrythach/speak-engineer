@@ -4,7 +4,7 @@ words:
 - id: vacuous-truth
   term: vacuous truth
   def: A statement like "every item is valid" counts as true when there are no items at all.
-  scenario: The CI check says "all tests passed" and shows a green tick. It ran zero tests, because the test folder was renamed.
+  scenario: The CI check says "all tests passed" and shows a green checkmark. It ran zero tests, because the test folder was renamed.
   long: It says everything passed, but that's only because there was nothing to check, so the "pass" tells us nothing.
   prompt: '"Fail the job if zero tests ran, so ‘all passed’ can''t be vacuously true."'
   contrast: "<b>vs tautology:</b> a vacuous truth is true because the set is empty. A tautology is true for every possible input, whatever the data."
@@ -143,7 +143,7 @@ words:
   term: De Morgan's laws
   def: "\"Not (A and B)\" equals \"not A or not B\", and \"not (A or B)\" equals \"not A and not B\"."
   scenario: '"!(isLoggedIn && isAdmin)" is hard to read. It becomes "!isLoggedIn || !isAdmin": block anyone who is either not logged in or not an admin.'
-  long: When you push the "not" inside the brackets, flip every "and" to "or" and every "or" to "and".
+  long: When you push the "not" inside the parentheses, flip every "and" to "or" and every "or" to "and".
   prompt: '"Apply De Morgan''s laws to simplify this negated condition so it reads without the outer not."'
   source: Augustus De Morgan (1847).
   related: [short-circuit-evaluation, inclusive-vs-exclusive-or]
@@ -293,7 +293,7 @@ words:
 
 - id: boundary-value
   term: boundary value
-  def: The exact value where behaviour changes, plus the values just below and above it; the most common place for bugs.
+  def: The exact value where behavior changes, plus the values just below and above it; the most common place for bugs.
   scenario: The rule is "18 and over". The test suite checks 30 and 5, but nobody checked 17, 18, and 19.
   long: Test right at the cutoff and one step on either side of it, because that's where a wrong comparison sign shows up.
   prompt: '"Add boundary-value tests at 17, 18, and 19 for the age check."'
@@ -374,7 +374,7 @@ words:
   long: That magic number isn't real data, it's a stand-in that means "not found"; every caller has to remember to check for it.
   prompt: '"Replace the -1 sentinel with an Option return type so callers must handle the not-found case."'
   related: [null-vs-empty, make-illegal-states-unrepresentable]
-  alt: A row of numbers ending with -1, labelled "means stop", with a warning that -1 could be real data
+  alt: A row of numbers ending with -1, labeled "means stop", with a warning that -1 could be real data
   art:
     kind: scene
     h: 150
@@ -446,9 +446,9 @@ words:
 - id: monotonic
   term: monotonic
   def: Only ever moves in one direction; a monotonic value never goes back down (or never back up).
-  scenario: The order ID counter jumps backwards after a server restart, and two orders get the same number.
+  scenario: The order ID counter jumps backward after a server restart, and two orders get the same number.
   long: This number should only ever go up (or stay the same), never down, even after restarts or clock changes.
-  prompt: '"Use a monotonic clock for measuring durations, not wall-clock time, which can jump backwards."'
+  prompt: '"Use a monotonic clock for measuring durations, not wall-clock time, which can jump backward."'
   related: [monotonic-reads, clock-skew, invariant]
   alt: Bars that only stay the same or rise
   art:
@@ -681,7 +681,7 @@ words:
   prompt: '"Rewrite the API spec using MUST, SHOULD, and MAY so every rule''s strength is clear."'
   source: RFC 2119 (Scott Bradner, 1997); RFC 8174 says the words count only when in capitals.
   related: [scope-ambiguity, inclusive-vs-exclusive-or]
-  alt: Three bars of decreasing strength labelled MUST, SHOULD, and MAY
+  alt: Three bars of decreasing strength labeled MUST, SHOULD, and MAY
   art:
     kind: scene
     h: 150
