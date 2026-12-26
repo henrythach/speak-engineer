@@ -414,6 +414,7 @@ def flow(r, cx):
             c = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
             s[first:] = [f'<g class="{c}">' + "".join(s[first:]) + "</g>"]
         nd = e.get("dots", 0)
+        dcol = tone(e.get("dot_tone") or (e.get("tone") if e.get("tone") in ("red", "green", "amber") else "accent"))  # a red, green or amber line has a dot of its own colour
         if id(e) in steps:
             stop = 0.5 if e.get("blocked") else 1.0
             home, there = "transform:translate(0,0)", f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px)"
@@ -423,11 +424,10 @@ def flow(r, cx):
                 go, end = (home, there) if k > 0 else (there, home)
                 fr += [(a + .05, go + ";opacity:0"), (a + 1, go + ";opacity:1"), (b - 2, end + ";opacity:1"), (b, end + ";opacity:0")]
             c = cx.anim(fr + [(100, home + ";opacity:0")], L)
-            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{tone(e.get("dot_tone", "accent"))}"/>')
+            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
         elif nd:
             dur = e.get("dur", L)
             stop = 0.5 if e.get("blocked") else 1.0
-            dcol = tone(e.get("dot_tone", "accent"))
             for k in range(nd):
                 c = cx.anim([(0, f"transform:translate(0,0);opacity:1"), (80, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:1"), (100, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:0")],
                             dur, "linear", extra=f";animation-delay:{k * dur / nd:.2f}s")
