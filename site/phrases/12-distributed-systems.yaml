@@ -1,0 +1,34 @@
+network-partition: servers cannot reach each other; cable cut between data centers; split into two groups | disconnected cable cut unreachable separated link
+cap-theorem: choose consistent or available; pick two of three; what to do when the network breaks | choose two three tradeoff available consistent brewer
+pacelc: trade-off also without a failure; fast or correct on a normal day; extension of a famous theorem | tradeoff latency consistency normal else extension
+strong-consistency: everyone sees the newest value right away; read always correct; no old data | latest immediately everyone same up-to-date strict
+eventual-consistency: will be right after a while; my friend sees it later; copies catch up | later delay catch up copies dns sync soon
+read-your-writes: I saved it but do not see it; my own change is missing after refresh; see what I just posted | saved missing refresh own comment posted disappeared
+monotonic-reads: message appears and then disappears; time goes backward after refresh; never see older data again | backward refresh older disappear again newer
+causal-consistency: answer shows up before the question; cause before effect; related changes in order | reply question order cause before comments
+consensus: servers agree on one answer; Raft and Paxos; majority decides together | agree raft paxos vote decision nodes together
+leader-election: who is in charge now; choose a new boss server; vote after the main one dies | vote boss primary choose raft new main
+quorum: more than half must agree; majority of the copies; two out of three | majority half vote enough three minimum
+split-brain: two servers both think they are the boss; two leaders; both accept writes | two leaders primary both conflict duplicate confused
+fencing-token: old leader still writes; number that goes up with every lock; refuse the outdated holder | lock number old expired zombie reject increasing
+leader-follower-replication: one server writes, the others copy; primary and replicas; master slave setup | primary copy master slave secondary replica read
+multi-leader-replication: write in any data center; several primaries; changes can conflict | multiple primary regions conflict offline masters
+replication-lag: copy is behind; replica shows old data; seconds behind the main database | behind delay copy late old slow
+sharding: split the database over many machines; customers A to M here; too big for one server | split divide partition machines big spread
+consistent-hashing: add a server without moving everything; ring of servers; keys stay mostly where they are | ring keys nodes cache move distribute add
+hot-partition: one machine gets all the traffic; celebrity account; uneven load | celebrity uneven overloaded popular shard busy one
+lamport-clock: counter instead of real time; number to order events; logical time | counter order logical time events number
+vector-clock: did these changes happen at the same time; one counter per server; detect conflicts | counter conflict per node order dynamo version
+clock-skew: computers disagree on the time; logs out of order; server clock is wrong | time wrong ntp seconds different drift logs
+two-phase-commit: ask everyone first, then commit; all databases or none; prepare and commit | prepare vote all coordinator wedding databases
+saga: long transaction in steps with an undo for each; book flight, hotel, car; cancel earlier steps | steps undo booking travel cancel microservices sequence
+outbox-pattern: saved in the database but the event was never sent; save the message in the same transaction; send it later from a table | event message table reliable kafka lost publish
+at-most-once-delivery: may get lost but never twice; send and forget; no second try | lost never twice forget once maybe
+at-least-once-delivery: may arrive twice; keep sending until confirmed; duplicates are possible | duplicates twice repeat ack guaranteed again
+exactly-once-processing: count it once even if it arrives twice; no double payment; no duplicates and nothing lost | once duplicate payment kafka perfect dedupe
+message-ordering: messages arrive in the wrong order; update before create; first in, first processed | order sequence wrong late queue before kafka
+fan-out: one event to many receivers; send it to all followers; one request becomes a hundred | many spread broadcast followers multiple distribute
+gossip-protocol: servers tell each other the news; spreads like a rumor; no central list | rumor spread neighbors peer epidemic news cluster
+heartbeat: I am still alive signal; regular ping; missed three in a row | alive ping regular pulse dead signal interval
+byzantine-fault: a server that lies; tells everyone something different; cannot trust all nodes | lie traitor generals malicious blockchain dishonest
+crdt: edit offline and merge without conflicts; Google Docs style editing; data that merges itself | merge offline collaborative conflict figma notes automatic

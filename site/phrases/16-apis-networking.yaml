@@ -1,0 +1,34 @@
+rest: API with URLs and verbs; get, post, put, delete; resources over HTTP | api http get post resources url endpoints
+safe-method: only reads and changes nothing; GET should not delete; harmless request | get read harmless changes nothing browser
+status-code-classes: my fault or the server's fault; 404 or 500; client error or server error | 404 500 error client blame http numbers
+content-negotiation: ask for JSON or XML; accept header; same address, different format | accept format json xml language header
+api-versioning: v1 and v2 in the URL; change it without breaking old apps; old and new side by side | v1 v2 old new url change clients
+breaking-change: update that breaks other people's code; removed a field; clients stop working | removed renamed broke upgrade incompatible major
+deprecation-and-sunset: old feature will be switched off; warn people before removing it; end date for an old version | old remove warning phase out retire end
+cursor-pagination: next page token; list changes while I page through it; bookmark instead of page number | next token bookmark pages list after position
+rate-limiting: too many requests; hundred calls per minute; block heavy users | too many limit calls minute quota block abuse
+retry-after-header: too many requests, wait 30 seconds; server tells you when to come back; slow down response | wait seconds later limit 429 come back
+webhook: call me when something happens; server sends a request to my URL; Stripe notifies us | notify callback url event push stripe github
+long-polling: keep the request open until there is news; poor man's push; wait for an answer | wait open hold ask update chat old
+server-sent-events: server keeps sending updates; one way stream to the browser; text appears bit by bit | stream push one-way live updates browser
+websocket: two way connection that stays open; live chat; multiplayer game | chat live realtime bidirectional open socket game
+rpc: call a function on another computer; feels like a local call; do something instead of a resource | function remote call server method another
+grpc: fast calls between services; Google's binary protocol; protobuf | protobuf google binary fast services http2
+over-fetching: get much more than I need; whole user for just the name; response too big | too much extra data waste fields mobile
+streaming-response: send the answer while it is still being made; words appear like ChatGPT; do not wait for the whole file | chunks chatgpt gradually partial live words
+round-trip-time: there and back; ping; how long to reach the server and return | ping back forth distance milliseconds network delay
+dns-lookup: turn a name into an IP address; phone book of the internet; domain does not resolve | phonebook domain name address ip resolve internet
+tcp-handshake: hello before sending data; three steps to connect; syn and ack | hello connect three syn ack greeting start
+keep-alive: do not reconnect every time; reuse the open connection; leave the line open | reuse open connection persistent reconnect idle
+head-of-line-blocking: first one is slow and all others wait; stuck behind a slow request; checkout line | queue stuck behind first checkout lane waiting
+cdn: copies of files close to the user; Cloudflare; images load fast everywhere | cloudflare near worldwide files static servers global
+edge-computing: run code close to the user; small servers around the world; not in one data center | near location close worldwide nearby fast function
+cache-control: header that says how long to keep it; browser keeps the old file; max age | header browser old keep refresh expire seconds
+etag: version label of a file; has it changed since last time; fingerprint in a header | version fingerprint changed header same file tag
+conditional-request: only send it if it changed; 304 not modified; save the download | 304 changed only modified since if save
+reverse-proxy: server in front of the servers; nginx; hides the backend | nginx front gateway forward hide middle
+load-balancer: spread visitors over servers; which server gets the request; traffic divider | spread distribute traffic servers share divide round
+api-gateway: one entrance for all services; checks login and limits first; front door of the backend | entrance front door single services routing kong
+openapi-spec: file that describes the API; Swagger; generate docs and clients | swagger documentation yaml describe generate endpoints
+schema-first: agree on the API before coding; write the contract first; frontend and backend start together | contract agree before design parallel api teams
+graphql: ask for exactly the fields you need; one endpoint; Facebook query language | facebook query fields one endpoint api choose

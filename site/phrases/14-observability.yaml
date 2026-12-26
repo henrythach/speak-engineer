@@ -1,0 +1,30 @@
+observability: understand what happens inside from the outside; ask new questions about production; see why it is slow | insight inside production debug understand telemetry datadog
+monitoring: watch if everything still works; dashboard with graphs; tells you when it is down | watch dashboard alerts graphs status uptime
+instrumentation: add measurements to the code; send metrics from the app; put sensors in | measure code add telemetry sensors sdk tracking
+three-pillars-of-observability: logs, metrics, and traces; three kinds of telemetry; what data to collect | logs metrics traces three telemetry types
+structured-logging: logs as JSON; search logs by field; not just a sentence | json fields search logs key value machine
+log-level: debug, info, warning, error; too much noise in the logs; only show errors | debug info warn error verbose severity noise
+correlation-id: follow one request through all logs; same id in every service; which log lines belong together | request trace follow id logs together link
+distributed-tracing: where did the request spend its time; follow it through ten services; Jaeger | jaeger follow path request services timeline slow
+span: one step in a trace; bar in the timeline; how long this piece took | step piece bar timeline duration operation
+trace-context-propagation: pass the trace id to the next service; trace stops halfway; header with the id | header pass forward broken id between services
+trace-sampling: keep only one percent; too many traces to store; save the slow ones | percentage keep some storage cost random fraction
+high-cardinality: too many different values; user id as a label; metrics bill explodes | many unique values labels expensive tags users
+counter-metric: number that only goes up; total requests so far; how many times it happened | increase total count up requests number odometer
+gauge-metric: value that goes up and down; current memory use; like a thermometer | thermometer current now level temperature speedometer
+histogram-metric: how values are spread over buckets; count of fast and slow requests; bars by size | buckets spread distribution bars ranges latency
+percentile: 95 percent of users are faster than this; average hides the slow ones; p99 | p95 p99 slowest percent average median rank
+tail-latency: the slowest one percent; few users wait very long; worst requests | slowest worst p99 rare outliers few unlucky
+sli: what we measure for reliability; percentage of good requests; the actual number | measure number actual percent reliability good
+slo: our own target for reliability; 99.9 percent this month; internal goal | target goal internal reliability nines uptime
+sla: promise to the customer; money back if we are down; uptime in the contract | contract promise customer refund penalty uptime legal
+error-budget: how much may go wrong this month; allowed downtime; stop releasing when it is used up | allowed downtime spend failures month left
+burn-rate-alert: using up the allowance too fast; alarm when it will not last the month; how quickly we fail | fast alarm consumption spend speed budget
+golden-signals: four things to always watch; latency, traffic, errors, saturation; Google SRE book | four google sre metrics watch basics
+red-method: rate, errors, duration; what to measure for each service; three numbers per endpoint | rate errors duration service requests metrics
+use-method: utilization, saturation, errors; check every resource; what to measure for a disk or CPU | utilization saturation errors cpu disk hardware
+alert-fatigue: too many alarms so nobody looks; ignore the notifications; cry wolf | ignore noise tired pager wolf notifications numb
+actionable-alert: only wake me if I can do something; alarm with clear next steps; no useless pages | pager wake useful steps runbook urgent
+synthetic-monitoring: robot visits the site every minute; fake user checks the login; scripted test in production | robot fake script bot simulated probe uptime
+real-user-monitoring: measure what visitors really experience; speed on their phones; data from real browsers | visitors actual browsers field data experience
+continuous-profiling: always see which function uses the CPU; profiler in production; find the expensive code | cpu always production profiler flame hot code
