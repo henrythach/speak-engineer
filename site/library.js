@@ -156,12 +156,13 @@
 
   /* ---------- one word: beside the list when there is room, over it when there isn't ---------- */
   /* make_site.py (entry, word_page) writes the same HTML for the page of one word. Change both together. */
-  const story = ([name, text, source, link]) => `<div class="story"><h3>${name}</h3><p>${text}</p><p class="src">Source: <a href="${link}">${source}</a></p></div>`;
+  const ICONS = __ICONS__, sec = label => `<h3 class="sec">${ICONS[label]}${label}</h3>`;  // make_site.py fills in lib/sections.py
+  const story = ([name, text, source, link]) => `<div class="story">${sec(name)}<p>${text}</p><p class="src">Source: <a href="${link}">${source}</a></p></div>`;
   const entry = w => `<article class="entry">
     <p class="in-topic"><a href="${BASE}#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>
     <h2 class="term">${esc(w.term)}</h2><p class="def">${w.def}</p>${art(w)}<p class="scen">${w.scen}</p>
-    <div class="say"><h3>Say it like</h3><p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>
-    <div><h3>The long way, without the word</h3><p>${w.long}</p></div>${w.choose ? `<div><h3>When to use which</h3><p>${w.choose}</p></div>` : ""}
+    <div class="say">${sec("Say it like")}<p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>
+    <div>${sec("The long way, without the word")}<p>${w.long}</p></div>${w.choose ? `<div>${sec("When to use which")}<p>${w.choose}</p></div>` : ""}
     ${w.rel.length ? `<div class="rel">${w.rel.map(([name, ids]) => `<h3>${name}</h3><p>${ids.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p>`).join("")}</div>` : ""}${w.story ? story(w.story) : ""}</article>`;
   const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };

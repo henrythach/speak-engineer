@@ -18,6 +18,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
 | `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
 | `lib/story.py` | The headings of the origin and "did you know" stories. |
+| `lib/sections.py` | The icon beside the label of each section ("Say it like", "The long way"), for the deck and the site. |
 | `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |

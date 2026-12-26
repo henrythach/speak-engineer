@@ -278,6 +278,9 @@ def story(page, size):
         yield "the story has no link to its source"
     if page.evaluate(f"{box}.matches('.story') && !!{box}.nextElementSibling"):
         yield "the story is not the last thing on the word"
+    bare = page.evaluate("[...document.querySelectorAll('#l-pane .entry h3, dialog[open] .entry h3')].filter(h => h.checkVisibility() && !h.closest('.rel') && !h.querySelector('svg')).map(h => h.textContent).join()")
+    if bare:
+        yield f"no icon beside: {bare}"
     page.evaluate(f"{box}.scrollIntoView({{ block: 'center' }})")
     settle(page)
 
