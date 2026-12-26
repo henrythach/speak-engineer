@@ -48,8 +48,8 @@ words:
 
 - id: constraint
   term: constraint
-  def: A fixed condition the solution must respect, such as a dependency you can't add, a limit you can't exceed or an interface you can't change.
-  scenario: The fix has to run on the old runtime, add no new libraries and keep the public function signature exactly the same.
+  def: A fixed condition the solution must respect, such as a dependency you can't add, a limit you can't exceed, or an interface you can't change.
+  scenario: The fix has to run on the old runtime, add no new libraries, and keep the public function signature exactly the same.
   long: These are the rules the answer has to live within; a solution that breaks any of them is wrong even if it works.
   prompt: '"Constraints: no new dependencies, keep the public API unchanged, and stay under 50 ms per call."'
   contrast: "<b>vs preference:</b> a <b>constraint</b> is non-negotiable; breaking it makes the solution wrong. A preference is a tie-breaker you can trade away."
@@ -91,8 +91,8 @@ words:
 - id: definition-of-done
   term: definition of done
   def: A team-wide checklist every piece of work must pass before it counts as done, regardless of what the work was.
-  scenario: Any change, big or small, is only done when it has tests, passes CI, is reviewed, has docs updated and is deployed behind its flag.
-  long: The standard bar every task has to clear, not just "the code works on my machine", such as tested, reviewed, documented and shipped.
+  scenario: Any change, big or small, is only done when it has tests, passes CI, is reviewed, has docs updated, and is deployed behind its flag.
+  long: The standard bar every task has to clear, not just "the code works on my machine", such as tested, reviewed, documented, and shipped.
   prompt: '"Definition of done: tests pass, lint is clean, the README is updated, and you''ve run it end to end once."'
   contrast: "<b>vs acceptance criteria:</b> acceptance criteria are specific to one task (what this feature must do). The <b>definition of done</b> applies to every task (the quality bar for all work)."
   source: Scrum Guide
@@ -118,7 +118,7 @@ words:
   term: minimal diff (smallest change)
   def: Making the fix with the fewest changed lines possible, touching nothing that isn't needed for the goal.
   scenario: A one-character typo in a condition causes a bug. The fix should be that one character, not the character plus a reformatted file and three renamed variables.
-  long: Change only what you must to fix this; no drive-by cleanup, reformatting or renaming, so the change is easy to review and safe to ship.
+  long: Change only what you must to fix this; no drive-by cleanup, reformatting, or renaming, so the change is easy to review and safe to ship.
   prompt: '"Fix the off-by-one with the minimal diff. Don''t reformat or rename anything else in the file."'
   contrast: "<b>vs boy scout rule:</b> the boy scout rule invites small cleanups as you pass. A <b>minimal diff</b> forbids them for this change, usually because it must be easy to review or backport."
   related: [small-prs, boy-scout-rule, blast-radius]
@@ -194,8 +194,8 @@ words:
 
 - id: walking-skeleton
   term: walking skeleton
-  def: The smallest version of the whole system that builds, deploys and runs end to end, before any real features exist.
-  scenario: On day one the new service has a hello-world endpoint, a CI pipeline, a deploy to staging and a health check. It does nothing useful, but everything is wired.
+  def: The smallest version of the whole system that builds, deploys, and runs end to end, before any real features exist.
+  scenario: On day one the new service has a hello-world endpoint, a CI pipeline, a deploy to staging, and a health check. It does nothing useful, but everything is wired.
   long: Set up the bare bones of the entire thing, from build to deploy to running in an environment, so every later feature just adds meat to working bones.
   prompt: '"Set up a walking skeleton first: repo, CI, deploy to staging, one health endpoint. No features yet."'
   contrast: "<b>vs tracer bullet:</b> a <b>walking skeleton</b> wires the whole delivery chain (build, deploy, run). A tracer bullet wires one feature through the code layers. They often start together."
@@ -300,7 +300,7 @@ words:
 - id: gold-plating
   term: gold plating
   def: Adding polish or features beyond what was asked for, because the builder thinks they'd be nice.
-  scenario: Asked to fix a date bug, the change also adds animations, a settings panel and a new theme option that no one requested.
+  scenario: Asked to fix a date bug, the change also adds animations, a settings panel, and a new theme option that no one requested.
   long: Doing more than the task needs (extra features, extra polish) on your own initiative, which adds review effort and risk for no agreed value.
   prompt: '"No gold plating: fix the date bug only. Suggest any extras in your summary instead of building them."'
   contrast: "<b>vs scope creep:</b> <b>gold plating</b> is self-inflicted extra work. Scope creep is extra work that gets requested after the start."
@@ -394,7 +394,7 @@ words:
   term: stub it out (placeholder)
   def: Write a placeholder for a part you're not building yet, with the real shape but fake or empty behaviour, so the rest can proceed.
   scenario: The payment provider isn't chosen yet, so the checkout calls a chargeCard function that just returns "success" and is clearly marked as a placeholder.
-  long: Put in a fake version that has the right name, inputs and outputs but doesn't really do the work yet, so everything around it can be built and tested.
+  long: Put in a fake version that has the right name, inputs, and outputs but doesn't really do the work yet, so everything around it can be built and tested.
   prompt: '"Stub out the email sender: same interface, log the message instead of sending, and mark it with a TODO."'
   contrast: "<b>vs stub (test double):</b> a test stub replaces something only inside tests. <b>Stubbing it out</b> means shipping a temporary placeholder in the real code until the real part exists."
   related: [stub, todo-marker, walking-skeleton]
@@ -433,7 +433,7 @@ words:
 
 - id: match-existing-conventions
   term: match existing conventions
-  def: Write new code in the same style, structure and patterns the codebase already uses, even where you'd personally choose differently.
+  def: Write new code in the same style, structure, and patterns the codebase already uses, even where you'd personally choose differently.
   scenario: The project handles errors with Result objects and names files in kebab-case. A new module that throws exceptions and uses camelCase files would stand out and confuse readers.
   long: Look at how this repo already does things (naming, error handling, folder layout, test style) and do it the same way, not your own way.
   prompt: '"Match existing conventions: follow how orders/ handles errors and tests. Don''t introduce new patterns."'
@@ -456,7 +456,7 @@ words:
 - id: reference-implementation
   term: reference implementation
   def: An existing piece of code you point to as the model to copy, so the new work follows its structure and choices.
-  scenario: '"Add a Shipments endpoint. Use the Invoices endpoint as the reference: same folder layout, validation, error format and tests."'
+  scenario: '"Add a Shipments endpoint. Use the Invoices endpoint as the reference: same folder layout, validation, error format, and tests."'
   long: Here's one we already did right; make the new one look and behave like it.
   prompt: '"Use src/invoices as the reference implementation for the new shipments module."'
   contrast: "<b>vs worked example:</b> a <b>reference implementation</b> is real code in the repo to imitate. A worked example is a sample input and output written into the request."
@@ -608,7 +608,7 @@ words:
   term: dry run
   def: Running an operation in a mode that shows what it would do, without actually changing anything.
   scenario: Before deleting 20,000 old accounts, the script prints the list it would delete and the total, and only runs for real after someone checks it.
-  long: Go through all the steps and report the effects, but don't write, delete or send anything yet.
+  long: Go through all the steps and report the effects, but don't write, delete, or send anything yet.
   prompt: '"Add a --dry-run flag and run that first; show me what would be deleted before doing it for real."'
   related: [ask-before, sanity-check, blast-radius]
   art:
@@ -656,12 +656,12 @@ words:
 - id: design-doc
   term: design doc
   def: A document that explains how you plan to build something, and why this way, written before most of the code.
-  scenario: "The new upload flow touches three teams. You spend a day writing down the goals, what you won't do, a sketch of the parts and the options you turned down. A reviewer finds the missing virus scan before anyone has coded it."
+  scenario: "The new upload flow touches three teams. You spend a day writing down the goals, what you won't do, a sketch of the parts, and the options you turned down. A reviewer finds the missing virus scan before anyone has coded it."
   long: Write out the plan and its trade-offs first, so people can agree or object before we build it.
   prompt: '"Write a design doc for the upload flow before you touch the code: goals, non-goals, how it works, alternatives, risks. Two pages at most."'
   contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a wide group about one. Many teams use the names for the same document."
   related: [request-for-comments, architecture-decision-record, non-goal, trade-off]
-  alt: A document with goals, non-goals, a sketch of three parts, other options and risks, and an arrow to code that is still only an outline.
+  alt: A document with goals, non-goals, a sketch of three parts, other options, and risks, with an arrow to code that is still only an outline.
   art:
     kind: scene
     h: 212
@@ -756,7 +756,7 @@ words:
   prompt: '"Build a proof of concept: use three sample receipts and skip the login. I only want to know if the model can read the totals."'
   contrast: "<b>vs pilot:</b> a pilot comes later and puts a working version in front of a few real users."
   related: [pilot, spike, throwaway-prototype, minimum-viable-product]
-  alt: A rough script reads the totals from three sample receipts, which answers the question whether it can work. Login, design and error handling are left out.
+  alt: A rough script reads the totals from three sample receipts, which answers the question whether it can work. Login, design, and error handling are left out.
   art:
     kind: scene
     h: 200

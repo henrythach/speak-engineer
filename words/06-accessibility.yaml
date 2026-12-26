@@ -3,9 +3,9 @@ words:
 
 - id: assistive-technology
   term: assistive technology
-  def: Tools people use to access computers in ways other than a standard screen, mouse and keyboard.
+  def: Tools people use to access computers in ways other than a standard screen, mouse, and keyboard.
   scenario: Your users include someone on a screen reader, someone using voice control, and someone with a switch device that only presses "next" and "select".
-  long: Software and hardware like screen readers, magnifiers, voice control or switches that help people with disabilities use apps; our UI has to work with them.
+  long: Software and hardware like screen readers, magnifiers, voice control, or switches that help people with disabilities use apps; our UI has to work with them.
   prompt: '"Test the checkout with assistive technology: VoiceOver and keyboard only."'
   related: [screen-reader, keyboard-navigation, accessibility-tree]
   art:
@@ -81,9 +81,9 @@ words:
 
 - id: accessible-name
   term: accessible name
-  def: The name assistive technology announces for a control, from its label, text content or aria-label.
+  def: The name assistive technology announces for a control, from its label, text content, or aria-label.
   scenario: An icon-only trash button is announced as just "button". Adding aria-label="Delete draft" makes it announce "Delete draft, button".
-  long: Every button, link and field needs a name that a screen reader can read, especially icon-only ones that have no visible text.
+  long: Every button, link, and field needs a name that a screen reader can read, especially icon-only ones that have no visible text.
   prompt: '"Give every icon button an accessible name."'
   related: [label-in-name, screen-reader, accessibility-tree]
   art:
@@ -151,7 +151,7 @@ words:
   term: ARIA roles and states
   def: Attributes that tell assistive tech what a custom widget is and its current state, like expanded or selected. ARIA is short for Accessible Rich Internet Applications.
   scenario: A custom accordion header has role="button" and aria-expanded="false", which flips to "true" when it opens. The screen reader says "collapsed" or "expanded".
-  long: When you build your own widget, add the attributes that announce what it is and whether it's open, checked or selected.
+  long: When you build your own widget, add the attributes that announce what it is and whether it's open, checked, or selected.
   prompt: '"Add aria-expanded to the accordion triggers and keep it in sync."'
   related: [first-rule-of-aria, accessibility-tree, semantic-html]
   art:
@@ -171,7 +171,7 @@ words:
 - id: first-rule-of-aria
   term: first rule of ARIA
   def: If a native HTML element already does the job, use it instead of adding ARIA to something else. ARIA is short for Accessible Rich Internet Applications.
-  scenario: Instead of a span with role="checkbox", tabindex and key handlers, just use input type="checkbox", which already works everywhere.
+  scenario: Instead of a span with role="checkbox", tabindex, and key handlers, just use input type="checkbox", which already works everywhere.
   long: Don't recreate built-in controls with ARIA; the native element is more reliable, and wrong ARIA is worse than none.
   prompt: '"Follow the first rule of ARIA: swap the custom checkbox for a native one."'
   source: W3C, Using ARIA
@@ -191,7 +191,7 @@ words:
 
 - id: landmark-regions
   term: landmark regions
-  def: Page areas marked as header, navigation, main, aside and footer, so assistive tech users can jump between them.
+  def: Page areas marked as header, navigation, main, aside, and footer, so assistive tech users can jump between them.
   scenario: A screen reader user opens the landmarks menu and jumps straight to "main", skipping 40 navigation links.
   long: Wrap the big parts of the page in the right elements (header, nav, main, footer) so people can skip straight to the part they want.
   prompt: '"Add landmark regions: one main, a nav, and a footer."'
@@ -229,7 +229,7 @@ words:
   term: keyboard navigation
   def: Being able to reach and use every feature with only the keyboard.
   scenario: A user without a mouse tabs through the form, uses arrow keys in the date picker, and presses Enter to submit.
-  long: Everything you can do with a mouse must also be possible with Tab, arrow keys, Enter, Space and Escape.
+  long: Everything you can do with a mouse must also be possible with Tab, arrow keys, Enter, Space, and Escape.
   prompt: '"Make the kanban board fully keyboard navigable, including moving cards."'
   related: [focus-order, focus-indicator, roving-tabindex]
   art:
@@ -361,7 +361,7 @@ words:
 - id: roving-tabindex
   term: roving tabindex
   def: In a group like a toolbar or tabs, only one item is in the Tab order; arrow keys move between items.
-  scenario: Tab moves into the toolbar once. Left and right arrows move between Bold, Italic and Underline. One more Tab leaves the toolbar.
+  scenario: Tab moves into the toolbar once. Left and right arrows move between Bold, Italic, and Underline. One more Tab leaves the toolbar.
   long: Treat a set of related buttons as one stop for Tab, and use arrow keys to move inside it, so users don't tab through every single button.
   prompt: '"Use roving tabindex for the tab list: arrows move, Tab leaves."'
   related: [keyboard-navigation, focus-order]
@@ -440,7 +440,7 @@ words:
   term: use of color (not color alone)
   def: Never use color as the only way to convey information.
   scenario: Errors were shown only by a red border. Colorblind users couldn't see which field was wrong. Adding an icon and message fixed it.
-  long: Back up color with text, icons or patterns, because some people can't tell colors apart.
+  long: Back up color with text, icons, or patterns, because some people can't tell colors apart.
   prompt: '"Don''t rely on color alone for status; add icons and labels."'
   source: WCAG 2.2, 1.4.1
   related: [contrast-ratio, error-identification]
@@ -543,8 +543,8 @@ words:
 
 - id: wcag
   term: WCAG
-  def: The Web Content Accessibility Guidelines, the standard checklist for accessible web content, graded A, AA and AAA.
-  scenario: The contract requires WCAG 2.2 AA, so the team checks contrast, keyboard access, labels and captions against it.
+  def: The Web Content Accessibility Guidelines, the standard checklist for accessible web content, graded A, AA, and AAA.
+  scenario: The contract requires WCAG 2.2 AA, so the team checks contrast, keyboard access, labels, and captions against it.
   long: The widely used set of accessibility rules; most organizations aim for level AA.
   prompt: '"Audit the signup flow against WCAG 2.2 AA."'
   source: W3C

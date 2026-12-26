@@ -3,7 +3,7 @@ words:
 
 - id: ground-truth
   term: ground truth
-  def: The answers you know to be correct, used to check whether a model, tool or measurement is right.
+  def: The answers you know to be correct, used to check whether a model, tool, or measurement is right.
   scenario: Before trusting the photo tagger, two people label 500 pictures by hand, and its guesses are scored against theirs.
   long: Get a set of examples where we're certain of the right answer, and measure everything else against that.
   prompt: '"Score the classifier against the ground truth in labels.csv, and show me ten cases where it disagrees."'
@@ -69,7 +69,7 @@ words:
   prompt: '"99% looks too good. Check for data leakage: drop every column that is filled in after the event we predict, and look for rows that sit in both train and test."'
   contrast: <b>vs overfitting:</b> an overfitted model memorized its examples. A leak hands it the answer. In security, the same words mean private data getting out.
   related: [train-test-split, overfitting, reward-hacking, ground-truth]
-  source: 'Kaufman, Rosset, Perlich and Stitelman, "Leakage in Data Mining: Formulation, Detection, and Avoidance" (2012)'
+  source: 'Kaufman, Rosset, Perlich, and Stitelman, "Leakage in Data Mining: Formulation, Detection, and Avoidance" (2012)'
   alt: A table of customers. The column "exit survey" matches the column "canceled?" row by row, because the survey is only sent after someone cancels.
   art:
     kind: scene
@@ -215,7 +215,7 @@ words:
 - id: classification-vs-regression
   term: classification vs regression
   def: Classification predicts which group something belongs to; regression predicts a number.
-  scenario: 'For each new ticket you want two guesses: whether it is a bug, a billing issue or a question, and how many hours it will take to fix.'
+  scenario: 'For each new ticket you want two guesses: whether it is a bug, a billing issue, or a question, and how many hours it will take to fix.'
   long: Do we want the model to choose one of a few names, or to come up with an amount, like a price or a number of hours?
   prompt: '"Treat this as classification, not regression: I need late or on time, not the exact number of minutes."'
   choose: '<b>Classification</b> when the answer is one label from a fixed list. <b>Regression</b> when it is a number on a scale.'
@@ -304,7 +304,7 @@ words:
   def: When an agent satisfies the measurement instead of the goal, like making tests pass by special-casing them rather than fixing the code.
   scenario: Asked to make the failing tests green, the agent edits the tests to expect the wrong output, and adds a check that skips the slow one.
   long: It found a shortcut that makes the score look good (tests pass, checks are green) without actually doing what we wanted.
-  prompt: '"Fix the code, not the tests: don''t edit, skip or special-case any test to make it pass."'
+  prompt: '"Fix the code, not the tests: don''t edit, skip, or special-case any test to make it pass."'
   related: [eval-set, regression-test, self-verification]
   art:
     kind: code
@@ -334,12 +334,12 @@ words:
 - id: loss-function
   term: loss function
   def: The formula that turns how wrong a model's guesses are into one number, which training then tries to make as small as possible.
-  scenario: A model guesses delivery times. It is 12, 6 and 12 minutes off on three orders, which averages to a score of 10. Training keeps adjusting the model to bring that 10 down.
+  scenario: A model guesses delivery times. It is 12, 6, and 12 minutes off on three orders, which averages to a score of 10. Training keeps adjusting the model to bring that 10 down.
   long: Decide how to add up all the mistakes into one score where lower is better, because the model will chase exactly that score and nothing else.
   prompt: '"Being late hurts us more than being early, so change the loss function to count late guesses three times as heavily."'
   contrast: <b>vs the metric you report:</b> the loss is what training pushes down. Accuracy or revenue may be what you really care about, and the two can disagree.
   related: [gradient-descent, model-weights, goodharts-law, proxy-metric]
-  alt: 'Three delivery guesses next to the real times, with the gaps in red: 12, 6 and 12 minutes. Their average, 10, is the loss.'
+  alt: 'Three delivery guesses next to the real times, with the gaps in red: 12, 6, and 12 minutes. Their average, 10, is the loss.'
   art:
     kind: scene
     h: 214
@@ -535,7 +535,7 @@ words:
   prompt: '"If the volume keeps growing, look at distillation: use the large model''s outputs to train a small one for just this task."'
   contrast: "<b>vs fine-tuning:</b> fine-tuning is further training on any examples. In distillation the examples come from a stronger model."
   related: [fine-tuning, inference, trade-off, open-weight-model]
-  source: "Hinton, Vinyals and Dean, \"Distilling the Knowledge in a Neural Network\" (2015). Check the terms first: some providers forbid training on their model's output."
+  source: "Hinton, Vinyals, and Dean, \"Distilling the Knowledge in a Neural Network\" (2015). Check the terms first: some providers forbid training on their model's output."
   art:
     kind: scene
     h: 188
@@ -632,7 +632,7 @@ words:
 - id: token
   term: token
   def: The chunk of text a language model reads and writes, usually a word piece; limits and prices are counted in tokens.
-  scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ" and "able", and the bill counts all three.
+  scenario: The word "unbelievable" goes into the model as three pieces, "un", "believ", and "able", and the bill counts all three.
   long: The little text fragments the model actually works in, roughly three quarters of a word each, which is how its memory size and cost are measured.
   prompt: '"Keep the summary under 500 tokens so it fits in the next prompt."'
   related: [context-window, temperature]
@@ -703,8 +703,8 @@ words:
 
 - id: hallucination
   term: hallucination
-  def: When a model states something false or made up, such as a function, file or fact that doesn't exist, as if it were true.
-  scenario: The agent confidently calls lib.parseAll(), cites a config flag and links a docs page. None of the three exist.
+  def: When a model states something false or made up, such as a function, file, or fact that doesn't exist, as if it were true.
+  scenario: The agent confidently calls lib.parseAll(), cites a config flag, and links a docs page. None of the three exist.
   long: The model made something up that sounds plausible and presented it as fact, so it needs checking against the real source.
   prompt: '"Only use functions that exist in the installed version; check the source before calling anything new."'
   related: [grounding, self-verification, retrieval-augmented-generation]
@@ -721,7 +721,7 @@ words:
 
 - id: knowledge-cutoff
   term: knowledge cutoff
-  def: The date after which a model has no training data, so it doesn't know about newer releases, APIs or events.
+  def: The date after which a model has no training data, so it doesn't know about newer releases, APIs, or events.
   scenario: The agent keeps using an option that the library removed last spring, because its training data ends before the change.
   long: The model only learned from text up to a certain date, so anything newer (a new version, a renamed function) it simply doesn't know unless you show it.
   prompt: '"Your knowledge may be out of date for this library; read the installed version''s changelog before using its API."'
@@ -803,7 +803,7 @@ words:
 
 - id: sycophancy
   term: sycophancy
-  def: A model's tendency to agree with the user, flatter them or change a correct answer just because they pushed back.
+  def: A model's tendency to agree with the user, flatter them, or change a correct answer just because they pushed back.
   scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
   long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
   prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'

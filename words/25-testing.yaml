@@ -4,9 +4,9 @@ words:
 - id: unit-test
   term: unit test
   def: A small, fast test that checks one piece of code (a function or class) on its own, with everything around it held still.
-  scenario: You check that parseDate("2024-02-30") throws, without starting a server, a database or a browser. It runs in two milliseconds.
-  long: A test that calls one function directly with some inputs and checks the result, without touching the network, disk or other parts of the system.
-  prompt: '"Add unit tests for formatPrice covering zero, negatives and rounding."'
+  scenario: You check that parseDate("2024-02-30") throws, without starting a server, a database, or a browser. It runs in two milliseconds.
+  long: A test that calls one function directly with some inputs and checks the result, without touching the network, disk, or other parts of the system.
+  prompt: '"Add unit tests for formatPrice covering zero, negatives, and rounding."'
   related: [integration-test, test-double, test-pyramid]
   art:
     kind: flow
@@ -50,7 +50,7 @@ words:
 - id: end-to-end-test
   term: end-to-end test
   def: A test that drives the whole running system the way a user would, from the interface down to the database and back.
-  scenario: A script opens a real browser, signs up, adds an item to the cart, pays with a test card and checks the confirmation page.
+  scenario: A script opens a real browser, signs up, adds an item to the cart, pays with a test card, and checks the confirmation page.
   long: A test that clicks through the real app like a person, with every layer running, to prove the full journey works.
   prompt: '"Add an end-to-end test for signup through first purchase."'
   contrast: "<b>vs integration test:</b> an integration test checks a few pieces together. An end-to-end test runs the entire stack through the user interface, so it is slower and more brittle."
@@ -74,7 +74,7 @@ words:
 
 - id: test-pyramid
   term: test pyramid
-  def: A guideline to write many fast unit tests, fewer integration tests and only a handful of slow end-to-end tests.
+  def: A guideline to write many fast unit tests, fewer integration tests, and only a handful of slow end-to-end tests.
   scenario: The suite has 400 browser tests and 20 unit tests. It takes 50 minutes and breaks weekly. The fix is to push most checks down to cheaper levels.
   long: Have lots of small fast tests at the bottom, a middle layer of tests that combine parts, and very few full-system tests on top, because they get slower and costlier as you go up.
   prompt: '"Rebalance the suite toward the test pyramid: move these UI checks into unit tests."'
@@ -256,7 +256,7 @@ words:
 - id: arrange-act-assert
   term: arrange-act-assert
   def: A layout for a test in three steps; set things up, do the one action being tested, then check the result.
-  scenario: A test is a tangle of setup, calls and checks mixed together, and nobody can tell which line is the thing under test.
+  scenario: A test is a tangle of setup, calls, and checks mixed together, and nobody can tell which line is the thing under test.
   long: Structure each test as first preparing the inputs, then calling the code once, then checking the outcome, with a blank line between the parts.
   prompt: '"Rewrite these tests in arrange-act-assert form, one act per test."'
   contrast: "<b>vs given-when-then:</b> the same three steps. Arrange-act-assert is the code-level name; given-when-then is the plain-language form used in specs and BDD."
@@ -359,7 +359,7 @@ words:
 
 - id: fuzzing
   term: fuzzing
-  def: Throwing huge numbers of random or malformed inputs at a program to find crashes, hangs and security holes.
+  def: Throwing huge numbers of random or malformed inputs at a program to find crashes, hangs, and security holes.
   scenario: An image parser handles every real photo fine. A tool feeding it millions of corrupted files finds one that makes it read past the end of a buffer.
   long: Automatically generate lots of garbage and half-valid inputs and run the code on them, watching for anything that crashes or hangs.
   prompt: '"Set up a fuzz target for the config parser and run it for an hour."'
@@ -426,10 +426,10 @@ words:
 
 - id: flaky-test
   term: flaky test
-  def: A test that sometimes passes and sometimes fails on the same code, usually because of timing, ordering or shared state.
+  def: A test that sometimes passes and sometimes fails on the same code, usually because of timing, ordering, or shared state.
   scenario: CI fails, someone hits re-run without changing anything, and it goes green. This happens to the same test twice a week.
   long: A test that gives different results on different runs with no code change, so people stop trusting red builds.
-  prompt: '"Find why test_upload is flaky. Look for sleeps, shared state and ordering, don''t just add retries."'
+  prompt: '"Find why test_upload is flaky. Look for sleeps, shared state, and ordering, don''t just add retries."'
   related: [test-isolation, hermetic-test, race-condition]
   art:
     kind: timeline
@@ -442,9 +442,9 @@ words:
 
 - id: test-isolation
   term: test isolation
-  def: Each test runs independently, sets up what it needs and leaves nothing behind, so order and other tests never change its result.
+  def: Each test runs independently, sets up what it needs, and leaves nothing behind, so order and other tests never change its result.
   scenario: test_delete passes alone but fails when run after test_create, because test_create left a row in the shared database.
-  long: Make sure tests don't share or leak state, so you can run any test alone, in any order or in parallel and get the same result.
+  long: Make sure tests don't share or leak state, so you can run any test alone, in any order, or in parallel and get the same result.
   prompt: '"Fix test isolation: each test gets its own temp directory and a rolled-back transaction."'
   contrast: "<b>vs hermetic test:</b> isolation is about tests not affecting each other. Hermetic is about a test not depending on anything outside itself, like the network."
   related: [hermetic-test, flaky-test, test-fixture]
@@ -481,7 +481,7 @@ words:
 
 - id: hermetic-test
   term: hermetic test
-  def: A test sealed off from the outside world; no real network, shared servers or machine-specific setup, so it gives the same result anywhere.
+  def: A test sealed off from the outside world; no real network, shared servers, or machine-specific setup, so it gives the same result anywhere.
   scenario: Tests pass on your laptop but fail in CI because they call a live weather API that is rate-limiting the build servers.
   long: A test that brings everything it needs with it (local fakes, pinned data, fixed clock) and never reaches out to the internet or shared services.
   prompt: '"Make these tests hermetic: block network access and replace the weather API with a local fake."'
@@ -530,9 +530,9 @@ words:
 - id: smoke-test
   term: smoke test
   def: A quick, shallow check that the most basic things work, run right after a build or deploy before deeper testing.
-  scenario: Right after deploying, a script checks that the home page loads, login works and the API answers. If any fails, the deploy is rolled back in a minute.
+  scenario: Right after deploying, a script checks that the home page loads, login works, and the API answers. If any fails, the deploy is rolled back in a minute.
   long: Run a handful of very fast checks just to see that the app starts and the main paths aren't totally broken, before bothering with the full suite.
-  prompt: '"Add a post-deploy smoke test that hits /health, logs in and loads the dashboard."'
+  prompt: '"Add a post-deploy smoke test that hits /health, logs in, and loads the dashboard."'
   contrast: "<b>vs sanity check:</b> a smoke test is broad and shallow (does the whole thing basically run?). A sanity check is narrow (does this one fix or value look reasonable?)."
   source: From hardware; power it on and see if smoke comes out.
   related: [acceptance-test, health-check, synthetic-monitoring]
@@ -600,8 +600,8 @@ words:
 
 - id: behavior-driven-development
   term: behavior-driven development
-  def: A way of working where developers, testers and business people describe features as concrete examples of behavior, which then become the tests.
-  scenario: Before building the refund feature, product, QA and engineering sit together and write examples like "Given a paid order, when the customer cancels within 24 hours, then they get a full refund."
+  def: A way of working where developers, testers, and business people describe features as concrete examples of behavior, which then become the tests.
+  scenario: Before building the refund feature, product, QA, and engineering sit together and write examples like "Given a paid order, when the customer cancels within 24 hours, then they get a full refund."
   long: Agree on how the feature should behave by writing plain-language examples with the business people, and turn those examples directly into automated tests.
   prompt: '"Write the refund rules as BDD scenarios first, then wire them to step definitions."'
   contrast: "<b>vs TDD:</b> TDD is a developer's loop of small failing tests. BDD starts from shared, business-readable examples of behavior and is as much about conversation as testing."
@@ -627,7 +627,7 @@ words:
 - id: given-when-then
   term: given-when-then
   def: A plain-language template for an example; Given a starting situation, When something happens, Then this should be the result.
-  scenario: A requirement says "refunds should work properly." Rewritten as a concrete example with a start state, an event and an expected outcome, nobody can misread it.
+  scenario: A requirement says "refunds should work properly." Rewritten as a concrete example with a start state, an event, and an expected outcome, nobody can misread it.
   long: Write each expected behavior as three sentences; the setup, the action, and the outcome, so everyone (and the test) agrees on exactly what should happen.
   prompt: '"Write the acceptance criteria as given-when-then scenarios."'
   contrast: "<b>vs arrange-act-assert:</b> the same three-part shape. Given-when-then is written in plain language for people; arrange-act-assert is how the test code is laid out."
@@ -648,7 +648,7 @@ words:
   term: test oracle
   def: Whatever tells a test what the correct answer is, so it can decide pass or fail.
   scenario: You can generate a million inputs for the new fast tax calculator, but how do you know each output is right? You compare against the old slow, trusted one.
-  long: The source of truth for the expected result, such as a hand-computed value, a reference implementation or a rule the output must obey.
+  long: The source of truth for the expected result, such as a hand-computed value, a reference implementation, or a rule the output must obey.
   prompt: '"Use the old implementation as the test oracle and compare outputs on 10k random orders."'
   related: [property-based-testing, snapshot-test, postcondition]
   art:
@@ -670,7 +670,7 @@ words:
 - id: equivalence-partitioning
   term: equivalence partitioning
   def: Splitting all possible inputs into groups the code should treat the same way, then testing one value from each group.
-  scenario: An age field accepts 0 to 120, with different rules under 18. Instead of testing every number, you test -5, 10, 40 and 200.
+  scenario: An age field accepts 0 to 120, with different rules under 18. Instead of testing every number, you test -5, 10, 40, and 200.
   long: Group the inputs by how the code should behave (invalid, child, adult, too big), pick one representative from each group, and add the edges between groups.
   prompt: '"Use equivalence partitioning on the age validator and add one test per class plus the boundaries."'
   related: [boundary-value, edge-case, property-based-testing]
@@ -778,7 +778,7 @@ words:
   scenario: Before any test runs, a tool flags that user.email can be null on line 42 and is passed straight to sendMail.
   long: Let a tool read the code and point out likely mistakes (type errors, nulls, unused variables, unsafe calls) without executing anything.
   prompt: '"Turn on strict null checks and fix everything the static analysis flags in src/mail."'
-  contrast: "<b>vs linting:</b> a linter is one kind of static analysis, mostly about style and common slip-ups. Static analysis also covers type checking, data-flow and security analysis."
+  contrast: "<b>vs linting:</b> a linter is one kind of static analysis, mostly about style and common slip-ups. Static analysis also covers type checking, data-flow, and security analysis."
   related: [formal-verification, testing-trophy]
   art:
     kind: code
@@ -795,7 +795,7 @@ words:
 - id: minimal-reproducible-example
   term: minimal reproducible example
   def: The smallest complete piece of code that still shows the bug, so anyone can run it and see the same thing.
-  scenario: A date picker crashes somewhere inside your app. You delete the login, the styling and the network calls until five lines are left that crash in the same way, and you attach those to the bug report.
+  scenario: A date picker crashes somewhere inside your app. You delete the login, the styling, and the network calls until five lines are left that crash in the same way, and you attach those to the bug report.
   long: Cut away everything that doesn't matter until you have a tiny program that someone else can run and that still fails in the same way.
   prompt: '"Before you fix it, write a minimal reproducible example: one file, no app code, that fails with the same error."'
   related: [root-cause, regression-test, xy-problem, rubber-duck-debugging]

@@ -27,7 +27,7 @@ words:
 
 - id: cap-theorem
   term: CAP theorem
-  def: During a network partition, a distributed system must choose between staying consistent and staying available. CAP is short for consistency, availability and partition tolerance.
+  def: During a network partition, a distributed system must choose between staying consistent and staying available. CAP is short for consistency, availability, and partition tolerance.
   scenario: The link between two data centers drops. One side gets a write. It can refuse the write until the link is back, or accept it and let the two sides disagree for a while.
   long: When the network splits, you can't both answer every request and guarantee everyone sees the same latest data; you have to pick which one to give up.
   prompt: '"For the cart service, under CAP we choose availability: accept writes during a partition and merge later."'
@@ -683,7 +683,7 @@ words:
 - id: fan-out
   term: fan-out
   def: One message or request being sent on to many receivers or downstream calls.
-  scenario: One "order placed" event goes to email, search indexing, the warehouse and analytics, each getting its own copy.
+  scenario: One "order placed" event goes to email, search indexing, the warehouse, and analytics, each getting its own copy.
   long: Take one incoming thing and send a copy to every interested consumer, instead of each consumer asking for it separately.
   prompt: '"Fan out the order event to the four consumers through the topic, not with direct calls."'
   contrast: "<b>vs fan-in:</b> fan-out spreads one input to many receivers. Fan-in collects many inputs into one place."
@@ -758,7 +758,7 @@ words:
 
 - id: byzantine-fault
   term: Byzantine fault
-  def: A failure where a node doesn't just crash but behaves arbitrarily, for example sending different, wrong or malicious answers to different peers.
+  def: A failure where a node doesn't just crash but behaves arbitrarily, for example sending different, wrong, or malicious answers to different peers.
   scenario: A buggy or compromised node tells half the cluster a transaction succeeded and the other half that it failed.
   long: A node that keeps running but lies or sends inconsistent data, which is much harder to handle than one that simply stops.
   prompt: '"We assume crash faults only, not Byzantine faults; write that in the threat model."'
@@ -769,7 +769,7 @@ words:
     source: 'Leslie Lamport, note on The Byzantine Generals Problem'
     url: https://www.microsoft.com/en-us/research/publication/byzantine-generals-problem/
   related: [consensus, quorum]
-  source: Lamport, Shostak and Pease, "The Byzantine Generals Problem" (1982).
+  source: Lamport, Shostak, and Pease, "The Byzantine Generals Problem" (1982).
   art:
     kind: flow
     h: 172
@@ -791,7 +791,7 @@ words:
   long: Use a data structure designed so that edits made separately on different copies can always be combined without conflicts and without a central server.
   prompt: '"Model the shared counter as a CRDT so offline edits merge without conflicts."'
   related: [eventual-consistency, multi-leader-replication, vector-clock]
-  source: Shapiro, Preguiça, Baquero and Zawirski (2011).
+  source: Shapiro, Preguiça, Baquero, and Zawirski (2011).
   art:
     kind: flow
     h: 170
