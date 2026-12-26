@@ -240,7 +240,7 @@ words:
           - {p: text, x: 170, y: 148, label: hidden inside, tone: ink, anchor: middle, size: 20}
 
 - id: interface-segregation
-  term: interface segregation
+  term: interface segregation principle (ISP)
   def: Split a big interface into small ones, so no client has to depend on methods it doesn't use.
   scenario: A simple printer class must implement scan(), fax(), and staple(), throwing "not supported" from each, because the one Machine interface demands all four.
   long: Break this huge interface into smaller ones by role, so each class only promises what it actually does and each caller only sees what it needs.
@@ -276,7 +276,7 @@ words:
           - {from: c2, to: s, dots: 1}
 
 - id: dependency-inversion
-  term: dependency inversion
+  term: dependency inversion principle (DIP)
   def: High-level code depends on an abstraction it owns, and low-level details implement that abstraction, instead of the high-level code depending on the details.
   scenario: The billing rules import the database driver directly, so you can't test billing without a database or move to another store without rewriting billing.
   long: Make the important business code define the interface it needs, and have the database code plug into that, so the business code never points at the database.
@@ -307,7 +307,7 @@ words:
   scenario: A function calls new Date() inside, so its tests fail at midnight. If the clock were handed in, the test could pass a fixed time.
   long: Don't build the database client inside this class; take it as a constructor argument so tests and other callers can hand in a different one.
   prompt: '"Inject the clock into ReminderService so tests can pass a fake one."'
-  contrast: "<b>vs dependency inversion:</b> injection is the mechanic (pass it in). Inversion is the design rule (depend on an abstraction you own). You can inject without inverting."
+  contrast: "<b>vs dependency inversion principle:</b> injection is the mechanic (pass it in). Inversion is the design rule (depend on an abstraction you own). You can inject without inverting."
   catch: "With a framework that does it for you, it can be a puzzle to find out where something comes from."
   aka: ["DI"]
   related: [dependency-inversion, pure-function, determinism]

@@ -15,7 +15,7 @@ let todo = null;
 const indexUntil = end => {
   while (todo.length && performance.now() < end) {
     const w = todo.pop(), v = w.v = {};
-    for (const [k, n] of [["term", 5], ["aka", 4], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
+    for (const [k, n] of [["term", 5], ["aka", 1], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
       for (const t of new Set(terms(plain([].concat(w[k] || "").join(" "))))) v[t] = (v[t] || 0) + n;
     for (const t in v) df[t] = (df[t] || 0) + 1;
   }
@@ -97,8 +97,8 @@ const bare = s => s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]/g, 
 let known = null;
 const learn = words => {
   known = new Map();
-  for (const w of words) for (const [k, n] of [["term", 0], ["def", .3], ["long", .3], ["scen", .3], ["say", .3]])
-    for (const t of plain(w[k] || "").toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
+  for (const w of words) for (const [k, n] of [["term", 0], ["aka", 0], ["def", .3], ["long", .3], ["scen", .3], ["say", .3]])
+    for (const t of plain([].concat(w[k] || "").join(" ")).toLowerCase().match(/[a-z]{3,}/g) || []) known.set(t, Math.min(n, known.get(t) ?? 1));
 };
 /* What you probably meant, or "" when what you typed can be found as it is. A word the library knows is never "corrected". */
 const guess = (words, q) => {

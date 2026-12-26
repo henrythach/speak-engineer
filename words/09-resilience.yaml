@@ -639,13 +639,13 @@ words:
       - {x: 172, y: 142, text: "same key, same result", anchor: middle, tone: ink, weight: 700}
 
 - id: compensating-action
-  term: compensating action
+  term: compensating transaction
   def: A step that undoes the effect of an earlier completed step when a later step in the same process fails.
   scenario: The trip booking reserved a flight and a hotel, then the car rental failed, so the system cancels the hotel and refunds the flight.
   long: Since we can't roll back things that already happened in other systems, run explicit undo steps for them when something later fails.
-  prompt: '"Add a compensating action for each step of the booking saga so a failure cancels what''s already done."'
+  prompt: '"Add a compensating transaction for each step of the booking saga so a failure cancels what''s already done."'
   catch: "Some things can't be undone, such as a sent email. You can only send a second one."
-  aka: ["compensating transaction"]
+  aka: ["compensating action"]
   related: [idempotency-key, retry]
   source: Garcia-Molina and Salem, Sagas (1987).
   art:

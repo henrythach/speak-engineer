@@ -170,8 +170,8 @@ def card_keys(page, size):
     page.locator("#l-q").focus()
     page.wait_for_function("heard")  # the search phrases, which can change the order of the results
     yield from keys(page, "index", [
-        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "composite-index"), ("ArrowDown", "covering-index"), ("ArrowUp", "composite-index"),
-        ("h", "partial-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "composite-index"), ("/", "search"),
+        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "covering-index"), ("ArrowDown", "composite-index"), ("ArrowUp", "covering-index"),
+        ("h", "partial-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "covering-index"), ("/", "search"),
         ("Enter", "database-index"), ("ArrowUp", "search"), ("ArrowDown", "database-index")])
     page.keyboard.press("Tab")
     page.wait_for_timeout(300)
