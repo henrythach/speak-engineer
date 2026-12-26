@@ -344,30 +344,30 @@ words:
 - id: cname
   term: CNAME
   def: A DNS entry that points one name at another name, so it always ends up at whatever address that other name has. Short for canonical name; DNS is the Domain Name System.
-  scenario: Another company hosts your help pages at docs.example. Your entry points at that company's name. When it moves to new servers with new addresses, your site keeps working and you change nothing.
+  scenario: Another company hosts your help pages at docs.shop.example. Your entry points at that company's name. When it moves to new servers with new addresses, your site keeps working and you change nothing.
   long: Point our name at their name instead of at a fixed number, so it still works when they change the number.
-  prompt: '"Point docs.example to our host''s name with a CNAME, so we don''t have to change anything when their address does."'
+  prompt: '"Point docs.shop.example to our host''s name with a CNAME, so we don''t have to change anything when their address does."'
   choose: <b>A record</b> when you have a fixed IP address, or for the bare domain, where a CNAME isn't allowed. <b>CNAME</b> when a provider gives you a name whose address may change.
   related: [a-record-vs-cname, apex-domain, dns-lookup, dns-propagation]
   source: RFC 1034 (1987)
-  alt: docs.example points to host.example, and host.example points to the address 192.0.2.10. The first step is yours, the second belongs to the hosting company.
+  alt: docs.shop.example points to host.example, and host.example points to the address 192.0.2.10. The first step is yours, the second belongs to the hosting company.
   art:
     kind: flow
     h: 150
     order: true
     nodes:
-    - {id: c, x: 8, y: 48, w: 94, h: 42, label: docs.example}
-    - {id: d, x: 128, y: 48, w: 92, h: 42, label: host.example, tone: accent, stroke: accent}
-    - {id: e, x: 246, y: 48, w: 86, h: 42, label: 192.0.2.10}
+    - {id: c, x: 6, y: 48, w: 118, h: 42, label: docs.shop.example}
+    - {id: d, x: 148, y: 48, w: 88, h: 42, label: host.example, tone: accent, stroke: accent}
+    - {id: e, x: 260, y: 48, w: 74, h: 42, label: 192.0.2.10}
     edges:
     - {from: c, to: d}
     - {from: d, to: e}
     notes:
-    - {x: 55, y: 36, text: your name, anchor: middle}
-    - {x: 174, y: 36, text: their name, anchor: middle}
-    - {x: 289, y: 36, text: their address, anchor: middle}
-    - {x: 114, y: 112, text: your entry, anchor: middle, tone: ink, weight: 700}
-    - {x: 234, y: 112, text: their entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 65, y: 36, text: your name, anchor: middle}
+    - {x: 192, y: 36, text: their name, anchor: middle}
+    - {x: 297, y: 36, text: their address, anchor: middle}
+    - {x: 136, y: 112, text: your entry, anchor: middle, tone: ink, weight: 700}
+    - {x: 248, y: 112, text: their entry, anchor: middle, tone: ink, weight: 700}
     - {x: 170, y: 138, text: 'they move servers: you change nothing', anchor: middle, tone: accent, weight: 700, size: 11.5}
 
 - id: dns-propagation
