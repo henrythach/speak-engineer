@@ -137,15 +137,16 @@ def entry(w, by_id, topic):
     """One word as HTML. library.js (entry) draws the same. Change both together."""
     rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
     more = f'<div><h3>When to use which</h3><p>{w["choose"]}</p></div>' if "choose" in w else ""
+    story = ""
     if "story" in w:
         name, text, source, url = w["story"]
-        more += f'<div class="story"><h3>{name}</h3><p>{text}</p><p class="src">Source: <a href="{url}">{source}</a></p></div>'
+        story = f'<div class="story"><h3>{name}</h3><p>{text}</p><p class="src">Source: <a href="{url}">{source}</a></p></div>'
     return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
             f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>'
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
             f'<div class="say"><h3>Say it like</h3><p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
             f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>{more}'
-            + (f'<div class="rel">{rel}</div>' if rel else "") + "</article>")
+            + (f'<div class="rel">{rel}</div>' if rel else "") + story + "</article>")
 
 
 # On a wide screen the word belongs in the panel beside the list. Runs before the first paint.

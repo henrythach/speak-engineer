@@ -276,6 +276,8 @@ def story(page, size):
         return
     if page.evaluate(f"{box}.matches('.story') && !{box}.querySelector('.src a[href^=https]')"):
         yield "the story has no link to its source"
+    if page.evaluate(f"{box}.matches('.story') && !!{box}.nextElementSibling"):
+        yield "the story is not the last thing on the word"
     page.evaluate(f"{box}.scrollIntoView({{ block: 'center' }})")
     settle(page)
 
