@@ -7,6 +7,7 @@ words:
   scenario: One script creates three servers, waits, then attaches them one by one. A teammate replaces it with a file that just says "three servers behind this load balancer", and the tool works out what to do.
   long: Do we list every step in order, or only describe the end result and let the tool find the steps?
   prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool work out what to create or change."'
+  choose: '<b>Declarative</b> when a good tool can work out the steps, such as SQL or a user interface. <b>Imperative</b> when the exact steps or their order matter.'
   related: [infrastructure-as-code, domain-specific-language, replace-loop-with-pipeline]
   alt: Two street maps. On one only the destination is given, and both routes there are drawn. On the other the exact turns are given.
   art:
@@ -82,7 +83,7 @@ words:
   scenario: A script written by someone new to the language works, but it counts through a list by index. A reviewer replaces four lines with the two-line loop everyone else there uses.
   long: Don't just make it work. Write it the way people who know this language well would write it.
   prompt: '"Port this module and make the result idiomatic. Don''t translate it line by line."'
-  related: [match-existing-conventions, linter-vs-formatter, principle-of-least-surprise]
+  related: [match-existing-conventions, linter, principle-of-least-surprise]
   alt: Two loops that print the same names. The left one counts by hand, the right one uses the language's own short loop.
   art:
     kind: scene
@@ -257,6 +258,7 @@ words:
   long: Do we stay in charge and call this when we need it, or does it stay in charge and call the pieces we write?
   prompt: '"I want a library, not a framework: something I can call from the existing server without giving up control of the main loop."'
   source: 'Martin Fowler, "InversionOfControl" (2005), citing Johnson and Foote (1988)'
+  choose: '<b>Library</b> when you need one job done and want to stay in charge of the structure. <b>Framework</b> when you want the structure decided for you, and can live with its rules.'
   related: [dependency-inversion, opinionated, template-method, vendor-lock-in]
   alt: Your code is the big box that calls small library parts. On the other side the framework is the big box that calls small pieces of your code.
   art:
@@ -279,36 +281,62 @@ words:
       - {p: text, x: 84, y: 168, label: you are in charge, size: 11, anchor: middle}
       - {p: text, x: 256, y: 168, label: it is in charge, size: 11, anchor: middle}
 
-- id: linter-vs-formatter
-  term: linter vs formatter
-  def: A linter points out likely mistakes and bad habits in code. A formatter only rewrites its layout, such as spacing and line breaks.
-  scenario: One tool warns that a variable is never used. Another tool says nothing about that, but fixes the spacing every time you save.
-  long: One tool warns about code that looks wrong. The other just makes all the code look the same.
-  prompt: '"Set up a linter and a formatter: the formatter fixes layout on save, the linter only reports real problems such as unused variables."'
-  related: [static-analysis, pre-commit-hook, nit, code-smell]
-  alt: On the left a warning under a variable that is never used. On the right the same code before and after its spacing was tidied.
+- id: linter
+  term: linter
+  def: A tool that reads code without running it and points out likely mistakes and bad habits.
+  scenario: Before you even run the program, your editor underlines two lines. One sets a variable that is never used, and the other compares two values with "=" where you meant "==".
+  long: Run the tool that reads through the code and warns about things that look wrong, before anyone runs it.
+  prompt: '"Run the linter and fix every warning. Don''t switch a rule off just to make the message go away."'
+  contrast: "<b>vs formatter:</b> a formatter changes only the layout and never tells you that something looks wrong. Many linters can also fix simple problems themselves."
+  related: [formatter, static-analysis, pre-commit-hook, code-smell]
+  source: 'Named after lint, a program by Stephen C. Johnson that checked C code (Bell Labs, 1978).'
+  alt: Three lines of code in an editor, two of them underlined. Below, one message says that tax is never used and another asks if two equals signs were meant.
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: window, x: 14, y: 10, w: 312, h: 100, label: "shop code"}
+      - {p: text, x: 34, y: 49, label: "1", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 49, label: "tax = 5", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 34, y: 74, label: "2", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 74, label: "total = price", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 34, y: 99, label: "3", tone: muted, size: 11, anchor: end}
+      - {p: text, x: 46, y: 99, label: "if (total = 100)", tone: ink, size: 13, anchor: start}
+      - {p: path, d: "M46 54.5 L49.5 51 L53 54.5 L56.5 51 L60 54.5 L63.5 51 L67 54.5", tone: amber}
+      - {p: path, d: "M62 104.5 L65.5 101 L69 104.5 L72.5 101 L76 104.5 L79.5 101 L83 104.5 L86.5 101 L90 104.5 L93.5 101 L97 104.5 L100.5 101 L104 104.5 L107.5 101 L111 104.5 L114.5 101 L118 104.5 L121.5 101 L125 104.5 L128.5 101 L132 104.5", tone: red}
+      - {p: box, x: 14, y: 120, w: 312, h: 30, fill: amber, stroke: amber}
+      - {p: text, x: 26, y: 139, label: "line 1", tone: ink, size: 11, anchor: start, weight: 700}
+      - {p: text, x: 70, y: 139, label: "“tax” is never used", tone: ink, size: 11.5, anchor: start}
+      - {p: box, x: 14, y: 158, w: 312, h: 30, fill: red, stroke: red}
+      - {p: text, x: 26, y: 177, label: "line 3", tone: ink, size: 11, anchor: start, weight: 700}
+      - {p: text, x: 70, y: 177, label: "did you mean “==” here?", tone: ink, size: 11.5, anchor: start}
+
+- id: formatter
+  term: formatter
+  def: A tool that rewrites the layout of code, such as spacing, indentation and line breaks, without changing what the code does.
+  scenario: You paste in a messy function and save the file. The spaces, line breaks and brackets jump into the team's usual style, and reviews are no longer about spacing.
+  long: Let a tool tidy the spacing and line breaks on every save, so all our code looks the same and nobody has to discuss it.
+  prompt: '"Run the formatter in its own commit, so the diff of the real change stays small."'
+  contrast: "<b>vs linter:</b> a linter points out likely mistakes. This only changes how the code looks."
+  related: [linter, pre-commit-hook, nit, atomic-commit]
+  alt: The same three lines of code twice. On the left they are cramped and crooked, on the right they are evenly spaced and indented.
   art:
     kind: scene
     h: 184
-    hide: [linter, formatter]
     els:
-      - {p: text, x: 85, y: 20, label: "linter: finds problems", tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 255, y: 20, label: "formatter: tidies layout", tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: line, x: 170, y: 10, x2: 170, y2: 174, tone: line, sw: 1.5}
-      - {p: box, x: 10, y: 32, w: 150, h: 66, stroke: muted}
-      - {p: text, x: 22, y: 56, label: "tax = 5", tone: ink, size: 12.5}
-      - {p: path, d: "M22 62 L25 59 L28 62 L31 59 L34 62 L37 59 L40 62", tone: red, sw: 1.8}
-      - {p: text, x: 22, y: 84, label: "sum = price", tone: ink, size: 12.5}
-      - {p: box, x: 10, y: 112, w: 150, h: 34, fill: red, stroke: red, label: "“tax” is never used", size: 11.5}
-      - {p: text, x: 85, y: 168, label: "you decide the fix", size: 10.5, anchor: middle}
-      - {p: box, x: 180, y: 32, w: 150, h: 44, stroke: muted}
-      - {p: text, x: 192, y: 50, label: "tax=5", tone: ink, size: 12.5}
-      - {p: text, x: 204, y: 67, label: "sum  =price", tone: ink, size: 12.5}
-      - {p: arrow, x: 255, y: 80, x2: 255, y2: 96, tone: accent}
-      - {p: box, x: 180, y: 102, w: 150, h: 44, fill: accent, stroke: accent}
-      - {p: text, x: 192, y: 120, label: "tax = 5", tone: ink, size: 12.5}
-      - {p: text, x: 192, y: 137, label: "sum = price", tone: ink, size: 12.5}
-      - {p: text, x: 255, y: 168, label: "same meaning, new spacing", size: 10.5, anchor: middle}
+      - {p: text, x: 83, y: 22, label: "you type", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 257, y: 22, label: "after you save", tone: accent, size: 11, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 134, h: 96, stroke: muted}
+      - {p: box, x: 184, y: 32, w: 146, h: 96, fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 80, x2: 178, y2: 80, tone: accent}
+      - {p: text, x: 22, y: 58, label: "if(total>100){", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 22, y: 84, label: "price=90", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 46, y: 110, label: "}", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 196, y: 58, label: "if (total > 100) {", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 214, y: 84, label: "price = 90", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 196, y: 110, label: "}", tone: ink, size: 13, anchor: start}
+      - {p: text, x: 170, y: 156, label: "the code does exactly the same,", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 171, label: "only the layout is tidier", tone: ink, size: 11, anchor: middle}
 
 - id: lexical-closure
   term: closure (code)
@@ -402,6 +430,7 @@ words:
   scenario: Someone passes a name where a number belongs. In one project the build refuses it at once. In the other, it fails on Friday night, when a customer first reaches that line.
   long: Should mix-ups like text where a number belongs be caught before we run it, or only when that line is reached?
   prompt: '"We are moving this script from dynamic to static typing. Add types to the public functions first and make the type check part of the build."'
+  choose: '<b>Static</b> for code that is large, long-lived or shared by many people. <b>Dynamic</b> for scripts and quick experiments.'
   contrast: "<b>vs strong and weak typing:</b> those are about how freely a language converts between types, not when it checks them."
   related: [type-inference, duck-typing, fail-fast, static-analysis]
   alt: The same mistake in two lanes. With static typing it is stopped at the check before running, with dynamic typing only when the line runs.
@@ -528,6 +557,7 @@ words:
   scenario: You copy an order to try out a change of address, and the original order changes too, because both point to the same address object.
   long: Did you copy only the outside, or also everything inside it, so that a change to one can never touch the other?
   prompt: '"Make a deep copy of the settings here. With a shallow copy, editing the draft also changes the saved version."'
+  choose: '<b>Shallow</b> when you change only the top level, because it is cheap. <b>Deep</b> when you will change things inside and the original must stay as it is.'
   related: [immutability, side-effect, prototype-pattern, global-mutable-state]
   alt: On the left two orders point to one shared address. On the right each order has its own address.
   art:
@@ -556,7 +586,7 @@ words:
   scenario: Your function adds up a cart, but the total stays 0. Inside the loop someone wrote a new variable that is also called total, and the additions go to that one.
   long: This inner variable has the same name as one outside, so the code here no longer touches the one you think it does.
   prompt: '"The loop is shadowing total. Rename the inner one and turn on the lint rule that catches this."'
-  related: [lexical-closure, intention-revealing-name, linter-vs-formatter]
+  related: [lexical-closure, intention-revealing-name, linter]
   alt: An outer total of 10 and an inner total of 3. A print inside the inner block finds the inner one, and the outer one is blocked.
   art:
     kind: scene
@@ -671,7 +701,7 @@ words:
   scenario: You need to rename the function "log" in 300 files. Find and replace would also hit "login" and a word in a comment. A tool that first parses each file knows which "log" is a function call.
   long: Parse the source into a nested structure of calls, names and operators, and make the change there instead of with text search.
   prompt: '"Write a codemod that edits the AST, not a regex, so comments and strings stay untouched."'
-  related: [codemod, static-analysis, domain-specific-language, linter-vs-formatter]
+  related: [codemod, static-analysis, domain-specific-language, linter]
   alt: The line price times 2 plus tax, drawn below as a tree with plus at the top
   art:
     kind: scene

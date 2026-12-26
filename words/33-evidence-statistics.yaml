@@ -309,6 +309,7 @@ words:
   scenario: Nine people in a room earn 40,000 and a tenth earns ten million. The average is over a million, and it describes nobody there.
   long: Give me the middle value rather than the average, because one giant number is pulling the average up.
   prompt: '"Report the median as well as the mean for response times. If they''re far apart, show me the distribution."'
+  choose: '<b>Median</b> for what is typical when a few values are huge, such as salaries or response times. <b>Mean</b> when the total matters, such as cost per order.'
   contrast: "<b>Mean:</b> total divided by count; every extreme value moves it. <b>Median:</b> the one in the middle; extremes barely touch it."
   related: [outlier, percentile, distribution]
   art:
@@ -557,30 +558,6 @@ words:
       - {i: 1, text: "a few big ones"}
       - {i: 12, text: "thousands of small ones"}
 
-- id: ground-truth
-  term: ground truth
-  def: The answers you know to be correct, used to check whether a model, tool or measurement is right.
-  scenario: Before trusting the photo tagger, two people label 500 pictures by hand, and its guesses are scored against theirs.
-  long: Get a set of examples where we're certain of the right answer, and measure everything else against that.
-  prompt: '"Score the classifier against the ground truth in labels.csv, and show me ten cases where it disagrees."'
-  related: [eval-set, precision-vs-recall, test-oracle]
-  art:
-    kind: scene
-    h: 170
-    L: 5
-    els:
-      - {p: text, x: 86, y: 22, label: "checked by people", tone: accent, size: 10, anchor: middle}
-      - {p: text, x: 226, y: 22, label: "tool's guess", tone: muted, size: 10, anchor: middle}
-      - {p: box, x: 26, y: 32, w: 120, h: 34, fill: accent, stroke: accent, label: "cat"}
-      - {p: box, x: 26, y: 76, w: 120, h: 34, fill: accent, stroke: accent, label: "dog"}
-      - {p: box, x: 26, y: 120, w: 120, h: 34, fill: accent, stroke: accent, label: "fox"}
-      - {p: box, x: 170, y: 32, w: 112, h: 34, label: "cat"}
-      - {p: box, x: 170, y: 76, w: 112, h: 34, label: "dog"}
-      - {p: box, x: 170, y: 120, w: 112, h: 34, label: "dog"}
-      - {p: check, x: 306, y: 49, tone: green}
-      - {p: check, x: 306, y: 93, tone: green}
-      - {p: cross, x: 306, y: 137}
-
 - id: calibration
   term: calibration (confidence that matches reality)
   def: How well stated confidence matches results; things called 80% likely should happen about 80% of the time.
@@ -696,6 +673,7 @@ words:
   scenario: '"Crashes up 100%!" says the headline. They went from one a year to two.'
   long: Give me the actual before and after numbers, not just the percentage, since a big percentage of almost nothing is still almost nothing.
   prompt: '"Give both the relative and the absolute change for each metric, for example +50%, from 2 to 3 errors a day."'
+  choose: 'Give both. <b>Relative</b> alone makes small things sound big, and <b>absolute</b> alone can hide how fast something grows.'
   contrast: "<b>Relative:</b> +100%. <b>Absolute:</b> +1. Both are true, and quoting only one can mislead."
   related: [effect-size, normalizing, framing]
   art:

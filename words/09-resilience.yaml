@@ -45,6 +45,7 @@ words:
   scenario: The permission service is unreachable. Should the door let everyone in so the app keeps working, or lock everyone out so nothing leaks?
   long: If the thing that decides yes or no is down, do we default to yes and stay available, or default to no and stay safe?
   prompt: '"If the rate limiter''s store is unreachable, fail open; if the auth service is unreachable, fail closed."'
+  choose: '<b>Open</b> when stopping people does more harm than letting a few through, such as a rate limiter. <b>Closed</b> when letting the wrong one through does more harm, such as a permission check.'
   contrast: "<b>Fail open</b> (fail-safe for availability) lets traffic through when the check is down. <b>Fail closed</b> (fail-secure) blocks it. Pick per check: auth usually fails closed."
   related: [graceful-degradation, fallback]
   art:

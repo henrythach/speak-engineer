@@ -176,6 +176,7 @@ words:
   scenario: One signup form has an unticked "Email me offers" box. Another has the box already ticked, buried under the button.
   long: Either the user has to actively agree before we do something, or we do it automatically and they have to find a way to stop it.
   prompt: '"Make marketing emails opt-in: checkbox unticked by default, and store when and how consent was given."'
+  choose: '<b>Opt-in</b> for anything people would be surprised or upset to find switched on, and wherever the law asks for consent. <b>Opt-out</b> for low-risk defaults that most people want.'
   contrast: "<b>Opt-in</b> = default is no, user switches it on (needed for most consent). <b>Opt-out</b> = default is yes, user must switch it off. Pre-ticked boxes are opt-out dressed up as consent."
   related: [informed-consent, privacy-by-default, dark-pattern]
   art:
@@ -317,6 +318,7 @@ words:
   scenario: The analytics export replaces names with "user_8f2c". The mapping table still exists in another database, so the data can be re-linked.
   long: Either strip the data so nobody can ever tell who it was about, or just replace names with IDs while keeping a lookup somewhere that can put the names back.
   prompt: '"Pseudonymize the export (run the user id through an HMAC, a hash-based message authentication code, with a key stored separately); don''t call it anonymized."'
+  choose: '<b>Anonymization</b> when nobody ever needs to find the person again. <b>Pseudonymization</b> when you do, such as in a study with follow-ups. Privacy laws such as GDPR still treat that as personal data.'
   contrast: "<b>Pseudonymized</b> data is still personal data, because the key can re-link it. <b>Anonymized</b> data can't be tied to anyone by any reasonable means, so most privacy rules stop applying. Removing names alone is usually only pseudonymization."
   related: [re-identification, k-anonymity, data-tokenization]
   art:
@@ -797,6 +799,7 @@ words:
   scenario: You want to put two free libraries inside an app you sell. One only asks you to keep its credit text. The other would require you to offer the app's source under its own license.
   long: Check whether this library lets us keep our own code closed, or whether shipping it means we have to release our code on the same open terms.
   prompt: '"List the license of every dependency and flag the copyleft ones; the rest should be permissive, because we ship a closed desktop app."'
+  choose: '<b>Permissive</b> when you want as many people as possible to use your code, closed products included. <b>Copyleft</b> when you want shared versions to stay open.'
   contrast: "How far copyleft reaches differs per license: some cover the changed files only, some the whole program, some also use over a network."
   related: [transitive-dependency, fork, supply-chain-attack]
   source: Open Source Initiative, "Permissive and Copyleft Are Not Antonyms" (2017), which prefers the word "reciprocal" for copyleft. General information, not legal advice.

@@ -17,6 +17,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
 | `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
+| `lib/story.py` | The headings of the origin and "did you know" stories. |
 | `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
@@ -62,7 +63,7 @@ How to release: bump the number in `VERSION`, add its entry to `changelog.yaml` 
 People import new releases over old ones. Anki matches notes by GUID and refuses updates when the note type changes.
 
 1. Never change or reuse a word's `id`. GUID = `genanki.guid_for("speak-engineer", id)`.
-2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. Need a new field? Use `Spare1` / `Spare2`. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
+2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. `Spare1` holds `story` and `Spare2` holds `choose`; no spare field is left. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
 3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
 
@@ -76,6 +77,12 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
   long: How you'd say it WITHOUT the word (the long way).
   prompt: '"Debounce the search input by 300 ms."'   # how you'd ask an agent
   contrast: "<b>vs throttle:</b> ..."   # optional; not shown on cards or the site, only site search reads it
+  choose: "<b>Debounce</b> when ..."    # optional, X vs Y cards you pick between: when to use which
+  story:                       # optional: one short origin or "did you know", fact-checked by reviewers who did not write it
+    kind: origin               # origin or fact
+    text: "..."                # at most about 50 words; myths may only appear as myths
+    source: "Author, title, year"
+    url: https://...           # a page that proves the text
   related: [throttle]          # ids; must exist somewhere in words/
   source: optional citation
   alt: optional illustration description
@@ -151,6 +158,7 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
 - Spell out every abbreviation once on the card that uses it, also when it is the word itself. If the title doesn't do it ("CDN (content delivery network)"), the last sentence of `def` does: "Short for Common Vulnerabilities and Exposures." Don't lengthen a title for this: the card counts its words. Inside a prompt or scenario, write "call to action (CTA)". Everyday ones need nothing (API, UI, HTML, CSS, SQL, URL, HTTP, JSON, ID, IP, AI, CPU, CI, PR), and neither do names (SHA-256, IKEA) or a card whose lesson is the unexplained one (`jargon`).
+- One card or two for "X vs Y"? Split only when each is a thing you ask for by name, and you don't choose between them (`chip`, `badge`). If the difference is the lesson, or you pick one of the two, keep one card, and add `choose` when it is a choice.
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.

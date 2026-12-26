@@ -278,7 +278,7 @@ words:
   long: Give me one bar cut into two to five choices, where picking one unpicks the other, so people can flip between views.
   prompt: '"Replace the view dropdown with a segmented control: Day, Week, Month, and keep the choice in the URL."'
   contrast: "<b>vs tabs:</b> tabs move between different content. A segmented control usually shows the same content another way, or sets a value."
-  related: [toggle-vs-checkbox, chip-vs-badge, hicks-law]
+  related: [toggle-vs-checkbox, chip, hicks-law]
   art:
     kind: scene
     h: 190
@@ -343,41 +343,59 @@ words:
       - {p: arrow, x: 263, y: 27, x2: 263, y2: 51, tone: accent}
   alt: A field with the letters "an" typed in and a down arrow at the right. The list attached below shows only Ana, Andre and Joanna.
 
-- id: chip-vs-badge
-  term: chip vs badge
-  def: A chip is a small pill you can act on, such as a filter you remove. A badge is a small mark you only read, such as an unread count or a status.
-  scenario: On the issue list, "Bug ×" above the results can be clicked away to see all issues. The "3" on the bell just says that three notifications are waiting.
-  long: Tell me whether the little rounded thing is something to press, like a removable filter, or just a small number or label stuck on something else.
-  prompt: '"Show the active filters as chips with an × to remove them, and put a badge with the open count on the tab."'
-  contrast: "Design systems also say tag or pill, and don't all draw the line in the same place."
-  related: [signifier, affordance, faceted-search, semantic-color]
+- id: chip
+  term: chip
+  def: A small pill-shaped element that shows one choice, filter or item, and that you can usually select, press or remove.
+  scenario: On the issue list, "Bug ×" and "Open ×" sit above the results. Click the × on "Bug" and the list shows all open issues again.
+  long: Show each active filter as its own little rounded button, with a small × to take it away.
+  prompt: '"Show the active filters as chips above the table, each with an × to remove it, and add a ‘Clear all’ link at the end."'
+  contrast: "<b>vs badge:</b> a badge is only read. Design systems also say tag or pill, and don't all draw the line in the same place."
+  related: [badge, faceted-search, affordance, signifier]
+  alt: An issue list with two pills above it, Bug and Open, each with a small x. A pointer is about to remove the first one.
   art:
     kind: scene
-    h: 190
-    L: 4
-    hide: [chip, badge]
+    h: 200
     els:
-      - {p: line, x: 170, y: 14, x2: 170, y2: 176, tone: line, sw: 1.5}
-      - {p: text, x: 85, y: 26, label: chip, tone: accent, size: 14, anchor: middle, weight: 700}
-      - {p: text, x: 255, y: 26, label: badge, tone: accent, size: 14, anchor: middle, weight: 700}
-      - {p: chip, x: 14, y: 46, w: 64, h: 28, fill: accent, stroke: accent}
-      - {p: text, x: 27, y: 64, label: Bug, tone: ink, size: 12}
-      - {p: path, d: "M59 56 L67 64 M67 56 L59 64", tone: ink}
-      - {p: chip, x: 84, y: 46, w: 74, h: 28, fill: accent, stroke: accent}
-      - {p: text, x: 97, y: 64, label: Open, tone: ink, size: 12}
-      - {p: path, d: "M139 56 L147 64 M147 56 L139 64", tone: ink}
-      - {p: cursor, x: 64, y: 62}
-      - {p: row, x: 14, y: 88, w: 144, h: 26}
-      - {p: row, x: 14, y: 118, w: 144, h: 26}
-      - {p: text, x: 85, y: 168, label: click to remove the filter, size: 10.5, tone: ink, anchor: middle}
-      - {p: path, d: "M232 96 L278 96 Q272 90 272 82 L272 72 Q272 55 255 55 Q238 55 238 72 L238 82 Q238 90 232 96 Z", tone: ink, fill: white}
-      - {p: path, d: "M249 102 Q255 109 261 102", tone: ink, sw: 2.4}
-      - {p: dot, x: 275, y: 58, r: 12, tone: accent}
-      - {p: text, x: 275, y: 62.5, label: "3", tone: white, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 212, y: 136, label: Inbox, tone: ink, size: 13}
-      - {p: box, x: 254, y: 122, w: 40, h: 20, fill: accent, stroke: none, label: New, size: 10.5}
-      - {p: text, x: 255, y: 168, label: nothing to click, size: 10.5, tone: ink, anchor: middle}
-  alt: On the left, two pills, Bug and Open, each with an x and a pointer about to remove one. On the right, a bell with the number 3 and an Inbox label marked New, which are only read.
+      - {p: window, x: 20, y: 12, w: 300, h: 156, label: "Issues"}
+      - {p: chip, x: 34, y: 40, w: 74, h: 30, fill: accent, stroke: accent}
+      - {p: text, x: 48, y: 59.5, label: "Bug", tone: ink, size: 12.5, anchor: start}
+      - {p: path, d: "M86 51 L94 59 M94 51 L86 59"}
+      - {p: chip, x: 116, y: 40, w: 80, h: 30, fill: accent, stroke: accent}
+      - {p: text, x: 130, y: 59.5, label: "Open", tone: ink, size: 12.5, anchor: start}
+      - {p: path, d: "M174 51 L182 59 M182 51 L174 59"}
+      - {p: row, x: 30, y: 80, w: 280, h: 26, avatar: muted}
+      - {p: row, x: 30, y: 108, w: 280, h: 26, avatar: muted}
+      - {p: row, x: 30, y: 136, w: 280, h: 26, avatar: muted}
+      - {p: cursor, x: 91, y: 56}
+      - {p: text, x: 170, y: 188, label: "press the × and that filter is gone", tone: ink, size: 11, anchor: middle}
+
+- id: badge
+  term: badge
+  def: A small mark attached to an icon, name or menu item that shows a count or a status, and that you read rather than press.
+  scenario: The bell at the top of the app carries a small "3", so you know that three notifications are waiting before you open anything.
+  long: Put a tiny number or word on the corner of that icon, so people can see at a glance that something is new or waiting.
+  prompt: '"Put a badge with the unread count on the Inbox tab, show ‘99+’ above 99, and hide it when the count is zero."'
+  contrast: "<b>vs chip:</b> a chip is something you select, press or remove."
+  related: [chip, semantic-color, visual-hierarchy, accessible-name]
+  alt: A bell with the number 3 on its corner, and a menu where Inbox carries a 12, Reports is marked New and Billing is marked Overdue.
+  art:
+    kind: scene
+    h: 192
+    els:
+      - {p: path, d: "M38 116 L114 116 Q102 104 102 88 L102 72 Q102 42 76 42 Q50 42 50 72 L50 88 Q50 104 38 116 Z", fill: white, sw: 2.5}
+      - {p: path, d: "M66 125 Q76 137 86 125", sw: 3}
+      - {p: dot, x: 102, y: 48, r: 17, tone: accent}
+      - {p: text, x: 102, y: 54, label: "3", tone: white, size: 17, anchor: middle, weight: 700}
+      - {p: box, x: 150, y: 22, w: 176, h: 126, stroke: ink}
+      - {p: text, x: 166, y: 49, label: "Inbox", tone: ink, size: 12.5, anchor: start}
+      - {p: text, x: 166, y: 89, label: "Reports", tone: ink, size: 12.5, anchor: start}
+      - {p: text, x: 166, y: 129, label: "Billing", tone: ink, size: 12.5, anchor: start}
+      - {p: line, x: 150, y: 65, x2: 326, y2: 65, tone: line, sw: 1.2}
+      - {p: line, x: 150, y: 105, x2: 326, y2: 105, tone: line, sw: 1.2}
+      - {p: chip, x: 278, y: 35, w: 36, h: 20, fill: accent, stroke: accent, label: "12", size: 10.5}
+      - {p: chip, x: 270, y: 75, w: 44, h: 20, fill: accent, stroke: accent, label: "New", size: 10.5}
+      - {p: chip, x: 250, y: 115, w: 64, h: 20, fill: amber, stroke: amber, label: "Overdue", size: 10.5}
+      - {p: text, x: 170, y: 176, label: "one glance: how many, or what state", tone: ink, size: 11, anchor: middle}
 
 - id: toggle-vs-checkbox
   term: toggle vs checkbox
@@ -386,6 +404,7 @@ words:
   long: If it works the moment you touch it, use the sliding switch. If people pick a few things and then press a button, use the little squares you tick.
   prompt: '"These settings save instantly, so use toggles. In the export form with a Submit button, use checkboxes."'
   source: 'Nielsen Norman Group, "Toggle-Switch Guidelines"'
+  choose: '<b>Toggle</b> when it takes effect at once, as in settings. <b>Checkbox</b> in a form with a save button, or to pick several items from a list.'
   related: [segmented-control, immediate-feedback, jakobs-law, affordance]
   art:
     kind: scene
@@ -414,45 +433,67 @@ words:
       - {p: text, x: 255, y: 178, label: waits for the button, size: 10.5, tone: ink, anchor: middle}
   alt: On the left, a Wi-Fi switch that turns the signal on right away. On the right, three little squares, two of them ticked, above an Export button that has to be pressed.
 
-- id: hamburger-vs-kebab-menu
-  term: hamburger vs kebab menu
-  def: The hamburger icon (three stacked lines) opens the main navigation of an app or site. The kebab icon (three stacked dots) opens a few actions for the one item it sits on.
-  scenario: On the phone version, the three lines in the top corner open Home, Projects and Settings. The three dots at the end of a project's row open Rename, Share and Delete for just that project.
-  long: Use the three lines in the corner for getting around the whole app, and the three dots in a row for what you can do with that row.
-  prompt: '"On mobile, move the navigation behind a hamburger menu, and give each table row a kebab menu with Rename and Delete."'
-  contrast: "Three dots side by side are often called a meatball menu and do the same job as the kebab."
-  related: [context-menu, discoverability, wayfinding, accessible-name]
+- id: hamburger-menu
+  term: hamburger menu
+  def: A navigation menu hidden behind an icon of three stacked lines, used mostly on small screens.
+  scenario: On the phone version, there is no room for the row of links at the top. Tap the three lines in the corner and Home, Projects and Settings slide into view.
+  long: Put the links to the main parts of the app behind the icon with the three lines, so they don't take up space on a phone.
+  prompt: '"Below 700 px, move the main navigation into a hamburger menu, and give the button an accessible name such as ‘Menu’."'
+  contrast: "<b>vs kebab menu:</b> three stacked dots, with actions for one item instead of links around the app."
+  related: [kebab-menu, drawer, discoverability, accessible-name]
+  source: The icon was drawn by Norm Cox for an office computer released in 1981. The name came later, because it looks like a bun with a patty in between.
+  alt: An icon of three stacked lines, and a phone where tapping it has opened a list with Home, Projects and Settings.
   art:
     kind: scene
-    h: 214
-    L: 4
-    hide: [hamburger, kebab]
+    h: 204
     els:
-      - {p: text, x: 85, y: 20, label: hamburger, tone: accent, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 255, y: 20, label: kebab, tone: accent, size: 13, anchor: middle, weight: 700}
-      - {p: phone, x: 20, y: 28, w: 130, h: 158}
-      - {p: path, d: "M35 51 L51 51 M35 57 L51 57 M35 63 L51 63", tone: accent, sw: 2.8}
-      - {p: ring, x: 43, y: 57, r: 14, tone: accent, sw: 1.5}
-      - {p: bars, x: 100, y: 52, w: 38, h: 12, n: 1}
-      - {p: box, x: 30, y: 78, w: 110, h: 98, fill: accent, stroke: accent}
-      - {p: text, x: 42, y: 101, label: Home, tone: ink, size: 12}
-      - {p: text, x: 42, y: 131, label: Projects, tone: ink, size: 12}
-      - {p: text, x: 42, y: 161, label: Settings, tone: ink, size: 12}
-      - {p: phone, x: 190, y: 28, w: 130, h: 158}
-      - {p: row, x: 194, y: 42, w: 104, h: 28}
-      - {p: row, x: 194, y: 70, w: 104, h: 28}
-      - {p: row, x: 194, y: 155, w: 104, h: 28}
-      - {p: path, d: "M304 51 L304 51 M304 56.5 L304 56.5 M304 62 L304 62", tone: accent, sw: 4}
-      - {p: path, d: "M304 78 L304 78 M304 83.5 L304 83.5 M304 89 L304 89", tone: accent, sw: 4}
-      - {p: path, d: "M304 163.5 L304 163.5 M304 169 L304 169 M304 174.5 L304 174.5", tone: accent, sw: 4}
-      - {p: ring, x: 304, y: 83.5, r: 10.5, tone: accent, sw: 1.5}
-      - {p: box, x: 220, y: 97, w: 88, h: 56, fill: accent, stroke: accent}
-      - {p: text, x: 230, y: 112, label: Rename, tone: ink, size: 11}
-      - {p: text, x: 230, y: 129, label: Share, tone: ink, size: 11}
-      - {p: text, x: 230, y: 146, label: Delete, tone: ink, size: 11}
-      - {p: text, x: 85, y: 204, label: gets you around the app, size: 10.5, tone: ink, anchor: middle}
-      - {p: text, x: 255, y: 204, label: actions for one row, size: 10.5, tone: ink, anchor: middle}
-  alt: On the left, a phone with three stacked lines in the corner that open Home, Projects and Settings. On the right, a phone with three stacked dots on each row, where one row's dots open Rename, Share and Delete.
+      - {p: box, x: 26, y: 46, w: 84, h: 84, fill: white, stroke: accent}
+      - {p: path, d: "M46 70 L90 70 M46 88 L90 88 M46 106 L90 106", tone: accent, sw: 6}
+      - {p: text, x: 68, y: 150, label: "tap the three lines", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 122, y: 88, x2: 168, y2: 88, tone: accent, dot: true}
+      - {p: phone, x: 184, y: 10, w: 132, h: 160}
+      - {p: path, d: "M200 34 L216 34 M200 40 L216 40 M200 46 L216 46", tone: accent, sw: 2.8}
+      - {p: bars, x: 262, y: 36, w: 40, h: 12, n: 1}
+      - {p: box, x: 194, y: 60, w: 112, h: 98, fill: accent, stroke: accent}
+      - {p: text, x: 208, y: 84, label: "Home", tone: ink, size: 12.5, anchor: start}
+      - {p: text, x: 208, y: 114, label: "Projects", tone: ink, size: 12.5, anchor: start}
+      - {p: text, x: 208, y: 144, label: "Settings", tone: ink, size: 12.5, anchor: start}
+      - {p: text, x: 250, y: 190, label: "links to the whole app", tone: ink, size: 11, anchor: middle}
+
+- id: kebab-menu
+  term: kebab menu
+  def: A small menu behind an icon of three stacked dots, holding a few actions for the one item it sits on.
+  scenario: Every project in the list has three dots at the end of its row. Click the ones next to "Website" and you can rename, share or delete just that project.
+  long: Put the less common actions for each row behind three little dots at the end of that row.
+  prompt: '"Give each table row a kebab menu with Rename, Share and Delete, and keep Open as a visible button."'
+  contrast: "<b>vs hamburger menu:</b> three stacked lines, for getting around the whole app. Three dots side by side are often called a meatball menu and do the same job as the kebab."
+  related: [hamburger-menu, context-menu, discoverability, accessible-name]
+  alt: An icon of three stacked dots, and a project list with the same dots on every row. The dots of the Website row have opened Rename, Share and Delete.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: box, x: 16, y: 46, w: 62, h: 84, fill: white, stroke: accent}
+      - {p: path, d: "M47 68 L47 68 M47 88 L47 88 M47 108 L47 108", tone: accent, sw: 10}
+      - {p: window, x: 100, y: 12, w: 226, h: 152, label: "Projects"}
+      - {p: text, x: 114, y: 49, label: "Website", tone: ink, size: 12, anchor: start}
+      - {p: path, d: "M310 39.5 L310 39.5 M310 45 L310 45 M310 50.5 L310 50.5", tone: accent, sw: 3.8}
+      - {p: line, x: 102, y: 62, x2: 324, y2: 62, tone: line, sw: 1.2}
+      - {p: text, x: 114, y: 83, label: "Mobile app", tone: ink, size: 12, anchor: start}
+      - {p: path, d: "M310 73.5 L310 73.5 M310 79 L310 79 M310 84.5 L310 84.5", tone: accent, sw: 3.8}
+      - {p: line, x: 102, y: 96, x2: 324, y2: 96, tone: line, sw: 1.2}
+      - {p: text, x: 114, y: 117, label: "Reports", tone: ink, size: 12, anchor: start}
+      - {p: path, d: "M310 107.5 L310 107.5 M310 113 L310 113 M310 118.5 L310 118.5", tone: accent, sw: 3.8}
+      - {p: line, x: 102, y: 130, x2: 324, y2: 130, tone: line, sw: 1.2}
+      - {p: text, x: 114, y: 151, label: "Billing", tone: ink, size: 12, anchor: start}
+      - {p: path, d: "M310 141.5 L310 141.5 M310 147 L310 147 M310 152.5 L310 152.5", tone: accent, sw: 3.8}
+      - {p: ring, x: 310, y: 45, r: 11, tone: accent, sw: 1.5}
+      - {p: box, x: 204, y: 60, w: 92, h: 76, fill: accent, stroke: accent}
+      - {p: text, x: 216, y: 81, label: "Rename", tone: ink, size: 12, anchor: start}
+      - {p: text, x: 216, y: 103, label: "Share", tone: ink, size: 12, anchor: start}
+      - {p: text, x: 216, y: 125, label: "Delete", tone: ink, size: 12, anchor: start}
+      - {p: text, x: 47, y: 150, label: "three dots", tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 213, y: 184, label: "actions for “Website” only", tone: ink, size: 11, anchor: middle}
 
 - id: context-menu
   term: context menu
@@ -461,7 +502,7 @@ words:
   long: When someone right-clicks something, show a small list right at the pointer with the things they can do to that item.
   prompt: '"Add a context menu to each table row with Copy ID, Duplicate and Delete, and offer the same actions in a button for touch and keyboard."'
   contrast: "<b>vs kebab menu:</b> often the same actions, but the kebab is a visible button, and nothing on screen tells you a context menu exists."
-  related: [hamburger-vs-kebab-menu, discoverability, popover]
+  related: [kebab-menu, discoverability, popover]
   art:
     kind: scene
     h: 194

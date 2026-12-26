@@ -13,6 +13,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "lib"))
 import art  # noqa: E402
 import changelog  # noqa: E402
+from story import HEADINGS  # noqa: E402
 import yaml  # noqa: E402
 
 REPO_URL = "https://github.com/henrythach/speak-engineer"
@@ -80,6 +81,9 @@ def load():
             "id": w["id"], "term": w["term"], "c": slug, "def": w["def"], "scen": w["scenario"], "long": w["long"],
             # contrast is not shown on the site, but search looks in it
             "prompt": w["prompt"], "contrast": w.get("contrast", ""), "rel": rel[w["id"]],
+            # only the words that have them, to keep the data small
+            **({"choose": w["choose"]} if w.get("choose") else {}),
+            **({"story": [HEADINGS[w["story"]["kind"]], w["story"]["text"], w["story"]["source"], w["story"]["url"]]} if w.get("story") else {}),
             "ar": "/".join(re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', svg).groups()), "svg": svg,
         })
     # Topics A to Z, and the words A to Z inside each. Only the site: the deck keeps the order of the files.
@@ -132,11 +136,15 @@ def first_topic(cat, words):
 def entry(w, by_id, topic):
     """One word as HTML. library.js (entry) draws the same. Change both together."""
     rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
+    more = f'<div><h3>When to use which</h3><p>{w["choose"]}</p></div>' if "choose" in w else ""
+    if "story" in w:
+        name, text, source, url = w["story"]
+        more += f'<div class="story"><h3>{name}</h3><p>{text}</p><p class="src">Source: <a href="{url}">{source}</a></p></div>'
     return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
             f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>'
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
             f'<div class="say"><h3>Say it like</h3><p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>'
-            f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>'
+            f'<div><h3>The long way, without the word</h3><p>{w["long"]}</p></div>{more}'
             + (f'<div class="rel">{rel}</div>' if rel else "") + "</article>")
 
 

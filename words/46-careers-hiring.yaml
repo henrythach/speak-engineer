@@ -36,6 +36,7 @@ words:
   scenario: A senior engineer wants more influence but doesn't want to run performance reviews. Their company has a path to the same level that stays with the technical work.
   long: Let people move up by going deeper into the technical work, not only by becoming the boss of others, and treat both as equal.
   prompt: '"I''m torn between the individual contributor track and the management track. Ask me ten questions about what gives me energy at work, then tell me what you notice."'
+  choose: '<b>Individual contributor</b> if you want to stay close to hard technical problems. <b>Manager</b> if helping other people do well gives you energy. You can often switch later.'
   contrast: Moving to management is a change of job, not a reward. Many companies let people switch back.
   related: [career-ladder, player-coach, peter-principle, influence-without-authority]
   art:
@@ -128,33 +129,6 @@ words:
     - {p: person, x: 288, y: 108}
     - {p: arrow, x: 270, y: 124, x2: 210, y2: 124, tone: accent}
     - {p: text, x: 288, y: 166, label: "December", size: 10.5, anchor: middle}
-
-- id: impostor-phenomenon
-  term: impostor phenomenon
-  def: The feeling that you don't deserve your success and will be found out, in spite of clear evidence that you're good at what you do.
-  scenario: An engineer leads a successful launch, gives a talk about it, and still thinks they only got lucky and that everyone will notice soon.
-  long: You keep crediting luck or other people for results you earned, and worry that someone will find out you can't really do it.
-  prompt: '"I think some of this is impostor phenomenon. Here is what I did this year. Separate the facts from my doubts, and be honest about real gaps too."'
-  contrast: "Often called impostor syndrome, but it is not a medical diagnosis. <b>vs Dunning-Kruger effect:</b> that is rating yourself too high."
-  related: [dunning-kruger-effect, brag-document, psychological-safety, fundamental-attribution-error]
-  source: 'Pauline Clance and Suzanne Imes (1978); not a recognized psychiatric disorder, and studies report it in 9% to 82% of people depending on how it is measured (Bravata et al., 2020)'
-  art:
-    kind: scene
-    h: 182
-    L: 5
-    els:
-    - {p: box, x: 10, y: 14, w: 98, h: 34, label: "led the launch"}
-    - {p: box, x: 121, y: 14, w: 98, h: 34, label: "gave a talk"}
-    - {p: box, x: 232, y: 14, w: 98, h: 34, label: "promoted"}
-    - {p: check, x: 104, y: 14, r: 8, tone: green}
-    - {p: check, x: 215, y: 14, r: 8, tone: green}
-    - {p: check, x: 326, y: 14, r: 8, tone: green}
-    - {p: path, d: "M59 54 Q90 96 194 108 M170 54 Q178 80 220 93 M281 54 Q280 76 270 92", tone: red, head: true, dot: true}
-    - {p: box, x: 200, y: 98, w: 124, h: 42, fill: red, stroke: red, label: "just luck", size: 13}
-    - {p: box, x: 54, y: 118, w: 104, h: 34, fill: none, stroke: muted, dashed: true, label: "my own skill", text_tone: muted}
-    - {p: person, x: 26, y: 114, tone: accent}
-    - {p: text, x: 106, y: 170, label: "gets no credit", size: 10.5, anchor: middle}
-    - {p: text, x: 262, y: 158, label: "gets all of it", tone: red, size: 10.5, anchor: middle}
 
 - id: vesting
   term: vesting (cliff)
@@ -679,6 +653,7 @@ words:
   scenario: 'One interviewer writes "I''d enjoy a coffee with them." Another writes "Nobody here has run a support desk. They have, for six years."'
   long: Don't hire someone because they're just like us; ask what they would bring that we don't have yet.
   prompt: '"Rewrite our interview scorecard from culture fit to culture add: name the values we need shared, and ask what each person would bring."'
+  choose: 'Ask about <b>culture add</b>. “Fit” easily turns into “like us”, so if you use it, write down which values you mean.'
   contrast: "<b>Culture fit</b> used loosely often means 'someone like me', which is affinity bias."
   related: [affinity-bias, structured-interview, interview-debrief, groupthink]
   source: "On fit as similarity to the interviewer: Lauren Rivera, Hiring as Cultural Matching (2012)"
@@ -707,32 +682,3 @@ words:
       - {p: person, x: 271, y: 103, s: 0.55, tone: accent}
       - {p: text, x: 85, y: 166, label: "more of what we have", tone: ink, size: 11, anchor: middle}
       - {p: text, x: 255, y: 166, label: "brings what we lack", tone: accent, size: 11, anchor: middle}
-
-- id: affinity-bias
-  term: affinity bias
-  def: Favoring people who are like you, such as a shared school, hobby or background, often without noticing.
-  scenario: '"We just clicked," says the interviewer, who also grew up in a small town and also climbs. The stronger test result gets one line.'
-  long: You may be rating them higher because they remind you of yourself; go back to what they showed us.
-  prompt: '"Check my interview notes for affinity bias: mark every comment that is about what we have in common and not about the job."'
-  related: [culture-fit-vs-culture-add, halo-effect, structured-interview, confirmation-bias]
-  source: "Lauren Rivera (2012) found interviewers favoring candidates whose background and hobbies matched their own"
-  art:
-    kind: scene
-    h: 186
-    els:
-      - {p: box, x: 12, y: 16, w: 120, h: 92, fill: accent, stroke: accent}
-      - {p: person, x: 30, y: 26, s: 0.6, tone: accent}
-      - {p: text, x: 80, y: 38, label: "test: 2 of 5", tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 72, y: 66, label: "went to my school", tone: accent, size: 11, anchor: middle, weight: 700}
-      - {p: text, x: 72, y: 90, label: "climbs, like me", tone: accent, size: 11, anchor: middle, weight: 700}
-      - {p: box, x: 208, y: 16, w: 120, h: 92}
-      - {p: person, x: 226, y: 26, s: 0.6, tone: ink}
-      - {p: text, x: 276, y: 38, label: "test: 5 of 5", tone: ink, size: 11, anchor: middle, weight: 800}
-      - {p: text, x: 268, y: 66, label: "another school", tone: muted, size: 11, anchor: middle}
-      - {p: text, x: 268, y: 90, label: "plays chess", tone: muted, size: 11, anchor: middle}
-      - {p: person, x: 170, y: 62}
-      - {p: heart, x: 150, y: 40}
-      - {p: text, x: 170, y: 118, label: "me", tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 72, y: 134, label: "\"We just clicked!\"", tone: ink, size: 12, anchor: middle, weight: 700}
-      - {p: text, x: 268, y: 134, label: "\"Hmm, not sure.\"", tone: ink, size: 12, anchor: middle, weight: 700}
-      - {p: text, x: 170, y: 168, label: "liking someone is not evidence", tone: red, size: 11, anchor: middle, weight: 700}

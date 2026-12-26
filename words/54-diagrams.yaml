@@ -1,0 +1,640 @@
+category: "Diagrams"
+words:
+
+- id: flowchart
+  term: flowchart
+  def: A drawing of a process as steps joined by arrows, with a diamond wherever a question decides which way to go.
+  scenario: Nobody can say what happens after a card is declined. You draw the steps and the yes-or-no questions, and one arrow turns out to lead nowhere.
+  long: Draw each step as a box and each decision as a diamond, and connect them with arrows so we can follow every possible route from start to finish.
+  prompt: '"Turn this checkout function into a flowchart, with every branch, and point out any path that never reaches an end."'
+  contrast: "<b>vs sequence diagram:</b> that one shows who sends what to whom. This shows steps and choices."
+  related: [decision-tree, swimlane-diagram, user-flow, cyclomatic-complexity]
+  source: Grew out of the "flow process chart" that Frank and Lillian Gilbreth presented in 1921
+  alt: Start, charge card, then a diamond asking if it is paid. Yes leads to done, no leads to asking for a new card and back
+  art:
+    kind: scene
+    h: 200
+    L: 9
+    els:
+      - {p: arrow, x: 58, y: 58, x2: 81, y2: 58}
+      - {p: arrow, x: 164, y: 58, x2: 189, y2: 58}
+      - {p: arrow, x: 266, y: 58, x2: 289, y2: 58, tone: green}
+      - {p: path, d: "M229 90 L229 142", tone: ink}
+      - {p: arrow, x: 229, y: 142, x2: 177, y2: 142, tone: ink}
+      - {p: arrow, x: 124, y: 124, x2: 124, y2: 79}
+      - {p: dot, x: 0, y: 0, r: 4.5, tone: accent, anim: {preset: follow, d: "M58 58 L229 58 L229 142 L124 142 L124 58 L312 58", at: [3, 88]}}
+      - {p: chip, x: 8, y: 42, w: 50, h: 32, label: start}
+      - {p: box, x: 84, y: 40, w: 80, h: 36, label: charge card}
+      - {p: path, d: "M229 25 L266 58 L229 91 L192 58 Z", tone: accent, fill: accent}
+      - {p: text, x: 229, y: 62, label: "paid?", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: chip, x: 292, y: 42, w: 42, h: 32, label: done, fill: green, stroke: green}
+      - {p: box, x: 74, y: 124, w: 100, h: 36, label: ask for new card, size: 10.5}
+      - {p: text, x: 277, y: 48, label: "yes", tone: green, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 237, y: 112, label: "no", tone: ink, size: 11, weight: 700}
+      - {p: text, x: 170, y: 188, label: "box = a step, diamond = a question", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: swimlane-diagram
+  term: swimlane diagram
+  def: A drawing of a process split into rows or columns, one per person or team, so you see who does each step and where work changes hands.
+  scenario: Bug reports take a week, and each team says its own part is quick. You sort the steps into one row per team and see that every report changes hands three times.
+  long: Draw the steps in order, but give every team its own row, so we can see who does what and where one team waits for another.
+  prompt: '"Turn this support process into a swimlane diagram, one lane per team, and count the handoffs."'
+  contrast: "<b>vs flowchart:</b> a plain flowchart shows the steps, but not who does them."
+  related: [flowchart, raci, value-stream-map, handoff-note]
+  source: The name comes from Geary Rummler and Alan Brache, Improving Performance (1990)
+  alt: Three rows for customer, support and engineer, with a bug report crossing from row to row
+  art:
+    kind: scene
+    h: 200
+    L: 7
+    hide: [lane]
+    els:
+      - {p: box, x: 6, y: 10, w: 328, h: 156}
+      - {p: line, x: 6, y: 62, x2: 334, y2: 62, tone: ink, sw: 1.5}
+      - {p: line, x: 6, y: 114, x2: 334, y2: 114, tone: ink, sw: 1.5}
+      - {p: line, x: 76, y: 10, x2: 76, y2: 166, tone: ink, sw: 1.5}
+      - {p: person, x: 41, y: 20, s: 0.6}
+      - {p: person, x: 41, y: 72, s: 0.6}
+      - {p: person, x: 41, y: 124, s: 0.6}
+      - {p: text, x: 41, y: 56, label: customer, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 41, y: 108, label: support, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 41, y: 160, label: engineer, tone: ink, size: 11, anchor: middle}
+      - {p: path, d: "M152 36 L180 36", tone: accent}
+      - {p: arrow, x: 180, y: 36, x2: 180, y2: 72, tone: accent}
+      - {p: path, d: "M210 88 L234 88", tone: accent}
+      - {p: arrow, x: 234, y: 88, x2: 234, y2: 124, tone: accent}
+      - {p: path, d: "M260 140 L296 140", tone: accent}
+      - {p: arrow, x: 296, y: 140, x2: 296, y2: 104, tone: accent}
+      - {p: dot, x: 0, y: 0, r: 4.5, tone: accent, anim: {preset: follow, d: "M118 36 L180 36 L180 88 L234 88 L234 140 L296 140 L296 88", at: [3, 86]}}
+      - {p: box, x: 84, y: 22, w: 68, h: 28, label: reports bug, size: 10}
+      - {p: box, x: 150, y: 74, w: 60, h: 28, label: checks it, size: 10}
+      - {p: box, x: 208, y: 126, w: 52, h: 28, label: fixes it, size: 10}
+      - {p: box, x: 266, y: 74, w: 60, h: 28, label: replies, size: 10}
+      - {p: text, x: 170, y: 188, label: every line crossed is a handoff, tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: sequence-diagram
+  term: sequence diagram
+  def: A drawing of who sends what to whom and in which order, with one column per participant and time running down the page.
+  scenario: Three people disagree about whether the server checks the password before or after it loads the profile. You draw a column for the browser, the server and the database, add the messages from top to bottom, and the argument is over.
+  long: Draw each part of the system as a vertical line and show every message between them as an arrow, in the order they happen from top to bottom.
+  prompt: '"Draw a sequence diagram of the login flow, including what happens when the token has expired."'
+  related: [distributed-tracing, user-flow, design-doc, round-trip-time]
+  source: Part of UML, the Unified Modeling Language
+  alt: Browser, server and database as three columns, with four messages between them from top to bottom
+  art:
+    kind: scene
+    h: 206
+    L: 6
+    els:
+      - {p: line, x: 82, y: 38, x2: 82, y2: 192, tone: muted, dashed: true, sw: 1.5}
+      - {p: line, x: 184, y: 38, x2: 184, y2: 192, tone: muted, dashed: true, sw: 1.5}
+      - {p: line, x: 286, y: 38, x2: 286, y2: 192, tone: muted, dashed: true, sw: 1.5}
+      - {p: box, x: 46, y: 12, w: 72, h: 26, label: browser}
+      - {p: box, x: 148, y: 12, w: 72, h: 26, label: server}
+      - {p: box, x: 250, y: 12, w: 72, h: 26, label: database}
+      - {p: box, x: 179, y: 66, w: 10, h: 112, fill: accent, stroke: accent}
+      - {p: text, x: 20, y: 52, label: time, size: 10, anchor: middle}
+      - {p: arrow, x: 20, y: 60, x2: 20, y2: 188, tone: muted}
+      - {p: group, step: 1, els: [{p: text, x: 131, y: 62, label: 1 log in, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 84, y: 70, x2: 176, y2: 70, tone: accent}]}
+      - {p: group, step: 2, els: [{p: text, x: 238, y: 92, label: 2 find user, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 191, y: 100, x2: 283, y2: 100, tone: accent}]}
+      - {p: group, step: 3, els: [{p: text, x: 238, y: 126, label: 3 the user, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 283, y: 134, x2: 191, y2: 134, tone: accent, dashed: true}]}
+      - {p: group, step: 4, els: [{p: text, x: 131, y: 160, label: 4 welcome, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 176, y: 168, x2: 84, y2: 168, tone: accent, dashed: true}]}
+
+- id: state-diagram
+  term: state diagram
+  def: A drawing of every state one thing can be in, with a labeled arrow for each event that moves it to another state.
+  scenario: A video player sometimes jumps to "playing" when someone closes it. You draw its three modes and the buttons that switch between them, and the arrow behind the bug should not exist.
+  long: Draw a bubble for each status this thing can have, and an arrow for each event that changes it, so any change without an arrow is a bug.
+  prompt: '"Draw a state diagram of the upload component, with the event on every arrow, and list states you can''t get out of."'
+  contrast: "<b>vs state machine:</b> the state machine is the model or the code. This is the drawing of it. <b>vs flowchart:</b> bubbles are situations, not steps."
+  related: [state-machine, flowchart, make-illegal-states-unrepresentable, sequence-diagram]
+  source: The version in UML (Unified Modeling Language) builds on David Harel's statecharts (1987)
+  alt: Stopped, playing and paused as bubbles, with arrows named after the buttons play, pause and stop
+  art:
+    kind: scene
+    h: 194
+    els:
+      - {p: dot, x: 16, y: 54, r: 6, tone: ink}
+      - {p: arrow, x: 22, y: 54, x2: 45, y2: 54}
+      - {p: chip, x: 48, y: 36, w: 84, h: 36, label: stopped, size: 12}
+      - {p: chip, x: 236, y: 36, w: 84, h: 36, label: playing, size: 12, fill: accent, stroke: accent}
+      - {p: chip, x: 236, y: 134, w: 84, h: 36, label: paused, size: 12}
+      - {p: arrow, x: 134, y: 47, x2: 233, y2: 47, tone: accent}
+      - {p: arrow, x: 234, y: 62, x2: 135, y2: 62, tone: accent}
+      - {p: arrow, x: 266, y: 73, x2: 266, y2: 131, tone: accent}
+      - {p: arrow, x: 290, y: 133, x2: 290, y2: 75, tone: accent}
+      - {p: path, d: "M235 152 Q90 152 90 75", tone: accent, head: true}
+      - {p: text, x: 184, y: 39, label: play, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 184, y: 78, label: stop, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 106, label: pause, tone: accent, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 298, y: 106, label: play, tone: accent, size: 11, weight: 700}
+      - {p: text, x: 146, y: 130, label: stop, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 16, y: 80, label: start, size: 10, anchor: middle}
+
+- id: data-flow-diagram
+  term: data flow diagram
+  def: A drawing of where data comes from, what is done to it, where it is kept and where it goes. The arrows carry data, not the order of steps.
+  scenario: A security review asks where customer addresses end up. Reading the code takes days, but one picture shows them going to the order table and out to the courier.
+  long: Show where the data enters, which parts change it, where we store it and who gets it in the end, and write on each arrow what is being passed along.
+  prompt: '"Draw a data flow diagram for sign-up, label every arrow with the data it carries, and mark where personal data leaves our system."'
+  contrast: "<b>vs flowchart:</b> a flowchart follows steps and decisions. This follows the data."
+  related: [threat-model, data-lineage, data-inventory, flowchart]
+  source: Larry Constantine proposed it in the 1970s; Tom DeMarco, Edward Yourdon, Chris Gane and Trish Sarson made it popular
+  alt: A customer sends an order to a process, which saves it in a store; a second process reads the address and passes it to the courier
+  art:
+    kind: scene
+    h: 206
+    L: 3.5
+    els:
+      - {p: box, x: 8, y: 26, w: 74, h: 38, label: customer}
+      - {p: arrow, x: 83, y: 45, x2: 136, y2: 45, tone: accent, dot: true}
+      - {p: text, x: 109, y: 36, label: order, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: chip, x: 139, y: 12, w: 66, h: 66, fill: accent, stroke: accent}
+      - {p: text, x: 172, y: 42, label: take, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 172, y: 56, label: order, tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 206, y: 45, x2: 257, y2: 45, tone: accent, dot: true}
+      - {p: text, x: 231, y: 36, label: order, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: line, x: 262, y: 30, x2: 332, y2: 30, tone: ink}
+      - {p: line, x: 262, y: 60, x2: 332, y2: 60, tone: ink}
+      - {p: text, x: 297, y: 49, label: orders, tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 297, y: 64, x2: 297, y2: 101, tone: accent, dot: true}
+      - {p: text, x: 288, y: 88, label: address, tone: accent, size: 11, weight: 700, anchor: end}
+      - {p: chip, x: 264, y: 104, w: 66, h: 66, fill: accent, stroke: accent}
+      - {p: text, x: 297, y: 134, label: send, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 148, label: parcel, tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 263, y: 137, x2: 86, y2: 137, tone: accent, dot: true}
+      - {p: text, x: 174, y: 128, label: address, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 8, y: 118, w: 74, h: 38, label: courier}
+      - {p: text, x: 170, y: 194, label: "box = outside, circle = work, two lines = stored", size: 10.5, anchor: middle}
+
+- id: entity-relationship-diagram
+  term: entity relationship diagram (ERD)
+  def: A drawing of the things a system stores, such as customers and orders, and how many of one can belong to the other.
+  scenario: Before anyone writes the first table for a new shop, the team asks whether an order can exist without a customer and whether one order can hold several products. Ten minutes at the whiteboard settles both.
+  long: Draw a box for each kind of thing we store, connect the ones that belong together, and mark on each line whether it is one or many.
+  prompt: '"Draw an entity relationship diagram of our database from the migrations, with primary keys, foreign keys and one-to-many marks."'
+  contrast: "<b>vs class diagram:</b> a class diagram shows code, including methods. This shows stored data."
+  related: [foreign-key, normalization, class-diagram, referential-integrity]
+  source: Peter Chen introduced the entity-relationship model in 1976. The fork mark for "many" is called crow's foot notation.
+  alt: Customer, order and order item tables joined by lines, with a double bar at the "one" end and a crow's foot at the "many" end
+  art:
+    kind: scene
+    h: 204
+    els:
+      - {p: box, x: 14, y: 16, w: 100, h: 74}
+      - {p: line, x: 14, y: 40, x2: 114, y2: 40, sw: 1.8}
+      - {p: text, x: 64, y: 32, label: customer, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 24, y: 59, label: id, size: 11}
+      - {p: text, x: 24, y: 77, label: name, size: 11}
+      - {p: box, x: 220, y: 16, w: 106, h: 92}
+      - {p: line, x: 220, y: 40, x2: 326, y2: 40, sw: 1.8}
+      - {p: text, x: 273, y: 32, label: order, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 230, y: 59, label: id, size: 11}
+      - {p: text, x: 230, y: 77, label: customer_id, size: 11}
+      - {p: text, x: 230, y: 95, label: date, size: 11}
+      - {p: box, x: 14, y: 118, w: 100, h: 74}
+      - {p: line, x: 14, y: 142, x2: 114, y2: 142, sw: 1.8}
+      - {p: text, x: 64, y: 134, label: order item, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 24, y: 161, label: order_id, size: 11}
+      - {p: text, x: 24, y: 179, label: product, size: 11}
+      - {p: path, d: "M114 60 L194 60 M206 60 L220 60 M206 60 L220 51 M206 60 L220 69 M122 53 L122 67 M128 53 L128 67", tone: accent}
+      - {p: ring, x: 200, y: 60, r: 5.5, tone: accent}
+      - {p: text, x: 131, y: 46, label: one, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 196, y: 46, label: many, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: path, d: "M273 108 L273 162 L114 162 M266 116 L280 116 M266 122 L280 122 M128 162 L114 153 M128 162 L114 171 M134 155 L134 169", tone: accent}
+      - {p: text, x: 286, y: 123, label: one, tone: accent, size: 11, weight: 700}
+      - {p: text, x: 142, y: 153, label: many, tone: accent, size: 11, weight: 700}
+
+- id: class-diagram
+  term: class diagram
+  def: A drawing of the classes in a program, showing what data each one holds, what it can do and how they relate.
+  scenario: You join a project with forty kinds of messages. A colleague draws the main ones as boxes, and you see at once that they all build on one parent.
+  long: Draw a box for each type in the code with its fields and methods, and lines that show which ones build on or use which others.
+  prompt: '"Generate a class diagram of the notifications module. Leave out private methods, and show inheritance and references."'
+  contrast: "<b>vs entity relationship diagram:</b> that one shows stored data. This shows code, including what each class can do."
+  related: [entity-relationship-diagram, composition-over-inheritance, c4-model, coupling]
+  source: Part of UML, the Unified Modeling Language
+  alt: A User linked to many Messages; Email and Text both point at Message with a hollow triangle
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: box, x: 8, y: 26, w: 70, h: 52}
+      - {p: line, x: 8, y: 50, x2: 78, y2: 50, sw: 1.5}
+      - {p: text, x: 43, y: 43, label: User, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 18, y: 68, label: name, size: 11}
+      - {p: line, x: 78, y: 52, x2: 134, y2: 52, tone: ink}
+      - {p: text, x: 86, y: 45, label: "1", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 131, y: 45, label: "many", tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: box, x: 136, y: 12, w: 98, h: 78, fill: accent, stroke: accent}
+      - {p: line, x: 136, y: 36, x2: 234, y2: 36, tone: accent, sw: 1.5}
+      - {p: line, x: 136, y: 63, x2: 234, y2: 63, tone: accent, sw: 1.5}
+      - {p: text, x: 185, y: 29, label: Message, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 146, y: 54, label: body, tone: ink, size: 11}
+      - {p: text, x: 146, y: 81, label: send( ), tone: ink, size: 11}
+      - {p: text, x: 244, y: 29, label: its name, size: 11}
+      - {p: text, x: 244, y: 54, label: what it holds, size: 11}
+      - {p: text, x: 244, y: 81, label: what it can do, size: 11}
+      - {p: path, d: "M110 142 L110 120 L260 120 L260 142 M185 120 L185 104", tone: ink}
+      - {p: path, d: "M185 91 L177 105 L193 105 Z", tone: ink, fill: white}
+      - {p: text, x: 198, y: 112, label: is a kind of, tone: accent, size: 11, weight: 700}
+      - {p: box, x: 62, y: 142, w: 96, h: 52}
+      - {p: line, x: 62, y: 166, x2: 158, y2: 166, sw: 1.5}
+      - {p: text, x: 110, y: 159, label: Email, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 72, y: 184, label: subject, size: 11}
+      - {p: box, x: 212, y: 142, w: 96, h: 52}
+      - {p: line, x: 212, y: 166, x2: 308, y2: 166, sw: 1.5}
+      - {p: text, x: 260, y: 159, label: Text, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 222, y: 184, label: phone number, size: 11}
+
+- id: dependency-graph
+  term: dependency graph
+  def: A drawing or data structure that shows which parts need which other parts, with an arrow from each part to everything it relies on.
+  scenario: You want to move billing to its own package, but the build breaks every time. Drawing which module imports which shows that billing and users import each other.
+  long: Make a map of what needs what, so we can see what breaks if we change this part and which ones are tangled together.
+  prompt: '"Build a dependency graph of our packages, flag any cycles, and tell me what is affected if I change the date helpers."'
+  related: [graph, transitive-dependency, topological-sort, coupling]
+  source: In some fields the arrows point the other way, so say what an arrow means
+  alt: Five packages joined by arrows; billing and users point at each other in red
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: arrow, x: 148, y: 44, x2: 109, y2: 71, tone: ink}
+      - {p: arrow, x: 192, y: 44, x2: 231, y2: 71, tone: ink}
+      - {p: arrow, x: 80, y: 107, x2: 80, y2: 139, tone: ink}
+      - {p: arrow, x: 232, y: 107, x2: 127, y2: 145, tone: ink}
+      - {p: arrow, x: 266, y: 107, x2: 266, y2: 139, tone: ink}
+      - {p: arrow, x: 124, y: 84, x2: 213, y2: 84, tone: red}
+      - {p: arrow, x: 216, y: 97, x2: 127, y2: 97, tone: red}
+      - {p: box, x: 126, y: 12, w: 88, h: 32, label: shop, size: 12}
+      - {p: box, x: 36, y: 74, w: 88, h: 32, label: billing, size: 12, fill: red, stroke: red}
+      - {p: box, x: 216, y: 74, w: 88, h: 32, label: users, size: 12, fill: red, stroke: red}
+      - {p: box, x: 36, y: 142, w: 88, h: 32, label: dates, size: 12}
+      - {p: box, x: 216, y: 142, w: 88, h: 32, label: email, size: 12}
+      - {p: text, x: 170, y: 72, label: a loop, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 129, y: 192, x2: 153, y2: 192, tone: ink}
+      - {p: text, x: 160, y: 196, label: "= needs", tone: ink, size: 11, weight: 700}
+
+- id: c4-model
+  term: C4 model
+  def: A way to draw software at four zoom levels, from the whole system and its users down to the code. The four Cs are context, containers, components and code.
+  scenario: Your architecture picture mixes customers, servers and class names, and nobody can follow it. You redraw it as a set, like zooming in on a map, and show the business only the first one.
+  long: Don't put everything in one picture. Draw the system and its users first, then the apps and databases inside it, then the parts of one app, and go down to the code only if it helps.
+  prompt: '"Document this repo with the C4 model. Do the context and container diagrams, and skip the code level."'
+  contrast: "A <b>container</b> here is an app or a database that runs, which is broader than the packaged kind you deploy."
+  related: [design-doc, diagrams-as-code, service-boundary, progressive-disclosure]
+  source: Simon Brown. It grew out of his architecture workshops, and the name dates from about 2011.
+  alt: Four panels, each a closer look inside the blue box of the one before, named context, containers, components and code
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: box, x: 6, y: 36, w: 72, h: 128, stroke: line}
+      - {p: box, x: 91, y: 36, w: 72, h: 128, stroke: accent}
+      - {p: box, x: 176, y: 36, w: 72, h: 128, stroke: accent}
+      - {p: box, x: 261, y: 36, w: 72, h: 128, stroke: accent}
+      - {p: path, d: "M72 88 L91 40 M72 112 L91 160 M157 88 L176 40 M157 112 L176 160 M242 88 L261 40 M242 112 L261 160", tone: accent, sw: 1.5, dashed: true}
+      - {p: text, x: 42, y: 24, label: 1 context, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 127, y: 24, label: 2 containers, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 212, y: 24, label: 3 components, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 297, y: 24, label: 4 code, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: person, x: 42, y: 51, s: 0.6}
+      - {p: arrow, x: 42, y: 77, x2: 42, y2: 87, tone: muted}
+      - {p: box, x: 12, y: 88, w: 60, h: 24, label: shop, fill: accent, stroke: accent}
+      - {p: arrow, x: 42, y: 112, x2: 42, y2: 131, tone: muted}
+      - {p: box, x: 12, y: 132, w: 60, h: 24, label: bank}
+      - {p: box, x: 97, y: 44, w: 60, h: 24, label: website}
+      - {p: arrow, x: 127, y: 68, x2: 127, y2: 87, tone: muted}
+      - {p: box, x: 97, y: 88, w: 60, h: 24, label: API, fill: accent, stroke: accent}
+      - {p: arrow, x: 127, y: 112, x2: 127, y2: 131, tone: muted}
+      - {p: box, x: 97, y: 132, w: 60, h: 24, label: database}
+      - {p: box, x: 182, y: 44, w: 60, h: 24, label: login}
+      - {p: arrow, x: 212, y: 68, x2: 212, y2: 87, tone: muted}
+      - {p: box, x: 182, y: 88, w: 60, h: 24, label: cart, fill: accent, stroke: accent}
+      - {p: arrow, x: 212, y: 112, x2: 212, y2: 131, tone: muted}
+      - {p: box, x: 182, y: 132, w: 60, h: 24, label: prices}
+      - {p: box, x: 268, y: 54, w: 58, h: 38}
+      - {p: line, x: 268, y: 73, x2: 326, y2: 73, sw: 1.5}
+      - {p: text, x: 297, y: 68, label: Cart, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 86, label: add( ), size: 10, anchor: middle}
+      - {p: arrow, x: 297, y: 92, x2: 297, y2: 111, tone: muted}
+      - {p: box, x: 268, y: 112, w: 58, h: 38}
+      - {p: line, x: 268, y: 131, x2: 326, y2: 131, sw: 1.5}
+      - {p: text, x: 297, y: 126, label: Item, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 297, y: 144, label: price( ), size: 10, anchor: middle}
+      - {p: text, x: 170, y: 184, label: each picture looks inside the blue box, tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: diagrams-as-code
+  term: diagrams as code
+  def: Writing a diagram as plain text that a tool turns into a picture, so it can live and be reviewed next to the code.
+  scenario: The architecture picture is two years out of date, and the person who drew it has left with the original file. Now the picture is a few lines in the repo, and the PR that adds the email service updates it too.
+  long: Describe the picture in a text file in the repo and let a tool draw it, so we can change it in a pull request like anything else.
+  prompt: '"Write this as diagrams as code in the docs folder, and update it in the same PR whenever a service is added."'
+  related: [c4-model, sequence-diagram, infrastructure-as-code, design-doc]
+  alt: Three lines of text on the left, one of them new, and the picture they draw on the right, with the new part in blue
+  art:
+    kind: scene
+    h: 190
+    els:
+      - {p: window, x: 8, y: 22, w: 162, h: 124}
+      - {p: box, x: 14, y: 106, w: 150, h: 26, fill: accent, stroke: none}
+      - {p: text, x: 20, y: 62, label: "browser -> server: order", tone: ink, size: 11}
+      - {p: text, x: 20, y: 92, label: "server -> orders: save", tone: ink, size: 11}
+      - {p: text, x: 20, y: 123, label: "+ server -> email: send", tone: accent, size: 11, weight: 700}
+      - {p: arrow, x: 178, y: 84, x2: 200, y2: 84, tone: muted}
+      - {p: text, x: 89, y: 168, label: text in the repo, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 270, y: 168, label: the picture it draws, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 208, y: 22, w: 124, h: 26, label: browser}
+      - {p: arrow, x: 270, y: 48, x2: 270, y2: 69}
+      - {p: box, x: 208, y: 72, w: 124, h: 26, label: server}
+      - {p: arrow, x: 237, y: 98, x2: 237, y2: 117}
+      - {p: arrow, x: 303, y: 98, x2: 303, y2: 117, tone: accent}
+      - {p: box, x: 208, y: 120, w: 58, h: 26, label: orders}
+      - {p: box, x: 274, y: 120, w: 58, h: 26, label: email, fill: accent, stroke: accent}
+      - {p: text, x: 278, y: 63, label: order, size: 10.5}
+      - {p: text, x: 229, y: 108, label: save, size: 10.5, anchor: end}
+      - {p: text, x: 311, y: 108, label: send, tone: accent, size: 10.5}
+
+- id: mind-map
+  term: mind map
+  def: A drawing with one topic in the middle and ideas branching out from it, each splitting into smaller ones.
+  scenario: You have to plan offline mode and don't know where to begin. You write it in the middle of a page and draw a branch for everything that comes up. Order can wait.
+  long: Put the topic in the center, write down everything it makes us think of around it, and hang the details on the idea they belong to.
+  prompt: '"Turn these messy notes on offline mode into a mind map: one center, four to six main branches, short labels only."'
+  contrast: "<b>vs decision tree:</b> a mind map collects ideas. A decision tree leads you to one choice."
+  related: [decision-tree, brainwriting, chunking, information-architecture]
+  source: Made popular by Tony Buzan from the 1970s on. Drawing ideas as branches is much older.
+  alt: Offline mode in the center, with branches for storage, conflicts, screens and testing, each with two smaller ideas
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: path, d: "M170 98 C140 90 142 50 122 50 M170 98 C140 106 142 148 122 148 M170 98 C200 90 198 50 218 50 M170 98 C200 106 198 148 218 148", tone: accent, sw: 3.5}
+      - {p: path, d: "M66 50 C52 50 62 24 50 22 M66 50 C54 50 62 76 50 78 M58 148 C48 148 58 122 48 120 M58 148 C48 148 58 174 48 176 M274 50 C288 50 278 24 290 22 M274 50 C286 50 278 76 290 78 M274 148 C288 148 278 122 290 120 M274 148 C286 148 278 174 290 176", tone: muted, sw: 1.8}
+      - {p: chip, x: 121, y: 78, w: 98, h: 40, label: offline mode, size: 12, fill: accent, stroke: accent}
+      - {p: chip, x: 64, y: 38, w: 60, h: 24, label: storage}
+      - {p: chip, x: 58, y: 136, w: 66, h: 24, label: conflicts}
+      - {p: chip, x: 216, y: 38, w: 60, h: 24, label: screens}
+      - {p: chip, x: 216, y: 136, w: 60, h: 24, label: testing}
+      - {p: text, x: 46, y: 26, label: "size?", tone: ink, size: 11, anchor: end}
+      - {p: text, x: 46, y: 82, label: expiry, tone: ink, size: 11, anchor: end}
+      - {p: text, x: 44, y: 124, label: merge, tone: ink, size: 11, anchor: end}
+      - {p: text, x: 44, y: 180, label: "ask?", tone: ink, size: 11, anchor: end}
+      - {p: text, x: 294, y: 26, label: badge, tone: ink, size: 11}
+      - {p: text, x: 294, y: 82, label: errors, tone: ink, size: 11}
+      - {p: text, x: 294, y: 124, label: train, tone: ink, size: 11}
+      - {p: text, x: 294, y: 180, label: plane, tone: ink, size: 11}
+
+- id: decision-tree
+  term: decision tree
+  def: A drawing that starts with one question and splits at every answer, until each path ends in a choice or a result.
+  scenario: At 3 a.m. the person on call has to choose between undoing the release and waking someone up. A page with two yes-or-no questions leads them to one clear action.
+  long: Write down the first thing to check, what to ask next for each answer, and what to do at the end of every path.
+  prompt: '"Turn our incident guide into a decision tree: yes or no questions only, and one clear action at the end of each path."'
+  contrast: "<b>vs flowchart:</b> a flowchart can loop back. A decision tree only splits, and each path ends."
+  related: [flowchart, runbook, expected-value, decision-matrix]
+  source: Also the name of a machine learning model that learns its questions from data
+  alt: Are users affected? No leads to fix it tomorrow. Yes leads to a second question, which ends in roll back or call for help
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: path, d: "M170 44 L170 58 L78 58", tone: ink}
+      - {p: arrow, x: 78, y: 58, x2: 78, y2: 85, tone: ink}
+      - {p: path, d: "M170 44 L170 58 L240 58", tone: accent}
+      - {p: arrow, x: 240, y: 58, x2: 240, y2: 85, tone: accent}
+      - {p: path, d: "M240 122 L240 136 L168 136", tone: accent}
+      - {p: arrow, x: 168, y: 136, x2: 168, y2: 157, tone: accent}
+      - {p: path, d: "M240 122 L240 136 L284 136", tone: ink}
+      - {p: arrow, x: 284, y: 136, x2: 284, y2: 157, tone: ink}
+      - {p: box, x: 106, y: 10, w: 128, h: 34, label: "users affected?", size: 12, fill: accent, stroke: accent}
+      - {p: box, x: 176, y: 88, w: 128, h: 34, label: "new release today?", size: 11, fill: accent, stroke: accent}
+      - {p: chip, x: 26, y: 88, w: 104, h: 32, label: fix it tomorrow}
+      - {p: chip, x: 122, y: 160, w: 92, h: 32, label: roll back, fill: green, stroke: green}
+      - {p: chip, x: 238, y: 160, w: 92, h: 32, label: call for help}
+      - {p: text, x: 84, y: 76, label: "no", tone: ink, size: 11, weight: 700}
+      - {p: text, x: 248, y: 76, label: "yes", tone: accent, size: 11, weight: 700}
+      - {p: text, x: 160, y: 150, label: "yes", tone: accent, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 292, y: 150, label: "no", tone: ink, size: 11, weight: 700}
+
+- id: fishbone-diagram
+  term: fishbone diagram
+  def: A drawing that sorts the possible causes of a problem into groups, drawn as ribs along a spine that ends at the problem.
+  scenario: Checkout has become slow, and everyone has a different theory. You put the problem on the right of the whiteboard and hang every theory under code, data, servers or people. Now you can check them one by one.
+  long: Write the problem at one end, group everything that might cause it into a few kinds, and collect ideas for each kind before you pick one to look into.
+  prompt: '"Make a fishbone diagram for the slow checkout: group possible causes by code, data, servers and people, and say how to check each one."'
+  contrast: "<b>vs five whys:</b> five whys digs down one chain of causes. This spreads out many possible ones."
+  related: [five-whys, root-cause, blameless-postmortem, brainwriting]
+  source: Also called an Ishikawa diagram or cause-and-effect diagram, after Kaoru Ishikawa, who made it popular in the 1960s
+  alt: A fish skeleton with "slow checkout" in the head and possible causes on the ribs, grouped under code, data, servers and people
+  art:
+    kind: scene
+    h: 204
+    hide: [fish, bone]
+    els:
+      - {p: path, d: "M14 86 L30 102 L14 118 M30 102 L244 102", tone: ink, sw: 3}
+      - {p: path, d: "M88 30 L124 102 M194 30 L230 102 M88 174 L124 102 M194 174 L230 102", tone: ink, sw: 2.5}
+      - {p: path, d: "M44 54 L100 54 M56 78 L112 78 M150 54 L206 54 M162 78 L218 78 M56 126 L112 126 M44 150 L100 150 M162 126 L218 126 M150 150 L206 150", tone: muted, sw: 1.5}
+      - {p: path, d: "M244 66 Q316 70 334 102 Q316 134 244 138 Q256 102 244 66 Z", tone: red, fill: red}
+      - {p: text, x: 288, y: 99, label: slow, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 288, y: 114, label: checkout, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 88, y: 23, label: code, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 194, y: 23, label: data, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 88, y: 189, label: servers, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 194, y: 189, label: people, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 42, y: 49, label: no cache, size: 10.5}
+      - {p: text, x: 56, y: 73, label: big loop, size: 10.5}
+      - {p: text, x: 148, y: 49, label: no index, size: 10.5}
+      - {p: text, x: 155, y: 73, label: more rows, size: 10.5}
+      - {p: text, x: 56, y: 121, label: disk full, size: 10.5}
+      - {p: text, x: 42, y: 145, label: too small, size: 10.5}
+      - {p: text, x: 160, y: 121, label: no owner, size: 10.5}
+      - {p: text, x: 148, y: 145, label: new team, size: 10.5}
+
+- id: venn-diagram
+  term: Venn diagram
+  def: Overlapping circles, one per group, where the overlap holds what the groups have in common.
+  scenario: You are replacing the old app, and people keep asking what will still be there. You draw two circles that share a middle, and write each feature where it belongs.
+  long: Show what is only in the first group, what is only in the second, and what is in both, as two circles that partly cover each other.
+  prompt: '"Compare the old and new API as a Venn diagram: only in the old one, only in the new one, and in both."'
+  contrast: "In the strict sense every possible overlap is drawn, even an empty one. A drawing that leaves empty overlaps out is an Euler diagram."
+  related: [mece, two-by-two, trade-off]
+  source: John Venn, 1880
+  alt: Two overlapping circles for the old app and the new app, with search and sharing in the overlap
+  art:
+    kind: scene
+    h: 212
+    els:
+      - {p: chip, x: 36, y: 26, w: 176, h: 176, fill: white, stroke: none}
+      - {p: chip, x: 128, y: 26, w: 176, h: 176, fill: white, stroke: none}
+      - {p: path, d: "M170 39 A88 88 0 0 1 170 189 A88 88 0 0 1 170 39 Z", fill: accent, tone: accent}
+      - {p: ring, x: 124, y: 114, r: 88, tone: ink}
+      - {p: ring, x: 216, y: 114, r: 88, tone: ink}
+      - {p: text, x: 116, y: 18, label: old app, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 224, y: 18, label: new app, tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 83, y: 112, label: fax export, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 83, y: 132, label: plug-ins, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 170, y: 112, label: search, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 132, label: sharing, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 257, y: 112, label: offline, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 257, y: 132, label: voice input, tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 170, y: 90, label: both, tone: ink, size: 12, weight: 700, anchor: middle}
+
+- id: two-by-two
+  term: two-by-two
+  def: A square split into four boxes by two questions, so that every item lands in one box and similar ones end up together.
+  scenario: Twenty ideas compete for one sprint. You draw one line for how much each idea helps and another for how much work it takes, and place every idea on it. Four of them are cheap and useful.
+  long: Pick the two things that matter most, make one the up-and-down line and the other the side-to-side line, and see which corner each option falls in.
+  prompt: '"Put our backlog ideas in a two-by-two of user value against effort, and list the ones that are high value and low effort."'
+  contrast: "<b>vs decision matrix:</b> a decision matrix scores options on many points and adds them up. This uses only two, so you can see it."
+  related: [eisenhower-matrix, stakeholder-map, decision-matrix, rice-scoring]
+  source: Also written 2x2, and called a 2x2 matrix
+  alt: Ideas placed by how much they help and how much work they take; the corner with much help and little work is blue
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: box, x: 40, y: 22, w: 138, h: 74, fill: accent, stroke: accent}
+      - {p: box, x: 184, y: 22, w: 138, h: 74, stroke: line}
+      - {p: box, x: 40, y: 102, w: 138, h: 74, stroke: line}
+      - {p: box, x: 184, y: 102, w: 138, h: 74, stroke: line}
+      - {p: arrow, x: 28, y: 184, x2: 28, y2: 22}
+      - {p: arrow, x: 28, y: 184, x2: 324, y2: 184}
+      - {p: text, x: 14, y: 14, label: helps more, tone: ink, size: 11}
+      - {p: text, x: 326, y: 200, label: more work, tone: ink, size: 11, anchor: end}
+      - {p: text, x: 109, y: 40, label: do first, tone: accent, size: 12, weight: 800, anchor: middle}
+      - {p: text, x: 253, y: 40, label: plan it, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 109, y: 120, label: maybe later, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 253, y: 120, label: skip, size: 12, weight: 700, anchor: middle}
+      - {p: dot, x: 56, y: 58, r: 5, tone: accent}
+      - {p: text, x: 66, y: 62, label: fix login error, tone: ink, size: 11}
+      - {p: dot, x: 72, y: 80, r: 5, tone: accent}
+      - {p: text, x: 82, y: 84, label: faster search, tone: ink, size: 11}
+      - {p: dot, x: 214, y: 68, r: 5, tone: muted}
+      - {p: text, x: 224, y: 72, label: offline mode, tone: ink, size: 11}
+      - {p: dot, x: 64, y: 148, r: 5, tone: muted}
+      - {p: text, x: 74, y: 152, label: new icon, tone: ink, size: 11}
+      - {p: dot, x: 226, y: 152, r: 5, tone: muted}
+      - {p: text, x: 236, y: 156, label: 3D menu, tone: ink, size: 11}
+
+- id: gantt-chart
+  term: Gantt chart
+  def: A plan drawn as bars on a calendar, one row per task, showing when each one starts, how long it takes and what overlaps.
+  scenario: Marketing has to know when to book the launch event, and three teams depend on each other. You lay out the tasks against the weeks, and everyone sees that testing starts before the docs are done.
+  long: Put the weeks along the top and the tasks down the side, and draw a bar from the start to the end of each task, so we can see what happens at the same time.
+  prompt: '"Turn this project plan into a Gantt chart by week, show which task waits for which, and mark the launch date."'
+  contrast: "<b>vs roadmap:</b> a roadmap shows goals and direction. This shows tasks with dates."
+  related: [critical-path, product-roadmap, burndown-chart]
+  source: Named after Henry Gantt, who used it around 1910 to 1915. Karol Adamiecki had drawn a similar chart in 1896.
+  alt: Rows for design, build, docs, test and launch, with bars across eight weeks and a line at today
+  art:
+    kind: scene
+    h: 204
+    els:
+      - {p: line, x: 70, y: 28, x2: 70, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 102, y: 28, x2: 102, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 134, y: 28, x2: 134, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 166, y: 28, x2: 166, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 198, y: 28, x2: 198, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 230, y: 28, x2: 230, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 262, y: 28, x2: 262, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 294, y: 28, x2: 294, y2: 184, tone: line, sw: 1}
+      - {p: line, x: 326, y: 28, x2: 326, y2: 184, tone: line, sw: 1}
+      - {p: text, x: 86, y: 20, label: "1", size: 11, anchor: middle}
+      - {p: text, x: 118, y: 20, label: "2", size: 11, anchor: middle}
+      - {p: text, x: 150, y: 20, label: "3", size: 11, anchor: middle}
+      - {p: text, x: 182, y: 20, label: "4", size: 11, anchor: middle}
+      - {p: text, x: 214, y: 20, label: "5", size: 11, anchor: middle}
+      - {p: text, x: 246, y: 20, label: "6", size: 11, anchor: middle}
+      - {p: text, x: 278, y: 20, label: "7", size: 11, anchor: middle}
+      - {p: text, x: 310, y: 20, label: "8", size: 11, anchor: middle}
+      - {p: text, x: 60, y: 20, label: week, size: 11, anchor: end}
+      - {p: text, x: 60, y: 51, label: design, tone: ink, size: 12, anchor: end}
+      - {p: box, x: 70, y: 36, w: 64, h: 22, fill: accent, stroke: accent}
+      - {p: text, x: 60, y: 81, label: build, tone: ink, size: 12, anchor: end}
+      - {p: box, x: 134, y: 66, w: 96, h: 22, fill: accent, stroke: accent}
+      - {p: text, x: 60, y: 111, label: docs, tone: ink, size: 12, anchor: end}
+      - {p: box, x: 198, y: 96, w: 64, h: 22, fill: accent, stroke: accent}
+      - {p: text, x: 60, y: 141, label: test, tone: ink, size: 12, anchor: end}
+      - {p: box, x: 230, y: 126, w: 64, h: 22, fill: accent, stroke: accent}
+      - {p: text, x: 60, y: 171, label: launch, tone: ink, size: 12, anchor: end}
+      - {p: path, d: "M294 156 L305 167 L294 178 L283 167 Z", tone: green, fill: green}
+      - {p: line, x: 214.0, y: 28, x2: 214.0, y2: 184, tone: red, dashed: true}
+      - {p: text, x: 214.0, y: 197, label: today, tone: red, size: 11, weight: 700, anchor: middle}
+
+- id: value-stream-map
+  term: value stream map
+  def: A drawing of every step from request to delivery, with the time spent working and the time spent waiting between steps.
+  scenario: A small fix takes a week to reach users, so the team wants to write code faster. You write down the hours for each step and each wait. Six hours were work, and five days were waiting.
+  long: Follow one piece of work from start to finish, note how long each step takes and how long it sits between steps, and see where most of the time goes.
+  prompt: '"From the pull request history, draw a value stream map from first commit to production, with work time and waiting time for each step."'
+  contrast: "<b>vs flowchart:</b> a flowchart shows steps and choices. This adds how long everything takes, waiting included."
+  related: [lead-time-vs-cycle-time, theory-of-constraints, swimlane-diagram, bottleneck]
+  source: Comes from lean manufacturing; made popular by Mike Rother and John Shook, Learning to See (1999)
+  alt: Write code, review and deploy with two waits between them; below, a line that is high while waiting and low while working
+  art:
+    kind: scene
+    h: 208
+    els:
+      - {p: box, x: 8, y: 20, w: 72, h: 40, label: write code}
+      - {p: box, x: 134, y: 20, w: 72, h: 40, label: review}
+      - {p: box, x: 260, y: 20, w: 72, h: 40, label: deploy}
+      - {p: line, x: 82, y: 40, x2: 92, y2: 40, tone: muted}
+      - {p: arrow, x: 122, y: 40, x2: 131, y2: 40, tone: muted}
+      - {p: line, x: 208, y: 40, x2: 218, y2: 40, tone: muted}
+      - {p: arrow, x: 248, y: 40, x2: 257, y2: 40, tone: muted}
+      - {p: path, d: "M107 24 L122 52 L92 52 Z M233 24 L248 52 L218 52 Z", tone: amber, fill: amber}
+      - {p: text, x: 107, y: 48, label: "4", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 233, y: 48, label: "9", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 107, y: 74, label: in line, size: 10.5, anchor: middle}
+      - {p: text, x: 233, y: 74, label: in line, size: 10.5, anchor: middle}
+      - {p: path, d: "M8 146 L80 146 L80 114 L134 114 L134 146 L206 146 L206 114 L260 114 L260 146 L332 146", tone: ink}
+      - {p: line, x: 80, y: 114, x2: 134, y2: 114, tone: amber, sw: 5}
+      - {p: line, x: 206, y: 114, x2: 260, y2: 114, tone: amber, sw: 5}
+      - {p: line, x: 8, y: 146, x2: 80, y2: 146, tone: accent, sw: 5}
+      - {p: line, x: 134, y: 146, x2: 206, y2: 146, tone: accent, sw: 5}
+      - {p: line, x: 260, y: 146, x2: 332, y2: 146, tone: accent, sw: 5}
+      - {p: text, x: 107, y: 104, label: 2 days, tone: amber, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 233, y: 104, label: 3 days, tone: amber, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 44, y: 164, label: 4 hours, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 164, label: 1 hour, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 296, y: 164, label: 1 hour, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 92, y: 194, label: "work: 6 hours", tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 248, y: 194, label: "waiting: 5 days", tone: amber, size: 13, weight: 800, anchor: middle}
+
+- id: sankey-diagram
+  term: Sankey diagram
+  def: A drawing of how an amount splits and flows from one place to the next, where a wider band means more.
+  scenario: Finance asks where the cloud money goes. Three tables don't help. A picture with one thick stream that splits into thinner ones shows that a fifth of it pays for idle servers.
+  long: Show the total as one thick stream that splits into smaller ones, each as wide as its share, so the biggest parts stand out.
+  prompt: '"Draw last month''s cloud bill as a Sankey diagram: from total, to service, to in use or idle."'
+  contrast: "<b>vs conversion funnel:</b> a funnel follows one path and counts who is left. This shows every path the amount takes."
+  related: [conversion-funnel, flame-graph, value-stream-map, data-flow-diagram]
+  source: Named after Matthew Sankey, who drew the energy of a steam engine this way in 1898. Charles Minard used the idea earlier.
+  alt: A cloud bill of $100 splits into servers $50, storage $30 and network $20; servers split into $30 in use and $20 idle
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: path, d: "M62 30 C106 30 106 14 150 14 L150 84 C106 84 106 100 62 100 Z", fill: accent, tone: accent, sw: 1}
+      - {p: path, d: "M62 100 C106 100 106 102 150 102 L150 144 C106 144 106 142 62 142 Z", fill: accent, tone: accent, sw: 1}
+      - {p: path, d: "M62 142 C106 142 106 162 150 162 L150 190 C106 190 106 170 62 170 Z", fill: accent, tone: accent, sw: 1}
+      - {p: path, d: "M158 14 C206.0 14 206.0 10 254 10 L254 52 C206.0 52 206.0 56 158 56 Z", fill: accent, tone: accent, sw: 1}
+      - {p: path, d: "M158 56 C206.0 56 206.0 70 254 70 L254 98 C206.0 98 206.0 84 158 84 Z", fill: red, tone: red, sw: 1}
+      - {p: path, d: "M54 30 h8 v140 h-8 Z", fill: "#2563eb", tone: accent, sw: 1}
+      - {p: path, d: "M150 14 h8 v70 h-8 Z", fill: "#2563eb", tone: accent, sw: 1}
+      - {p: path, d: "M150 102 h8 v42 h-8 Z", fill: "#2563eb", tone: accent, sw: 1}
+      - {p: path, d: "M150 162 h8 v28 h-8 Z", fill: "#2563eb", tone: accent, sw: 1}
+      - {p: path, d: "M254 10 h8 v42 h-8 Z", fill: "#2563eb", tone: accent, sw: 1}
+      - {p: path, d: "M254 70 h8 v28 h-8 Z", fill: "#dc2626", tone: red, sw: 1}
+      - {p: text, x: 46, y: 90, label: "cloud", tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 46, y: 104, label: "bill", tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 46, y: 118, label: "$100", tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 142, y: 53, label: "servers $50", tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: text, x: 165, y: 127, label: "storage $30", tone: ink, size: 11, weight: 700, anchor: start}
+      - {p: text, x: 165, y: 180, label: "network $20", tone: ink, size: 11, weight: 700, anchor: start}
+      - {p: text, x: 268, y: 28, label: "in use", tone: ink, size: 11, weight: 700, anchor: start}
+      - {p: text, x: 268, y: 42, label: "$30", tone: ink, size: 11, weight: 700, anchor: start}
+      - {p: text, x: 268, y: 82, label: "idle", tone: red, size: 11, weight: 700, anchor: start}
+      - {p: text, x: 268, y: 96, label: "$20", tone: red, size: 11, weight: 700, anchor: start}

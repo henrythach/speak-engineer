@@ -375,6 +375,7 @@ words:
   scenario: Background jobs should each run once, by whichever worker is free. Order events, however, must be read by billing, search and analytics, and a new service may want to read last month's history.
   long: Either jobs that get taken by one worker and disappear, or a kept, ordered history of events that any number of readers can go through, each at its own pace.
   prompt: '"Use a stream, not a queue, for order events: three consumers need every event and we want to replay the last 7 days."'
+  choose: '<b>Queue</b> when each message is a job that one worker should do once. <b>Stream</b> when several systems need the same events, or you may want to replay them.'
   related: [message-broker, append-only-log, at-least-once-delivery]
   art:
     kind: split
@@ -699,6 +700,7 @@ words:
   scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
   long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
   prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
+  choose: 'Easy to undo? Decide fast, with the people in the room. Hard to undo? Slow down, and get more facts and opinions first.'
   related: [architecture-decision-record]
   source: Jeff Bezos, letter to shareholders (2015).
   art:
@@ -914,31 +916,3 @@ words:
       - {p: dot, x: 304, y: 180, r: 8, tone: muted}
       - {p: dot, x: 274, y: 158, r: 8, tone: muted}
       - {p: cross, x: 226, y: 152, r: 8}
-
-- id: sequence-diagram
-  term: sequence diagram
-  def: A drawing of who sends what to whom and in which order, with one column per participant and time running down the page.
-  scenario: Three people disagree about whether the server checks the password before or after it loads the profile. You draw a column for the browser, the server and the database, add the messages from top to bottom, and the argument is over.
-  long: Draw each part of the system as a vertical line and show every message between them as an arrow, in the order they happen from top to bottom.
-  prompt: '"Draw a sequence diagram of the login flow, including what happens when the token has expired."'
-  related: [distributed-tracing, user-flow, design-doc, round-trip-time]
-  source: Part of UML, the Unified Modeling Language
-  alt: Browser, server and database as three columns, with four messages between them from top to bottom
-  art:
-    kind: scene
-    h: 206
-    L: 6
-    els:
-      - {p: line, x: 82, y: 38, x2: 82, y2: 192, tone: muted, dashed: true, sw: 1.5}
-      - {p: line, x: 184, y: 38, x2: 184, y2: 192, tone: muted, dashed: true, sw: 1.5}
-      - {p: line, x: 286, y: 38, x2: 286, y2: 192, tone: muted, dashed: true, sw: 1.5}
-      - {p: box, x: 46, y: 12, w: 72, h: 26, label: browser}
-      - {p: box, x: 148, y: 12, w: 72, h: 26, label: server}
-      - {p: box, x: 250, y: 12, w: 72, h: 26, label: database}
-      - {p: box, x: 179, y: 66, w: 10, h: 112, fill: accent, stroke: accent}
-      - {p: text, x: 20, y: 52, label: time, size: 10, anchor: middle}
-      - {p: arrow, x: 20, y: 60, x2: 20, y2: 188, tone: muted}
-      - {p: group, step: 1, els: [{p: text, x: 131, y: 62, label: 1 log in, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 84, y: 70, x2: 176, y2: 70, tone: accent}]}
-      - {p: group, step: 2, els: [{p: text, x: 238, y: 92, label: 2 find user, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 191, y: 100, x2: 283, y2: 100, tone: accent}]}
-      - {p: group, step: 3, els: [{p: text, x: 238, y: 126, label: 3 the user, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 283, y: 134, x2: 191, y2: 134, tone: accent, dashed: true}]}
-      - {p: group, step: 4, els: [{p: text, x: 131, y: 160, label: 4 welcome, tone: ink, size: 10, anchor: middle}, {p: arrow, x: 176, y: 168, x2: 84, y2: 168, tone: accent, dashed: true}]}
