@@ -107,6 +107,7 @@ Scene elements take `anim: {preset: ...}`: pop, blink, pulse, shake, move, fadei
   - Only for steps in time. Two things to compare, and single labels, stay full.
   - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement. When it starts from a different look, keep that look still beside it (`accordion`, `toast`, `drawer`).
   - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
+- When a card is about what happens to one person, draw that person with `person`, not as a dot or a chip that says "you" (`peter-principle`, `lateral-move`).
 - Motion has to teach something. `pop` starts small and pale on every loop, which distracts on a number or a button: leave those still. Match proportions to the numbers on the labels.
 - `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `python check_hidden.py` fails on a picture that hides a part; the few allowed ones are listed in that file.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
