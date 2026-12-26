@@ -1149,46 +1149,6 @@ words:
     - {p: text, x: 326, y: 83, label: '9.1', tone: accent, size: 10.5, anchor: end, weight: 700}
     - {p: text, x: 326, y: 204, label: 'score: how well it fits the search', tone: muted, size: 10.5, anchor: end}
 
-- id: typeahead
-  term: typeahead
-  def: A field that guesses what you are typing and offers ways to finish it, so you can pick one instead of typing it all. Also called autocomplete.
-  scenario: You type "cancel s" in the help center. Below the field appear "cancel subscription", "cancel shipment" and "cancel seat on my plan". One tap and the whole question is there.
-  long: While someone types, show a short list of likely full searches under the field, so they can choose one after a few letters.
-  prompt: '"Add typeahead to the search field: up to six suggestions after two letters, a 150 ms debounce, arrow keys to move and Enter to pick."'
-  contrast: <b>vs incremental search:</b> that one shows the results themselves while you type. A typeahead suggests what to type.
-  related: [incremental-search, combobox, debounce, trie]
-  alt: A search field with "cancel s" typed in and the rest of "cancel subscription" in gray. The list below offers three ways to finish it.
-  art:
-    kind: scene
-    h: 208
-    els:
-    - {p: box, x: 40, y: 34, w: 260, h: 36, fill: white, stroke: ink}
-    - {p: ring, x: 57, y: 50, r: 5.5, tone: muted}
-    - {p: line, x: 61, y: 54, x2: 66, y2: 59, tone: muted}
-    - {p: text, x: 74, y: 57, label: cancel s, tone: ink, size: 13}
-    - {p: line, x: 128.2, y: 44, x2: 128.2, y2: 62, tone: accent, sw: 1.8}
-    - {p: text, x: 131.2, y: 57, label: ubscription, tone: muted, size: 13}
-    - {p: text, x: 100.1, y: 15, label: you typed this, tone: ink, size: 10.5, anchor: middle}
-    - {p: arrow, x: 100.1, y: 19, x2: 100.1, y2: 30, tone: ink}
-    - {p: text, x: 224, y: 15, label: it offers the rest, tone: accent, size: 10.5, anchor: middle}
-    - {p: arrow, x: 196, y: 19, x2: 182, y2: 30, tone: accent}
-    - {p: box, x: 40, y: 74, w: 260, h: 100, fill: white, stroke: accent}
-    - {p: box, x: 45, y: 79, w: 250, h: 28, fill: accent, stroke: accent}
-    - {p: ring, x: 57, y: 93, r: 4.5, tone: muted, sw: 1.6}
-    - {p: line, x: 60.5, y: 96.5, x2: 64, y2: 100, tone: muted, sw: 1.6}
-    - {p: text, x: 74, y: 98, label: cancel s, tone: muted, size: 13}
-    - {p: text, x: 126.2, y: 98, label: ubscription, tone: ink, size: 13, weight: 800}
-    - {p: ring, x: 57, y: 124, r: 4.5, tone: muted, sw: 1.6}
-    - {p: line, x: 60.5, y: 127.5, x2: 64, y2: 131, tone: muted, sw: 1.6}
-    - {p: text, x: 74, y: 129, label: cancel s, tone: muted, size: 13}
-    - {p: text, x: 126.2, y: 129, label: hipment, tone: ink, size: 13, weight: 800}
-    - {p: ring, x: 57, y: 155, r: 4.5, tone: muted, sw: 1.6}
-    - {p: line, x: 60.5, y: 158.5, x2: 64, y2: 162, tone: muted, sw: 1.6}
-    - {p: text, x: 74, y: 160, label: cancel s, tone: muted, size: 13}
-    - {p: text, x: 126.2, y: 160, label: eat on my plan, tone: ink, size: 13, weight: 800}
-    - {p: cursor, x: 262, y: 92}
-    - {p: text, x: 170, y: 196, label: pick one instead of typing it all, tone: muted, size: 11, anchor: middle}
-
 - id: entity-resolution
   term: entity resolution
   def: Working out which records are about the same real person, company or thing, even when they are written differently.
@@ -1226,3 +1186,33 @@ words:
     - {p: person, x: 281, y: 145, s: 1, tone: muted}
     - {p: text, x: 281, y: 199, label: someone else, tone: ink, size: 11, anchor: middle, weight: 700}
     - {p: text, x: 94, y: 212, label: 'same email or phone: a match', tone: accent, size: 10.5, anchor: middle}
+
+- id: semantic-search
+  term: semantic search
+  def: Search that matches the meaning of what you type instead of the exact words.
+  scenario: A customer types "laptop won't turn on". The article they need is titled "No power? Start here", which shares none of those words, yet it comes up first.
+  long: Find the pages that are about the same thing as the question, even when they use completely different words.
+  prompt: '"Add semantic search over the help center, but keep keyword search for error codes and product names."'
+  contrast: "<b>vs full-text search:</b> that one looks for the words themselves, which is better for exact codes and names. Many systems combine both."
+  related: [embedding, full-text-search, retrieval-augmented-generation, fuzzy-search]
+  art:
+    kind: scene
+    h: 184
+    hide: [semantic]
+    els:
+      - {p: box, x: 40, y: 10, w: 260, h: 32, fill: white, stroke: ink}
+      - {p: ring, x: 58, y: 25, r: 6, tone: muted}
+      - {p: line, x: 62.5, y: 29.5, x2: 67, y2: 34, tone: muted}
+      - {p: text, x: 78, y: 30.5, label: "laptop won't turn on", tone: ink, size: 13}
+      - {p: path, d: "M110 46 L88 64", tone: ink, head: true}
+      - {p: path, d: "M230 46 L252 64", tone: accent, head: true}
+      - {p: text, x: 86, y: 82, label: matches words, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 12, y: 90, w: 148, h: 44, stroke: line, label: Turn on laptop alerts, size: 11.5}
+      - {p: cross, x: 156, y: 92, r: 9}
+      - {p: text, x: 86, y: 156, label: "same words,", size: 11, anchor: middle}
+      - {p: text, x: 86, y: 171, label: different problem, size: 11, anchor: middle}
+      - {p: text, x: 254, y: 82, label: matches meaning, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 180, y: 90, w: 148, h: 44, fill: accent, stroke: accent, label: "No power? Start here", size: 11.5}
+      - {p: check, x: 324, y: 92, r: 9, tone: green}
+      - {p: text, x: 254, y: 156, label: "different words,", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 254, y: 171, label: same problem, tone: accent, size: 11, anchor: middle}

@@ -317,40 +317,6 @@ words:
       - {p: path, d: "M248 146 L253 135 L264 135 L259 146 Z", fill: "#57534e", tone: muted}
       - {p: line, x: 270, y: 142, x2: 290, y2: 142, tone: muted, sw: 5}
 
-- id: mega-menu
-  term: mega menu
-  def: A large panel that opens from one item in the navigation bar and shows many links at once, sorted into labeled groups.
-  scenario: "You point at \"Products\" in the top bar and a wide panel opens with three columns, Build, Run and Learn, each with its own links. Nothing is tucked away in a second level."
-  long: One wide drop-down that lays out all the links in columns with headings, instead of menus that open more menus.
-  prompt: '"Replace the nested drop-downs with a mega menu: three columns with headings, opens on click, closes on Escape, works with the keyboard."'
-  contrast: "<b>vs context menu:</b> a context menu offers actions for the thing you clicked. A mega menu is site navigation."
-  related: [information-architecture, hover-intent, chunking, drawer]
-  alt: A navigation bar with Products open, and a wide panel below it with three columns of links under headings.
-  art:
-    kind: scene
-    h: 200
-    els:
-      - {p: window, x: 14, y: 10, w: 312, h: 178}
-      - {p: dot, x: 34, y: 42, r: 6, tone: muted}
-      - {p: text, x: 54, y: 46, label: "Products", tone: accent, size: 13, weight: 700}
-      - {p: line, x: 54, y: 55, x2: 111, y2: 55, tone: accent, sw: 3}
-      - {p: text, x: 146, y: 46, label: "Pricing", tone: muted, size: 13}
-      - {p: text, x: 214, y: 46, label: "Docs", tone: muted, size: 13}
-      - {p: box, x: 26, y: 62, w: 288, h: 114, fill: accent, stroke: accent}
-      - {p: text, x: 44, y: 86, label: "Build", tone: accent, size: 13, weight: 800}
-      - {p: text, x: 44, y: 110, label: "Editor", tone: ink, size: 12}
-      - {p: text, x: 44, y: 132, label: "Tests", tone: ink, size: 12}
-      - {p: text, x: 44, y: 154, label: "Reviews", tone: ink, size: 12}
-      - {p: text, x: 142, y: 86, label: "Run", tone: accent, size: 13, weight: 800}
-      - {p: text, x: 142, y: 110, label: "Deploys", tone: ink, size: 12}
-      - {p: text, x: 142, y: 132, label: "Logs", tone: ink, size: 12}
-      - {p: text, x: 142, y: 154, label: "Alerts", tone: ink, size: 12}
-      - {p: text, x: 236, y: 86, label: "Learn", tone: accent, size: 13, weight: 800}
-      - {p: text, x: 236, y: 110, label: "Guides", tone: ink, size: 12}
-      - {p: text, x: 236, y: 132, label: "Courses", tone: ink, size: 12}
-      - {p: text, x: 236, y: 154, label: "Events", tone: ink, size: 12}
-      - {p: cursor, x: 116, y: 40}
-
 - id: pull-quote
   term: pull quote
   def: A striking sentence taken from the article and repeated in large type within it, to catch the eye of someone who is skimming.
@@ -438,3 +404,101 @@ words:
       - {p: button, x: 204, y: 136, w: 76, h: 26, label: "Pay", size: 12}
       - {p: line, x: 224, y: 178, x2: 260, y2: 178, tone: ink, sw: 4}
       - {p: text, x: 242, y: 205, label: "clear of the edges", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: sticky-header
+  term: sticky header
+  def: A heading that scrolls with its content until it reaches the top, then stays pinned there while you read on.
+  scenario: Deep in a list of 1,200 words, you have no idea which topic you're in. Its name scrolled away long ago.
+  long: Keep the section's title stuck to the top of the screen for as long as I'm scrolling through that section.
+  prompt: '"Give each topic a sticky header under the search bar, and have the next one push it out. Mind the height when you jump to a word."'
+  contrast: "<b>vs fixed header:</b> a fixed bar is in the same place all the time. A sticky one starts in the flow of the page and only then stays."
+  related: [wayfinding, scrollspy, information-density]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - p: group
+        clip: [90, 18, 160, 140]
+        rx: 8
+        els:
+          - {p: box, x: 90, y: 18, w: 160, h: 140, fill: white, stroke: none}
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [75, 0, -90], [92, 0, -90], [100, 0, 0]], ease: linear}
+            els:
+              - {p: row, x: 98, y: 52, w: 144, h: 26}
+              - {p: row, x: 98, y: 82, w: 144, h: 26}
+              - {p: row, x: 98, y: 112, w: 144, h: 26}
+              - {p: row, x: 98, y: 142, w: 144, h: 26}
+              - {p: row, x: 98, y: 172, w: 144, h: 26}
+              - {p: row, x: 98, y: 202, w: 144, h: 26}
+              - {p: row, x: 98, y: 232, w: 144, h: 26}
+          - {p: path, d: "M90 18 H250 V48 H90 Z", fill: accent, tone: accent}
+          - {p: text, x: 102, y: 38, label: "Security", tone: ink, size: 13, weight: 700}
+      - {p: box, x: 90, y: 18, w: 160, h: 140, fill: none}
+      - {p: text, x: 260, y: 30, label: "stays", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 260, y: 45, label: "pinned", tone: accent, size: 12, weight: 700}
+      - {p: arrow, x: 70, y: 140, x2: 70, y2: 70, tone: muted}
+
+- id: list-detail-layout
+  term: list-detail layout (master-detail)
+  def: A list on one side and the selected item in full on the other, so you can go through items without leaving the page.
+  scenario: Your mail app shows all messages on the left and the open one on the right. You read ten in a row without pressing Back once.
+  long: Show the list on the left, and open whatever I pick on the right, without going to a new page.
+  prompt: '"Use a list-detail layout on wide screens, and on phones open the detail as its own screen with a way back to the same spot."'
+  related: [information-density, breakpoint, scroll-restoration]
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: window, x: 24, y: 10, w: 292, h: 154}
+      - {p: line, x: 136, y: 26, x2: 136, y2: 164, tone: line}
+      - {p: box, x: 30, y: 66, w: 100, h: 28, fill: accent, stroke: accent}
+      - {p: text, x: 80, y: 52, label: "Ana", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 80, y: 84, label: "Ben", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 80, y: 116, label: "Chi", tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 156, y: 56, label: "Ben", tone: accent, size: 18, weight: 800}
+      - {p: bars, x: 156, y: 72, w: 142, h: 74, n: 5}
+
+- id: above-the-fold
+  term: above the fold
+  def: The part of a page visible without scrolling.
+  scenario: On a laptop, the headline, hero image and sign-up button are visible as soon as the page opens; the pricing table is below.
+  long: The content the user sees before they scroll, which should load first and carry the most important message.
+  prompt: '"Load only above-the-fold content first; defer the rest."'
+  related: [lazy-loading, critical-rendering-path]
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: box, x: 100, y: 10, w: 140, h: 180, fill: white, stroke: line}
+      - {p: box, x: 100, y: 10, w: 140, h: 90, fill: accent, stroke: accent}
+      - {p: bars, x: 112, y: 24, w: 110, h: 30, n: 2, fill: "#93b4f8"}
+      - {p: button, x: 130, y: 66, w: 80, h: 22, label: Sign up, size: 10}
+      - {p: line, x: 70, y: 100, x2: 270, y2: 100, tone: red, dashed: true}
+      - {p: text, x: 270, y: 94, label: fold, tone: red, anchor: end}
+      - {p: bars, x: 112, y: 116, w: 110, h: 60, n: 4}
+
+- id: callout
+  term: callout
+  def: A box set apart from the running text, usually with a tint and an icon, that holds a note, tip or warning the reader should not miss.
+  scenario: Halfway down the migration guide, a tinted box with an icon says "Back up the database first". People who only skim the page still see it.
+  long: Pull that one sentence out of the paragraph and put it in a colored box with an icon, so nobody scrolls past it.
+  prompt: '"Put the breaking change in a warning callout at the top of the README, and keep it to two lines."'
+  contrast: "Also called an admonition in documentation tools. On a diagram or screenshot, a callout is a label with a line to the part it describes."
+  related: [pull-quote, visual-hierarchy, semantic-color, front-loading]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    els:
+      - {p: window, x: 40, y: 10, w: 260, h: 180, label: Migration guide}
+      - {p: bars, x: 58, y: 40, w: 224, h: 34, n: 3}
+      - {p: box, x: 52, y: 82, w: 236, h: 50, fill: amber, stroke: amber}
+      - {p: dot, x: 78, y: 107, r: 11, tone: "#92400e"}
+      - {p: text, x: 78, y: 112, label: "!", tone: white, size: 14, anchor: middle, weight: 700}
+      - {p: text, x: 98, y: 103, label: Back up the database first, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 98, y: 119, label: This step cannot be undone., tone: ink, size: 11, weight: 500}
+      - {p: bars, x: 58, y: 142, w: 224, h: 45, n: 4}
+  alt: A page of plain gray text lines with one tinted box in the middle. The box has an exclamation mark and says to back up the database first.

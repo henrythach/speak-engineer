@@ -1043,3 +1043,58 @@ words:
       - {p: group, step: 2, els: [{p: dot, x: 130, y: 138, r: 22, tone: white}, {p: ring, x: 130, y: 138, r: 22, tone: ink}, {p: path, d: "M130 122 L130 138 L140 138", tone: accent, sw: 2.5}, {p: check, x: 148, y: 156, r: 8, tone: green}, {p: text, x: 130, y: 184, label: Sat, size: 10.5, anchor: middle, tone: ink}]}
       - {p: group, step: 3, els: [{p: dot, x: 210, y: 138, r: 22, tone: white}, {p: ring, x: 210, y: 138, r: 22, tone: ink}, {p: path, d: "M210 122 L210 138 L220 138", tone: accent, sw: 2.5}, {p: check, x: 228, y: 156, r: 8, tone: green}, {p: text, x: 210, y: 184, label: Sun, size: 10.5, anchor: middle, tone: ink}]}
       - {p: group, step: 4, els: [{p: dot, x: 290, y: 138, r: 22, tone: white}, {p: ring, x: 290, y: 138, r: 22, tone: ink}, {p: path, d: "M290 122 L290 138 L300 138", tone: accent, sw: 2.5}, {p: check, x: 308, y: 156, r: 8, tone: green}, {p: text, x: 290, y: 184, label: Mon, size: 10.5, anchor: middle, tone: ink}]}
+
+- id: on-call
+  term: on-call
+  def: A rotation where one engineer at a time is responsible for responding to alerts and incidents, including outside work hours.
+  scenario: This week you carry the pager for the payments service; next week a teammate takes it, with a secondary as backup.
+  long: Take turns being the person who gets woken up and handles production problems for a set period.
+  prompt: '"Add the new service to the payments on-call rotation and route its pages there."'
+  related: [runbook, alert-fatigue, actionable-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 46
+    tracks:
+      - {label: primary, windows: [{from: 0, to: 2.4, label: you}, {from: 2.6, to: 5, tone: muted, label: teammate}], dots: [1.3], kind: cross}
+      - {label: secondary, windows: [{from: 0, to: 2.4, tone: muted, label: teammate}, {from: 2.6, to: 5, label: you}]}
+    axis: week 1 / week 2
+
+- id: runbook
+  term: runbook
+  def: A written step-by-step guide for handling a specific alert or operational task.
+  scenario: At 3 a.m. the "replication lag" alert fires. The linked page says what it means, which graph to check, and the three commands that usually fix it.
+  long: Write down how to diagnose and fix this problem, step by step, so whoever is on call can do it without the expert.
+  prompt: '"Write a runbook for the queue backlog alert: symptoms, checks, fixes, escalation."'
+  contrast: "<b>vs playbook:</b> often used loosely as synonyms; a runbook tends to be the concrete steps for one task, a playbook the broader strategy for a kind of incident."
+  related: [actionable-alert, on-call, mean-time-to-recovery]
+  art:
+    kind: scene
+    h: 170
+    L: 4
+    els:
+      - {p: doc, x: 24, y: 16, w: 100, h: 140, tone: ink}
+      - {p: chip, x: 144, y: 22, w: 140, h: 28, fill: white, stroke: ink, label: 1 check lag graph, size: 10}
+      - {p: check, x: 304, y: 36, r: 9, step: 1}
+      - {p: chip, x: 144, y: 62, w: 140, h: 28, fill: white, stroke: ink, label: 2 restart replica, size: 10}
+      - {p: check, x: 304, y: 76, r: 9, step: 2}
+      - {p: chip, x: 144, y: 102, w: 140, h: 28, fill: white, stroke: ink, label: 3 verify recovery, size: 10}
+      - {p: check, x: 304, y: 116, r: 9, step: 3}
+      - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
+
+- id: mean-time-to-recovery
+  term: MTTR (mean time to recovery)
+  def: The average time from when something breaks to when service is restored.
+  scenario: Outages used to last 2 hours on average. After better alerts, runbooks and one-click rollback, they last 15 minutes.
+  long: On average, how long users suffer once something breaks, from detection through fix.
+  prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
+  contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
+  related: [runbook, on-call, burn-rate-alert]
+  art:
+    kind: timeline
+    L: 5
+    rowh: 50
+    tracks:
+      - {label: incident, windows: [{from: 0.5, to: 1.6, tone: red, label: MTTD}, {from: 1.6, to: 4.3, label: fixing}], dots: [0.5], kind: cross}
+      - {label: "", dots: [1.6, 4.3], kind: check, labels: [{t: 0.5, text: breaks}, {t: 1.6, text: detected}, {t: 4.3, text: recovered}]}
+    axis: "MTTR: breaks to recovered"

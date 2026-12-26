@@ -694,42 +694,6 @@ words:
       - {p: text, x: 76, y: 176, label: Consequences, size: 10, tone: accent, weight: 700}
       - {p: bars, x: 160, y: 168, w: 100, h: 14, n: 2}
 
-- id: one-way-vs-two-way-door
-  term: one-way vs two-way door decisions
-  def: Sorting decisions by whether they are easy to undo (two-way door, decide fast) or costly to reverse (one-way door, decide carefully).
-  scenario: Choosing a button color can be changed tomorrow, so just pick one. Choosing the public API's ID format will be baked into every client forever, so it deserves a design review.
-  long: Ask whether we can cheaply walk this back later; if yes, move quickly and adjust; if no, slow down and think it through.
-  prompt: '"This is a two-way door; pick the simpler library now and leave a note on how to swap it later."'
-  choose: '<b>One-way</b> when it is hard to undo: slow down, and get more facts and opinions first. <b>Two-way</b> when it is easy to undo: decide fast, with the people in the room.'
-  related: [architecture-decision-record]
-  source: Jeff Bezos, letter to shareholders (2015).
-  art:
-    kind: split
-    title_tones: [accent, red]
-    panels:
-      - kind: flow
-        title: two-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: try it, x: 216, y: 70, w: 110, h: 60, size: 20, tone: accent}
-        edges:
-          - {from: a, to: b, dots: 2, both: true}
-        notes:
-          - {x: 170, y: 190, text: "easy undo: go fast", size: 20, anchor: middle, tone: accent, weight: 700}
-      - kind: flow
-        title: one-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: locked in, x: 196, y: 70, w: 130, h: 60, size: 20, tone: red}
-        edges:
-          - {from: a, to: b, dots: 1}
-        notes:
-          - {x: 170, y: 190, text: "no undo: go slow", size: 20, anchor: middle, tone: red, weight: 700}
-
 - id: temporal-coupling
   term: temporal coupling
   def: A dependency where one component works only if another is up and answering at the same moment.
@@ -916,3 +880,26 @@ words:
       - {p: dot, x: 304, y: 180, r: 8, tone: muted}
       - {p: dot, x: 274, y: 158, r: 8, tone: muted}
       - {p: cross, x: 226, y: 152, r: 8}
+
+- id: plugin-architecture
+  term: plugin architecture
+  def: A small core that defines extension points, with features added as separate plugins that the core loads.
+  scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
+  long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
+  prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
+  related: [registry-pattern, template-method, strategy-pattern]
+  art:
+    kind: flow
+    h: 180
+    L: 3
+    nodes:
+      - {id: c, label: "core\n+ plugin API", x: 120, y: 62, w: 100, h: 52, tone: ink}
+      - {id: a, label: PDF export, x: 6, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3}}
+      - {id: b, label: spell check, x: 238, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 0.6}}
+      - {id: d, label: dark theme, x: 6, y: 134, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 1.2}}
+      - {id: e, label: your plugin, x: 238, y: 134, w: 96, h: 34, dashed: true, tone: accent, anim: {preset: pop, L: 3, delay: 1.8}}
+    edges:
+      - {from: a, to: c, tone: muted}
+      - {from: b, to: c, tone: muted}
+      - {from: d, to: c, tone: muted}
+      - {from: e, to: c, tone: accent, dots: 1}

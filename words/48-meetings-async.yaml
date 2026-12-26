@@ -712,3 +712,48 @@ words:
     - {p: path, d: M22 150 L318 150, tone: accent, head: true, sw: 2.5}
     - {p: group, anim: {preset: follow, d: M44 150 L280 150, at: [5, 85]}, els: [{p: box, x: -28, y: -10, w: 56, h: 20, fill: accent, stroke: accent, size: 10, label: the bug}]}
     - {p: text, x: 170, y: 180, label: 'handed on each evening, never waits for morning', tone: ink, size: 10.5, anchor: middle}
+
+- id: after-action-review
+  term: after-action review
+  def: A short talk right after an event that compares what was supposed to happen with what did, and what to do next time.
+  scenario: Ten minutes after the demo, while it's fresh, they ask what was planned, what happened, why it differed and what to keep.
+  long: As soon as it's over, go through what we expected, what we got, why, and what we'll do differently.
+  prompt: '"Do an after-action review of that migration: expected, actual, reasons for the gap, and changes for next time."'
+  related: [retrospective, blameless-postmortem, pre-mortem]
+  source: US Army practice
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: box, x: 14, y: 16, w: 140, h: 40, label: "planned: 1 hour", size: 12, step: 1}
+      - {p: box, x: 186, y: 16, w: 140, h: 40, fill: red, stroke: red, label: "happened: 3 hours", size: 12, step: 2}
+      - {p: path, d: "M84 62 L150 88 M256 62 L190 88", tone: muted, head: true, step: 3}
+      - {p: text, x: 170, y: 104, label: "why the gap?", tone: ink, size: 12, anchor: middle, weight: 700, step: 3}
+      - {p: box, x: 70, y: 118, w: 200, h: 36, fill: accent, stroke: accent, label: "next time: test on a copy", size: 12, step: 4}
+
+- id: makers-schedule
+  term: maker's schedule vs manager's schedule
+  def: Makers need long unbroken blocks to get anything done; managers work in short slots, so one meeting costs a maker far more.
+  scenario: A quick half-hour chat at 2 p.m. fits neatly between a manager's calls. For the engineer it cuts the only free afternoon in two.
+  long: Keep big blocks of the day free for people who build things, and push the meetings together at one end.
+  prompt: '"Rearrange these meetings to protect a maker''s schedule: nothing between 1 and 5, and the rest back to back in the morning."'
+  related: [attention-residue, flow-state, batching]
+  source: Paul Graham, "Maker's Schedule, Manager's Schedule" (2009)
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: text, x: 12, y: 44, label: "manager", tone: muted}
+      - {p: box, x: 86, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 126, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 166, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 206, y: 24, w: 34, h: 32, fill: red, stroke: red}
+      - {p: box, x: 246, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: box, x: 286, y: 24, w: 34, h: 32, fill: muted, stroke: line}
+      - {p: text, x: 12, y: 114, label: "maker", tone: accent}
+      - {p: box, x: 86, y: 94, w: 234, h: 32, fill: accent, stroke: accent}
+      - {p: box, x: 206, y: 94, w: 34, h: 32, fill: red, stroke: red}
+      - {p: line, x: 223, y: 58, x2: 223, y2: 92, tone: red, dashed: true}
+      - {p: text, x: 203, y: 150, label: "one meeting breaks the afternoon", tone: red, size: 10, anchor: middle}

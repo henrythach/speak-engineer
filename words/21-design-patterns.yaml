@@ -719,29 +719,6 @@ words:
       - {x: 170, y: 108, text: "each one: do its job, then call next()", anchor: middle, tone: accent, weight: 600}
       - {x: 169, y: 126, text: or stop the request early, anchor: middle}
 
-- id: plugin-architecture
-  term: plugin architecture
-  def: A small core that defines extension points, with features added as separate plugins that the core loads.
-  scenario: Every customer wants one more export format. Each request means editing the core app, and the core keeps growing.
-  long: Keep the main app small and define a clear interface for add-ons, so new features can be written and dropped in separately without changing the core.
-  prompt: '"Make exporters plugins: define an Exporter interface and load whatever is registered at startup."'
-  related: [registry-pattern, template-method, strategy-pattern]
-  art:
-    kind: flow
-    h: 180
-    L: 3
-    nodes:
-      - {id: c, label: "core\n+ plugin API", x: 120, y: 62, w: 100, h: 52, tone: ink}
-      - {id: a, label: PDF export, x: 6, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3}}
-      - {id: b, label: spell check, x: 238, y: 8, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 0.6}}
-      - {id: d, label: dark theme, x: 6, y: 134, w: 96, h: 34, dashed: true, anim: {preset: pop, L: 3, delay: 1.2}}
-      - {id: e, label: your plugin, x: 238, y: 134, w: 96, h: 34, dashed: true, tone: accent, anim: {preset: pop, L: 3, delay: 1.8}}
-    edges:
-      - {from: a, to: c, tone: muted}
-      - {from: b, to: c, tone: muted}
-      - {from: d, to: c, tone: muted}
-      - {from: e, to: c, tone: accent, dots: 1}
-
 - id: specification-pattern
   term: specification
   def: A business rule wrapped in an object with isSatisfiedBy(x), which can be combined with and/or/not and reused.

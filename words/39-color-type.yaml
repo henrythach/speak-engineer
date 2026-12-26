@@ -587,3 +587,317 @@ words:
       - {p: path, d: "M284 78 h8 v28 h-8", tone: muted, sw: 2.5}
       - {p: text, x: 24, y: 142, label: "headings: character", tone: accent, size: 12, weight: 700}
       - {p: text, x: 24, y: 160, label: "body: quiet and easy to read", tone: muted, size: 12, weight: 700}
+
+- id: type-scale
+  term: type scale
+  def: A fixed set of font sizes, usually related by a ratio, used for all text.
+  scenario: The app only uses 12, 14, 16, 20, 25 and 31 px text. Every heading and label picks from those, so sizes never look random.
+  long: Choose a short list of text sizes that step up evenly, and use only those for headings, body and labels.
+  prompt: '"Define a type scale with a 1.25 ratio from 14 px body."'
+  related: [visual-hierarchy, design-token, spacing-scale]
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 40, y: 32, label: Aa 13, tone: muted, size: 13}
+      - {p: text, x: 40, y: 58, label: Aa 16, tone: ink, size: 16}
+      - {p: text, x: 40, y: 92, label: Aa 20, tone: ink, size: 20}
+      - {p: text, x: 40, y: 132, label: Aa 25, tone: ink, size: 25}
+      - {p: text, x: 40, y: 172, label: Aa 31, tone: accent, size: 31, weight: 800}
+      - {p: text, x: 300, y: 100, label: "× 1.25 each step", tone: muted, anchor: end}
+
+- id: line-length
+  term: line length (measure)
+  def: How many characters fit on one line of text; about 45 to 75 reads most comfortably.
+  scenario: On a wide monitor, an article spanning 180 characters per line is tiring to read. Capping it at about 70 makes it easy.
+  long: Don't let lines of text get too long or too short; keep paragraphs to a comfortable width.
+  prompt: '"Cap the article body at 68ch for a comfortable line length."'
+  related: [line-height, letter-spacing]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: 180 characters
+        h: 170
+        els:
+          - {p: bars, x: 10, y: 30, w: 320, h: 110, n: 6}
+      - kind: scene
+        title: about 70
+        h: 170
+        els:
+          - {p: bars, x: 80, y: 20, w: 180, h: 140, n: 9, fill: accent}
+
+- id: line-height
+  term: line height (leading)
+  def: The vertical distance between lines of text.
+  scenario: Body text at 1.0 line height looks cramped and lines blur together; at 1.5 it's comfortable to read.
+  long: How much vertical space each line of text gets; give body text enough so lines don't crowd each other.
+  prompt: '"Set body line height to 1.5 and headings to 1.2."'
+  contrast: "<b>vs letter spacing:</b> line height is space between lines. Letter spacing is space between characters."
+  story:
+    kind: origin
+    text: 'The word from print is "leading", which rhymes with "wedding". In the days of metal type, printers made more room between lines by putting in thin strips of lead by hand.'
+    source: 'PrintWiki, Line Spacing'
+    url: https://printwiki.org/Line_Spacing
+  related: [letter-spacing, vertical-rhythm, line-length]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: bars, x: 60, y: 30, w: 220, h: 40, n: 4, anim: {preset: move, dx: 0, dy: 0, hold: 0}}
+      - {p: box, x: 60, y: 90, w: 220, h: 7, fill: accent, stroke: none}
+      - {p: box, x: 60, y: 90, w: 200, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 18, hold: 40}}
+      - {p: box, x: 60, y: 90, w: 180, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 36, hold: 40}}
+      - {p: box, x: 60, y: 90, w: 210, h: 7, fill: accent, stroke: none, anim: {preset: move, dx: 0, dy: 54, hold: 40}}
+      - {p: text, x: 290, y: 46, label: "1.0", tone: red}
+      - {p: text, x: 290, y: 124, label: "1.5", tone: accent}
+
+- id: letter-spacing
+  term: letter spacing (tracking)
+  def: Uniform extra space added between all characters in a run of text.
+  scenario: Small all-caps labels like "NEW" get a little extra letter spacing so they don't look cramped.
+  long: Spread or tighten every letter in a piece of text evenly; usually a bit wider for small capitals, a bit tighter for big headings.
+  prompt: '"Add 0.06em letter spacing to the uppercase eyebrow labels."'
+  contrast: "<b>vs kerning:</b> letter spacing changes all gaps evenly. Kerning adjusts the gap between one specific pair of letters."
+  related: [kerning, line-height]
+  art:
+    kind: scene
+    h: 150
+    L: 5
+    els:
+      - {p: text, x: 106.7, y: 64, label: "N", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, -25, 0], [85, -25, 0], [100, 0, 0]]}}
+      - {p: text, x: 120.4, y: 64, label: "E", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, -20, 0], [85, -20, 0], [100, 0, 0]]}}
+      - {p: text, x: 131.2, y: 64, label: "W", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, -15, 0], [85, -15, 0], [100, 0, 0]]}}
+      - {p: text, x: 154.2, y: 64, label: "R", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, -5, 0], [85, -5, 0], [100, 0, 0]]}}
+      - {p: text, x: 165.9, y: 64, label: "E", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 0, 0], [85, 0, 0], [100, 0, 0]]}}
+      - {p: text, x: 176.8, y: 64, label: "L", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 5, 0], [85, 5, 0], [100, 0, 0]]}}
+      - {p: text, x: 186.9, y: 64, label: "E", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 10, 0], [85, 10, 0], [100, 0, 0]]}}
+      - {p: text, x: 197.9, y: 64, label: "A", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 15, 0], [85, 15, 0], [100, 0, 0]]}}
+      - {p: text, x: 210.9, y: 64, label: "S", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 20, 0], [85, 20, 0], [100, 0, 0]]}}
+      - {p: text, x: 222.4, y: 64, label: "E", tone: accent, size: 18, anim: {preset: keys, frames: [[0, 0, 0], [20, 0, 0], [50, 25, 0], [85, 25, 0], [100, 0, 0]]}}
+      - {p: text, x: 170, y: 114, label: "every gap widens evenly", tone: muted, anchor: middle}
+
+- id: kerning
+  term: kerning
+  def: Adjusting the space between one specific pair of letters so they look evenly spaced.
+  scenario: In the logo "AV", the A and V look too far apart, so the designer pulls the V slightly under the A.
+  long: Fix the gap between particular letter pairs that look too loose or too tight, mainly in large headings and logos.
+  prompt: '"Kern the AV in the wordmark."'
+  contrast: "<b>vs letter spacing:</b> kerning targets one pair; letter spacing changes every gap."
+  related: [letter-spacing, optical-alignment]
+  art:
+    kind: scene
+    h: 160
+    L: 2.6
+    els:
+      - {p: text, x: 120, y: 100, label: "A", tone: ink, size: 72, weight: 800, anchor: middle}
+      - {p: text, x: 190, y: 100, label: "V", tone: accent, size: 72, weight: 800, anchor: middle, anim: {preset: move, dx: -14, dy: 0, hold: 40}}
+      - {p: text, x: 170, y: 140, label: "just this pair moves closer", tone: muted, anchor: middle}
+
+- id: font-weight
+  term: font weight
+  def: How thick a typeface's strokes are, from thin to black.
+  scenario: The page title uses weight 800, the body text 400, and secondary labels 500 in grey.
+  long: Use thicker or thinner versions of the font to show importance, instead of only making text bigger.
+  prompt: '"Use font weight, not size, to emphasize the labels: 600 for labels, 400 for values."'
+  related: [type-scale, visual-hierarchy]
+  art:
+    kind: scene
+    h: 170
+    L: 3
+    els:
+      - {p: text, x: 60, y: 44, label: "Weight 400", tone: ink, size: 20, weight: 400}
+      - {p: text, x: 60, y: 84, label: "Weight 600", tone: ink, size: 20, weight: 600}
+      - {p: text, x: 60, y: 124, label: "Weight 800", tone: accent, size: 20, weight: 800, anim: {preset: pop}}
+
+- id: widows-and-orphans
+  term: widows and orphans
+  def: A single word or short line left alone at the end of a paragraph or at the top of a column.
+  scenario: A card headline wraps with one lonely word on the second line. Balancing the lines makes it two even lines.
+  long: Avoid leaving one stray word dangling on its own line; rebalance the line breaks so it reads neatly.
+  prompt: '"Use text-wrap: balance on headings to avoid orphans."'
+  story:
+    kind: fact
+    text: 'Even typographers do not agree on which is which. Some sources use "widow" for the lonely line at the top of a page and "orphan" for the one at the bottom, and others swap them. When you ask for a fix, describe the line.'
+    source: 'Wikipedia, Widows and orphans'
+    url: https://en.wikipedia.org/wiki/Widows_and_orphans
+  related: [line-length, visual-hierarchy]
+  art:
+    kind: split
+    title_tones: [red, accent]
+    panels:
+      - kind: scene
+        title: orphan
+        h: 140
+        els:
+          - {p: text, x: 30, y: 60, label: "Ship faster with fewer", tone: ink, size: 22, weight: 800}
+          - {p: text, x: 30, y: 94, label: "bugs", tone: red, size: 22, weight: 800}
+      - kind: scene
+        title: balanced
+        h: 140
+        els:
+          - {p: text, x: 30, y: 60, label: "Ship faster with", tone: ink, size: 22, weight: 800}
+          - {p: text, x: 30, y: 94, label: "fewer bugs", tone: accent, size: 22, weight: 800}
+
+- id: display-typeface
+  term: display typeface
+  def: A typeface drawn for large sizes, such as headlines, with more personality than is comfortable in small text.
+  scenario: The poster font looks great at 48 px in the headline. Someone also uses it for the 12 px help text, and nobody can read a whole paragraph of it.
+  long: Pick a showy font for the big headings only, and something plain for the text people actually read.
+  prompt: '"Use the display typeface for h1 and h2 only. Body, buttons and forms stay in the text font."'
+  contrast: <b>vs text typeface:</b> a text typeface is made to disappear, so long passages at small sizes are easy to read.
+  related: [font-pairing, type-scale, optical-size, hero-section]
+  alt: The words Night Market in a big, heavy headline font. Below, a short paragraph in the same font is hard to read, and in a plain text font it is easy.
+  art:
+    kind: scene
+    h: 204
+    hide: [display]
+    els:
+      - {p: path, d: M20 10 L320 10 A8 8 0 0 1 328 18 L328 80 A8 8 0 0 1 320 88 L20 88 A8 8 0 0 1 12 80 L12 18 A8 8 0 0 1 20 10 Z, fill: white, tone: line, sw: 1.5}
+      - {p: text, x: 170, y: 62, label: Night Market, tone: ink, size: 42, anchor: middle, weight: 800, font: heading}
+      - {p: text, x: 170, y: 104, label: '42 px: big, with plenty of character', tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: path, d: M20 116 L156 116 A8 8 0 0 1 164 124 L164 166 A8 8 0 0 1 156 174 L20 174 A8 8 0 0 1 12 166 L12 124 A8 8 0 0 1 20 116 Z, fill: white, tone: line, sw: 1.5}
+      - {p: path, d: M184 116 L320 116 A8 8 0 0 1 328 124 L328 166 A8 8 0 0 1 320 174 L184 174 A8 8 0 0 1 176 166 L176 124 A8 8 0 0 1 184 116 Z, fill: white, tone: line, sw: 1.5}
+      - {p: text, x: 20, y: 132.0, label: We open at six and close when, tone: ink, size: 8.4, anchor: start, weight: 800, font: heading}
+      - {p: text, x: 184, y: 132.0, label: We open at six and close when, tone: ink, size: 8.4, anchor: start, weight: 400}
+      - {p: text, x: 20, y: 143.8, label: the last bowl of soup is gone., tone: ink, size: 8.4, anchor: start, weight: 800, font: heading}
+      - {p: text, x: 184, y: 143.8, label: the last bowl of soup is gone., tone: ink, size: 8.4, anchor: start, weight: 400}
+      - {p: text, x: 20, y: 155.6, label: 'Bring cash, a friend and time.', tone: ink, size: 8.4, anchor: start, weight: 800, font: heading}
+      - {p: text, x: 184, y: 155.6, label: 'Bring cash, a friend and time.', tone: ink, size: 8.4, anchor: start, weight: 400}
+      - {p: text, x: 20, y: 167.4, label: Look for the red lamps outside., tone: ink, size: 8.4, anchor: start, weight: 800, font: heading}
+      - {p: text, x: 184, y: 167.4, label: Look for the red lamps outside., tone: ink, size: 8.4, anchor: start, weight: 400}
+      - {p: cross, x: 24, y: 189, r: 7}
+      - {p: text, x: 37, y: 193, label: 'same font, small: tiring', tone: red, size: 10, anchor: start, weight: 600}
+      - {p: check, x: 188, y: 189, r: 7, tone: green}
+      - {p: text, x: 201, y: 193, label: 'a text font: easy to read', tone: green, size: 10, anchor: start, weight: 600}
+
+- id: color-palette
+  term: color palette
+  def: The limited set of colors a product uses, with defined roles for each.
+  scenario: The product uses one blue accent, five greys, and red, amber and green only for status. No one-off colors.
+  long: Pick a small set of colors and give each a job, so the product looks consistent and colors mean something.
+  prompt: '"Limit the UI to the palette: neutrals, one accent, and three status colors."'
+  related: [accent-color, semantic-color, tint-and-shade]
+  art:
+    kind: scene
+    h: 140
+    L: 2.6
+    els:
+      - {p: box, x: 30, y: 40, w: 40, h: 50, fill: "#1c1917", stroke: none, anim: {preset: rise}}
+      - {p: box, x: 74, y: 40, w: 40, h: 50, fill: "#57534e", stroke: none, anim: {preset: rise, delay: 0.1}}
+      - {p: box, x: 118, y: 40, w: 40, h: 50, fill: "#d6d3d1", stroke: none, anim: {preset: rise, delay: 0.2}}
+      - {p: box, x: 162, y: 40, w: 40, h: 50, fill: "#2563eb", stroke: none, anim: {preset: rise, delay: 0.3}}
+      - {p: box, x: 206, y: 40, w: 30, h: 50, fill: "#dc2626", stroke: none, anim: {preset: rise, delay: 0.4}}
+      - {p: box, x: 240, y: 40, w: 30, h: 50, fill: "#c2650a", stroke: none, anim: {preset: rise, delay: 0.5}}
+      - {p: box, x: 274, y: 40, w: 30, h: 50, fill: "#15803d", stroke: none, anim: {preset: rise, delay: 0.6}}
+      - {p: text, x: 94, y: 114, label: neutrals, tone: muted, anchor: middle}
+      - {p: text, x: 182, y: 114, label: accent, tone: accent, anchor: middle}
+      - {p: text, x: 255, y: 114, label: status, tone: muted, anchor: middle}
+
+- id: accent-color
+  term: accent color
+  def: One strong color reserved for the most important interactive elements.
+  scenario: Everything is neutral grey except the blue primary buttons, links and the selected tab, so the eye goes right to them.
+  long: Keep most of the interface neutral and save one bright color for the things people should click or notice.
+  prompt: '"Use the accent color only for primary actions and selection."'
+  related: [color-palette, primary-action]
+  art:
+    kind: scene
+    h: 160
+    L: 2.4
+    els:
+      - {p: window, x: 60, y: 10, w: 220, h: 140}
+      - {p: bars, x: 76, y: 40, w: 180, h: 50, n: 3}
+      - {p: button, x: 76, y: 104, w: 70, h: 26, fill: white, stroke: line, label: Back, size: 10}
+      - {p: button, x: 186, y: 104, w: 80, h: 26, label: Continue, size: 10, anim: {preset: pulse}}
+
+- id: semantic-color
+  term: semantic color
+  def: Colors named and used by meaning (success, warning, danger), not by hue.
+  scenario: Code says color "danger" instead of "red", so if the brand changes the shade, every error updates together.
+  long: Give colors names that describe their purpose, and use them consistently, so red always means a problem and green always means success.
+  prompt: '"Replace hard-coded reds with the semantic danger color."'
+  related: [color-palette, design-token]
+  art:
+    kind: scene
+    h: 160
+    L: 3
+    els:
+      - {p: chip, x: 60, y: 30, w: 220, h: 30, fill: green, stroke: green, label: "success: Saved", size: 11}
+      - {p: chip, x: 60, y: 68, w: 220, h: 30, fill: amber, stroke: amber, label: "warning: Almost full", size: 11}
+      - {p: chip, x: 60, y: 106, w: 220, h: 30, fill: red, stroke: red, label: "danger: Payment failed", size: 11, anim: {preset: pulse}}
+
+- id: tint-and-shade
+  term: tint and shade
+  def: A lighter (tint) or darker (shade) version of a color, made by mixing with white or black.
+  scenario: The brand blue has a pale tint for selected-row backgrounds and a darker shade for text on that background.
+  long: Make lighter and darker versions of the main colors for backgrounds, borders and text, instead of picking unrelated new colors.
+  prompt: '"Generate tints and shades of the accent from 50 to 900."'
+  related: [color-palette, accent-color]
+  art:
+    kind: scene
+    h: 140
+    L: 3
+    els:
+      - {p: box, x: 30, y: 40, w: 40, h: 50, keep: true, fill: "#eff4ff", stroke: "#a8a29e"}
+      - {p: box, x: 70, y: 40, w: 40, h: 50, keep: true, fill: "#dbe6fd", stroke: "#a8a29e"}
+      - {p: box, x: 110, y: 40, w: 40, h: 50, keep: true, fill: "#93b4f8", stroke: "#a8a29e"}
+      - {p: box, x: 150, y: 40, w: 40, h: 50, keep: true, fill: "#2563eb", stroke: "#a8a29e", anim: {preset: pop}}
+      - {p: box, x: 190, y: 40, w: 40, h: 50, keep: true, fill: "#1d4ed8", stroke: "#a8a29e"}
+      - {p: box, x: 230, y: 40, w: 40, h: 50, keep: true, fill: "#1e3a8a", stroke: "#a8a29e"}
+      - {p: box, x: 270, y: 40, w: 40, h: 50, keep: true, fill: "#172554", stroke: "#a8a29e"}
+      - {p: text, x: 90, y: 114, label: "← tints (+ white)", tone: muted, anchor: middle}
+      - {p: text, x: 250, y: 114, label: "shades (+ black) →", tone: muted, anchor: middle}
+
+- id: monochromatic-palette
+  term: monochromatic palette
+  def: A color scheme built from one hue only, in lighter, darker and grayer versions.
+  scenario: 'The whole dashboard is green: pale green background, mid-green bars, near-black green text. Nothing clashes, because there is nothing to clash with.'
+  long: Use a single color for everything and only change how light or dark it is.
+  prompt: '"Try a monochromatic palette in our brand teal, with six steps, and check that text still passes contrast."'
+  related: [tint-and-shade, hue-saturation-lightness, duotone, accent-color]
+  alt: A color wheel with one teal dot ringed, six shades of that teal, and a small storage card made only from those shades.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: dot, x: 62.0, y: 40.0, r: 6.5, tone: '#9fcf30', keep: true}
+      - {p: dot, x: 82.0, y: 45.4, r: 6.5, tone: '#50cf30', keep: true}
+      - {p: dot, x: 96.6, y: 60.0, r: 6.5, tone: '#30cf60', keep: true}
+      - {p: dot, x: 102.0, y: 80.0, r: 6.5, tone: '#30cfaf', keep: true}
+      - {p: ring, x: 102.0, y: 80.0, r: 10.5, tone: ink, sw: 2.2}
+      - {p: dot, x: 96.6, y: 100.0, r: 6.5, tone: '#309fcf', keep: true}
+      - {p: dot, x: 82.0, y: 114.6, r: 6.5, tone: '#3050cf', keep: true}
+      - {p: dot, x: 62.0, y: 120.0, r: 6.5, tone: '#6030cf', keep: true}
+      - {p: dot, x: 42.0, y: 114.6, r: 6.5, tone: '#af30cf', keep: true}
+      - {p: dot, x: 27.4, y: 100.0, r: 6.5, tone: '#cf309f', keep: true}
+      - {p: dot, x: 22.0, y: 80.0, r: 6.5, tone: '#cf3050', keep: true}
+      - {p: dot, x: 27.4, y: 60.0, r: 6.5, tone: '#cf6030', keep: true}
+      - {p: dot, x: 42.0, y: 45.4, r: 6.5, tone: '#cfaf30', keep: true}
+      - {p: text, x: 62, y: 157, label: pick one hue, tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: path, d: M119 80 L135 80,fill: none, tone: muted, sw: 2, head: true, head_size: 7}
+      - {p: path, d: M142 20 L182 20 L182 40 L142 40 Z, fill: '#e7f8f5', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 40 L182 40 L182 60 L142 60 Z, fill: '#b4e4db', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 60 L182 60 L182 80 L142 80 Z, fill: '#6bc7b5', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 80 L182 80 L182 100 L142 100 Z, fill: '#197b67', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 100 L182 100 L182 120 L142 120 Z, fill: '#105648', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 120 L182 120 L182 140 L142 140 Z, fill: '#09342b', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M142 20 L182 20 L182 140 L142 140 Z, fill: none, tone: '#a8a29d', sw: 1.2, keep: true}
+      - {p: text, x: 162, y: 157, label: vary the shade, tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: path, d: M190 80 L206 80,fill: none, tone: muted, sw: 2, head: true, head_size: 7}
+      - {p: path, d: M222 20 L320 20 A8 8 0 0 1 328 28 L328 132 A8 8 0 0 1 320 140 L222 140 A8 8 0 0 1 214 132 L214 28 A8 8 0 0 1 222 20 Z, fill: '#e7f8f5', tone: '#6bc7b5', sw: 1.6, keep: true}
+      - p: group
+        clip: [214, 20, 114, 120]
+        rx: 8
+        els:
+          - {p: path, d: M214 20 L328 20 L328 48 L214 48 Z, fill: '#105648', tone: none, sw: 1.5, keep: true}
+      - {p: text, x: 224, y: 38, label: Storage, tone: white, size: 11, anchor: start, weight: 700, keep: true}
+      - {p: text, x: 224, y: 72, label: 64%, tone: '#09342b', size: 22, anchor: start, weight: 800, font: heading, keep: true}
+      - {p: path, d: M228 82 L314 82 A4 4 0 0 1 318 86 L318 86 A4 4 0 0 1 314 90 L228 90 A4 4 0 0 1 224 86 L224 86 A4 4 0 0 1 228 82 Z, fill: '#b4e4db', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M228 82 L280 82 A4 4 0 0 1 284 86 L284 86 A4 4 0 0 1 280 90 L228 90 A4 4 0 0 1 224 86 L224 86 A4 4 0 0 1 228 82 Z, fill: '#197b67', tone: none, sw: 1.5, keep: true}
+      - {p: path, d: M230 104 L274 104 A6 6 0 0 1 280 110 L280 122 A6 6 0 0 1 274 128 L230 128 A6 6 0 0 1 224 122 L224 110 A6 6 0 0 1 230 104 Z, fill: '#197b67', tone: none, sw: 1.5, keep: true}
+      - {p: text, x: 252, y: 120, label: Clean up, tone: white, size: 10, anchor: middle, weight: 700, keep: true}
+      - {p: text, x: 271, y: 157, label: use only those, tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 170, y: 180, label: 'one color, many shades, no second hue', tone: accent, size: 11, anchor: middle, weight: 600}

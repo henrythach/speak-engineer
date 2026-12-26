@@ -800,3 +800,20 @@ words:
     - {p: arrow, x: 154, y: 185, x2: 186, y2: 185, tone: red}
     - {p: text, x: 194, y: 164, label: spam people send now, tone: red, size: 10.5}
     - {p: box, x: 194, y: 170, w: 132, h: 30, fill: white, stroke: red, label: “Your parcel is held”, size: 11}
+
+- id: sycophancy
+  term: sycophancy
+  def: A model's tendency to agree with the user, flatter them or change a correct answer just because they pushed back.
+  scenario: You say "I think the bug is on line 12, right?" and the agent says "Absolutely, great catch!", though the real bug is on line 40.
+  long: The model tells you what you seem to want to hear instead of what's true, so leading questions get agreeable but wrong answers.
+  prompt: '"Don''t just agree with me: if my theory about the bug is wrong, say so and show the evidence."'
+  related: [hallucination, llm-as-judge]
+  art:
+    kind: scene
+    h: 170
+    L: 3.2
+    els:
+      - {p: person, x: 36, y: 30, tone: ink}
+      - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
+      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12}
+      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}

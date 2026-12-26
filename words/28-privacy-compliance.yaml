@@ -829,3 +829,23 @@ words:
       - {p: text, x: 86, y: 190, label: when you share it, size: 10.5, anchor: middle}
       - {p: text, x: 254, y: 174, label: source comes along, tone: ink, size: 11, anchor: middle}
       - {p: text, x: 254, y: 190, label: when you share it, size: 10.5, anchor: middle}
+
+- id: audit-log
+  term: audit log
+  def: A tamper-resistant, append-only record of who did what to which resource and when, kept for security and accountability.
+  scenario: A customer's permissions changed overnight. The audit log shows an admin account changed them at 02:14 from an unfamiliar IP.
+  long: Keep a permanent record of important actions (who, what, when, from where) that can't be edited, so we can investigate later.
+  prompt: '"Write an audit log entry for every role change: actor, target, old and new role, timestamp."'
+  contrast: "<b>vs application logs:</b> app logs are for debugging and get rotated away; an audit log is a durable record of user and admin actions, kept for compliance."
+  related: [append-only-log, structured-logging]
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: 20, y: 14, w: 270, h: 28, fill: white, stroke: line, label: "09:02  user 12  viewed  invoice 81", size: 10, step: 1}
+      - {p: box, x: 20, y: 48, w: 270, h: 28, fill: white, stroke: line, label: "11:40  user 7  exported  report", size: 10, step: 2}
+      - {p: box, x: 20, y: 82, w: 270, h: 28, fill: red, stroke: red, label: "02:14  admin  role -> owner", size: 10, step: 3}
+      - {p: box, x: 20, y: 116, w: 270, h: 28, fill: white, stroke: line, dashed: true, label: next entry appended..., size: 10, step: 4}
+      - {p: lock, x: 312, y: 70, tone: accent}
+      - {p: text, x: 20, y: 162, label: "who, what, when; never edited", tone: muted, size: 10}
