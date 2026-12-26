@@ -8,7 +8,7 @@ words:
   long: Do we list every step in order, or only describe the end result and let the tool find the steps?
   prompt: '"Make this setup declarative instead of imperative: describe the servers we want in a config file, and let the tool work out what to create or change."'
   related: [infrastructure-as-code, domain-specific-language, replace-loop-with-pipeline]
-  alt: Two street maps. On one only the destination is given and several routes lead there. On the other the exact turns are given.
+  alt: Two street maps. On one only the destination is given, and both routes there are drawn. On the other the exact turns are given.
   art:
     kind: scene
     h: 182
@@ -18,21 +18,24 @@ words:
       - {p: text, x: 85, y: 18, label: "declarative: say what", tone: accent, size: 11.5, weight: 700, anchor: middle}
       - {p: text, x: 255, y: 18, label: "imperative: say how", tone: ink, size: 11.5, weight: 700, anchor: middle}
       - {p: line, x: 170, y: 10, x2: 170, y2: 172, tone: line, sw: 1.5}
-      - {p: path, d: "M14 34 L54 34 L54 60 L14 60 Z M64 34 L104 34 L104 60 L64 60 Z M114 34 L154 34 L154 60 L114 60 Z M14 70 L54 70 L54 96 L14 96 Z M64 70 L104 70 L104 96 L64 96 Z M114 70 L154 70 L154 96 L114 96 Z M14 106 L54 106 L54 132 L14 132 Z M64 106 L104 106 L104 132 L64 132 Z M114 106 L154 106 L154 132 L114 132 Z", fill: muted, tone: line, sw: 1}
-      - {p: path, d: "M59 132 L59 65 L109 65 L109 54", tone: accent, dashed: true, sw: 2}
-      - {p: path, d: "M59 132 L59 101 L109 101 L109 54", tone: accent, dashed: true, sw: 2}
-      - {p: dot, x: 59, y: 134, r: 6, tone: ink}
-      - {p: path, d: "M109 50 C109 45 101 42 101 36 C101 31 105 28 109 28 C113 28 117 31 117 36 C117 42 109 45 109 50 Z", fill: accent, tone: accent, sw: 2.5}
-      - {p: dot, x: 109, y: 36, r: 3, tone: accent}
+      # the blocks run to the edge of the map, so the drawn streets are all the streets there are
+      - {p: group, clip: [14, 34, 140, 98], rx: 8, els: [{p: box, x: 8, y: 28, w: 152, h: 110, fill: white, stroke: none}, {p: path, d: "M14 34 L54 34 L54 60 L14 60 Z M64 34 L104 34 L104 60 L64 60 Z M114 34 L154 34 L154 60 L114 60 Z M14 70 L54 70 L54 96 L14 96 Z M64 70 L104 70 L104 96 L64 96 Z M114 70 L154 70 L154 96 L114 96 Z M14 106 L54 106 L54 132 L14 132 Z M64 106 L104 106 L104 132 L64 132 Z M114 106 L154 106 L154 132 L114 132 Z", fill: muted, tone: line, sw: 1}]}
+      - {p: box, x: 14, y: 34, w: 140, h: 98, fill: none, stroke: muted}
+      - {p: path, d: "M59 122 L59 65 L109 65 L109 62", tone: accent, dashed: true, sw: 2}
+      - {p: path, d: "M59 122 L59 101 L109 101 L109 62", tone: accent, dashed: true, sw: 2}
+      - {p: dot, x: 59, y: 122, r: 6, tone: ink}
+      - {p: path, d: "M109 62 C109 57 101 54 101 48 C101 43 105 40 109 40 C113 40 117 43 117 48 C117 54 109 57 109 62 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: dot, x: 109, y: 48, r: 3, tone: accent}
       - {p: text, x: 85, y: 154, label: "“Get me to the station”", tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 85, y: 170, label: any route will do, size: 10, anchor: middle}
-      - {p: path, d: "M184 34 L224 34 L224 60 L184 60 Z M234 34 L274 34 L274 60 L234 60 Z M284 34 L324 34 L324 60 L284 60 Z M184 70 L224 70 L224 96 L184 96 Z M234 70 L274 70 L274 96 L234 96 Z M284 70 L324 70 L324 96 L284 96 Z M184 106 L224 106 L224 132 L184 132 Z M234 106 L274 106 L274 132 L234 132 Z M284 106 L324 106 L324 132 L284 132 Z", fill: muted, tone: line, sw: 1}
-      - {p: path, d: "M229 132 L229 65 L279 65 L279 50", tone: ink, sw: 2.5, dot: true, dot_L: 5}
-      - {p: dot, x: 229, y: 134, r: 6, tone: ink}
+      - {p: text, x: 85, y: 170, label: either route will do, size: 10, anchor: middle}
+      - {p: group, clip: [184, 34, 140, 98], rx: 8, els: [{p: box, x: 178, y: 28, w: 152, h: 110, fill: white, stroke: none}, {p: path, d: "M184 34 L224 34 L224 60 L184 60 Z M234 34 L274 34 L274 60 L234 60 Z M284 34 L324 34 L324 60 L284 60 Z M184 70 L224 70 L224 96 L184 96 Z M234 70 L274 70 L274 96 L234 96 Z M284 70 L324 70 L324 96 L284 96 Z M184 106 L224 106 L224 132 L184 132 Z M234 106 L274 106 L274 132 L234 132 Z M284 106 L324 106 L324 132 L284 132 Z", fill: muted, tone: line, sw: 1}]}
+      - {p: box, x: 184, y: 34, w: 140, h: 98, fill: none, stroke: muted}
+      - {p: path, d: "M229 122 L229 65 L279 65 L279 62", tone: ink, sw: 2.5, dot: true, dot_L: 5}
+      - {p: dot, x: 229, y: 122, r: 6, tone: ink}
       - {p: chip, x: 200, y: 92, w: 20, h: 20, label: "1", fill: white, size: 10.5}
       - {p: chip, x: 244, y: 73, w: 20, h: 20, label: "2", fill: white, size: 10.5}
-      - {p: path, d: "M279 50 C279 45 271 42 271 36 C271 31 275 28 279 28 C283 28 287 31 287 36 C287 42 279 45 279 50 Z", fill: muted, tone: ink, sw: 2.5}
-      - {p: dot, x: 279, y: 36, r: 3, tone: ink}
+      - {p: path, d: "M279 62 C279 57 271 54 271 48 C271 43 275 40 279 40 C283 40 287 43 287 48 C287 54 279 57 279 62 Z", fill: muted, tone: ink, sw: 2.5}
+      - {p: dot, x: 279, y: 48, r: 3, tone: ink}
       - {p: chip, x: 294, y: 37, w: 20, h: 20, label: "3", fill: white, size: 10.5}
       - {p: text, x: 255, y: 154, label: "“Up two, right one, up one”", tone: ink, size: 11, anchor: middle}
       - {p: text, x: 255, y: 170, label: every turn is spelled out, size: 10, anchor: middle}
