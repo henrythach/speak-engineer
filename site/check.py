@@ -3,13 +3,15 @@
     pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
     python site/check.py                            # rules only, plus pictures of every screen
     python site/check.py --against origin/main      # also shows which screens look different from main
+    python site/check.py --shard 2/7                # a seventh of it, for one of seven computers; then, with all their results:
+    python site/check.py --merge <folder>           # one report
 
 Two parts:
 - Rules that a computer can judge (RULES and the steps in SCREENS). Any broken rule makes this exit with 1.
 - site/_check/report.html and report.png: every screen at every size, changed ones first, for a person to judge.
 A changed screen is not a failure. It is there so that a change you did not mean to make gets seen.
 """
-import argparse, atexit, base64, concurrent.futures, functools, html, http.server, io, os, subprocess, sys, tempfile, threading
+import argparse, atexit, base64, concurrent.futures, functools, glob, html, http.server, io, os, pickle, re, subprocess, sys, tempfile, threading, time
 
 from PIL import Image, ImageChops, ImageDraw
 from playwright.sync_api import Error, sync_playwright
@@ -26,7 +28,10 @@ SIZES = {
 }
 DESKTOP = {"width": 1440, "height": 900}
 
-NAMES = {"webkit": "Safari", "chromium": "Chrome", "firefox": "Firefox"}
+NAMES = {"firefox": "Firefox", "webkit": "Safari", "chromium": "Chrome"}
+# How many screens to open at the same time. Chrome mostly waits, while WebKit keeps a processor core busy.
+WORKERS = {"webkit": os.cpu_count(), "firefox": os.cpu_count(), "chromium": 3 * os.cpu_count()}
+CLEAR = .02  # a picture with more than this part changed really is different: what the browser draws differently by chance is smaller
 MOST = 4  # one mistake can break a rule for everything on a screen, so list only the first few
 
 # Runs in the page and returns a list of what is wrong. The names in quotes are the few places allowed to break a rule.
@@ -550,33 +555,44 @@ SLIDE = """() => { const seen = new Set([scrollY]), from = performance.now(); le
   const f = () => { seen.add(scrollY); n++; if (window.places === seen) requestAnimationFrame(f); }; f(); }"""
 
 
+def slides(page, what, act, home=None):
+    """Does one thing and follows the list on its way to the word's card, or back to where it was (`home`)."""
+    page.evaluate(SLIDE)
+    act()
+    page.wait_for_timeout(250)  # Back and Forward take a moment to start
+    landed(page)
+    settle(page)
+    if page.evaluate("window.places.size") < 4:
+        yield f"{what}: the list jumps instead of sliding"
+    card = page.evaluate(CARD)
+    if home is not None:
+        if abs(page.evaluate("scrollY") - home) > 1:
+            yield f"{what}: the list is at {page.evaluate('scrollY'):.0f}px and was at {home}px"
+    elif not card or not card["seen"] or card["id"] != page.evaluate("location.pathname.split('/')[2]"):
+        yield f"{what}: the word's card is not on screen: {card}"
+
+
 def follows(page, size):
-    """The list slides to the card of a random word, and to the right place again on Back and Forward."""
-    def go(what, act, home=None):
-        page.evaluate(SLIDE)
-        act()
-        page.wait_for_timeout(250)  # Back and Forward take a moment to start
-        landed(page)
-        settle(page)
-        if page.evaluate("window.places.size") < 4:
-            yield f"{what}: the list jumps instead of sliding"
-        card = page.evaluate(CARD)
-        if home is not None:
-            if abs(page.evaluate("scrollY") - home) > 1:
-                yield f"{what}: the list is at {page.evaluate('scrollY'):.0f}px and was at {home}px"
-        elif not card or not card["seen"] or card["id"] != page.evaluate("location.pathname.split('/')[2]"):
-            yield f"{what}: the word's card is not on screen: {card}"
+    """The list slides to the card of a random word, to the next one, and to the right place again on Back."""
     press = lambda: page.click("#l-tools [data-lucky]")
     page.evaluate("scrollTo(0, 1500)")
     page.wait_for_timeout(200)
-    yield from go("Surprise me", press)
-    yield from go("Surprise me again", press)
-    yield from go("Back", page.go_back)
-    yield from go("Back to the list", page.go_back, home=1500)
-    yield from go("Forward", page.go_forward)
+    yield from slides(page, "Surprise me", press)
+    yield from slides(page, "Surprise me again", press)
+    yield from slides(page, "Back", page.go_back)
+
+
+def follows_back(page, size):
+    """The same back to the list itself, on Forward, and during a search. Two screens, because this is the slowest thing to check."""
+    press = lambda: page.click("#l-tools [data-lucky]")
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    yield from slides(page, "Surprise me", press)
+    yield from slides(page, "Back to the list", page.go_back, home=1500)
+    yield from slides(page, "Forward", page.go_forward)
     page.fill("#l-q", "cache")
     page.wait_for_function("document.querySelector('#l-list section').dataset.k === 'found'")
-    yield from go("Surprise me during a search", press)
+    yield from slides(page, "Surprise me during a search", press)
 
 
 def surprise_from_word(page, size):
@@ -663,7 +679,8 @@ SCREENS = {
     "Back after a search": ("words/", back_from_search, {"only": "Desktop"}),
     "A word pulled down": ("words/debounce/", pulled, {"only": "Phone"}),
     "A random word": ("words/", surprise, {}),
-    "Random words, back and forward": ("words/", follows, {"only": "Desktop"}),
+    "Random words, and back": ("words/", follows, {"only": "Desktop"}),
+    "Random words, back to the list and forward": ("words/", follows_back, {"only": "Desktop"}),
     "A random word, from a word": ("words/debounce/", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
@@ -700,7 +717,7 @@ def settle(page):
     """Waits until fonts and the pictures on screen are there, and everything that moves once has finished moving."""
     page.wait_for_function("""() => document.fonts.status === "loaded" && (!document.querySelector("#l-list") || document.querySelector("#l-list:not([aria-busy]) .it")) && !document.querySelector(".hero:not(.ready), .settling")
       && [...document.querySelectorAll("[data-art]")].every(p => { const r = p.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || p.closest("[inert]") || p.firstChild; })
-      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""")
+      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""", polling=100)  # on every frame it would slow down what it waits for
     page.wait_for_timeout(150)
 
 
@@ -745,15 +762,50 @@ def visit(engine, size, screen, base):
     return shot, list(dict.fromkeys(wrong))
 
 
-def look(engine, size, screen, new, old):
-    """Opens one screen now and, given the old site, as it was before. Returns its picture, the rules it breaks and the old picture."""
+def old_pictures(folder, engine, size, screen):
+    """Where the pictures of one screen of the old site are kept: one, and a second one if a second look was needed."""
+    name = re.sub(r"[^a-z0-9]+", "-", f"{engine} {size} {screen}".lower())
+    return [os.path.join(folder, f"{name}.{k}.png") for k in (1, 2)]
+
+
+def timed(look):
+    @functools.wraps(look)
+    def inner(engine, size, screen, *rest):
+        start = time.time()
+        out = look(engine, size, screen, *rest)
+        print(f"{time.time() - start:5.1f} s  {screen}, {size.lower()}, {engine}", flush=True)  # what cost() is about
+        return out
+    return inner
+
+
+@timed
+def look(engine, size, screen, new, old, keep):
+    """Opens one screen now and, given the old site, as it was before. Returns its picture, the rules it breaks and the old picture.
+
+    `old` is empty when the folder `keep` has the old pictures already. With both empty there is nothing to compare."""
     shot, wrong = visit(engine, size, screen, new)
-    before = visit(engine, size, screen, old)[0] if old else None
-    if old and changed(before, shot):
+    if not old and not keep:
+        return shot, wrong, None
+    files = old_pictures(keep, engine, size, screen) if keep else []
+    olds = [Image.open(f).convert("RGB") for f in files if os.path.exists(f)]
+    fresh = not olds
+    if fresh:
+        olds = [visit(engine, size, screen, old)[0]]
+    before = olds[0]
+    if all(share_changed(o, shot) > CLEAR for o in olds):
+        pass  # no need for a second look
+    elif all(changed(o, shot) for o in olds):
         # The browser now and then draws the same page slightly differently. A real change shows up every time, so look again.
-        again, before2 = visit(engine, size, screen, new)[0], visit(engine, size, screen, old)[0]
-        if not all(changed(a, b) for a in (before, before2) for b in (shot, again)):
+        again = visit(engine, size, screen, new)[0]
+        if fresh:
+            olds.append(visit(engine, size, screen, old)[0])
+        if not all(changed(a, b) for a in olds for b in (shot, again)):
             before = shot
+    else:
+        before = shot
+    if fresh:
+        for f, o in zip(files, olds):
+            o.save(f, compress_level=1)
     return shot, wrong, before
 
 
@@ -781,9 +833,19 @@ def build(root, out):
 
 def changed(a, b):
     """The box around everything that differs between two pictures, or None."""
+    if a is b:
+        return None
     if a.size != b.size:
         return (0, 0, *b.size)
     return ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 16 else 0).getbbox()
+
+
+def share_changed(a, b):
+    """How much of a picture is different, from 0 to 1."""
+    if a.size != b.size:
+        return 1
+    same = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 16 else 0).histogram()[0]
+    return 1 - same / (a.width * a.height)
 
 
 def data_uri(img):
@@ -800,8 +862,22 @@ img{display:block;max-width:100%;border:1px solid #dcd4c6;border-radius:8px}.Pho
 
 
 def report(shots, faults, against):
-    fig = lambda size, label, img: f'<figure class="{size}"><figcaption>{label}</figcaption><div class="tall"><img src="{data_uri(img)}" alt=""></div></figure>'
-    diffs = [(k, v) for k, v in shots.items() if v[1] and changed(v[1], v[0])]
+    fig = lambda size, label, uri: f'<figure class="{size}"><figcaption>{label}</figcaption><div class="tall"><img src="{uri}" alt=""></div></figure>'
+
+    def shrink(shot):
+        """The box around what changed, and the pictures for the report: the new one, and if it changed also the old one and the new one with the box."""
+        new, old = shot
+        box = old and changed(old, new)
+        if not box:
+            return None, data_uri(new), "", ""
+        x0, y0, x1, y1 = box
+        marked = new.copy()
+        ImageDraw.Draw(marked).rectangle((max(0, x0 - 6), max(0, y0 - 6), min(new.width - 1, x1 + 6), min(new.height - 1, y1 + 6)), outline="#dc2626", width=max(3, new.width // 200))
+        return box, data_uri(new), data_uri(old), data_uri(marked)
+
+    with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:  # this takes the most time
+        small = dict(zip(shots, pool.map(shrink, shots.values())))
+    diffs = {k: v for k, v in small.items() if v[0]}
     out = [f"<h1>{f'Layout problems on {len(faults)} screens' if faults else 'Every layout rule passed'}</h1>"]
     if faults:
         out.append('<ul class="bad">' + "".join(f"<li><b>{html.escape(w)}</b>: {html.escape('; '.join(m))}</li>" for w, m in faults) + "</ul>")
@@ -809,16 +885,13 @@ def report(shots, faults, against):
         out.append(f"<p>{len(diffs)} of {len(shots)} pictures look different from before this change.</p>")
     if diffs:
         out.append("<h2>Changed: before, then after</h2><p>The red box is around what changed.</p>")
-    for (screen, size), (new, old) in diffs:
-        marked = new.copy()
-        x0, y0, x1, y1 = changed(old, new)
-        ImageDraw.Draw(marked).rectangle((max(0, x0 - 6), max(0, y0 - 6), min(new.width - 1, x1 + 6), min(new.height - 1, y1 + 6)), outline="#dc2626", width=max(3, new.width // 200))
+    for (screen, size), (_, _, old, marked) in diffs.items():
         out.append(f"<h3>{screen}, {size.lower()}</h3><div class='row'>{fig(size, 'Before', old)}{fig(size, 'After', marked)}</div>")
     out.append("<section><h2>Every screen</h2>")
     for screen in SCREENS:
-        row = [fig(size, size, new) for (s, size), (new, _) in shots.items() if s == screen]
+        row = [fig(size, size, new) for (s, size), (_, new, _, _) in small.items() if s == screen]
         out.append(f"<h3>{screen}</h3><div class='row'>{''.join(row)}</div>")
-    return f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site check</title><style>{CSS}</style>' + "\n".join(out) + "</section>", [f"{screen}, {size.lower()} (from {x0},{y0} to {x1},{y1})" for (screen, size), (new, old) in diffs for x0, y0, x1, y1 in [changed(old, new)]]
+    return f'<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site check</title><style>{CSS}</style>' + "\n".join(out) + "</section>", [f"{screen}, {size.lower()} (from {x0},{y0} to {x1},{y1})" for (screen, size), ((x0, y0, x1, y1), *_) in diffs.items()]
 
 
 def photograph(engine, path, short):
@@ -831,50 +904,130 @@ def photograph(engine, path, short):
     page.close()
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
-    ap.add_argument("--browsers", nargs="+", default=["firefox", "webkit", "chromium"], choices=["firefox", "webkit", "chromium"])
-    ap.add_argument("--out", default=os.path.join(HERE, "_check"))
-    a = ap.parse_args()
+def pack(result):
+    """What look() found, small enough to send to another computer, without losing anything."""
+    def png(img):
+        f = io.BytesIO()
+        img.save(f, "PNG", compress_level=1)
+        return f.getvalue()
+    shot, wrong, before = result
+    return shot and png(shot), wrong, "same" if before is shot else before and png(before)
 
-    faults, shots = [], {}
-    os.makedirs(a.out, exist_ok=True)
-    path = os.path.join(a.out, "report.html")
-    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ProcessPoolExecutor(os.cpu_count()) as pool:
-        new, old = build(ROOT, os.path.join(tmp, "new")), None
-        if a.against:
+
+def unpack(result):
+    image = lambda png: png and Image.open(io.BytesIO(png)).convert("RGB")
+    shot, wrong, before = result
+    shot = image(shot)
+    return shot, wrong, shot if before == "same" else image(before)
+
+
+def every_job(browsers):
+    return [(engine, size, screen) for engine in browsers for size in SIZES for screen in SCREENS
+            if SCREENS[screen][2].get("skip") != size and SCREENS[screen][2].get("only", size) == size
+            and (engine != "firefox" or size == "Desktop" and SCREENS[screen][2].get("firefox"))]
+
+
+ORDER = lambda job: every_job(NAMES).index(job)
+
+
+def visit_all(a, which, count):
+    """Opens the screens of this shard: {(engine, size, screen): (picture or None, rules it breaks, old picture or None)}."""
+    jobs = share(every_job(a.browsers), which, count)
+    show = lambda engine, size: len(a.browsers) == 1 and not a.shard or shown(engine, size)
+    if a.keep:
+        os.makedirs(a.keep, exist_ok=True)
+    start = time.time()
+    kept = lambda job: a.keep and os.path.exists(old_pictures(a.keep, *job)[0])
+    with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ThreadPoolExecutor() as threads:
+        new, old = threads.submit(build, ROOT, os.path.join(tmp, "new")), None
+        if a.against and any(show(*job[:2]) and not kept(job) for job in jobs):
             tree = os.path.join(tmp, "tree")
             subprocess.run(["git", "-C", ROOT, "worktree", "add", "--quiet", "--detach", tree, a.against], check=True)
             try:
                 old = build(tree, os.path.join(tmp, "old"))
             finally:
                 subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", tree], check=True)
-        jobs = {}
-        for engine in a.browsers:
-            for size in SIZES:
-                # One set of pictures: phone and tablet as Safari draws them, desktop as Chrome does.
-                show = len(a.browsers) == 1 or (engine == "chromium") == (size == "Desktop")
-                for screen in SCREENS:
-                    if engine == "firefox" and not (size == "Desktop" and SCREENS[screen][2].get("firefox")):
-                        continue
-                    if SCREENS[screen][2].get("skip") != size and SCREENS[screen][2].get("only", size) == size:
-                        jobs[engine, size, screen] = show, pool.submit(look, engine, size, screen, new, old if show else None)
-        for (engine, size, screen), (show, job) in jobs.items():
-            shot, wrong, before = job.result()
-            where = f"{screen}, {size.lower()}, {NAMES[engine]}"
-            wrong = wrong[:MOST] + ([f"and {len(wrong) - MOST} more"] if len(wrong) > MOST else [])
-            faults += [(where, wrong)] if wrong else []
+        new, results = new.result(), {}
+        print(f"{time.time() - start:5.1f} s  to build the site{' and the old one' if old else ''}", flush=True)
+        with concurrent.futures.ProcessPoolExecutor(WORKERS[a.browsers[0]] if len(a.browsers) == 1 else os.cpu_count()) as pool:
+            running = {}
+            for job in sorted(jobs, key=lambda j: -cost(*j)):  # the slowest first, so that none is left for the end
+                compare = a.against and show(*job[:2])
+                running[job] = pool.submit(look, *job, new, old if compare and not kept(job) else None, a.keep if compare else "")
+            for job, done in running.items():
+                shot, wrong, before = done.result()
+                results[job] = (shot if show(*job[:2]) else None), wrong, before
+    return results
+
+
+def shown(engine, size):
+    """One set of pictures for the report: phone and tablet as Safari draws them, desktop as Chrome does."""
+    return engine == ("chromium" if size == "Desktop" else "webkit")
+
+
+def cost(engine, size, screen):
+    """About how much work a screen is, to give every computer as much to do. Measured on GitHub; a wrong guess only costs time."""
+    slow = {links: 3, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
+    return slow.get(SCREENS[screen][1], 1) * (2 if shown(engine, size) else 1)  # these are opened again when they look different
+
+
+def share(jobs, which, count):
+    """The jobs for one of several computers: the slowest first, each to the computer with the least to do."""
+    loads = [[0, k, []] for k in range(count)]
+    for job in sorted(jobs, key=lambda j: -cost(*j)):
+        least = min(loads)
+        least[0] += cost(*job)
+        least[2].append(job)
+    return loads[which - 1][2]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
+    ap.add_argument("--browsers", nargs="+", default=list(NAMES), choices=list(NAMES))
+    ap.add_argument("--out", default=os.path.join(HERE, "_check"))
+    ap.add_argument("--shard", default="", help="which part of the screens to open, such as 2/7. Leaves its results in --out for --merge")
+    ap.add_argument("--merge", default="", help="opens nothing: makes the report from the results of every shard, somewhere in this folder")
+    ap.add_argument("--keep", default="", help="folder for the pictures of the old site, so that a next run with the same old site need not take them again")
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    which, count = map(int, (a.shard or "1/1").split("/"))
+
+    if a.merge:
+        results = {}
+        for part in glob.glob(os.path.join(a.merge, "**", "*.part"), recursive=True):
+            with open(part, "rb") as f:
+                results |= pickle.load(f)
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            results = dict(zip(results, pool.map(unpack, results.values())))
+    else:
+        results = visit_all(a, which, count)
+        if a.shard:
+            with open(os.path.join(a.out, f"{a.browsers[0]}-{which}.part"), "wb") as f:
+                pickle.dump({job: pack(result) for job, result in results.items()}, f)
+
+    faults, shots = [], {}
+    for (engine, size, screen), (shot, wrong, before) in sorted(results.items(), key=lambda r: ORDER(r[0])):
+        where = f"{screen}, {size.lower()}, {NAMES[engine]}"
+        wrong = wrong[:MOST] + ([f"and {len(wrong) - MOST} more"] if len(wrong) > MOST else [])
+        faults += [(where, wrong)] if wrong else []
+        if wrong or not a.merge:
             print("FAIL" if wrong else "ok  ", where, *(f"\n       {w}" for w in wrong), flush=True)
-            if show:
-                shots[screen, size] = shot, before
-        page_html, diffs = report(shots, faults, a.against)
-        with open(path, "w") as f:
-            f.write(page_html)
-        pool.submit(photograph, a.browsers[-1], path, bool(diffs)).result()
+        if shot:
+            shots[screen, size] = shot, before
+    if a.shard:
+        sys.exit(bool(faults))
+    if a.merge:  # a computer that never finished must not look like a pass
+        missing = [k for k in every_job(NAMES) if k not in results]
+        faults += [(", ".join(k), ["was not checked"]) for k in missing]
+    path = os.path.join(a.out, "report.html")
+    page_html, diffs = report(shots, faults, a.against or a.merge)
+    with open(path, "w") as f:
+        f.write(page_html)
+    photograph("chromium" if a.merge else a.browsers[-1], path, bool(diffs))
     lines = [f"Layout problems on {len(faults)} screens." if faults else "Every layout rule passed."]
     lines += [f"- {where}: {'; '.join(wrong)}" for where, wrong in faults]
-    if a.against:
+    if a.against or a.merge:
         lines += ["", f"{len(diffs)} of {len(shots)} pictures look different from before this change.", *(f"- {d}" for d in diffs)]
     print("\n" + "\n".join(lines) + f"\nPictures: {path}")
     if os.environ.get("GITHUB_STEP_SUMMARY"):

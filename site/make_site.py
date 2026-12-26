@@ -45,7 +45,7 @@ def links(words):
     What a word's `related` names and has no such label here goes under "Goes with"."""
     terms = {w["id"]: w["term"] for w in words}
     related = {w["id"]: [r for r in w.get("related", []) if r in terms] for w in words}
-    named = yaml.safe_load(open(os.path.join(HERE, "links.yaml")))
+    named = yaml.load(open(os.path.join(HERE, "links.yaml")), changelog.Loader)
     assert set(named) == set(KINDS) - {"with"}, f"links.yaml: the keys must be {', '.join(k for k in KINDS if k != 'with')}"
     kind, seen = {}, set()
     for k, pairs in named.items():
@@ -70,7 +70,7 @@ def links(words):
 def load():
     cats, words = [], []
     for path in sorted(glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
-        d = yaml.safe_load(open(path))
+        d = yaml.load(open(path), changelog.Loader)
         slug = re.sub(r"[^a-z0-9]+", "-", d["category"].lower()).strip("-")
         cats.append({"slug": slug, "name": d["category"], "n": len(d["words"])})
         for w in d["words"]:

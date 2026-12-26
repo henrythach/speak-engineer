@@ -22,7 +22,7 @@ MEANT = {("contrast-ratio", "Helper text"), ("dark-pattern", "cancel anyway")}
 JOBS = min(4, os.cpu_count() or 1)
 
 # Draws one picture and returns [word, contrast, colour behind it] for each of its words.
-MEASURE = r"""svg => {
+MEASURE = r"""([svg, LEAST]) => {
   document.querySelector("#pic").innerHTML = svg;
   const root = document.querySelector("#pic svg"), moments = 12;
   const rgba = c => { const n = c.match(/[\d.]+/g).map(Number); return n.length > 3 ? n : [...n, 1]; };
@@ -43,10 +43,10 @@ MEASURE = r"""svg => {
   const loop = Math.max(1, ...moving.map(a => { const t = a.effect.getTiming(); return t.duration + Math.max(0, t.delay); }));
   const words = [...root.querySelectorAll("text")].filter(e => e.textContent.trim() && e.getClientRects().length);  // not what only the question side shows
   const best = words.map(e => [e.textContent, 0, ""]);
-  for (let m = 0; m < moments; m++) {
+  for (let m = 0; m < moments && best.some(b => b[1] < LEAST); m++) {  // one readable moment is enough, so stop there
     moving.forEach(a => { a.currentTime = loop * (m + .5) / moments; });
     words.forEach((e, i) => {
-      if (opacity(e) < .05) return;
+      if (best[i][1] >= LEAST || opacity(e) < .05) return;
       const r = e.getBoundingClientRect(), ink = rgba(getComputedStyle(e).fill).slice(0, 3), seen = [];
       for (let a = 0; a < 14; a++) for (let b = 0; b < 3; b++) {
         const under = behind(e, r.left + r.width * (a + .5) / 14, r.top + r.height * (.42 + .15 * b));
@@ -62,7 +62,7 @@ MEASURE = r"""svg => {
 
 def pictures(only):
     for path in sorted(glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
-        for w in yaml.safe_load(open(path))["words"]:
+        for w in yaml.load(open(path), getattr(yaml, "CSafeLoader", yaml.SafeLoader))["words"]:
             if not only or w["id"] in only:
                 yield w["id"], art.render(w["id"], w["art"])
                 if w.get("back_art"):
@@ -81,7 +81,7 @@ def measure(job):
             f.write(f'<!doctype html><meta charset="utf-8"><style>{css}#pic{{width:340px}}</style><body class="card{" nightMode" if mode == "dark" else ""}"><div id="pic"></div>')
         page.goto(f"file://{html}")
         for word_id, svg in pics:
-            bad += [(word_id, mode, *r) for r in page.evaluate(MEASURE, svg) if r[1] < LEAST and (word_id, r[0]) not in MEANT]
+            bad += [(word_id, mode, *r) for r in page.evaluate(MEASURE, [svg, LEAST]) if r[1] < LEAST and (word_id, r[0]) not in MEANT]
         browser.close()
     return bad
 
