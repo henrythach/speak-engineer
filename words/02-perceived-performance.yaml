@@ -319,7 +319,7 @@ words:
 - id: critical-rendering-path
   term: critical rendering path
   def: The steps and files the browser must get through before it can draw the first pixels.
-  scenario: The page can't show anything until the HTML, the main CSS file and a blocking script are all downloaded and processed.
+  scenario: The page can't show anything until the HTML, the main CSS file, and a blocking script are all downloaded and processed.
   long: The minimum chain of downloads and work that has to finish before anything appears; shorten it to get the first paint sooner.
   prompt: '"Shorten the critical rendering path: inline critical CSS and defer non-essential scripts."'
   related: [request-waterfall, preloading, first-contentful-paint]
@@ -343,7 +343,7 @@ words:
   def: Requests that run one after another because each needs the previous result, adding up the delays.
   scenario: The page loads the user, then their team, then the team's projects. Three round trips in a row make it take 1.5 seconds.
   long: Each request waits for the one before it to finish, so the waits stack up; start them in parallel or combine them where you can.
-  prompt: '"Fix the request waterfall on the dashboard: fetch user, team and projects in parallel."'
+  prompt: '"Fix the request waterfall on the dashboard: fetch user, team, and projects in parallel."'
   related: [critical-rendering-path, preloading]
   art:
     kind: timeline
@@ -382,8 +382,8 @@ words:
   term: reserved space
   def: Holding exactly the room content will need before it loads, so nothing jumps.
   scenario: The image slot is already the right size, a grey box at 16 by 9, before the photo arrives. When it loads, the text below doesn't move.
-  long: Give images, ads and embeds a fixed size up front, so the page doesn't shift when they finish loading.
-  prompt: '"Reserve space for images with width, height and aspect-ratio."'
+  long: Give images, ads, and embeds a fixed size up front, so the page doesn't shift when they finish loading.
+  prompt: '"Reserve space for images with width, height, and aspect-ratio."'
   related: [layout-shift, skeleton-screen, cumulative-layout-shift]
   art:
     kind: scene

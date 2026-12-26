@@ -3,8 +3,8 @@ words:
 
 - id: component
   term: component
-  def: A self-contained, reusable piece of UI that bundles its markup, style and behaviour behind a name.
-  scenario: The same product card appears on the home page, in search results and in the cart. It is written once and used in all three places.
+  def: A self-contained, reusable piece of UI that bundles its markup, style, and behaviour behind a name.
+  scenario: The same product card appears on the home page, in search results, and in the cart. It is written once and used in all three places.
   long: Pull this chunk of the page out into its own reusable piece with its own name and inputs, instead of copy-pasting the markup everywhere.
   prompt: '"Extract the price badge into its own component and use it in the card and the cart."'
   related: [props, composition-over-configuration, headless-component]
@@ -25,7 +25,7 @@ words:
   def: The values a parent passes into a component to configure what it shows, which the component reads but does not change.
   scenario: The same Card shows "Mug" in one place and "Cap" in another, because the parent hands each one a different name and price.
   long: The settings you hand to a reusable piece of UI from outside, like its title and price, so the same piece can show different things.
-  prompt: '"Make the card take title, price and onAdd as props instead of reading the store directly."'
+  prompt: '"Make the card take title, price, and onAdd as props instead of reading the store directly."'
   contrast: "<b>vs state:</b> props come in from the parent and are read-only. State is owned and changed by the component itself."
   related: [component, prop-drilling, unidirectional-data-flow]
   art:
@@ -210,9 +210,9 @@ words:
 - id: composition-over-configuration
   term: composition over configuration
   def: Building flexible UI by nesting small components inside each other, instead of one component with a growing list of flags.
-  scenario: The Card has twelve boolean props like showIcon and footerAlign. You replace them with Card.Header, Card.Body and Card.Footer that callers nest as they need.
+  scenario: The Card has twelve boolean props like showIcon and footerAlign. You replace them with Card.Header, Card.Body, and Card.Footer that callers nest as they need.
   long: Instead of adding yet another option to the big component, let callers put the pieces together themselves.
-  prompt: '"Stop adding flags to Modal; make it composable with Modal.Header, Modal.Body and Modal.Actions."'
+  prompt: '"Stop adding flags to Modal; make it composable with Modal.Header, Modal.Body, and Modal.Actions."'
   related: [slots, component, headless-component]
   art:
     kind: split
@@ -240,7 +240,7 @@ words:
 - id: slots
   term: slots (render props)
   def: Named openings in a component where the caller passes in their own content or render function.
-  scenario: The Dialog draws the frame, the close button and the focus handling. The caller fills its title, body and actions slots with whatever they need.
+  scenario: The Dialog draws the frame, the close button, and the focus handling. The caller fills its title, body, and actions slots with whatever they need.
   long: Let the component leave holes that the caller fills with their own markup, rather than the component deciding everything inside.
   prompt: '"Give the table a slot for empty state and a render prop for each cell."'
   related: [composition-over-configuration, headless-component]
@@ -285,7 +285,7 @@ words:
   term: effect cleanup
   def: Undoing what a component set up (listeners, timers, subscriptions, requests) when it unmounts or before the effect runs again.
   scenario: A chat panel subscribes to a socket. After you close it, messages still trigger updates on a component that is gone, and memory keeps growing.
-  long: When this piece of UI goes away, also unsubscribe, clear the timer and cancel the request it started, so nothing keeps running in the background.
+  long: When this piece of UI goes away, also unsubscribe, clear the timer, and cancel the request it started, so nothing keeps running in the background.
   prompt: '"Add effect cleanup: remove the resize listener and abort the fetch on unmount."'
   related: [hooks]
   art:
@@ -400,7 +400,7 @@ words:
   term: hydration mismatch
   def: When the HTML the server rendered differs from what the client renders on first run, so the framework can't attach cleanly.
   scenario: The server prints "Posted 2 min ago" and the browser, a minute later, renders "3 min ago". The console warns, and the text flickers or gets thrown away.
-  long: The page the server sent and the page the browser builds first don't match, usually because of time, random values or browser-only checks during render.
+  long: The page the server sent and the page the browser builds first don't match, usually because of time, random values, or browser-only checks during render.
   prompt: '"Fix the hydration mismatch: render the relative time only on the client."'
   related: [hydration, server-side-rendering]
   art:
@@ -581,7 +581,7 @@ words:
   term: URL as state
   def: Keeping the user-visible state of a page (filters, tab, page number, search) in the URL so it survives reloads and can be shared.
   scenario: A teammate sends a link to "shoes, size 9, sorted by price", and it opens the exact same filtered view. Back undoes the last filter.
-  long: Put the current filters and view settings in the address bar, so reloading, bookmarking, sharing and the back button all keep them.
+  long: Put the current filters and view settings in the address bar, so reloading, bookmarking, sharing, and the back button all keep them.
   prompt: '"Store the table filters and sort in the URL query string."'
   related: [deep-link, single-source-of-truth, route-guard]
   art:
@@ -599,9 +599,9 @@ words:
 
 - id: headless-component
   term: headless component
-  def: A component that provides behaviour, state and accessibility but no styling, so you supply all the visuals.
+  def: A component that provides behaviour, state, and accessibility but no styling, so you supply all the visuals.
   scenario: You need a combobox with correct keyboard handling and screen reader labels (ARIA), but it must match your own design exactly. A headless one gives you the logic and you draw it.
-  long: A reusable piece that handles all the tricky logic like keyboard, focus and ARIA, but leaves the look entirely up to us.
+  long: A reusable piece that handles all the tricky logic like keyboard, focus, and ARIA, but leaves the look entirely up to us.
   prompt: '"Use a headless dropdown and style it with our tokens instead of overriding a themed one."'
   related: [component, slots, design-token]
   art:
@@ -620,7 +620,7 @@ words:
   term: CSS specificity
   def: The score browsers use to decide which CSS rule wins when several target the same element; IDs beat classes, classes beat tags.
   scenario: 'You set .btn color to blue, but the button stays red because an older rule uses #save and an ID outranks any number of classes.'
-  long: The ranking that decides which style applies when rules conflict, based on how many IDs, classes and element names each selector uses.
+  long: The ranking that decides which style applies when rules conflict, based on how many IDs, classes, and element names each selector uses.
   prompt: '"Lower the specificity: replace the ID selectors and !important with single classes."'
   related: [shadow-dom, stacking-context]
   art:
@@ -677,7 +677,7 @@ words:
 
 - id: progressive-web-app
   term: progressive web app (PWA)
-  def: A website that can be added to the home screen and then acts like an app, with its own icon, a full screen and offline use.
+  def: A website that can be added to the home screen and then acts like an app, with its own icon, a full screen, and offline use.
   scenario: You add the site to your phone's home screen. It opens without browser bars, and it still works on the subway.
   long: Let people install the website like an app, without going through an app store, and have it work without a connection.
   prompt: '"Make this a progressive web app: a manifest with icons, a service worker for offline use, and always the newest version when online."'

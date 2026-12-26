@@ -4,7 +4,7 @@ words:
 - id: observability
   term: observability
   def: How well you can understand what a running system is doing, from the outside, by asking questions of its data.
-  scenario: Checkout is slow only for some users. Without shipping new code, you slice the existing traces by region, app version and card type and find it in ten minutes.
+  scenario: Checkout is slow only for some users. Without shipping new code, you slice the existing traces by region, app version, and card type and find it in ten minutes.
   long: Make the system emit enough rich data that we can answer new questions about its behavior later, without adding code and redeploying each time.
   prompt: '"Improve observability of the payment flow so we can debug slow checkouts without a redeploy."'
   contrast: "<b>vs monitoring:</b> monitoring watches for failures you predicted (known dashboards, fixed alerts). Observability lets you ask questions you didn't think of in advance."
@@ -30,7 +30,7 @@ words:
 - id: monitoring
   term: monitoring
   def: Continuously checking known health measures of a system and alerting when they cross a threshold.
-  scenario: A dashboard shows CPU, error rate and request count for every service, and a page fires when the error rate goes over 2% for five minutes.
+  scenario: A dashboard shows CPU, error rate, and request count for every service, and a page fires when the error rate goes over 2% for five minutes.
   long: Keep an eye on the usual numbers all the time and tell us when one of them goes outside its normal range.
   prompt: '"Add monitoring on queue depth with an alert above 10,000 messages."'
   related: [observability, golden-signals, actionable-alert]
@@ -47,7 +47,7 @@ words:
 
 - id: instrumentation
   term: instrumentation
-  def: Code added to a program so it emits logs, metrics or traces about what it's doing.
+  def: Code added to a program so it emits logs, metrics, or traces about what it's doing.
   scenario: Before you can see how long the image resize step takes, someone has to wrap it in a timer and record the result.
   long: Add the code that records what happens inside this function (timings, counts, errors) so we can see it from outside.
   prompt: '"Instrument the import job: a span per batch and a counter for rows skipped."'
@@ -68,10 +68,10 @@ words:
 
 - id: three-pillars-of-observability
   term: three pillars of observability
-  def: Logs, metrics and traces, the three main kinds of telemetry a system emits.
+  def: Logs, metrics, and traces, the three main kinds of telemetry a system emits.
   scenario: Metrics show errors spiked at 14:02, a trace shows which service failed, and the logs for that trace show the exact exception.
   long: Events written as text records, numbers aggregated over time, and the path of each request across services, used together to debug.
-  prompt: '"Make sure the new service emits all three pillars: logs, metrics and traces, linked by trace id."'
+  prompt: '"Make sure the new service emits all three pillars: logs, metrics, and traces, linked by trace id."'
   contrast: "<b>Logs</b> say what happened in detail. <b>Metrics</b> say how much and how often, cheaply. <b>Traces</b> say where time went across services."
   related: [structured-logging, distributed-tracing, counter-metric]
   art:
@@ -96,8 +96,8 @@ words:
 - id: structured-logging
   term: structured logging
   def: Writing log entries as key-value data (usually JSON) instead of free-form sentences.
-  scenario: Instead of "User 42 failed to pay 19.99", each log line has user_id, amount and error fields, so you can filter every failed payment over 100 in one query.
-  long: Log machine-readable fields rather than sentences, so logs can be searched, filtered and counted by field.
+  scenario: Instead of "User 42 failed to pay 19.99", each log line has user_id, amount, and error fields, so you can filter every failed payment over 100 in one query.
+  long: Log machine-readable fields rather than sentences, so logs can be searched, filtered, and counted by field.
   prompt: '"Switch the order service to structured logging with order_id and user_id on every line."'
   related: [log-level, correlation-id, high-cardinality]
   art:
@@ -146,9 +146,9 @@ words:
 - id: correlation-id
   term: correlation ID
   def: A unique ID attached to a request and passed along to everything it touches, so all related logs can be found together.
-  scenario: A customer reports error "ref 7f3a". You search for 7f3a and get the matching lines from the gateway, the order service and the payment service.
-  long: Give each request an ID at the edge, pass it on every call and include it in every log line, so we can pull up everything about one request.
-  prompt: '"Generate a request ID at the gateway, forward it in a header and add it to all logs."'
+  scenario: A customer reports error "ref 7f3a". You search for 7f3a and get the matching lines from the gateway, the order service, and the payment service.
+  long: Give each request an ID at the edge, pass it on every call, and include it in every log line, so we can pull up everything about one request.
+  prompt: '"Generate a request ID at the gateway, forward it in a header, and add it to all logs."'
   contrast: "<b>vs trace ID:</b> a trace ID is a correlation ID that tracing tools also use to stitch spans into a tree with timings."
   related: [distributed-tracing, trace-context-propagation, structured-logging]
   art:
@@ -189,9 +189,9 @@ words:
 
 - id: span
   term: span
-  def: One timed operation inside a trace, with a name, start, duration, attributes and a parent span.
-  scenario: Inside the "place order" trace there's a "charge card" piece that started at 12.200 s, took 180 ms and carries the attribute card_type=visa.
-  long: One named step of a request, with when it started, how long it took and some details, nested under the step that called it.
+  def: One timed operation inside a trace, with a name, start, duration, attributes, and a parent span.
+  scenario: Inside the "place order" trace there's a "charge card" piece that started at 12.200 s, took 180 ms, and carries the attribute card_type=visa.
+  long: One named step of a request, with when it started, how long it took, and some details, nested under the step that called it.
   prompt: '"Wrap the PDF render in its own span and record the page count as an attribute."'
   related: [distributed-tracing, instrumentation]
   art:
@@ -312,7 +312,7 @@ words:
 - id: histogram-metric
   term: histogram
   def: A metric that counts observations into value buckets, so you can compute percentiles and see the distribution.
-  scenario: Instead of only an average response time, you record how many requests took under 50 ms, under 100 ms, under 250 ms and so on.
+  scenario: Instead of only an average response time, you record how many requests took under 50 ms, under 100 ms, under 250 ms, and so on.
   long: Record how many requests fell into each time range, so we can see the spread and work out p95 and p99, not just the average.
   prompt: '"Record request duration as a histogram with buckets from 10 ms to 5 s."'
   related: [percentile, counter-metric, tail-latency]
@@ -336,8 +336,8 @@ words:
   term: percentile (p50, p95, p99)
   def: The value below which a given percent of measurements fall; p99 latency means 99% of requests were at least that fast.
   scenario: The average response time is 120 ms and looks fine, but p99 is 2.8 s, so one request in a hundred is painfully slow.
-  long: Sort all the measurements and read the value at the 50%, 95% or 99% mark, instead of averaging away the slow ones.
-  prompt: '"Report p50, p95 and p99 latency for the search endpoint, not the mean."'
+  long: Sort all the measurements and read the value at the 50%, 95%, or 99% mark, instead of averaging away the slow ones.
+  prompt: '"Report p50, p95, and p99 latency for the search endpoint, not the mean."'
   contrast: "<b>vs average:</b> an average hides outliers; percentiles tell you how bad it gets for the slowest users."
   related: [tail-latency, histogram-metric, slo]
   art:
@@ -468,8 +468,8 @@ words:
 
 - id: golden-signals
   term: four golden signals
-  def: Latency, traffic, errors and saturation, the four things to measure first for any user-facing service.
-  scenario: A new service has no dashboards yet. You start with how long requests take, how many there are, how many fail and how full it is.
+  def: Latency, traffic, errors, and saturation, the four things to measure first for any user-facing service.
+  scenario: A new service has no dashboards yet. You start with how long requests take, how many there are, how many fail, and how full it is.
   long: The basic four measurements every service should have before anything fancier.
   prompt: '"Add a dashboard for the four golden signals of the upload service."'
   source: Google, "Site Reliability Engineering" (2016), chapter 6.
@@ -492,7 +492,7 @@ words:
 
 - id: red-method
   term: RED method
-  def: For every service, measure Rate (requests per second), Errors and Duration.
+  def: For every service, measure Rate (requests per second), Errors, and Duration.
   scenario: Every microservice gets the same three graphs at the top of its dashboard, so anyone on call can read any service at a glance.
   long: Track how many requests each service handles, how many fail, and how long they take, the same way for every service.
   prompt: '"Give each service a RED dashboard: rate, errors, duration p50/p99."'
@@ -517,10 +517,10 @@ words:
 
 - id: use-method
   term: USE method
-  def: For every resource, check Utilization, Saturation (queued work) and Errors.
+  def: For every resource, check Utilization, Saturation (queued work), and Errors.
   scenario: The service is slow but its CPU is at 30%. Checking each resource in turn shows the database connection pool is 100% used with 200 requests waiting.
   long: Go through each resource (CPU, memory, disk, network, pools) and ask how busy it is, how much work is waiting for it, and whether it's erroring.
-  prompt: '"Do a USE pass on the worker hosts: CPU, memory, disk, network and the DB pool."'
+  prompt: '"Do a USE pass on the worker hosts: CPU, memory, disk, network, and the DB pool."'
   source: Brendan Gregg, 2012.
   related: [red-method, golden-signals]
   art:

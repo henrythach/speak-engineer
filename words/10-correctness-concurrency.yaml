@@ -114,7 +114,7 @@ words:
   scenario: Thread A holds the orders lock and wants the stock lock. Thread B holds the stock lock and wants the orders lock. Neither ever moves again.
   long: The program froze because each of these two things is waiting for the other to let go first, so nobody ever continues.
   prompt: '"Fix the deadlock by always taking the orders lock before the stock lock."'
-  source: Coffman, Elphick and Shoshani (1971) named the four conditions needed for deadlock.
+  source: Coffman, Elphick, and Shoshani (1971) named the four conditions needed for deadlock.
   contrast: "<b>vs livelock:</b> in a deadlock everyone is stuck waiting and nothing runs. In a livelock everyone is busy reacting to each other, but still nothing gets done."
   related: [livelock, mutex, starvation]
   alt: A holds lock 1 and wants lock 2; B holds lock 2 and wants lock 1, a cycle
@@ -214,7 +214,7 @@ words:
 - id: compare-and-swap
   term: compare-and-swap (CAS)
   def: An atomic instruction that sets a value only if it still equals what you expected, and tells you whether it worked.
-  scenario: Both threads read x as 5. A says "if x is still 5, make it 6" and wins. B says "if x is still 5, make it 7", fails, re-reads 6 and tries again.
+  scenario: Both threads read x as 5. A says "if x is still 5, make it 6" and wins. B says "if x is still 5, make it 7", fails, re-reads 6, and tries again.
   long: Only write the new value if nobody changed it since I read it; if someone did, tell me so I can re-read and retry.
   prompt: '"Update the pointer with compare-and-swap in a retry loop instead of taking a lock."'
   related: [atomic-operation, lock-free, optimistic-locking]
@@ -328,7 +328,7 @@ words:
   scenario: Two transfers run at the same time, their steps mixed together. The final balances match what you'd get running one transfer fully, then the other.
   long: Even though these transactions overlap, the end result should be the same as if they had run one at a time, so nobody sees a weird in-between mix.
   prompt: '"Run the booking transaction at serializable isolation so two bookings can''t both take the last seat."'
-  source: Eswaran, Gray, Lorie and Traiger (1976); Papadimitriou (1979).
+  source: Eswaran, Gray, Lorie, and Traiger (1976); Papadimitriou (1979).
   contrast: "<b>vs linearizability:</b> serializability is about multi-step transactions and any serial order. Linearizability is about single operations and real-time order."
   related: [linearizability, optimistic-locking, pessimistic-locking]
   art:
@@ -584,7 +584,7 @@ words:
   term: determinism
   def: The same input always produces the same output and the same steps, every run.
   scenario: The test passes on your machine and fails one time in fifty in CI. Thread timing and an unseeded random number make each run different.
-  long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values or the clock.
+  long: Make it so running this again with the same input always gives exactly the same result, without depending on timing, random values, or the clock.
   prompt: '"Make the simulation deterministic: seed the random number generator (RNG) and inject the clock."'
   related: [idempotence, immutability, race-condition]
   art:
@@ -624,7 +624,7 @@ words:
 - id: event-loop
   term: event loop
   def: A loop that takes one event at a time from a queue and runs its handler to completion, then takes the next.
-  scenario: Clicks, timers and network replies all wait in one queue. A single thread picks them up one by one, so a slow handler delays everything behind it.
+  scenario: Clicks, timers, and network replies all wait in one queue. A single thread picks them up one by one, so a slow handler delays everything behind it.
   long: There's one thread that keeps pulling the next thing from a queue and running it; if one task takes long, everything else waits.
   prompt: '"Don''t block the event loop: move the image resize off the main thread."'
   related: [async-await, cancellation]
@@ -664,7 +664,7 @@ words:
 - id: structured-concurrency
   term: structured concurrency
   def: Concurrent tasks are started inside a scope that waits for all of them and cancels the rest if one fails, so no task outlives its parent.
-  scenario: A page loads profile, posts and ads in parallel. If posts fails, the other two are cancelled and the error comes back to one place; nothing keeps running in the background.
+  scenario: A page loads profile, posts, and ads in parallel. If posts fails, the other two are cancelled and the error comes back to one place; nothing keeps running in the background.
   long: Start these tasks together under the parent so it waits for all of them, and if one fails, stop the others and report the error, without leaving stray tasks behind.
   prompt: '"Use a task group so the three fetches are structured: if one fails, cancel the others."'
   source: Martin Sústrik (2016) and Nathaniel J. Smith, "Notes on structured concurrency" (2018).

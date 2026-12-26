@@ -4,7 +4,7 @@ words:
 - id: refactoring
   term: refactoring
   def: Changing the structure of code without changing what it does, in small safe steps.
-  scenario: Before adding a feature, you rename things, split a long function and remove duplication. Every test still passes after each step, and users see no difference.
+  scenario: Before adding a feature, you rename things, split a long function, and remove duplication. Every test still passes after each step, and users see no difference.
   long: Clean up and reorganize the code, but don't change any behavior; it should do exactly the same thing afterwards, just be easier to work with.
   prompt: '"This is a pure refactoring: no behavior changes, keep every test green, and commit after each step."'
   contrast: "<b>vs rewrite:</b> a refactoring keeps behavior identical and moves in small, always-working steps. A rewrite builds a replacement from scratch and only works again at the end."
@@ -101,7 +101,7 @@ words:
 - id: extract-variable
   term: extract variable
   def: Give part of a complicated expression a name by storing it in a well-named local variable.
-  scenario: A return line multiplies quantity by price, subtracts a discount and adds shipping, all at once. You pull each piece into basePrice, discount and shipping, then add them up.
+  scenario: A return line multiplies quantity by price, subtracts a discount, and adds shipping, all at once. You pull each piece into basePrice, discount, and shipping, then add them up.
   long: This expression is too hard to read in one go; break it into a few named pieces and then combine them.
   prompt: '"Extract variable: name the parts of that price formula (basePrice, discount, shipping) before returning."'
   contrast: "<b>vs replace temp with query:</b> extract variable keeps the named value local to one function. Replace temp with query turns it into a function so other code can reuse it."
@@ -148,7 +148,7 @@ words:
 
 - id: rename-symbol
   term: rename (symbol)
-  def: Change the name of a variable, function, class or field everywhere it is used, so it says what it really means.
+  def: Change the name of a variable, function, class, or field everywhere it is used, so it says what it really means.
   scenario: A variable called d holds the days left on a trial. You rename it to trialDaysLeft in all 14 places, using the editor's rename so nothing is missed.
   long: Change this name to something clearer, and update every place that uses it, not just this one.
   prompt: '"Rename the symbol d to trialDaysLeft across the codebase, including tests."'
@@ -206,7 +206,7 @@ words:
 - id: introduce-parameter-object
   term: introduce parameter object
   def: Replace a group of parameters that always travel together with one object that holds them.
-  scenario: Five functions all take startDate, endDate and timezone, in that order. You bundle them into a DateRange and pass one argument instead of three.
+  scenario: Five functions all take startDate, endDate, and timezone, in that order. You bundle them into a DateRange and pass one argument instead of three.
   long: These same three arguments are passed around together everywhere; wrap them in one object and pass that instead.
   prompt: '"Introduce a parameter object: replace (start, end, tz) with a DateRange in all the report functions."'
   related: [change-function-signature, replace-primitive-with-object, extract-class]
@@ -290,7 +290,7 @@ words:
   def: Pull a complicated condition and its branches out into functions whose names say what they check and do.
   scenario: 'An if tests three date comparisons joined with &amp;&amp; and ||, and each branch has six lines of pricing. It becomes: if (isSummer(date)) summerCharge() else regularCharge().'
   long: This if is hard to read; move the condition and each branch into small functions with names, so the if reads like a sentence.
-  prompt: '"Decompose the conditional in charge(): extract isSummer(), summerCharge() and regularCharge()."'
+  prompt: '"Decompose the conditional in charge(): extract isSummer(), summerCharge(), and regularCharge()."'
   contrast: "<b>vs consolidate conditional:</b> decompose names one complicated condition and its branches. Consolidate merges several separate checks that lead to the same result into one."
   related: [consolidate-conditional, extract-function, replace-nested-conditional-with-guard-clauses]
   source: Martin Fowler, Refactoring (2nd ed.)
@@ -349,9 +349,9 @@ words:
 - id: replace-conditional-with-polymorphism
   term: replace conditional with polymorphism
   def: Swap a switch on an object's type for separate classes that each implement the behavior their own way.
-  scenario: Five functions each switch on bird.type to decide speed, sound and plumage. You make African, Norwegian and European subclasses, each with its own speed() and sound().
+  scenario: Five functions each switch on bird.type to decide speed, sound, and plumage. You make African, Norwegian, and European subclasses, each with its own speed() and sound().
   long: Instead of checking the type in a switch everywhere, give each type its own class with its own version of the method, and just call the method.
-  prompt: '"Replace the conditional on shape.kind with polymorphism: give Circle, Square and Triangle their own area()."'
+  prompt: '"Replace the conditional on shape.kind with polymorphism: give Circle, Square, and Triangle their own area()."'
   related: [decompose-conditional, extract-class, move-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A switch over three types becomes three classes, each with its own method
@@ -382,7 +382,7 @@ words:
 - id: replace-nested-conditional-with-guard-clauses
   term: replace nested conditional with guard clauses
   def: Handle the special and error cases first with early returns, so the main logic sits flat at the bottom instead of deep inside ifs.
-  scenario: The real work is four ifs deep, after checks for no user, unpaid account and banned user. You flip each check to return early, and the work moves to the left margin.
+  scenario: The real work is four ifs deep, after checks for no user, unpaid account, and banned user. You flip each check to return early, and the work moves to the left margin.
   long: Get the bail-out cases out of the way at the top with early returns, so the normal path isn't buried inside layers of if-else.
   prompt: '"Replace the nested ifs in pay() with guard clauses that return early for each invalid case."'
   related: [decompose-conditional, consolidate-conditional, introduce-assertion]
@@ -440,8 +440,8 @@ words:
 
 - id: replace-loop-with-pipeline
   term: replace loop with pipeline
-  def: Rewrite a loop as a chain of collection operations such as filter, map and reduce.
-  scenario: A loop skips inactive users, pulls out their emails and pushes them into a list. It becomes users.filter(isActive).map(u =&gt; u.email).
+  def: Rewrite a loop as a chain of collection operations such as filter, map, and reduce.
+  scenario: A loop skips inactive users, pulls out their emails, and pushes them into a list. It becomes users.filter(isActive).map(u =&gt; u.email).
   long: Instead of a for loop with ifs and pushes, write it as a chain of filter and map steps so each step is visible.
   prompt: '"Replace the loop in activeEmails() with a pipeline: filter active users, then map to email."'
   related: [split-loop, extract-function]
@@ -511,7 +511,7 @@ words:
 - id: extract-class
   term: extract class
   def: Split a class that does too much by moving a related group of fields and methods into a new class.
-  scenario: Person holds name plus officeAreaCode, officeNumber and three phone-formatting methods. You pull the phone parts out into a TelephoneNumber class that Person owns.
+  scenario: Person holds name plus officeAreaCode, officeNumber, and three phone-formatting methods. You pull the phone parts out into a TelephoneNumber class that Person owns.
   long: This class has a whole second job tucked inside it; pull those related fields and methods out into their own class.
   prompt: '"Extract class: move the phone fields and formatting out of User into a PhoneNumber class."'
   contrast: "<b>vs inline class:</b> opposites. Extract class splits a crowded class in two; inline class folds a class that does too little back into another."

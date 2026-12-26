@@ -6,7 +6,7 @@ words:
   def: Everyone merges small changes into the main branch often, and every merge is automatically built and tested.
   scenario: Three people each push small changes to main several times a day. Each push kicks off a build and the full test suite within minutes, and a red result is fixed right away.
   long: Don't let branches drift apart for weeks; get everyone's work into the shared branch often, and have a machine build and test every change automatically.
-  prompt: '"Set up CI so every push to main and every PR runs lint, type check and the test suite."'
+  prompt: '"Set up CI so every push to main and every PR runs lint, type check, and the test suite."'
   related: [build-pipeline, continuous-delivery-vs-deployment]
   source: Grady Booch (1991); popularised by Extreme Programming and Martin Fowler's 2000 article.
   art:
@@ -74,9 +74,9 @@ words:
 
 - id: build-pipeline
   term: build pipeline
-  def: The automated chain of stages a change goes through, from checkout to build, test, package and deploy.
-  scenario: A commit lands. A machine checks it out, compiles it, runs the tests, packages it and deploys it to staging, stopping at the first stage that fails.
-  long: The series of automatic steps that take a code change, build it, test it, package it and push it out, where any failing step stops the rest.
+  def: The automated chain of stages a change goes through, from checkout to build, test, package, and deploy.
+  scenario: A commit lands. A machine checks it out, compiles it, runs the tests, packages it, and deploys it to staging, stopping at the first stage that fails.
+  long: The series of automatic steps that take a code change, build it, test it, package it, and push it out, where any failing step stops the rest.
   prompt: '"Add a security scan stage to the pipeline between test and package, and fail the build on high findings."'
   related: [continuous-integration, build-artifact]
   art:
@@ -100,7 +100,7 @@ words:
 
 - id: build-artifact
   term: build artifact
-  def: The versioned output of a build (a package, binary or image) that gets deployed, built once and promoted unchanged.
+  def: The versioned output of a build (a package, binary, or image) that gets deployed, built once and promoted unchanged.
   scenario: Build 812 produces one file. That exact file goes to staging, and after testing, the same file goes to production. Nobody rebuilds it for prod.
   long: Build the thing once, give it a version, store it, and ship that exact same file to every environment instead of rebuilding it each time.
   prompt: '"Build once and promote the artifact: deploy to prod by artifact version, never by rebuilding from the branch."'
@@ -260,7 +260,7 @@ words:
 
 - id: environment-parity
   term: environment parity (dev/prod parity)
-  def: Keeping development, staging and production as alike as possible, so what works in one works in the others.
+  def: Keeping development, staging, and production as alike as possible, so what works in one works in the others.
   scenario: Tests pass locally on SQLite but fail in production on Postgres. After the change, every environment runs the same database version in a container.
   long: Make the developer setup and the test servers run the same kinds and versions of things as production, so we don't get "works on my machine" surprises.
   prompt: '"Improve dev/prod parity: run the same Postgres 16 and Redis versions locally via containers instead of SQLite and an in-memory fake."'
@@ -291,8 +291,8 @@ words:
 
 - id: infrastructure-as-code
   term: infrastructure as code (IaC)
-  def: Describing servers, networks and other infrastructure in version-controlled files that a tool applies, instead of setting them up by hand.
-  scenario: Adding a new queue means editing a file, reviewing the PR and letting the tool create it. Nobody clicks around in a cloud console.
+  def: Describing servers, networks, and other infrastructure in version-controlled files that a tool applies, instead of setting them up by hand.
+  scenario: Adding a new queue means editing a file, reviewing the PR, and letting the tool create it. Nobody clicks around in a cloud console.
   long: Write down all our servers and settings as code in the repo, review changes like any other code, and have a tool create or update the real thing from that.
   prompt: '"Move the staging database and its firewall rules into infrastructure as code; no more console changes."'
   related: [configuration-drift, immutable-infrastructure]
@@ -380,11 +380,11 @@ words:
   term: virtual machine
   def: A whole computer simulated in software, with its own operating system, that runs inside a real one. Often shortened to VM.
   scenario: Your laptop runs Linux, but a customer's bug only shows up on Windows. You start a simulated Windows computer in a window, with its own disk and memory, and delete it when you're done.
-  long: Make a pretend computer inside the real one, with its own operating system, disk and memory, closed off from everything around it.
+  long: Make a pretend computer inside the real one, with its own operating system, disk, and memory, closed off from everything around it.
   prompt: '"Give each customer''s code its own virtual machine, so one customer can''t get into another''s data."'
   choose: <b>Container</b> to run many copies of your own apps that start in seconds. <b>Virtual machine</b> when you need another operating system, or a stronger wall between tenants who don't trust each other.
   related: [containers-vs-virtual-machines, multi-tenancy, infrastructure-as-code, immutable-infrastructure]
-  alt: One real computer with two complete computers inside it. One runs Windows and one runs Linux, and each has its own app, disk and memory.
+  alt: One real computer with two complete computers inside it. One runs Windows and one runs Linux, and each has its own app, disk, and memory.
   art:
     kind: scene
     h: 214
@@ -411,7 +411,7 @@ words:
 - id: container-image
   term: container image
   def: A read-only, layered package of an app plus everything it needs to run, from which identical containers are started.
-  scenario: One image holds the OS base, the runtime, the dependencies and the app. The same image starts 3 containers on a laptop and 30 in production.
+  scenario: One image holds the OS base, the runtime, the dependencies, and the app. The same image starts 3 containers on a laptop and 30 in production.
   long: Package the app together with its runtime and libraries into one sealed bundle, and start every running copy from that exact bundle.
   prompt: '"Slim the container image: use a minimal base, multi-stage build, and put dependencies in a layer before the app code so it caches."'
   related: [containers-vs-virtual-machines, build-artifact, immutable-infrastructure]
@@ -517,7 +517,7 @@ words:
 - id: rolling-deployment
   term: rolling deployment
   def: Replace the old version with the new one a few instances at a time, while the rest keep serving traffic.
-  scenario: Of 4 servers, one is taken out, updated and put back, then the next, until all 4 run the new version. The site never goes down.
+  scenario: Of 4 servers, one is taken out, updated, and put back, then the next, until all 4 run the new version. The site never goes down.
   long: Update the servers in small batches rather than all at once, so most of them are always up and serving while the change goes through.
   prompt: '"Do a rolling deploy, 25% at a time, and pause the rollout if readiness checks fail."'
   related: [canary-release, zero-downtime-deployment, readiness-probe]
@@ -686,7 +686,7 @@ words:
 - id: twelve-factor-app
   term: twelve-factor app
   def: A set of twelve practices for building services that deploy and scale cleanly, like config in the environment and stateless processes.
-  scenario: The service reads all its settings from environment variables, keeps no data on local disk, logs to stdout and can be killed and restarted at any moment.
+  scenario: The service reads all its settings from environment variables, keeps no data on local disk, logs to stdout, and can be killed and restarted at any moment.
   long: 'Build the service the well-known cloud-friendly way: one codebase, settings from outside, no local state, logs as a stream, quick to start and stop.'
   prompt: '"Make this service twelve-factor: move config to env vars, log to stdout, and remove the local file cache."'
   related: [environment-variable, environment-parity, stateless-service]
@@ -795,7 +795,7 @@ words:
 - id: toil
   term: toil
   def: Manual, repetitive operational work that scales with load, could be automated, and leaves nothing of lasting value.
-  scenario: Every week someone restarts the stuck job by hand, rotates the full disk and re-runs the failed import. The hours grow as traffic grows.
+  scenario: Every week someone restarts the stuck job by hand, rotates the full disk, and re-runs the failed import. The hours grow as traffic grows.
   long: The boring hands-on ops chores we keep doing over and over, that a script could do, and that grow as we grow.
   prompt: '"List our top sources of toil from the on-call log and automate the stuck-job restart first."'
   related: [runbook, on-call]
@@ -848,7 +848,7 @@ words:
 - id: graceful-shutdown
   term: graceful shutdown
   def: On a stop signal, stop taking new work, finish what's in flight, release resources, then exit.
-  scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections and exits.
+  scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections, and exits.
   long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
   prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
   related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
@@ -881,9 +881,9 @@ words:
 - id: golden-path
   term: golden path (paved road)
   def: The recommended, well-supported way to build and ship something in your organization; other ways are allowed, but you're on your own.
-  scenario: A new service made from the company template gets a pipeline, alerts and docs on day one. A team that picks an unusual language may do so, but has to set up and maintain all of that itself.
+  scenario: A new service made from the company template gets a pipeline, alerts, and docs on day one. A team that picks an unusual language may do so, but has to set up and maintain all of that itself.
   long: Offer one standard way that is by far the easiest, with everything already set up, instead of forbidding everything else.
-  prompt: '"Use our golden path for the new service: the standard template, pipeline and dashboards. Tell me before you leave it."'
+  prompt: '"Use our golden path for the new service: the standard template, pipeline, and dashboards. Tell me before you leave it."'
   contrast: "<b>vs happy path:</b> the happy path is a user's flow with no errors. A golden path is the supported route for the engineers who build things."
   related: [pit-of-success, sensible-defaults, opinionated, build-pipeline]
   alt: A broad straight route from idea to live with everything set up, and a thin winding one you make yourself
@@ -916,7 +916,7 @@ words:
   prompt: '"Our RPO is one hour and our RTO is two hours. Check that this backup plan meets both."'
   related: [mean-time-to-recovery, failover, snapshot, sla]
   source: Recovery point objective as defined in NIST SP 800-34 Rev. 1
-  alt: A timeline with a backup at 10:00, a crash at 10:45 and the service back at 12:15. The gap before the crash is lost data, the gap after it is downtime
+  alt: A timeline with a backup at 10:00, a crash at 10:45, and the service back at 12:15. The gap before the crash is lost data, the gap after it is downtime
   art:
     kind: scene
     h: 200
@@ -944,7 +944,7 @@ words:
 
 - id: incident-commander
   term: incident commander
-  def: The one person who runs the response to an incident, deciding, handing out tasks and keeping everyone informed, usually without fixing anything themselves.
+  def: The one person who runs the response to an incident, deciding, handing out tasks, and keeping everyone informed, usually without fixing anything themselves.
   scenario: Checkout is down and nine people are typing in the same channel. One of them says "I'm coordinating. You check the database, you update the status page, everyone else please wait", and it calms down.
   long: Name one person who coordinates while the others do the hands-on work, so nobody has to ask who is deciding.
   prompt: '"I''m the incident commander. List what we know, who is doing what, and which decision I need to make next."'
@@ -1106,7 +1106,7 @@ words:
 - id: mean-time-to-recovery
   term: MTTR (mean time to recovery)
   def: The average time from when something breaks to when service is restored.
-  scenario: Outages used to last 2 hours on average. After better alerts, runbooks and one-click rollback, they last 15 minutes.
+  scenario: Outages used to last 2 hours on average. After better alerts, runbooks, and one-click rollback, they last 15 minutes.
   long: On average, how long users suffer once something breaks, from detection through fix.
   prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
   contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."

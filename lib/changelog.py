@@ -4,11 +4,12 @@
 
 Two versions are compared word by word, using the tags that a release puts on its commit. So nobody lists new words or redrawn
 pictures by hand. The version in VERSION counts as the newest: until it is released, that is the working tree.
-A picture counts as redrawn when its recipe (`art:`) changed. A change to lib/art.py can move a label by a few pixels in hundreds
+A picture counts as redrawn when its recipe (`art:`) changed. A serial comma that came or went is no change: v1.8.1 added them to
+hundreds of cards. A change to lib/art.py can move a label by a few pixels in hundreds
 of pictures; when readers should know, say it in the summary.
 Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
 """
-import datetime, glob, importlib.util, io, os, re, subprocess, tarfile, tempfile
+import datetime, glob, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
 
 import yaml
 
@@ -83,6 +84,11 @@ def topics(ids, words):
     return sorted(out.items(), key=lambda t: t[0].lower())
 
 
+def differ(a, b):
+    """Whether two texts or recipes differ in more than the comma before the last "and" or "or" of a list."""
+    return a != b and len({re.sub(r",(?= (?:and|or) )", "", json.dumps(x)) for x in (a, b)}) > 1
+
+
 def compare(old, new):
     """The facts between two versions."""
     a, b = old.words, new.words
@@ -91,9 +97,9 @@ def compare(old, new):
     added = topics([i for i in b if i not in a], b)
     return {
         "new_topics": [t for t in added if t[0] not in known], "added": [t for t in added if t[0] in known],
-        "redrawn": topics([i for i in both if a[i][1]["art"] != b[i][1]["art"]], b),
-        "text": [(i, name, a[i][1][k], b[i][1][k]) for i in both for k, name in TEXT.items() if a[i][1][k] != b[i][1][k]],
-        "renamed": [(i, a[i][1]["term"], b[i][1]["term"]) for i in both if a[i][1]["term"] != b[i][1]["term"]],
+        "redrawn": topics([i for i in both if differ(a[i][1]["art"], b[i][1]["art"])], b),
+        "text": [(i, name, a[i][1][k], b[i][1][k]) for i in both for k, name in TEXT.items() if differ(a[i][1][k], b[i][1][k])],
+        "renamed": [(i, a[i][1]["term"], b[i][1]["term"]) for i in both if differ(a[i][1]["term"], b[i][1]["term"])],
         "moved": [(i, a[i][0], b[i][0]) for i in both if a[i][0] != b[i][0]],
         "retired": [(i, a[i][1]["term"]) for i in a if i not in b],
     }

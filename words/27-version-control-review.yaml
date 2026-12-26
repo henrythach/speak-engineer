@@ -28,9 +28,9 @@ words:
 - id: atomic-commit
   term: atomic commit
   def: A commit that contains exactly one logical change, complete on its own.
-  scenario: Instead of one commit holding a bug fix, a rename and a formatting pass, there are three, and each one builds and passes tests.
+  scenario: Instead of one commit holding a bug fix, a rename, and a formatting pass, there are three, and each one builds and passes tests.
   long: Split the work so each saved change does just one thing and still works by itself, rather than lumping everything together.
-  prompt: '"Split this into atomic commits: the rename, the fix and the formatting separately."'
+  prompt: '"Split this into atomic commits: the rename, the fix, and the formatting separately."'
   contrast: "<b>vs squash merge:</b> atomic commits keep each logical step separate in history. A squash merge collapses a whole branch into one commit on purpose."
   related: [commit, squash-merge, small-prs]
   art:
@@ -86,7 +86,7 @@ words:
 - id: conventional-commits
   term: conventional commits
   def: A commit message format that starts with a type like feat or fix, so tools can read it.
-  scenario: Every commit begins "feat:", "fix:" or "docs:", and a script reads them to bump the version and write the release notes.
+  scenario: Every commit begins "feat:", "fix:", or "docs:", and a script reads them to bump the version and write the release notes.
   long: Start every commit message with a fixed label for the kind of change, like feature or bug fix, so a tool can tell what kind of release it is and list the changes.
   prompt: '"Use conventional commits: feat, fix, docs, and mark breaking changes with !."'
   related: [commit-message, changelog, breaking-change]
@@ -578,7 +578,7 @@ words:
 - id: monorepo
   term: monorepo
   def: One repository holding many projects or services that are versioned together.
-  scenario: The web app, the API and the shared UI library all live in one repo, so one commit can change the library and every user of it at once.
+  scenario: The web app, the API, and the shared UI library all live in one repo, so one commit can change the library and every user of it at once.
   long: Keep all our projects in a single repository instead of one repository per project, so cross-cutting changes happen in one commit.
   prompt: '"This is a monorepo; update the shared date helper and every package that calls it in one PR."'
   contrast: "<b>vs polyrepo:</b> a monorepo puts everything in one repository with atomic cross-project changes. A polyrepo gives each project its own repository, versioned and released separately."
@@ -613,7 +613,7 @@ words:
 
 - id: pull-request
   term: pull request
-  def: A request to merge a branch into another, where the change is reviewed, discussed and checked before it lands.
+  def: A request to merge a branch into another, where the change is reviewed, discussed, and checked before it lands.
   scenario: Your branch is done. You open a page showing its diff, teammates comment, automated checks run, and only then is it merged into main.
   long: Put my branch up for others to look at and test, with a description, and merge it into main only after it's approved.
   prompt: '"Open a pull request against main with a summary of the change and how you tested it."'
@@ -688,7 +688,7 @@ words:
 
 - id: code-review
   term: code review
-  def: Another person reads your change before it merges, to catch bugs, share knowledge and keep the code consistent.
+  def: Another person reads your change before it merges, to catch bugs, share knowledge, and keep the code consistent.
   scenario: Before the change goes in, a teammate reads the diff, asks why a lock is needed, and spots that an error is swallowed.
   long: Have someone else read through my changes and comment on problems or questions before they go into main.
   prompt: '"Review this diff like a senior engineer: correctness first, then readability."'
@@ -793,7 +793,7 @@ words:
 
 - id: hunk
   term: hunk
-  def: One contiguous block of changes inside a diff, which can be staged, reviewed or reverted on its own.
+  def: One contiguous block of changes inside a diff, which can be staged, reviewed, or reverted on its own.
   scenario: Your file has a real fix near the top and a stray debug print near the bottom. You stage only the top block of changes.
   long: Just take that one group of changed lines in the file, not every change I made to it.
   prompt: '"Stage only the first hunk; leave the debug logging out of the commit."'
@@ -837,8 +837,8 @@ words:
 - id: changelog
   term: changelog
   def: A human-readable file listing the notable changes in each release, newest first.
-  scenario: Before upgrading, a user opens one file and sees what was added, fixed and broken in version 2.4, without reading commits.
-  long: Keep a running list, per version, of the changes people actually care about, like new features, fixes and anything that breaks.
+  scenario: Before upgrading, a user opens one file and sees what was added, fixed, and broken in version 2.4, without reading commits.
+  long: Keep a running list, per version, of the changes people actually care about, like new features, fixes, and anything that breaks.
   prompt: '"Add a changelog entry under Unreleased: Added CSV export, Fixed the timezone bug."'
   related: [conventional-commits, git-tag, breaking-change]
   source: Format popularized by "Keep a Changelog" (keepachangelog.com, Olivier Lacan).
