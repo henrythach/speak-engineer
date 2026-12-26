@@ -626,7 +626,7 @@ def settle(page):
     """Waits until fonts and the pictures on screen are there, and everything that moves once has finished moving."""
     page.wait_for_function("""() => document.fonts.status === "loaded" && (!document.querySelector("#l-list") || document.querySelector("#l-list:not([aria-busy]) .it")) && !document.querySelector(".hero:not(.ready), .settling")
       && [...document.querySelectorAll("[data-art]")].every(p => { const r = p.getBoundingClientRect(); return !r.width || r.bottom < 0 || r.top > innerHeight || p.closest("[inert]") || p.firstChild; })
-      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""", polling=100)  # on every frame it would slow down what it waits for
+      && document.getAnimations().every(a => a.playState !== "running" || a.effect.getComputedTiming().iterations === Infinity || a.timeline !== document.timeline)""")  # asked on every frame. Asked by the clock, WebKit on a busy computer says that a movement is over before it has drawn its end
     page.wait_for_timeout(150)
 
 
