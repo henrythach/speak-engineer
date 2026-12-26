@@ -28,7 +28,7 @@ __HEAD__
   <p>The words engineers need to think clearly and be understood, by AI agents and by people. Each one is illustrated and explained in plain language.</p>
   <form class="ask" action="words/" role="search"><label class="sr" for="ask">Search the words</label><input id="ask" name="q" type="search" placeholder="Search __N_WORDS__ words" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.500 15.500 5 5"/></svg></button></form>
   <div class="cta"><a class="btn" href="words/">Browse the words</a><a class="btn quiet" href="#get">Get the Anki deck</a></div>
-  <button class="pause" type="button" aria-label="Pause the moving background" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="play" d="M3 1.5v13l11-6.5z"/></svg></button>
+  <button class="pause" type="button" aria-label="Pause the moving background"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="bars" d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/><path class="play" d="M3 1.5v13l11-6.5z"/></svg></button>
 </section>
 
 <section class="agents" id="agents">
@@ -39,6 +39,7 @@ __HEAD__
   </div>
 </section>
 
+<script>drawn()</script>
 <section class="in">
   <h2>There's probably a word for it.</h2>
   __SWAP__
@@ -85,7 +86,8 @@ document.querySelector(".chips").addEventListener("click", function (e) {
 
 /* The wall behind the headline: seven columns made from the three in the template, each starting at a different picture.
    Every column holds its pictures twice so the loop has no seam. It rests while the hero is off screen.
-   The pictures come in their own file, after the page has loaded, and the columns are put up one at a time so nothing stutters. */
+   The pictures come in their own file, after the page has loaded, and the columns are put up one at a time so nothing stutters. Then the wall fades in
+   as a whole. It is the one thing that comes later: in the first picture of the page it would keep the headline waiting for an eighth of a second. */
 (function () {
   var hero = document.querySelector(".hero"), sheet = hero.querySelector(".sheet"), pause = hero.querySelector(".pause");
   var idle = window.requestIdleCallback || function (f) { setTimeout(f, 16); };
@@ -100,8 +102,8 @@ document.querySelector(".chips").addEventListener("click", function (e) {
     sheet.append(col);
     idle(function () { put(cols); });
   }
-  function show() { hero.classList.add("ready"); pause.hidden = false; }
-  function get() { fetch("wall.json").then(function (r) { return r.json(); }).then(put).catch(function () {}); }  // without it the headline stands on its own
+  function show() { hero.classList.add("ready"); }
+  function get() { fetch("wall.json").then(function (r) { return r.json(); }).then(put).catch(function () { pause.hidden = true; }); }  // without it the headline stands on its own
   if (document.readyState === "complete") idle(get); else addEventListener("load", function () { idle(get); });
   pause.addEventListener("click", function () {
     this.setAttribute("aria-label", hero.classList.toggle("paused") ? "Play the moving background" : "Pause the moving background");
