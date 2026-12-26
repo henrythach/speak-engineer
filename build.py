@@ -26,7 +26,7 @@ TEMPLATE_NAMES = ["1 Name it", "2 Explain it", "3 Tell them apart"]
 def load_words():
     cats = []
     for path in sorted(glob.glob(os.path.join(ROOT, "words", "*.yaml"))):
-        d = yaml.safe_load(open(path))
+        d = yaml.load(open(path), getattr(yaml, "CSafeLoader", yaml.SafeLoader))
         cats.append(d)
     return cats
 
