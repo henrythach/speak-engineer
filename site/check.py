@@ -168,8 +168,8 @@ def keys(page, start, steps):
 def card_keys(page, size):
     """Down goes from the search to the cards. There the arrows, or H J K L, move by position and open each card. /, Escape or Up from the first row goes back."""
     yield from keys(page, "index", [
-        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "covering-index"), ("ArrowDown", "partial-index"), ("ArrowUp", "covering-index"),
-        ("h", "composite-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "covering-index"), ("/", "search"),
+        ("ArrowDown", "database-index"), ("ArrowRight", "index-selectivity"), ("ArrowDown", "partial-index"), ("ArrowDown", "covering-index"), ("ArrowUp", "partial-index"),
+        ("h", "composite-index"), ("k", "database-index"), ("l", "index-selectivity"), ("j", "partial-index"), ("/", "search"),
         ("Enter", "database-index"), ("ArrowUp", "search"), ("ArrowDown", "database-index")])
     page.keyboard.press("Tab")
     page.wait_for_timeout(300)
