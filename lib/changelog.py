@@ -9,7 +9,7 @@ hundreds of cards. A change to lib/art.py can move a label by a few pixels in hu
 of pictures; when readers should know, say it in the summary.
 Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
 """
-import datetime, glob, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
+import concurrent.futures, datetime, glob, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
 
 import yaml
 
@@ -26,7 +26,7 @@ def git(*args, **how):
 
 def entries():
     """changelog.yaml, checked: newest first, and nothing misspelled or left out."""
-    out = yaml.safe_load(open(os.path.join(ROOT, "changelog.yaml")))
+    out = yaml.load(open(os.path.join(ROOT, "changelog.yaml")), Loader)
     for e in out:
         kind = "version" if "version" in e else "site"
         name = f"changelog.yaml, {e.get('version') or e.get('site')}"
@@ -40,10 +40,32 @@ def entries():
     return out
 
 
+PARSED = {}  # most files are the same in many versions, so each is read only once
+
+
+def parse(text):
+    return yaml.load(text, Loader)
+
+
+def word_files(folder):
+    out = []
+    for path in sorted(glob.glob(os.path.join(folder, "words", "*.yaml"))):
+        with open(path, "rb") as f:
+            out.append(f.read())
+    return out
+
+
+def parse_all(folders):
+    """Reads the words of several versions at once, on every processor core."""
+    texts = list({t for folder in folders for t in word_files(folder)} - set(PARSED))
+    with concurrent.futures.ProcessPoolExecutor() as pool:
+        PARSED.update(zip(texts, pool.map(parse, texts, chunksize=4)))
+
+
 def words_in(folder):
     out = {}
-    for path in sorted(glob.glob(os.path.join(folder, "words", "*.yaml"))):
-        d = yaml.load(open(path), Loader)
+    for text in word_files(folder):
+        d = PARSED[text]
         out |= {w["id"]: (d["category"], w) for w in d["words"]}
     return out
 
@@ -69,7 +91,7 @@ class Version:
         else:
             assert name == open(os.path.join(ROOT, "VERSION")).read().strip(), f"there is no git tag {tag}. Fetch them with: git fetch --tags --unshallow"
             self.folder, self.date = ROOT, datetime.datetime.now(datetime.timezone.utc).date()
-        self.words, self.art = words_in(self.folder), drawing(self.folder, name)
+        self.art = drawing(self.folder, name)
 
     def svg(self, i):
         w = self.words[i][1]
@@ -122,6 +144,9 @@ def load(only=None):
     need = names if only is None else names[names.index(only):][:2]
     with tempfile.TemporaryDirectory() as tmp:
         made = {n: Version(n, tmp, tags) for n in need}
+        parse_all([v.folder for v in made.values()])
+        for v in made.values():
+            v.words = words_in(v.folder)
     result = []
     for e in out:
         if "site" in e:

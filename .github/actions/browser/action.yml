@@ -1,0 +1,55 @@
+name: Python and a browser
+description: Installs what the checks and the deploy need. Quick after the first time, because the browser is kept between runs.
+inputs:
+  browser:
+    description: chromium, webkit or firefox
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+        cache: pip
+        cache-dependency-path: |
+          requirements.txt
+          site/check-requirements.txt
+
+    - shell: bash
+      run: pip install -q -r requirements.txt -r site/check-requirements.txt
+
+    - id: image
+      shell: bash
+      run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+    - id: kept
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/browser-parts.tgz
+        key: browser-${{ inputs.browser }}-${{ steps.image.outputs.version }}-${{ runner.arch }}-${{ hashFiles('site/check-requirements.txt', '.github/actions/browser/action.yml') }}
+
+    # WebKit needs about 190 packages. Chromium needs fonts, for signs such as ✓ and ▸ that Inter does not have. Installing them takes
+    # 20 to 30 seconds, and once took ten minutes. So the files of those packages are kept, with what their installation makes, and put back the next time.
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        playwright install ${{ inputs.browser == 'chromium' && '--only-shell' || '' }} ${{ inputs.browser }}
+        dpkg-query -f '${Package}:${Architecture}\n' -W | sort > /tmp/packages
+        touch /tmp/start
+        playwright install-deps ${{ inputs.browser }} > /tmp/install.log || { cat /tmp/install.log; exit 1; }
+        {
+          dpkg-query -f '${Package}:${Architecture}\n' -W | sort | comm -13 /tmp/packages - | xargs -r dpkg -L | sort -u
+          find /etc /usr/lib/*-linux-gnu /usr/share/fonts /usr/share/glib-2.0 /usr/share/mime -cnewer /tmp/start 2> /dev/null || true
+        } | while read -r f; do if [[ -L "$f" || -f "$f" ]]; then echo "$f"; fi; done | sort -u > /tmp/parts
+        sudo tar -czf ~/.cache/browser-parts.tgz -T /tmp/parts
+        sudo chown "$USER" ~/.cache/browser-parts.tgz
+        ls -la ~/.cache/browser-parts.tgz
+
+    - if: steps.kept.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        sudo tar -C / -xzf ~/.cache/browser-parts.tgz
+        sudo ldconfig
+        fc-cache

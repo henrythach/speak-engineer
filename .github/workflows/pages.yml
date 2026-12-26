@@ -2,16 +2,13 @@ name: Deploy site to GitHub Pages
 
 # Builds the marketing site in site/ from the deck's words and illustrations,
 # bundles the newest released .apkg as a download, and publishes to GitHub Pages.
-# Runs when the site or deck content changes on main, after each deck release, or by hand.
+# Runs when the site or deck content changes on main, or by hand. One run per push, also when the push releases a new deck:
+# it builds the site while release.yml makes the deck, and then waits the few seconds until that is published.
 # It only reads the deck; releases and VERSION stay with release.yml.
 on:
   push:
     branches: [main]
-    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", ".github/workflows/pages.yml"]
-  workflow_run:
-    workflows: ["Build and release deck"]
-    types: [completed]
-    branches: [main]
+    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", "VERSION", ".github/workflows/pages.yml", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:
@@ -24,48 +21,61 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+  deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0  # keep_recent.sh rebuilds the last few versions
+          fetch-depth: 0  # keep_recent.sh needs the last few versions
 
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/browser
         with:
-          python-version: "3.12"
-          cache: pip
+          browser: chromium
 
-      - name: Install dependencies
+      # The link previews and the last few versions of the site, so that only what changed is made again.
+      - uses: actions/cache/restore@v4
+        with:
+          path: kept
+          key: deploy-${{ github.run_id }}
+          restore-keys: deploy-
+
+      - name: Build the site
         run: |
-          pip install -r requirements.txt -r site/check-requirements.txt
-          playwright install --with-deps chromium
+          version="$(tr -d '[:space:]' < VERSION)"
+          python site/make_site.py --version "$version" --apkg "speak-engineer-v$version.apkg"
 
-      - name: Download the newest released deck
-        id: deck
+      - name: Draw the link previews that changed
+        run: python site/make_previews.py --out site/_site/previews --cache kept/previews
+
+      - name: Keep the files of recent versions, for pages still cached somewhere
+        run: bash site/keep_recent.sh kept/versions
+
+      - name: Download the deck
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p site/_site/download
-          if tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName 2>/dev/null)"; then
-            gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern '*.apkg' --dir site/_site/download --clobber
-            echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-            echo "apkg=$(cd site/_site/download && ls *.apkg | head -1)" >> "$GITHUB_OUTPUT"
+          get() { gh release download $1 --repo "$GITHUB_REPOSITORY" --pattern '*.apkg' --dir site/_site/download 2>/dev/null; }
+          version="$(tr -d '[:space:]' < VERSION)"
+          for _ in $(seq 60); do
+            if get "v$version"; then exit 0; fi
+            sleep 3  # release.yml is publishing it right now
+          done
+          echo "::warning::v$version is not released, so the site offers the newest deck that is. Run this workflow again after the release."
+          if get ""; then
+            deck="$(cd site/_site/download && ls *.apkg | head -1)"
+            released="${deck#speak-engineer-v}"
+            python site/make_site.py --version "${released%.apkg}" --apkg "$deck"
           else
-            echo "No release yet; the site will link to the Releases page."
-            echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+            python site/make_site.py  # links to the Releases page
           fi
-
-      - name: Build the site
-        run: python site/make_site.py --version "${{ steps.deck.outputs.version }}" --apkg "${{ steps.deck.outputs.apkg }}"
-
-      - name: Draw the link-preview picture of every word
-        run: python site/make_previews.py --out site/_site/previews
-
-      - name: Keep the files of recent versions, for pages still cached somewhere
-        run: bash site/keep_recent.sh
+          python site/make_previews.py --out site/_site/previews --cache kept/previews
+          bash site/keep_recent.sh kept/versions
 
       - uses: actions/configure-pages@v5
 
@@ -73,12 +83,10 @@ jobs:
         with:
           path: site/_site
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - uses: actions/cache/save@v4
+        with:
+          path: kept
+          key: deploy-${{ github.run_id }}-${{ github.run_attempt }}

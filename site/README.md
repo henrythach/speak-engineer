@@ -3,7 +3,7 @@
 Three pages, one for addresses that don't exist (`404.html`), and one more for each word, published with GitHub Pages at [henrythach.com/speak-engineer](https://henrythach.com/speak-engineer/):
 
 - **Front page** (`index.html`): why the words matter, then the way into the library and the Anki deck.
-- **Word library** (`words/index.html`): every word on one page. `words/debounce/` opens a word and `words/#topic-security` goes to a topic, so both can be shared. Older links such as `words/#debounce` still work. "Surprise me", or the R key, opens a random word. On a phone or tablet it is also between Previous and Next under an open word, and Previous then leads back to that word. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a desktop the list slides to the open word's card when it is out of sight, also on Back and Forward (`reveal` in `library.js`). On a phone, pulling a word down from its top closes it, like the X. Closing a word goes back to the list in the browser's history too, so Back never opens it again (`left` in `library.js`). A word that opens by itself during a search is one step: Back clears the search and returns to the list. A search is in the address, `words/?q=slow`, so it can be shared and survives a reload; the box on the front page uses the same link. All you type in one search is one step in the history (`ask` in `library.js`).
+- **Word library** (`words/index.html`): every word on one page. `words/debounce/` opens a word and `words/#topic-security` goes to a topic, so both can be shared. Older links such as `words/#debounce` still work. "Surprise me", or the R key, opens a random word. On a phone or tablet it is also between Previous and Next under an open word, and Previous then leads back to that word. A misspelled search shows the matches for the closest word (`guess` in `search.js`); a word the library uses anywhere is never corrected. On a desktop there are two modes, as in Vim: Down or Enter goes from the search box to the cards, where the arrows, or H, J, K and L, move by position and open each one, and `/`, Escape or Up from the first row goes back (`beside` and `cardKeys` in `library.js`). Escape takes one step at a time: from the card to the search, then it clears the search, then it leaves the box. While you search, Enter opens the top result; on a desktop the only result, or the word typed in full, opens by itself. On a desktop the list slides to the open word's card when it is out of sight, also on Back and Forward (`reveal` in `library.js`). On a phone, pulling a word down from its top closes it, like the X. Closing a word goes back to the list in the browser's history too, so Back never opens it again (`left` in `library.js`). A word that opens by itself during a search is one step: Back clears the search and returns to the list. A search is in the address, `words/?q=slow`, so it can be shared and survives a reload; the box on the front page uses the same link. All you type in one search is one step in the history (`ask` in `library.js`).
 
 - **What's new** (`changes/index.html`): every version with its new words, and its redrawn pictures before and after. `changes/#v1-7` goes to a version.
 
@@ -38,7 +38,7 @@ The build also writes `words.json` (all text), `art/<topic>.json` (illustrations
 - **The pictures** (`previews/debounce.png`) are drawn when the site is deployed, not by `make_site.py`. They show the illustration without motion. When that puts words on top of each other, the script picks a clearer moment by itself; `AT` in `make_previews.py` sets the moment by hand. After adding or changing words, draw theirs and look at them:
 
 ```bash
-python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute
+python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute, and with --cache <folder> only the changed ones are drawn
 ```
 
 Chats keep a preview for a while after they first see a link, so a changed picture shows up later there.
@@ -81,7 +81,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 
 `make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, and the words inside each topic too, so a new topic or word needs no setup. The deck keeps the order of the files.
 
-`.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, after every deck release, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly.
+`.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly. When a push releases a new deck, the same run waits for `release.yml` to publish it, so one push is one deploy.
 
 ```bash
 python site/make_site.py                      # -> site/_site/ (download button links to Releases)
@@ -108,7 +108,7 @@ python site/check_app.py   # publishes a new version and cuts the connection, in
 `check.py` opens every screen at phone, tablet and desktop size, so you can judge all of them from whichever device you have.
 
 ```bash
-pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit
+pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
 python site/check.py --against origin/main                       # about a minute per browser
 python site/check.py --against origin/main --browsers chromium   # when WebKit is not installed
 ```
@@ -116,6 +116,11 @@ python site/check.py --against origin/main --browsers chromium   # when WebKit i
 - **Rules** fail the check: something is tilted, runs off the screen, scrolls sideways or lies on top of a button, an open word does not fill the screen, the toolbar jumps during a search, a file is missing, or a script breaks.
 - **Pictures** never fail it. `site/_check/report.html` shows each screen that looks different, before and after, with a red box around the change. `report.png` is the same as one picture. If a screen is listed that you did not mean to change, that is the bug.
 
-`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari. The report is attached to the run. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari, and the screens about keys in Firefox too. The report is attached to the run, under `report`. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+
+The workflow is built to answer in under two minutes:
+
+- **Several computers each open a part of the screens** (`--shard 2/8`), and one more puts the results together (`--merge`). It fails when a screen was never opened. WebKit needs the most computers: it keeps the processor busy all the time. When the check gets slow, add a part in the workflow. The log shows the seconds of every screen, and `cost` in `check.py` is what divides them.
+- **What stays the same is kept between runs**: the browsers, the pictures of the site as it is on `main` (`--keep`), and the link previews. The workflow also runs on `main` after a merge, to have them ready. Anything missing is made on the spot, so a first run takes about a minute longer and gives the same answer.
 
 A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.

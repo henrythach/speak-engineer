@@ -28,7 +28,8 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `site/logo.py` | The logo. After changing it, run `python site/make_icons.py` and commit the icons. |
 | `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |
 | `site/check_app.py` | Checks the home screen app: works offline, never shows an old version. Run it after changing `site/app.js`, `site/sw.js` or how files are named. `site-check.yml` runs it too. |
-| `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. |
+| `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. One run per push: it waits for `release.yml` when the push has a new `VERSION`. |
+| `.github/actions/browser/` | Installs Python and a browser for every workflow, and keeps the browser between runs. |
 
 ## Commands
 
@@ -45,7 +46,7 @@ python release_notes.py                               # -> dist/notes-v1.7.md an
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
 ```
 
-Before you ask the owner to look at a change to `site/`, run `site/check.py --against origin/main` (add `--browsers chromium` if WebKit is not installed). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
+Before you ask the owner to look at a change to `site/`, run `site/check.py --against origin/main` (add `--browsers chromium` if WebKit and Firefox are not installed). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
 
 ## Sign-off and releases
 
