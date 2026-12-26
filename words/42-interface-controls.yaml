@@ -131,29 +131,45 @@ words:
   related: [progressive-disclosure, information-density, scroll-anchoring]
   art:
     kind: scene
-    h: 206
-    L: 4
+    h: 204
+    L: 6
     els:
-      - {p: box, x: 24, y: 12, w: 220, h: 30, stroke: line}
-      - {p: text, x: 50, y: 31, label: Install, tone: ink, size: 12}
-      - {p: path, d: "M35 22 L40 27 L35 32", tone: muted}
-      - {p: box, x: 24, y: 48, w: 220, h: 80, fill: accent, stroke: accent}
-      - {p: text, x: 50, y: 67, label: Set up, tone: accent, size: 12, weight: 700}
-      - {p: path, d: "M33 61 L38 66 L43 61", tone: accent}
-      - {p: bars, x: 50, y: 80, w: 176, h: 42, n: 3, fill: white}
-      - {p: cursor, x: 100, y: 60}
-      - {p: box, x: 24, y: 134, w: 220, h: 30, stroke: line}
-      - {p: text, x: 50, y: 153, label: Deploy, tone: ink, size: 12}
-      - {p: path, d: "M35 144 L40 149 L35 154", tone: muted}
-      - {p: box, x: 24, y: 170, w: 220, h: 30, stroke: line}
-      - {p: text, x: 50, y: 189, label: Get help, tone: ink, size: 12}
-      - {p: path, d: "M35 180 L40 185 L35 190", tone: muted}
-      - {p: text, x: 256, y: 31, label: closed, size: 10}
-      - {p: text, x: 256, y: 67, label: "click: opens", tone: accent, size: 10}
-      - {p: arrow, x: 268, y: 80, x2: 268, y2: 136, tone: accent, dot: true}
-      - {p: text, x: 256, y: 153, label: pushed, size: 10}
-      - {p: text, x: 256, y: 166, label: down, size: 10}
-  alt: Four stacked headings. The second one is open and shows its text, and the headings below it are pushed down.
+      - {p: text, x: 85, y: 16, label: before, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 255, y: 16, label: "click: it opens", tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: box, x: 12, y: 26, w: 146, h: 26, stroke: line}
+      - {p: text, x: 24, y: 43, label: Install, tone: ink, size: 12}
+      - {p: path, d: "M136 37 L141 42 L146 37", tone: muted}
+      - {p: box, x: 12, y: 57, w: 146, h: 26, fill: accent, stroke: accent}
+      - {p: text, x: 24, y: 74, label: Set up, tone: accent, size: 12, weight: 700}
+      - {p: path, d: "M136 68 L141 73 L146 68", tone: accent}
+      - {p: box, x: 12, y: 88, w: 146, h: 26, stroke: line}
+      - {p: text, x: 24, y: 105, label: Deploy, tone: ink, size: 12}
+      - {p: path, d: "M136 99 L141 104 L146 99", tone: muted}
+      - {p: box, x: 12, y: 119, w: 146, h: 26, stroke: line}
+      - {p: text, x: 24, y: 136, label: Get help, tone: ink, size: 12}
+      - {p: path, d: "M136 130 L141 135 L146 130", tone: muted}
+      - {p: text, x: 85, y: 166, label: headings only, size: 10, anchor: middle}
+      - {p: box, x: 182, y: 26, w: 146, h: 26, stroke: line}
+      - {p: text, x: 194, y: 43, label: Install, tone: ink, size: 12}
+      - {p: path, d: "M306 37 L311 42 L316 37", tone: muted}
+      - {p: box, x: 182, y: 57, w: 146, h: 76, fill: accent, stroke: accent}
+      - {p: bars, x: 194, y: 86, w: 118, h: 40, n: 3, fill: white}
+      # everything from the lower edge of the open part down slides as one, and uncovers the text
+      - p: group
+        anim: {preset: keys, L: 6, frames: [[0, 0, -50], [14, 0, -50], [26, 0, 0], [90, 0, 0], [98, 0, -50], [100, 0, -50]]}
+        els:
+          - {p: box, x: 180, y: 127, w: 150, h: 72, rx: 0, fill: bg, stroke: bg}
+          - {p: path, d: "M182 123 L182 126 Q182 133 189 133 L321 133 Q328 133 328 126 L328 123", fill: accent, tone: accent, sw: 1.8}
+          - {p: box, x: 182, y: 138, w: 146, h: 26, stroke: line}
+          - {p: text, x: 194, y: 155, label: Deploy, tone: ink, size: 12}
+          - {p: path, d: "M306 149 L311 154 L316 149", tone: muted}
+          - {p: box, x: 182, y: 169, w: 146, h: 26, stroke: line}
+          - {p: text, x: 194, y: 186, label: Get help, tone: ink, size: 12}
+          - {p: path, d: "M306 180 L311 185 L316 180", tone: muted}
+      - {p: text, x: 194, y: 74, label: Set up, tone: accent, size: 12, weight: 700}
+      - {p: path, d: "M306 73 L311 68 L316 73", tone: accent, anim: {preset: keys, L: 6, frames: [[0, 0, 0, 1, 1, -1], [14, 0, 0, 1, 1, -1], [26, 0, 0, 1, 1, 1], [90, 0, 0, 1, 1, 1], [98, 0, 0, 1, 1, -1], [100, 0, 0, 1, 1, -1]]}}
+      - {p: cursor, x: 246, y: 66}
+  alt: "Two copies of a list of four headings. On the left all are closed. On the right the second one opens, shows its text and pushes the headings below it down."
 
 - id: carousel
   term: carousel
