@@ -488,8 +488,41 @@ def flow(r, cx):
 
 
 # ---------------------------------------------------------------- motion
+ONION = .16  # the faint copies of `onion`; where they overlap they add up, so slow parts look denser
+CURVES = {"linear": (0, 0, 1, 1), "ease": (.25, .1, .25, 1), "ease-in": (.42, 0, 1, 1), "ease-out": (0, 0, .58, 1), "ease-in-out": (.42, 0, .58, 1)}
+
+
+def eased(timing, t):
+    """How far along (0 to 1) a CSS timing function is after the part `t` of its time."""
+    if timing == "step-end":
+        return float(t >= 1)
+    m = re.fullmatch(r"steps\((\d+)\)", timing)
+    if m:
+        return math.floor(t * int(m[1]) + 1e-6) / int(m[1])
+    x1, y1, x2, y2 = CURVES.get(timing) or map(float, re.findall(r"-?[\d.]+", timing))
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        u = (lo + hi) / 2
+        lo, hi = (u, hi) if 3 * (1 - u) ** 2 * u * x1 + 3 * (1 - u) * u * u * x2 + u ** 3 < t else (lo, u)
+    return 3 * (1 - u) ** 2 * u * y1 + 3 * (1 - u) * u * u * y2 + u ** 3
+
+
+def trail(frames, timing, times):
+    """Where a row is at each of these moments (percent): [(x, y, rotation)], without the ones that repeat."""
+    out = []
+    fr = [list(f) + [0, 0, 1, 1, 0][len(f) - 1:] for f in frames]
+    for t in times:
+        a, b = next(((p, q) for p, q in zip(fr, fr[1:]) if p[0] <= t <= q[0]), (fr[-1], fr[-1]))
+        e = eased(timing, (t - a[0]) / (b[0] - a[0])) if b[0] > a[0] else 0
+        p = tuple(a[k] + (b[k] - a[k]) * e for k in (1, 2, 5))
+        if p not in out:
+            out.append(p)
+    return out
+
+
 def motion(r, cx):
-    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop"""
+    """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop.
+    `onion: 10`: faint copies of the shape at 10 equal steps in time, so the movement can be read while it rests; `onion: turns`: only where it turns or stops."""
     move, pause = r.get("L", 2.4), r.get("rest", 0)
     L, lead = move + pause, min(.5, pause)  # a short wait at the start, the rest at the end
     rows = r["rows"]
@@ -522,6 +555,14 @@ def motion(r, cx):
         c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"))
         col = tone(row.get("tone", "accent"))
         shp = row.get("shape", "ball")
+        if r.get("onion"):
+            still = lambda fs: next(f[0] for f, g in zip(reversed(fs), [*reversed(fs[:-1]), None]) if not g or f[1:] != g[1:])  # when a row stops moving
+            end = max(still(q["frames"]) for q in rows)
+            times = [f[0] for f in row["frames"]] if r["onion"] == "turns" else [end * k / r["onion"] for k in range(r["onion"] + 1)]
+            for x, yy, rot in trail(row["frames"], row.get("timing", "linear"), times):
+                cxx, cyy = x0 + x * span, y + yy
+                s.append(f'<rect x="{cxx - 10:.1f}" y="{cyy - 10:.1f}" width="20" height="20" rx="4" fill="{col}" opacity="{ONION}" transform="rotate({rot:.0f} {cxx:.1f} {cyy:.1f})"/>' if shp == "box"
+                         else f'<circle cx="{cxx:.1f}" cy="{cyy:.1f}" r="10" fill="{col}" opacity="{ONION}"/>')
         if shp == "box":
             s.append(f'<rect class="{c}" x="{x0 - 10}" y="{y - 10}" width="20" height="20" rx="4" fill="{col}"/>')
         elif shp == "bar":
@@ -581,6 +622,8 @@ def prim(el, cx, L):
         return f'<g class="{ {"answer": "ans", "question": "ans-gap"}[el["side"]] }">{prim({**el, "side": None}, cx, L)}</g>'
     if el.get("step") or el.get("drop"):
         return in_steps(el, cx, L)
+    if el.get("onion"):  # a faint copy of something that moves, where it was a moment ago
+        return f'<g opacity="{ONION * 1.4:.2f}">{prim({**el, "onion": False}, cx, L)}</g>'
     if el.get("keep"):  # the exact colour is the lesson: the same in light and dark mode
         return keep_colors(prim({**el, "keep": False}, cx, L))
     p = el["p"]
