@@ -110,13 +110,20 @@ words:
     h: 176
     nodes:
       - {id: o, x: 10, y: 66, w: 80, h: 44, label: "one\noutage", tone: ink}
-      - {id: a, x: 196, y: 8, w: 134, h: 42, label: "customers:\nwhen is it fixed?", size: 10}
-      - {id: b, x: 196, y: 67, w: 134, h: 42, label: "engineers:\nwhat broke?", size: 10}
-      - {id: c, x: 196, y: 126, w: 134, h: 42, label: "finance:\nwhat did it cost?", size: 10}
+      - {id: a, shape: person, x: 196, y: 6, w: 34, h: 46, }
+      - {id: b, shape: person, x: 196, y: 65, w: 34, h: 46, }
+      - {id: c, shape: person, x: 196, y: 124, w: 34, h: 46, }
     edges:
       - {from: o, to: a, dots: 1, step: 1, tone: accent}
       - {from: o, to: b, dots: 1, step: 2, tone: accent}
       - {from: o, to: c, dots: 1, step: 3, tone: accent}
+    notes:
+      - {x: 238, y: 26, text: "customers", tone: ink, weight: 700, size: 11}
+      - {x: 238, y: 40, text: "when is it fixed?", size: 11}
+      - {x: 238, y: 85, text: "engineers", tone: ink, weight: 700, size: 11}
+      - {x: 238, y: 99, text: "what broke?", size: 11}
+      - {x: 238, y: 144, text: "finance", tone: ink, weight: 700, size: 11}
+      - {x: 238, y: 158, text: "what did it cost?", size: 11}
 
 - id: framing
   term: framing
@@ -131,14 +138,30 @@ words:
     h: 150
     els:
       - {p: text, x: 85, y: 36, label: "9 in 10 live", tone: green, size: 15, anchor: middle, weight: 800}
-      - {p: path, d: "M37 70 h0.1 M61 70 h0.1 M85 70 h0.1 M109 70 h0.1 M133 70 h0.1 M37 94 h0.1 M61 94 h0.1 M85 94 h0.1 M109 94 h0.1", tone: green, sw: 16}
-      - {p: cross, x: 133, y: 94, r: 8}
-      - {p: path, d: "M23 56 L147 56 L147 82 L121 82 L121 108 L23 108 Z", tone: green, sw: 1.8}
+      - {p: person, x: 37, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 61, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 85, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 109, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 133, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 37, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 61, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 85, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 109, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 133, y: 87, s: 0.5, tone: red}
+      - {p: path, d: "M23 55 L147 55 L147 83 L121 83 L121 110 L23 110 Z", tone: green, sw: 1.8}
       - {p: line, x: 170, y: 22, x2: 170, y2: 112, tone: line, sw: 1.5}
       - {p: text, x: 255, y: 36, label: "1 in 10 dies", tone: red, size: 15, anchor: middle, weight: 800}
-      - {p: path, d: "M207 70 h0.1 M231 70 h0.1 M255 70 h0.1 M279 70 h0.1 M303 70 h0.1 M207 94 h0.1 M231 94 h0.1 M255 94 h0.1 M279 94 h0.1", tone: green, sw: 16}
-      - {p: cross, x: 303, y: 94, r: 8}
-      - {p: box, x: 290, y: 81, w: 26, h: 26, fill: none, stroke: red}
+      - {p: person, x: 207, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 231, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 255, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 279, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 303, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 207, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 231, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 255, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 279, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 303, y: 87, s: 0.5, tone: red}
+      - {p: box, x: 290, y: 82, w: 26, h: 28, fill: none, stroke: red}
       - {p: text, x: 170, y: 136, label: "same facts", tone: muted, size: 11, anchor: middle, weight: 600}
 
 - id: caveat
@@ -260,7 +283,34 @@ words:
       - {p: person, x: 56, y: 90, tone: red}
       - {p: box, x: 10, y: 28, w: 110, h: 40, fill: red, stroke: red, label: "It crashed!", size: 14, anim: {preset: shake}}
       - {p: text, x: 56, y: 150, label: "one story", tone: red, size: 10, anchor: middle}
-      - {p: path, d: "M160 44 h0.1 M184 44 h0.1 M208 44 h0.1 M232 44 h0.1 M256 44 h0.1 M280 44 h0.1 M304 44 h0.1 M160 68 h0.1 M184 68 h0.1 M208 68 h0.1 M232 68 h0.1 M256 68 h0.1 M280 68 h0.1 M304 68 h0.1 M160 92 h0.1 M184 92 h0.1 M208 92 h0.1 M232 92 h0.1 M256 92 h0.1 M280 92 h0.1 M304 92 h0.1 M160 116 h0.1 M184 116 h0.1 M208 116 h0.1 M232 116 h0.1 M256 116 h0.1 M280 116 h0.1 M304 116 h0.1", tone: green, sw: 13}
+      - {p: person, x: 160, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 184, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 208, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 232, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 256, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 280, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 304, y: 37, s: 0.5, tone: green}
+      - {p: person, x: 160, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 184, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 208, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 232, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 256, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 280, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 304, y: 62, s: 0.5, tone: green}
+      - {p: person, x: 160, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 184, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 208, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 232, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 256, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 280, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 304, y: 87, s: 0.5, tone: green}
+      - {p: person, x: 160, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 184, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 208, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 232, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 256, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 280, y: 112, s: 0.5, tone: green}
+      - {p: person, x: 304, y: 112, s: 0.5, tone: green}
       - {p: text, x: 232, y: 150, label: "everyone else: fine", tone: green, size: 10, anchor: middle}
 
 - id: analogy
@@ -275,7 +325,7 @@ words:
     order: true
     h: 170
     nodes:
-      - {id: a, x: 14, y: 26, w: 90, h: 36, label: "you", size: 12}
+      - {id: a, shape: person, x: 42, y: 21, w: 34, h: 46, label: "you"}
       - {id: b, x: 126, y: 26, w: 90, h: 36, label: "fridge", size: 12, tone: accent, stroke: accent}
       - {id: c, x: 238, y: 26, w: 90, h: 36, label: "farm", size: 12}
       - {id: d, x: 14, y: 112, w: 90, h: 36, label: "app", size: 12}
@@ -308,7 +358,7 @@ words:
       - {p: text, x: 166, y: 43, label: "how", tone: ink, size: 10}
       - {p: path, d: "M264 56 L264 12 M264 14 L312 14 L320 23 L312 32 L264 32 Z", fill: accent, tone: accent}
       - {p: text, x: 270, y: 27, label: "cost", tone: ink, size: 10}
-      - {p: dot, x: 0, y: 0, r: 8, tone: ink, anim: {preset: follow, d: "M20 140 C90 140 90 96 160 96 C230 96 230 60 320 60", at: [3, 85]}}
+      - {p: person, x: 0, y: -31, s: 0.7, tone: ink, anim: {preset: follow, d: "M20 140 C90 140 90 96 160 96 C230 96 230 60 320 60", at: [3, 85]}}
       - {p: text, x: 170, y: 160, label: "you always know which part you're in", tone: muted, size: 10, anchor: middle}
 
 - id: preempting-objections
@@ -520,7 +570,7 @@ words:
       - {p: text, x: 128, y: 34, label: "resilience", tone: muted, size: 13}
       - {p: text, x: 128, y: 98, label: "payments keep working", tone: ink, size: 13}
       - {p: text, x: 128, y: 160, label: "one shop, one Saturday", tone: accent, size: 13, weight: 700}
-      - {p: dot, x: 82, y: 30, r: 9, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [12, 0, 0], [28, 0, 64], [36, 0, 64], [50, 0, 126], [68, 0, 126], [86, 0, 0], [100, 0, 0]]}}
+      - {p: person, x: 82, y: 9, s: 0.55, sw: 2, tone: accent, anim: {preset: keys, frames: [[0, 0, 0], [12, 0, 0], [28, 0, 64], [36, 0, 64], [50, 0, 126], [68, 0, 126], [86, 0, 0], [100, 0, 0]]}}
       - {p: text, x: 38, y: 34, label: "big", tone: muted, size: 9, anchor: middle}
       - {p: text, x: 34, y: 160, label: "real", tone: accent, size: 9, anchor: middle}
 

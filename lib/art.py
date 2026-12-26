@@ -458,6 +458,11 @@ def flow(r, cx):
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
         elif shape == "none":
             pass
+        elif shape == "person":  # a stick figure as high as the node, with its label below; `count` draws a small group
+            k, many = h / 46, n.get("count", 1)
+            col = "ink" if st == "white" else st
+            for j in range(many):
+                s.append(prim({"p": "person", "x": x + w / 2 + (j - (many - 1) / 2) * 21 * k, "y": y + 8 * k, "s": k, "tone": n.get("stroke", col)}, cx, L))
         else:
             dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
@@ -466,6 +471,8 @@ def flow(r, cx):
         fs = n.get("size", 11)
         masked = blank("\n".join(lines)).split("\n")
         mid = y + h / 2 + (6 if shape == "db" and len(lines) > 1 else 0)  # below a database's lid
+        if shape == "person":
+            tc, mid = tone(col), y + h + fs - 1 + (len(lines) - 1) / 2 * (fs + 2)
         for j, ln in enumerate(lines):
             yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
             s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
