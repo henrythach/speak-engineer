@@ -1,0 +1,34 @@
+race-condition: depends on who comes first; works most of the time; bug that comes and goes; two things at the same time | timing random simultaneous flaky order sometimes first
+data-race: two threads write the same variable; unsynchronized memory; undefined behavior | threads memory write variable unsafe shared sync
+critical-section: only one at a time in this code; protected part; code that needs a lock | lock protected exclusive one shared block bathroom
+mutex: lock it so nobody else can; one key for one room; mutual exclusion | lock key exclusive one thread wait bathroom
+semaphore: at most five at the same time; limited number of permits; counter for access | permits limit counter slots parking several concurrency
+deadlock: both wait for each other; stuck forever; program hangs and nobody moves | stuck frozen waiting forever circular hang standoff
+livelock: both keep stepping aside; busy but nothing gets done; moving but no progress | hallway polite busy stuck dodge progress endless
+starvation: never gets a turn; others always go first; low priority waits forever | waiting unfair never turn hungry ignored queue
+priority-inversion: important task waits for an unimportant one; low blocks high; Mars rover bug | important blocked low urgent mars waiting
+atomic-operation: all at once or not at all; cannot be interrupted; counter goes wrong with two threads | indivisible counter increment whole single uninterrupted step
+compare-and-swap: only change it if nobody touched it; check the old value and replace; try again if it changed | update expected cpu lockless replace old again
+lock-free: no waiting for a lock; threads never block; works without a mutex | nonblocking wait mutex fast atomic progress queue
+memory-barrier: CPU changes the order of writes; other thread sees old values; fence | fence cpu order reorder write visible cores
+happens-before: which event came first; guarantee that a write is seen; order between threads | order before after guarantee thread visible sequence
+linearizability: behaves like one single copy; reads always see the latest write; looks instant | latest single instant consistent strong copy realtime
+serializability: as if transactions ran one by one; strictest isolation; same result as in a row | transactions sequence isolation database strict order one
+invariant: something that must always be true; balance never below zero; rule that never breaks | always true rule never guarantee constant condition
+precondition: what must be true before you call it; caller has to check; requirement up front | before requirement caller input assume contract
+postcondition: what is true afterward; promise of the function; result is always sorted | after promise result guarantee output contract
+safety-property: nothing bad ever happens; never two leaders; must not occur | never bad guarantee prevent correct proof
+liveness-property: something good will happen eventually; every request gets an answer; it makes progress | eventually progress finally finish good guarantee
+check-then-act: it changed between the check and the use; file existed a moment ago; look first, then do | gap between stale seat booking moment changed
+double-checked-locking: look, lock, look again; create it only once; singleton with threads | singleton twice lazy java once again volatile
+reentrancy: function called again before it finished; called while already running; calls itself through a callback | again nested callback interrupted recursive inside smart contract
+thread-safety: safe to use from many threads; breaks when used at the same time; can I share this object | concurrent shared multiple parallel simultaneous safe
+immutability: cannot be changed after it is made; make a copy instead; read only | constant frozen unchangeable copy readonly final const
+idempotence: doing it twice is the same as once; safe to repeat; elevator button | twice repeat same again safe elevator put
+determinism: same input always gives the same output; reproducible; no randomness | predictable random repeatable same reproduce seed
+async-await: wait without blocking; do something else while it loads; promise syntax | promise javascript wait background callback nonblocking
+event-loop: how JavaScript does many things with one thread; queue of callbacks; page freezes on heavy work | javascript node single callback queue tick browser
+cancellation: stop work nobody needs; user closed the page; abort the old request | abort stop quit unnecessary old signal terminate
+structured-concurrency: child tasks end with the parent; no forgotten background jobs; tasks belong together | tasks children scope leak background parent nursery
+optimistic-locking: check the version when saving; someone else changed it, reload; assume no conflict | version conflict save edit hope two users
+pessimistic-locking: lock it before you edit; others have to wait; reserve the record | reserve block wait checkout edit exclusive row

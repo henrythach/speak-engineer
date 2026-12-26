@@ -14,6 +14,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
 | `make_previews.py` | Draws the link-preview picture of every word. See "A page for each word" below. |
 | `links.yaml` | How two words are linked: easily confused, opposite, similar or part of. See "Linked words" below. |
+| `phrases/` | Other ways to say each word, which only search reads. See "Search phrases" below. |
 | `changes.css`, `changes.js` | What's new. See below. |
 | `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
@@ -26,7 +27,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
 | `og.png` | Link-preview image (1200×630) of the front page and the library. Re-shoot it if the headline or the line under it changes. |
 
-The build also writes `words.json` (all text), `art/<topic>.json` (illustrations, loaded only for topics on screen) and `wall.json` (the wall behind the headline).
+The build also writes `words.json` (all text), `phrases.json` (search phrases), `art/<topic>.json` (illustrations, loaded only for topics on screen) and `wall.json` (the wall behind the headline).
 
 ## A page for each word
 
@@ -51,6 +52,16 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **"Goes with" is the rest** of a word's `related` in `words/*.yaml`, so a new word needs nothing here to work.
 - **The deck does not use this file.** Its cards show `related` as before.
 - **`contrast` is not shown anywhere** ("vs throttle: ..."). The site links the look-alike instead of explaining it; only search reads the text. When you write a contrast with a word in the library, link the two here.
+
+## Search phrases
+
+`phrases/<topic>.yaml` lists what people type when they can't think of a word's name: `debounce: double click sends the form twice; only the last event counts | typing pause burst spam`. The site and the deck never show them.
+
+- **Every word of a topic needs them**: 3 to 8 phrases with semicolons in between, then a `|` and 5 to 20 loose words, such as looks, feelings, places you see it, and neighboring ideas. The loose words matter most, because people type two or three words that only roughly fit. The build refuses a word or a topic without them, so a new word gets its phrases in the same change.
+- **Mix plain and technical words**, for people new to a topic and for working engineers. Keep them short and specific: people type two or three loose words. American English. Two words may share a phrase when it fits both.
+- **A name always wins.** Words whose title holds what was typed come before words that only match a phrase (`named` in `search.js`). `check.py` tests it.
+- **Never write a phrase to pass a test search.** Test with searches written by someone who has not seen the phrases, or the result says nothing.
+- **They load last**, in a file of their own (`phrases.json`), after the page is ready, or at once when you go to the search box or open the link of a search. Until then, and when loading fails, search works without them.
 
 ## What's new
 

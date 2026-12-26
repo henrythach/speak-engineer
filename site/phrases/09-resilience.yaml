@@ -1,0 +1,33 @@
+graceful-degradation: keep working with less; one part is down but the rest works; switch off extras under pressure | partial reduced worse limited broken survive
+fail-fast: stop at the first sign of trouble; crash early; find the mistake right away | early crash stop immediately loud startup error
+fail-open-vs-fail-closed: if the check breaks, let them in or not; locked or unlocked when power fails; allow or block on error | door lock allow block default power safe
+retry: try again after an error; second attempt; request failed once | again repeat attempt failed temporary network
+exponential-backoff: wait longer after every attempt; 1, 2, 4, 8 seconds; do not hammer the server | wait double longer attempts increasing delay again
+jitter: everybody retries at the same moment; add a random delay; spread them out | random spread delay simultaneous noise synchronized
+retry-budget: limit how many extra attempts; retries at most ten percent; stop trying again | limit percent attempts cap extra overload
+timeout: waits forever; give up after five seconds; request hangs | hang wait forever stuck give up seconds slow
+deadline-propagation: user already left but the work goes on; pass the remaining time along; every service knows how much time is left | remaining time chain services pass wasted cancel
+circuit-breaker: stop calling a service that is down; trips like a fuse; try again later with one test call | fuse electrical open closed trip protect cut half
+bulkhead: one part sinks but not the whole ship; separate pools; isolate failures | ship compartment isolate separate leak titanic pool
+fallback: plan B; use the old value when it fails; default answer | backup alternative plan default otherwise second instead
+load-shedding: refuse some requests to survive; drop the less important ones; server too busy | reject drop overload busy traffic triage
+backpressure: tell the sender to slow down; producer faster than consumer; queue keeps growing | slow overwhelmed pipe full buffer stream producer
+thundering-herd: everyone rushes in at once; cache expires and all requests hit the database; stampede | stampede rush simultaneous crowd expire wake
+retry-storm: retries make the outage worse; service cannot recover; attempts multiply | outage worse amplify flood hammer recover multiply
+cascading-failure: one failure takes down the next; dominoes; everything goes down | domino chain spread outage collapse knock-on
+blast-radius: how much breaks if this goes wrong; limit the damage; who is affected | damage impact explosion affected limit scope
+single-point-of-failure: if this one server dies everything stops; no backup; only one person knows | weakest one backup critical alone dependency
+redundancy: have a spare; more than one copy; two of everything | spare backup duplicate extra copies second
+failover: switch to the backup automatically; standby takes over; primary died | standby backup switch takeover replica secondary automatic
+health-check: is the server still alive; ping it every few seconds; status endpoint | alive ping status monitor endpoint sick
+liveness-probe: restart it when it hangs; is the container stuck; Kubernetes kills the pod | kubernetes restart alive stuck pod container
+readiness-probe: do not send traffic yet; still starting up; can it take requests | kubernetes traffic startup warm pod ready container
+dead-letter-queue: where failed messages go; messages nobody could process; look at them later | failed messages mail undeliverable inbox leftovers kafka
+poison-message: one bad message blocks the rest; keeps crashing the worker; fails every time | bad crash toxic queue stuck repeat worker
+idempotency-key: do not charge the customer twice; unique id on the request; safe to send again | duplicate payment twice unique charge stripe token
+compensating-action: undo a step that already happened; refund after the booking failed; reverse it | undo refund cancel reverse saga correct
+chaos-engineering: break things on purpose; shut down servers to test; Netflix monkey | monkey netflix deliberate experiment break production random
+game-day: practice an outage; fire drill for the team; rehearse a disaster | drill practice exercise simulate outage team training
+kill-switch: turn it off right now; emergency button; disable a feature without a release | emergency off stop button disable instant red
+crash-only-software: just pull the plug; stopping and crashing are the same; always recover at start | restart power plug recovery shutdown unplug
+let-it-crash: do not catch every error; supervisor restarts it; Erlang way | erlang supervisor restart elixir clean process die

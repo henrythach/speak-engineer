@@ -1,0 +1,54 @@
+threat-model: what could go wrong and who would attack; think like a hacker; list the risks before building | hacker risks danger plan attacker think list
+attack-surface: every way in; fewer open doors; how much is exposed to the internet | doors entry exposed open ports ways in
+least-privilege: only the access you need; not everyone is admin; read only is enough | access minimum admin permissions need limited rights
+defense-in-depth: several layers of protection; castle with walls and a moat; one lock is not enough | layers castle walls onion multiple backup
+zero-trust: check every request, also inside; never trust the network; inside the office is not safe | verify always nobody vpn internal suspicious office
+authentication-vs-authorization: who are you and what may you do; logged in but not allowed; 401 or 403 | login identity permission allowed access badge
+secure-by-default: safe without changing settings; off until you turn it on; no default password | safe default settings out box closed locked
+input-validation: never trust what users type; check it on the server; reject strange values | check reject user form bad data trust
+output-encoding: show the script as text and do not run it; escape before showing; safe in HTML | escape html display script render safe
+sql-injection: typed code in the login form reads the database; Bobby Tables; quote mark breaks the query | database query quote hack form steal bobby
+cross-site-scripting: comment runs a script in my browser; injected JavaScript; steals the session | script javascript inject comment browser steal hack
+csrf: other site clicks for me while I am logged in; form sent in my name; hidden request | forged fake form cookie token trick bank
+ssrf: trick the server into opening an internal address; server fetches a bad URL; reads cloud metadata | internal url fetch trick metadata server webhook
+same-origin-policy: one site cannot read another; browser blocks it; different domain | browser domain blocked isolate tab website read
+cors: blocked by the browser when calling the API; no access control allow origin header; request from another domain | blocked origin header domain api error fetch
+content-security-policy: only allow scripts from these places; header that blocks injected scripts; whitelist of sources | header allow scripts sources whitelist inline block
+password-hashing: do not store the real password; bcrypt; one way and slow on purpose | bcrypt argon store login scramble one-way
+secrets-management: where to keep API keys; password in the repository; vault | vault keys env password hidden credentials leaked
+key-rotation: change the key regularly; replace old credentials; new password every 90 days | replace change renew regular expire old
+encryption-at-rest-vs-in-transit: stolen disk is useless; safe on the wire and on the disk; protected while stored or sent | disk network stored moving scrambled protect https
+tls: lock icon in the browser; https; safe connection to the server | https ssl lock secure padlock connection website
+jwt: signed token with user data; three parts with dots; login without a session on the server | token login signed bearer stateless claims auth
+refresh-token: stay logged in; get a new token without the password; long lived and short lived | login renew expire session stay new again
+oauth-scopes: this app wants to read your calendar; log in with Google; what an app may do | permission google consent allow app access limited
+multi-factor-authentication: code on my phone; second step at login; authenticator app; 2FA | phone code sms second login step app
+brute-force-attack: tries every password; thousands of guesses; lock after five tries | guess try all combinations password many login
+idor: change the number in the URL and see another person's order; missing ownership check; guess the id | url number other user invoice access missing
+privilege-escalation: normal user becomes admin; gets more rights than allowed; root access | admin root rights gain climb higher hack
+supply-chain-attack: hacked package; bad dependency in npm; infected update | package npm dependency malicious library update vendor
+security-through-obscurity: hope nobody finds it; hidden admin page; secret address is the only protection | hidden secret hope find false url weak
+sandboxing: run it in a closed box; untrusted code cannot touch my files; isolate it | isolated box container untrusted safe playground limited
+prompt-injection: hidden instructions in a web page fool the AI; ignore previous instructions; email tells the agent what to do | ai trick instructions hidden chatbot agent ignore
+salt: random text added to each password; same password looks different; rainbow tables do not work | random unique per user rainbow extra hash
+pepper: extra secret not kept in the database; same secret for all passwords; stored apart | secret server separate hash added key
+hash-function: fingerprint of data; cannot be turned back; same length for every input | fingerprint sha256 md5 one-way digest scramble
+symmetric-vs-asymmetric-encryption: one key or two keys; public and private key; how to share the key | public private key pair shared rsa aes
+digital-signature: prove who sent it; signed document; nobody changed it | sign proof sender private authentic verify document
+certificate-authority: who says this website is real; browser warning about an untrusted site; Let's Encrypt | trust ssl website issuer browser identity warning
+session-cookie: how the site remembers I am logged in; small file in the browser; log out deletes it | login remember browser logged stay file
+passkey: log in with my face or fingerprint; no password anymore; stored on my phone | fingerprint face passwordless biometric device login phone
+single-sign-on: one login for everything; company account opens all apps; Okta | one login company okta google everywhere account
+role-based-access-control: admin, editor, viewer; rights by job; groups with permissions | admin editor groups permissions job rights who
+end-to-end-encryption: only sender and receiver can read it; WhatsApp and Signal; company cannot read my messages | whatsapp signal private chat messages nobody read
+credential-stuffing: leaked passwords tried on other sites; same password everywhere; bots log in with stolen lists | leaked stolen reuse passwords bots login breach
+man-in-the-middle: someone listens on public wifi; reads traffic between you and the server; intercept | wifi eavesdrop intercept spy between coffee listen
+replay-attack: send the same message again; recorded and repeated; copied garage door signal | again record repeat copy resend captured old
+nonce: number used only once; random value for one request; stops repeats | once random number single unique request
+path-traversal: dot dot slash; reads files outside the folder; passwords file through a URL | dots folder file directory slash escape upload
+denial-of-service: flood the site with traffic; website knocked offline; botnet attack | flood traffic botnet offline down overload crash
+zero-day: hole nobody knows about; no patch yet; attacked before the fix | unknown unpatched new hole exploit vulnerability secret
+cve: public list of known holes; number for a vulnerability; security alert about a library | vulnerability number list known public advisory patch
+penetration-test: hire hackers to break in; ethical hacking; security check from outside | hacker ethical hired break-in audit test report
+checksum: did the download get damaged; compare the numbers; detect changed files | verify download file corrupt compare sum integrity
+jailbreak: trick the AI into breaking its rules; pretend you are; get around the safety limits | ai bypass rules trick chatbot unlock restrictions

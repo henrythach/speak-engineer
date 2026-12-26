@@ -1,0 +1,49 @@
+transaction: all steps or none; transfer money between accounts; begin and commit | bank transfer commit all nothing together begin
+acid: database guarantees; atomic, consistent, isolated, durable; four promises | guarantees four reliable bank properties safe
+rollback: undo everything since the start; cancel the changes; go back after an error | undo cancel revert back abort previous
+isolation-level: how much transactions see of each other; read committed or repeatable read; strict or fast | setting read committed strict concurrent see
+dirty-read: saw data that was never saved; reads unfinished changes; value was cancelled later | uncommitted unfinished temporary wrong early see
+non-repeatable-read: same row has another value the second time; changed while I was working; read twice, different answer | twice different changed again same row
+phantom-read: new rows appear the second time; count is suddenly different; ghost rows | ghost new rows appear count suddenly
+lost-update: two people save and one change disappears; overwrote my edit; last one wins | overwrite gone two save edit disappeared
+write-skew: both doctors go off call; each check was fine but together it is wrong; rule broken by two transactions | doctors both rule together broken concurrent
+snapshot-isolation: everybody reads from a frozen picture; see the data as it was at the start; readers do not block writers | frozen version mvcc postgres picture start
+row-level-lock: only this record is blocked; others can edit other rows; select for update | record block one edit select update wait
+lock-contention: everyone waits for the same row; queue for one record; database slow under load | waiting queue busy same blocked traffic fight
+long-running-transaction: open for an hour and blocks others; forgot to commit; job holds locks too long | forgotten hours blocking open stuck idle
+database-index: makes searching fast; like the back of a book; query is slow on a big table | fast lookup book search slow column table
+composite-index: two columns together; order of columns matters; last name and first name | multiple columns combined order phone book
+covering-index: answer without touching the table; all needed columns are inside; index only scan | include columns only enough inside fast
+partial-index: only for active rows; smaller because of a condition; where clause on an index | condition some subset active smaller where
+index-selectivity: few or many matches; yes or no column does not help; how unique the values are | unique few matches useless gender percentage
+full-table-scan: reads every row; no index used; looks through everything | every row slow read all whole entire
+query-plan: how the database will find it; explain; why is this query slow | explain steps slow optimizer cost analyze
+n-plus-one-query: hundred small queries instead of one; loop that calls the database; list page is slow | loop many small hundred orm slow list
+inner-join: only rows that match in both tables; combine orders with customers; overlap | combine both tables match overlap venn sql
+outer-join: also keep rows without a match; customers without orders; empty values on one side | left keep unmatched missing null combine sql
+foreign-key: link to another table; order points to a customer; column with the id of the other row | link reference relation parent id column
+unique-constraint: no two accounts with the same email; refuse duplicates; must be different | duplicate email same twice prevent only one
+check-constraint: price must be above zero; database refuses bad values; rule on a column | rule positive refuse valid condition price column
+materialized-view: saved result of a slow query; refresh every hour; stored report | stored precomputed report refresh cache query
+connection-pool: reuse open connections; too many connections; borrow one and give it back | reuse borrow limit open shared exhausted
+prepared-statement: query with question marks; parse it once, run it often; safe parameters | parameters placeholder question safe injection reuse sql
+keyset-pagination: next page after the last id; page 5000 is slow; no offset | next after last id fast offset deep pages
+read-replica: copy of the database only for reading; reports slow down the main one; spread the load | copy reading second load reports secondary
+orm: use objects instead of SQL; Hibernate or Prisma; table becomes a class | objects classes sql prisma hibernate mapping library
+query-builder: write SQL with functions; chain where and order by; between raw SQL and objects | functions chain sql compose dynamic knex
+online-schema-migration: change a huge table without downtime; add a column while people use it; alter table locks everything | downtime alter column live huge change
+table-bloat: table is big but mostly empty; dead rows take space; needs a vacuum | vacuum dead space postgres waste size cleanup
+one-to-many-vs-many-to-many: students and courses; join table in the middle; one customer has many orders | relation students courses link tags middle
+relational-database: tables with rows and columns; Postgres or MySQL; SQL database | tables sql postgres mysql rows structured
+document-database: store JSON; MongoDB; no fixed columns | mongodb json nosql flexible schema files
+fuzzy-search: finds it despite a typo; almost the same word; misspelled names | typo misspelled approximate similar close tolerant
+full-text-search: search words inside articles; like is too slow; find documents with these words | words articles documents google elasticsearch content
+seed-data: fill an empty database to start; example users for testing; fake data for development | example demo initial test fake start
+oltp-vs-olap: many small updates or big reports; app database or analytics; rows or columns | reports analytics small orders columnar workload
+data-warehouse: one place for all company reports; Snowflake or BigQuery; history for analysis | snowflake bigquery reports analytics business history
+data-lake: dump all raw files somewhere; store first, structure later; S3 full of data | raw files dump s3 everything unstructured storage
+edit-distance: how many letters to change; difference between two words; Levenshtein | letters typo change difference levenshtein spelling words
+stemming: running and runs become run; cut off word endings; same word in another form | root endings words plural cut search forms
+relevance-ranking: best results on top; order search results; why is this one first | best first order score google search sort
+entity-resolution: are these two customers the same person; merge duplicate contacts; match records | duplicate same person match merge contacts names
+semantic-search: find by meaning and not by exact words; search with embeddings; understands what I mean | meaning embeddings ai similar vector intent concept

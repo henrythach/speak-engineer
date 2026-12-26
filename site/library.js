@@ -461,6 +461,17 @@
      when you leave the page, so a reload still opens where you were. */
   const restoring = () => { history.scrollRestoration = wide.matches ? "manual" : "auto"; };
 
+  /* ---------- search phrases ----------
+     Only search needs them, so they load last, or at once when you go to the search box or open the link of a search. Results already on screen are looked up again,
+     unless you have moved on to them. */
+  let phrases = null;
+  const loadPhrases = () => phrases ||= fetch(ROOT + "phrases.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(p => new Promise(done => hear(words, p, done))).then(() => {
+    if (q && !dlg.open && !list.contains(document.activeElement) && !body.classList.contains("asked")) {
+      const was = shown; if (search(words, guess(words, q) || q).map(w => w.id).join() === was.map(w => w.id).join()) return;
+      draw(); if (!target() && current === was[0] && shown[0]) { show(current = shown[0]); mark(); }  // the panel beside the list keeps showing the top result
+    }
+  }).catch(() => { phrases = null; });  // without them, search works as it did before
+
   /* ---------- controls ---------- */
   const go = to => { if (to !== location.href) history.pushState(to.startsWith(BASE + "#") || to === BASE ? null : step(), "", to); route(); };
   /* ---------- two modes on a desktop, as in Vim ----------
@@ -517,7 +528,7 @@
   };
 
   const listen = () => {
-    cardKeys();
+    cardKeys(); box.addEventListener("focus", loadPhrases);
     /* Links to words and topics stay on this page. With a key held down they open a new tab, as anywhere. */
     document.addEventListener("click", e => {
       const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -596,7 +607,7 @@
   fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    fit(); q = box.value = asked(); if (!q) unask();
-    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    fit(); q = box.value = asked(); if (q) loadPhrases(); else unask();
+    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
   }).catch(e => { console.error(e); body.classList.remove("asked"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
