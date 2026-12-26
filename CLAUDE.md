@@ -58,6 +58,8 @@ Before you ask the owner to look at a change to `site/`, run `site/check.py --ag
 - Show the owner the "What's new" page and the release notes with the rest. On a pull request with a new version, the notes are in the `release-notes` artifact.
 - Before asking for sign-off, try the change in a browser and show before and after pictures. Say what you did not test, such as real Safari or importing into Anki.
 - The owner often describes a bug by how it feels ("looks off", "flashing"). Reproduce it frame by frame first, then look for the same fault in every other card or screen and fix those too.
+- Before the owner sees new or rewritten cards, independent AI reviewers check them: agents that did not write them and have not seen the writer's reasons. They check that each title is the most common name (from sources, not from memory), that lines about people read as advice, and the wording, facts, and pictures. Fix what they find first, then say what they checked and changed.
+- Bring the owner cards to review in small sets, about 5 to 10 at a time, one set after the other. Start with the ones you are least sure of, each with the reason, and the ones where a reviewer and the writer disagreed. Say which part needs them. The rest is optional to read, except what a rule says they must approve.
 
 How to release: bump the number in `VERSION`, add its entry to `changelog.yaml` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
 
@@ -146,6 +148,9 @@ A new or changed picture is also the word's link preview, as a still. Draw it wi
 
 - `site.css` is loaded by both pages, `library.css` only by the library. Scope front page styles to their section, and search both files before you name a class or a variable. A front page `.sheet` rule once tilted the library's word screen on phones, and a reused `--head` broke its heading font.
 - Design and check light and dark, on phone and on desktop. A new screen gets a dark version in `SCREENS` too.
+- Work the way other sites and apps do (Jakob's law): Back undoes the last step, Escape clears the search, `/` goes to it. Before you design a control, look up what people expect from it, and tell the owner when an idea goes against that.
+- A new feature must not noticeably slow the site. Load what is extra last, in its own file, and measure before and after on a simulated slow phone (`site/README.md`, "Speed"). Give the owner both numbers.
+- The promise is precision, not brevity: the exact word for what you picture. Don't sell fewer words or less typing, on the site, in the README, or on a card.
 - Nothing jumps: content that changes (search results, a carousel) must not push the rest of the page around.
 - Effects the user triggers often stay small: about a quarter of a second, one movement, no wobble, no movement on hover. Desktop is calmer than phone. Respect `prefers-reduced-motion`.
 
@@ -162,6 +167,7 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 ## Content and style rules
 
 - Ideas from any field are welcome when they help an engineer communicate with coding agents, other engineers or people in other roles. Every example should still make sense to an engineer. Nothing tied to one company, product or country, except where that is simply the established name of a general idea (Jevons paradox, IKEA effect).
+- A word earns a card only if people at work really say it. Textbook terms stay out, however interesting: "conditional probability" went, because at work people ask "how many of those bought?". If the reason to keep a word is weak, leave it out. The owner having used it is a strong reason ("independent events").
 - Spell out every abbreviation once on the card that uses it, also when it is the word itself. If the title doesn't do it ("CDN (content delivery network)"), the last sentence of `def` does: "Short for Common Vulnerabilities and Exposures." Don't lengthen a title for this: the term stays short. Inside a prompt or scenario, write "call to action (CTA)". Everyday ones need nothing (API, UI, HTML, CSS, SQL, URL, HTTP, JSON, ID, IP, AI, CPU, CI, PR), and neither do names (SHA-256, IKEA) or a card whose lesson is the unexplained one (`jargon`).
 - One card or two for "X vs Y"? Two only if both words pass all three tests: people say it without the other one, you can explain it without the other one, and it would be worth a card even if the other one did not exist. If the difference is the lesson (continuous delivery vs continuous deployment) or the choice is the idea (build vs buy), keep one card. Two cards you choose between carry the same `choose` line and link to each other (`kanban`, `scrum`). A pair that is already released keeps its old id on the first word, and only the second word gets a new id (`message-queue-vs-event-stream` is now "message queue"), so learners keep their progress.
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
