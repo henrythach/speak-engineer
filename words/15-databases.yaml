@@ -711,3 +711,302 @@ words:
       - {p: text, x: 244, y: 44, label: live rows, tone: accent, weight: 700}
       - {p: text, x: 244, y: 96, label: dead versions, tone: muted, weight: 700}
       - {p: text, x: 130, y: 154, label: "40 GB on disk, 2 MB alive", anchor: middle, tone: red, weight: 700}
+
+- id: one-to-many-vs-many-to-many
+  term: one-to-many vs many-to-many
+  def: In a one-to-many relationship each item on one side has many on the other, but each of those belongs to one; in many-to-many, both sides can have many of each other.
+  scenario: Every order belongs to one customer, so the order can store the customer's id. A post can have many tags and a tag many posts, so neither can store a single id.
+  long: Work out whether each thing belongs to exactly one parent, or whether both sides can link to several of the other; in that second case we need a separate table for the links.
+  prompt: '"Users to teams is many-to-many now, not one-to-many: add a memberships table with user_id, team_id and role."'
+  related: [foreign-key, inner-join, normalization, relational-vs-document-database]
+  alt: On the left each order has one line to a customer. On the right posts and tags are connected with lines in both directions, each with several
+  art:
+    kind: scene
+    h: 208
+    hide: ["one-to-many", "many-to-many"]
+    els:
+      - {p: text, x: 82, y: 20, label: one-to-many, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: text, x: 256, y: 20, label: many-to-many, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 198, tone: line, sw: 1.5}
+      - {p: text, x: 38, y: 40, label: customers, size: 10, anchor: middle}
+      - {p: text, x: 130, y: 40, label: orders, size: 10, anchor: middle}
+      - {p: line, x: 66, y: 81, x2: 104, y2: 61, tone: accent}
+      - {p: line, x: 66, y: 81, x2: 104, y2: 101, tone: accent}
+      - {p: line, x: 66, y: 141, x2: 104, y2: 141, tone: accent}
+      - {p: box, x: 12, y: 67, w: 54, h: 28, fill: accent, stroke: accent, label: Ana}
+      - {p: box, x: 12, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: Bo}
+      - {p: box, x: 104, y: 47, w: 54, h: 28, fill: white, label: "#1"}
+      - {p: box, x: 104, y: 87, w: 54, h: 28, fill: white, label: "#2"}
+      - {p: box, x: 104, y: 127, w: 54, h: 28, fill: white, label: "#3"}
+      - {p: text, x: 210, y: 40, label: posts, size: 10, anchor: middle}
+      - {p: text, x: 302, y: 40, label: tags, size: 10, anchor: middle}
+      - {p: line, x: 238, y: 61, x2: 276, y2: 61, tone: accent}
+      - {p: line, x: 238, y: 61, x2: 276, y2: 101, tone: accent}
+      - {p: line, x: 238, y: 101, x2: 276, y2: 61, tone: accent}
+      - {p: line, x: 238, y: 101, x2: 276, y2: 141, tone: accent}
+      - {p: line, x: 238, y: 141, x2: 276, y2: 101, tone: accent}
+      - {p: line, x: 238, y: 141, x2: 276, y2: 141, tone: accent}
+      - {p: box, x: 184, y: 47, w: 54, h: 28, fill: accent, stroke: accent, label: post 1}
+      - {p: box, x: 184, y: 87, w: 54, h: 28, fill: accent, stroke: accent, label: post 2}
+      - {p: box, x: 184, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: post 3}
+      - {p: box, x: 276, y: 47, w: 54, h: 28, fill: white, label: css}
+      - {p: box, x: 276, y: 87, w: 54, h: 28, fill: white, label: api}
+      - {p: box, x: 276, y: 127, w: 54, h: 28, fill: white, label: sql}
+      - {p: text, x: 82, y: 176, label: an order stores, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 82, y: 190, label: its one customer, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 256, y: 176, label: the links need, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 256, y: 190, label: a table of their own, tone: ink, size: 10.5, anchor: middle}
+
+- id: relational-vs-document-database
+  term: relational vs document database
+  def: A relational database splits data into tables of rows linked by keys; a document database stores each thing as one nested document, similar to JSON.
+  scenario: An order has a customer and two items. One design spreads it over two linked tables, the other keeps the whole order together in a single record.
+  long: Decide whether to store this as linked tables that you combine when reading, or as one self-contained blob per order with everything inside.
+  prompt: '"Should this be a relational or a document database? List our main queries first, then say which one makes them simple."'
+  contrast: "Tables make it easy to ask new questions across all data. Documents make it easy to load one whole thing at once."
+  related: [normalization, denormalization, inner-join, foreign-key]
+  alt: The same order stored as two linked tables on the left and as one nested document on the right
+  art:
+    kind: scene
+    h: 210
+    hide: ["relational", "document"]
+    els:
+      - {p: text, x: 82, y: 20, label: relational, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: text, x: 256, y: 20, label: document, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 200, tone: line, sw: 1.5}
+      - {p: text, x: 34, y: 42, label: orders, size: 10}
+      - {p: box, x: 34, y: 48, w: 112, h: 26, fill: white, stroke: ink}
+      - {p: line, x: 70, y: 48, x2: 70, y2: 74, tone: ink, sw: 1.5}
+      - {p: text, x: 52, y: 65, label: "7", tone: accent, size: 11.5, weight: 800, anchor: middle}
+      - {p: text, x: 82, y: 65, label: Ana, tone: ink, size: 11}
+      - {p: text, x: 34, y: 102, label: items, size: 10}
+      - {p: box, x: 34, y: 108, w: 112, h: 52, fill: white, stroke: ink}
+      - {p: line, x: 70, y: 108, x2: 70, y2: 160, tone: ink, sw: 1.5}
+      - {p: line, x: 34, y: 134, x2: 146, y2: 134, tone: line, sw: 1.5}
+      - {p: text, x: 52, y: 125, label: "7", tone: accent, size: 11.5, weight: 800, anchor: middle}
+      - {p: text, x: 52, y: 151, label: "7", tone: accent, size: 11.5, weight: 800, anchor: middle}
+      - {p: text, x: 82, y: 125, label: tea x 2, tone: ink, size: 11}
+      - {p: text, x: 82, y: 151, label: mug x 1, tone: ink, size: 11}
+      - {p: path, d: "M31 121 L18 121", tone: accent}
+      - {p: path, d: "M31 147 L18 147 L18 61 L28 61", tone: accent}
+      - {p: arrow, x: 18, y: 61, x2: 30, y2: 61, tone: accent}
+      - {p: text, x: 82, y: 186, label: "linked, joined when read", tone: ink, size: 10.5, anchor: middle}
+      - {p: box, x: 186, y: 34, w: 140, h: 132, fill: accent, stroke: accent}
+      - {p: text, x: 198, y: 55, label: "order: 7", tone: ink, size: 11}
+      - {p: text, x: 198, y: 73, label: "customer: Ana", tone: ink, size: 11}
+      - {p: text, x: 198, y: 91, label: "items:", tone: ink, size: 11}
+      - {p: box, x: 210, y: 98, w: 104, h: 26, fill: white, label: tea x 2}
+      - {p: box, x: 210, y: 130, w: 104, h: 26, fill: white, label: mug x 1}
+      - {p: text, x: 256, y: 186, label: "nested, read in one go", tone: ink, size: 10.5, anchor: middle}
+
+- id: fuzzy-search
+  term: fuzzy search
+  def: Search that also finds close matches, so a typo or a slightly different spelling still leads to the right result.
+  scenario: Someone types "calender" into the settings search. Instead of an empty page, they get "Calendar" as the first result.
+  long: When someone's search has a typo, still show the things that are almost spelled that way, with the closest ones on top.
+  prompt: '"Add fuzzy search to the command menu: allow one typo for short words and two for long ones, and rank exact matches first."'
+  contrast: "<b>vs full-text search:</b> fuzzy search forgives spelling. Full-text search finds whole words inside long texts. <b>vs semantic search:</b> that one matches meaning."
+  related: [full-text-search, semantic-search, incremental-search, command-palette]
+  alt: The letters of the typed word calender lined up with calendar; one letter differs, so it still counts as a match
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: text, x: 20, y: 30, label: typed, tone: ink, size: 11.5}
+      - {p: box, x: 74, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: c, size: 15}
+      - {p: box, x: 105, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: a, size: 15}
+      - {p: box, x: 136, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: l, size: 15}
+      - {p: box, x: 167, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: e, size: 15}
+      - {p: box, x: 198, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: n, size: 15}
+      - {p: box, x: 229, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: d, size: 15}
+      - {p: box, x: 260, y: 12, w: 27, h: 30, fill: amber, stroke: amber, label: e, size: 15}
+      - {p: box, x: 291, y: 12, w: 27, h: 30, fill: white, stroke: ink, label: r, size: 15}
+      - {p: line, x: 87.5, y: 48, x2: 87.5, y2: 62, tone: line}
+      - {p: line, x: 118.5, y: 48, x2: 118.5, y2: 62, tone: line}
+      - {p: line, x: 149.5, y: 48, x2: 149.5, y2: 62, tone: line}
+      - {p: line, x: 180.5, y: 48, x2: 180.5, y2: 62, tone: line}
+      - {p: line, x: 211.5, y: 48, x2: 211.5, y2: 62, tone: line}
+      - {p: line, x: 242.5, y: 48, x2: 242.5, y2: 62, tone: line}
+      - {p: path, d: "M269.5 51 L277.5 59 M277.5 51 L269.5 59", tone: amber, sw: 2.5}
+      - {p: line, x: 304.5, y: 48, x2: 304.5, y2: 62, tone: line}
+      - {p: text, x: 20, y: 86, label: stored, tone: ink, size: 11.5}
+      - {p: box, x: 74, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: c, size: 15}
+      - {p: box, x: 105, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: a, size: 15}
+      - {p: box, x: 136, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: l, size: 15}
+      - {p: box, x: 167, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: e, size: 15}
+      - {p: box, x: 198, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: n, size: 15}
+      - {p: box, x: 229, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: d, size: 15}
+      - {p: box, x: 260, y: 68, w: 27, h: 30, fill: amber, stroke: amber, label: a, size: 15}
+      - {p: box, x: 291, y: 68, w: 27, h: 30, fill: accent, stroke: accent, label: r, size: 15}
+      - {p: text, x: 74, y: 118, label: only 1 letter off, tone: amber, size: 11.5, weight: 700}
+      - {p: cross, x: 30, y: 147, r: 9}
+      - {p: text, x: 48, y: 151, label: "exact search: 0 results", tone: ink, size: 11.5}
+      - {p: check, x: 30, y: 175, r: 9, tone: green}
+      - {p: text, x: 48, y: 179, label: "fuzzy search: Calendar", tone: ink, size: 11.5}
+
+- id: full-text-search
+  term: full-text search
+  def: Search that looks for words anywhere inside longer texts, usually matching other forms of a word too, and puts the best matches first.
+  scenario: Someone searches the help center for "running shoes" and finds an article called "The best shoe for your daily run", even though neither word is spelled the same.
+  long: Look through the whole body of every article for these words, count "run" and "running" as the same, and show the most relevant ones on top.
+  prompt: '"Replace the LIKE query with full-text search over title and body, weight the title higher, and rank by relevance."'
+  contrast: "<b>vs fuzzy search:</b> full-text search finds words inside long texts, often in other forms. Fuzzy search forgives typos."
+  related: [fuzzy-search, semantic-search, database-index, faceted-search]
+  alt: A search for running shoes and three articles with the matching words marked; the article with both words comes first
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: field, x: 20, y: 12, w: 300, h: 32, stroke: ink}
+      - {p: ring, x: 36, y: 26, r: 5.5, tone: muted}
+      - {p: line, x: 40, y: 30, x2: 45, y2: 35, tone: muted}
+      - {p: text, x: 54, y: 32, label: running shoes, tone: ink, size: 12.5}
+      - {p: text, x: 32, y: 76, label: "1", tone: accent, size: 14, weight: 800, anchor: middle}
+      - {p: box, x: 48, y: 56, w: 272, h: 32, fill: white, stroke: accent}
+      - {p: text, x: 58, y: 76, label: The best, tone: ink, size: 11}
+      - {p: box, x: 109, y: 62, w: 38, h: 20, fill: accent, stroke: accent, label: shoe}
+      - {p: text, x: 153, y: 76, label: for your daily, tone: ink, size: 11}
+      - {p: box, x: 226, y: 62, w: 32, h: 20, fill: accent, stroke: accent, label: run}
+      - {p: text, x: 32, y: 116, label: "2", size: 14, weight: 800, anchor: middle}
+      - {p: box, x: 48, y: 96, w: 272, h: 32, fill: white, stroke: line}
+      - {p: text, x: 58, y: 116, label: How to clean your, tone: ink, size: 11}
+      - {p: box, x: 159, y: 102, w: 44, h: 20, fill: accent, stroke: accent, label: shoes}
+      - {p: text, x: 32, y: 156, label: "3", size: 14, weight: 800, anchor: middle}
+      - {p: box, x: 48, y: 136, w: 272, h: 32, fill: white, stroke: line}
+      - {p: text, x: 58, y: 156, label: Tips for, tone: ink, size: 11}
+      - {p: box, x: 105, y: 142, w: 54, h: 20, fill: accent, stroke: accent, label: running}
+      - {p: text, x: 165, y: 156, label: a book club, tone: ink, size: 11}
+      - {p: text, x: 170, y: 189, label: "words found inside the text, best match first", size: 10.5, anchor: middle}
+
+- id: seed-data
+  term: seed data
+  def: A starting set of records loaded into a fresh database, so the app has something to work with right away.
+  scenario: A new teammate starts the app and sees only blank screens. After running one script, there are ten sample customers and thirty orders to click through.
+  long: Write a script that fills an empty database with a sensible set of example records, so everyone can run the app and see something real.
+  prompt: '"Write seed data for local development: two teams, ten users with different roles, and orders in every status, including edge cases."'
+  contrast: "<b>vs a backfill:</b> seed data fills a new, empty database. A backfill adds missing values to records that already exist."
+  related: [backfill, data-migration, edge-case, idempotence]
+  alt: The same app screen twice, empty with a fresh database, and with customers in it after a script has run
+  art:
+    kind: scene
+    h: 196
+    L: 3
+    hide: ["seed"]
+    els:
+      - {p: text, x: 65, y: 20, label: new database, tone: ink, size: 11, anchor: middle}
+      - {p: window, x: 10, y: 30, w: 110, h: 118, label: customers}
+      - {p: text, x: 65, y: 100, label: nothing here, size: 10.5, anchor: middle}
+      - {p: doc, x: 153, y: 54, w: 34, h: 42, tone: accent}
+      - {p: text, x: 170, y: 44, label: seed.sql, tone: accent, size: 11, anchor: middle}
+      - {p: arrow, x: 130, y: 112, x2: 208, y2: 112, tone: accent, dot: true}
+      - {p: text, x: 170, y: 130, label: run once, tone: accent, size: 10.5, anchor: middle}
+      - {p: text, x: 275, y: 20, label: ready to try out, tone: ink, size: 11, anchor: middle}
+      - {p: window, x: 220, y: 30, w: 110, h: 118, label: customers}
+      - {p: box, x: 228, y: 54, w: 94, h: 24, fill: accent, stroke: accent, label: "Ana, 3 orders", size: 10}
+      - {p: box, x: 228, y: 84, w: 94, h: 24, fill: accent, stroke: accent, label: "Bo, 1 order", size: 10}
+      - {p: box, x: 228, y: 114, w: 94, h: 24, fill: accent, stroke: accent, label: "Cy, no orders", size: 10}
+      - {p: text, x: 170, y: 178, label: the same starting records for everyone, tone: ink, size: 11, anchor: middle}
+
+- id: oltp-vs-olap
+  term: OLTP vs OLAP
+  def: OLTP (online transaction processing) handles many small reads and writes of single records; OLAP (online analytical processing) answers big questions over many records at once.
+  scenario: Checkout reads and updates one order in milliseconds. The finance report adds up every order of the last three years, and it slows checkout down when both use the same database.
+  long: Keep the everyday work on single records apart from the heavy reports that read millions of rows, because each needs a database built for its own kind of question.
+  prompt: '"This dashboard runs OLAP queries on our OLTP database. Move them to the warehouse, or to a read replica for now."'
+  related: [data-warehouse-vs-data-lake, read-replica, transaction, full-table-scan]
+  alt: The same table twice. On the left one row is marked, on the right the whole amount column is marked and added up to 90
+  art:
+    kind: scene
+    h: 212
+    hide: ["OLTP", "OLAP"]
+    els:
+      - {p: text, x: 82, y: 20, label: OLTP, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 258, y: 20, label: OLAP, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 202, tone: line, sw: 1.5}
+      - {p: box, x: 16, y: 32, w: 132, h: 125, fill: white, stroke: ink}
+      - {p: box, x: 16, y: 82, w: 132, h: 25, fill: accent, stroke: accent}
+      - {p: line, x: 16, y: 57, x2: 148, y2: 57, tone: line, sw: 1.5}
+      - {p: line, x: 16, y: 132, x2: 148, y2: 132, tone: line, sw: 1.5}
+      - {p: text, x: 34, y: 48, label: "#1", size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 48, label: Ana, size: 10.5, anchor: middle}
+      - {p: text, x: 134, y: 48, label: "12", size: 10.5, anchor: end}
+      - {p: text, x: 34, y: 73, label: "#2", size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 134, y: 73, label: "30", size: 10.5, anchor: end}
+      - {p: text, x: 34, y: 98, label: "#3", size: 10.5, tone: ink, anchor: middle}
+      - {p: text, x: 76, y: 98, label: Cy, size: 10.5, tone: ink, anchor: middle}
+      - {p: text, x: 134, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 34, y: 123, label: "#4", size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 123, label: Ana, size: 10.5, anchor: middle}
+      - {p: text, x: 134, y: 123, label: "25", size: 10.5, anchor: end}
+      - {p: text, x: 34, y: 148, label: "#5", size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 134, y: 148, label: "15", size: 10.5, anchor: end}
+      - {p: text, x: 82, y: 180, label: '"Change order #3"', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 82, y: 196, label: "one row, many times a second", size: 9.5, anchor: middle}
+      - {p: box, x: 192, y: 32, w: 132, h: 125, fill: white, stroke: ink}
+      - {p: line, x: 192, y: 57, x2: 324, y2: 57, tone: line, sw: 1.5}
+      - {p: line, x: 192, y: 82, x2: 324, y2: 82, tone: line, sw: 1.5}
+      - {p: line, x: 192, y: 107, x2: 324, y2: 107, tone: line, sw: 1.5}
+      - {p: line, x: 192, y: 132, x2: 324, y2: 132, tone: line, sw: 1.5}
+      - {p: box, x: 280, y: 32, w: 44, h: 125, fill: accent, stroke: accent}
+      - {p: text, x: 210, y: 48, label: "#1", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 48, label: Ana, size: 10.5, anchor: middle}
+      - {p: text, x: 310, y: 48, label: "12", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 210, y: 73, label: "#2", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 310, y: 73, label: "30", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 210, y: 98, label: "#3", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 98, label: Cy, size: 10.5, anchor: middle}
+      - {p: text, x: 310, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 210, y: 123, label: "#4", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 123, label: Ana, size: 10.5, anchor: middle}
+      - {p: text, x: 310, y: 123, label: "25", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 210, y: 148, label: "#5", size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 310, y: 148, label: "15", size: 10.5, tone: ink, anchor: end}
+      - {p: text, x: 258, y: 180, label: '"Total sales?" 90', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 258, y: 196, label: "every row, now and then", size: 9.5, anchor: middle}
+
+- id: data-warehouse-vs-data-lake
+  term: data warehouse vs data lake
+  def: A data warehouse stores data that was cleaned and given a fixed structure for reporting; a data lake stores raw data of any kind and leaves the shaping to whoever reads it.
+  scenario: Finance wants the same clean revenue table every month. The data science team wants the raw clicks, logs and images, because they don't know yet what they'll look for.
+  long: Decide whether we tidy the data into agreed tables before we store it, or keep everything exactly as it came in and make sense of it later.
+  prompt: '"Keep the raw events in the data lake, and load only the cleaned daily totals into the data warehouse for the finance reports."'
+  contrast: "A lake nobody looks after turns into a data swamp: everything is in there and nobody can find or trust it."
+  related: [oltp-vs-olap, etl, schema-evolution, derived-data]
+  source: James Dixon coined "data lake" in 2010, according to Martin Fowler, "DataLake"
+  alt: On the left neat shelves with sorted boxes, on the right a lake with files, images and logs floating in it as they came
+  art:
+    kind: scene
+    h: 206
+    L: 6
+    hide: ["data warehouse", "data lake"]
+    els:
+      - {p: text, x: 84, y: 20, label: data warehouse, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: text, x: 256, y: 20, label: data lake, tone: accent, size: 12.5, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 196, tone: line, sw: 1.5}
+      - {p: line, x: 16, y: 36, x2: 16, y2: 158, tone: ink, sw: 3}
+      - {p: line, x: 154, y: 36, x2: 154, y2: 158, tone: ink, sw: 3}
+      - {p: line, x: 16, y: 72, x2: 154, y2: 72, tone: ink, sw: 3}
+      - {p: line, x: 16, y: 112, x2: 154, y2: 112, tone: ink, sw: 3}
+      - {p: line, x: 16, y: 152, x2: 154, y2: 152, tone: ink, sw: 3}
+      - {p: box, x: 24, y: 44, w: 58, h: 25, fill: accent, stroke: accent, label: sales, size: 10}
+      - {p: box, x: 88, y: 44, w: 58, h: 25, fill: accent, stroke: accent, label: sales, size: 10}
+      - {p: box, x: 24, y: 84, w: 58, h: 25, fill: accent, stroke: accent, label: orders, size: 10}
+      - {p: box, x: 88, y: 84, w: 58, h: 25, fill: accent, stroke: accent, label: orders, size: 10}
+      - {p: box, x: 24, y: 124, w: 58, h: 25, fill: accent, stroke: accent, label: refunds, size: 10}
+      - {p: box, x: 88, y: 124, w: 58, h: 25, fill: accent, stroke: accent, label: refunds, size: 10}
+      - {p: text, x: 84, y: 188, label: shaped before it goes in, tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: "M184 74 Q193 66 202 74 Q211 82 220 74 Q229 66 238 74 Q247 82 256 74 Q265 66 274 74 Q283 82 292 74 Q301 66 310 74 Q319 82 328 74 C330 128 306 160 256 160 C206 160 182 128 184 74 Z", fill: accent, tone: accent}
+      - {p: doc, x: 200, y: 88, w: 26, h: 30, tone: ink}
+      - {p: text, x: 213, y: 131, label: logs, tone: ink, size: 10, anchor: middle}
+      - {p: box, x: 238, y: 106, w: 34, h: 27, fill: white, stroke: ink}
+      - {p: path, d: "M242 129 L251 117 L257 123 L261 119 L268 129", tone: ink, sw: 1.6}
+      - {p: dot, x: 264, y: 113, r: 2.5, tone: ink}
+      - {p: text, x: 255, y: 146, label: photos, tone: ink, size: 10, anchor: middle}
+      - {p: chip, x: 280, y: 92, w: 40, h: 22, fill: white, stroke: ink, label: "{ }", size: 11}
+      - {p: text, x: 299, y: 128, label: clicks, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 256, y: 52, label: anything goes in, size: 10.5, anchor: middle}
+      - {p: text, x: 256, y: 188, label: shaped when it is read, tone: ink, size: 10.5, anchor: middle}

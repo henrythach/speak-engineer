@@ -526,3 +526,160 @@ words:
         els:
           - {p: text, x: 30, y: 60, label: "Ship faster with", tone: ink, size: 22, weight: 800}
           - {p: text, x: 30, y: 94, label: "fewer bugs", tone: accent, size: 22, weight: 800}
+
+- id: request-for-comments
+  term: request for comments (RFC)
+  def: A written proposal shared with others before the work starts, so they can question and improve it while change is still cheap.
+  scenario: "You want to split search into its own service. Before writing code, you share two pages with every team it touches and give them until Friday to raise problems."
+  long: Write the plan down, send it around, and ask people to poke holes in it by a certain date.
+  prompt: '"Draft an RFC for moving search to its own service: problem, proposal, options we rejected, open questions. Leave the decision blank."'
+  contrast: "<b>vs architecture decision record:</b> an RFC asks before the decision. An ADR records it afterwards."
+  source: "The name comes from the notes of the early internet's builders. RFC 1 is Steve Crocker, \"Host Software\" (1969)."
+  related: [design-doc, architecture-decision-record, disagree-and-commit, open-question]
+  alt: A proposal that is open until Friday, with three questions from colleagues attached to parts of the text.
+  art:
+    kind: scene
+    h: 206
+    hide: ["comment"]
+    els:
+      - {p: path, d: "M14 12 L168 12 L182 26 L182 194 L14 194 Z", fill: white, tone: line}
+      - {p: path, d: "M168 12 L168 26 L182 26", tone: line}
+      - {p: text, x: 28, y: 38, label: "RFC: give search", tone: ink, size: 13, weight: 800}
+      - {p: text, x: 28, y: 54, label: "its own service", tone: ink, size: 13, weight: 800}
+      - {p: chip, x: 28, y: 64, w: 104, h: 19, label: "open until Friday", size: 10, fill: accent, stroke: accent}
+      - {p: text, x: 28, y: 102, label: "Problem", tone: muted, size: 10}
+      - {p: bars, x: 28, y: 108, w: 130, h: 18, n: 2}
+      - {p: text, x: 28, y: 140, label: "Proposal", tone: muted, size: 10}
+      - {p: bars, x: 28, y: 146, w: 130, h: 36, n: 4}
+      - {p: line, x: 160, y: 110, x2: 204, y2: 47, tone: accent, sw: 1.5, dashed: true}
+      - {p: line, x: 160, y: 148, x2: 204, y2: 105, tone: accent, sw: 1.5, dashed: true}
+      - {p: line, x: 160, y: 175, x2: 204, y2: 163, tone: accent, sw: 1.5, dashed: true}
+      - {p: box, x: 204, y: 28, w: 124, h: 38, fill: accent, stroke: accent, label: "Is it really slow?", size: 11.5}
+      - {p: box, x: 204, y: 86, w: 124, h: 38, fill: accent, stroke: accent, label: "Who is on call?", size: 11.5}
+      - {p: box, x: 204, y: 144, w: 124, h: 38, fill: accent, stroke: accent, label: "Try a cache first", size: 11.5}
+
+- id: design-doc
+  term: design doc
+  def: A document that explains how you plan to build something, and why this way, written before most of the code.
+  scenario: "The new upload flow touches three teams. You spend a day writing down the goals, what you won't do, a sketch of the parts and the options you turned down. A reviewer finds the missing virus scan before anyone has coded it."
+  long: Write out the plan and its trade-offs first, so people can agree or object before we build it.
+  prompt: '"Write a design doc for the upload flow before you touch the code: goals, non-goals, how it works, alternatives, risks. Two pages at most."'
+  contrast: "<b>vs request for comments:</b> a design doc describes the plan. An RFC is the act of asking a wide group about one. Many teams use the names for the same document."
+  related: [request-for-comments, architecture-decision-record, non-goal, trade-off]
+  alt: A document with goals, non-goals, a sketch of three parts, other options and risks, and an arrow to code that is still only an outline.
+  art:
+    kind: scene
+    h: 212
+    els:
+      - {p: box, x: 16, y: 10, w: 192, h: 192, fill: white}
+      - {p: text, x: 30, y: 33, label: "New upload flow", tone: ink, size: 14, weight: 800}
+      - {p: text, x: 30, y: 54, label: "Goals", tone: accent, size: 11, weight: 700}
+      - {p: bars, x: 104, y: 47, w: 90, h: 10, n: 1}
+      - {p: text, x: 30, y: 74, label: "Non-goals", tone: accent, size: 11, weight: 700}
+      - {p: bars, x: 104, y: 67, w: 70, h: 10, n: 1}
+      - {p: text, x: 30, y: 97, label: "How it works", tone: accent, size: 11, weight: 700}
+      - {p: box, x: 30, y: 105, w: 44, h: 28, fill: accent, stroke: accent, label: "app", size: 10.5}
+      - {p: arrow, x: 77, y: 119, x2: 87, y2: 119, tone: accent}
+      - {p: box, x: 91, y: 105, w: 44, h: 28, fill: accent, stroke: accent, label: "scan", size: 10.5}
+      - {p: arrow, x: 138, y: 119, x2: 148, y2: 119, tone: accent}
+      - {p: box, x: 152, y: 105, w: 44, h: 28, fill: accent, stroke: accent, label: "store", size: 10.5}
+      - {p: text, x: 30, y: 156, label: "Other options", tone: accent, size: 11, weight: 700}
+      - {p: bars, x: 118, y: 149, w: 76, h: 10, n: 1}
+      - {p: text, x: 30, y: 180, label: "Risks", tone: accent, size: 11, weight: 700}
+      - {p: bars, x: 104, y: 173, w: 80, h: 10, n: 1}
+      - {p: arrow, x: 214, y: 100, x2: 238, y2: 100, tone: ink}
+      - {p: box, x: 244, y: 56, w: 82, h: 88, fill: none, stroke: muted, dashed: true}
+      - {p: line, x: 256, y: 74, x2: 292, y2: 74, tone: line, sw: 5}
+      - {p: line, x: 266, y: 88, x2: 310, y2: 88, tone: line, sw: 5}
+      - {p: line, x: 266, y: 102, x2: 300, y2: 102, tone: line, sw: 5}
+      - {p: line, x: 256, y: 116, x2: 278, y2: 116, tone: line, sw: 5}
+      - {p: text, x: 285, y: 164, label: "then the code", tone: muted, size: 11, anchor: middle}
+
+- id: diataxis
+  term: Diátaxis (four kinds of documentation)
+  def: "A way to organize documentation by what the reader needs: tutorials to learn, how-to guides to get a job done, reference to look facts up, and explanation to understand why."
+  scenario: "Your docs page starts as a lesson, turns into a list of settings and ends with the history of the project. Beginners get lost, and experts can't find the one flag they need."
+  long: Decide whether a page teaches, guides, lists facts or explains, and don't mix the four.
+  prompt: '"Restructure the docs along Diátaxis. This page mixes a tutorial with reference: split it, and link the two."'
+  source: 'Daniele Procida, "Diátaxis" (diataxis.fr).'
+  related: [information-architecture, know-your-audience, separation-of-concerns, plain-language]
+  alt: "A two by two map. Doing: tutorial for learning, how-to guide for work. Knowing: explanation for learning, reference for work."
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: text, x: 128, y: 21, label: "while learning", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 262, y: 21, label: "while working", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 10, y: 70, label: "doing", tone: muted, size: 11}
+      - {p: text, x: 10, y: 154, label: "knowing", tone: muted, size: 11}
+      - {p: box, x: 64, y: 30, w: 128, h: 76, fill: accent, stroke: accent}
+      - {p: text, x: 128, y: 63, label: "Tutorial", tone: ink, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 128, y: 84, label: "“Teach me”", tone: accent, size: 12, anchor: middle}
+      - {p: box, x: 198, y: 30, w: 128, h: 76, fill: accent, stroke: accent}
+      - {p: text, x: 262, y: 63, label: "How-to guide", tone: ink, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 262, y: 84, label: "“Help me do it”", tone: accent, size: 12, anchor: middle}
+      - {p: box, x: 64, y: 112, w: 128, h: 76, fill: accent, stroke: accent}
+      - {p: text, x: 128, y: 145, label: "Explanation", tone: ink, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 128, y: 166, label: "“Tell me why”", tone: accent, size: 12, anchor: middle}
+      - {p: box, x: 198, y: 112, w: 128, h: 76, fill: accent, stroke: accent}
+      - {p: text, x: 262, y: 145, label: "Reference", tone: ink, size: 15, weight: 800, anchor: middle}
+      - {p: text, x: 262, y: 166, label: "“Give me facts”", tone: accent, size: 12, anchor: middle}
+
+- id: nominalization
+  term: nominalization
+  def: Turning a verb or an adjective into a noun, such as "decide" into "decision", which often makes a sentence longer and hides who does what.
+  scenario: 'The runbook says "Perform a validation of the backup prior to the initiation of the restore." You change it to "Validate the backup before you start the restore."'
+  long: Those heavy nouns that are really verbs in disguise; use the verb instead.
+  prompt: '"Remove the nominalizations from this doc: ''make a decision'' becomes ''decide'', ''perform an analysis of'' becomes ''analyze''."'
+  contrast: "They are useful when the action itself is the topic, as in \"the migration took an hour\"."
+  source: 'Helen Sword calls them "zombie nouns" (The New York Times, 2012).'
+  related: [active-voice, plain-language, jargon, verb-first-labels]
+  alt: "Three verbs next to their long noun versions: validate and perform a validation, decide and make a decision, explain and give an explanation."
+  art:
+    kind: scene
+    h: 178
+    els:
+      - {p: text, x: 24, y: 26, label: "the verb", tone: muted, size: 11}
+      - {p: text, x: 142, y: 26, label: "the same verb, turned into a noun", tone: muted, size: 11}
+      - {p: line, x: 24, y: 36, x2: 322, y2: 36, tone: line, sw: 1.5}
+      - {p: text, x: 24, y: 67, label: "validate", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 62, x2: 130, y2: 62, tone: muted}
+      - {p: text, x: 142, y: 67, label: "perform a", tone: muted, size: 15}
+      - {p: text, x: 225, y: 67, label: "validation", tone: red, size: 16, weight: 800}
+      - {p: text, x: 24, y: 111, label: "decide", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 106, x2: 130, y2: 106, tone: muted}
+      - {p: text, x: 142, y: 111, label: "make a", tone: muted, size: 15}
+      - {p: text, x: 225, y: 111, label: "decision", tone: red, size: 16, weight: 800}
+      - {p: text, x: 24, y: 155, label: "explain", tone: accent, size: 16, weight: 800}
+      - {p: arrow, x: 104, y: 150, x2: 130, y2: 150, tone: muted}
+      - {p: text, x: 142, y: 155, label: "give an", tone: muted, size: 15}
+      - {p: text, x: 225, y: 155, label: "explanation", tone: red, size: 16, weight: 800}
+
+- id: given-new-contract
+  term: given-new contract
+  def: The unspoken deal that a sentence starts from something the reader already knows and then adds what is new.
+  scenario: 'A design note says "A worker pool reads the queue. Failed jobs go to the queue from the API." Readers get lost. You reorder it: "The API puts jobs in a queue. The queue feeds a worker pool."'
+  long: Begin each sentence with something I've already told them, and put the new part at the end.
+  prompt: '"Rewrite this section to follow the given-new contract: open each sentence with something already mentioned, and end on the new idea."'
+  source: 'Herbert H. Clark and Susan E. Haviland, "Comprehension and the Given-New Contract" (1977).'
+  related: [signposting, front-loading, curse-of-knowledge, plain-language]
+  alt: "Three sentences. The new thing at the end of each one, a queue and then three workers, becomes the known start of the next."
+  art:
+    kind: scene
+    h: 208
+    L: 6
+    hide: ["given", "new"]
+    els:
+      - {p: text, x: 72, y: 20, label: "given", tone: muted, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 266, y: 20, label: "new", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 14, y: 30, w: 116, h: 34, fill: white, stroke: muted, label: "The API", size: 13}
+      - {p: text, x: 170, y: 51, label: "fills", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 30, w: 118, h: 34, fill: accent, stroke: accent, label: "a queue.", size: 13}
+      - {p: box, x: 14, y: 96, w: 116, h: 34, fill: white, stroke: muted, label: "The queue", size: 13}
+      - {p: text, x: 170, y: 117, label: "feeds", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 96, w: 118, h: 34, fill: accent, stroke: accent, label: "three workers.", size: 13}
+      - {p: box, x: 14, y: 162, w: 116, h: 34, fill: white, stroke: muted, label: "The workers", size: 13}
+      - {p: text, x: 170, y: 183, label: "send", tone: ink, size: 13, anchor: middle}
+      - {p: box, x: 208, y: 162, w: 118, h: 34, fill: accent, stroke: accent, label: "the emails.", size: 13}
+      - {p: path, d: "M267 67 C267 84 72 76 72 92", tone: accent, head: true, dot: true}
+      - {p: path, d: "M267 133 C267 150 72 142 72 158", tone: accent, head: true, dot: true}

@@ -1,0 +1,352 @@
+category: "Leading & changing things"
+words:
+
+- id: responsibility-vs-accountability
+  term: responsibility vs accountability
+  def: Responsibility is doing a piece of the work, and accountability is being the one person who answers for how it turns out.
+  scenario: Three engineers and an agent build the release. When it breaks on Saturday, it's Mo who explains it and decides what happens next, though Mo wrote none of the code.
+  long: Lots of people can do parts of this, but tell me the one person who has to answer for the result.
+  prompt: '"You''re responsible for writing the migration, but I stay accountable for it, so show me the plan and the rollback before you run it."'
+  contrast: "You can share responsibility and hand it over. Accountability stays with one person, even after they delegate."
+  related: [raci, directly-responsible-individual, delegation, human-in-the-loop]
+  art:
+    kind: scene
+    h: 190
+    L: 5
+    hide: ["responsibility", "accountability"]
+    els:
+      - {p: line, x: 170, y: 10, x2: 170, y2: 180, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 22, label: "responsibility", tone: ink, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 22, label: "accountability", tone: accent, anchor: middle, weight: 700}
+      - {p: box, x: 14, y: 34, w: 142, h: 112, fill: white, stroke: ink}
+      - {p: check, x: 32, y: 54, r: 8, tone: muted}
+      - {p: text, x: 47, y: 58, label: "code", tone: ink}
+      - {p: text, x: 144, y: 58, label: "Kim", anchor: end}
+      - {p: line, x: 24, y: 71, x2: 146, y2: 71, tone: line, sw: 1.5}
+      - {p: check, x: 32, y: 90, r: 8, tone: muted}
+      - {p: text, x: 47, y: 94, label: "tests", tone: ink}
+      - {p: text, x: 144, y: 94, label: "the agent", anchor: end}
+      - {p: line, x: 24, y: 108, x2: 146, y2: 108, tone: line, sw: 1.5}
+      - {p: check, x: 32, y: 127, r: 8, tone: muted}
+      - {p: text, x: 47, y: 131, label: "docs", tone: ink}
+      - {p: text, x: 144, y: 131, label: "Lee", anchor: end}
+      - {p: text, x: 85, y: 170, label: "many do the work", tone: ink, anchor: middle}
+      - {p: box, x: 188, y: 34, w: 134, h: 30, fill: red, stroke: red, label: "\"why did it break?\"", size: 10.5}
+      - {p: path, d: "M255 67 L255 84", tone: accent, head: true}
+      - {p: box, x: 188, y: 90, w: 134, h: 56, fill: accent, stroke: accent}
+      - {p: text, x: 200, y: 106, label: "signed off by", size: 10}
+      - {p: path, d: "M204 134 C206 112 212 112 214 124 C216 134 220 112 224 114 C228 118 226 134 232 132 C240 128 236 120 232 122 C228 126 236 136 246 128", tone: accent, sw: 2.5}
+      - {p: line, x: 200, y: 139, x2: 310, y2: 139, tone: muted, sw: 1.5}
+      - {p: text, x: 308, y: 132, label: "Mo", tone: ink, anchor: end}
+      - {p: text, x: 255, y: 170, label: "one answers for it", tone: accent, anchor: middle, weight: 700}
+
+- id: change-management
+  term: change management
+  def: Planned work to help people move from an old way of working to a new one, such as explaining why, training and listening.
+  scenario: The new deploy tool is better, yet half the teams still use the old script. Nobody told them why it changed, showed them how or asked what was missing.
+  long: Building the new thing isn't enough. Let's plan how people will hear about it, learn it and get help, so they really switch.
+  prompt: '"Add change management to this rollout: who is affected, what we tell them and when, training, and where they get help."'
+  contrast: "In IT operations, the same name also means approving and recording changes to live systems."
+  related: [buy-in, switching-cost, diffusion-of-innovations, quick-win]
+  art:
+    kind: scene
+    h: 188
+    L: 8
+    els:
+      - {p: path, d: "M14 92 L70 92 L70 160 L14 160 Z", tone: muted, fill: muted}
+      - {p: path, d: "M270 92 L326 92 L326 160 L270 160 Z", tone: accent, fill: accent}
+      - {p: text, x: 42, y: 120, label: "old", tone: ink, anchor: middle}
+      - {p: text, x: 42, y: 134, label: "script", tone: ink, anchor: middle}
+      - {p: text, x: 298, y: 120, label: "new", tone: ink, anchor: middle}
+      - {p: text, x: 298, y: 134, label: "tool", tone: ink, anchor: middle}
+      - {p: box, x: 71, y: 92, w: 48, h: 24, fill: white, stroke: ink, label: "why", size: 10}
+      - {p: box, x: 121, y: 92, w: 48, h: 24, fill: white, stroke: ink, label: "training", size: 10}
+      - {p: box, x: 171, y: 92, w: 48, h: 24, fill: white, stroke: ink, label: "help", size: 10}
+      - {p: box, x: 221, y: 92, w: 48, h: 24, fill: white, stroke: ink, label: "listen", size: 10}
+      - {p: group, anim: {preset: follow, d: "M36 90 L304 90", at: [8, 72], ease: inout}, els: [{p: person, x: 0, y: -39, tone: accent}]}
+      - {p: text, x: 170, y: 142, label: "without the bridge,", tone: red, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 156, label: "people stay on the old side", tone: red, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 24, label: "help people across", tone: accent, anchor: middle, weight: 700}
+
+- id: proof-of-concept-vs-pilot
+  term: proof of concept vs pilot
+  def: A proof of concept is a small test of whether an idea can work at all, and a pilot is a first real use with a small group before everyone gets it.
+  scenario: In week one, a script reads three sample receipts, so the idea works. In month two, one shop out of twelve uses the real app with real customers.
+  long: First show me it's possible with a rough test. Later, try the real thing with a few real users before we give it to all of them.
+  prompt: '"This is a proof of concept, not a pilot: use sample data and skip the login. I only want to know if the model can read our receipts."'
+  related: [spike, throwaway-prototype, beta-release, canary-release]
+  art:
+    kind: scene
+    h: 190
+    L: 5
+    hide: ["proof of concept", "pilot"]
+    els:
+      - {p: line, x: 170, y: 10, x2: 170, y2: 180, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 22, label: "proof of concept", tone: ink, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 22, label: "pilot", tone: accent, anchor: middle, weight: 700}
+      - {p: window, x: 14, y: 36, w: 142, h: 98}
+      - {p: doc, x: 26, y: 62, w: 32, h: 40, tone: muted}
+      - {p: path, d: "M66 82 L88 82", tone: ink, head: true}
+      - {p: text, x: 98, y: 87, label: "$12.40", tone: ink, size: 13}
+      - {p: text, x: 85, y: 123, label: "3 sample receipts", size: 10, anchor: middle}
+      - {p: text, x: 85, y: 156, label: "can it work at all?", tone: ink, anchor: middle}
+      - {p: text, x: 85, y: 171, label: "rough, no real users", size: 10, anchor: middle}
+      - {p: path, d: "M189 49 L193 40 L213 40 L217 49 L217 64 L189 64 Z M189 49 L217 49 M199 64 L199 55 L207 55 L207 64", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M224 49 L228 40 L248 40 L252 49 L252 64 L224 64 Z M224 49 L252 49 M234 64 L234 55 L242 55 L242 64", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M259 49 L263 40 L283 40 L287 49 L287 64 L259 64 Z M259 49 L287 49 M269 64 L269 55 L277 55 L277 64", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M294 49 L298 40 L318 40 L322 49 L322 64 L294 64 Z M294 49 L322 49 M304 64 L304 55 L312 55 L312 64", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M189 81 L193 72 L213 72 L217 81 L217 96 L189 96 Z M189 81 L217 81 M199 96 L199 87 L207 87 L207 96", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M224 81 L228 72 L248 72 L252 81 L252 96 L224 96 Z M224 81 L252 81 M234 96 L234 87 L242 87 L242 96", fill: accent, tone: accent, sw: 2.2}
+      - {p: path, d: "M259 81 L263 72 L283 72 L287 81 L287 96 L259 96 Z M259 81 L287 81 M269 96 L269 87 L277 87 L277 96", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M294 81 L298 72 L318 72 L322 81 L322 96 L294 96 Z M294 81 L322 81 M304 96 L304 87 L312 87 L312 96", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M189 113 L193 104 L213 104 L217 113 L217 128 L189 128 Z M189 113 L217 113 M199 128 L199 119 L207 119 L207 128", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M224 113 L228 104 L248 104 L252 113 L252 128 L224 128 Z M224 113 L252 113 M234 128 L234 119 L242 119 L242 128", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M259 113 L263 104 L283 104 L287 113 L287 128 L259 128 Z M259 113 L287 113 M269 128 L269 119 L277 119 L277 128", fill: white, tone: line, sw: 1.6}
+      - {p: path, d: "M294 113 L298 104 L318 104 L322 113 L322 128 L294 128 Z M294 113 L322 113 M304 128 L304 119 L312 119 L312 128", fill: white, tone: line, sw: 1.6}
+      - {p: text, x: 255, y: 156, label: "does it work for real?", tone: accent, anchor: middle}
+      - {p: text, x: 255, y: 171, label: "1 shop of 12, real users", size: 10, anchor: middle}
+
+- id: span-of-control
+  term: span of control
+  def: How many people report directly to one manager.
+  scenario: A lead goes from five reports to fourteen. Half an hour a week with each now takes seven hours, so the talks get skipped.
+  long: Tell me how many people each manager looks after directly, and whether that leaves them enough time for each person.
+  prompt: '"From this org chart, list the span of control for every manager and flag anyone with more than ten direct reports."'
+  contrast: "A wider one means fewer layers but less time for each person."
+  related: [one-on-one, delegation, micromanagement, skip-level]
+  source: There is no agreed best number. It depends on the work, the team and the manager
+  art:
+    kind: scene
+    h: 188
+    L: 5
+    els:
+      - {p: line, x: 146, y: 10, x2: 146, y2: 176, tone: line, sw: 1.5}
+      - {p: text, x: 73, y: 24, label: "5 reports", tone: ink, anchor: middle, weight: 700}
+      - {p: text, x: 243, y: 24, label: "14 reports", tone: accent, anchor: middle, weight: 700}
+      - {p: path, d: "M73 54 L29.0 104 M73 54 L51.0 104 M73 54 L73.0 104 M73 54 L95.0 104 M73 54 L117.0 104", tone: muted, sw: 1.5}
+      - {p: dot, x: 29.0, y: 106, r: 4.5, tone: muted}
+      - {p: dot, x: 51.0, y: 106, r: 4.5, tone: muted}
+      - {p: dot, x: 73.0, y: 106, r: 4.5, tone: muted}
+      - {p: dot, x: 95.0, y: 106, r: 4.5, tone: muted}
+      - {p: dot, x: 117.0, y: 106, r: 4.5, tone: muted}
+      - {p: dot, x: 73, y: 48, r: 10, tone: ink}
+      - {p: path, d: "M243 54 L165.0 104 M243 54 L177.0 104 M243 54 L189.0 104 M243 54 L201.0 104 M243 54 L213.0 104 M243 54 L225.0 104 M243 54 L237.0 104 M243 54 L249.0 104 M243 54 L261.0 104 M243 54 L273.0 104 M243 54 L285.0 104 M243 54 L297.0 104 M243 54 L309.0 104 M243 54 L321.0 104", tone: accent, sw: 1.5}
+      - {p: dot, x: 165.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 177.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 189.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 201.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 213.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 225.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 237.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 249.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 261.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 273.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 285.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 297.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 309.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 321.0, y: 106, r: 4.5, tone: accent}
+      - {p: dot, x: 243, y: 48, r: 10, tone: ink}
+      - {p: text, x: 14, y: 138, label: "weekly talks: 2.5 h", size: 10}
+      - {p: box, x: 14, y: 146, w: 55, h: 18, fill: muted, stroke: muted}
+      - {p: text, x: 164, y: 138, label: "weekly talks: 7 h", size: 10, tone: accent}
+      - {p: box, x: 164, y: 146, w: 154, h: 18, fill: accent, stroke: accent}
+
+- id: servant-leadership
+  term: servant leadership
+  def: Leading by putting the team's needs first, so your job is to help them grow and clear what's in their way.
+  scenario: A lead opens each week by asking what's slowing people down, then spends the day getting them access, time and answers. The team decides how to build it.
+  long: Lead by asking what the team needs and getting it for them, rather than by handing out orders.
+  prompt: '"I''m trying servant leadership with this team. What''s in your way this week that I could take care of?"'
+  contrast: "It doesn't mean saying yes to everything. The lead still sets direction and holds the bar."
+  related: [delegation, psychological-safety, influence-without-authority, micromanagement]
+  source: Robert K. Greenleaf, The Servant as Leader (1970)
+  art:
+    kind: scene
+    h: 192
+    L: 5
+    els:
+      - {p: line, x: 170, y: 10, x2: 170, y2: 182, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 22, label: "orders go down", tone: ink, anchor: middle}
+      - {p: text, x: 255, y: 22, label: "help goes up", tone: accent, anchor: middle, weight: 700}
+      - {p: path, d: "M85 36 L150 140 L20 140 Z", tone: muted, fill: white}
+      - {p: path, d: "M85 36 L107.5 72 L62.5 72 Z", tone: muted, fill: muted}
+      - {p: text, x: 50, y: 56, label: "lead", tone: ink, anchor: end}
+      - {p: text, x: 85, y: 130, label: "team", tone: ink, anchor: middle}
+      - {p: path, d: "M85 80 L85 112", tone: ink, head: true}
+      - {p: path, d: "M190 36 L320 36 L255 140 Z", tone: accent, fill: white}
+      - {p: path, d: "M232.5 104 L277.5 104 L255 140 Z", tone: accent, fill: accent}
+      - {p: text, x: 255, y: 56, label: "team", tone: ink, anchor: middle}
+      - {p: path, d: "M255 96 L255 66", tone: accent, head: true}
+      - {p: text, x: 284, y: 126, label: "lead", tone: accent}
+      - {p: text, x: 85, y: 164, label: "\"do it like this\"", tone: muted, anchor: middle}
+      - {p: text, x: 255, y: 164, label: "\"what's in your way?\"", tone: accent, anchor: middle}
+
+- id: mission-vs-vision-vs-strategy
+  term: mission vs vision vs strategy
+  def: Mission is why you exist, vision is the future you want to reach, and strategy is the route you choose to get there.
+  scenario: '"Help small shops get paid" is on the wall. "Every shop paid the same day" is the dream. "Start with cafes, then copy what works" is the plan. The new hire asks which is which.'
+  long: One says why we do this, one says where we want to end up, and one says how we mean to get there, so don't mix them up.
+  prompt: '"This page mixes mission, vision and strategy. Sort each sentence into the right one, and tell me which of the three is missing."'
+  contrast: "<b>Quick test:</b> a mission answers why, a vision answers where to, a strategy answers how and what we leave out."
+  related: [north-star-metric, product-roadmap, commanders-intent]
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    hide: [mission, vision, strategy]
+    els:
+      - {p: line, x: 12, y: 152, x2: 328, y2: 152, tone: line, sw: 3}
+      - {p: path, d: "M96 151 L186 46 L276 151 Z", fill: muted, tone: ink}
+      - {p: path, d: "M108 144 C146 146 150 126 176 124 C214 121 232 110 206 94 C186 82 178 74 184 56", tone: accent, sw: 3, dashed: true, head: true, dot: true}
+      - {p: line, x: 186, y: 46, x2: 186, y2: 14, tone: ink, sw: 2.5}
+      - {p: path, d: "M187 14 L214 22 L187 30 Z", fill: green, tone: green}
+      - {p: person, x: 52, y: 112}
+      - {p: text, x: 52, y: 74, label: "mission", tone: ink, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 52, y: 90, label: "why we set out", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 224, y: 24, label: "vision", tone: green, size: 13, weight: 800}
+      - {p: text, x: 224, y: 40, label: "where we'll end up", tone: muted, size: 10}
+      - {p: text, x: 250, y: 92, label: "strategy", tone: accent, size: 13, weight: 800}
+      - {p: text, x: 250, y: 108, label: "the way up", tone: muted, size: 10}
+
+- id: diffusion-of-innovations
+  term: diffusion of innovations (adoption curve)
+  def: A model of how a new idea spreads through a group, from a few eager people, to the majority, to the last holdouts.
+  scenario: Two people used the new build tool on day one. A handful copied them. Most of the company waited until a teammate vouched for it, and three still refuse.
+  long: People don't all take up something new at once; a few go first, most wait to see it work for others, and some come last.
+  prompt: '"Use diffusion of innovations to plan this rollout: who tries it first, what the majority needs to see, and what the last group will ask for."'
+  contrast: "<b>vs crossing the chasm:</b> this is the whole curve. The chasm is one hard gap on it, before the majority."
+  related: [crossing-the-chasm, buy-in, social-proof, change-management]
+  source: Everett Rogers, Diffusion of Innovations (1962)
+  art:
+    kind: scene
+    h: 182
+    L: 7
+    els:
+      - {p: path, d: "M12 128 L12.0 126.2 L17.8 125.6 L23.5 124.8 L29.2 123.8 L35.0 122.6 L40.8 121.2 L46.5 119.4 L52.2 117.3 L58.0 114.7 L58 128 Z", fill: accent, tone: accent, sw: 1.5, step: 1}
+      - {p: path, d: "M58 128 L58.0 114.7 L65.0 111.1 L72.0 106.8 L79.0 101.8 L86.0 96.2 L93.0 89.9 L100.0 83.1 L107.0 76.0 L114.0 68.6 L114 128 Z", fill: accent, tone: accent, sw: 1.5, step: 2}
+      - {p: path, d: "M114 128 L114.0 68.6 L121.0 61.2 L128.0 54.0 L135.0 47.4 L142.0 41.5 L149.0 36.7 L156.0 33.0 L163.0 30.8 L170.0 30.0 L170 128 Z", fill: accent, tone: accent, sw: 1.5, step: 3}
+      - {p: path, d: "M170 128 L170.0 30.0 L177.0 30.8 L184.0 33.0 L191.0 36.7 L198.0 41.5 L205.0 47.4 L212.0 54.0 L219.0 61.2 L226.0 68.6 L226 128 Z", fill: accent, tone: accent, sw: 1.5, step: 4}
+      - {p: path, d: "M226 128 L226.0 68.6 L238.8 81.9 L251.5 94.0 L264.2 104.2 L277.0 112.2 L289.8 118.0 L302.5 122.0 L315.2 124.6 L328.0 126.2 L328 128 Z", fill: accent, tone: accent, sw: 1.5, step: 5}
+      - {p: text, x: 34, y: 116, label: "2.5%", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 90, y: 116, label: "13.5%", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 144, y: 100, label: "34%", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 196, y: 100, label: "34%", tone: ink, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 246, y: 116, label: "16%", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 34, y: 146, label: "first", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 34, y: 158, label: "to try", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 86, y: 146, label: "early", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 86, y: 158, label: "adopters", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 142, y: 146, label: "early", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 142, y: 158, label: "majority", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 198, y: 146, label: "late", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 198, y: 158, label: "majority", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 272, y: 146, label: "last", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 272, y: 158, label: "to join", tone: ink, size: 10, anchor: middle}
+      - {p: arrow, x: 14, y: 171, x2: 324, y2: 171, tone: muted}
+
+- id: quick-win
+  term: quick win
+  def: A small, visible improvement delivered early, which earns trust for the bigger change behind it.
+  scenario: The rebuild will take nine months. In week two the team fixes the report page everyone complains about, and people start asking what's next.
+  long: Do something small that people will notice right away, so they believe in the long project.
+  prompt: '"Find three quick wins in this backlog: under two days each, visible to users, and a real step toward the new system."'
+  contrast: "<b>vs a hack:</b> a quick win is finished work that stays useful, not a shortcut you pay for later."
+  related: [buy-in, change-management, vertical-slice, pareto-principle]
+  source: John Kotter calls them short-term wins, Leading Change (1995)
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: line, x: 16, y: 124, x2: 324, y2: 124, tone: ink, sw: 3}
+      - {p: path, d: "M16 125 L16 131 M47 125 L47 131 M77 125 L77 131 M108 125 L108 131 M139 125 L139 131 M169 125 L169 131 M200 125 L200 131 M231 125 L231 131 M261 125 L261 131 M292 125 L292 131", tone: ink}
+      - {p: line, x: 31, y: 124, x2: 31, y2: 82, tone: accent, sw: 3}
+      - {p: path, d: "M32 82 L61 91 L32 100 Z", fill: accent, tone: accent, sw: 2.5}
+      - {p: text, x: 16, y: 54, label: "week 2", tone: accent, size: 12, weight: 800}
+      - {p: text, x: 16, y: 69, label: "slow report fixed", tone: accent, size: 10}
+      - {p: person, x: 144, y: 84}
+      - {p: person, x: 172, y: 84}
+      - {p: person, x: 200, y: 84}
+      - {p: text, x: 172, y: 68, label: "\"nice, what's next?\"", tone: ink, size: 10.5, anchor: middle}
+      - {p: line, x: 292, y: 124, x2: 292, y2: 48, tone: muted, sw: 3}
+      - {p: path, d: "M291 48 L236 62 L291 76 Z", fill: muted, tone: muted, sw: 2.5}
+      - {p: text, x: 324, y: 24, label: "month 9", tone: muted, size: 12, weight: 800, anchor: end}
+      - {p: text, x: 324, y: 39, label: "whole new system", tone: muted, size: 10, anchor: end}
+      - {p: path, d: "M31 146 L286 146", tone: accent, head: true, dot: true}
+      - {p: text, x: 165, y: 162, label: "trust carries the rest", tone: accent, size: 10, anchor: middle}
+
+- id: cross-functional-team
+  term: cross-functional team
+  def: One team that has all the different skills it needs to finish its work, instead of handing it from department to department.
+  scenario: Changing one button used to need a design ticket, a code ticket and a legal ticket in three queues. Now the four people it takes sit in the same standup.
+  long: Put one person from each area together, so they can finish it themselves without waiting for other departments.
+  prompt: '"List every skill this feature needs from idea to support, so we can staff a cross-functional team that never waits on another queue."'
+  contrast: "<b>vs t-shaped skills:</b> that is a mix of skills in one person. This is a mix of people in one team."
+  related: [silo, t-shaped-skills, swarming, inverse-conway-maneuver]
+  art:
+    kind: scene
+    h: 186
+    L: 4
+    els:
+      - {p: box, x: 20, y: 28, w: 66, h: 146, fill: none, stroke: line}
+      - {p: box, x: 98, y: 28, w: 66, h: 146, fill: none, stroke: line}
+      - {p: box, x: 176, y: 28, w: 66, h: 146, fill: none, stroke: line}
+      - {p: box, x: 254, y: 28, w: 66, h: 146, fill: none, stroke: line}
+      - {p: text, x: 53, y: 20, label: "design", tone: ink, anchor: middle}
+      - {p: text, x: 131, y: 20, label: "code", tone: ink, anchor: middle}
+      - {p: text, x: 209, y: 20, label: "data", tone: ink, anchor: middle}
+      - {p: text, x: 287, y: 20, label: "legal", tone: ink, anchor: middle}
+      - {p: box, x: 10, y: 76, w: 320, h: 50, fill: accent, stroke: accent}
+      - {p: path, d: "M41.0 67.0 C41.0 51.0 65.0 51.0 65.0 67.0 Z M46.5 44.0 C46.5 35.4 59.5 35.4 59.5 44.0 C59.5 52.6 46.5 52.6 46.5 44.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M41.0 116.0 C41.0 100.0 65.0 100.0 65.0 116.0 Z M46.5 93.0 C46.5 84.4 59.5 84.4 59.5 93.0 C59.5 101.6 46.5 101.6 46.5 93.0 Z", fill: accent, tone: accent, sw: 2}
+      - {p: path, d: "M41.0 165.0 C41.0 149.0 65.0 149.0 65.0 165.0 Z M46.5 142.0 C46.5 133.4 59.5 133.4 59.5 142.0 C59.5 150.6 46.5 150.6 46.5 142.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M119.0 67.0 C119.0 51.0 143.0 51.0 143.0 67.0 Z M124.5 44.0 C124.5 35.4 137.5 35.4 137.5 44.0 C137.5 52.6 124.5 52.6 124.5 44.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M119.0 116.0 C119.0 100.0 143.0 100.0 143.0 116.0 Z M124.5 93.0 C124.5 84.4 137.5 84.4 137.5 93.0 C137.5 101.6 124.5 101.6 124.5 93.0 Z", fill: accent, tone: accent, sw: 2}
+      - {p: path, d: "M119.0 165.0 C119.0 149.0 143.0 149.0 143.0 165.0 Z M124.5 142.0 C124.5 133.4 137.5 133.4 137.5 142.0 C137.5 150.6 124.5 150.6 124.5 142.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M197.0 67.0 C197.0 51.0 221.0 51.0 221.0 67.0 Z M202.5 44.0 C202.5 35.4 215.5 35.4 215.5 44.0 C215.5 52.6 202.5 52.6 202.5 44.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M197.0 116.0 C197.0 100.0 221.0 100.0 221.0 116.0 Z M202.5 93.0 C202.5 84.4 215.5 84.4 215.5 93.0 C215.5 101.6 202.5 101.6 202.5 93.0 Z", fill: accent, tone: accent, sw: 2}
+      - {p: path, d: "M197.0 165.0 C197.0 149.0 221.0 149.0 221.0 165.0 Z M202.5 142.0 C202.5 133.4 215.5 133.4 215.5 142.0 C215.5 150.6 202.5 150.6 202.5 142.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M275.0 67.0 C275.0 51.0 299.0 51.0 299.0 67.0 Z M280.5 44.0 C280.5 35.4 293.5 35.4 293.5 44.0 C293.5 52.6 280.5 52.6 280.5 44.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: path, d: "M275.0 116.0 C275.0 100.0 299.0 100.0 299.0 116.0 Z M280.5 93.0 C280.5 84.4 293.5 84.4 293.5 93.0 C293.5 101.6 280.5 101.6 280.5 93.0 Z", fill: accent, tone: accent, sw: 2}
+      - {p: path, d: "M275.0 165.0 C275.0 149.0 299.0 149.0 299.0 165.0 Z M280.5 142.0 C280.5 133.4 293.5 133.4 293.5 142.0 C293.5 150.6 280.5 150.6 280.5 142.0 Z", fill: white, tone: muted, sw: 2}
+      - {p: text, x: 92, y: 106, label: "+", tone: accent, size: 18, anchor: middle}
+      - {p: text, x: 170, y: 106, label: "+", tone: accent, size: 18, anchor: middle}
+      - {p: text, x: 248, y: 106, label: "+", tone: accent, size: 18, anchor: middle}
+
+- id: inverse-conway-maneuver
+  term: inverse Conway maneuver
+  def: Shaping your teams on purpose to match the system design you want, because software tends to copy the structure of the teams that build it.
+  scenario: They want search, cart and payments to be separate services. So before anyone splits the code, they split the one big team into three.
+  long: Our software will end up looking like our teams, so set up the teams first in the shape we want the software to have.
+  prompt: '"Here is the architecture we want. Suggest an inverse Conway maneuver: which teams we need, what each one owns, and who should rarely need to talk."'
+  contrast: "<b>vs Conway's law:</b> the law says that systems copy teams. The maneuver uses it, by changing the teams first."
+  related: [conways-law, service-boundary, cross-functional-team]
+  source: Built on Conway's law (Melvin Conway, 1968)
+  art:
+    kind: scene
+    h: 184
+    L: 6
+    els:
+      - {p: text, x: 170, y: 18, label: "1. the design we want", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 16, y: 28, w: 92, h: 32, fill: accent, stroke: accent, label: "search"}
+      - {p: box, x: 124, y: 28, w: 92, h: 32, fill: accent, stroke: accent, label: "cart"}
+      - {p: box, x: 232, y: 28, w: 92, h: 32, fill: accent, stroke: accent, label: "payments"}
+      - {p: arrow, x: 62, y: 66, x2: 62, y2: 92, tone: accent, step: 2}
+      - {p: arrow, x: 170, y: 66, x2: 170, y2: 92, tone: accent, step: 2}
+      - {p: arrow, x: 278, y: 66, x2: 278, y2: 92, tone: accent, step: 2}
+      - p: group
+        step: 2
+        els:
+          - {p: path, d: "M22.0 137.0 C22.0 121.0 46.0 121.0 46.0 137.0 Z M27.5 114.0 C27.5 105.4 40.5 105.4 40.5 114.0 C40.5 122.6 27.5 122.6 27.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M50.0 137.0 C50.0 121.0 74.0 121.0 74.0 137.0 Z M55.5 114.0 C55.5 105.4 68.5 105.4 68.5 114.0 C68.5 122.6 55.5 122.6 55.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M78.0 137.0 C78.0 121.0 102.0 121.0 102.0 137.0 Z M83.5 114.0 C83.5 105.4 96.5 105.4 96.5 114.0 C96.5 122.6 83.5 122.6 83.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M130.0 137.0 C130.0 121.0 154.0 121.0 154.0 137.0 Z M135.5 114.0 C135.5 105.4 148.5 105.4 148.5 114.0 C148.5 122.6 135.5 122.6 135.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M158.0 137.0 C158.0 121.0 182.0 121.0 182.0 137.0 Z M163.5 114.0 C163.5 105.4 176.5 105.4 176.5 114.0 C176.5 122.6 163.5 122.6 163.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M186.0 137.0 C186.0 121.0 210.0 121.0 210.0 137.0 Z M191.5 114.0 C191.5 105.4 204.5 105.4 204.5 114.0 C204.5 122.6 191.5 122.6 191.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M238.0 137.0 C238.0 121.0 262.0 121.0 262.0 137.0 Z M243.5 114.0 C243.5 105.4 256.5 105.4 256.5 114.0 C256.5 122.6 243.5 122.6 243.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M266.0 137.0 C266.0 121.0 290.0 121.0 290.0 137.0 Z M271.5 114.0 C271.5 105.4 284.5 105.4 284.5 114.0 C284.5 122.6 271.5 122.6 271.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: path, d: "M294.0 137.0 C294.0 121.0 318.0 121.0 318.0 137.0 Z M299.5 114.0 C299.5 105.4 312.5 105.4 312.5 114.0 C312.5 122.6 299.5 122.6 299.5 114.0 Z", fill: white, tone: ink, sw: 2}
+          - {p: box, x: 16, y: 98, w: 92, h: 50, fill: none, dashed: true}
+          - {p: box, x: 124, y: 98, w: 92, h: 50, fill: none, dashed: true}
+          - {p: box, x: 232, y: 98, w: 92, h: 50, fill: none, dashed: true}
+      - {p: text, x: 170, y: 170, label: "2. teams drawn to match it", tone: ink, size: 11, weight: 700, anchor: middle}

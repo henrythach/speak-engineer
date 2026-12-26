@@ -777,3 +777,45 @@ words:
       - {from: b, to: c, dots: 1}
     notes:
       - {x: 170, y: 122, text: agree on the contract before the code, anchor: middle, size: 11, weight: 600}
+
+- id: graphql
+  term: GraphQL
+  def: A query language for APIs where the client lists exactly the fields it wants, across related things, and gets back just those in the same shape.
+  scenario: A profile screen needs a name and the totals of recent orders. One request asks for those two things, and the reply has nothing else in it.
+  long: Let the app write down which fields it wants from which connected objects, and have the server answer with exactly that, instead of having a fixed response for each URL.
+  prompt: '"Write a GraphQL query for this screen: user name, plus id and total of the last five orders, nothing more."'
+  contrast: "<b>vs REST:</b> in REST the server decides what each URL returns. In GraphQL the client picks the fields, usually at a single URL."
+  related: [rest, over-fetching, n-plus-one-query, schema-first]
+  source: graphql.org. First released publicly in 2015
+  alt: The request names two fields, the server has many more, and the reply has only those two in the same shape
+  art:
+    kind: scene
+    h: 200
+    L: 3
+    els:
+      - {p: text, x: 58, y: 22, label: you ask, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 22, label: server has, size: 11.5, anchor: middle}
+      - {p: text, x: 282, y: 22, label: you get, tone: ink, size: 11.5, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 96, h: 128, fill: white, stroke: accent}
+      - {p: text, x: 20, y: 54, label: "user {", tone: ink, size: 11.5}
+      - {p: text, x: 32, y: 74, label: name, tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 32, y: 94, label: "orders {", tone: ink, size: 11.5}
+      - {p: text, x: 44, y: 114, label: total, tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 32, y: 134, label: "}", tone: ink, size: 11.5}
+      - {p: text, x: 20, y: 150, label: "}", tone: ink, size: 11.5}
+      - {p: arrow, x: 110, y: 96, x2: 130, y2: 96, tone: accent}
+      - {p: box, x: 136, y: 32, w: 68, h: 128, fill: none, stroke: line}
+      - {p: text, x: 170, y: 53, label: id, size: 11, anchor: middle}
+      - {p: box, x: 142, y: 59, w: 56, h: 20, fill: accent, stroke: accent, label: name}
+      - {p: text, x: 170, y: 94, label: email, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 113, label: phone, size: 11, anchor: middle}
+      - {p: box, x: 142, y: 119, w: 56, h: 20, fill: accent, stroke: accent, label: total}
+      - {p: text, x: 170, y: 153, label: status, size: 11, anchor: middle}
+      - {p: arrow, x: 208, y: 96, x2: 228, y2: 96, tone: accent}
+      - {p: box, x: 234, y: 32, w: 96, h: 128, fill: white, stroke: accent}
+      - {p: text, x: 244, y: 54, label: "user", tone: ink, size: 11.5}
+      - {p: text, x: 256, y: 74, label: "name: Ana", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 256, y: 94, label: "orders", tone: ink, size: 11.5}
+      - {p: text, x: 268, y: 114, label: "total: 12", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 268, y: 134, label: "total: 25", tone: accent, size: 11.5, weight: 700}
+      - {p: text, x: 170, y: 184, label: "only the fields you name, in the same shape", tone: ink, size: 11, anchor: middle}

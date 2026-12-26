@@ -1,0 +1,866 @@
+category: "Interface controls"
+words:
+
+- id: drawer
+  term: drawer (side sheet)
+  def: A panel that slides in from the side of the screen to show details, settings or navigation, without leaving the page you are on.
+  scenario: You click an order in the admin table. Its details slide in from the right edge, and the list is still there beside them, so you can check one order after another.
+  long: Don't send people to a new page for the details. Let a panel come in from the edge, on top of the page, and slide away again when they are done.
+  prompt: '"Open the order details in a drawer from the right, keep the table visible, and close it with Escape."'
+  contrast: "<b>vs modal dialog:</b> a drawer is attached to an edge and often leaves the page usable. A modal sits in the middle and blocks the page until you answer. A drawer can be modal too, so say which you want."
+  related: [bottom-sheet, modal-dialog, list-detail-layout]
+  art:
+    kind: scene
+    h: 200
+    L: 5
+    els:
+      - {p: window, x: 20, y: 10, w: 300, h: 158, label: Orders}
+      - {p: row, x: 28, y: 34, w: 150, h: 28}
+      - {p: row, x: 28, y: 66, w: 150, h: 28, fill: accent}
+      - {p: row, x: 28, y: 98, w: 150, h: 28}
+      - {p: row, x: 28, y: 130, w: 150, h: 28}
+      - {p: path, d: "M186 27 L319 27 L319 160 Q319 167 312 167 L186 167 Z", fill: accent, tone: accent}
+      - {p: text, x: 198, y: 47, label: "Order 1042", tone: ink, size: 12, weight: 700}
+      - {p: path, d: "M301 38 L309 46 M309 38 L301 46", tone: ink, sw: 1.8}
+      - {p: field, x: 198, y: 60, w: 110, h: 24, label: "Status: paid", size: 10}
+      - {p: field, x: 198, y: 92, w: 110, h: 24, label: "Total: $48", size: 10}
+      - {p: button, x: 198, y: 130, w: 110, h: 26, label: Refund}
+      - {p: cursor, x: 158, y: 80}
+      - {p: arrow, x: 319, y: 184, x2: 270, y2: 184, tone: accent, dot: true}
+      - {p: text, x: 262, y: 188, label: slides in from the edge, tone: accent, size: 10, anchor: end}
+      - {p: text, x: 24, y: 188, label: list stays in view, size: 10}
+  alt: An orders table with one row selected. A panel with the details of that order is attached to the right edge of the window, over part of the page.
+
+- id: toast
+  term: toast (snackbar)
+  def: A short message that appears at the edge of the screen after an action and goes away by itself, without interrupting what you were doing.
+  scenario: You archive a message. A small strip at the bottom says "Message archived", with an Undo link, and a few seconds later it is gone. You never had to click OK.
+  long: Tell the user it worked with a small message in the corner that leaves on its own, so they don't have to stop and close anything.
+  prompt: '"Show a toast with Undo after archiving, for about 6 seconds, and announce it to screen readers."'
+  contrast: "<b>vs modal dialog:</b> a toast never blocks you, and you can miss it. Put errors that need an answer somewhere that stays. Some design systems separate the two names, but most people use them for the same thing."
+  related: [undo-window, live-region, immediate-feedback]
+  art:
+    kind: scene
+    h: 200
+    L: 6
+    els:
+      - {p: window, x: 40, y: 10, w: 260, h: 160, label: Inbox}
+      - {p: row, x: 50, y: 34, w: 240, h: 26}
+      - {p: box, x: 50, y: 64, w: 240, h: 26, fill: none, stroke: line, dashed: true, label: archived, size: 10, text_tone: muted}
+      - {p: row, x: 50, y: 94, w: 240, h: 26}
+      - {p: toast, x: 62, y: 126, w: 216, h: 34, label: Message archived, action: Undo}
+      - {p: box, x: 58, y: 122, w: 224, h: 42, fill: none, stroke: accent}
+      - p: group
+        anim: {preset: spin, L: 6}
+        els:
+          - {p: ring, x: 98, y: 185, r: 7, tone: accent}
+          - {p: line, x: 98, y: 185, x2: 98, y2: 181, tone: accent}
+      - {p: text, x: 112, y: 189, label: "leaves by itself after 6 s", tone: accent, size: 11}
+  alt: An inbox where one message was just archived. A small strip at the bottom says "Message archived" with an Undo link, and leaves by itself after 6 seconds.
+
+- id: popover
+  term: popover
+  def: A small panel that opens next to the control you clicked and points to it, and can hold things to click or fill in.
+  scenario: Clicking "Share" in the toolbar opens a little panel right under the button, with a list of people and a "Copy link" button. Click anywhere else and it closes.
+  long: When they click the button, open a small box attached to it with a few options inside, not a full window in the middle of the screen.
+  prompt: '"Put the sharing options in a popover under the Share button, and close it on Escape or a click outside."'
+  contrast: "<b>vs tooltip:</b> a tooltip is only a hint and shows on hover or focus. A popover opens on a click, stays open, and can hold buttons and fields."
+  related: [tooltip, modal-dialog, context-menu]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    els:
+      - {p: window, x: 20, y: 10, w: 300, h: 176, label: Report}
+      - {p: bars, x: 34, y: 78, w: 120, h: 90, n: 6}
+      - {p: button, x: 214, y: 34, w: 62, h: 24, label: Share}
+      - {p: box, x: 144, y: 34, w: 62, h: 24, label: Export, stroke: line}
+      - {p: path, d: "M172 72 L237 72 L245 62 L253 72 L302 72 Q310 72 310 80 L310 170 Q310 178 302 178 L172 178 Q164 178 164 170 L164 80 Q164 72 172 72 Z", fill: accent, tone: accent}
+      - {p: row, x: 172, y: 80, w: 130, h: 26}
+      - {p: row, x: 172, y: 110, w: 130, h: 26}
+      - {p: button, x: 172, y: 144, w: 130, h: 26, label: Copy link}
+      - {p: cursor, x: 268, y: 48}
+      - {p: text, x: 34, y: 62, label: click outside to close, size: 9}
+  alt: A Share button in a toolbar. A small panel with two people and a Copy link button is attached to the button by a pointed corner.
+
+- id: bottom-sheet
+  term: bottom sheet
+  def: A panel that comes up from the bottom of a phone screen and holds details or choices, often with a handle you drag to make it taller or put it away.
+  scenario: You tap a pin on the map. A card with the address, travel time and a "Start" button comes up from below, and the map stays visible above it. Swipe it down and it's gone.
+  long: On a phone, show the options in a panel that rises from the lower edge, near the thumb, which people can drag up for more or push down to close.
+  prompt: '"On phones, turn the filter drawer into a bottom sheet with a drag handle that opens to half height."'
+  related: [drawer, swipe-to-dismiss, modal-dialog]
+  art:
+    kind: scene
+    h: 212
+    L: 6
+    els:
+      - {p: phone, x: 105, y: 8, w: 130, h: 196}
+      - {p: path, d: "M108 60 L232 44 M140 24 L150 118 M200 24 L196 118", tone: line, sw: 5}
+      - {p: path, d: "M145 74 L147 56 L198 49 L198 38", tone: accent, sw: 3.5}
+      - {p: dot, x: 145, y: 74, r: 5, tone: ink}
+      - {p: dot, x: 198, y: 38, r: 6, tone: accent}
+      - p: group
+        clip: [106.5, 9.5, 127, 193]
+        rx: 14
+        els:
+          - p: group
+            anim: {preset: keys, L: 6, frames: [[0, 0, 0], [20, 0, 0], [42, 0, -28], [68, 0, -28], [90, 0, 0], [100, 0, 0]]}
+            els:
+              - {p: path, d: "M107 132 Q107 120 119 120 L221 120 Q233 120 233 132 L233 260 L107 260 Z", fill: accent, tone: accent}
+              - {p: line, x: 157, y: 129, x2: 183, y2: 129, tone: accent, sw: 4}
+              - {p: text, x: 118, y: 150, label: "Office, 12 min", tone: ink, size: 12, weight: 700}
+              - {p: button, x: 118, y: 160, w: 104, h: 26, label: Start}
+              - {p: bars, x: 118, y: 196, w: 104, h: 32, n: 2, fill: white}
+              - {p: finger, x: 170, y: 129}
+      - {p: text, x: 95, y: 52, label: map stays, size: 10, anchor: end}
+      - {p: text, x: 95, y: 65, label: in view, size: 10, anchor: end}
+      - {p: arrow, x: 258, y: 134, x2: 258, y2: 96, tone: accent}
+      - {p: arrow, x: 258, y: 134, x2: 258, y2: 146, tone: accent}
+      - {p: text, x: 268, y: 118, label: drag to, tone: accent, size: 10}
+      - {p: text, x: 268, y: 131, label: resize, tone: accent, size: 10}
+  alt: A phone with a map. A panel with the travel time and a Start button comes up from the lower edge, and a finger drags its handle up and down.
+
+- id: accordion
+  term: accordion
+  def: A stack of headings where clicking one opens the content under it and pushes the others down, so a long page starts short.
+  scenario: The help page lists eight questions, one line each. You click the third, its answer unfolds right below it, and the other questions move down.
+  long: Show only the section titles, one under another, and let people unfold the ones they want to read, right there in the list.
+  prompt: '"Turn the FAQ into an accordion, let several sections stay open, and make each header a real button."'
+  contrast: "<b>vs tabs:</b> tabs sit side by side and show one panel in the same spot. An accordion stacks its headings and opens content in between."
+  related: [progressive-disclosure, information-density, scroll-anchoring]
+  art:
+    kind: scene
+    h: 206
+    L: 4
+    els:
+      - {p: box, x: 24, y: 12, w: 220, h: 30, stroke: line}
+      - {p: text, x: 50, y: 31, label: Install, tone: ink, size: 12}
+      - {p: path, d: "M35 22 L40 27 L35 32", tone: muted}
+      - {p: box, x: 24, y: 48, w: 220, h: 80, fill: accent, stroke: accent}
+      - {p: text, x: 50, y: 67, label: Set up, tone: accent, size: 12, weight: 700}
+      - {p: path, d: "M33 61 L38 66 L43 61", tone: accent}
+      - {p: bars, x: 50, y: 80, w: 176, h: 42, n: 3, fill: white}
+      - {p: cursor, x: 100, y: 60}
+      - {p: box, x: 24, y: 134, w: 220, h: 30, stroke: line}
+      - {p: text, x: 50, y: 153, label: Deploy, tone: ink, size: 12}
+      - {p: path, d: "M35 144 L40 149 L35 154", tone: muted}
+      - {p: box, x: 24, y: 170, w: 220, h: 30, stroke: line}
+      - {p: text, x: 50, y: 189, label: Get help, tone: ink, size: 12}
+      - {p: path, d: "M35 180 L40 185 L35 190", tone: muted}
+      - {p: text, x: 256, y: 31, label: closed, size: 10}
+      - {p: text, x: 256, y: 67, label: "click: opens", tone: accent, size: 10}
+      - {p: arrow, x: 268, y: 80, x2: 268, y2: 136, tone: accent, dot: true}
+      - {p: text, x: 256, y: 153, label: pushed, size: 10}
+      - {p: text, x: 256, y: 166, label: down, size: 10}
+  alt: Four stacked headings. The second one is open and shows its text, and the headings below it are pushed down.
+
+- id: carousel
+  term: carousel
+  def: A row of pictures or cards that shows one or a few at a time, which you move sideways with arrows, dots or a swipe.
+  scenario: The product page shows one screenshot with an arrow on each side and four small dots under it. Click the arrow and the next screenshot slides in.
+  long: Put the cards in one row that is wider than the screen, show one at a time, and let people step sideways through the rest.
+  prompt: '"Make the screenshots a carousel with arrows and swipe, let the next one peek in, and don''t auto-play it."'
+  contrast: "<b>vs marquee:</b> a marquee keeps moving by itself. A carousel moves one step at a time, best when the user asks for it."
+  related: [scroll-snapping, marquee, hero-section, discoverability]
+  art:
+    kind: scene
+    h: 190
+    L: 8
+    els:
+      - {p: window, x: 20, y: 10, w: 300, h: 170}
+      - p: group
+        clip: [21, 28, 298, 116]
+        els:
+          - p: group
+            anim: {preset: keys, L: 8, frames: [[0, 0, 0], [32, 0, 0], [44, -182, 0], [82, -182, 0], [94, 0, 0], [100, 0, 0]]}
+            els:
+              - {p: box, x: -97, y: 38, w: 170, h: 100, fill: accent, stroke: accent}
+              - {p: box, x: 85, y: 38, w: 170, h: 100, fill: accent, stroke: accent}
+              - {p: path, d: "M124 108 L152 72 L170 94 L184 78 L212 108 Z", fill: white, tone: accent}
+              - {p: dot, x: 200, y: 62, r: 8, tone: accent}
+              - {p: text, x: 170, y: 128, label: Login page, tone: ink, anchor: middle}
+              - {p: box, x: 267, y: 38, w: 170, h: 100, fill: accent, stroke: accent}
+              - {p: path, d: "M328 108 L328 88 M344 108 L344 66 M360 108 L360 78 M376 108 L376 58", tone: accent, sw: 10}
+              - {p: text, x: 352, y: 128, label: Reports, tone: ink, anchor: middle}
+              - {p: box, x: 449, y: 38, w: 170, h: 100, fill: accent, stroke: accent}
+      - {p: dot, x: 42, y: 88, r: 13, tone: ink}
+      - {p: path, d: "M45 82 L39 88 L45 94", tone: white, sw: 2.4}
+      - {p: dot, x: 298, y: 88, r: 13, tone: ink}
+      - {p: path, d: "M295 82 L301 88 L295 94", tone: white, sw: 2.4}
+      - {p: dot, x: 146, y: 160, r: 4, tone: line}
+      - {p: dot, x: 162, y: 160, r: 4, tone: line}
+      - {p: dot, x: 178, y: 160, r: 4, tone: line}
+      - {p: dot, x: 194, y: 160, r: 4, tone: line}
+      - {p: dot, x: 162, y: 160, r: 5, tone: accent, anim: {preset: keys, L: 8, frames: [[0, 0, 0], [32, 0, 0], [44, 16, 0], [82, 16, 0], [94, 0, 0], [100, 0, 0]]}}
+  alt: A row of pictures inside a window. One is in the middle, its neighbors peek in at the sides, and arrows and four dots move between them.
+
+- id: command-palette
+  term: command palette
+  def: A search box, opened with a keyboard shortcut from anywhere in an app, where you type a few letters of what you want to do and run it.
+  scenario: You press Ctrl+K, type "dep", and "Deploy to staging" is the first result. You press Enter and it runs, without opening a single menu.
+  long: Give people one box they can call up with a shortcut from any screen, type the action they want, and press Enter to do it, so nobody has to hunt through menus.
+  prompt: '"Add a command palette on Ctrl+K that fuzzy-matches every action and shows its shortcut next to it."'
+  contrast: "<b>vs search:</b> search finds content. A command palette mostly runs actions, though many do both."
+  related: [fuzzy-search, keyboard-navigation, discoverability, recognition-over-recall]
+  art:
+    kind: scene
+    h: 202
+    L: 4
+    els:
+      - {p: box, x: 12, y: 34, w: 40, h: 28, label: Ctrl, stroke: accent, fill: accent, size: 12}
+      - {p: text, x: 57, y: 53, label: "+", tone: ink, size: 13}
+      - {p: box, x: 69, y: 34, w: 28, h: 28, label: K, stroke: accent, fill: accent, size: 12}
+      - {p: text, x: 12, y: 24, label: from any screen, tone: accent, size: 10}
+      - {p: path, d: "M55 72 Q58 98 100 98", tone: accent, head: true, dot: true}
+      - {p: text, x: 12, y: 130, label: type a few, size: 10}
+      - {p: text, x: 12, y: 143, label: letters, size: 10}
+      - {p: text, x: 12, y: 166, label: Enter runs it, tone: accent, size: 10}
+      - {p: window, x: 108, y: 10, w: 222, h: 182}
+      - {p: bars, x: 118, y: 34, w: 202, h: 156, n: 12}
+      - {p: box, x: 126, y: 48, w: 186, h: 120, stroke: accent}
+      - {p: ring, x: 142, y: 65, r: 5, tone: muted}
+      - {p: line, x: 146, y: 69, x2: 150, y2: 73, tone: muted}
+      - {p: text, x: 158, y: 70, label: "dep|", tone: ink, size: 14}
+      - {p: line, x: 127, y: 82, x2: 311, y2: 82, tone: line, sw: 1.5}
+      - {p: box, x: 131, y: 87, w: 176, h: 26, fill: accent, stroke: none}
+      - {p: text, x: 138, y: 104, label: Deploy to staging, tone: ink, size: 11, weight: 700}
+      - {p: text, x: 300, y: 104, label: Enter, tone: accent, size: 10, anchor: end}
+      - {p: text, x: 138, y: 131, label: Deploy to production, tone: ink, size: 11, weight: 500}
+      - {p: text, x: 138, y: 156, label: View deploy history, tone: ink, size: 11, weight: 500}
+  alt: The keys Ctrl and K open a search box on top of the app. The letters "dep" are typed and three matching actions are listed, with Deploy to staging selected.
+
+- id: segmented-control
+  term: segmented control
+  def: A row of joined buttons where exactly one is selected, used to switch between a few views or values.
+  scenario: Above the calendar sits one pill split into Day, Week and Month. "Week" is filled in. Tap "Month", and the fill moves there while the calendar changes.
+  long: Give me one bar cut into two to five choices, where picking one unpicks the other, so people can flip between views.
+  prompt: '"Replace the view dropdown with a segmented control: Day, Week, Month, and keep the choice in the URL."'
+  contrast: "<b>vs tabs:</b> tabs move between different content. A segmented control usually shows the same content another way, or sets a value."
+  related: [toggle-vs-checkbox, chip-vs-badge, hicks-law]
+  art:
+    kind: scene
+    h: 190
+    L: 4
+    els:
+      - {p: chip, x: 50, y: 18, w: 240, h: 38, stroke: accent, fill: white}
+      - {p: line, x: 130, y: 19, x2: 130, y2: 55, tone: accent, sw: 1.5}
+      - {p: line, x: 210, y: 19, x2: 210, y2: 55, tone: accent, sw: 1.5}
+      - {p: path, d: "M130 18 L210 18 L210 56 L130 56 Z", tone: accent, fill: accent}
+      - {p: check, x: 148, y: 37, r: 7, tone: accent}
+      - {p: text, x: 90, y: 42, label: Day, tone: ink, size: 13, anchor: middle}
+      - {p: text, x: 160, y: 42, label: Week, tone: accent, size: 13, weight: 700}
+      - {p: text, x: 250, y: 42, label: Month, tone: ink, size: 13, anchor: middle}
+      - {p: arrow, x: 170, y: 62, x2: 170, y2: 84, tone: accent}
+      - {p: box, x: 50, y: 90, w: 240, h: 66, stroke: line}
+      - {p: path, d: "M84 90 L84 156 M118 90 L118 156 M152 90 L152 156 M188 90 L188 156 M222 90 L222 156 M256 90 L256 156", tone: line, sw: 1.5}
+      - {p: text, x: 67, y: 105, label: Mo, size: 9, anchor: middle}
+      - {p: text, x: 101, y: 105, label: Tu, size: 9, anchor: middle}
+      - {p: text, x: 135, y: 105, label: We, size: 9, anchor: middle}
+      - {p: text, x: 170, y: 105, label: Th, size: 9, anchor: middle}
+      - {p: text, x: 205, y: 105, label: Fr, size: 9, anchor: middle}
+      - {p: text, x: 239, y: 105, label: Sa, size: 9, anchor: middle}
+      - {p: text, x: 273, y: 105, label: Su, size: 9, anchor: middle}
+      - {p: line, x: 60, y: 122, x2: 74, y2: 122, tone: accent, sw: 8}
+      - {p: line, x: 128, y: 134, x2: 142, y2: 134, tone: accent, sw: 8}
+      - {p: line, x: 163, y: 120, x2: 177, y2: 120, tone: accent, sw: 8}
+      - {p: line, x: 232, y: 142, x2: 246, y2: 142, tone: accent, sw: 8}
+      - {p: text, x: 170, y: 177, label: always exactly one picked, tone: accent, size: 11, anchor: middle}
+  alt: One pill split into Day, Week and Month. Week is filled in, and the calendar under it shows seven days.
+
+- id: combobox
+  term: combobox
+  def: A field with a list attached, where you can pick an option or, in most of them, type to narrow the list down.
+  scenario: In the "Assignee" field you type "an" and the list shrinks from two hundred people to Ana, Andre and Joanna. You can also press the arrow and scroll.
+  long: Make it a text box and a dropdown in one, so people can type a few letters to find the option or open the list and choose.
+  prompt: '"Use a combobox for the assignee, since a plain select with 200 names is too long. Filter as I type."'
+  contrast: "<b>vs autocomplete:</b> a combobox is the control, and autocomplete is what it does when it suggests matches as you type."
+  source: "W3C, ARIA Authoring Practices Guide, combobox pattern"
+  related: [incremental-search, faceted-search, keyboard-navigation, aria-roles-and-states]
+  art:
+    kind: scene
+    h: 208
+    L: 4
+    els:
+      - {p: text, x: 60, y: 48, label: Assignee, tone: ink, size: 12}
+      - {p: box, x: 60, y: 56, w: 220, h: 34, stroke: accent}
+      - {p: text, x: 72, y: 78, label: "an|", tone: ink, size: 14}
+      - {p: line, x: 246, y: 57, x2: 246, y2: 89, tone: accent, sw: 1.5}
+      - {p: path, d: "M257 70 L263 76 L269 70", tone: accent, sw: 2.4}
+      - {p: box, x: 60, y: 96, w: 220, h: 100, stroke: accent}
+      - {p: box, x: 65, y: 101, w: 210, h: 28, fill: accent, stroke: none}
+      - {p: dot, x: 81, y: 115, r: 8, tone: line}
+      - {p: dot, x: 81, y: 146, r: 8, tone: line}
+      - {p: dot, x: 81, y: 177, r: 8, tone: line}
+      - {p: text, x: 98, y: 119, label: Ana Silva, tone: ink, size: 12}
+      - {p: text, x: 98, y: 150, label: Andre Kim, tone: ink, size: 12}
+      - {p: text, x: 98, y: 181, label: Joanna Lee, tone: ink, size: 12}
+      - {p: text, x: 98, y: 20, label: type to filter, tone: accent, size: 11, anchor: middle}
+      - {p: path, d: "M52 16 Q24 18 24 40 Q24 73 52 73", tone: accent, head: true, dot: true}
+      - {p: text, x: 278, y: 20, label: or open the list, tone: accent, size: 11, anchor: middle}
+      - {p: arrow, x: 263, y: 27, x2: 263, y2: 51, tone: accent}
+  alt: A field with the letters "an" typed in and a down arrow at the right. The list attached below shows only Ana, Andre and Joanna.
+
+- id: chip-vs-badge
+  term: chip vs badge
+  def: A chip is a small pill you can act on, such as a filter you remove. A badge is a small mark you only read, such as an unread count or a status.
+  scenario: On the issue list, "Bug ×" above the results can be clicked away to see all issues. The "3" on the bell just says that three notifications are waiting.
+  long: Tell me whether the little rounded thing is something to press, like a removable filter, or just a small number or label stuck on something else.
+  prompt: '"Show the active filters as chips with an × to remove them, and put a badge with the open count on the tab."'
+  contrast: "Design systems also say tag or pill, and don't all draw the line in the same place."
+  related: [signifier, affordance, faceted-search, semantic-color]
+  art:
+    kind: scene
+    h: 190
+    L: 4
+    hide: [chip, badge]
+    els:
+      - {p: line, x: 170, y: 14, x2: 170, y2: 176, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 26, label: chip, tone: accent, size: 14, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 26, label: badge, tone: accent, size: 14, anchor: middle, weight: 700}
+      - {p: chip, x: 14, y: 46, w: 64, h: 28, fill: accent, stroke: accent}
+      - {p: text, x: 27, y: 64, label: Bug, tone: ink, size: 12}
+      - {p: path, d: "M59 56 L67 64 M67 56 L59 64", tone: ink}
+      - {p: chip, x: 84, y: 46, w: 74, h: 28, fill: accent, stroke: accent}
+      - {p: text, x: 97, y: 64, label: Open, tone: ink, size: 12}
+      - {p: path, d: "M139 56 L147 64 M147 56 L139 64", tone: ink}
+      - {p: cursor, x: 64, y: 62}
+      - {p: row, x: 14, y: 88, w: 144, h: 26}
+      - {p: row, x: 14, y: 118, w: 144, h: 26}
+      - {p: text, x: 85, y: 168, label: click to remove the filter, size: 10.5, tone: ink, anchor: middle}
+      - {p: path, d: "M232 96 L278 96 Q272 90 272 82 L272 72 Q272 55 255 55 Q238 55 238 72 L238 82 Q238 90 232 96 Z", tone: ink, fill: white}
+      - {p: path, d: "M249 102 Q255 109 261 102", tone: ink, sw: 2.4}
+      - {p: dot, x: 275, y: 58, r: 12, tone: accent}
+      - {p: text, x: 275, y: 62.5, label: "3", tone: white, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 212, y: 136, label: Inbox, tone: ink, size: 13}
+      - {p: box, x: 254, y: 122, w: 40, h: 20, fill: accent, stroke: none, label: New, size: 10.5}
+      - {p: text, x: 255, y: 168, label: nothing to click, size: 10.5, tone: ink, anchor: middle}
+  alt: On the left, two pills, Bug and Open, each with an x and a pointer about to remove one. On the right, a bell with the number 3 and an Inbox label marked New, which are only read.
+
+- id: toggle-vs-checkbox
+  term: toggle vs checkbox
+  def: A toggle switches one thing on or off right away, like a light switch. A checkbox marks a choice that usually counts only when you submit the form.
+  scenario: In settings you flip "Wi-Fi" and it is on that second. In the export form you tick three columns, change your mind about one, and nothing happens until you press "Export".
+  long: If it works the moment you touch it, use the sliding switch. If people pick a few things and then press a button, use the little squares you tick.
+  prompt: '"These settings save instantly, so use toggles. In the export form with a Submit button, use checkboxes."'
+  source: "Alita Kendrick, Toggle-Switch Guidelines, Nielsen Norman Group, 2018"
+  related: [segmented-control, immediate-feedback, jakobs-law, affordance]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    hide: [toggle, checkbox]
+    els:
+      - {p: line, x: 170, y: 14, x2: 170, y2: 182, tone: line, sw: 1.5}
+      - {p: text, x: 85, y: 26, label: toggle, tone: accent, size: 14, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 26, label: checkbox, tone: accent, size: 14, anchor: middle, weight: 700}
+      - {p: box, x: 14, y: 42, w: 142, h: 36, stroke: line}
+      - {p: text, x: 26, y: 65, label: Wi-Fi, tone: ink, size: 13}
+      - {p: toggle, x: 108, y: 50}
+      - {p: arrow, x: 85, y: 84, x2: 85, y2: 104, tone: accent, dot: true}
+      - {p: path, d: "M61 126 Q85 104 109 126 M70 135 Q85 121 100 135 M78 143 Q85 137 92 143", tone: accent, sw: 3.5}
+      - {p: dot, x: 85, y: 150, r: 3, tone: accent}
+      - {p: text, x: 85, y: 178, label: works right away, size: 10.5, tone: ink, anchor: middle}
+      - {p: box, x: 184, y: 42, w: 142, h: 114, stroke: line}
+      - {p: path, d: "M196 52 L210 52 L210 66 L196 66 Z M196 74 L210 74 L210 88 L196 88 Z", tone: accent, fill: accent}
+      - {p: path, d: "M196 96 L210 96 L210 110 L196 110 Z", tone: muted, fill: white}
+      - {p: path, d: "M199 59 L202 63 L208 55 M199 81 L202 85 L208 77", tone: accent, sw: 2.4}
+      - {p: text, x: 218, y: 63.5, label: Name, tone: ink, size: 12}
+      - {p: text, x: 218, y: 85.5, label: Email, tone: ink, size: 12}
+      - {p: text, x: 218, y: 107.5, label: Phone, tone: ink, size: 12}
+      - {p: button, x: 196, y: 120, w: 118, h: 28, label: Export}
+      - {p: text, x: 255, y: 178, label: waits for the button, size: 10.5, tone: ink, anchor: middle}
+  alt: On the left, a Wi-Fi switch that turns the signal on right away. On the right, three little squares, two of them ticked, above an Export button that has to be pressed.
+
+- id: hamburger-vs-kebab-menu
+  term: hamburger vs kebab menu
+  def: The hamburger icon (three stacked lines) opens the main navigation of an app or site. The kebab icon (three stacked dots) opens a few actions for the one item it sits on.
+  scenario: On the phone version, the three lines in the top corner open Home, Projects and Settings. The three dots at the end of a project's row open Rename, Share and Delete for just that project.
+  long: Use the three lines in the corner for getting around the whole app, and the three dots in a row for what you can do with that row.
+  prompt: '"On mobile, move the navigation behind a hamburger menu, and give each table row a kebab menu with Rename and Delete."'
+  contrast: "Three dots side by side are often called a meatball menu and do the same job as the kebab."
+  related: [context-menu, discoverability, wayfinding, accessible-name]
+  art:
+    kind: scene
+    h: 214
+    L: 4
+    hide: [hamburger, kebab]
+    els:
+      - {p: text, x: 85, y: 20, label: hamburger, tone: accent, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 255, y: 20, label: kebab, tone: accent, size: 13, anchor: middle, weight: 700}
+      - {p: phone, x: 20, y: 28, w: 130, h: 158}
+      - {p: path, d: "M35 51 L51 51 M35 57 L51 57 M35 63 L51 63", tone: accent, sw: 2.8}
+      - {p: ring, x: 43, y: 57, r: 14, tone: accent, sw: 1.5}
+      - {p: bars, x: 100, y: 52, w: 38, h: 12, n: 1}
+      - {p: box, x: 30, y: 78, w: 110, h: 98, fill: accent, stroke: accent}
+      - {p: text, x: 42, y: 101, label: Home, tone: ink, size: 12}
+      - {p: text, x: 42, y: 131, label: Projects, tone: ink, size: 12}
+      - {p: text, x: 42, y: 161, label: Settings, tone: ink, size: 12}
+      - {p: phone, x: 190, y: 28, w: 130, h: 158}
+      - {p: row, x: 194, y: 42, w: 104, h: 28}
+      - {p: row, x: 194, y: 70, w: 104, h: 28}
+      - {p: row, x: 194, y: 155, w: 104, h: 28}
+      - {p: path, d: "M304 51 L304 51 M304 56.5 L304 56.5 M304 62 L304 62", tone: accent, sw: 4}
+      - {p: path, d: "M304 78 L304 78 M304 83.5 L304 83.5 M304 89 L304 89", tone: accent, sw: 4}
+      - {p: path, d: "M304 163.5 L304 163.5 M304 169 L304 169 M304 174.5 L304 174.5", tone: accent, sw: 4}
+      - {p: ring, x: 304, y: 83.5, r: 10.5, tone: accent, sw: 1.5}
+      - {p: box, x: 220, y: 97, w: 88, h: 56, fill: accent, stroke: accent}
+      - {p: text, x: 230, y: 112, label: Rename, tone: ink, size: 11}
+      - {p: text, x: 230, y: 129, label: Share, tone: ink, size: 11}
+      - {p: text, x: 230, y: 146, label: Delete, tone: ink, size: 11}
+      - {p: text, x: 85, y: 204, label: gets you around the app, size: 10.5, tone: ink, anchor: middle}
+      - {p: text, x: 255, y: 204, label: actions for one row, size: 10.5, tone: ink, anchor: middle}
+  alt: On the left, a phone with three stacked lines in the corner that open Home, Projects and Settings. On the right, a phone with three stacked dots on each row, where one row's dots open Rename, Share and Delete.
+
+- id: context-menu
+  term: context menu
+  def: A menu that opens where you right-click or long-press, listing only the actions that fit the thing under the pointer.
+  scenario: Right-click a file in the editor and you get Rename, Copy path and Delete. Right-click a line of code and you get Go to definition and Find references instead.
+  long: When someone right-clicks something, show a small list right at the pointer with the things they can do to that item.
+  prompt: '"Add a context menu to each table row with Copy ID, Duplicate and Delete, and offer the same actions in a button for touch and keyboard."'
+  contrast: "<b>vs kebab menu:</b> often the same actions, but the kebab is a visible button, and nothing on screen tells you a context menu exists."
+  related: [hamburger-vs-kebab-menu, discoverability, popover]
+  art:
+    kind: scene
+    h: 194
+    L: 4
+    els:
+      - {p: path, d: "M20 86 Q20 46 46 46 Q72 46 72 86 L72 114 Q72 142 46 142 Q20 142 20 114 Z", tone: ink, fill: white}
+      - {p: path, d: "M46 46 Q72 46 72 86 L46 86 Z", tone: accent, fill: accent}
+      - {p: path, d: "M46 46 L46 86 M20 86 L72 86 M46 46 Q46 34 56 32", tone: ink}
+      - {p: text, x: 46, y: 162, label: right-click, tone: accent, size: 11, anchor: middle}
+      - {p: window, x: 96, y: 10, w: 230, h: 174, label: Files}
+      - {p: doc, x: 108, y: 38, w: 18, h: 22}
+      - {p: text, x: 134, y: 53, label: README.md, tone: ink, size: 11, weight: 500}
+      - {p: box, x: 102, y: 66, w: 218, h: 30, fill: accent, stroke: none}
+      - {p: doc, x: 108, y: 70, w: 18, h: 22, tone: accent}
+      - {p: text, x: 134, y: 85, label: config.yaml, tone: ink, size: 11, weight: 700}
+      - {p: doc, x: 108, y: 102, w: 18, h: 22}
+      - {p: doc, x: 108, y: 134, w: 18, h: 22}
+      - {p: bars, x: 134, y: 110, w: 60, h: 12, n: 1}
+      - {p: bars, x: 134, y: 142, w: 60, h: 12, n: 1}
+      - {p: box, x: 214, y: 86, w: 100, h: 86, stroke: accent}
+      - {p: text, x: 226, y: 107, label: Rename, tone: ink, size: 11}
+      - {p: text, x: 226, y: 129, label: Copy path, tone: ink, size: 11}
+      - {p: line, x: 215, y: 141, x2: 313, y2: 141, tone: line, sw: 1.5}
+      - {p: text, x: 226, y: 160, label: Delete file, tone: red, size: 11}
+      - {p: cursor, x: 211, y: 82}
+  alt: A mouse with its right button highlighted. In a file list, one file is selected and a small menu with Rename, Copy path and Delete file opens right at the pointer.
+
+- id: wizard
+  term: wizard (multi-step form)
+  def: A flow that splits one long task into a few screens done in a fixed order, each asking for one small thing.
+  scenario: Setting up a new service asks for the repo on the first screen, the build command on the second, and shows a summary on the third with a "Deploy" button. You never face all fourteen fields at once.
+  long: Don't put all the questions on one page. Lead people through them a few at a time, with Next and Back, and a check at the end.
+  prompt: '"Turn the setup form into a wizard with three steps, keep the answers when I go back, and validate each step before Next."'
+  contrast: "Good for rare or complicated tasks. For something people do every day, a wizard is slower than one form."
+  related: [stepper, chunking, cognitive-load, onboarding]
+  art:
+    kind: scene
+    h: 176
+    L: 7
+    els:
+      - {p: window, x: 8, y: 34, w: 96, h: 116}
+      - {p: window, x: 122, y: 34, w: 96, h: 116}
+      - {p: window, x: 236, y: 34, w: 96, h: 116}
+      - {p: text, x: 56, y: 24, label: 1 of 3, tone: accent, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 24, label: 2 of 3, tone: accent, size: 12, anchor: middle}
+      - {p: text, x: 284, y: 24, label: 3 of 3, tone: accent, size: 12, anchor: middle}
+      - {p: text, x: 16, y: 68, label: "Which repo?", tone: ink, size: 11}
+      - {p: field, x: 16, y: 76, w: 80, h: 24, label: web-shop, size: 10.5}
+      - {p: button, x: 50, y: 118, w: 46, h: 24, label: Next}
+      - {p: text, x: 130, y: 68, label: "How to build?", tone: ink, size: 11}
+      - {p: field, x: 130, y: 76, w: 80, h: 24, label: npm build, size: 10.5}
+      - {p: button, x: 164, y: 118, w: 46, h: 24, label: Next}
+      - {p: text, x: 128, y: 134, label: Back, size: 10.5}
+      - {p: text, x: 244, y: 68, label: "All correct?", tone: ink, size: 11}
+      - {p: path, d: "M246 80 L249 84 L255 76 M246 97 L249 101 L255 93", tone: accent}
+      - {p: text, x: 261, y: 84, label: web-shop, size: 10.5}
+      - {p: text, x: 261, y: 101, label: npm build, size: 10.5}
+      - {p: button, x: 274, y: 118, w: 52, h: 24, label: Deploy}
+      - {p: text, x: 242, y: 134, label: Back, size: 10.5}
+      - {p: path, d: "M73 155 Q113 178 156 156", tone: accent, head: true, dot: true}
+      - {p: path, d: "M187 155 Q227 178 270 156", tone: accent, head: true, dot: true}
+  alt: Three small screens in a row, numbered 1 of 3 to 3 of 3. The first asks for the repo, the second for the build command, and the last shows both answers and a Deploy button.
+
+- id: stepper
+  term: progress stepper vs input stepper
+  def: A progress stepper is a row of numbered steps that shows how far you are in a task. An input stepper is a number field with minus and plus buttons that change the value a little at a time.
+  scenario: The checkout page has both. A row across the top reads Cart, Address, Pay, with Address lit up. Next to the quantity, minus and plus buttons sit around the number 3.
+  long: Say whether you mean the row of dots that tells people which part they have reached, or the small minus and plus buttons around a number.
+  prompt: '"Add a progress stepper above the checkout form, and use an input stepper for the quantity, from 1 to 10."'
+  contrast: "Design systems use the bare word stepper for either one, so always add progress or input."
+  related: [wizard, wayfinding, consistent-terminology]
+  art:
+    kind: scene
+    h: 204
+    L: 4
+    hide: [progress, input, stepper]
+    els:
+      - {p: text, x: 16, y: 26, label: progress stepper, tone: accent, size: 13, weight: 700}
+      - {p: text, x: 324, y: 26, label: where am I, size: 11, anchor: end}
+      - {p: line, x: 60, y: 56, x2: 170, y2: 56, tone: accent, sw: 3}
+      - {p: line, x: 170, y: 56, x2: 280, y2: 56, tone: line, sw: 3}
+      - {p: check, x: 60, y: 56, r: 13, tone: accent}
+      - {p: dot, x: 170, y: 56, r: 13, tone: accent}
+      - {p: ring, x: 170, y: 56, r: 18, tone: accent, anim: {preset: pulse, L: 4}}
+      - {p: text, x: 170, y: 60.5, label: "2", tone: white, size: 13, anchor: middle, weight: 700}
+      - {p: dot, x: 280, y: 56, r: 13, tone: white}
+      - {p: ring, x: 280, y: 56, r: 13, tone: line}
+      - {p: text, x: 280, y: 60.5, label: "3", tone: muted, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 60, y: 88, label: Cart, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 170, y: 88, label: Address, tone: accent, size: 11.5, anchor: middle, weight: 700}
+      - {p: text, x: 280, y: 88, label: Pay, tone: muted, size: 11.5, anchor: middle}
+      - {p: line, x: 16, y: 104, x2: 324, y2: 104, tone: line, sw: 1.5}
+      - {p: text, x: 16, y: 128, label: input stepper, tone: accent, size: 13, weight: 700}
+      - {p: text, x: 324, y: 128, label: how many, size: 11, anchor: end}
+      - {p: text, x: 60, y: 171, label: Quantity, tone: ink, size: 12, anchor: middle}
+      - {p: box, x: 105, y: 146, w: 130, h: 40, stroke: accent}
+      - {p: line, x: 145, y: 147, x2: 145, y2: 185, tone: accent, sw: 1.5}
+      - {p: line, x: 195, y: 147, x2: 195, y2: 185, tone: accent, sw: 1.5}
+      - {p: path, d: "M119 166 L131 166 M209 166 L221 166 M215 160 L215 172", tone: accent, sw: 2.8}
+      - {p: text, x: 170, y: 172, label: "3", tone: ink, size: 17, anchor: middle, weight: 700}
+      - {p: cursor, x: 225, y: 175}
+  alt: At the top, a row of three numbered steps, Cart, Address and Pay, with the second one current. Below it, a quantity field showing 3 between a minus and a plus button.
+
+- id: callout
+  term: callout
+  def: A box set apart from the running text, usually with a tint and an icon, that holds a note, tip or warning the reader should not miss.
+  scenario: Halfway down the migration guide, a tinted box with an icon says "Back up the database first". People who only skim the page still see it.
+  long: Pull that one sentence out of the paragraph and put it in a colored box with an icon, so nobody scrolls past it.
+  prompt: '"Put the breaking change in a warning callout at the top of the README, and keep it to two lines."'
+  contrast: "Also called an admonition in documentation tools. On a diagram or screenshot, a callout is a label with a line to the part it describes."
+  related: [pull-quote, visual-hierarchy, semantic-color, front-loading]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    els:
+      - {p: window, x: 40, y: 10, w: 260, h: 180, label: Migration guide}
+      - {p: bars, x: 58, y: 40, w: 224, h: 34, n: 3}
+      - {p: box, x: 52, y: 82, w: 236, h: 50, fill: accent, stroke: accent}
+      - {p: dot, x: 78, y: 107, r: 11, tone: accent}
+      - {p: text, x: 78, y: 112, label: "!", tone: white, size: 14, anchor: middle, weight: 700}
+      - {p: text, x: 98, y: 103, label: Back up the database first, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 98, y: 119, label: This step cannot be undone., tone: ink, size: 11, weight: 500}
+      - {p: bars, x: 58, y: 142, w: 224, h: 45, n: 4}
+  alt: A page of plain gray text lines with one tinted box in the middle. The box has an exclamation mark and says to back up the database first.
+
+- id: lightbox
+  term: lightbox
+  def: A view that opens a picture or video large on top of the page, with the page dimmed behind it.
+  scenario: The bug report has six small screenshots. Clicking one shows it big over the darkened page, with arrows to the next one and an × to go back to where you were.
+  long: When someone clicks a thumbnail, show the picture as large as it fits in front of the page, dim everything else, and let them close it again.
+  prompt: '"Open the screenshots in a lightbox with arrow keys, swipe and Escape to close, and keep the alt text."'
+  related: [modal-dialog, scrim, carousel, focus-trap]
+  art:
+    kind: scene
+    h: 200
+    L: 4
+    els:
+      - {p: window, x: 10, y: 40, w: 104, h: 120}
+      - {p: box, x: 18, y: 64, w: 40, h: 38, fill: muted, stroke: line}
+      - {p: box, x: 66, y: 64, w: 40, h: 38, fill: accent, stroke: accent}
+      - {p: path, d: "M71 96 L81 81 L88 90 L93 84 L101 96 Z", tone: accent, fill: white, sw: 1.5}
+      - {p: dot, x: 96, y: 74, r: 3, tone: accent}
+      - {p: box, x: 18, y: 110, w: 40, h: 38, fill: muted, stroke: line}
+      - {p: box, x: 66, y: 110, w: 40, h: 38, fill: muted, stroke: line}
+      - {p: cursor, x: 90, y: 90}
+      - {p: text, x: 62, y: 180, label: click a small one, size: 10.5, anchor: middle}
+      - {p: arrow, x: 118, y: 84, x2: 136, y2: 84, tone: accent}
+      - {p: window, x: 142, y: 10, w: 190, h: 154}
+      - {p: box, x: 143, y: 27, w: 188, h: 136, fill: scrim, stroke: none}
+      - {p: box, x: 166, y: 42, w: 142, h: 106, fill: accent, stroke: accent}
+      - {p: path, d: "M178 136 L212 84 L236 114 L254 92 L296 136 Z", tone: accent, fill: white}
+      - {p: dot, x: 274, y: 68, r: 9, tone: accent}
+      - {p: path, d: "M157 88 L150 95 L157 102 M317 88 L324 95 L317 102 M317 32 L325 40 M325 32 L317 40", tone: white, sw: 2.4, keep: true}
+      - {p: text, x: 237, y: 180, label: it opens large, tone: accent, size: 10.5, anchor: middle}
+      - {p: text, x: 237, y: 193, label: the page behind goes dim, size: 10.5, anchor: middle}
+  alt: On the left, a page with four small pictures and a pointer on one. On the right, the same picture fills most of the window, the page behind it is dimmed, and there are arrows and an x.
+
+- id: coach-mark
+  term: coach mark
+  def: A short hint that points at one part of the screen to explain it, usually shown once to a new user or for a new feature, often with the rest dimmed.
+  scenario: After the update, the page dims except for one new button. A bubble pointing at it says "Save your filters here", with a "Got it" link. You see it once and never again.
+  long: The first time someone lands here, darken the page, leave the new button lit, and point a little bubble at it that says what it does.
+  prompt: '"Show one coach mark on the new Filter button at first login, only once, and let people dismiss it."'
+  contrast: "<b>vs tooltip:</b> a tooltip waits until you point at something. A coach mark appears by itself and picks what to show you."
+  source: "Aurora Harley, Instructional Overlays and Coach Marks for Mobile Apps, Nielsen Norman Group, 2014: people skip or forget long ones, so show one hint at a time"
+  related: [onboarding, tooltip, popover, discoverability]
+  art:
+    kind: scene
+    h: 196
+    L: 4
+    els:
+      - {p: window, x: 20, y: 10, w: 300, h: 176, label: Issues}
+      - {p: box, x: 21, y: 27, w: 298, h: 158, fill: scrim, stroke: none}
+      - {p: bars, x: 36, y: 44, w: 130, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: bars, x: 36, y: 66, w: 150, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: bars, x: 36, y: 94, w: 66, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: bars, x: 36, y: 116, w: 72, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: bars, x: 36, y: 138, w: 60, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: bars, x: 36, y: 160, w: 70, h: 11, n: 1, fill: "#7b899d", keep: true}
+      - {p: box, x: 214, y: 38, w: 84, h: 30, label: Filter, size: 13, fill: white, stroke: none}
+      - {p: path, d: "M216 32 L296 32 Q304 32 304 40 L304 66 Q304 74 296 74 L216 74 Q208 74 208 66 L208 40 Q208 32 216 32 Z", tone: accent, sw: 3, anim: {preset: pulse, L: 4, dim: .6}}
+      - {p: path, d: "M128 94 L246 94 L256 82 L266 94 L302 94 Q310 94 310 102 L310 168 Q310 176 302 176 L128 176 Q120 176 120 168 L120 102 Q120 94 128 94 Z", fill: accent, tone: accent}
+      - {p: text, x: 134, y: 116, label: "New: save your filters", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 134, y: 132, label: They stay for next time., tone: ink, size: 11, weight: 500}
+      - {p: button, x: 240, y: 144, w: 60, h: 24, label: Got it}
+      - {p: text, x: 134, y: 160, label: shown once, size: 10.5}
+  alt: An app screen dimmed except for one Filter button. A bubble points up at the button, explains it, and has a Got it button.
+
+- id: faceted-search
+  term: faceted search
+  def: Narrowing a list with several independent filters at once, such as color, size and price, each showing how many results are left.
+  scenario: A shop has 2,000 shirts. Tick "blue" and the list shrinks to 3, while the size filter updates to say there are 2 in M and 1 in L.
+  long: Let people tick filters from different categories together, and show next to each option how many results it would leave.
+  prompt: '"Add faceted search to the log viewer: filter by service, level and region together, with a live count next to each option."'
+  contrast: <b>vs full-text search:</b> full-text search matches the words you type. Facets narrow by known properties, and the two are often combined.
+  related: [incremental-search, full-text-search, information-scent, empty-state]
+  alt: A shop page with color and size filters on the left. Blue is ticked, three blue shirts are left, and the sizes count two M and one L.
+  art:
+    kind: scene
+    h: 192
+    els:
+      - {p: window, x: 10, y: 8, w: 320, h: 176}
+      - {p: text, x: 22, y: 44, label: Color, tone: ink, size: 10, anchor: start, weight: 700}
+      - {p: path, d: M25 51 L31 51 A3 3 0 0 1 34 54 L34 60 A3 3 0 0 1 31 63 L25 63 A3 3 0 0 1 22 60 L22 54 A3 3 0 0 1 25 51 Z, fill: '#2563eb', tone: accent, sw: 1.5}
+      - {p: path, d: M24.9 57.2 L27.2 59.6 L31.4 54.6, fill: none, tone: white, sw: 1.8}
+      - {p: text, x: 40, y: 61, label: blue, tone: accent, size: 10, anchor: start, weight: 600}
+      - {p: text, x: 112, y: 61, label: '3', tone: accent, size: 10, anchor: end, weight: 600}
+      - {p: path, d: M25 68 L31 68 A3 3 0 0 1 34 71 L34 77 A3 3 0 0 1 31 80 L25 80 A3 3 0 0 1 22 77 L22 71 A3 3 0 0 1 25 68 Z, fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 40, y: 78, label: grey, tone: muted, size: 10, anchor: start, weight: 600}
+      - {p: text, x: 112, y: 78, label: '5', tone: muted, size: 10, anchor: end, weight: 600}
+      - {p: path, d: M25 85 L31 85 A3 3 0 0 1 34 88 L34 94 A3 3 0 0 1 31 97 L25 97 A3 3 0 0 1 22 94 L22 88 A3 3 0 0 1 25 85 Z, fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 40, y: 95, label: white, tone: muted, size: 10, anchor: start, weight: 600}
+      - {p: text, x: 112, y: 95, label: '4', tone: muted, size: 10, anchor: end, weight: 600}
+      - {p: text, x: 22, y: 121, label: Size, tone: ink, size: 10, anchor: start, weight: 700}
+      - {p: path, d: M25 128 L31 128 A3 3 0 0 1 34 131 L34 137 A3 3 0 0 1 31 140 L25 140 A3 3 0 0 1 22 137 L22 131 A3 3 0 0 1 25 128 Z, fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 40, y: 138, label: M, tone: muted, size: 10, anchor: start, weight: 600}
+      - {p: text, x: 112, y: 138, label: '2', tone: muted, size: 10, anchor: end, weight: 600}
+      - {p: path, d: M25 145 L31 145 A3 3 0 0 1 34 148 L34 154 A3 3 0 0 1 31 157 L25 157 A3 3 0 0 1 22 154 L22 148 A3 3 0 0 1 25 145 Z, fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 40, y: 155, label: L, tone: muted, size: 10, anchor: start, weight: 600}
+      - {p: text, x: 112, y: 155, label: '1', tone: muted, size: 10, anchor: end, weight: 600}
+      - {p: line, x: 124, y: 24, x2: 124, y2: 184, tone: line, sw: 1.5}
+      - {p: text, x: 136, y: 44, label: 3 blue shirts, tone: ink, size: 11, anchor: start, weight: 700}
+      - {p: path, d: M142 54 L186 54 A6 6 0 0 1 192 60 L192 132 A6 6 0 0 1 186 138 L142 138 A6 6 0 0 1 136 132 L136 60 A6 6 0 0 1 142 54 Z, fill: white, tone: line, sw: 1.5}
+      - {p: path, d: M155.4 65 Q164 73.5 172.6 65 L186.8 71.6 L181.1 84.9 L175.4 81.1 L175.4 107.7 L152.6 107.7 L152.6 81.1 L146.9 84.9 L141.2 71.6 Z, fill: '#2563eb', tone: accent, sw: 1.8}
+      - {p: text, x: 164, y: 131, label: size M, tone: muted, size: 9, anchor: middle, weight: 600}
+      - {p: path, d: M204 54 L248 54 A6 6 0 0 1 254 60 L254 132 A6 6 0 0 1 248 138 L204 138 A6 6 0 0 1 198 132 L198 60 A6 6 0 0 1 204 54 Z, fill: white, tone: line, sw: 1.5}
+      - {p: path, d: M217.4 65 Q226 73.5 234.6 65 L248.8 71.6 L243.1 84.9 L237.4 81.1 L237.4 107.7 L214.6 107.7 L214.6 81.1 L208.9 84.9 L203.2 71.6 Z, fill: '#2563eb', tone: accent, sw: 1.8}
+      - {p: text, x: 226, y: 131, label: size M, tone: muted, size: 9, anchor: middle, weight: 600}
+      - {p: path, d: M266 54 L310 54 A6 6 0 0 1 316 60 L316 132 A6 6 0 0 1 310 138 L266 138 A6 6 0 0 1 260 132 L260 60 A6 6 0 0 1 266 54 Z, fill: white, tone: line, sw: 1.5}
+      - {p: path, d: M278.6 65 Q288 74.5 297.4 65 L313.2 72.4 L306.9 87.1 L300.6 82.9 L300.6 112.3 L275.4 112.3 L275.4 82.9 L269.1 87.1 L262.8 72.4 Z, fill: '#2563eb', tone: accent, sw: 1.8}
+      - {p: text, x: 288, y: 131, label: size L, tone: muted, size: 9, anchor: middle, weight: 600}
+      - {p: text, x: 229, y: 164, label: the counts show what is left, tone: accent, size: 10, anchor: middle, weight: 600}
+
+- id: bulk-actions
+  term: bulk actions
+  def: Commands that apply to many selected items at once, not one at a time.
+  scenario: After a release there are 40 fixed bugs to close. You tick them all in the list and press Close once, and 40 tickets are done.
+  long: Let people select several rows and then do the same thing to all of them with one click.
+  prompt: '"Add bulk actions to the issue list: checkboxes, a select-all, and a bar with Close, Assign and Label once anything is selected."'
+  related: [batching, destructive-action, undo-window, friction]
+  alt: A list of four issues with three ticked. A bar above says 3 selected and offers Label, Assign and Close.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: window, x: 20, y: 8, w: 300, h: 160}
+      - {p: path, d: M21 25 L319 25 L319 52 L21 52 Z, fill: accent, tone: none, sw: 1.5}
+      - {p: path, d: M35 32 L41 32 A3 3 0 0 1 44 35 L44 41 A3 3 0 0 1 41 44 L35 44 A3 3 0 0 1 32 41 L32 35 A3 3 0 0 1 35 32 Z, fill: '#2563eb', tone: accent, sw: 1.5}
+      - {p: path, d: M35 38 L41 38, fill: none, tone: white, sw: 1.8}
+      - {p: text, x: 52, y: 42.5, label: 3 selected, tone: accent, size: 10.5, anchor: start, weight: 700}
+      - {p: button, x: 140, y: 29, w: 52, h: 19, label: Label, size: 9.5}
+      - {p: button, x: 198, y: 29, w: 54, h: 19, label: Assign, size: 9.5}
+      - {p: button, x: 258, y: 29, w: 50, h: 19, label: Close, size: 9.5}
+      - p: group
+        clip: [21, 10, 298, 157]
+        rx: 7
+        els:
+          - {p: path, d: M21 53 L319 53 L319 81.5 L21 81.5 Z, fill: accent, tone: none, sw: 1.5}
+      - {p: path, d: M35 61 L41 61 A3 3 0 0 1 44 64 L44 70 A3 3 0 0 1 41 73 L35 73 A3 3 0 0 1 32 70 L32 64 A3 3 0 0 1 35 61 Z, fill: '#2563eb', tone: accent, sw: 1.5}
+      - {p: path, d: M34.9 67.2 L37.2 69.6 L41.4 64.6, fill: none, tone: white, sw: 1.8}
+      - {p: text, x: 52, y: 71.0, label: Login page is slow, tone: ink, size: 10.5, anchor: start, weight: 600}
+      - {p: line, x: 21, y: 81.5, x2: 319, y2: 81.5, tone: line, sw: 1}
+      - p: group
+        clip: [21, 10, 298, 157]
+        rx: 7
+        els:
+          - {p: path, d: M21 81.5 L319 81.5 L319 110 L21 110 Z, fill: accent, tone: none, sw: 1.5}
+      - {p: path, d: M35 89.5 L41 89.5 A3 3 0 0 1 44 92.5 L44 98.5 A3 3 0 0 1 41 101.5 L35 101.5 A3 3 0 0 1 32 98.5 L32 92.5 A3 3 0 0 1 35 89.5 Z, fill: '#2563eb', tone: accent, sw: 1.5}
+      - {p: path, d: M34.9 95.7 L37.2 98.1 L41.4 93.1, fill: none, tone: white, sw: 1.8}
+      - {p: text, x: 52, y: 99.5, label: Typo in the footer, tone: ink, size: 10.5, anchor: start, weight: 600}
+      - {p: line, x: 21, y: 110.0, x2: 319, y2: 110.0, tone: line, sw: 1}
+      - {p: path, d: M35 118 L41 118 A3 3 0 0 1 44 121 L44 127 A3 3 0 0 1 41 130 L35 130 A3 3 0 0 1 32 127 L32 121 A3 3 0 0 1 35 118 Z, fill: white, tone: muted, sw: 1.5}
+      - {p: text, x: 52, y: 128.0, label: Add export to CSV, tone: muted, size: 10.5, anchor: start, weight: 500}
+      - {p: line, x: 21, y: 138.5, x2: 319, y2: 138.5, tone: line, sw: 1}
+      - p: group
+        clip: [21, 10, 298, 157]
+        rx: 7
+        els:
+          - {p: path, d: M21 138.5 L319 138.5 L319 167 L21 167 Z, fill: accent, tone: none, sw: 1.5}
+      - {p: path, d: M35 146.5 L41 146.5 A3 3 0 0 1 44 149.5 L44 155.5 A3 3 0 0 1 41 158.5 L35 158.5 A3 3 0 0 1 32 155.5 L32 149.5 A3 3 0 0 1 35 146.5 Z, fill: '#2563eb', tone: accent, sw: 1.5}
+      - {p: path, d: M34.9 152.7 L37.2 155.1 L41.4 150.1, fill: none, tone: white, sw: 1.8}
+      - {p: text, x: 52, y: 156.5, label: Broken link in docs, tone: ink, size: 10.5, anchor: start, weight: 600}
+      - {p: text, x: 170, y: 186, label: one click changes all three, tone: accent, size: 11, anchor: middle, weight: 600}
+
+- id: split-button
+  term: split button
+  def: 'A button in two parts: the main part runs the usual action, and a small arrow next to it opens a menu of variants.'
+  scenario: Most pull requests get a normal merge, so that is one click. Now and then you open the small arrow beside it and pick "Squash and merge".
+  long: Make the common choice one click, and hide its variants behind a little arrow attached to the same button.
+  prompt: '"Turn Export into a split button: the main part downloads a CSV, the arrow offers JSON and PDF."'
+  contrast: <b>vs dropdown button:</b> a dropdown button only opens a menu. Here the main part does something right away.
+  related: [primary-action, progressive-disclosure, sensible-defaults, hicks-law]
+  alt: A Merge button with a separate arrow part on its right. The arrow has opened a menu with Merge, Squash and merge, and Rebase and merge.
+  art:
+    kind: scene
+    h: 168
+    els:
+      - {p: path, d: M52 16 L200 16 L200 56 L52 56 A9 9 0 0 1 43 47 L43 25 A9 9 0 0 1 52 16 Z, fill: '#2563eb', tone: none, sw: 2}
+      - {p: path, d: M202 16 L236 16 A9 9 0 0 1 245 25 L245 47 A9 9 0 0 1 236 56 L202 56 Z, fill: '#2563eb', tone: none, sw: 2}
+      - {p: text, x: 121, y: 41, label: Merge, tone: white, size: 14, anchor: middle, weight: 700}
+      - {p: path, d: M217 33 L223.5 40 L230 33, fill: none, tone: white, sw: 2.4}
+      - {p: path, d: M111 66 L237 66 A8 8 0 0 1 245 74 L245 148 A8 8 0 0 1 237 156 L111 156 A8 8 0 0 1 103 148 L103 74 A8 8 0 0 1 111 66 Z, fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 132, y: 86, label: Merge, tone: accent, size: 10.5, anchor: start, weight: 700}
+      - {p: line, x: 112, y: 95.5, x2: 236, y2: 95.5, tone: line, sw: 1}
+      - {p: text, x: 132, y: 113, label: Squash and merge, tone: ink, size: 10.5, anchor: start, weight: 500}
+      - {p: line, x: 112, y: 122.5, x2: 236, y2: 122.5, tone: line, sw: 1}
+      - {p: text, x: 132, y: 140, label: Rebase and merge, tone: ink, size: 10.5, anchor: start, weight: 500}
+      - {p: path, d: M114 82 L117.5 86 L124 78.5, fill: none, tone: accent, sw: 2.2}
+      - {p: path, d: M66 88 L66 64, fill: none, tone: accent, sw: 2, head: true, head_size: 7}
+      - {p: text, x: 50, y: 102, label: 'press:', tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 50, y: 116, label: the usual, tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 50, y: 130, label: way, tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: path, d: M285 60 Q282 40 254 37, fill: none, tone: muted, sw: 2, head: true, head_size: 7}
+      - {p: text, x: 289, y: 76, label: 'open:', tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 289, y: 90, label: the other, tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 289, y: 104, label: ways, tone: muted, size: 10.5, anchor: middle, weight: 600}
+
+- id: floating-action-button
+  term: floating action button (FAB)
+  def: A round button that hovers above the content, usually in the bottom corner, for the main action of the screen.
+  scenario: In a mail app you can be 200 messages down the list, and the round plus in the bottom corner is still there to start a new email.
+  long: Put the main action in a round button that stays in the corner on top of everything while the page scrolls.
+  prompt: '"Give the mobile task list a floating action button for New task, and add bottom padding so it never covers the last row."'
+  related: [primary-action, touch-target, elevation, call-to-action]
+  alt: A phone with an inbox that scrolls. A round blue plus button stays in the bottom right corner.
+  art:
+    kind: scene
+    h: 210
+    L: 9
+    hide: [FAB, floating]
+    els:
+      - {p: phone, x: 32, y: 8, w: 124, h: 194}
+      - {p: text, x: 46, y: 34, label: Inbox, tone: ink, size: 12, anchor: start, weight: 800}
+      - p: group
+        clip: [35, 42, 118, 146]
+        els:
+          - p: group
+            anim: {preset: keys, L: 9, frames: [[0, 0, 0], [12, 0, 0], [45, 0, -90], [60, 0, -90], [92, 0, 0], [100, 0, 0]]}
+            els:
+              - {p: row, x: 38, y: 42, w: 112, h: 26}
+              - {p: row, x: 38, y: 72, w: 112, h: 26}
+              - {p: row, x: 38, y: 102, w: 112, h: 26}
+              - {p: row, x: 38, y: 132, w: 112, h: 26}
+              - {p: row, x: 38, y: 162, w: 112, h: 26}
+              - {p: row, x: 38, y: 192, w: 112, h: 26}
+              - {p: row, x: 38, y: 222, w: 112, h: 26}
+              - {p: row, x: 38, y: 252, w: 112, h: 26}
+              - {p: row, x: 38, y: 282, w: 112, h: 26}
+      - {p: dot, x: 130, y: 175, r: 22, tone: 'rgba(11,16,32,0.05)'}
+      - {p: dot, x: 130, y: 175, r: 21, tone: 'rgba(11,16,32,0.05)'}
+      - {p: dot, x: 130, y: 175, r: 20, tone: 'rgba(11,16,32,0.05)'}
+      - {p: dot, x: 130, y: 175, r: 19, tone: 'rgba(11,16,32,0.05)'}
+      - {p: dot, x: 130, y: 175, r: 18, tone: 'rgba(11,16,32,0.05)'}
+      - {p: dot, x: 130, y: 172, r: 17, tone: accent}
+      - {p: path, d: M130 164.5 L130 179.5 M122.5 172 L137.5 172, fill: none, tone: white, sw: 2.6}
+      - {p: line, x: 152, y: 172, x2: 184, y2: 172, tone: accent, sw: 1.8}
+      - {p: text, x: 190, y: 168, label: write a new email, tone: accent, size: 11.5, anchor: start, weight: 700}
+      - {p: text, x: 190, y: 184, label: the one main action, tone: muted, size: 10.5, anchor: start, weight: 600}
+      - {p: path, d: M176 126 L176 72, fill: none, tone: muted, sw: 2, head: true, head_size: 7, dot: true}
+      - {p: text, x: 190, y: 92, label: 'the list scrolls,', tone: muted, size: 10.5, anchor: start, weight: 600}
+      - {p: text, x: 190, y: 107, label: the button stays put, tone: muted, size: 10.5, anchor: start, weight: 600}
+
+- id: ghost-button
+  term: ghost button
+  def: A button with no fill, only a thin outline and text, so the background shows through it.
+  scenario: A landing page has a solid blue "Start free" and, next to it, "Read the docs" with just a white outline. Both can be pressed, but only one shouts.
+  long: Draw the second button as an outline with nothing inside it, so it competes less with the main one.
+  prompt: '"Keep Save solid and make Preview a ghost button, but check its border still has enough contrast on the photo."'
+  related: [primary-action, visual-weight, call-to-action, contrast-ratio]
+  alt: A page header with a solid blue button and beside it a button that is only a white outline, with the hills behind it showing through.
+  art:
+    kind: scene
+    h: 198
+    els:
+      - p: group
+        clip: [20, 12, 300, 142]
+        rx: 10
+        els:
+          - {p: path, d: M20 12 L320 12 L320 154 L20 154 Z, fill: '#1b2c55', tone: none, sw: 1.5, keep: true}
+          - {p: path, d: M20 154 L20 118 L70 84 L112 116 L172 72 L212 122 L262 82 L320 126 L320 154 Z, fill: '#3d63a8', tone: none, sw: 2, keep: true}
+          - {p: path, d: M20 154 L20 138 L92 112 L160 142 L236 108 L320 146 L320 154 Z, fill: '#101c38', tone: none, sw: 2, keep: true}
+      - {p: path, d: M30 12 L310 12 A10 10 0 0 1 320 22 L320 144 A10 10 0 0 1 310 154 L30 154 A10 10 0 0 1 20 144 L20 22 A10 10 0 0 1 30 12 Z, fill: none, tone: '#6b7899', sw: 1.2, keep: true}
+      - {p: text, x: 170, y: 50, label: Deploys without drama, tone: white, size: 19, anchor: middle, weight: 800, font: heading, keep: true}
+      - {p: text, x: 170, y: 70, label: Preview every change before it goes live., tone: '#dbe6fd', size: 10, anchor: middle, weight: 500, keep: true}
+      - {p: path, d: M56 92 L152 92 A8 8 0 0 1 160 100 L160 118 A8 8 0 0 1 152 126 L56 126 A8 8 0 0 1 48 118 L48 100 A8 8 0 0 1 56 92 Z, fill: '#2563eb', tone: none, sw: 1.5, keep: true}
+      - {p: text, x: 104, y: 113.5, label: Start free, tone: white, size: 12, anchor: middle, weight: 700, keep: true}
+      - {p: path, d: M188 92 L284 92 A8 8 0 0 1 292 100 L292 118 A8 8 0 0 1 284 126 L188 126 A8 8 0 0 1 180 118 L180 100 A8 8 0 0 1 188 92 Z, fill: none, tone: '#ffffff', sw: 2, keep: true}
+      - {p: text, x: 236, y: 113.5, label: Read the docs, tone: white, size: 12, anchor: middle, weight: 700, keep: true}
+      - {p: text, x: 104, y: 174, label: 'solid: do this first', tone: muted, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 236, y: 174, label: 'just an outline:', tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 236, y: 188, label: the quieter choice, tone: accent, size: 10.5, anchor: middle, weight: 600}
+
+- id: input-mask
+  term: input mask
+  def: A fixed pattern in a field that formats what you type as you type it, and blocks characters that do not fit.
+  scenario: You type 20261226 into a date field and it shows 2026-12-26. The dashes appear on their own, and pressing a letter does nothing.
+  long: Have the field put in the dashes and spaces for people while they type, and ignore anything that cannot belong there.
+  prompt: '"Add an input mask to the card number field: groups of four digits, and pasting with or without spaces must still work."'
+  contrast: <b>vs inline validation:</b> validation tells you about a mistake after you made it. A mask shapes the text while you type.
+  related: [input-validation, inline-validation, helper-text, locale-aware-formatting]
+  alt: The keys 2, 0, 2, 6, 1 and 2 drop into a date field that adds its own dashes. The key k is refused.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: text, x: 24, y: 20, label: you type, tone: muted, size: 10.5, anchor: start, weight: 700}
+      - {p: path, d: M32 28 L45 28 A5 5 0 0 1 50 33 L50 47 A5 5 0 0 1 45 52 L32 52 A5 5 0 0 1 27 47 L27 33 A5 5 0 0 1 32 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 38.7, y: 45, label: '2', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M38.7 57 L38.7 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M61.5 28 L74.5 28 A5 5 0 0 1 79.5 33 L79.5 47 A5 5 0 0 1 74.5 52 L61.5 52 A5 5 0 0 1 56.5 47 L56.5 33 A5 5 0 0 1 61.5 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 68.2, y: 45, label: '0', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M68.2 57 L68.2 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M91 28 L104 28 A5 5 0 0 1 109 33 L109 47 A5 5 0 0 1 104 52 L91 52 A5 5 0 0 1 86 47 L86 33 A5 5 0 0 1 91 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 97.7, y: 45, label: '2', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M97.7 57 L97.7 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M120.5 28 L133.5 28 A5 5 0 0 1 138.5 33 L138.5 47 A5 5 0 0 1 133.5 52 L120.5 52 A5 5 0 0 1 115.5 47 L115.5 33 A5 5 0 0 1 120.5 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 127.2, y: 45, label: '6', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M127.2 57 L127.2 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M179.5 28 L192.5 28 A5 5 0 0 1 197.5 33 L197.5 47 A5 5 0 0 1 192.5 52 L179.5 52 A5 5 0 0 1 174.5 47 L174.5 33 A5 5 0 0 1 179.5 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 186.2, y: 45, label: '1', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M186.2 57 L186.2 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M209 28 L222 28 A5 5 0 0 1 227 33 L227 47 A5 5 0 0 1 222 52 L209 52 A5 5 0 0 1 204 47 L204 33 A5 5 0 0 1 209 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 215.7, y: 45, label: '2', tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: path, d: M215.7 57 L215.7 74, fill: none, tone: line, sw: 2, head: true, head_size: 6}
+      - {p: path, d: M268 28 L281 28 A5 5 0 0 1 286 33 L286 47 A5 5 0 0 1 281 52 L268 52 A5 5 0 0 1 263 47 L263 33 A5 5 0 0 1 268 28 Z, fill: white, tone: muted, sw: 1.6}
+      - {p: text, x: 274.7, y: 45, label: k, tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: cross, x: 274.7, y: 67, r: 7}
+      - {p: path, d: M24 82 L316 82 A6 6 0 0 1 322 88 L322 118 A6 6 0 0 1 316 124 L24 124 A6 6 0 0 1 18 118 L18 88 A6 6 0 0 1 24 82 Z, fill: white, tone: ink, sw: 2}
+      - {p: text, x: 38.7, y: 110, label: '2', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 68.2, y: 110, label: '0', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 97.7, y: 110, label: '2', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 127.2, y: 110, label: '6', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 156.7, y: 110, label: '-', tone: accent, size: 22, anchor: middle, weight: 800}
+      - {p: text, x: 186.2, y: 110, label: '1', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 215.7, y: 110, label: '2', tone: ink, size: 20, anchor: middle, weight: 600}
+      - {p: text, x: 245.2, y: 110, label: '-', tone: accent, size: 22, anchor: middle, weight: 800}
+      - {p: text, x: 274.7, y: 109, label: D, tone: muted, size: 17, anchor: middle, weight: 400}
+      - {p: text, x: 304.2, y: 109, label: D, tone: muted, size: 17, anchor: middle, weight: 400}
+      - {p: path, d: M156.7 146 L156.7 129, fill: none, tone: accent, sw: 2, head: true, head_size: 7}
+      - {p: path, d: M245.2 146 L245.2 129, fill: none, tone: accent, sw: 2, head: true, head_size: 7}
+      - {p: path, d: M156.7 146 L245.2 146, fill: none, tone: accent, sw: 2}
+      - {p: text, x: 200.95, y: 163, label: the field adds these itself, tone: accent, size: 10.5, anchor: middle, weight: 600}
+      - {p: text, x: 24, y: 163, label: date field, tone: muted, size: 10.5, anchor: start, weight: 600}

@@ -790,3 +790,39 @@ words:
       - {p: chip, x: 20, y: 98, w: 250, h: 30, fill: accent, stroke: accent, label: "What will we change?", size: 12, step: 3}
       - {p: chip, x: 20, y: 140, w: 250, h: 30, fill: white, stroke: line, label: "Then build", size: 12, step: 4}
       - {p: check, x: 300, y: 155, r: 12, step: 4}
+
+- id: permissive-vs-copyleft
+  term: permissive vs copyleft license
+  def: Both let anyone use, change and share the code; a permissive license asks for little more than keeping its notice, while a copyleft license says that if you share a work built on it, you must do so under the same license.
+  scenario: You want to put two free libraries inside an app you sell. One only asks you to keep its credit text. The other would require you to offer the app's source under its own license.
+  long: Check whether this library lets us keep our own code closed, or whether shipping it means we have to release our code on the same open terms.
+  prompt: '"List the license of every dependency and flag the copyleft ones; the rest should be permissive, because we ship a closed desktop app."'
+  contrast: "How far copyleft reaches differs per license: some cover the changed files only, some the whole program, some also use over a network."
+  related: [transitive-dependency, fork, supply-chain-attack]
+  source: Open Source Initiative, "Permissive and Copyleft Are Not Antonyms" (2017), which prefers the word "reciprocal" for copyleft. General information, not legal advice.
+  alt: The same library inside two apps. On the left the app is closed and keeps the notice. On the right the app carries the same open license as the library
+  art:
+    kind: scene
+    h: 208
+    hide: ["permissive", "copyleft"]
+    els:
+      - {p: text, x: 86, y: 22, label: permissive, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: text, x: 254, y: 22, label: copyleft, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 198, tone: line, sw: 1.5}
+      - {p: box, x: 16, y: 34, w: 140, h: 118, fill: white, stroke: ink}
+      - {p: text, x: 28, y: 54, label: your app, tone: ink, size: 11.5}
+      - {p: lock, x: 138, y: 50, tone: ink}
+      - {p: text, x: 28, y: 71, label: your own terms, size: 10.5}
+      - {p: box, x: 30, y: 84, w: 112, h: 54, fill: accent, stroke: accent}
+      - {p: text, x: 86, y: 108, label: library, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 86, y: 125, label: "+ its notice", tone: accent, size: 10.5, anchor: middle}
+      - {p: box, x: 184, y: 34, w: 140, h: 118, fill: accent, stroke: accent}
+      - {p: text, x: 196, y: 54, label: your app, tone: ink, size: 11.5}
+      - {p: text, x: 196, y: 71, label: same open terms, tone: accent, size: 10.5}
+      - {p: box, x: 198, y: 84, w: 112, h: 54, fill: accent, stroke: accent}
+      - {p: text, x: 254, y: 108, label: library, tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 254, y: 125, label: open terms, tone: accent, size: 10.5, anchor: middle}
+      - {p: text, x: 86, y: 174, label: may stay closed, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 86, y: 190, label: when you share it, size: 10.5, anchor: middle}
+      - {p: text, x: 254, y: 174, label: source comes along, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 254, y: 190, label: when you share it, size: 10.5, anchor: middle}
