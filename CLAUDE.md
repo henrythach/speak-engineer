@@ -77,7 +77,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
   long: How you'd say it WITHOUT the word (the long way).
   prompt: '"Debounce the search input by 300 ms."'   # how you'd ask an agent
   contrast: "<b>vs throttle:</b> ..."   # optional; not shown on cards or the site, only site search reads it
-  choose: "<b>Debounce</b> when ..."    # optional, X vs Y cards you pick between: when to use which
+  choose: "<b>Debounce</b> when ... <b>Throttle</b> when ..."   # optional, X vs Y cards you pick between: when to use which, both names in bold
   story:                       # optional: one short origin or "did you know", fact-checked by reviewers who did not write it
     kind: origin               # origin or fact
     text: "..."                # at most about 50 words; myths may only appear as myths

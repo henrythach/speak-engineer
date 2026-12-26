@@ -87,6 +87,7 @@ def notes(cats, m):
                 bad = re.findall(r"<(?!/?[bi]>)[^>]*>?", str(w.get(k, "")))
                 assert not bad, f"{w['id']}.{k} has raw HTML {bad}; write &lt; and &gt;"
                 assert not re.search(r"\\[\"']", str(w.get(k, ""))), f"{w['id']}.{k} shows a backslash before a quote; inside '...' write \" as is and ' as ''"
+            assert not w.get("choose") or len(set(re.findall(r"<b>(.*?)</b>", w["choose"]))) == 2, f"{w['id']}.choose must name both sides in bold"
             if w.get("story"):
                 assert set(w["story"]) == {"kind", "text", "source", "url"} and w["story"]["kind"] in HEADINGS and w["story"]["url"].startswith("https://"), \
                     f"{w['id']}.story needs kind (origin or fact), text, source and an https url"
