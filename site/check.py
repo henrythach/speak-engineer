@@ -949,7 +949,9 @@ def visit(engine, size, screen, base):
     context.add_init_script(SEED)
     page, wrong = context.new_page(), []
     page.set_default_timeout(15000)
-    page.on("pageerror", lambda e: wrong.append(f"script error: {e}"))
+    # Safari calls it an access error when you leave a page that is still loading a file. The files are all on this server, so it can't be a real one.
+    left = lambda e: base.split("/")[2] in str(e) and str(e).rstrip().endswith("due to access control checks.")
+    page.on("pageerror", lambda e: None if left(e) else wrong.append(f"script error: {e}"))
     page.on("response", lambda r: wrong.append(f"{r.status}: {r.url[len(base):]}") if r.status >= 400 and not (opt.get("missing") and r.request.is_navigation_request()) else None)
     try:
         page.goto(base + path)
