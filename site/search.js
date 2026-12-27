@@ -26,10 +26,10 @@ const buildIndex = (words, done) => { todo ||= [...words]; indexUntil(performanc
    and the words that have it anywhere: in a phrase, or among the loose words after the |. */
 let heard = null;
 const BEST = 1.5, LOOSE = 2, MORE = 1.2;  // how much a phrase, a loose word, and each further typed word that fits count, tuned with searches by someone who had not seen the phrases
-const hear = (words, phrases, done) => {
+const hear = (words, phrases, done, now) => {  // now: someone is waiting for the results, so in one go
   const map = new Map(), left = words.filter(w => phrases[w.id]);
   const some = () => {
-    const end = performance.now() + 6;
+    const end = now ? Infinity : performance.now() + 6;
     while (left.length && performance.now() < end) {
       const w = left.pop(), add = (ts, p) => { for (const t of ts) if (map.has(t)) map.get(t).push(p); else map.set(t, [p]); };
       w.say = phrases[w.id]; add(new Set(terms(w.say)), { w, n: 0 });

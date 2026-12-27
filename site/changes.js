@@ -9,7 +9,7 @@
   const load = f => files[f] ||= fetch(root + f).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete files[f]; throw e; });
 
   /* All, only the deck, or only the website. */
-  const pick = $(".pick"); pick.hidden = false;
+  const pick = $(".pick");
   pick.addEventListener("click", e => {
     const show = e.target.dataset.show; if (!show) return;
     $$("button", pick).forEach(b => b.setAttribute("aria-pressed", b === e.target));

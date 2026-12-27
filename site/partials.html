@@ -9,9 +9,37 @@
 <meta name="apple-mobile-web-app-title" content="Speak Engineer">
 <meta name="build" content="__BUILD__">
 <link rel="preload" href="__ROOT__fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="__ROOT__fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 __CSS__
 <script>/* pick the theme before first paint so there's no flash */(function(){try{var t=localStorage.getItem("se-theme");if(t)document.documentElement.dataset.theme=t;}catch(e){}})();</script>
-<script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src="__ROOT__app.js";document.head.append(s)}</script>
+<script>
+/* The page appears in one piece: nothing is painted until its two fonts and the whole first screen are there. The page says that
+   the first screen is there with drawn(). What it gives to drawn() runs just before that, when sizes are final. After a second it appears anyway, and then keeps the fonts it has: letters never change shape in front of you. */
+(function () {
+  var r = document.documentElement, f = document.fonts, fonts = false, screen = false, last;
+  window.drawn = function (then) { if (then) then(); };
+  if (!f || !f.load) return;
+  function show() {
+    if (!r.classList.contains("hold")) return;
+    clearTimeout(late); if (last) last();
+    r.classList.remove("hold"); window.drawn = function (then) { if (then) then(); };
+  }
+  function check() { if (fonts && screen) show(); }
+  function all() { screen = true; check(); }
+  function plain() {  // go on without our own fonts
+    if (fonts || !r.classList.contains("hold")) return;
+    var rules = document.querySelector("style").sheet, i = rules.cssRules.length;
+    while (i--) if (rules.cssRules[i].type === 5) rules.deleteRule(i);
+  }
+  r.classList.add("hold");
+  var late = setTimeout(function () { plain(); show(); }, 1000);
+  Promise.all([f.load("16px Inter"), f.load("800 16px 'Bricolage Grotesque'")]).then(function () { fonts = true; check(); }, function () { plain(); fonts = true; check(); });
+  /* A link to a place further down needs the whole page. */
+  window.drawn = function (then) { last = then; if (!location.hash) all(); };
+  document.addEventListener("readystatechange", all, { once: true });
+})();
+</script>
+<script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src=new URL("__ROOT__app.js",location)/* in full: the library can change its address before app.js runs */;document.head.append(s)}</script>
 <!-- /head -->
 <!-- theme -->
 <button class="theme" type="button" aria-label="Switch light or dark mode" title="Light or dark"><span aria-hidden="true"></span></button>

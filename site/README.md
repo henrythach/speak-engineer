@@ -18,6 +18,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `changes.css`, `changes.js` | What's new. See below. |
 | `partials.html` | Head and theme button of both pages, and the footer of the front page. |
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
+| `first.js` | Makes the library's first screen right before it is painted. The build puts it inside the page. See "The first screen" below. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
 | `app.js`, `sw.js` | Only for people who added the site to their home screen: works offline and stays up to date. See "Home screen app" below. |
@@ -61,7 +62,7 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **Mix plain and technical words**, for people new to a topic and for working engineers. Keep them short and specific: people type two or three loose words. American English. Two words may share a phrase when it fits both.
 - **A name always wins.** Words whose title holds what was typed come before words that only match a phrase (`named` in `search.js`). `check.py` tests it.
 - **Never write a phrase to pass a test search.** Test with searches written by someone who has not seen the phrases, or the result says nothing.
-- **They load last**, in a file of their own (`phrases.json`), after the page is ready, or at once when you go to the search box or open the link of a search. Until then, and when loading fails, search works without them.
+- **They load last**, in a file of their own (`phrases.json`), after the page is ready, or at once when you go to the search box. Until then, and when loading fails, search works without them. The link of a search waits for them, so its results show once, in their final order.
 
 ## What's new
 
@@ -72,11 +73,24 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **The page works without a script.** Every word is a link to the library. `changes.js` opens it in place instead, and gets the pictures of that version (`changes/v1.7.json`) on the first tap.
 - **The installed app saves the page but not those files.** Without a connection, a word opens in the library.
 
+## The first screen
+
+A page appears once, finished, and then nothing on it changes by itself. No font swap, no empty panel that fills up, nothing that moves.
+
+- **Everything on the first screen is in the page**: the CSS, one topic with its pictures, the list of topics, the open word, and the logo. `library.js` draws the same HTML again later, so change `topic_index`, `first_topic`, `entry` and `word_page` in `make_site.py` together with `index`, `section`, `entry` and `open` in `library.js`.
+- **The page waits for its two fonts.** `partials.html` hides it (`hold`) until both are there and the page calls `drawn()`, which it does where its first screen ends. After one second it appears anyway, with a system font, and keeps that font until the next page. A new page has to call `drawn()`.
+- **The fonts hold only the characters the site uses** (`font` in `make_site.py`), about two thirds of the size. The build fails when one is missing. A new OpenType feature in the CSS, as `font-variant-numeric` is, has to be added there too.
+- **Your own choices count from the start.** `first.js` is inside the library page. Before anything is painted it sets your view and panel widths, and puts the word of the address in its place.
+- **Gray bars only when there is no other way**: for the results of a search, a link to a topic, and an old link to a word, because only the word list has those. What you press or type before the list is there happens as soon as it is.
+- **Two things may come later, with a fade**: the wall behind the headline, because it would hold up the headline, and on the page of a word the small pictures in the list, because they would double the size of the site.
+
+`check.py` guards this (the screens that start with "First screen"): it compares the page before any script with the page when all is done, delays the fonts, and in Chrome fails on any layout shift.
+
 ## Speed
 
 Both pages score 100 in Lighthouse on phone and desktop. What keeps them there:
 
-- **The first screen needs one file.** The CSS is inside the page, and so is the library's first topic. `first_topic` in `make_site.py` and `section` in `library.js` write the same HTML, so change both together.
+- **The first screen needs the page and its two fonts**, and nothing else. See above.
 - **No long pauses.** The other topics, the search index and the wall are built in small steps while the browser is idle. Anything that needs the whole list first, such as a jump to a topic, calls `finish()`.
 - **Pictures wait to move** until the list is complete. The comment above `start` in `library.js` says why.
 

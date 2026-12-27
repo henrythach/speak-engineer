@@ -6,7 +6,7 @@ and pictures as the deck. It only reads deck files; it never changes them. "What
     python site/make_site.py                       # version from VERSION, download links to Releases
     python site/make_site.py --version 2.1 --apkg speak-engineer-v2.1.apkg   # what the Pages workflow runs
 """
-import argparse, glob, hashlib, html, json, os, re, shutil, sys, urllib.parse
+import argparse, glob, hashlib, html, io, json, os, re, shutil, sys, urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -15,6 +15,8 @@ import art  # noqa: E402
 import changelog  # noqa: E402
 from sections import ICONS as SECTION_ICONS  # noqa: E402
 from story import HEADINGS  # noqa: E402
+from fontTools import subset  # noqa: E402
+from fontTools.ttLib import TTFont  # noqa: E402
 import yaml  # noqa: E402
 
 REPO_URL = "https://github.com/henrythach/speak-engineer"
@@ -125,10 +127,18 @@ def wall(by_id):
     return ["".join(['<div class="col">', *(f'<div class="tile"><div class="pic frame">{by_id[x]["svg"]}</div></div>' for x in col), "</div>"]) for col in WALL]
 
 
-def first_topic(cat, words):
-    """The library's first topic as HTML, so there are words to read before any script or data has arrived.
+def topic_index(cats, current):
+    """The list of topics at the side, and the same for the menu on a phone. library.js (index) draws the same HTML. Change both together."""
+    name = lambda c: html.escape(c["name"])
+    side = "".join(f'<button type="button" data-k="{c["slug"]}"{" aria-current" if c is current else ""}><span>{name(c)}</span> <small>{c["n"]}<span class="sr"> words</span></small></button>' for c in cats)
+    return side, "".join(f'<option value="{c["slug"]}"{" selected" if c is current else ""}>{name(c)} ({c["n"]})</option>' for c in cats)
+
+
+def first_topic(cat, words, up="", pictures=True):
+    """The topic that is in the page itself, so the first screen is complete before any script or data has arrived: the first one, with its
+    pictures, or on the page of a word its own, without them (they would double what the site weighs). `up` is the way to words/.
     library.js (item, section) draws the same HTML for the other topics. Change both together."""
-    items = [f'<a class="it" href="{w["id"]}/" data-id="{w["id"]}"><div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}"></div>'
+    items = [f'<a class="it" href="{up}{w["id"]}/" data-id="{w["id"]}"><div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"] if pictures else ""}</div>'
              f'<b>{html.escape(w["term"])}</b><span>{w["def"]}</span></a>' for w in words if w["c"] == cat["slug"]]
     return (f'<section data-k="{cat["slug"]}"><div class="hd"><h2>{html.escape(cat["name"])}</h2><span>{len(items)}</span></div>'
             f'<div class="items">{"".join(items)}</div></section>')
@@ -138,9 +148,9 @@ def sec(label):
     return f'<h3 class="sec">{SECTION_ICONS[label]}{label}</h3>'
 
 
-def entry(w, by_id, topic):
-    """One word as HTML. library.js (entry) draws the same. Change both together."""
-    rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="../{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
+def entry(w, by_id, topic, up="../"):
+    """One word as HTML. `up` is the way to words/. library.js (entry) draws the same. Change both together."""
+    rel = "".join(f'<h3>{name}</h3><p>{"".join(f'<a href="{up}{i}/">{html.escape(by_id[i]["term"])}</a>' for i in ids)}</p>' for name, ids in w["rel"])
     more = f'<div>{sec("When to use which")}<p>{w["choose"]}</p></div>' if "choose" in w else ""
     details = f'<div>{sec("Details to give")}<ul>{"".join(f"<li>{d}</li>" for d in w["details"])}</ul></div>' if "details" in w else ""
     catch = f'<div>{sec("The catch")}<p>{w["catch"]}</p></div>' if "catch" in w else ""
@@ -149,7 +159,7 @@ def entry(w, by_id, topic):
     if "story" in w:
         name, text, source, url = w["story"]
         story = f'<div class="story">{sec(name)}<p>{text}</p><p class="src">Source: <a href="{url}">{source}</a></p></div>'
-    return (f'<article class="entry"><p class="in-topic"><a href="../#topic-{w["c"]}">{html.escape(topic)}</a></p>'
+    return (f'<article class="entry"><p class="in-topic"><a href="{up}#topic-{w["c"]}">{html.escape(topic)}</a></p>'
             f'<h2 class="term">{html.escape(w["term"])}</h2><p class="def">{w["def"]}</p>{aka}'
             f'<div class="pic" data-art="{w["id"]}" style="aspect-ratio:{w["ar"]}">{w["svg"]}</div><p class="scen">{w["scen"]}</p>'
             f'<div class="say">{sec("Say it like")}<p>{w["prompt"]}</p><button type="button" data-copy="{w["id"]}">Copy</button></div>{details}{catch}'
@@ -157,15 +167,10 @@ def entry(w, by_id, topic):
             + (f'<div class="rel">{rel}</div>' if rel else "") + story + "</article>")
 
 
-# On a wide screen the word belongs in the panel beside the list. Runs before the first paint.
-PLACE = ('<script>if(matchMedia("(min-width:1240px)").matches){var d=document.getElementById("l-word"),p=document.getElementById("l-pane"),e=d.querySelector(".entry");'
-         'p.dataset.id=e.querySelector(".pic").dataset.art;p.append(e);d.removeAttribute("open");d.replaceChildren()}</script>')
-
-
-def word_page(library, w, by_id, topic, in_order, i):
+def word_page(library, w, by_id, cat, cats, in_order, i):
     """words/<id>/index.html: the library with this word already open, and a title, text and picture of its own for link previews and search engines.
 
-    `library` is the finished words/index.html and `in_order` all words as the list has them, with this one at `i`."""
+    `library` is the finished words/index.html, `cat` the word's topic, and `in_order` all words as the list has them, with this one at `i`."""
     plain = lambda s: html.escape(html.unescape(re.sub(r"<[^>]*>", "", s)))
     term, meaning, url = plain(html.escape(w["term"])), plain(w["def"]), f"{SITE_URL}words/{w['id']}/"
     about = f"""<meta charset="utf-8">
@@ -190,9 +195,14 @@ def word_page(library, w, by_id, topic, in_order, i):
     nav = (f'<nav class="turn" aria-label="Previous and next word">{turn(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">{die}</button>'
            f'{turn(1, "Next", "→")}</nav>')
     sheet = (f'<div class="sheet"><div class="bar"><span>{i + 1} of {len(in_order)}</span><button type="button" data-x aria-label="Close">×</button></div>'
-             f'<div class="track">{entry(w, by_id, topic)}</div>{nav}</div>')
-    parts = [(r"<!-- about this page.*?<!-- /about this page -->\n", about), (r'(?<=<main id="l-list" aria-busy="true">).*?(?=</main>)', ""),
-             (r'<dialog id="l-word" aria-label="Word"></dialog>', f'<dialog id="l-word" aria-label="Word" open>{sheet}</dialog>{PLACE}'), (r"<noscript>.*?</noscript>\n", "")]
+             f'<div class="track">{entry(w, by_id, cat["name"])}</div>{nav}</div>')
+    side, menu = topic_index(cats, cat)
+    parts = [(r"<!-- about this page.*?<!-- /about this page -->\n", about), (r'(?<=<main id="l-list" aria-busy="true">).*?(?=</main>)', first_topic(cat, in_order, "../", pictures=False)),
+             (r'(?<=<nav id="l-index" aria-label="Jump to">).*?(?=</nav>)', side), (r'(?<=<select id="l-jump">).*?(?=</select>)', menu),
+             (r'(?<=<aside id="l-pane" aria-label="Word") data-id="[^"]*">.*?(?=</aside>)', ">"),
+             # at the end of the list there is nothing further down that would make room
+             (r'(?<=<body class="lib)(?=")', " own last" if cat is cats[-1] else " own"),
+             (r'<dialog id="l-word" aria-label="Word"></dialog>', f'<dialog id="l-word" aria-label="Word" open>{sheet}</dialog>'), (r"<noscript>.*?</noscript>\n", "")]
     page = re.sub(r"""(["'(])\.\./""", r"\1../../", library)  # one folder deeper; what is put in below has its own way back
     for find, new in parts:
         page, n = re.subn(find, lambda m: new, page, flags=re.S)
@@ -313,6 +323,23 @@ def read(*path):
         return f.read()
 
 
+def font(name, chars):
+    """A bundled font with only the characters the site uses. Half the size, and the first screen waits for it."""
+    f = TTFont(os.path.join(ROOT, "media", f"_{name}"), recalcTimestamp=False)  # the same font has to give the same file every time
+    keep = subset.Options()
+    keep.layout_features += ["tnum"]  # digits of one width (font-variant-numeric in library.css)
+    cut = subset.Subsetter(keep)
+    cut.populate(text="".join(chars))
+    cut.subset(f)
+    out = io.BytesIO()
+    f.save(out)
+    return out.getvalue(), set(map(chr, f.getBestCmap()))
+
+
+def has(name):
+    return set(map(chr, TTFont(os.path.join(ROOT, "media", f"_{name}")).getBestCmap()))
+
+
 class Assets:
     """Writes files under names that carry a fingerprint of their content: words.json -> words.3f9a1c2b4d.json.
 
@@ -375,8 +402,11 @@ def main():
 
     # Files that others link to come first: a file's fingerprint has to cover the names inside it.
     files = Assets(a.out)
+    used = set(map(chr, range(32, 127))) | set("".join(html.unescape(read(p).decode()) for g in ("site/*.html", "site/*/*.html", "site/*.js", "words/*.yaml", "lib/*.py", "changelog.yaml") for p in glob.glob(os.path.join(ROOT, g))))
+    kept = {}
     for f in ("inter.woff2", "bricolage.woff2"):
-        files.add(f"fonts/{f}", read(ROOT, "media", f"_{f}"))
+        data, kept[f] = font(f, used)
+        files.add(f"fonts/{f}", data)
     for f in ("favicon.svg", "henry.jpg"):
         files.add(f, read(HERE, f))
     files.add("search.js", slim(read(HERE, "search.js").decode()))
@@ -400,7 +430,9 @@ def main():
 
     partials = open(os.path.join(HERE, "partials.html")).read()
     part = {k: re.search(rf"<!-- {k} -->\n(.*?)\n<!-- /{k} -->", partials, re.S).group(1) for k in ("head", "theme", "foot")}
-    pages = {}
+    pages, (side, menu), top = {}, topic_index(cats, cats[0]), next(w for w in words if w["c"] == cats[0]["slug"])
+    logo = read(HERE, "favicon.svg").decode().strip().replace("<svg ", '<svg width="36" height="36" aria-hidden="true" ')  # in the page: a file of its own comes later than the rest
+    log = log.replace("</section>", "</section><script>drawn()</script>", 1)  # the newest version fills the first screen; the rest is a long page
     for name, root in (("index.html", ""), ("words/index.html", "../"), ("changes/index.html", "../"), ("404.html", "")):
         page = open(os.path.join(HERE, name)).read()
         if name == "index.html":
@@ -409,7 +441,8 @@ def main():
             "__HEAD__": part["head"], "__CSS__": style(read(HERE, "site.css").decode().replace('url("', f'url("{root}') + art_rules),
             "__LIBRARY_CSS__": style(read(HERE, "library.css").decode()),
             "__CHANGES_CSS__": style(read(HERE, "changes.css").decode()), "__CHANGES__": log,
-            "__FIRST_ART__": cats[0]["art"], "__FIRST_TOPIC__": first_topic(cats[0], words), "__THEME__": part["theme"], "__FOOT__": part["foot"],
+            "__FIRST_JS__": slim(read(HERE, "first.js").decode()), "__FIRST_TOPIC__": first_topic(cats[0], words), "__INDEX__": side, "__JUMP__": menu,
+            "__FIRST_WORD__": entry(top, by_id, cats[0]["name"], ""), "__FIRST_ID__": top["id"], "__LOGO__": logo, "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
             "__FIT__": ", viewport-fit=cover" if name == "words/index.html" else "",  # the library keeps clear of the notch and the home bar itself
             "__VERSION__": a.version,
@@ -422,14 +455,18 @@ def main():
             page = page.replace(k, v)
         left = set(re.findall(r"__[A-Z_]+__", page)) - {"__BUILD__"}
         assert not left, f"unfilled placeholders in {name}: {left}"
-        page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "henry.jpg", "icons/apple-180.png", "app.js")
+        page = files.link(page, "favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", *(["henry.jpg"] if "henry.jpg" in page else []), "icons/apple-180.png", "app.js")
         if name == "words/index.html":
-            page = files.link(page, "words.json", "search.js", "library.js")
+            page = files.link(page, "search.js", "library.js")
         elif name == "changes/index.html":
             page = files.link(page, "changes.js")
         elif name == "index.html":
             page = files.link(page, "wall.json")
         pages[name] = page
+
+    shown = set("".join([*pages.values(), to_json(text), *(w["svg"] for w in words)]))
+    for f, chars in kept.items():
+        assert not (shown & has(f)) - chars, f"the site's copy of {f} misses {(shown & has(f)) - chars}: look for them in one more file (`used`)"
 
     # The build's name changes when anything on the site does: the pages hold the names of all other files.
     sw = slim(read(HERE, "sw.js").decode())
@@ -447,10 +484,10 @@ def main():
     library = pages["words/index.html"].replace("__BUILD__", build)
     in_order = [w for c in cats for w in words if w["c"] == c["slug"]]  # as in the list
     for c in cats:
-        base = library.replace(cats[0]["art"], c["art"])  # fetches the pictures of its own topic early
+        base = library.replace("</head>", f'<link rel="preload" href="../{c["art"]}" as="fetch" fetchpriority="low" crossorigin media="(min-width:641px)">\n</head>', 1)  # fetches the pictures of its own topic early. On a phone the word covers them
         for i, w in enumerate(in_order):
             if w["c"] == c["slug"]:
-                write(os.path.join(a.out, "words", w["id"], "index.html"), word_page(base, w, by_id, c["name"], in_order, i))
+                write(os.path.join(a.out, "words", w["id"], "index.html"), word_page(base, w, by_id, c, cats, in_order, i))
     write(os.path.join(a.out, "sitemap.xml"), sitemap(words))
     write(os.path.join(a.out, "sw.js"), sw.replace("__BUILD__", build).replace("__PAGES__", to_json(saved)).replace("__FILES__", to_json([*saved.values(), *offline])))
 
