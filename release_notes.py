@@ -7,8 +7,9 @@
 release.yml runs this. On a pull request with a new version, both files are in the "release-notes" artifact of the run.
 GitHub can't play the pictures side by side, so the notes show a still and link to the "What's new" page of the site.
 """
-import base64, html, os, re, sys
+import base64, html, io, os, re, sys
 
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -16,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "site"))
 from make_site import REPO_URL, SITE_URL  # noqa: E402  (also puts lib/ on the path)
 import changelog  # noqa: E402
 
+DIFFER = .25  # how much of a picture has to change, as a share of what is drawn in it, before a reader sees it at a glance
 MOMENT = 2600  # where before and after are stopped, in ms: old pictures often had something missing half way
 
 
@@ -84,6 +86,23 @@ def notes(e, todos, brief=False):
     return text
 
 
+def alike(e, page):
+    """The words under `show` whose before and after look the same: a reader would search for a difference that is hardly there."""
+    def drawn(v, i, at):
+        page.set_content(f"<style>*{{margin:0}}svg{{display:block;width:340px}}</style>{v.svg(i)}")
+        page.evaluate("at => document.getAnimations().forEach(a => { a.pause(); a.currentTime = at; })", at)
+        return Image.open(io.BytesIO(page.locator("svg").screenshot())).convert("L")
+
+    def share(i, at):
+        was, now = (drawn(v, i, at) for v in (e["old"], e["v"]))
+        size = max(was.width, now.width), max(was.height, now.height)
+        paper = now.getpixel((now.width // 2, 2))
+        was, now, blank = (Image.new("L", size, paper) if x is None else x.crop((0, 0, *size)) for x in (was, now, None))
+        marks = lambda a, b: sum(ImageChops.difference(a, b).histogram()[40:])
+        return marks(was, now) / max(1, marks(now, blank))
+    return [i for i in e["show"] if min(share(i, at) for at in (MOMENT, 5000)) < DIFFER]
+
+
 def picture(e, path):
     """The before and after pictures of `show`, or else some of the new words. Returns whether there is anything to show."""
     v, label = e["v"], lambda i: html.escape(e["v"].words[i][1]["term"])
@@ -103,7 +122,9 @@ def picture(e, path):
         page.set_content(f"<style>{css}</style>{cells}")
         page.evaluate("""at => document.fonts.ready.then(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = at; }))""", MOMENT)
         page.screenshot(path=path, full_page=True)
+        same = alike(e, browser.new_page(viewport={"width": 340, "height": 260})) if e["show"] else []
         browser.close()
+    assert not same, f"changelog.yaml, {e['version']}: before and after look nearly the same for {', '.join(same)}. Show words that differ at a glance"
     return True
 
 

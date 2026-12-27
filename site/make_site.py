@@ -402,7 +402,8 @@ def main():
 
     # Files that others link to come first: a file's fingerprint has to cover the names inside it.
     files = Assets(a.out)
-    used = set(map(chr, range(32, 127))) | set("".join(html.unescape(read(p).decode()) for g in ("site/*.html", "site/*/*.html", "site/*.js", "words/*.yaml", "lib/*.py", "changelog.yaml") for p in glob.glob(os.path.join(ROOT, g))))
+    # the dash: “What's new” shows older texts, also when no card has one anymore
+    used = set(map(chr, range(32, 127))) | set("—") | set("".join(html.unescape(read(p).decode()) for g in ("site/*.html", "site/*/*.html", "site/*.js", "words/*.yaml", "lib/*.py", "changelog.yaml") for p in glob.glob(os.path.join(ROOT, g))))
     kept = {}
     for f in ("inter.woff2", "bricolage.woff2"):
         data, kept[f] = font(f, used)

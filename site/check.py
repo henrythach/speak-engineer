@@ -3,6 +3,7 @@
     pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
     python site/check.py                            # rules only, plus pictures of every screen
     python site/check.py --against origin/main      # also shows which screens look different from main
+    python site/check.py --only "Library, words"    # one screen
     python site/check.py --shard 2/7                # a seventh of it, for one of seven computers; then, with all their results:
     python site/check.py --merge <folder>           # one report
 
@@ -243,15 +244,18 @@ def by_phrase(page, size):
     page.wait_for_function("document.querySelector('#l-list .it')?.dataset.id === 'debounce'")
     if size == "Desktop" and page.get_attribute("#l-pane", "data-id") != "debounce":
         yield "the panel does not show the top result"
-    bad, lost = page.evaluate("""async () => {
+    bad, lost, other = page.evaluate("""async () => {
         const [words, said] = await Promise.all([fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name).then(r => r.json()).then(d => d.words), fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/phrases.')).name).then(r => r.json())]);
         const names = words.filter((w, i) => i % 12 === 0).map(w => w.term), first = () => names.map(n => search(words, n)[0].term);
         for (const t in df) delete df[t]; todo = [...words]; heard = null; const before = first(); await new Promise(done => hear(words, said, done)); const after = first();
         const told = words.filter((w, i) => i % 12 === 0).map(w => [said[w.id].split(/[;|]/)[0].trim(), w.id]);
-        return [names.filter((n, i) => before[i] !== after[i]), told.filter(([p, id]) => !search(words, p).slice(0, 5).some(w => w.id === id)).map(([p]) => p)];
+        return [names.filter((n, i) => before[i] !== after[i]), told.filter(([p, id]) => !search(words, p).slice(0, 5).some(w => w.id === id)).map(([p]) => p),
+          words.flatMap(w => w.aka || []).filter(a => { const w = search(words, a)[0]; return ![w.term, ...w.aka || []].some(n => n.toLowerCase() === a.toLowerCase()); })];
     }""")
     if bad:
         yield f"phrases push another word above these names: {bad}"
+    if other:
+        yield f"these other names, typed in full, do not find their word first: {other[:5]}"
     if lost:
         yield f"these phrases, typed in full, do not find their word: {lost}"
 
@@ -360,6 +364,9 @@ SWITCH = """b => new Promise(done => {
     performance.now() < end || document.getAnimations().some(a => a.playState === "running" && a.effect.target?.closest(".items") && a.effect.getComputedTiming().iterations !== Infinity) ? requestAnimationFrame(f) : done("");
   };
   f(); })"""
+# Safari measures a word that moves as taller, and then divides the columns of the Words view again. No other browser shows that, so ask for the cause.
+RISES = """b => { document.querySelector(b).click(); const l = document.getAnimations().filter(a => a.effect.target?.matches?.(".it") && a.effect.getKeyframes().some(k => k.transform && k.transform !== "none"));
+  return l.length ? `${l.length} words move by themselves in the Words view: Safari puts them in other columns` : ""; }"""
 
 
 def switches(page, size):
@@ -372,6 +379,10 @@ def switches(page, size):
             wrong = page.evaluate(SWITCH, f"[data-{b}]")
             if wrong:
                 yield f"[data-{b}] from {y}px down: {wrong}"
+    wrong = page.evaluate(RISES, "[data-view-to=words]")
+    if wrong:
+        yield wrong
+    settle(page)
     page.click("[data-view-to=words]")
 
 
@@ -451,6 +462,9 @@ def chosen(page, size):
     """The same with everything you can choose set to something else."""
     page.evaluate("""() => { localStorage.setItem("se-view", "pictures"); localStorage.setItem("se-theme", "dark"); localStorage.setItem("se-panels", '{"side":300,"pane":500}'); }""")
     yield from first_screen(page, size)
+    kept = page.evaluate("[document.body.dataset.view, document.querySelector('#l-side')?.offsetWidth > 290 || innerWidth < 1240].join()")
+    if kept != "pictures,true":
+        yield f"the view and the panels you chose are not kept: {kept}"
 
 
 def gray_bars(page, size):
@@ -559,9 +573,21 @@ def to_topic(page, size):
 
 
 def next_word(page, size):
-    page.locator("dialog[open] [data-turn='1']").click()
+    """From word to word is one step, so Back returns to where you were before the first one. The X does too."""
+    page.goto(page.url.split("/words/")[0] + "/words/")
+    page.wait_for_selector("#l-list:not([aria-busy]) .it")
+    page.locator("#l-list .it").first.click()
     settle(page)
+    for _ in range(3):
+        page.locator("dialog[open] [data-turn='1']").click()
+        settle(page)
     yield from word(page, size)
+    page.go_back()
+    page.wait_for_timeout(300)
+    if page.evaluate("location.pathname") != "/words/":
+        yield f"Back after going from word to word leads to {page.url} and not to the list"
+    page.go_forward()
+    settle(page)
 
 
 def closed(page, size):
@@ -570,6 +596,8 @@ def closed(page, size):
     page.wait_for_timeout(200)
     page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
     settle(page)
+    # Safari can report the end of the fade twice
+    page.evaluate("() => { const w = document.querySelector('#l-word'); w.addEventListener('animationend', e => e.isTrusted && e.target === w && w.dispatchEvent(new AnimationEvent('animationend')), { once: true }); }")
     page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
     page.wait_for_function("!document.querySelector('#l-word').open")
     page.wait_for_timeout(300)
@@ -872,6 +900,67 @@ def new_words(page, size):
         yield f"v1.4 shows {n} of its 80 new words"
 
 
+def pointing(page, size):
+    """In the Words view, moving across the list shows no pictures on the way, resting on a word shows it, and a random word stays when the list slides under the mouse."""
+    page.click("[data-view-to=words]")
+    settle(page)
+    open_now, spots = "document.querySelector('#l-pane').dataset.id", page.evaluate("""() => [...document.querySelectorAll('#l-list .it')].map(i => [i.dataset.id, i.getBoundingClientRect()])
+      .filter(([, r]) => r.top > 200 && r.bottom < innerHeight - 40).slice(0, 7).map(([id, r]) => [id, r.x + 20, r.y + r.height / 2])""")
+    start = page.evaluate(open_now)
+    page.evaluate(f"() => {{ window.shows = []; new MutationObserver(() => window.shows.push({open_now})).observe(document.querySelector('#l-pane'), {{ attributeFilter: ['data-id'] }}); }}")
+    for _, x, y in spots:
+        page.mouse.move(x, y)
+        page.wait_for_timeout(150)
+    page.mouse.move(700, 5)
+    page.wait_for_timeout(50)
+    if passed := page.evaluate("window.shows.filter(i => i !== '" + start + "')"):
+        yield f"moving across the list shows words on the way: {passed}"
+    word_id, x, y = next(s for s in spots[::-1] if s[0] != start)
+    page.mouse.move(x, y)
+    page.wait_for_timeout(700)
+    if page.evaluate(open_now) != word_id:
+        yield f"resting on {word_id} does not show it"
+    page.keyboard.press("r")
+    page.wait_for_timeout(1500)
+    if page.evaluate(open_now) != page.url.rstrip("/").split("/")[-1]:
+        yield f"Surprise me opens {page.url}, and the panel shows {page.evaluate(open_now)}"
+
+
+def left_alone(page, size):
+    """Nothing pushes the page around while you read it, however long that takes."""
+    page.add_init_script("window.pushed = []; new PerformanceObserver(l => l.getEntries().forEach(e => window.pushed.push(e.value.toFixed(4)))).observe({ type: 'layout-shift', buffered: true });")
+    page.reload()
+    page.wait_for_timeout(7000)
+    if page.evaluate("window.pushed.length"):
+        yield f"the page moves by itself: {page.evaluate('window.pushed')[:4]}"
+
+
+def small_laptop(page, size):
+    """On a low window, both buttons under the headline are on screen without scrolling."""
+    page.set_viewport_size({"width": 1280, "height": 650})
+    page.wait_for_timeout(200)
+    low = page.evaluate("[...document.querySelectorAll('.hero .btn')].map(b => Math.round(b.getBoundingClientRect().bottom)).filter(y => y > innerHeight)")
+    if low or not page.locator(".hero .btn").count():
+        yield f"a button under the headline is below the edge of a small laptop: {low}"
+
+
+def in_parts(page, size):
+    """The word list is drawn bit by bit, because all at once freezes a phone, and every file has a fingerprint in its name, because browsers keep old ones."""
+    asked = []
+    page.on("request", lambda r: asked.append(r.url))
+    page.add_init_script("""window.most = 0; new MutationObserver(l => { const n = l.flatMap(m => [...m.addedNodes]).reduce((k, e) => k + (e.querySelectorAll ? e.querySelectorAll(".it").length : 0), 0); window.most = Math.max(window.most, window.first ? n : 0); window.first = true; })
+      .observe(document, { childList: true, subtree: true });""")
+    page.reload()
+    settle(page)
+    page.wait_for_function("document.querySelectorAll('#l-list section').length > 50")
+    n, most = page.locator("#l-list .it").count(), page.evaluate("window.most")
+    if most > n / 4:
+        yield f"{most} of {n} words are drawn in one go"
+    plain = [u.split("/")[-1] for u in asked if re.search(r"\.(?:css|js|json|woff2)$", u) and not re.search(r"\.[0-9a-f]{10}\.\w+$", u)]
+    if plain:
+        yield f"no fingerprint in the name of {sorted(set(plain))}, so browsers keep showing the old one"
+
+
 # name: (address, what to do there, options). Add a screen here when the site gets one.
 # Browsers differ most in what keys do, so the screens about keys also run in Firefox ("firefox": True).
 SCREENS = {
@@ -930,6 +1019,8 @@ SCREENS = {
     "Library, switching": ("words/", switches, {}),
     "Library, names of the icons": ("words/", names, {"only": "Desktop"}),
     "Library, names of the icons, dark": ("words/", names, {"only": "Desktop", "dark": True}),
+    "Library, pointing at words": ("words/", pointing, {"only": "Desktop"}),
+    "Library, drawn in parts": ("words/", in_parts, {"only": "Phone"}),
     "Library, dark": ("words/", None, {"dark": True}),
     "What's new": ("changes/", None, {}),
     "What's new, dark": ("changes/", None, {"dark": True}),
@@ -939,6 +1030,8 @@ SCREENS = {
     "Not found": ("words/debouncing/", not_found, {"missing": True}),
     "Not found, dark": ("words/debouncing/", not_found, {"missing": True, "dark": True}),
     "Front page": ("", None, {"full": True}),
+    "Front page, left alone": ("", left_alone, {"skip": "Tablet"}),
+    "Front page, small laptop": ("", small_laptop, {"only": "Desktop"}),
     "Front page, dark": ("", None, {"dark": True}),
 }
 # The same "random" word and die on every run, so two runs can be compared.
@@ -1220,12 +1313,16 @@ def main():
     ap.add_argument("--against", default="", help="git ref to compare the pictures with, such as origin/main")
     ap.add_argument("--browsers", nargs="+", default=list(NAMES), choices=list(NAMES))
     ap.add_argument("--out", default=os.path.join(HERE, "_check"))
+    ap.add_argument("--only", nargs="+", default=[], metavar="SCREEN", help="open only these screens, such as \"A word\"")
     ap.add_argument("--shard", default="", help="which part of the screens to open, such as 2/7. Leaves its results in --out for --merge")
     ap.add_argument("--merge", default="", help="opens nothing: makes the report from the results of every shard, somewhere in this folder")
     ap.add_argument("--keep", default="", help="folder for the pictures of the old site, so that a next run with the same old site need not take them again")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     which, count = map(int, (a.shard or "1/1").split("/"))
+    for name in set(SCREENS) - set(a.only) if a.only else ():
+        del SCREENS[name]
+    assert SCREENS, f"no such screen: {a.only}"
 
     if a.merge:
         results = {}
