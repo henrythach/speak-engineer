@@ -352,12 +352,13 @@ def bubble_path(x, y, w, h, n=9):
 
 def speech_path(x, y, w, h, tail=None, r=9, base=13):
     """One closed speech-bubble outline. `tail: [x, y]` is where it points: the head of whoever is speaking."""
-    r = min(r, h / 2, w / 2)
+    r = min(r, h * .3, w * .3)
     side, at = None, 0
     if tail:
         tx, ty = tail
         out = {"bottom": ty - (y + h), "top": y - ty, "right": tx - (x + w), "left": x - tx}
         side = max(out, key=out.get)  # the tail leaves from the side that faces the speaker
+        base = min(base, (w if side in ("top", "bottom") else h) - 2 * r)  # fits between the round corners
         lo, hi = (x + r, x + w - r - base) if side in ("top", "bottom") else (y + r, y + h - r - base)
         at = max(lo, min(hi, (tx if side in ("top", "bottom") else ty) - base / 2))
     spike = lambda name, a, b: f" L{a[0]:.1f} {a[1]:.1f} L{tail[0]:.1f} {tail[1]:.1f} L{b[0]:.1f} {b[1]:.1f}" if side == name else ""
@@ -1093,7 +1094,7 @@ def prim(el, cx, L):
     elif p == "speech":  # what someone says; `tail: [x, y]` points at the speaker's head, and the label may have several lines
         size, lines = el.get("size", 11), str(lab).split("\n")
         masked = blank(lab).split("\n")
-        out = f'<path d="{speech_path(x, y, w, h, el.get("tail"))}" fill="{fl}" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>'
+        out = f'<path d="{speech_path(x, y, w, h, el.get("tail"), max(9, size * .75), max(13, size * 1.1))}" fill="{fl}" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>'
         out += "".join(text(x + w / 2, y + h / 2 + size * .364 + (j - (len(lines) - 1) / 2) * size * 1.35, ln, size, tone(el.get("text_tone", "ink")), 600, "middle", masked=masked[j]) for j, ln in enumerate(lines) if ln)
         out = f'<g{ca}>{out}</g>'
         lab = cls = ""

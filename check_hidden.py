@@ -29,7 +29,7 @@ MARKER = """
 """
 # removal is the lesson: the part fades, and an outline of it stays
 OUTLINE = """
-    bus-factor cattle-not-pets compaction container-orchestration crypto-shredding force-push git-reset
+    blue-green-deployment bus-factor cattle-not-pets compaction container-orchestration crypto-shredding force-push git-reset
     hedging immutable-infrastructure orphaned-record price-elasticity soft-delete undo-window write-skew
 """
 ALLOWED = set((MOVEMENT + MARKER + OUTLINE).split())

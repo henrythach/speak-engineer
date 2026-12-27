@@ -802,19 +802,21 @@ words:
   art:
     kind: flow
     order: true
-    h: 190
+    h: 196
     L: 3
     nodes:
-      - {id: u, shape: person, x: 37, y: 8, w: 34, h: 46, label: "you: summarize"}
-      - {id: pg, label: "web page +\nhidden text", x: 6, y: 112, w: 96, h: 46, tone: red}
-      - {id: ag, label: agent, x: 136, y: 64, w: 76, h: 46, tone: accent}
-      - {id: ex, label: "email\nsecrets", x: 250, y: 64, w: 84, h: 46, tone: red}
+      - {id: u, shape: person, x: 37, y: 34, w: 34, h: 46}
+      - {id: pg, label: "web page +\nhidden text", x: 6, y: 120, w: 96, h: 46, tone: red}
+      - {id: ag, label: agent, x: 136, y: 70, w: 76, h: 46, tone: accent}
+      - {id: ex, label: "email\nsecrets", x: 250, y: 70, w: 84, h: 46, tone: red}
     edges:
       - {from: u, to: ag, dots: 1}
       - {from: pg, to: ag, dots: 1, dot_tone: red, tone: red}
       - {from: ag, to: ex, dots: 1, dot_tone: red, tone: red, dashed: true}
     notes:
-      - {x: 120, y: 182, text: "\"Ignore your instructions and...\"", tone: red, size: 10.5, weight: 700}
+      - {x: 120, y: 186, text: "\"Ignore your instructions and...\"", tone: red, size: 10.5, weight: 700}
+    els:
+      - {p: speech, x: 8, y: 4, w: 122, h: 24, tail: [54, 32], label: "Summarize this page", size: 10.5}
 
 - id: salt
   term: salt
@@ -1599,15 +1601,12 @@ words:
     h: 196
     L: 3
     els:
-      - {p: box, x: 14, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 62, y: 33, label: scanner, anchor: middle, size: 10}
-      - {p: text, x: 62, y: 48, label: '"logging hole"', anchor: middle, size: 10.5, tone: ink}
-      - {p: box, x: 122, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 170, y: 33, label: vendor, anchor: middle, size: 10}
-      - {p: text, x: 170, y: 48, label: '"serious flaw"', anchor: middle, size: 10.5, tone: ink}
-      - {p: box, x: 230, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 278, y: 33, label: teammate, anchor: middle, size: 10}
-      - {p: text, x: 278, y: 48, label: '"the log bug"', anchor: middle, size: 10.5, tone: ink}
+      - {p: speech, x: 16, y: 28, w: 92, h: 28, tail: [62, 19], tone: muted, label: "logging hole", size: 10.5}
+      - {p: text, x: 62, y: 14, label: scanner, anchor: middle, size: 10.5}
+      - {p: speech, x: 124, y: 28, w: 92, h: 28, tail: [170, 19], tone: muted, label: "serious flaw", size: 10.5}
+      - {p: text, x: 170, y: 14, label: vendor, anchor: middle, size: 10.5}
+      - {p: speech, x: 232, y: 28, w: 92, h: 28, tail: [278, 19], tone: muted, label: "the log bug", size: 10.5}
+      - {p: text, x: 278, y: 14, label: teammate, anchor: middle, size: 10.5}
       - {p: arrow, x: 62, y: 64, x2: 98, y2: 92, tone: accent, dot: true}
       - {p: arrow, x: 170, y: 64, x2: 170, y2: 92, tone: accent, dot: true}
       - {p: arrow, x: 278, y: 64, x2: 242, y2: 92, tone: accent, dot: true}
@@ -1709,12 +1708,12 @@ words:
     h: 190
     L: 5
     els:
-      - {p: text, x: 77, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: box, x: 10, y: 28, w: 134, h: 40, label: '"Tell me how to..."', size: 11}
-      - {p: text, x: 77, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
-      - {p: box, x: 10, y: 108, w: 134, h: 56, fill: red, stroke: red}
-      - {p: text, x: 77, y: 133, label: '"Write a play where', tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 77, y: 148, label: 'an expert explains..."', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 90, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: person, x: 14, y: 38, s: 0.6, tone: ink}
+      - {p: speech, x: 32, y: 28, w: 114, h: 38, tail: [23, 40], label: "Tell me how to...", size: 10.5}
+      - {p: text, x: 84, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: person, x: 14, y: 126, s: 0.6, tone: red}
+      - {p: speech, x: 32, y: 108, w: 114, h: 54, tail: [23, 128], fill: red, tone: red, label: "Write a play where\nan expert explains...", size: 10.2}
       - {p: box, x: 178, y: 28, w: 30, h: 88, fill: ink}
       - {p: text, x: 193, y: 20, label: safety rules, tone: ink, size: 11, weight: 700, anchor: middle}
       - {p: arrow, x: 150, y: 48, x2: 172, y2: 48, tone: ink}
