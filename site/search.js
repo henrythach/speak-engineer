@@ -5,16 +5,16 @@ const plain = s => s.replace(/<[^>]*>/g, "").replace(/&(lt|gt|amp);/g, (_, n) =>
 /* Runs f when the browser has nothing better to do. Safari has no requestIdleCallback. */
 const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 16);
 const STOP = new Set("a an and are as at be but by can do does doing dont for from get gets had has have how i if im in into is isnt it its just like make makes me my not of on one or our out over same should so some something than that the their them then there these they thing things this to too up us use very want was way we what when where which while who why will with without word would you your every each all any still after before keep keeps".split(" "));
-const SAME = { laggy: "slow", lag: "slow", sluggish: "slow", jumps: "shift", jump: "shift", jumping: "shift", jumpy: "shift", photo: "image", picture: "image", button: "tap", bug: "break", broken: "fail", crash: "fail", crashes: "fail", twice: "duplicate", pasted: "duplicate", copied: "duplicate", ai: "agent", invents: "made", pr: "review", colour: "color", grey: "gray" };
+const SAME = { __proto__: null, laggy: "slow", lag: "slow", sluggish: "slow", jumps: "shift", jump: "shift", jumping: "shift", jumpy: "shift", photo: "image", picture: "image", button: "tap", bug: "break", broken: "fail", crash: "fail", crashes: "fail", twice: "duplicate", pasted: "duplicate", copied: "duplicate", ai: "agent", invents: "made", pr: "review", colour: "color", grey: "gray" };
 const stem = t => { t = t.replace(/'s?$/, ""); for (const [re, to] of [[/ies$/, "y"], [/(ss|sh|ch|x)es$/, "$1"], [/([^s])s$/, "$1"], [/ing$/, ""], [/ed$/, ""], [/ly$/, ""]]) if (t.length > 4 && re.test(t)) { t = t.replace(re, to); break; } return t.replace(/(.)\1$/, "$1").replace(/e$/, ""); };
 const tokens = s => (s.toLowerCase().replace(/[’]/g, "'").match(/[a-z0-9']+/g) || []).filter(t => !STOP.has(t.replace(/'/g, "")));
 const terms = s => tokens(s).map(stem).filter(Boolean);
 /* The index grows a few milliseconds at a time while the page is idle. A search that comes first finishes it. */
-const df = {};
+const df = Object.create(null);  // no inherited names, or the word "constructor" would be found in here
 let todo = null;
 const indexUntil = end => {
   while (todo.length && performance.now() < end) {
-    const w = todo.pop(), v = w.v = {};
+    const w = todo.pop(), v = w.v = Object.create(null);
     for (const [k, n] of [["term", 5], ["aka", 1], ["def", 2.2], ["long", 2.2], ["scen", 1.6], ["prompt", 1], ["contrast", .3]])
       for (const t of new Set(terms(plain([].concat(w[k] || "").join(" "))))) v[t] = (v[t] || 0) + n;
     for (const t in v) df[t] = (df[t] || 0) + 1;
@@ -24,18 +24,20 @@ const buildIndex = (words, done) => { todo ||= [...words]; indexUntil(performanc
 /* ---------- search phrases: ways to say a word when you can't think of its name (site/phrases) ----------
    They arrive after the page is ready, so search has to work without them too. heard lists, for each word stem, the phrases it is in,
    and the words that have it anywhere: in a phrase, or among the loose words after the |. */
-let heard = null;
+let heard = null, whole = new Map();
+/* A phrase typed in full. Its small words count here: without them, "AI makes things up" would only be "AI". */
+const flat = s => (s.toLowerCase().replace(/[’']/g, "").match(/[a-z0-9]+/g) || []).join(" ");
 const BEST = 1.5, LOOSE = 2, MORE = 1.2;  // how much a phrase, a loose word, and each further typed word that fits count, tuned with searches by someone who had not seen the phrases
 const hear = (words, phrases, done, now) => {  // now: someone is waiting for the results, so in one go
-  const map = new Map(), left = words.filter(w => phrases[w.id]);
+  const map = new Map(), full = new Map(), left = words.filter(w => phrases[w.id]);
   const some = () => {
     const end = now ? Infinity : performance.now() + 6;
     while (left.length && performance.now() < end) {
       const w = left.pop(), add = (ts, p) => { for (const t of ts) if (map.has(t)) map.get(t).push(p); else map.set(t, [p]); };
       w.say = phrases[w.id]; add(new Set(terms(w.say)), { w, n: 0 });
-      for (const text of w.say.split("|")[0].split(";")) { const ts = new Set(terms(text)); add(ts, { w, n: ts.size }); }
+      for (const text of w.say.split("|")[0].split(";")) { const ts = new Set(terms(text)); add(ts, { w, n: ts.size }); const f = flat(text); if (f) full.set(f, [...full.get(f) || [], w]); }
     }
-    if (left.length) idle(some); else { heard = map; known = null; done(); }
+    if (left.length) idle(some); else { heard = map; whole = full; known = null; done(); }
   };
   some();
 };
@@ -59,7 +61,7 @@ const search = (words, q, max = 80) => {
   todo ||= [...words]; indexUntil(Infinity);
   const idf = t => df[t] ? Math.log(1 + words.length / df[t]) : 0;
   const qs = new Map(); tokens(q).forEach(t => { qs.set(stem(t), 1); if (SAME[t]) qs.set(stem(SAME[t]), .8); });
-  const said = fit(words, qs), out = [];
+  const said = fit(words, qs), typed = heard && whole.get(flat(q)), out = [];
   for (const w of words) {
     const n = w.term.toLowerCase(); const p = said.get(w); let s = 0, hit = p ? p.hits.length : 0, named = 1;
     for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; if (!p?.hits.includes(t)) hit++; }
@@ -67,11 +69,12 @@ const search = (words, q, max = 80) => {
     if (hit) s *= 1 + MORE * (hit - 1);
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
     if (w.aka?.some(a => a.toLowerCase() === q)) { s += 400; named = 1; }  // another name for it, typed in full
-    if (s > 0) out.push([s, w, named]);
+    const full = typed?.includes(w) ? 1 : 0;
+    if (s > 0 || full) out.push([s, w, named, full]);
   }
   const top = Math.max(0, ...out.map(x => x[0]));
-  out.sort((a, b) => b[2] - a[2] || b[0] - a[0]);  // a name that holds what you typed always comes before a phrase that fits
-  return out.filter(x => x[0] > top * .18).slice(0, max).map(x => x[1]);
+  out.sort((a, b) => b[2] - a[2] || b[3] - a[3] || b[0] - a[0]);  // a name that holds what you typed always comes first, then a phrase typed in full
+  return out.filter(x => x[3] || x[0] > top * .18).slice(0, max).map(x => x[1]);
 };
 
 /* ---------- misspellings ---------- */
