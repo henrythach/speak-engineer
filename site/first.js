@@ -67,7 +67,7 @@ const first = (() => {
     if (own || topic || q) markTopic(own ? $("section", list).dataset.k : topic ? topic.dataset.k : "");
     /* Back to top is there from the start when the topic is far down for sure. */
     if (body.dataset.view !== "words" && $$("button", side).findIndex(b => b.hasAttribute("aria-current")) > 2) body.classList.add("far");
-    const gap = own && toCard($(`[data-id="${own}"]`, list)); if (gap) scrollBy(0, gap());
+    const gap = own && toCard($(`[data-id="${own}"]`, list)); if (gap) scrollTo(0, scrollY + gap());
   };
 
   /* What you press before library.js is ready happens as soon as it is. */
