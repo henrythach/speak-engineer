@@ -588,8 +588,9 @@
     });
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     ["wheel", "touchstart", "pointerdown"].forEach(n => side.addEventListener(n, land, { passive: true }));  // touch the index and the mark is there at once
-    /* With only words on screen, pointing at one plays its picture beside the list. */
-    let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 90); });
+    /* With only words on screen, resting on one plays its picture beside the list. Passing over words on the way to another shows none of them, and a press or a key calls off the wait. */
+    let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 300); });
+    ["pointerdown", "keydown"].forEach(n => addEventListener(n, () => clearTimeout(h), { passive: true, capture: true }));
     list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
     dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) left(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
@@ -600,7 +601,7 @@
     dlg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) turn(k); });
     swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
-    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
+    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); keyed = true; lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
