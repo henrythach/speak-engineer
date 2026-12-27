@@ -279,6 +279,11 @@
   before: v1.11.1
   check: check_art.py line-height line-length pagination row-level-lock whitespace
   says: ["^line-height, color", "^line-height, label", "^line-length, color", "^pagination, color", "^row-level-lock, color", "^whitespace, all"]
+- id: icons-out-of-line
+  what: A lock stood a little to the left of the check marks above and below it, and locks sat too high in their row or beside their words
+  before: v1.11.1
+  check: check_recipe.py row-level-lock need-to-know critical-section passkey
+  says: ["^row-level-lock, crooked: a lock and a check", "^row-level-lock, crooked: .* middle of its row", "^need-to-know, crooked", "^critical-section, crooked: .* the words", "^passkey, crooked: .* the middle of “private key”"]
 - id: colored-bars-drawn-as-a-tint
   what: Lines with a color were drawn in its tint, which nobody sees, in every picture that used them
   put_back: {file: lib/art.py, find: 'return TONES[t] if t in ("accent", "red", "green", "amber", "bar") else fill(t or default)', replace: "return fill(t or default)"}

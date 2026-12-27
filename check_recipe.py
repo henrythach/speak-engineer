@@ -16,6 +16,7 @@
   still     something that moves in the Diagrams topic
   strips    a smooth blend built from strips, which shows seams
   frame     an empty frame that moves from step to step, which distracts
+  crooked   a lock, a check mark, or another small icon that is a little off the line of its neighbors, its row, or the words beside it
   growth    a list of numbers that shoots up, instead of a chart
   answer    the word itself, on the question side of its card
 
@@ -42,6 +43,7 @@ PERSON = re.compile(r"^(?:(?:the|a|an|your|our|new|other|first|second|each|same|
                     r"mentor|sponsor|facilitator|patients?|students?|teachers?|designers?|expert|beginner|CEO|founder|admin|intern|everyone|somebody|someone|nobody|human|person|people|owner|speaker|listener)(?: [A-Z0-9])?$", re.I)
 DEVICE = re.compile(r"^(?:(?:the|a|your|my|user's|client's|old|new) )*(?:laptop|phone|mobile|tablet|browser|computer|desktop|smartphone)(?: [A-Z0-9])?$", re.I)
 COLORS = {"red": "red", "green": "green", "amber": "amber", "blue": "accent"}
+ICONS = ("check", "cross", "lock", "key", "toggle", "spinner", "heart")  # small, with a clear middle
 SOFTWARE = set("""frontend-architecture resilience-failure-handling correctness-concurrency data-state distributed-systems security observability databases-queries apis-networking performance-engineering
     algorithms-data-structures logic-precise-language code-shape-api-design design-patterns architecture-styles refactoring-moves code-smells testing-verification build-deploy-ops version-control-review
     privacy-compliance agent-collaboration cloud-networking talking-about-code machine-learning diagrams""".split())  # services and functions have no looks of their own, so a box is right
@@ -109,6 +111,36 @@ def moves(e):
 
 def words_in(r):
     return [(e, str(e["label"])) for e in flat(r.get("els")) if e.get("label")] + [(n, str(n["label"])) for n in r.get("nodes") or [] if n.get("label")] + [(n, str(n["text"])) for n in r.get("notes") or [] if n.get("text")]
+
+
+def icon_middle(e):
+    """The middle of a small icon as it is drawn: a lock, a key, and a toggle do not hang from their middle."""
+    x, y = e["x"], e["y"]
+    return {"lock": (x, y + 1.5), "key": (x + 7, y), "toggle": (x + 18, y + 10)}.get(e["p"], (x, y))
+
+
+def crooked(r):
+    """Small icons that are nearly in line. Far off is meant that way, such as a check on the corner of a box; a little off is a slip."""
+    els = list(flat(r.get("els")))
+    icons = [(e, *icon_middle(e)) for e in els if e["p"] in ICONS]
+    for (a, x, y), (b, u, v) in itertools.combinations(icons, 2):
+        if math.hypot(x - u, y - v) <= 45 and (off := min(abs(x - u), abs(y - v))) > .5 and off <= 6:
+            yield f"a {a['p']} and a {b['p']} are {off:g} out of line"
+    boxes = [e for e in els + (r.get("nodes") or []) if e.get("p", "box") in ("row", "box", "field", "button", "chip") and e.get("w", 0) >= 40 and 14 <= e.get("h", 0) <= 36]
+    words = [e for e in els if e["p"] == "text" and e.get("anchor", "start") == "start"]
+    for e, x, y in icons:
+        for b in boxes:
+            off = abs(y - b["y"] - b["h"] / 2)
+            if max(b["x"] - x, x - b["x"] - b["w"]) < 30 and .6 < off < b["h"] / 2 - 4:
+                yield f"a {e['p']} is {off:g} above or below the middle of its {b.get('p', 'box')}"
+        for t in els:  # its caption; a long line belongs to the whole picture
+            if t["p"] == "text" and t.get("anchor") == "middle" and len(str(t["label"])) <= 20 and abs(t["y"] - y) < 36 and .5 < (off := abs(x - t["x"])) <= 6:
+                yield f"a {e['p']} is {off:g} left or right of the middle of “{t['label']}”"
+        for t in words:
+            off = abs(y - t["y"] + t.get("size", 11) * .36)  # the middle of a capital letter
+            two_lines = any(o is not t and o["x"] == t["x"] and abs(o["y"] - t["y"]) < 18 for o in words)  # the icon is then in the middle of both
+            if 0 < t["x"] - x < 30 and 1.6 < off < 8 and not two_lines:
+                yield f"a {e['p']} is {off:.1f} above or below the words “{t['label']}”"
 
 
 def scene_faults(r, word, category):
@@ -205,6 +237,8 @@ def scene_faults(r, word, category):
         up = [n for _, n in sorted(some)]
         if len(up) >= 4 and up == sorted(set(up)) and up[-1] >= 50 * max(up[0], 1) and len({y for y, _ in some}) >= 4 and not any(e["p"] == "path" and not e.get("fill") for e in els):
             yield "growth", f"{', '.join(f'{n:g}' for n in up)}: draw a chart"
+    for what in crooked(r):
+        yield "crooked", what
 
 
 def answers(word):
