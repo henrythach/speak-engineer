@@ -42,7 +42,7 @@ __CSS__
 <script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src=new URL("__ROOT__app.js",location)/* in full: the library can change its address before app.js runs */;document.head.append(s)}</script>
 <!-- /head -->
 <!-- theme -->
-<button class="theme" type="button" aria-label="Switch light or dark mode" title="Light or dark"><span aria-hidden="true"></span></button>
+<button class="theme" type="button" aria-label="Switch light or dark mode" data-tip><span aria-hidden="true"></span></button>
 <script>
 document.querySelector(".theme").addEventListener("click", function () {
   var r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
@@ -57,6 +57,14 @@ document.querySelector(".theme").addEventListener("click", function () {
   try { localStorage.setItem("se-theme", dark ? "light" : "dark"); } catch (e) {}
 });
 </script>
+<script>/* A button that shows only an icon says its name while you point at it (data-tip, in site.css). After a click or Escape the name goes away until you come back. */
+document.querySelectorAll("[data-tip]").forEach(function (b) {
+  b.addEventListener("click", function () { b.classList.add("told"); });
+  ["pointerleave", "blur"].forEach(function (n) { b.addEventListener(n, function () { b.classList.remove("told"); }); });
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") document.querySelectorAll("[data-tip]:is(:hover, :focus-visible)").forEach(function (b) { b.classList.add("told"); });
+});</script>
 <!-- /theme -->
 <!-- foot -->
 <footer class="foot">

@@ -58,7 +58,7 @@ RULES = r"""() => {
     if (!(text(e) || e.matches("button, input, select")) || !seen(e) || e.closest(".strip, .chips")) continue;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     if (r.left < -1 || r.right > W + 1) wrong.push(`runs off the side of the screen: ${name(e)}`);
-    else if (e.matches("button, .btn") && e.scrollWidth > e.clientWidth + 1) wrong.push(`words do not fit the button: ${name(e)}`);
+    else if (e.matches("button:not([data-tip]), .btn") && e.scrollWidth > e.clientWidth + 1) wrong.push(`words do not fit the button: ${name(e)}`);
   }
 
   /* Nothing lies on top of a control. Content sliding under a bar that stays put is fine, because it scrolls back out. */
@@ -312,6 +312,31 @@ def bars(page, size):
             yield f"at {y}px the top bar is {top:.0f}px from the top and the bottom bar {bottom:.0f}px from the bottom"
 
 
+def names(page, size):
+    """Pointing at an icon in the bar shows its name, on the screen and whole. A click puts it away."""
+    shown = """b => { const s = getComputedStyle(b, "::after"); if (s.display === "none") return null;
+      const r = b.getBoundingClientRect(), x = r.left + parseFloat(s.left), y = r.top + parseFloat(s.top), w = parseFloat(s.width), h = parseFloat(s.height), dx = s.translate === "none" ? 0 : -w / 2;
+      return { text: s.content.replace(/^"|"$/g, ""), in: x + dx >= 0 && x + dx + w <= document.documentElement.clientWidth && y >= 0 && y + h <= innerHeight }; }"""
+    buttons = page.locator("#l-tools [data-tip]")
+    if buttons.count() != 6:
+        yield f"{buttons.count()} buttons in the bar have a name to show, not 6"
+    for b in buttons.all():
+        label = b.get_attribute("aria-label")
+        b.hover()
+        tip = b.evaluate(shown)
+        if not tip or tip["text"] != label:
+            yield f"pointing at “{label}” shows {tip and tip['text']}"
+        elif not tip["in"]:
+            yield f"the name “{label}” runs off the screen"
+    b = page.locator("[data-view-to=both]")
+    b.click()
+    if b.evaluate(shown):
+        yield "the name of a button stays after a click"
+    page.mouse.move(0, 400)
+    b.hover()
+    page.wait_for_timeout(700)
+
+
 def view(name):
     return lambda page, size: page.click(f"[data-view-to={name}]")
 
@@ -511,8 +536,6 @@ def closed(page, size):
     page.wait_for_timeout(200)
     page.locator("#l-list .it").evaluate_all("l => l.find(i => i.getBoundingClientRect().top > 200).click()")
     settle(page)
-    page.locator("dialog[open] .rel a").first.click()  # one step further: the X still leads to the list
-    settle(page)
     page.evaluate("() => { const x = document.querySelector('[data-x]'); x.click(); x.click(); }")
     page.wait_for_function("!document.querySelector('#l-word').open")
     page.wait_for_timeout(300)
@@ -525,10 +548,46 @@ def closed(page, size):
     page.wait_for_selector("#l-list .it")
 
 
-def closed_link(page, size):
-    """A word opened by its own link has no list to go back to. Closing it still shows the list, and does not lead off the site."""
-    page.click("[data-x]")
+def in_place(page, what, was=None):
+    """After a word is closed, the list shows that word's card, and does not move on the way. `was` is the word that was open."""
     page.wait_for_function("!document.querySelector('#l-word').open")
+    at = page.evaluate("scrollY")
+    page.wait_for_timeout(600)
+    if page.evaluate("scrollY") != at:
+        yield f"{what}: the list moves from {at} to {page.evaluate('scrollY')} after the word is closed"
+    if not page.evaluate("""id => { const r = document.querySelector(`#l-list [data-id="${id}"]`)?.getBoundingClientRect(), y = r && (r.top + r.bottom) / 2; return !!r && y > document.querySelector("#l-tools").getBoundingClientRect().bottom && y < innerHeight; }""", was):
+        yield f"{what}: the card of {was} is not on screen"
+
+
+def closed_elsewhere(page, size):
+    """The list is at the card of the last word you saw, however you got there and however you close it."""
+    word_id = lambda: page.evaluate("location.pathname.split('/')[2]")
+    x = lambda: page.click("[data-x]")
+    page.evaluate("scrollTo(0, 1500)")
+    page.wait_for_timeout(200)
+    for what, close in {"Surprise me, then the X": x, "Surprise me, then Back": page.go_back}.items():
+        page.click("#l-tools [data-lucky]")
+        settle(page)
+        page.click("dialog[open] [data-lucky]")
+        settle(page)
+        was = word_id()
+        close()
+        yield from in_place(page, what, was)
+    page.go_forward()
+    settle(page)
+    page.locator("dialog[open] .rel a").first.click()  # one step further: the X still leads to the list
+    settle(page)
+    was = word_id()
+    x()
+    yield from in_place(page, "A linked word, then the X", was)
+    if page.evaluate("location.pathname") != "/words/":
+        yield f"closing a linked word leads to {page.url}"
+
+
+def closed_link(page, size):
+    """A word opened by its own link has no list to go back to. Closing it still shows the list, at the word's card, and does not lead off the site."""
+    page.click("[data-x]")
+    yield from in_place(page, "A word opened by its link", "debounce")
     settle(page)
     if page.evaluate("location.pathname") != "/words/":
         yield f"closing a word that was opened by its link leads to {page.url}"
@@ -804,6 +863,7 @@ SCREENS = {
     "A word, to its topic": ("words/debounce/", to_topic, {}),
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
+    "A closed word, somewhere else in the list": ("words/", closed_elsewhere, {"skip": "Desktop"}),
     "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
     "A search and back": ("words/", back_to_results, {}),
@@ -833,6 +893,8 @@ SCREENS = {
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
+    "Library, names of the icons": ("words/", names, {"only": "Desktop"}),
+    "Library, names of the icons, dark": ("words/", names, {"only": "Desktop", "dark": True}),
     "Library, dark": ("words/", None, {"dark": True}),
     "What's new": ("changes/", None, {}),
     "What's new, dark": ("changes/", None, {"dark": True}),
@@ -1102,7 +1164,7 @@ def shown(engine, size):
 
 def cost(engine, size, screen):
     """About how much work a screen is, to give every computer as much to do. Measured on GitHub; a wrong guess only costs time."""
-    slow = {links: 3, first_screen: 2, chosen: 2, gray_bars: 2, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
+    slow = {links: 3, first_screen: 2, chosen: 2, gray_bars: 2, surprise_from_word: 3, closed_elsewhere: 4, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
     return slow.get(SCREENS[screen][1], 1) * (2 if shown(engine, size) else 1)  # these are opened again when they look different
 
 
