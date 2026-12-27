@@ -466,6 +466,13 @@ def cylinder(x, y, w, h, fl, stroke, cls=""):
     return f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fl}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fl}" stroke="{stroke}" stroke-width="2"/></g>'
 
 
+def carried(c, x, y, word, col):
+    """`carry: B` on an edge or an arrow: a traveling dot with a letter or a short value in it, for when it matters what is sent."""
+    w = max(19, 9 + 6.6 * len(str(word)))
+    return (f'<g class="{c}" data-mark=""><rect x="{x - w / 2:.1f}" y="{y - 9.5:.1f}" width="{w:.1f}" height="19" rx="9.5" fill="#fff" stroke="{col}" stroke-width="2"/>'
+            + text(x, y + 4, word, 11, col, 700, "middle") + "</g>")
+
+
 DEVICES = ("server", "laptop", "mobile", "tablet", "browser")
 
 
@@ -613,7 +620,9 @@ def flow(r, cx):
                 fr = [(0, fr[0][1])] + fr + [(100, fr[0][1])]
                 c = cx.anim(fr, period, small=True, delay=0 if steps else lane[0][4] - period, fixed=not steps)
                 (x, y), n = path[0], e.get("packed", 1)
-                if n > 1:  # one load with several rows in it
+                if e.get("carry"):
+                    s.append(carried(c, x, y, e["carry"], dcol))
+                elif n > 1:  # one load with several rows in it
                     wide = 9 * math.ceil(n / 2) + 7
                     s.append(f'<g class="{c}" data-mark=""><rect x="{x - wide / 2:.1f}" y="{y - 12.5:.1f}" width="{wide}" height="25" rx="7" fill="#fff" stroke="{dcol}" stroke-width="1.8"/>'
                              + "".join(f'<circle cx="{x + 9 * (k // 2 - (math.ceil(n / 2) - 1) / 2):.1f}" cy="{y + 9 * (k % 2) - 4.5:.1f}" r="3.2" fill="{dcol}"/>' for k in range(n)) + "</g>")
@@ -654,7 +663,7 @@ def flow(r, cx):
                 s.append(prim({"p": "person", "x": x + w / 2 + (j - (many - 1) / 2) * 21 * k, "y": y + 8 * k, "s": k, "tone": n.get("stroke", col)}, cx, L))
         elif shape in DEVICES:  # drawn as itself, with its label below
             col = n.get("stroke", "ink" if st == "white" else st)
-            s.append(f'<g{cls}>{prim({"p": shape, "x": x, "y": y, "w": w, "h": h, "tone": col, "fill": st}, cx, L)}</g>')
+            s.append(f'<g{cls}>{prim({"p": shape, "x": x, "y": y, "w": w, "h": h, "tone": col, "fill": st, "dashed": n.get("dashed")}, cx, L)}</g>')
         else:
             dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="8" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"{dash}/>')
@@ -877,7 +886,7 @@ def runner(el, cx, L, col):
     for d in strokes(el):
         t0, t1 = trips[d]
         c = cx.preset("follow", period, d=d, fade=True, at=[100 * t0 / period, 100 * t1 / period], steps=24 if el.get("d") else 1, fixed=True)
-        out += f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{el.get("dot_r", 4)}" fill="{col}"/>'
+        out += carried(c, 0, 0, el["carry"], col) if el.get("carry") else f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{el.get("dot_r", 4)}" fill="{col}"/>'
     return out
 
 
@@ -1043,6 +1052,8 @@ def prim(el, cx, L):
         cls = ""
     elif p == "server":  # a tower: two drive slots, a light, and air vents
         x, w = tower(x, w, h)
+        if el.get("dashed"):  # only its outline: a server that is gone, or not there yet
+            return f'<rect{ca} x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h * .065:.1f}" fill="none" stroke="{col}" stroke-width="2" stroke-dasharray="5 4"/>'
         sw, lit = max(1.3, min(2.4, h * .037)), col if el.get("tone") in ("red", "muted") else ACCENT
         out = (f'<g{ca}><rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="{h * .065:.1f}" fill="{fl}" stroke="{col}" stroke-width="2"/>'
                + "".join(f'<rect x="{x + w * .18:.1f}" y="{y + h * k:.1f}" width="{w * .64:.1f}" height="{h * .13:.1f}" rx="1" fill="{fl}" stroke="{col}" stroke-width="{sw:.1f}"/>' for k in (.12, .31))

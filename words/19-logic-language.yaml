@@ -486,18 +486,22 @@ words:
   prompt: '"Make the merge commutative so replicas can apply updates in any order and still agree."'
   contrast: "<b>vs associative:</b> commutative is about swapping the order (a+b = b+a). Associative is about regrouping (a+b)+c = a+(b+c)."
   related: [associative, crdt, idempotence]
-  alt: A and B swap places and the result stays the same
+  alt: "Two equations, one above the other: a + b = same, and b + a = same"
   art:
     kind: scene
     h: 150
-    L: 3
     els:
-      - {p: chip, x: 40, y: 40, w: 60, h: 34, label: A, size: 14, fill: accent, stroke: accent, anim: {preset: move, dx: 100, hold: 30}}
-      - {p: text, x: 120, y: 63, label: "+", tone: ink, anchor: middle, size: 18, weight: 800}
-      - {p: chip, x: 140, y: 40, w: 60, h: 34, label: B, size: 14, anim: {preset: move, dx: -100, hold: 30}}
-      - {p: text, x: 225, y: 63, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
-      - {p: box, x: 250, y: 36, w: 70, h: 42, fill: white, stroke: green, label: same, size: 13}
-      - {p: text, x: 170, y: 120, label: swap the order and nothing changes, tone: ink, anchor: middle, size: 11}
+      - {p: chip, x: 34, y: 18, w: 58, h: 38, label: "a", size: 16, fill: accent, stroke: accent}
+      - {p: chip, x: 126, y: 18, w: 58, h: 38, label: "b", size: 16, fill: white, stroke: ink}
+      - {p: text, x: 109, y: 43, label: "+", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: text, x: 211, y: 43, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: box, x: 238, y: 18, w: 72, h: 38, fill: green, stroke: green, label: same, size: 13}
+      - {p: chip, x: 34, y: 74, w: 58, h: 38, label: "b", size: 16, fill: white, stroke: ink}
+      - {p: chip, x: 126, y: 74, w: 58, h: 38, label: "a", size: 16, fill: accent, stroke: accent}
+      - {p: text, x: 109, y: 99, label: "+", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: text, x: 211, y: 99, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: box, x: 238, y: 74, w: 72, h: 38, fill: green, stroke: green, label: same, size: 13}
+      - {p: text, x: 170, y: 137, label: "swap the order, get the same result", tone: muted, size: 10.5, anchor: middle}
 
 - id: associative
   term: associative
@@ -508,21 +512,28 @@ words:
   contrast: "<b>vs commutative:</b> associative lets you regroup but keeps the order. String concatenation is associative but not commutative."
   catch: "Adding decimal numbers on a computer isn't quite, so the total can differ a tiny bit."
   related: [commutative, monotonic]
-  alt: "(A + B) + C and A + (B + C) give the same result"
+  alt: "Two equations, one above the other: (a + b) + c = same, and a + (b + c) = same"
   art:
     kind: scene
     h: 150
-    L: 3
     els:
-      - {p: box, x: 26, y: 22, w: 104, h: 40, fill: accent, stroke: accent, anim: {preset: pulse}}
-      - {p: text, x: 40, y: 48, label: "A + B", tone: ink, size: 15, weight: 700}
-      - {p: text, x: 140, y: 48, label: "+  C", tone: ink, size: 15, weight: 700}
-      - {p: text, x: 40, y: 106, label: "A  +", tone: ink, size: 15, weight: 700}
-      - {p: box, x: 74, y: 80, w: 104, h: 40, fill: accent, stroke: accent, anim: {preset: pulse, delay: 1.5}}
-      - {p: text, x: 90, y: 106, label: "B + C", tone: ink, size: 15, weight: 700}
-      - {p: text, x: 226, y: 78, label: "=", tone: ink, anchor: middle, size: 20, weight: 800}
-      - {p: box, x: 250, y: 56, w: 76, h: 40, fill: white, stroke: green, label: same, size: 13}
-      - {p: text, x: 170, y: 144, label: regroup freely (order stays), anchor: middle, size: 10.5}
+      - {p: box, x: 22, y: 18, w: 98, h: 38, fill: accent, stroke: accent}
+      - {p: text, x: 44, y: 43, label: "a", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 71, y: 43, label: "+", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 98, y: 43, label: "b", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 132, y: 43, label: "+", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 164, y: 43, label: "c", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 211, y: 43, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: box, x: 238, y: 18, w: 72, h: 38, fill: green, stroke: green, label: same, size: 13}
+      - {p: box, x: 82, y: 74, w: 98, h: 38, fill: accent, stroke: accent}
+      - {p: text, x: 40, y: 99, label: "a", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 64, y: 99, label: "+", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 104, y: 99, label: "b", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 131, y: 99, label: "+", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 158, y: 99, label: "c", tone: ink, size: 16, weight: 700, anchor: middle}
+      - {p: text, x: 211, y: 99, label: "=", tone: ink, anchor: middle, size: 18, weight: 800}
+      - {p: box, x: 238, y: 74, w: 72, h: 38, fill: green, stroke: green, label: same, size: 13}
+      - {p: text, x: 170, y: 137, label: "group them either way (the order stays)", tone: muted, size: 10.5, anchor: middle}
 
 - id: total-vs-partial-function
   term: total vs partial function
