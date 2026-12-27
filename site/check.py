@@ -379,6 +379,9 @@ def switches(page, size):
             wrong = page.evaluate(SWITCH, f"[data-{b}]")
             if wrong:
                 yield f"[data-{b}] from {y}px down: {wrong}"
+    # A browser that scrolls along by itself picks a word to hold on to, and loses it when the words fade in. That happens on some runs only, so ask for the cause.
+    if page.evaluate("CSS.supports('overflow-anchor', 'none') && getComputedStyle(document.querySelector('#l-list')).overflowAnchor !== 'none'"):
+        yield "the browser may scroll the list by itself, on top of the page keeping your word in place"
     wrong = page.evaluate(RISES, "[data-view-to=words]")
     if wrong:
         yield wrong

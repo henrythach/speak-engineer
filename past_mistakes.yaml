@@ -130,7 +130,7 @@
   check: check_fit.py
   says: ["^front-loading, "]
 - id: words-that-touch
-  what: The words in "SQL injection" touched while the red part grew. The check saw it on one computer and not on another
+  what: Two words in the query of "SQL injection" touched. The check saw it on one computer and not on another
   before: v1.11
   check: check_fit.py
   says: ["^sql-injection, words: "]
@@ -504,3 +504,8 @@
 - id: die-distracts
   what: The die that was tossed on a computer distracted the owner
   judgment: Whether an effect is too much is a matter of taste. The owner sees a new effect before it goes live
+- id: scrolls-twice
+  what: The word list jumped by up to 480 px after a switch of the view, on some runs, because the browser scrolled along by itself
+  put_back: {file: site/library.css, find: "overflow-anchor:none;", replace: ""}
+  check: site/check.py --browsers chromium --only "Library, switching"
+  says: ["the browser may scroll the list by itself"]

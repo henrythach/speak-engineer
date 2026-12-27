@@ -6,7 +6,7 @@
 Plays each picture in Chrome with the bundled font and looks at several moments, on the answer side and on the question side, where the word itself is a blank.
   canvas   a word that runs off the picture
   box      a word that crosses the border of the box it belongs to, or a box that moves away while its word stays behind
-  words    two words on top of each other
+  words    two words that touch, or lie on top of each other
   mark     a check or a cross that sticks out of its own circle
 What is tight on purpose is in ALLOWED. Whether a label is well placed still needs a person to look: see preview.py.
 """
@@ -23,8 +23,9 @@ from build import ROOT, art
 ALLOWED = {
     # the part travels, and passes over something on its way; or the box is meant to be too small, or to run through its words
     "box": "accordion card-sorting cooldown in-place-algorithm lateral-move move-function moving-the-goalposts overflow parking-lot polyfill scrollspy slack span throwaway-prototype working-memory",
-    # one word takes the place of another, or both are the same slot; in text-expansion the crowding is the lesson
-    "words": "hash-map polyfill text-expansion toast working-memory",
+    # one word takes the place of another, or both are the same slot; in text-expansion the crowding is the lesson.
+    # Or the pieces are parts of one word or number, so there is no space between them
+    "words": "hash-map polyfill text-expansion toast working-memory cve dirty-state floating-point-error kerning letter-spacing path-traversal tabular-figures typeahead x-height",
 }
 JOBS = min(4, os.cpu_count() or 1)
 MOMENTS = [0, .13, .31, .5, .68, .87]
@@ -63,8 +64,7 @@ JS = r"""([svg, side, MOMENTS]) => {
     }
     for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {
       const [a, p, va] = words[i], [b, q, vb] = words[j], x = Math.min(p.r, q.r) - Math.max(p.l, q.l), y = Math.min(p.b, q.b) - Math.max(p.t, q.t);
-      /* letters are up to 1 px wider on another computer, so touching counts already */
-      if (x > .5 && y > 1.5 && Math.min(va, vb) > .45 && a.textContent !== b.textContent) put("words", clean(a) + clean(b), `“${clean(a)}” and “${clean(b)}” are on top of each other`);
+      if (x > -1 && y > 1.5 && Math.min(va, vb) > .45 && a.textContent !== b.textContent) put("words", clean(a) + clean(b), `“${clean(a)}” and “${clean(b)}” ${x > 1.5 ? "are on top of each other" : "touch"}`);
     }
   }
   for (const g of root.querySelectorAll("circle + path, circle + line")) {
@@ -83,7 +83,8 @@ def measure(pics):
     css = open(os.path.join(ROOT, "templates", "style.css"), encoding="utf-8").read().replace('url("_', f'url("file://{ROOT}/media/_')
     found = []
     with sync_playwright() as p, tempfile.TemporaryDirectory() as tmp:
-        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
+        # without this setting, letters are up to 1 px wider or narrower on another computer
+        browser = p.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"), args=["--font-render-hinting=none"])
         page = browser.new_page(viewport={"width": 400, "height": 700})
         path = os.path.join(tmp, "pic.html")
         with open(path, "w", encoding="utf-8") as f:
