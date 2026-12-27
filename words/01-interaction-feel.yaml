@@ -100,15 +100,14 @@ words:
   catch: "If everything shakes the screen, nothing feels big anymore."
   aka: ["camera shake"]
   related: [hitstop, juice]
+  alt: "A game screen jolts as a huge rock hits the ground and cracks it."
   art:
     kind: scene
     h: 160
     L: 1.6
     els:
-      - {p: window, x: 70, y: 18, w: 200, h: 124, label: game view, anim: {preset: shake}}
-      - {p: box, x: 92, y: 106, w: 156, h: 10, fill: muted, stroke: line, anim: {preset: shake}}
-      - {p: box, x: 150, y: 60, w: 40, h: 46, fill: ink, stroke: ink, anim: {preset: shake}}
-      - {p: path, d: "M130 112 L120 124 M170 116 L170 130 M210 112 L220 124", tone: accent, sw: 2.5, anim: {preset: flash}}
+      - {p: group, anim: {preset: shake}, els: [{p: window, x: 70, y: 18, w: 200, h: 124, label: game view}, {p: line, x: 82, y: 106, x2: 258, y2: 106, tone: ink, sw: 2.5}, {p: path, d: M130 105 L126 84 L138 64 L158 60 L172 48 L194 56 L206 74 L216 86 L212 105 Z, tone: ink, fill: muted}, {p: path, d: M138 64 L150 76 L146 90 M172 48 L176 66 L192 74 L206 74 M176 66 L166 80, tone: ink, sw: 1.5}, {p: path, d: M148 106 L142 116 L149 124 L145 133 M172 106 L177 116 L170 126 M196 106 L205 114 L201 122, tone: ink}, {p: path, d: M117 96 L104 91 M116 84 L105 74 M224 96 L237 91 M224 80 L235 71, tone: accent, sw: 2.5}]}
+      - {p: path, d: M56 58 Q48 80 56 102 M44 48 Q32 80 44 112 M284 58 Q292 80 284 102 M296 48 Q308 80 296 112, tone: accent, sw: 2.5}
 
 - id: impact-frame
   term: impact frame
@@ -142,7 +141,7 @@ words:
         L: 1.6
         els:
           - {p: ring, x: 170, y: 75, r: 70, tone: accent, anim: {preset: ripple}}
-          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22, anim: {preset: pop}}
+          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22, anim: {preset: keys, frames: [[0, 0, 0], [6, 0, 0, 1, 1.12, 1.12], [13, 0, 0, 1, 0.97, 0.97], [18, 0, 0], [100, 0, 0]]}}
           - {p: dot, x: 40, y: 30, r: 8, tone: accent, anim: {preset: flash}}
           - {p: dot, x: 300, y: 28, r: 9, tone: accent, anim: {preset: flash, delay: 0.1}}
           - {p: dot, x: 305, y: 125, r: 8, tone: accent, anim: {preset: flash, delay: 0.2}}
@@ -191,7 +190,7 @@ words:
       - {p: text, x: 170, y: 120, label: dead zone, tone: accent, anchor: middle}
       - {p: dot, x: 170, y: 85, r: 7, tone: muted, anim: {preset: move, dx: 8, dy: -6, hold: 30}}
       - {p: text, x: 250, y: 40, label: "inside: ignored", tone: muted}
-      - {p: dot, x: 214, y: 60, r: 7, tone: accent, anim: {preset: pop}}
+      - {p: dot, x: 214, y: 60, r: 7, tone: accent}
       - {p: text, x: 250, y: 140, label: "outside: counts", tone: accent}
 
 - id: rubber-banding
@@ -229,6 +228,7 @@ words:
   related: [rubber-banding, scroll-snapping, easing-curve]
   art:
     kind: motion
+    quick: true
     x0: 106
     onion: 10
     L: 2.6
@@ -248,7 +248,9 @@ words:
   related: [momentum-scrolling, magnetism, smooth-scrolling]
   art:
     kind: motion
+    quick: true
     L: 2.4
+    rest: 3
     rows:
       - {label: free scroll, tone: muted, frames: [[0, 0], [50, 0.42], [100, 0.42]], marks: [{at: 0}, {at: 0.33}, {at: 0.66}, {at: 1}], note: "stops between items"}
       - {label: snapped, frames: [[0, 0], [50, 0.42], [70, 0.33], [100, 0.33]], timing: ease-out, marks: [{at: 0}, {at: 0.33, label: item 2, tone: accent}, {at: 0.66}, {at: 1}], note: "settles on the nearest item"}
@@ -296,6 +298,7 @@ words:
   related: [scroll-into-view, momentum-scrolling, reduced-motion, wayfinding]
   art:
     kind: motion
+    quick: true
     L: 4
     rows:
       - {label: "jump", tone: muted, frames: [[0, 0], [30, 0], [30.1, 1], [95, 1], [100, 1]], marks: [{at: 0, label: "here"}, {at: 1, label: "there"}], note: "which way did it go?"}
@@ -545,7 +548,7 @@ words:
       - {p: text, x: 80, y: 80, label: Notifications, tone: ink, size: 13}
       - {p: toggle, x: 200, y: 66, "on": false, anim: {preset: fadeout, at: 0.3}}
       - {p: toggle, x: 200, y: 66, "on": true, anim: {preset: fadein, at: 0.3}}
-      - {p: check, x: 262, y: 76, anim: {preset: pop, delay: 0.7}}
+      - {p: check, x: 262, y: 76, anim: {preset: keys, frames: [[0, 0, 0, 0, 0.7, 0.7], [40, 0, 0, 0, 0.7, 0.7], [55, 0, 0], [92, 0, 0], [100, 0, 0, 0, 0.7, 0.7]]}}
 
 - id: cooldown
   term: cooldown
@@ -641,6 +644,7 @@ words:
   related: [easing-curve, spring-physics, render-interpolation]
   art:
     kind: motion
+    quick: true
     onion: 24
     L: 4
     rows:
@@ -657,6 +661,7 @@ words:
   related: [fixed-timestep, render-interpolation]
   art:
     kind: motion
+    quick: true
     onion: 12
     L: 2.4
     rest: 3
@@ -692,6 +697,7 @@ words:
   related: [fixed-timestep, lerp, delta-time]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -771,6 +777,7 @@ words:
   related: [scroll-snapping, dead-zone]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -793,3 +800,50 @@ words:
       - {p: dot, x: 70, y: 60, r: 11, tone: accent, anim: {preset: move, dx: 160, dy: 0, hold: 58}}
       - {p: cursor, x: 72, y: 62, anim: {preset: move, dx: 220, dy: 60, hold: 58}}
       - {p: text, x: 170, y: 140, label: "pointer left the slider, knob still follows", tone: muted, anchor: middle, size: 10}
+
+- id: pull-to-refresh
+  term: pull to refresh
+  def: Pulling a list down past its top, and letting go, to load what is new.
+  scenario: You are at the top of your inbox on your phone. You drag the list down, a spinner shows above it, you let go, and a new email appears at the top.
+  long: When people are already at the top and drag the list down further, show a spinner there, and load the newest items when they let go.
+  prompt: '"Add pull to refresh to the orders list: show the spinner after a 60 px pull, and keep the old rows on screen while it loads."'
+  details: ["<b>What happens when loading fails,</b> such as a short message above the old rows."]
+  catch: "Nothing on the screen shows that it is possible, and it rarely works with a mouse or keyboard, so offer another way to reload."
+  aka: [swipe to refresh]
+  related: [rubber-banding, swipe-to-dismiss, drag-threshold, stale-data]
+  story:
+    kind: origin
+    text: "Loren Brichter pioneered it in Tweetie, his app for reading Twitter. He wanted to make the app simpler, so he made reloading a part of scrolling. Twitter later bought the app, and the gesture spread to many others."
+    source: "Graham Spencer, Loren Brichter Talks About Pull-To-Refresh Patent and Design Process, MacStories"
+    url: https://www.macstories.net/news/loren-brichter-talks-about-pull-to-refresh-patent-and-design-process/
+  alt: "Left, a finger pulls a list down on a phone, and a round arrow shows in the gap above it. Right, the finger has let go and a new row is at the top."
+  art:
+    kind: scene
+    h: 206
+    L: 8
+    els:
+      - {p: phone, x: 40, y: 8, w: 100, h: 164}
+      - {p: loop, x: 90, y: 44, r: 9, start: -60, sweep: 270, tone: accent, sw: 2.4, head_size: 6}
+      - p: group
+        clip: [42, 26, 96, 144]
+        rx: 14
+        els:
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [10, 0, 0], [40, 0, 18], [65, 0, 18], [90, 0, 0], [100, 0, 0]]}
+            els:
+              - {p: line, x: 48, y: 62, x2: 132, y2: 62, tone: muted, sw: 1.5}
+              - {p: row, x: 46, y: 66, w: 88, h: 28}
+              - {p: row, x: 46, y: 96, w: 88, h: 28}
+              - {p: row, x: 46, y: 126, w: 88, h: 28}
+              - {p: finger, x: 104, y: 88}
+      - {p: path, d: "M22 62 L22 112", tone: accent, sw: 3, head: true}
+      - {p: text, x: 90, y: 192, label: "drag the list down", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: arrow, x: 154, y: 90, x2: 186, y2: 90, tone: ink}
+      - {p: phone, x: 200, y: 8, w: 100, h: 164}
+      - {p: box, x: 206, y: 34, w: 88, h: 28, fill: accent, stroke: accent}
+      - {p: row, x: 206, y: 34, w: 88, h: 28, fill: none}
+      - {p: dot, x: 220, y: 48, r: 9, tone: accent}
+      - {p: row, x: 206, y: 66, w: 88, h: 28}
+      - {p: row, x: 206, y: 96, w: 88, h: 28}
+      - {p: row, x: 206, y: 126, w: 88, h: 28}
+      - {p: text, x: 250, y: 192, label: "let go: new on top", tone: ink, size: 12, weight: 700, anchor: middle}

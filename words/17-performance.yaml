@@ -259,32 +259,23 @@ words:
   prompt: '"Batch the analytics events: flush every 50 events or every 2 seconds."'
   catch: "The first one waits for the rest, and one bad item can spoil the whole group."
   related: [n-plus-one-query, throughput, amortized-cost]
+  alt: "One at a time, six rows make six trips to the database. Batched, the six rows travel together in one trip."
   art:
-    kind: split
-    title_tones: [red, accent]
-    panels:
-      - kind: flow
-        title: one at a time
-        h: 200
-        L: 2.4
-        nodes:
-          - {id: a, label: app, x: 10, y: 70, w: 110, h: 60, size: 22}
-          - {id: b, label: db, x: 220, y: 70, w: 110, h: 60, size: 22, shape: db}
-        edges:
-          - {from: a, to: b, dots: 6, tone: red, dot_tone: red}
-        notes:
-          - {x: 170, y: 180, text: 6 round trips, size: 22, anchor: middle, tone: red, weight: 700}
-      - kind: flow
-        title: batched
-        h: 200
-        L: 2.4
-        nodes:
-          - {id: a, label: app, x: 10, y: 70, w: 110, h: 60, size: 22}
-          - {id: b, label: db, x: 220, y: 70, w: 110, h: 60, size: 22, shape: db}
-        edges:
-          - {from: a, to: b, dots: 1}
-        notes:
-          - {x: 170, y: 180, text: "1 trip, 6 rows", size: 22, anchor: middle, tone: accent, weight: 700}
+    hide: ["batched"]
+    kind: flow
+    h: 190
+    L: 3.6
+    nodes:
+      - {id: a, label: app, x: 14, y: 30, w: 72, h: 40}
+      - {id: b, label: db, x: 254, y: 26, w: 72, h: 48, shape: db}
+      - {id: c, label: app, x: 14, y: 124, w: 72, h: 40}
+      - {id: d, label: db, x: 254, y: 120, w: 72, h: 48, shape: db}
+    edges:
+      - {from: a, to: b, dots: 6, tone: red}
+      - {from: c, to: d, dots: 1, packed: 6}
+    notes:
+      - {x: 170, y: 32, text: "one at a time: 6 trips", anchor: middle, tone: red, weight: 700, size: 11}
+      - {x: 170, y: 122, text: "batched: 1 trip, 6 rows", anchor: middle, tone: accent, weight: 700, size: 11}
 
 - id: amortized-cost
   term: amortized cost
@@ -614,11 +605,11 @@ words:
         L: 2.4
         els:
           - {p: server, x: 20, y: 20, w: 80, h: 80}
-          - {p: server, x: 130, y: 20, w: 80, h: 80, anim: {preset: pop}}
-          - {p: server, x: 240, y: 20, w: 80, h: 80, anim: {preset: pop, delay: 0.3}}
-          - {p: server, x: 20, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 0.6}}
-          - {p: server, x: 130, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 0.9}}
-          - {p: server, x: 240, y: 120, w: 80, h: 80, anim: {preset: pop, delay: 1.2}}
+          - {p: server, x: 130, y: 20, w: 80, h: 80}
+          - {p: server, x: 240, y: 20, w: 80, h: 80}
+          - {p: server, x: 20, y: 120, w: 80, h: 80}
+          - {p: server, x: 130, y: 120, w: 80, h: 80}
+          - {p: server, x: 240, y: 120, w: 80, h: 80}
 
 - id: autoscaling
   term: autoscaling
@@ -704,7 +695,7 @@ words:
       - {p: text, x: 80, y: 146, label: 800 KB, tone: muted, size: 11, anchor: middle}
       - {p: arrow, x: 136, y: 73, x2: 196, y2: 73, tone: accent, anim: {preset: pulse}}
       - {p: text, x: 166, y: 62, label: compress, tone: accent, size: 10, anchor: middle}
-      - {p: doc, x: 226, y: 56, w: 40, h: 40, tone: accent, anim: {preset: pop}}
+      - {p: doc, x: 226, y: 56, w: 40, h: 40, tone: accent}
       - {p: text, x: 246, y: 116, label: 90 KB, tone: accent, size: 11, anchor: middle}
 
 - id: zero-copy

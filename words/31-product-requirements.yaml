@@ -34,21 +34,33 @@ words:
   catch: "People tell you what they wish they did, so ask about the last time they really did it."
   related: [user-story, xy-problem, user-interview]
   source: Clayton Christensen, Competing Against Luck (2016); drill quote attributed to Theodore Levitt
+  alt: "Three pictures: a drill, a hole in a wall, and a shelf full of books. The shelf is the real job."
   art:
-    kind: flow
-    order: true
-    h: 140
-    L: 3
-    nodes:
-      - {id: a, x: 10, y: 50, w: 88, h: 44, label: "a drill", tone: white, stroke: muted}
-      - {id: b, x: 126, y: 50, w: 88, h: 44, label: "a hole", tone: white}
-      - {id: c, x: 242, y: 50, w: 88, h: 44, label: "shelf up,\nbooks off floor", tone: accent, stroke: accent, anim: {preset: pulse}}
-    edges:
-      - {from: a, to: b, dots: 1}
-      - {from: b, to: c, dots: 1, tone: accent}
-    notes:
-      - {x: 54, y: 34, text: "what they buy", anchor: middle, size: 10}
-      - {x: 286, y: 34, text: "the job", anchor: middle, size: 10, tone: accent, weight: 700}
+    kind: scene
+    h: 168
+    hide: ["job"]
+    els:
+      - {p: path, d: "M30 42 L70 42 Q76 42 76 48 L76 62 Q76 68 70 68 L52 68 L57 100 L36 100 L31 68 L30 68 Q24 68 24 62 L24 48 Q24 42 30 42 Z", fill: white}
+      - {p: path, d: "M76 49 L86 51 L86 59 L76 61", fill: white}
+      - {p: line, x: 86, y: 55, x2: 106, y2: 55, tone: ink, sw: 2.6}
+      - {p: path, d: "M30 100 L64 100 L64 112 L30 112 Z", fill: white}
+      - {p: path, d: "M52 74 Q60 74 59 82 L54.5 84", tone: ink}
+      - {p: arrow, x: 112, y: 78, x2: 132, y2: 78, tone: muted}
+      - {p: box, x: 140, y: 42, w: 62, h: 70, fill: white, stroke: muted}
+      - {p: path, d: "M140 59 L202 59 M140 95 L202 95 M160 42 L160 59 M186 42 L186 59 M160 95 L160 112 M186 95 L186 112 M140 77 L160 77 M182 77 L202 77 M148 59 L148 77 M194 59 L194 77 M148 77 L148 95 M194 77 L194 95", tone: line, sw: 1.3}
+      - {p: dot, x: 171, y: 77, r: 6, tone: ink}
+      - {p: arrow, x: 208, y: 78, x2: 228, y2: 78, tone: muted}
+      - {p: path, d: "M236 98 L330 98 L330 104 L236 104 Z", fill: accent, tone: accent}
+      - {p: path, d: "M248 104 L248 113 L257 104 M318 104 L318 113 L309 104", tone: accent}
+      - {p: path, d: "M246 60 L258 60 L258 98 L246 98 Z M258 66 L268 66 L268 98 L258 98 Z M268 54 L282 54 L282 98 L268 98 Z", fill: accent, tone: accent}
+      - {p: path, d: "M290 96 L303 58 L313 61.5 L300.5 98 Z", fill: accent, tone: accent}
+      - {p: text, x: 60, y: 26, label: "what they buy", size: 11, anchor: middle}
+      - {p: text, x: 283, y: 26, label: "the job", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 54, y: 138, label: "a drill", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 171, y: 138, label: "a hole in", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 171, y: 153, label: "the wall", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 283, y: 138, label: "books off", tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 283, y: 153, label: "the floor", tone: accent, size: 11.5, anchor: middle}
 
 - id: persona
   term: persona
@@ -70,9 +82,9 @@ words:
       - {p: person, x: 92, y: 44, tone: accent}
       - {p: text, x: 134, y: 50, label: "Priya, 41", tone: ink, size: 15, weight: 800}
       - {p: text, x: 134, y: 68, label: "night-shift nurse", tone: muted, size: 11}
-      - {p: chip, x: 66, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "tablet", size: 10, anim: {preset: pop, delay: 0}}
-      - {p: chip, x: 148, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "gloves on", size: 10, anim: {preset: pop, delay: 0.3}}
-      - {p: chip, x: 230, y: 102, w: 50, h: 22, fill: accent, stroke: accent, label: "rushed", size: 10, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 66, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "tablet", size: 10}
+      - {p: chip, x: 148, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "gloves on", size: 10}
+      - {p: chip, x: 230, y: 102, w: 50, h: 22, fill: accent, stroke: accent, label: "rushed", size: 10}
       - {p: text, x: 66, y: 142, label: "goal: chart a dose in 10 seconds", tone: accent, size: 10}
 
 - id: user-journey
@@ -155,7 +167,7 @@ words:
         L: 2.4
         els:
           - {p: button, x: 70, y: 50, w: 200, h: 56, label: "Export CSV", size: 22, anim: {preset: press}}
-          - {p: check, x: 170, y: 150, r: 18, tone: green, anim: {preset: pop, delay: 0.3}}
+          - {p: check, x: 170, y: 150, r: 18, tone: green}
       - kind: scene
         title: "non-functional: how well"
         h: 190
@@ -180,9 +192,10 @@ words:
     h: 170
     els:
       - {p: person, x: 32, y: 60}
-      - {p: box, x: 70, y: 18, w: 256, h: 36, fill: white, stroke: ink, label: "Y: how do I get the last 3 chars?", size: 11}
-      - {p: line, x: 46, y: 62, x2: 70, y2: 46, tone: ink}
-      - {p: box, x: 70, y: 82, w: 256, h: 36, fill: accent, stroke: accent, dashed: true, label: "X: I need the file extension", size: 11}
+      - {p: speech, x: 70, y: 18, w: 256, h: 36, tail: [43, 56], label: "Y: how do I get the last 3 chars?", size: 11}
+      - {p: ring, x: 54, y: 86, r: 2.5, tone: accent}
+      - {p: ring, x: 61, y: 95, r: 4, tone: accent}
+      - {p: box, x: 72, y: 82, w: 254, h: 36, fill: accent, stroke: accent, dashed: true, label: "X: I need the file extension", size: 11}
       - {p: text, x: 74, y: 140, label: "photo.jpeg → \"peg\"", tone: red, size: 11}
       - {p: cross, x: 196, y: 136, r: 8}
       - {p: text, x: 74, y: 160, label: "ask about X, not Y", tone: accent, size: 11, weight: 700}
@@ -198,26 +211,28 @@ words:
   catch: "Everyone means something else by it, and what was meant as a test often stays for years."
   related: [build-measure-learn, yagni, iterative-vs-incremental]
   source: Frank Robinson (2001); popularised by Eric Ries, The Lean Startup (2011)
+  alt: "Top row: a wheel, a frame, and only then a car. Nothing works until the end. Bottom row: a skateboard, a bike, and then a car. Each one works."
   art:
     kind: scene
-    h: 170
+    h: 190
     L: 7
     els:
-      - {p: text, x: 10, y: 52, label: "big bang", tone: muted, size: 10}
-      - {p: box, x: 80, y: 32, w: 70, h: 30, label: "wheel", size: 10, step: 1}
-      - {p: box, x: 166, y: 32, w: 70, h: 30, label: "chassis", size: 10, step: 2}
-      - {p: box, x: 252, y: 32, w: 78, h: 30, label: "car", size: 10, step: 3}
-      - {p: cross, x: 115, y: 76, r: 7, step: 1}
-      - {p: cross, x: 201, y: 76, r: 7, step: 2}
-      - {p: check, x: 291, y: 76, r: 7, step: 3}
-      - {p: text, x: 10, y: 122, label: "MVP", tone: accent, size: 11, weight: 800}
-      - {p: box, x: 80, y: 102, w: 70, h: 30, fill: accent, stroke: accent, label: "skateboard", size: 10, step: 1}
-      - {p: box, x: 166, y: 102, w: 70, h: 30, fill: accent, stroke: accent, label: "bike", size: 10, step: 2}
-      - {p: box, x: 252, y: 102, w: 78, h: 30, fill: accent, stroke: accent, label: "car", size: 10, step: 3}
-      - {p: check, x: 115, y: 146, r: 7, tone: green, step: 1}
-      - {p: check, x: 201, y: 146, r: 7, tone: green, step: 2}
-      - {p: check, x: 291, y: 146, r: 7, tone: green, step: 3}
-      - {p: text, x: 170, y: 166, label: "usable at every step", tone: green, size: 9, anchor: middle}
+      - {p: text, x: 10, y: 44, label: big bang, tone: muted, size: 10.5}
+      - {p: text, x: 10, y: 126, label: MVP, tone: accent, size: 12, weight: 800}
+      - {p: group, step: 1, els: [{p: ring, x: 112, y: 42, r: 16, tone: ink, sw: 3}, {p: path, d: M112 42 L128 42 M112 42 L123.3 53.3 M112 42 L112 58 M112 42 L100.7 53.3 M112 42 L96 42 M112 42 L100.7 30.7 M112 42 L112 26 M112 42 L123.3 30.7, tone: ink, sw: 1.8}, {p: dot, x: 112, y: 42, r: 3, tone: ink}]}
+      - {p: group, step: 1, els: [{p: cross, x: 90, y: 74, r: 7}, {p: text, x: 102, y: 78, label: wheel, tone: ink, size: 10}]}
+      - {p: group, step: 2, els: [{p: path, d: M170 48 L232 48 M178 48 L178 42 M224 48 L224 42 M192 48 L192 40 L212 40 L212 48, tone: ink, sw: 2.5}, {p: path, d: M176 50 C176 45.6 179.6 42 184 42 C188.4 42 192 45.6 192 50 C192 54.4 188.4 58 184 58 C179.6 58 176 54.4 176 50 Z, tone: ink, fill: white}, {p: path, d: M210 50 C210 45.6 213.6 42 218 42 C222.4 42 226 45.6 226 50 C226 54.4 222.4 58 218 58 C213.6 58 210 54.4 210 50 Z, tone: ink, fill: white}]}
+      - {p: group, step: 2, els: [{p: cross, x: 174, y: 74, r: 7}, {p: text, x: 186, y: 78, label: frame, tone: ink, size: 10}]}
+      - {p: group, step: 3, els: [{p: path, d: M 252 51 L 251 36 L 259 34 L 266 23 L 296 23 L 309 35 L 328 40 L 332 51 Z, tone: ink, fill: white, sw: 2}, {p: path, d: M 266 35 L 270 27 L 281 27 L 281 35 Z M 285 35 L 285 27 L 295 27 L 303 35 Z, tone: ink, sw: 1.2}, {p: path, d: M262 51 C262 47.1 265.1 44 269 44 C272.9 44 276 47.1 276 51 C276 54.9 272.9 58 269 58 C265.1 58 262 54.9 262 51 Z, tone: ink, fill: white, sw: 2}, {p: path, d: M308 51 C308 47.1 311.1 44 315 44 C318.9 44 322 47.1 322 51 C322 54.9 318.9 58 315 58 C311.1 58 308 54.9 308 51 Z, tone: ink, fill: white, sw: 2}]}
+      - {p: group, step: 3, els: [{p: check, x: 270, y: 74, r: 7, tone: green}, {p: text, x: 282, y: 78, label: car, tone: ink, size: 10}]}
+      - {p: path, d: M10 92 L330 92, tone: line}
+      - {p: group, step: 1, els: [{p: path, d: M82 118 C86 126 90 126 96 126 L128 126 C134 126 138 126 142 118, tone: accent, sw: 4}, {p: path, d: M93 133 C93 130.2 95.2 128 98 128 C100.8 128 103 130.2 103 133 C103 135.8 100.8 138 98 138 C95.2 138 93 135.8 93 133 Z, tone: ink, fill: white}, {p: path, d: M121 133 C121 130.2 123.2 128 126 128 C128.8 128 131 130.2 131 133 C131 135.8 128.8 138 126 138 C123.2 138 121 135.8 121 133 Z, tone: ink, fill: white}]}
+      - {p: group, step: 1, els: [{p: check, x: 80, y: 154, r: 7, tone: green}, {p: text, x: 92, y: 158, label: skateboard, tone: ink, size: 10}]}
+      - {p: group, step: 2, els: [{p: ring, x: 182, y: 128, r: 12, tone: accent, sw: 2}, {p: ring, x: 218, y: 128, r: 12, tone: accent, sw: 2}, {p: path, d: M 182 128 L 191 112 L 210 112 L 199 128 L 182 128 M 199 128 L 190 108 M 186 108 L 194 108 M 218 128 L 209 106 L 215 105, tone: accent, sw: 2}]}
+      - {p: group, step: 2, els: [{p: check, x: 178, y: 154, r: 7, tone: green}, {p: text, x: 190, y: 158, label: bike, tone: ink, size: 10}]}
+      - {p: group, step: 3, els: [{p: path, d: M 252 133 L 251 118 L 259 116 L 266 105 L 296 105 L 309 117 L 328 122 L 332 133 Z, tone: ink, fill: white, sw: 2}, {p: path, d: M 266 117 L 270 109 L 281 109 L 281 117 Z M 285 117 L 285 109 L 295 109 L 303 117 Z, tone: ink, sw: 1.2}, {p: path, d: M262 133 C262 129.1 265.1 126 269 126 C272.9 126 276 129.1 276 133 C276 136.9 272.9 140 269 140 C265.1 140 262 136.9 262 133 Z, tone: ink, fill: white, sw: 2}, {p: path, d: M308 133 C308 129.1 311.1 126 315 126 C318.9 126 322 129.1 322 133 C322 136.9 318.9 140 315 140 C311.1 140 308 136.9 308 133 Z, tone: ink, fill: white, sw: 2}]}
+      - {p: group, step: 3, els: [{p: check, x: 270, y: 154, r: 7, tone: green}, {p: text, x: 282, y: 158, label: car, tone: ink, size: 10}]}
+      - {p: text, x: 170, y: 182, label: usable at every step, tone: green, size: 10.5, anchor: middle}
 
 - id: iterative-vs-incremental
   term: iterative vs incremental
@@ -310,9 +325,9 @@ words:
     L: 2.4
     nodes:
       - {id: e, x: 100, y: 10, w: 140, h: 42, label: "Guest checkout", tone: accent, stroke: accent, size: 12}
-      - {id: a, x: 6, y: 104, w: 100, h: 40, label: "pay without\naccount", size: 10, anim: {preset: pop, delay: 0}}
-      - {id: b, x: 120, y: 104, w: 100, h: 40, label: "email\nreceipt", size: 10, anim: {preset: pop, delay: 0.3}}
-      - {id: c, x: 234, y: 104, w: 100, h: 40, label: "claim order\nlater", size: 10, anim: {preset: pop, delay: 0.6}}
+      - {id: a, x: 6, y: 104, w: 100, h: 40, label: "pay without\naccount", size: 10}
+      - {id: b, x: 120, y: 104, w: 100, h: 40, label: "email\nreceipt", size: 10}
+      - {id: c, x: 234, y: 104, w: 100, h: 40, label: "claim order\nlater", size: 10}
     edges:
       - {from: e, to: a, tone: muted}
       - {from: e, to: b, tone: muted}
@@ -526,6 +541,11 @@ words:
   contrast: "<b>vs beta release:</b> dogfooding uses your own team as the first users. A beta release invites selected outside users."
   catch: "You aren't your user. You know where everything is, and you forgive a lot."
   aka: ["eating your own dog food"]
+  story:
+    kind: origin
+    text: "It may go back to TV ads in which an actor said he fed Alpo dog food to his own dogs. In the 1980s, Paul Maritz at Microsoft told a team whose product had no customers yet to eat their own dog food. An internal server was even named dogfood."
+    source: "Todd Bishop, 'Eat your own dog food', GeekWire, 2025"
+    url: https://www.geekwire.com/2025/eat-your-own-dog-food-how-microsoft-popularized-one-of-the-yuckiest-terms-in-tech-history/
   related: [beta-release, dark-launch, feature-flag]
   source: '"Eating your own dog food", Microsoft memo by Paul Maritz (1988)'
   art:
@@ -585,11 +605,11 @@ words:
     kind: scene
     h: 170
     els:
-      - {p: person, x: 34, y: 90}
+      - {p: person, x: 34, y: 56}
       - {p: person, x: 306, y: 90, tone: accent}
-      - {p: box, x: 60, y: 14, w: 220, h: 32, fill: red, stroke: red, label: "Would you use this?", size: 11}
-      - {p: box, x: 60, y: 58, w: 220, h: 32, fill: accent, stroke: accent, label: "Tell me about the last time…", size: 11}
-      - {p: box, x: 90, y: 104, w: 200, h: 32, fill: white, stroke: line, label: "…I copied it into a sheet", size: 11}
+      - {p: speech, x: 60, y: 14, w: 220, h: 32, tail: [46, 50], fill: red, tone: red, label: "Would you use this?", size: 11}
+      - {p: speech, x: 60, y: 58, w: 220, h: 32, tail: [46, 61], fill: accent, tone: accent, label: "Tell me about the last time…", size: 11}
+      - {p: speech, x: 90, y: 104, w: 196, h: 32, tail: [296, 98], tone: muted, label: "…I copied it into a sheet", size: 11}
       - {p: text, x: 170, y: 160, label: "past behavior, not opinions", tone: accent, size: 10, anchor: middle, weight: 700}
       - {p: cross, x: 280, y: 14, r: 8}
 
@@ -606,16 +626,21 @@ words:
   art:
     kind: scene
     h: 170
-    L: 4
+    L: 9
     els:
-      - {p: window, x: 90, y: 12, w: 220, h: 120, label: "Task: invite a teammate"}
-      - {p: bars, x: 104, y: 40, w: 120, h: 40, n: 3}
-      - {p: box, x: 278, y: 32, w: 22, h: 14, fill: accent, stroke: accent}
-      - {p: cursor, x: 140, y: 90, anim: {preset: move, dx: 140, dy: -52, hold: 10, ease: "steps(6)"}}
-      - {p: text, x: 200, y: 122, label: "hmm… where is it?", tone: muted, size: 10, anchor: middle}
-      - {p: person, x: 40, y: 50, tone: muted}
-      - {p: doc, x: 20, y: 104, w: 40, h: 50}
-      - {p: text, x: 74, y: 160, label: "observer notes 3 dead ends", tone: muted, size: 9}
+      - {p: window, x: 80, y: 12, w: 152, h: 120, label: "Invite a teammate"}
+      - {p: bars, x: 94, y: 40, w: 92, h: 40, n: 3}
+      - {p: box, x: 200, y: 32, w: 22, h: 14, fill: accent, stroke: accent}
+      - {p: cross, x: 110, y: 108, r: 7}
+      - {p: cross, x: 146, y: 98, r: 7}
+      - {p: cross, x: 178, y: 116, r: 7}
+      - {p: cursor, x: 116, y: 90, anim: {preset: keys, frames: [[0, -6, 18], [10, -6, 18], [24, 30, 8], [34, 30, 8], [48, 62, 26], [58, 62, 26], [84, 92, -50], [100, 92, -50]]}}
+      - {p: person, x: 294, y: 78, s: 1, tone: accent}
+      - {p: speech, x: 240, y: 16, w: 92, h: 40, tail: [294, 67], tone: accent, label: "hmm… where\nis it?", size: 11}
+      - {p: person, x: 26, y: 50, tone: muted, reach: [46, 72]}
+      - {p: doc, x: 44, y: 58, w: 26, h: 34}
+      - {p: text, x: 32, y: 114, label: "observer", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 156, y: 156, label: "3 dead ends before the right button", tone: ink, size: 10.5, anchor: middle}
 
 - id: discovery-vs-delivery
   term: discovery vs delivery
@@ -688,7 +713,7 @@ words:
         h: 200
         L: 3
         els:
-          - {p: chip, x: 70, y: 40, w: 200, h: 56, fill: accent, stroke: accent, label: "vendor API", size: 22, anim: {preset: pop}}
+          - {p: chip, x: 70, y: 40, w: 200, h: 56, fill: accent, stroke: accent, label: "vendor API", size: 22}
           - {p: text, x: 170, y: 156, label: "days to integrate", tone: ink, size: 20, anchor: middle}
           - {p: text, x: 170, y: 186, label: "+ fees, lock-in", tone: red, size: 20, anchor: middle}
 

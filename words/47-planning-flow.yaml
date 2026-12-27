@@ -307,6 +307,11 @@ words:
   prompt: '"Set up a kanban board for support with to do, doing, and done, and at most three tickets in doing."'
   catch: "It works best when the team talks about the cap whenever a column is full, instead of quietly going over it."
   choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
+  story:
+    kind: origin
+    text: "<i>Kanban</i> is Japanese for a sign or a signboard. In Toyota's factories, it was a card that told people what to make or move next. The columns came later, but a card on the board still does that job."
+    source: "Lean Enterprise Institute, Lean Lexicon: Kanban"
+    url: https://www.lean.org/lexicon-terms/kanban/
   related: [scrum, wip-limit, bottleneck, littles-law]
   alt: 'A board with three columns: to do, doing with room for three, and done. Doing has one open spot, and the next task moves into it.'
   art:
@@ -340,6 +345,11 @@ words:
   prompt: '"We use scrum with two-week sprints. Split this project so that every sprint ends with something we can show."'
   catch: "It works best when what you learn in one sprint really changes how you do the next one."
   choose: <b>Kanban</b> when work arrives at any moment, such as support or operations. <b>Scrum</b> when a team builds one product and can plan a week or more ahead.
+  story:
+    kind: origin
+    text: "The name comes from rugby. In 1986, two researchers compared the best product teams to rugby teams, which go the whole distance together and pass the ball back and forth. Jeff Sutherland borrowed their ideas in 1993, and named his way of working after the scrum."
+    source: "Rigby, Sutherland, and Takeuchi, The Secret History of Agile Innovation, Harvard Business Review, 2016"
+    url: https://www.bain.com/insights/the-secret-history-of-agile-innovation-hbr/
   related: [kanban, story-points-and-velocity, burndown-chart, product-backlog]
   source: Schwaber and Sutherland, The Scrum Guide, 2020
   alt: Two sprints of the same length side by side. Each starts with a plan, then work, and ends with a review.
@@ -650,32 +660,46 @@ words:
   long: Give everybody a way, and permission, to stop the work the moment they see something wrong, without asking a manager first.
   prompt: '"Add an andon cord to the release pipeline: one command anyone on the team can run to pause all deploys and page the owner."'
   catch: "It works best when the first person who pulls it gets thanked, even if it turns out to be nothing."
+  story:
+    kind: origin
+    text: "<i>Andon</i> is the Japanese word for an old kind of lamp made of paper and bamboo. In Toyota's factories it became the name of the light that shows where something is wrong. Pulling the cord turns that light on."
+    source: "Andrew Biddle, TMUK's 25 Objects: Andon Cord, Toyota UK Magazine, 2017"
+    url: https://mag.toyota.co.uk/toyota-manufacturing-25-objects-andon-cord
   related: [fail-fast, circuit-breaker, psychological-safety, incident]
   source: From lean manufacturing. Andon is Japanese for a paper lantern, and now for the signal light
+  alt: "People work behind a conveyor belt. One package on it is broken, so the person there pulls the cord above, and a sign calls for help at station 2."
   art:
     kind: scene
     h: 188
     L: 5
     els:
       - {p: line, x: 14, y: 26, x2: 216, y2: 26, tone: ink, sw: 3}
-      - {p: box, x: 216, y: 12, w: 108, h: 30, fill: amber, stroke: amber, label: "help: station 2", size: 10.5}
-      - {p: line, x: 136, y: 23, x2: 136, y2: 64, tone: accent, sw: 2.5}
-      - {p: line, x: 136, y: 64, x2: 136, y2: 78, tone: accent, sw: 7}
-      - {p: path, d: "M136 76 L156 90", tone: ink}
-      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: "M166 26 L208 26", at: [10, 50], rest: 0.5}}
-      - {p: box, x: 112, y: 22, w: 48, h: 8, fill: ink, stroke: ink}
-      - {p: ring, x: 156, y: 76, r: 7, tone: ink}
-      - {p: path, d: "M156 83 L156 108 M156 90 L166 100 M156 108 L149 122 M156 108 L163 122", tone: ink}
-      - {p: person, x: 52, y: 84, tone: muted}
-      - {p: person, x: 272, y: 84, tone: muted}
-      - {p: text, x: 76, y: 50, label: "anyone can", size: 10, anchor: middle, tone: accent}
-      - {p: text, x: 76, y: 63, label: "pull it", size: 10, anchor: middle, tone: accent}
-      - {p: box, x: 34, y: 126, w: 36, h: 24, fill: white, stroke: ink}
-      - {p: box, x: 138, y: 126, w: 36, h: 24, fill: red, stroke: red}
-      - {p: path, d: "M150 126 L156 134 L151 141 L158 150", tone: red}
-      - {p: box, x: 254, y: 126, w: 36, h: 24, fill: white, stroke: ink}
-      - {p: line, x: 14, y: 152, x2: 326, y2: 152, tone: ink, sw: 4}
-      - {p: text, x: 170, y: 174, label: "not fixed in time? the whole line stops", tone: ink, anchor: middle}
+      - {p: box, x: 216, y: 12, w: 108, h: 30, fill: amber, stroke: amber, label: 'help: station 2', size: 10.5}
+      - {p: line, x: 132, y: 26, x2: 132, y2: 56, tone: accent, sw: 2.5}
+      - {p: path, d: M132 56 L122 72 L142 72 Z, tone: accent, fill: white, sw: 3}
+      - {p: dot, x: 132, y: 26, r: 4.5, tone: ink}
+      - {p: dot, x: 0, y: 0, r: 5, tone: accent, anim: {preset: follow, d: M140 26 L208 26, at: [10, 50], rest: 0.5}}
+      - {p: text, x: 74, y: 50, label: anyone can, tone: accent, size: 10, anchor: middle}
+      - {p: text, x: 74, y: 63, label: pull it, tone: accent, size: 10, anchor: middle}
+      - {p: person, x: 44, y: 100, pose: desk, tone: muted}
+      - {p: person, x: 172, y: 100, pose: desk, reach: [136, 73]}
+      - {p: person, x: 290, y: 100, pose: desk, tone: muted}
+      - {p: path, d: M72 104 L98 104 L98 126 L72 126 Z, tone: ink, fill: white}
+      - {p: path, d: M85 104 L85 111, tone: ink, sw: 1.5}
+      - {p: path, d: M242 104 L268 104 L268 126 L242 126 Z, tone: ink, fill: white}
+      - {p: path, d: M255 104 L255 111, tone: ink, sw: 1.5}
+      - {p: path, d: M196 104 L222 104 L222 126 L196 126 Z, tone: red, fill: red}
+      - {p: path, d: M206 104 L212 111 L207 117 L214 126, tone: red}
+      - {p: cross, x: 223, y: 103, r: 7}
+      - {p: path, d: M24 127 L316 127 C330 127 330 147 316 147 L24 147 C10 147 10 127 24 127 Z, tone: ink, fill: white, sw: 2.5}
+      - {p: ring, x: 26, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 74, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 122, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 170, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 218, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 266, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: ring, x: 314, y: 137, r: 5, tone: ink, sw: 1.8}
+      - {p: text, x: 170, y: 170, label: 'not fixed in time? the whole line stops', tone: ink, size: 11, anchor: middle}
 
 - id: go-and-see
   term: gemba walk (go and see)
@@ -717,6 +741,11 @@ words:
   long: Go through the new reports, decide for each how bad it is and who takes it, and don't start solving any of them until all are sorted.
   prompt: '"Triage the open issues: label each by severity, flag duplicates, and list the three I should look at today."'
   catch: "It works best at a fixed time, with one person who decides, so no problem waits for a long discussion."
+  story:
+    kind: origin
+    text: "The word is French. <i>Trier</i> means to sort. In English, it was first about sorting wool, in the 1700s. The medical meaning, sorting the wounded, entered common English use during the First World War."
+    source: "Dave Wilton, Triage, Wordorigins.org, 2023"
+    url: https://www.wordorigins.org/big-list-entries/triage
   related: [severity-levels, incident, product-backlog, eisenhower-matrix]
   source: From medicine, where it means sorting the injured by who needs care first
   alt: A list of four new reports, each getting a tag such as now, this week, later, or duplicate

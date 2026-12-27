@@ -19,17 +19,17 @@ import art  # noqa: E402
 
 # the movement is the word
 MOVEMENT = """
-    active-state cooldown crossfade enter-and-exit-transitions haptic-feedback juice microinteraction rubber-banding screen-shake secondary-action shape-morphing shared-element-transition
+    active-state choreography cooldown crossfade enter-and-exit-transitions haptic-feedback juice microinteraction rubber-banding screen-shake secondary-action shape-morphing shared-element-transition
 """
 # only a highlight, a ripple or a marker comes and goes; the content stays
 MARKER = """
     arrow-code atomic-operation beachhead binary-search-tree blast-radius breadth-first-search code-review code-smell continuity counterexample decision-fatigue diff duplicated-code error-budget focal-point
-    focus-trap instrumentation keyboard-navigation pit-of-success repeated-switch reward-hacking snapshot-test
+    focus-trap instrumentation keyboard-navigation peter-principle pit-of-success repeated-switch reward-hacking snapshot-test
     todo-marker touch-target trie working-memory
 """
 # removal is the lesson: the part fades, and an outline of it stays
 OUTLINE = """
-    bus-factor cattle-not-pets compaction container-orchestration crypto-shredding force-push git-reset
+    blue-green-deployment bus-factor cattle-not-pets compaction container-orchestration crypto-shredding force-push git-reset
     hedging immutable-infrastructure orphaned-record price-elasticity soft-delete undo-window write-skew
 """
 ALLOWED = set((MOVEMENT + MARKER + OUTLINE).split())

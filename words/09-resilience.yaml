@@ -249,21 +249,26 @@ words:
   catch: "Space kept for one job stands idle when that job is quiet."
   related: [blast-radius, cascading-failure, load-shedding]
   source: Named after the watertight walls in a ship's hull; popularised by Michael Nygard, Release It! (2007).
+  alt: "A ship cut open from the side. One of its four compartments is flooded, and the walls keep the other three dry."
   art:
     kind: scene
-    h: 170
+    h: 180
     L: 2.4
     els:
-      - {p: path, d: "M20 40 L320 40 L300 120 L40 120 Z", tone: ink, sw: 2.5}
-      - {p: line, x: 95, y: 40, x2: 90, y2: 120, tone: ink, sw: 2.5}
-      - {p: line, x: 170, y: 40, x2: 170, y2: 120, tone: ink, sw: 2.5}
-      - {p: line, x: 245, y: 40, x2: 250, y2: 120, tone: ink, sw: 2.5}
-      - {p: path, d: "M97 70 L168 70 L168 118 L92 118 Z", tone: red, fill: red, sw: 0, anim: {preset: pulse}}
-      - {p: text, x: 58, y: 86, label: login, anchor: middle, tone: ink}
-      - {p: text, x: 132, y: 62, label: reports, anchor: middle, tone: red}
-      - {p: text, x: 208, y: 86, label: search, anchor: middle, tone: ink}
-      - {p: text, x: 280, y: 86, label: checkout, anchor: middle, tone: ink}
-      - {p: text, x: 170, y: 150, label: one compartment floods; the rest stay dry, anchor: middle, tone: muted}
+      - {p: path, d: M0 92 Q10 87.5 20 92 Q30 96.5 40 92 Q50 87.5 60 92 Q70 96.5 80 92 Q90 87.5 100 92 Q110 96.5 120 92 Q130 87.5 140 92 Q150 96.5 160 92 Q170 87.5 180 92 Q190 96.5 200 92 Q210 87.5 220 92 Q230 96.5 240 92 Q250 87.5 260 92 Q270 96.5 280 92 Q290 87.5 300 92 Q310 96.5 320 92 Q330 87.5 340 92, tone: accent, sw: 2.5}
+      - {p: path, d: M30 66 L310 66 C304 92 296 116 284 130 L56 130 C44 116 36 92 30 66 Z, tone: ink, fill: white, sw: 2.5}
+      - {p: path, d: M101 96 Q110 91 118 96 Q127 101 135 96 Q144 91 152 96 Q161 101 169 96 L169 129 L101 129 Z, tone: red, fill: red, sw: 1.5}
+      - {p: path, d: M100 66 L100 130 M170 66 L170 130 M240 66 L240 130, tone: ink, sw: 2.5}
+      - {p: path, d: M196 66 L196 40 L250 40 L250 66 M216 40 L216 18 L232 18 L232 40 M216 26 L232 26, tone: ink, sw: 2.5}
+      - {p: ring, x: 210, y: 53, r: 4, tone: ink}
+      - {p: ring, x: 223, y: 53, r: 4, tone: ink}
+      - {p: ring, x: 236, y: 53, r: 4, tone: ink}
+      - {p: path, d: M70 66 L70 24 M70 26 L92 33 L70 40, tone: ink}
+      - {p: text, x: 68, y: 100, label: login, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 135, y: 84, label: reports, tone: red, size: 11, anchor: middle}
+      - {p: text, x: 205, y: 100, label: search, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 269, y: 100, label: checkout, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 162, label: one compartment floods; the rest stay dry, tone: muted, size: 11, anchor: middle}
 
 - id: fallback
   term: fallback
@@ -320,7 +325,7 @@ words:
   related: [load-shedding, cascading-failure]
   art:
     kind: scene
-    h: 170
+    h: 150
     L: 2.4
     els:
       - {p: box, x: 10, y: 40, w: 80, h: 44, label: producer}
@@ -330,11 +335,13 @@ words:
       - {p: box, x: 178, y: 44, w: 16, h: 36, fill: accent, stroke: accent}
       - {p: box, x: 198, y: 44, w: 16, h: 36, fill: red, stroke: red, anim: {preset: pulse}}
       - {p: text, x: 175, y: 28, label: queue full, anchor: middle, tone: red}
-      - {p: box, x: 254, y: 40, w: 80, h: 44, label: slow consumer, size: 10}
+      - {p: box, x: 254, y: 40, w: 80, h: 44}
+      - {p: text, x: 294, y: 59, label: slow, tone: ink, size: 12, weight: 600, anchor: middle}
+      - {p: text, x: 294, y: 74, label: consumer, tone: ink, size: 12, weight: 600, anchor: middle}
       - {p: arrow, x: 92, y: 62, x2: 126, y2: 62}
       - {p: arrow, x: 222, y: 62, x2: 250, y2: 62}
       - {p: arrow, x: 175, y: 112, x2: 52, y2: 112, tone: accent, dashed: true, dot: true}
-      - {p: text, x: 112, y: 134, label: '"slow down"', anchor: middle, tone: accent, size: 13}
+      - {p: text, x: 112, y: 134, label: slow down, anchor: middle, tone: accent, size: 13}
 
 - id: thundering-herd
   term: thundering herd
@@ -479,13 +486,13 @@ words:
   related: [single-point-of-failure, failover, health-check]
   art:
     kind: flow
-    h: 170
+    h: 204
     L: 2
     nodes:
-      - {id: lb, label: traffic, x: 14, y: 64, w: 80, tone: accent}
-      - {id: s1, label: copy 1, x: 230, y: 12, w: 90, h: 36}
-      - {id: s2, label: copy 2, x: 230, y: 66, w: 90, h: 36, tone: red}
-      - {id: s3, label: copy 3, x: 230, y: 120, w: 90, h: 36}
+      - {id: lb, label: traffic, x: 14, y: 74, w: 80, tone: accent}
+      - {id: s1, shape: server, label: copy 1, x: 252, y: 8, w: 44, h: 42}
+      - {id: s2, shape: server, label: copy 2, x: 252, y: 72, w: 44, h: 42, tone: red}
+      - {id: s3, shape: server, label: copy 3, x: 252, y: 136, w: 44, h: 42}
     edges:
       - {from: lb, to: s1, dots: 2}
       - {from: lb, to: s2, blocked: true}
@@ -524,10 +531,9 @@ words:
     els:
       - {p: box, x: 14, y: 44, w: 90, h: 48, label: monitor}
       - {p: server, x: 240, y: 30, w: 80, h: 76}
-      - {p: line, x: 108, y: 68, x2: 252, y2: 68, tone: line}
-      - {p: dot, x: 110, y: 68, r: 6, tone: accent, anim: {preset: move, dx: 138, hold: 40}}
+      - {p: line, x: 108, y: 68, x2: 252, y2: 68, tone: line, dot: true, dot_r: 5}
       - {p: text, x: 170, y: 58, label: GET /health, anchor: middle, tone: ink}
-      - {p: check, x: 280, y: 124, r: 10, tone: green, anim: {preset: pop}}
+      - {p: check, x: 280, y: 124, r: 10, tone: green}
       - {p: text, x: 170, y: 130, label: 200 OK, anchor: middle, tone: green, size: 12}
 
 - id: liveness-probe
@@ -680,7 +686,7 @@ words:
       - {p: server, x: 20, y: 24, w: 60, h: 60}
       - {p: server, x: 96, y: 24, w: 60, h: 60}
       - {p: server, x: 172, y: 24, w: 60, h: 60}
-      - {p: cross, x: 126, y: 54, r: 14, anim: {preset: pop}}
+      - {p: cross, x: 126, y: 54, r: 14}
       - {p: text, x: 126, y: 106, label: killed on purpose, anchor: middle, tone: red}
       - {p: person, x: 270, y: 34, tone: ink}
       - {p: check, x: 300, y: 50, r: 10, tone: green}
@@ -771,7 +777,7 @@ words:
     nodes:
       - {id: s, label: supervisor, x: 120, y: 10, w: 100, tone: accent}
       - {id: w1, label: worker, x: 16, y: 104, w: 80}
-      - {id: w2, label: "new worker", x: 130, y: 104, w: 80, tone: accent, anim: {preset: pop}}
+      - {id: w2, label: "new worker", x: 130, y: 104, w: 80, tone: accent}
       - {id: w3, label: worker, x: 244, y: 104, w: 80}
     edges:
       - {from: s, to: w1}

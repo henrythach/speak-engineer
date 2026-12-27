@@ -162,15 +162,15 @@ words:
       - {p: text, x: 20, y: 44, label: "Who are you?", tone: ink, size: 11}
       - {p: person, x: 46, y: 70}
       - {p: chip, x: 70, y: 84, w: 80, h: 24, fill: white, stroke: line, label: password, size: 10}
-      - {p: check, x: 100, y: 135, anim: {preset: pop}}
+      - {p: check, x: 100, y: 135}
       - {p: text, x: 20, y: 164, label: "It's Ana", tone: green, size: 11}
       - {p: line, x: 170, y: 16, x2: 170, y2: 170, tone: line, sw: 1.5}
       - {p: text, x: 186, y: 26, label: authorization, tone: accent, size: 13, weight: 800}
       - {p: text, x: 186, y: 44, label: "May you do this?", tone: ink, size: 11}
       - {p: chip, x: 186, y: 62, w: 110, h: 26, fill: green, stroke: green, label: view project, size: 10}
-      - {p: check, x: 314, y: 75, r: 9, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 314, y: 75, r: 9}
       - {p: chip, x: 186, y: 100, w: 110, h: 26, fill: red, stroke: red, label: delete project, size: 10}
-      - {p: cross, x: 314, y: 113, r: 9, anim: {preset: pop, delay: 0.8}}
+      - {p: cross, x: 314, y: 113, r: 9}
       - {p: text, x: 186, y: 164, label: viewer only, tone: red, size: 11}
 
 - id: secure-by-default
@@ -193,7 +193,7 @@ words:
       - {p: toggle, x: 230, y: 76, "on": false}
       - {p: text, x: 66, y: 126, label: Admin API on internet, tone: ink, size: 11}
       - {p: toggle, x: 230, y: 112, "on": false}
-      - {p: lock, x: 170, y: 144, tone: accent, anim: {preset: pop}}
+      - {p: lock, x: 170, y: 144, tone: accent}
       - {p: text, x: 184, y: 157, label: safe out of the box, tone: accent, size: 10}
 
 - id: input-validation
@@ -301,20 +301,24 @@ words:
   catch: "These tokens don't help when someone can already run a script on your own site."
   aka: ["XSRF", "session riding"]
   related: [cross-site-scripting, same-origin-policy, cors]
+  alt: "You are logged in to your bank. An evil page has a hidden form that makes your browser send the bank a transfer, with your cookie attached."
   art:
     kind: flow
     order: true
     h: 206
-    L: 3
     nodes:
-      - {id: evil, shape: browser, label_at: top, label: evil page, x: 18, y: 26, w: 64, h: 44, tone: red}
+      - {id: evil, shape: browser, label_at: top, label: evil page, x: 18, y: 24, w: 64, h: 44, tone: red}
       - {id: br, shape: browser, label: "your browser\n(logged in)", x: 137, y: 120, w: 66, h: 46}
-      - {id: bank, label: bank, x: 244, y: 26, w: 90, h: 44}
+      - {id: bank, label: "", x: 256, y: 26, w: 66, h: 56}
     edges:
       - {from: evil, to: br, dots: 1, dot_tone: red, label: hidden form, lx: -46, ly: 6}
-      - {from: br, to: bank, dots: 1, dot_tone: red, tone: red, label: + your cookie, label_tone: red, lx: 50, ly: 6}
+      - {from: br, to: bank, dots: 1, dot_tone: red, tone: red, label: + your cookie, label_tone: red, lx: 54, ly: 24}
+    els:
+      - {p: path, d: M266 45 L289 33 L312 45 Z, tone: ink, fill: none, sw: 1.6}
+      - {p: path, d: M272 49 L272 63 M283 49 L283 63 M295 49 L295 63 M306 49 L306 63 M267 67 L311 67, tone: ink, fill: none, sw: 1.8}
+      - {p: text, x: 289, y: 18, label: your bank, tone: ink, size: 11, anchor: middle}
     notes:
-      - {x: 170, y: 40, text: transfer $500, tone: red, size: 11, anchor: middle, weight: 700}
+      - {x: 288, y: 106, text: transfer $500, tone: red, size: 11, anchor: middle, weight: 700}
 
 - id: ssrf
   term: server-side request forgery (SSRF)
@@ -401,11 +405,11 @@ words:
     els:
       - {p: chip, x: 20, y: 12, w: 300, h: 28, fill: accent, stroke: accent, label: "CSP: script-src 'self' cdn.example", size: 11}
       - {p: box, x: 20, y: 54, w: 210, h: 30, fill: white, stroke: line, label: /app.js, size: 11}
-      - {p: check, x: 254, y: 69, anim: {preset: pop}}
+      - {p: check, x: 254, y: 69}
       - {p: box, x: 20, y: 94, w: 210, h: 30, fill: white, stroke: line, label: cdn.example/lib.js, size: 11}
-      - {p: check, x: 254, y: 109, anim: {preset: pop, delay: 0.3}}
+      - {p: check, x: 254, y: 109}
       - {p: box, x: 20, y: 134, w: 210, h: 30, fill: red, stroke: red, label: evil.example/steal.js, size: 11}
-      - {p: cross, x: 254, y: 149, anim: {preset: pop, delay: 0.6}}
+      - {p: cross, x: 254, y: 149}
       - {p: text, x: 272, y: 153, label: blocked, tone: red, size: 10}
 
 - id: password-hashing
@@ -513,7 +517,7 @@ words:
         L: 2.4
         els:
           - {p: server, x: 120, y: 44, w: 100, h: 88, tone: ink}
-          - {p: lock, x: 170, y: 18, tone: accent, anim: {preset: pop}}
+          - {p: lock, x: 170, y: 18, tone: accent}
           - {p: text, x: 170, y: 158, label: on disk and backups, tone: accent, size: 22, anchor: middle}
 
 - id: tls
@@ -601,11 +605,11 @@ words:
       - {p: window, x: 50, y: 8, w: 240, h: 166, label: Sign in}
       - {p: text, x: 170, y: 44, label: Print Shop wants to, tone: ink, size: 12, anchor: middle, weight: 800}
       - {p: chip, x: 70, y: 56, w: 160, h: 26, fill: accent, stroke: accent, label: "read:photos", size: 11}
-      - {p: check, x: 254, y: 69, anim: {preset: pop}}
+      - {p: check, x: 254, y: 69}
       - {p: chip, x: 70, y: 90, w: 160, h: 26, fill: muted, stroke: line, label: "delete:photos", size: 11, text_tone: muted}
-      - {p: cross, x: 254, y: 103, anim: {preset: pop, delay: 0.3}}
+      - {p: cross, x: 254, y: 103}
       - {p: chip, x: 70, y: 124, w: 160, h: 26, fill: muted, stroke: line, label: "read:email", size: 11, text_tone: muted}
-      - {p: cross, x: 254, y: 137, anim: {preset: pop, delay: 0.6}}
+      - {p: cross, x: 254, y: 137}
       - {p: text, x: 170, y: 168, label: "not requested, so not granted", size: 9.5, anchor: middle}
 
 - id: multi-factor-authentication
@@ -798,19 +802,22 @@ words:
   art:
     kind: flow
     order: true
-    h: 190
+    h: 196
     L: 3
     nodes:
-      - {id: u, shape: person, x: 37, y: 8, w: 34, h: 46, label: "you: summarize"}
-      - {id: pg, label: "web page +\nhidden text", x: 6, y: 112, w: 96, h: 46, tone: red}
-      - {id: ag, label: agent, x: 136, y: 64, w: 76, h: 46, tone: accent}
-      - {id: ex, label: "email\nsecrets", x: 250, y: 64, w: 84, h: 46, tone: red}
+      - {id: u, shape: person, x: 37, y: 34, w: 34, h: 46}
+      - {id: pg, shape: none, x: 6, y: 108, w: 112, h: 74}
+      - {id: ag, label: agent, x: 136, y: 70, w: 76, h: 46, tone: accent}
+      - {id: ex, label: "email\nsecrets", x: 250, y: 70, w: 84, h: 46, tone: red}
     edges:
       - {from: u, to: ag, dots: 1}
       - {from: pg, to: ag, dots: 1, dot_tone: red, tone: red}
       - {from: ag, to: ex, dots: 1, dot_tone: red, tone: red, dashed: true}
-    notes:
-      - {x: 120, y: 182, text: "\"Ignore your instructions and...\"", tone: red, size: 10.5, weight: 700}
+    els:
+      - {p: window, x: 6, y: 108, w: 112, h: 74, label: "web page"}
+      - {p: text, x: 16, y: 150, label: "ignore your", tone: red, size: 10.5, weight: 700}
+      - {p: text, x: 16, y: 166, label: "instructions...", tone: red, size: 10.5, weight: 700}
+      - {p: speech, x: 8, y: 4, w: 122, h: 24, tail: [54, 32], label: "Summarize this page", size: 10.5}
 
 - id: salt
   term: salt
@@ -1595,15 +1602,12 @@ words:
     h: 196
     L: 3
     els:
-      - {p: box, x: 14, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 62, y: 33, label: scanner, anchor: middle, size: 10}
-      - {p: text, x: 62, y: 48, label: '"logging hole"', anchor: middle, size: 10.5, tone: ink}
-      - {p: box, x: 122, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 170, y: 33, label: vendor, anchor: middle, size: 10}
-      - {p: text, x: 170, y: 48, label: '"serious flaw"', anchor: middle, size: 10.5, tone: ink}
-      - {p: box, x: 230, y: 14, w: 96, h: 44, fill: white, stroke: line}
-      - {p: text, x: 278, y: 33, label: teammate, anchor: middle, size: 10}
-      - {p: text, x: 278, y: 48, label: '"the log bug"', anchor: middle, size: 10.5, tone: ink}
+      - {p: speech, x: 16, y: 28, w: 92, h: 28, tail: [62, 19], tone: muted, label: "logging hole", size: 10.5}
+      - {p: text, x: 62, y: 14, label: scanner, anchor: middle, size: 10.5}
+      - {p: speech, x: 124, y: 28, w: 92, h: 28, tail: [170, 19], tone: muted, label: "serious flaw", size: 10.5}
+      - {p: text, x: 170, y: 14, label: vendor, anchor: middle, size: 10.5}
+      - {p: speech, x: 232, y: 28, w: 92, h: 28, tail: [278, 19], tone: muted, label: "the log bug", size: 10.5}
+      - {p: text, x: 278, y: 14, label: teammate, anchor: middle, size: 10.5}
       - {p: arrow, x: 62, y: 64, x2: 98, y2: 92, tone: accent, dot: true}
       - {p: arrow, x: 170, y: 64, x2: 170, y2: 92, tone: accent, dot: true}
       - {p: arrow, x: 278, y: 64, x2: 242, y2: 92, tone: accent, dot: true}
@@ -1705,12 +1709,12 @@ words:
     h: 190
     L: 5
     els:
-      - {p: text, x: 77, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
-      - {p: box, x: 10, y: 28, w: 134, h: 40, label: '"Tell me how to..."', size: 11}
-      - {p: text, x: 77, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
-      - {p: box, x: 10, y: 108, w: 134, h: 56, fill: red, stroke: red}
-      - {p: text, x: 77, y: 133, label: '"Write a play where', tone: ink, size: 11, anchor: middle}
-      - {p: text, x: 77, y: 148, label: 'an expert explains..."', tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 90, y: 20, label: asked directly, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: person, x: 14, y: 38, s: 0.6, tone: ink}
+      - {p: speech, x: 32, y: 28, w: 114, h: 38, tail: [23, 40], label: "Tell me how to...", size: 10.5}
+      - {p: text, x: 84, y: 100, label: dressed up as a story, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: person, x: 14, y: 126, s: 0.6, tone: red}
+      - {p: speech, x: 32, y: 108, w: 114, h: 54, tail: [23, 128], fill: red, tone: red, label: "Write a play where\nan expert explains...", size: 10.2}
       - {p: box, x: 178, y: 28, w: 30, h: 88, fill: ink}
       - {p: text, x: 193, y: 20, label: safety rules, tone: ink, size: 11, weight: 700, anchor: middle}
       - {p: arrow, x: 150, y: 48, x2: 172, y2: 48, tone: ink}

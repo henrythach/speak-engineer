@@ -22,7 +22,7 @@ words:
       - {p: text, x: 190, y: 40, label: out of scope, tone: muted, size: 12, weight: 700}
       - {p: chip, x: 194, y: 56, w: 112, h: 26, fill: muted, stroke: muted, label: signup, size: 11}
       - {p: chip, x: 194, y: 92, w: 112, h: 26, fill: muted, stroke: muted, label: password reset, size: 11}
-      - {p: cross, x: 306, y: 128, r: 9, anim: {preset: pop}}
+      - {p: cross, x: 306, y: 128, r: 9}
 
 - id: non-goal
   term: non-goal
@@ -43,9 +43,9 @@ words:
       - {p: check, x: 172, y: 54, r: 8}
       - {p: text, x: 188, y: 58, label: correct export, tone: ink, size: 11}
       - {p: text, x: 164, y: 90, label: "Non-goals", tone: red, size: 12, weight: 700}
-      - {p: cross, x: 172, y: 108, r: 8, anim: {preset: pop}}
+      - {p: cross, x: 172, y: 108, r: 8}
       - {p: text, x: 188, y: 112, label: faster export, tone: muted, size: 11}
-      - {p: cross, x: 172, y: 130, r: 8, anim: {preset: pop, delay: 0.3}}
+      - {p: cross, x: 172, y: 130, r: 8}
       - {p: text, x: 188, y: 134, label: new API, tone: muted, size: 11}
 
 - id: constraint
@@ -85,11 +85,11 @@ words:
     L: 3
     els:
       - {p: box, x: 30, y: 18, w: 280, h: 124, fill: white, stroke: line}
-      - {p: check, x: 54, y: 46, r: 10, anim: {preset: pop, delay: 0}}
+      - {p: check, x: 54, y: 46, r: 10}
       - {p: text, x: 74, y: 50, label: empty cart shows a message, tone: ink, size: 11.5}
-      - {p: check, x: 54, y: 80, r: 10, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 54, y: 80, r: 10}
       - {p: text, x: 74, y: 84, label: totals round to cents, tone: ink, size: 11.5}
-      - {p: check, x: 54, y: 114, r: 10, anim: {preset: pop, delay: 0.8}}
+      - {p: check, x: 54, y: 114, r: 10}
       - {p: text, x: 74, y: 118, label: button disabled while saving, tone: ink, size: 11.5}
 
 - id: definition-of-done
@@ -396,18 +396,24 @@ words:
   prompt: '"Avoid rabbit holes: if the root cause is inside the library, note it and work around it rather than investigating its internals."'
   catch: "You only see afterward which one was a waste, so set a time to look up."
   related: [yak-shaving, timebox, spike]
+  alt: "A person at the task on the surface. Beside them, a hole leads down a long tunnel to a rabbit deep underground."
   art:
     kind: scene
-    h: 170
-    L: 3
+    h: 198
+    L: 5
     els:
-      - {p: line, x: 20, y: 40, x2: 320, y2: 40, tone: ink, sw: 2}
-      - {p: text, x: 24, y: 30, label: the task, tone: ink, size: 11}
-      - {p: ring, x: 170, y: 90, r: 46, tone: line, sw: 2}
-      - {p: ring, x: 170, y: 100, r: 30, tone: muted, sw: 2}
-      - {p: ring, x: 170, y: 108, r: 14, tone: ink, sw: 2}
-      - {p: dot, x: 170, y: 40, r: 7, tone: accent, anim: {preset: move, dy: 68, hold: 20}}
-      - {p: text, x: 230, y: 140, label: deeper and deeper, tone: muted, size: 10}
+      - {p: box, x: 0, y: 58, w: 340, h: 140, fill: muted, stroke: none}
+      - {p: group, clip: [0, 57, 340, 141], els: [{p: path, d: M118 50 C118 104 196 84 206 112 C212 130 226 138 250 140, tone: ink, sw: 30}, {p: path, d: M222 142 C222 119.9 239.9 102 262 102 C284.1 102 302 119.9 302 142 C302 164.1 284.1 182 262 182 C239.9 182 222 164.1 222 142 Z, tone: ink}, {p: path, d: M118 50 C118 104 196 84 206 112 C212 130 226 138 250 140, tone: white, sw: 26}, {p: path, d: M223 142 C223 120.5 240.5 103 262 103 C283.5 103 301 120.5 301 142 C301 163.5 283.5 181 262 181 C240.5 181 223 163.5 223 142 Z, tone: none, fill: white}]}
+      - {p: path, d: M0 58 L103 58 M133 58 L340 58, tone: ink, sw: 2.5}
+      - {p: person, x: 44, y: 18}
+      - {p: doc, x: 60, y: 26, w: 20, h: 26, tone: ink}
+      - {p: text, x: 150, y: 40, label: the task is up here, tone: ink, size: 11}
+      - {p: path, d: M144 36 L88 36, tone: ink, head: true}
+      - {p: path, d: M118 62 C118 104 196 84 206 112 C211 126 218 132 228 135, tone: accent, dashed: true, head: true, dot: true}
+      - {p: group, side: answer, els: [{p: path, d: M 253 146 C 260 134 258 124 253 125 C 247 127 247 138 248 145 Z, tone: ink, fill: white}, {p: path, d: M 247 145 C 247 133 241 124 237 126 C 233 129 238 140 243 146 Z, tone: ink, fill: white}, {p: path, d: M274 163 C274 160.2 276.2 158 279 158 C281.8 158 284 160.2 284 163 C284 165.8 281.8 168 279 168 C276.2 168 274 165.8 274 163 Z, tone: ink, fill: white}, {p: path, d: M 276 172 C 284 158 272 148 258 152 C 249 155 247 164 248 172 Z, tone: ink, fill: white}, {p: path, d: M 258 152 C 258 142 242 140 237 151 C 234 157 242 161 249 160 C 255 159 258 157 258 152 Z, tone: ink, fill: white}, {p: dot, x: 245, y: 151, r: 1.6, tone: ink}, {p: dot, x: 236, y: 154, r: 1.6, tone: ink}, {p: path, d: M 266 171 C 267 163 258 162 257 171, tone: ink, fill: none}]}
+      - {p: box, x: 244, y: 122, w: 40, h: 46, label: '?', size: 18, dashed: true, stroke: muted, side: question}
+      - {p: text, x: 20, y: 140, label: deeper and deeper, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 20, y: 156, label: 'fun, but not needed', tone: muted, size: 11}
 
 - id: stub-it-out
   term: stub it out (placeholder)
@@ -468,7 +474,7 @@ words:
       - {p: chip, x: 14, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: orders, size: 10}
       - {p: chip, x: 92, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: users, size: 10}
       - {p: chip, x: 170, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: billing, size: 10}
-      - {p: chip, x: 256, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: new, size: 10, anim: {preset: pop}}
+      - {p: chip, x: 256, y: 30, w: 70, h: 30, fill: accent, stroke: accent, label: new, size: 10}
       - {p: check, x: 291, y: 76, r: 9}
       - {p: text, x: 14, y: 80, label: existing modules, tone: muted, size: 10}
       - {p: chip, x: 256, y: 100, w: 70, h: 30, fill: red, stroke: red, label: new, size: 10, anim: {preset: shake}}
@@ -510,7 +516,7 @@ words:
     L: 2.4
     nodes:
       - {id: i, label: '"VAN DER BERG"', x: 10, y: 40, w: 130, h: 40}
-      - {id: o, label: '"van der Berg"', x: 200, y: 40, w: 130, h: 40, tone: accent, stroke: accent, anim: {preset: pop}}
+      - {id: o, label: '"van der Berg"', x: 200, y: 40, w: 130, h: 40, tone: accent, stroke: accent}
     edges:
       - {from: i, to: o, dots: 1, label: becomes}
     notes:
@@ -584,18 +590,20 @@ words:
   catch: "A list of twenty won't be read. Put the ones that change the result on top."
   related: [open-question, scope-ambiguity, todo-marker]
   art:
+    hide: [assumption]
     kind: scene
     h: 150
     L: 3
     els:
-      - {p: chip, x: 20, y: 24, w: 140, h: 32, fill: white, stroke: ink, label: '"recent orders"', size: 12}
-      - {p: arrow, x: 166, y: 40, x2: 196, y2: 40, tone: muted}
+      - {p: person, x: 28, y: 68, s: 1, tone: ink}
+      - {p: speech, x: 14, y: 16, w: 132, h: 30, tail: [28, 57], label: "recent orders", size: 12}
+      - {p: arrow, x: 152, y: 31, x2: 196, y2: 31, tone: muted}
       - {p: box, x: 202, y: 14, w: 126, h: 88, fill: accent, stroke: accent}
       - {p: text, x: 212, y: 34, label: "Assumption:", tone: accent, size: 11, weight: 700}
       - {p: text, x: 212, y: 54, label: last 30 days, tone: ink, size: 11}
       - {p: text, x: 212, y: 72, label: newest first, tone: ink, size: 11}
       - {p: text, x: 212, y: 92, label: correct me if not, tone: muted, size: 10}
-      - {p: text, x: 20, y: 80, label: vague request, tone: muted, size: 10}
+      - {p: text, x: 46, y: 88, label: vague request, tone: muted, size: 10}
 
 - id: open-question
   term: open question
@@ -659,7 +667,7 @@ words:
         h: 200
         els:
           - {p: server, x: 60, y: 40, w: 120, h: 120, tone: ink}
-          - {p: cross, x: 240, y: 100, r: 26, anim: {preset: pop, delay: 0.5}}
+          - {p: cross, x: 240, y: 100, r: 26}
           - {p: text, x: 200, y: 160, label: after approval, tone: muted, size: 18}
 
 - id: plan-first
@@ -749,12 +757,9 @@ words:
       - {p: bars, x: 28, y: 108, w: 130, h: 18, n: 2}
       - {p: text, x: 28, y: 140, label: "Proposal", tone: muted, size: 10}
       - {p: bars, x: 28, y: 146, w: 130, h: 36, n: 4}
-      - {p: line, x: 160, y: 110, x2: 204, y2: 47, tone: accent, sw: 1.5, dashed: true}
-      - {p: line, x: 160, y: 148, x2: 204, y2: 105, tone: accent, sw: 1.5, dashed: true}
-      - {p: line, x: 160, y: 175, x2: 204, y2: 163, tone: accent, sw: 1.5, dashed: true}
-      - {p: box, x: 204, y: 28, w: 124, h: 38, fill: accent, stroke: accent, label: "Is it really slow?", size: 11.5}
-      - {p: box, x: 204, y: 86, w: 124, h: 38, fill: accent, stroke: accent, label: "Who is on call?", size: 11.5}
-      - {p: box, x: 204, y: 144, w: 124, h: 38, fill: accent, stroke: accent, label: "Try a cache first", size: 11.5}
+      - {p: speech, x: 204, y: 28, w: 124, h: 38, tail: [164, 112], fill: accent, tone: accent, label: "Is it really slow?", size: 11.5}
+      - {p: speech, x: 204, y: 86, w: 124, h: 38, tail: [164, 149], fill: accent, tone: accent, label: "Who is on call?", size: 11.5}
+      - {p: speech, x: 204, y: 144, w: 124, h: 38, tail: [164, 176], fill: accent, tone: accent, label: "Try a cache first", size: 11.5}
 
 - id: strawman-proposal
   term: strawman proposal
@@ -769,21 +774,21 @@ words:
   source: In use at the US Department of Defense by 1975, for the first draft of the Ada language requirements
   art:
     kind: scene
-    h: 184
+    h: 192
     L: 6
     els:
       - {p: box, x: 16, y: 40, w: 112, h: 92, dashed: true, stroke: muted}
       - {p: text, x: 72, y: 62, label: "rough draft", tone: muted, size: 11, anchor: middle}
       - {p: text, x: 72, y: 88, label: "keep all logs", tone: ink, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 72, y: 106, label: "30 days?", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: chip, x: 24, y: 12, w: 128, h: 26, fill: accent, stroke: accent, label: "audits need a year", size: 11}
-      - {p: chip, x: 74, y: 118, w: 112, h: 26, fill: accent, stroke: accent, label: "what's the cost?", size: 11}
+      - {p: speech, x: 24, y: 6, w: 128, h: 26, tail: [52, 48], fill: accent, tone: accent, label: "audits need a year", size: 11}
+      - {p: speech, x: 74, y: 138, w: 112, h: 26, tail: [100, 120], fill: accent, tone: accent, label: "what's the cost?", size: 11}
       - {p: arrow, x: 142, y: 84, x2: 200, y2: 84, tone: ink, dot: true}
       - {p: box, x: 210, y: 40, w: 114, h: 92, fill: green, stroke: green}
       - {p: text, x: 267, y: 62, label: "better plan", tone: green, size: 11, anchor: middle}
       - {p: text, x: 267, y: 88, label: "audit: 1 year", tone: ink, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 267, y: 106, label: "rest: 14 days", tone: ink, size: 13, anchor: middle, weight: 700}
-      - {p: text, x: 170, y: 170, label: "shared early, to be picked apart", tone: accent, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 182, label: "shared early, to be picked apart", tone: accent, size: 11, anchor: middle}
 
 - id: proof-of-concept
   term: proof of concept

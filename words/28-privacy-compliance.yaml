@@ -260,20 +260,27 @@ words:
   aka: ["right to erasure"]
   related: [access-request, crypto-shredding, data-inventory]
   art:
-    kind: flow
+    kind: scene
     h: 190
-    L: 2.4
-    nodes:
-      - {id: r, shape: person, x: 34, y: 72, w: 34, h: 46, label: '"delete me"', tone: accent}
-      - {id: a, label: main DB, x: 200, y: 4, w: 130, h: 34}
-      - {id: b, label: search index, x: 200, y: 52, w: 130, h: 34}
-      - {id: c, label: analytics, x: 200, y: 100, w: 130, h: 34}
-      - {id: d, label: support tool, x: 200, y: 148, w: 130, h: 34}
-    edges:
-      - {from: r, to: a, dots: 1}
-      - {from: r, to: b, dots: 1}
-      - {from: r, to: c, dots: 1}
-      - {from: r, to: d, dots: 1}
+    els:
+      - {p: person, x: 51, y: 84, tone: accent}
+      - {p: speech, x: 8, y: 30, w: 84, h: 30, tail: [51, 73], fill: accent, tone: accent, label: "Delete me", size: 11}
+      - {p: box, x: 176, y: 4, w: 84, h: 34, label: "main DB", size: 11}
+      - {p: box, x: 266, y: 8, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
+      - {p: cross, x: 327, y: 9, r: 6}
+      - {p: arrow, x: 84, y: 80, x2: 171, y2: 21, tone: accent, dot: true}
+      - {p: box, x: 176, y: 52, w: 84, h: 34, label: "search index", size: 11}
+      - {p: box, x: 266, y: 56, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
+      - {p: cross, x: 327, y: 57, r: 6}
+      - {p: arrow, x: 84, y: 89, x2: 171, y2: 69, tone: accent, dot: true}
+      - {p: box, x: 176, y: 100, w: 84, h: 34, label: "analytics", size: 11}
+      - {p: box, x: 266, y: 104, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
+      - {p: cross, x: 327, y: 105, r: 6}
+      - {p: arrow, x: 84, y: 97, x2: 171, y2: 117, tone: accent, dot: true}
+      - {p: box, x: 176, y: 148, w: 84, h: 34, label: "support tool", size: 11}
+      - {p: box, x: 266, y: 152, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
+      - {p: cross, x: 327, y: 153, r: 6}
+      - {p: arrow, x: 84, y: 106, x2: 171, y2: 165, tone: accent, dot: true}
 
 - id: access-request
   term: data subject access request (DSAR)
@@ -621,20 +628,20 @@ words:
   art:
     kind: flow
     order: true
-    h: 170
+    h: 180
     L: 2.6
     nodes:
       - {id: a, shape: person, x: 38, y: 22, w: 34, h: 46, label: author writes}
       - {id: r, shape: person, x: 163, y: 22, w: 34, h: 46, label: someone else approves, tone: accent}
-      - {id: p, label: production, x: 250, y: 20, w: 84, h: 50, tone: white}
+      - {id: p, shape: server, label: production, x: 268, y: 21, w: 48, h: 48}
       - {id: a2, shape: person, x: 38, y: 101, w: 34, h: 46, label: author alone}
-      - {id: p2, label: production, x: 250, y: 104, w: 84, h: 40}
+      - {id: p2, shape: server, label: production, x: 268, y: 100, w: 48, h: 48}
     edges:
       - {from: a, to: r, dots: 1}
       - {from: r, to: p, dots: 1}
       - {from: a2, to: p2, blocked: true, label: self-approve, label_tone: red, ly: -16}
     notes:
-      - {x: 170, y: 164, text: "one person can't do both", size: 10, tone: red, weight: 600, anchor: middle}
+      - {x: 170, y: 172, text: "one person can't do both", size: 10, tone: red, weight: 600, anchor: middle}
 
 - id: compliance-vs-security
   term: compliance vs security

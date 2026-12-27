@@ -664,9 +664,9 @@ words:
     L: 2.6
     els:
       - {p: text, x: 170, y: 38, label: unbelievable, tone: ink, size: 20, weight: 700, anchor: middle}
-      - {p: chip, x: 58, y: 62, w: 60, h: 30, fill: accent, stroke: accent, label: un, size: 13, anim: {preset: pop}}
-      - {p: chip, x: 128, y: 62, w: 84, h: 30, fill: accent, stroke: accent, label: believ, size: 13, anim: {preset: pop, delay: 0.3}}
-      - {p: chip, x: 222, y: 62, w: 64, h: 30, fill: accent, stroke: accent, label: able, size: 13, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 58, y: 62, w: 60, h: 30, fill: accent, stroke: accent, label: un, size: 13, step: 1}
+      - {p: chip, x: 128, y: 62, w: 84, h: 30, fill: accent, stroke: accent, label: believ, size: 13, step: 2}
+      - {p: chip, x: 222, y: 62, w: 64, h: 30, fill: accent, stroke: accent, label: able, size: 13, step: 3}
       - {p: text, x: 170, y: 124, label: "= 3 tokens", tone: accent, size: 14, weight: 700, anchor: middle}
       - {p: text, x: 170, y: 146, label: "about 3/4 of a word each, on average", size: 10, anchor: middle}
 
@@ -721,9 +721,9 @@ words:
         h: 170
         L: 3
         els:
-          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: white, stroke: ink, label: '"Fix the null check"', size: 20, anim: {preset: pop}}
-          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: white, stroke: ink, label: '"Guard the input"', size: 20, anim: {preset: pop, delay: 0.4}}
-          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: white, stroke: ink, label: '"Add a fallback"', size: 20, anim: {preset: pop, delay: 0.8}}
+          - {p: box, x: 30, y: 16, w: 280, h: 40, fill: white, stroke: ink, label: '"Fix the null check"', size: 20}
+          - {p: box, x: 30, y: 66, w: 280, h: 40, fill: white, stroke: ink, label: '"Guard the input"', size: 20}
+          - {p: box, x: 30, y: 116, w: 280, h: 40, fill: white, stroke: ink, label: '"Add a fallback"', size: 20}
 
 - id: hallucination
   term: hallucination
@@ -780,7 +780,8 @@ words:
       - {p: box, x: 12, y: 68, w: 96, h: 46, stroke: accent}
       - {p: path, d: "M24 87 L24 95 M33 81 L33 101 M42 76 L42 106 M51 84 L51 98 M60 79 L60 103 M69 74 L69 108 M78 83 L78 99 M87 78 L87 104 M96 87 L96 95", tone: accent, sw: 3}
       - {p: box, x: 12, y: 124, w: 96, h: 46, stroke: accent}
-      - {p: text, x: 60, y: 151, label: '"Fix this"', tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 24, y: 151, label: "Fix this", tone: ink, size: 12}
+      - {p: line, x: 76, y: 139, x2: 76, y2: 155, tone: accent, sw: 2}
       - {p: text, x: 116, y: 28, label: image, size: 10.5}
       - {p: text, x: 116, y: 84, label: audio, size: 10.5}
       - {p: text, x: 116, y: 163, label: text, size: 10.5}
@@ -840,10 +841,11 @@ words:
   related: [hallucination, llm-as-judge]
   art:
     kind: scene
-    h: 170
+    h: 150
     L: 3.2
     els:
       - {p: person, x: 36, y: 30, tone: ink}
-      - {p: text, x: 60, y: 30, label: '"The bug is on line 12, right?"', tone: ink, size: 12}
-      - {p: box, x: 120, y: 64, w: 200, h: 34, fill: accent, stroke: accent, label: '"Absolutely, great catch!"', size: 12}
-      - {p: text, x: 220, y: 128, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: speech, x: 56, y: 14, w: 186, h: 32, tail: [47, 28], label: "The bug is on line 12, right?", size: 12}
+      - {p: speech, x: 92, y: 66, w: 168, h: 34, tail: [274, 83], fill: accent, tone: accent, label: "Absolutely, great catch!", size: 12}
+      - {p: box, x: 278, y: 64, w: 50, h: 38, fill: ink, label: model, size: 11.5}
+      - {p: text, x: 176, y: 130, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}

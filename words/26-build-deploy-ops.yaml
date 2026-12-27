@@ -42,6 +42,7 @@ words:
   related: [continuous-integration, build-pipeline, deploy-vs-release]
   source: Jez Humble and David Farley, Continuous Delivery (2010).
   art:
+    hide: [delivery, deployment]
     kind: split
     title_tones: [muted, accent]
     panels:
@@ -53,7 +54,7 @@ words:
         nodes:
           - {id: t, label: tests, x: 6, y: 50, w: 90, h: 60, size: 20}
           - {id: h, shape: person, x: 145, y: 45, w: 50, h: 70, label: human clicks, size: 20}
-          - {id: p, label: prod, x: 244, y: 50, w: 90, h: 60, size: 20}
+          - {id: p, shape: server, label: prod, x: 250, y: 42, w: 78, h: 76, size: 20}
         edges:
           - {from: t, to: h, dots: 1}
           - {from: h, to: p, dashed: true}
@@ -67,7 +68,7 @@ words:
         nodes:
           - {id: t, label: tests, x: 6, y: 50, w: 90, h: 60, size: 20}
           - {id: h, label: auto, x: 125, y: 50, w: 90, h: 60, size: 20}
-          - {id: p, label: prod, x: 244, y: 50, w: 90, h: 60, size: 20, tone: accent}
+          - {id: p, shape: server, label: prod, x: 250, y: 42, w: 78, h: 76, size: 20, tone: accent}
         edges:
           - {from: t, to: h, dots: 1}
           - {from: h, to: p, dots: 1}
@@ -110,26 +111,27 @@ words:
   prompt: '"Build once and promote the artifact: deploy to prod by artifact version, never by rebuilding from the branch."'
   details: ["<b>How long to keep old ones,</b> since you need them to go back."]
   related: [build-pipeline, container-image, reproducible-build]
+  alt: "One build makes file #812, and that same file goes to the dev, staging, and production servers"
   art:
     kind: flow
     order: true
-    h: 150
-    L: 2.4
+    h: 204
+    hide: [artifact, build]
     nodes:
-      - {id: s, label: "source\ncode", x: 6, y: 52, w: 64, h: 44}
-      - {id: a, label: "build\n#812", x: 96, y: 52, w: 64, h: 44, shape: pill, tone: accent}
-      - {id: d, label: dev, x: 190, y: 8, w: 64, h: 34}
-      - {id: st, label: staging, x: 190, y: 57, w: 64, h: 34}
-      - {id: p, label: prod, x: 190, y: 106, w: 64, h: 34}
+      - {id: s, label: "source\ncode", x: 6, y: 73, w: 62, h: 44}
+      - {id: a, label: "build", x: 100, y: 73, w: 62, h: 44, shape: pill, tone: accent}
+      - {id: d, shape: server, label: dev, x: 236, y: 6, w: 36, h: 46}
+      - {id: st, shape: server, label: staging, x: 236, y: 72, w: 36, h: 46}
+      - {id: p, shape: server, label: prod, x: 236, y: 138, w: 36, h: 46}
     edges:
       - {from: s, to: a, dots: 1}
-      - {from: a, to: d, dots: 1}
-      - {from: a, to: st, dots: 1}
-      - {from: a, to: p, dots: 1}
+      - {from: a, to: d, dots: 1, carry: "#812"}
+      - {from: a, to: st, dots: 1, carry: "#812"}
+      - {from: a, to: p, dots: 1, carry: "#812"}
     notes:
-      - {x: 266, y: 66, text: same, tone: accent, weight: 700}
-      - {x: 266, y: 80, text: bytes, tone: accent, weight: 700}
-      - {x: 266, y: 94, text: everywhere, tone: accent, weight: 700}
+      - {x: 286, y: 92, text: same, tone: accent, weight: 700}
+      - {x: 286, y: 106, text: file, tone: accent, weight: 700}
+      - {x: 131, y: 134, text: "built once", tone: ink, weight: 600, anchor: middle}
 
 - id: asset-fingerprinting
   term: cache busting
@@ -257,9 +259,9 @@ words:
     h: 150
     L: 3
     els:
-      - {p: box, x: 30, y: 20, w: 80, h: 50, label: "3", size: 26, fill: red, stroke: red, anim: {preset: pop}}
-      - {p: box, x: 130, y: 20, w: 80, h: 50, label: "5", size: 26, fill: accent, stroke: accent, anim: {preset: pop, delay: 0.3}}
-      - {p: box, x: 230, y: 20, w: 80, h: 50, label: "2", size: 26, anim: {preset: pop, delay: 0.6}}
+      - {p: box, x: 30, y: 20, w: 80, h: 50, label: "3", size: 26, fill: red, stroke: red}
+      - {p: box, x: 130, y: 20, w: 80, h: 50, label: "5", size: 26, fill: accent, stroke: accent}
+      - {p: box, x: 230, y: 20, w: 80, h: 50, label: "2", size: 26}
       - {p: text, x: 120, y: 60, label: ".", size: 26, tone: ink, anchor: middle}
       - {p: text, x: 220, y: 60, label: ".", size: 26, tone: ink, anchor: middle}
       - {p: text, x: 70, y: 92, label: MAJOR, tone: red, anchor: middle, size: 11, weight: 700}
@@ -448,9 +450,9 @@ words:
       - {p: box, x: 20, y: 96, w: 150, h: 28, label: runtime, size: 10, fill: muted, stroke: ink}
       - {p: box, x: 20, y: 128, w: 150, h: 28, label: base OS layer, size: 10, fill: muted, stroke: ink}
       - {p: arrow, x: 180, y: 94, x2: 222, y2: 94, tone: accent}
-      - {p: box, x: 234, y: 40, w: 92, h: 30, label: container, size: 10, anim: {preset: pop}}
-      - {p: box, x: 234, y: 79, w: 92, h: 30, label: container, size: 10, anim: {preset: pop, delay: 0.25}}
-      - {p: box, x: 234, y: 118, w: 92, h: 30, label: container, size: 10, anim: {preset: pop, delay: 0.5}}
+      - {p: box, x: 234, y: 40, w: 92, h: 30, label: container, size: 10, step: 1}
+      - {p: box, x: 234, y: 79, w: 92, h: 30, label: container, size: 10, step: 2}
+      - {p: box, x: 234, y: 118, w: 92, h: 30, label: container, size: 10, step: 3}
 
 - id: container-orchestration
   term: container orchestration
@@ -496,19 +498,30 @@ words:
     source: 'Origin Story: The Blue-Green Deployment Method, nodramadevops.com, 2019'
     url: https://nodramadevops.com/2019/04/origin-story-the-blue-green-deployment-method/
   related: [canary-release, deploy-rollback, zero-downtime-deployment]
+  alt: "A router sends all users to the blue server, which runs version 1. The green server starts with version 2. Then the router sends all users to green at once, and only a dashed outline of blue is left, kept so you can go back."
   art:
-    kind: scene
-    h: 180
-    L: 3
-    els:
-      - {p: box, x: 14, y: 70, w: 84, h: 40, label: router}
-      - {p: box, x: 218, y: 20, w: 110, h: 44, label: blue (v1), fill: accent, stroke: accent}
-      - {p: box, x: 218, y: 116, w: 110, h: 44, label: green (v2), fill: green, stroke: green}
-      - {p: arrow, x: 100, y: 84, x2: 214, y2: 44, tone: muted, dashed: true}
-      - {p: arrow, x: 100, y: 96, x2: 214, y2: 136, tone: green, dot: true}
-      - {p: text, x: 146, y: 48, label: "before: 100%", tone: muted, anchor: middle}
-      - {p: text, x: 140, y: 140, label: "now: 100%", tone: green, anchor: middle}
-      - {p: text, x: 170, y: 176, label: all traffic flips at once, tone: muted, anchor: middle}
+    kind: flow
+    h: 202
+    hide: [blue, green]
+    nodes:
+      - {id: u, shape: person, x: 8, y: 66, w: 62, h: 46, label: users, count: 3}
+      - {id: r, label: router, x: 106, y: 68, w: 72, h: 42}
+      - {id: gone, shape: server, x: 224, y: 14, w: 40, h: 58, tone: muted, dashed: true}
+      - {id: b, shape: server, x: 224, y: 14, w: 40, h: 58, tone: accent, anim: {preset: fadeout, step: 4, fade: 10}}
+      - {id: soon, shape: server, x: 224, y: 108, w: 40, h: 58, tone: muted, dashed: true}
+      - {id: g, shape: server, x: 224, y: 108, w: 40, h: 58, tone: green, anim: {preset: fadein, step: 2, fade: 8}}
+    edges:
+      - {from: u, to: r, dots: 1, packed: 3, step: [1, 3, 5]}
+      - {from: r, to: b, dots: 1, packed: 3, tone: accent, step: 2}
+      - {from: r, to: g, dots: 1, packed: 3, tone: green, step: [4, 6]}
+    notes:
+      - {x: 270, y: 32, text: blue (v1), size: 11, tone: accent, weight: 700}
+      - {x: 270, y: 47, text: "kept ready", tone: ink}
+      - {x: 270, y: 60, text: to go back, tone: ink}
+      - {x: 270, y: 126, text: green (v2), size: 11, tone: green, weight: 700}
+      - {x: 270, y: 141, text: tested before, tone: ink}
+      - {x: 270, y: 154, text: the switch, tone: ink}
+      - {x: 170, y: 192, text: "all traffic switches at once, and nobody waits", size: 10.5, tone: ink, weight: 600, anchor: middle}
 
 - id: canary-release
   term: canary release
@@ -528,19 +541,19 @@ words:
   source: Named after the canaries miners carried to detect gas early.
   art:
     kind: flow
-    h: 170
+    h: 186
     L: 2
     nodes:
-      - {id: u, shape: person, x: 8, y: 62, w: 62, h: 46, label: users, count: 3}
-      - {id: r, label: router, x: 112, y: 63, w: 80, h: 44}
-      - {id: a, label: "v1 · 95%", x: 236, y: 14, w: 98, h: 44}
-      - {id: b, label: "v2 · 5%", x: 236, y: 112, w: 98, h: 44, tone: accent}
+      - {id: u, shape: person, x: 8, y: 63, w: 62, h: 46, label: users, count: 3}
+      - {id: r, label: router, x: 112, y: 64, w: 80, h: 44}
+      - {id: a, shape: server, label: "v1 · 95%", x: 254, y: 8, w: 50, h: 48}
+      - {id: b, shape: server, label: "v2 · 5%", x: 254, y: 116, w: 50, h: 48, tone: accent}
     edges:
       - {from: u, to: r, dots: 3}
-      - {from: r, to: a, dots: 4}
+      - {from: r, to: a, dots: 6}
       - {from: r, to: b, dots: 1, tone: accent}
     notes:
-      - {x: 285, y: 92, text: watch errors, anchor: middle, tone: accent, weight: 600}
+      - {x: 279, y: 98, text: watch errors, anchor: middle, tone: accent, weight: 600}
 
 - id: rolling-deployment
   term: rolling deployment
@@ -761,18 +774,18 @@ words:
   related: [twelve-factor-app, secrets-management, build-artifact]
   art:
     kind: flow
-    h: 170
+    h: 196
     L: 2.4
     nodes:
-      - {id: e1, label: DB_URL=staging-db, x: 6, y: 16, w: 130, h: 40, size: 10}
-      - {id: e2, label: DB_URL=prod-db, x: 6, y: 114, w: 130, h: 40, size: 10, tone: accent}
-      - {id: a1, label: "same build\n(staging)", x: 214, y: 16, w: 120, h: 40}
-      - {id: a2, label: "same build\n(prod)", x: 214, y: 114, w: 120, h: 40}
+      - {id: e1, label: DB_URL=staging-db, x: 6, y: 15, w: 130, h: 40, size: 10}
+      - {id: e2, label: DB_URL=prod-db, x: 6, y: 123, w: 130, h: 40, size: 10, tone: accent}
+      - {id: a1, shape: server, label: "staging, same build", x: 236, y: 10, w: 50, h: 50}
+      - {id: a2, shape: server, label: "prod, same build", x: 236, y: 118, w: 50, h: 50}
     edges:
       - {from: e1, to: a1, dots: 1}
       - {from: e2, to: a2, dots: 1}
     notes:
-      - {x: 170, y: 90, text: set from outside at startup, anchor: middle, tone: ink}
+      - {x: 110, y: 93, text: set from outside at startup, anchor: middle, tone: ink}
 
 - id: incident
   term: incident
@@ -807,11 +820,11 @@ words:
     els:
       - {p: box, x: 40, y: 10, w: 260, h: 150, fill: white, stroke: ink}
       - {p: text, x: 56, y: 34, label: Postmortem, size: 13, tone: ink, weight: 800}
-      - {p: check, x: 66, y: 56, r: 8, anim: {preset: pop}}
+      - {p: check, x: 66, y: 56, r: 8}
       - {p: text, x: 82, y: 60, label: timeline, tone: ink}
-      - {p: check, x: 66, y: 80, r: 8, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 66, y: 80, r: 8}
       - {p: text, x: 82, y: 84, label: contributing factors, tone: ink}
-      - {p: check, x: 66, y: 104, r: 8, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 66, y: 104, r: 8}
       - {p: text, x: 82, y: 108, label: action items + owners, tone: ink}
       - {p: cross, x: 66, y: 134, r: 8}
       - {p: text, x: 82, y: 138, label: who is to blame, tone: red}

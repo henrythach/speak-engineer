@@ -5,7 +5,8 @@
 Two versions are compared word by word, using the tags that a release puts on its commit. So nobody lists new words or redrawn
 pictures by hand. The version in VERSION counts as the newest: until it is released, that is the working tree.
 A picture counts as redrawn when its recipe (`art:`) changed. A serial comma that came or went is no change: v1.8.1 added them to
-hundreds of cards. A change to lib/art.py can move a label by a few pixels in hundreds
+hundreds of cards. In a version with `timing: true`, a picture whose recipe only got another speed or movement is no change either:
+before and after look the same side by side. A change to lib/art.py can move a label by a few pixels in hundreds
 of pictures; when readers should know, say it in the summary.
 Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
 """
@@ -16,7 +17,8 @@ import yaml
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = os.environ.get("SPEAK_ENGINEER_REPO", ROOT)  # where the git history is, for a copy of these files outside it (site/check_app.py)
 TEXT = {"def": "Meaning", "scenario": "Example", "long": "The long way", "prompt": "Say it like"}
-KEYS = {"version": {"version", "title", "summary", "show", "todo", "corrections", "thanks"}, "site": {"site", "title", "changes"}}
+KEYS = {"version": {"version", "title", "summary", "show", "todo", "corrections", "thanks", "timing"}, "site": {"site", "title", "changes"}}
+MOTION = {"anim", "L", "pace", "rest", "dur", "frames", "quick", "real_speed", "seamless", "dots", "dot", "order", "step", "steps"}  # recipe keys that say how a picture moves
 Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -111,15 +113,23 @@ def differ(a, b):
     return a != b and len({re.sub(r",(?= (?:and|or) )", "", json.dumps(x)) for x in (a, b)}) > 1
 
 
-def compare(old, new):
-    """The facts between two versions."""
+def still(recipe):
+    """A recipe without its movement."""
+    if isinstance(recipe, dict):
+        return {k: still(v) for k, v in recipe.items() if k not in MOTION}
+    return [still(v) for v in recipe] if isinstance(recipe, list) else recipe
+
+
+def compare(old, new, timing=False):
+    """The facts between two versions. `timing`: leave out pictures that only move differently."""
+    look = still if timing else lambda recipe: recipe
     a, b = old.words, new.words
     both = [i for i in b if i in a]
     known = {topic for topic, _ in a.values()}
     added = topics([i for i in b if i not in a], b)
     return {
         "new_topics": [t for t in added if t[0] not in known], "added": [t for t in added if t[0] in known],
-        "redrawn": topics([i for i in both if differ(a[i][1]["art"], b[i][1]["art"])], b),
+        "redrawn": topics([i for i in both if differ(look(a[i][1]["art"]), look(b[i][1]["art"]))], b),
         "text": [(i, name, a[i][1][k], b[i][1][k]) for i in both for k, name in TEXT.items() if differ(a[i][1][k], b[i][1][k])],
         "renamed": [(i, a[i][1]["term"], b[i][1]["term"]) for i in both if differ(a[i][1]["term"], b[i][1]["term"])],
         "moved": [(i, a[i][0], b[i][0]) for i in both if a[i][0] != b[i][0]],
@@ -156,7 +166,7 @@ def load(only=None):
             continue
         k = names.index(e["version"])
         v, old = made[e["version"]], made.get(names[k + 1]) if k + 1 < len(names) else None
-        e = {"show": {}, "corrections": {}} | e | {"v": v, "old": old, "date": v.date} | (compare(old, v) if old else NOTHING)
+        e = {"show": {}, "corrections": {}} | e | {"v": v, "old": old, "date": v.date} | (compare(old, v, e.get("timing", False)) if old else NOTHING)
         e["new"] = ids(e["new_topics"] + e["added"])
         for i in e["show"]:
             assert i in ids(e["redrawn"]), f"changelog.yaml, {v.name}: show names {i}, whose picture did not change in this version"

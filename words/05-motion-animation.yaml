@@ -11,6 +11,7 @@ words:
   related: [tweening, easing-curve, hold-frame]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.6
     rest: 3
@@ -50,6 +51,7 @@ words:
   related: [easing-curve, stagger]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -68,7 +70,9 @@ words:
   related: [choreography, duration]
   art:
     kind: motion
+    quick: true
     L: 2.4
+    rest: 3
     rowh: 34
     rows:
       - {label: row 1, shape: bar, timing: ease-out, frames: [[0, 0], [20, 0.6], [100, 0.6]]}
@@ -84,13 +88,22 @@ words:
   prompt: '"Choreograph the expand: card grows, then content fades, then actions appear."'
   catch: "Everything that waits its turn makes the whole thing longer."
   related: [stagger, shared-element-transition, staging]
+  alt: "A card grows first, then its content fades in, then its close button appears. A list beside it lights up the same three steps."
   art:
-    kind: timeline
-    L: 3
-    tracks:
-      - {label: card grows, windows: [{from: 0.1, to: 1.0, label: "1"}]}
-      - {label: content in, windows: [{from: 0.8, to: 1.6, label: "2"}]}
-      - {label: close button, windows: [{from: 1.4, to: 2.0, label: "3"}]}
+    kind: scene
+    h: 186
+    L: 11
+    els:
+      - {p: box, x: 16, y: 16, w: 158, h: 146, fill: none, stroke: line, dashed: true}
+      - {p: box, x: 16, y: 16, w: 158, h: 146, fill: white, anim: {preset: keys, origin: top left, frames: [[0, 0, 0, 1, 0.45, 0.45], [6, 0, 0, 1, 0.45, 0.45], [20, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.45, 0.45]]}}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [27, 0, 0, 0], [40, 0, 0, 1], [82, 0, 0, 1], [90, 0, 0, 0], [100, 0, 0, 0]]}, els: [{p: box, x: 30, y: 46, w: 130, h: 48, fill: accent, stroke: none}, {p: bars, x: 30, y: 106, w: 130, h: 42, n: 3}]}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [47, 0, 0, 0], [58, 0, 0, 1], [82, 0, 0, 1], [90, 0, 0, 0], [100, 0, 0, 0]]}, els: [{p: ring, x: 158, y: 31, r: 9}, {p: path, d: "M154.5 27.5 L161.5 34.5 M161.5 27.5 L154.5 34.5"}]}
+      - {p: text, x: 196, y: 52, label: "1", tone: accent, size: 16, weight: 700, step: 1}
+      - {p: text, x: 214, y: 51, label: "the card grows", tone: ink, size: 12, step: 1}
+      - {p: text, x: 196, y: 92, label: "2", tone: accent, size: 16, weight: 700, step: 2}
+      - {p: text, x: 214, y: 91, label: "the content fades in", tone: ink, size: 12, step: 2}
+      - {p: text, x: 196, y: 132, label: "3", tone: accent, size: 16, weight: 700, step: 3}
+      - {p: text, x: 214, y: 131, label: "the button appears", tone: ink, size: 12, step: 3}
 
 - id: ease-in
   term: ease-in
@@ -103,6 +116,7 @@ words:
   related: [ease-out, easing-curve, cubic-bezier]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.2
     rest: 3
@@ -121,6 +135,7 @@ words:
   related: [ease-in, easing-curve, cubic-bezier]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.2
     rest: 3
@@ -161,6 +176,7 @@ words:
   related: [overshoot, secondary-action, spring-physics]
   art:
     kind: motion
+    quick: true
     onion: turns
     L: 2.4
     rest: 3
@@ -244,13 +260,20 @@ words:
   prompt: '"Stage the achievement: dim the page and animate only the badge."'
   catch: "Dimming everything else stops people in their work, so save it for moments that deserve it."
   related: [choreography, focal-point]
+  alt: "A dimmed page. Only the message in the middle, Payment sent, is bright."
   art:
     kind: scene
     h: 170
     L: 2.6
     els:
-      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: shadow, stroke: none}
-      - {p: check, x: 170, y: 85, r: 26, anim: {preset: pop, at: 0.2}}
+      - {p: window, x: 50, y: 8, w: 240, h: 154}
+      - {p: path, d: M51.5 31 L288.5 31 L288.5 154 Q288.5 160.5 281 160.5 L59 160.5 Q51.5 160.5 51.5 154 Z, tone: ink, fill: scrim, sw: 1, keep: true}
+      - {p: bars, x: 70, y: 44, w: 90, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: bars, x: 200, y: 44, w: 70, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: bars, x: 70, y: 134, w: 200, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: box, x: 104, y: 66, w: 132, h: 60, fill: white, stroke: accent}
+      - {p: check, x: 170, y: 84, r: 12, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 114, label: Payment sent, tone: ink, size: 12, anchor: middle, weight: 700}
 
 - id: shared-element-transition
   term: shared element transition
@@ -280,15 +303,25 @@ words:
   prompt: '"Crossfade between the chart views over 200 ms."'
   catch: "Halfway, both are see-through at once, so text on top of text is unreadable for a moment."
   related: [shared-element-transition, enter-and-exit-transitions]
+  alt: "A bar chart on the left, a line chart on the right. In the middle, one fades into the other in the same place."
   art:
     kind: scene
     h: 150
     L: 5
     els:
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: white, stroke: ink, anim: {preset: fadeout, at: 0.25, fade: 35}}
-      - {p: bars, x: 112, y: 46, w: 116, h: 50, n: 3, anim: {preset: fadeout, at: 0.25, fade: 35}}
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25, fade: 35}}
-      - {p: dot, x: 170, y: 75, r: 22, tone: white, anim: {preset: fadein, at: 0.25, fade: 35}}
+      - {p: box, x: 12, y: 34, w: 90, h: 70, fill: white, stroke: ink}
+      - {p: box, x: 26, y: 58, w: 14, h: 34, fill: muted, stroke: ink}
+      - {p: box, x: 50, y: 46, w: 14, h: 46, fill: muted, stroke: ink}
+      - {p: box, x: 74, y: 66, w: 14, h: 26, fill: muted, stroke: ink}
+      - {p: text, x: 57, y: 24, label: before, tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 238, y: 34, w: 90, h: 70, fill: white, stroke: accent}
+      - {p: path, d: M250 88 L270 66 L288 76 L316 46, tone: accent, sw: 3}
+      - {p: text, x: 170, y: 24, label: halfway, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 283, y: 24, label: after, tone: accent, size: 11, anchor: middle}
+      - {p: box, x: 125, y: 34, w: 90, h: 70, fill: white, stroke: ink}
+      - {p: group, anim: {preset: fadeout, at: 0.25, fade: 35}, els: [{p: box, x: 139, y: 58, w: 14, h: 34, fill: muted, stroke: ink}, {p: box, x: 163, y: 46, w: 14, h: 46, fill: muted, stroke: ink}, {p: box, x: 187, y: 66, w: 14, h: 26, fill: muted, stroke: ink}]}
+      - {p: group, anim: {preset: fadein, at: 0.25, fade: 35}, els: [{p: box, x: 125, y: 34, w: 90, h: 70, fill: white, stroke: accent}, {p: path, d: M137 88 L157 66 L175 76 L203 46, tone: accent, sw: 3}]}
+      - {p: text, x: 170, y: 128, label: one fades out while the other fades in, tone: ink, size: 11, anchor: middle}
 
 - id: shape-morphing
   term: shape morphing
@@ -317,6 +350,7 @@ words:
   related: [scroll-driven-animation, reduced-motion]
   art:
     kind: motion
+    quick: true
     onion: turns
     L: 2.6
     rest: 3
@@ -370,6 +404,7 @@ words:
   related: [keyframe, duration]
   art:
     kind: motion
+    quick: true
     L: 2.4
     rest: 3
     rows:
@@ -402,7 +437,7 @@ words:
         els:
           - {p: box, x: 30, y: 44, w: 280, h: 56, fill: white, stroke: none}
           - p: group
-            anim: {preset: keys, ease: linear, frames: [[0, 0, 0], [100, -280, 0]]}
+            anim: {preset: keys, seamless: true, ease: linear, frames: [[0, 0, 0], [100, -280, 0]]}
             els:
               - {p: dot, x: 65, y: 72, r: 16, tone: accent}
               - {p: box, x: 120, y: 57, w: 30, h: 30, fill: ink}
@@ -426,6 +461,7 @@ words:
   related: [keyframe, enter-and-exit-transitions]
   art:
     kind: motion
+    quick: true
     L: 2.6
     rest: 3
     rows:
@@ -442,6 +478,7 @@ words:
   related: [frame-budget, jank, delta-time]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -484,6 +521,7 @@ words:
   related: [spring-physics, direct-manipulation]
   art:
     kind: motion
+    quick: true
     L: 2.6
     rest: 3
     rows:
@@ -507,14 +545,14 @@ words:
         L: 2.4
         els:
           - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
-          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: ink, anim: {preset: pop}}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: ink, anim: {preset: keys, frames: [[0, 0, 0, 1, 0.4, 0.4], [10, 0, 0, 1, 0.4, 0.4], [40, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.4, 0.4]]}}
       - kind: scene
         title: from the button
         h: 160
         L: 2.4
         els:
           - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
-          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: grow}}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: keys, origin: top left, frames: [[0, 0, 0, 1, 0.4, 0.4], [10, 0, 0, 1, 0.4, 0.4], [40, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.4, 0.4]]}}
 
 - id: compositor-friendly-properties
   term: compositor-only properties (transform, opacity)
@@ -526,6 +564,7 @@ words:
   related: [jank, frame-budget, flip-technique]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -602,6 +641,7 @@ words:
   related: [spring-physics, overshoot]
   art:
     kind: motion
+    quick: true
     x0: 106
     onion: turns
     L: 2.6
@@ -636,6 +676,7 @@ words:
   related: [spring-physics, overshoot, anticipation]
   art:
     kind: motion
+    quick: true
     onion: 10
     L: 2.4
     rest: 3
@@ -654,6 +695,7 @@ words:
   related: [easing-curve, squash-and-stretch, overshoot]
   art:
     kind: motion
+    quick: true
     onion: turns
     L: 2.4
     rest: 3
@@ -676,7 +718,9 @@ words:
   related: [anticipation, easing-curve]
   art:
     kind: motion
-    L: 1.4
+    quick: true
+    L: 2.4
+    rest: 3
     rowh: 70
     h: 160
     rows:
@@ -693,6 +737,7 @@ words:
   related: [spring-physics, easing-curve]
   art:
     kind: motion
+    quick: true
     onion: turns
     L: 2.4
     rest: 3
@@ -711,6 +756,7 @@ words:
   related: [overshoot, easing-curve, momentum-scrolling]
   art:
     kind: motion
+    quick: true
     x0: 106
     onion: turns
     L: 2.6

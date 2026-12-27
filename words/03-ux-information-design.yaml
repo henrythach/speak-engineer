@@ -229,16 +229,31 @@ words:
   catch: "Copying what everyone does also copies their mistakes. Break the habit only where you are clearly better."
   source: Jakob Nielsen
   related: [mental-model, principle-of-least-surprise]
+  alt: "Two stores. Both have the shopping cart at the top right, where people look for it."
   art:
     kind: scene
     h: 170
     L: 2.4
     els:
-      - {p: window, x: 20, y: 20, w: 140, h: 100, label: other sites}
-      - {p: box, x: 128, y: 42, w: 24, h: 16, fill: accent, stroke: accent}
-      - {p: window, x: 180, y: 20, w: 140, h: 100, label: your site}
-      - {p: box, x: 288, y: 42, w: 24, h: 16, fill: accent, stroke: accent, anim: {preset: pop}}
-      - {p: text, x: 170, y: 150, label: "cart where everyone puts it", tone: accent, anchor: middle}
+      - {p: window, x: 18, y: 16, w: 144, h: 106, label: other stores}
+      - {p: bars, x: 30, y: 42, w: 60, h: 14, n: 1}
+      - {p: path, d: M 128 40 L 132 40 L 136 52 L 148 52 L 151 43 L 133 43, tone: accent, sw: 2}
+      - {p: dot, x: 138, y: 57, r: 2.2, tone: accent}
+      - {p: dot, x: 146, y: 57, r: 2.2, tone: accent}
+      - {p: box, x: 30, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: box, x: 72, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: box, x: 114, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: window, x: 178, y: 16, w: 144, h: 106, label: your store}
+      - {p: bars, x: 190, y: 42, w: 60, h: 14, n: 1}
+      - {p: path, d: M 288 40 L 292 40 L 296 52 L 308 52 L 311 43 L 293 43, tone: accent, sw: 2}
+      - {p: dot, x: 298, y: 57, r: 2.2, tone: accent}
+      - {p: dot, x: 306, y: 57, r: 2.2, tone: accent}
+      - {p: box, x: 190, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: box, x: 232, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: box, x: 274, y: 70, w: 36, h: 40, fill: muted, stroke: line}
+      - {p: ring, x: 139, y: 49, r: 18, tone: accent, dashed: true, sw: 1.5}
+      - {p: ring, x: 299, y: 49, r: 18, tone: accent, dashed: true, sw: 1.5}
+      - {p: text, x: 170, y: 150, label: the cart where everyone puts it, tone: accent, size: 11, anchor: middle}
 
 - id: principle-of-least-surprise
   term: principle of least surprise
@@ -336,9 +351,9 @@ words:
     L: 3.6
     els:
       - {p: window, x: 70, y: 10, w: 200, h: 150, label: Get started}
-      - {p: check, x: 96, y: 52, anim: {preset: pop, delay: 0}}
+      - {p: check, x: 96, y: 52, step: 1}
       - {p: text, x: 114, y: 56, label: Connect calendar, tone: ink}
-      - {p: check, x: 96, y: 88, anim: {preset: pop, delay: 1.2}}
+      - {p: check, x: 96, y: 88, step: 2}
       - {p: text, x: 114, y: 92, label: Invite a teammate, tone: ink}
       - {p: ring, x: 96, y: 124, r: 10, tone: line}
       - {p: text, x: 114, y: 128, label: Create first event, tone: muted}
@@ -611,9 +626,9 @@ words:
     els:
       - {p: text, x: 170, y: 54, label: "4155550123", tone: muted, size: 22, anchor: middle, weight: 500}
       - {p: arrow, x: 170, y: 66, x2: 170, y2: 88, tone: muted}
-      - {p: chip, x: 74, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "415", size: 16, anim: {preset: pop}}
-      - {p: chip, x: 144, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "555", size: 16, anim: {preset: pop, delay: 0.2}}
-      - {p: chip, x: 214, y: 98, w: 70, h: 30, fill: accent, stroke: accent, label: "0123", size: 16, anim: {preset: pop, delay: 0.4}}
+      - {p: chip, x: 74, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "415", size: 16, step: 1}
+      - {p: chip, x: 144, y: 98, w: 64, h: 30, fill: accent, stroke: accent, label: "555", size: 16, step: 2}
+      - {p: chip, x: 214, y: 98, w: 70, h: 30, fill: accent, stroke: accent, label: "0123", size: 16, step: 3}
 
 - id: f-pattern
   term: F-pattern
@@ -704,3 +719,78 @@ words:
       - {p: row, x: 186, y: 30, w: 144, h: 30}
       - {p: field, x: 186, y: 66, w: 144, h: 30, stroke: accent, label: "Fix login bug|", size: 11}
       - {p: row, x: 186, y: 102, w: 144, h: 30}
+
+- id: dirty-state
+  term: dirty state
+  def: When a form or document holds changes that are not saved yet.
+  scenario: You change your phone number in the settings and click another page. The app asks, "Leave without saving?", because it noticed the change.
+  long: Keep track of whether anything on this form is different from what was last saved, so we can turn on Save and warn people before they lose their changes.
+  prompt: '"Track the dirty state of the settings form: show Save only when something changed, and warn before leaving the page."'
+  details: ["<b>Whether undoing a change by hand counts as clean again.</b>"]
+  catch: "If the app saves by itself all the time, you only need the warning when a save fails or is still running."
+  aka: [unsaved changes]
+  related: [inline-editing, confirmation-dialog, undo-window, error-state]
+  alt: "Two settings forms. In the first, the phone number is the same as the saved one. In the second, its last digits were changed, a dot marks the change, and it says: not saved yet, with a Save button."
+  art:
+    kind: scene
+    hide: ["dirty", "clean"]
+    h: 184
+    els:
+      - {p: window, x: 14, y: 10, w: 148, h: 124, label: Settings}
+      - {p: text, x: 28, y: 48, label: Phone, tone: ink, size: 11}
+      - {p: field, x: 28, y: 55, w: 120, h: 26, label: 555-0100, size: 12}
+      - {p: check, x: 38, y: 112, r: 8, tone: green}
+      - {p: text, x: 52, y: 116, label: "all saved", tone: muted, size: 11}
+      - {p: text, x: 88, y: 158, label: "same as saved: clean", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: window, x: 178, y: 10, w: 148, h: 124, label: Settings}
+      - {p: text, x: 192, y: 48, label: Phone, tone: ink, size: 11}
+      - {p: dot, x: 232, y: 44, r: 4, tone: amber}
+      - {p: field, x: 192, y: 55, w: 120, h: 26, stroke: amber}
+      - {p: text, x: 200, y: 72.4, label: "555-01", tone: ink, size: 12}
+      - {p: text, x: 241, y: 72.4, label: "42", tone: amber, size: 12, weight: 700}
+      - {p: text, x: 192, y: 114, label: "not saved yet", tone: amber, size: 11}
+      - {p: button, x: 270, y: 98, w: 46, h: 24, label: Save, size: 11}
+      - {p: text, x: 252, y: 158, label: "changed: dirty", tone: amber, size: 12, weight: 700, anchor: middle}
+
+- id: paper-cut
+  term: paper cut
+  def: A small, easy-to-fix annoyance in a product. One hardly hurts, but many of them wear people down.
+  scenario: The date picker opens on the wrong month, the menu closes too soon, and the search forgets your filter. Nobody reports it, but everybody sighs.
+  long: Fix the small things that bother people every day, the ones that never look important enough for the plan.
+  prompt: '"Go through the checkout as a first-time customer and list the paper cuts. Fix the ones that take less than an hour each."'
+  catch: "Each one usually loses to a bigger task, so set time aside to fix a batch."
+  related: [friction, technical-debt, quick-win, broken-windows]
+  story:
+    kind: fact
+    text: "In 2009, the makers of Ubuntu, a version of Linux, gave these small bugs a project of their own: One Hundred Paper Cuts. The goal was to fix a hundred of them before the next release."
+    source: "Bruce Byfield, Fighting small bugs, LWN.net, 2009"
+    url: https://lwn.net/Articles/342582/
+  alt: "A finger with a small red cut from a sheet of paper. Beside it, three small annoyances: opens on the wrong month, closes too soon, and forgets the filter."
+  art:
+    kind: scene
+    hide: ["paper", "cut"]
+    h: 184
+    els:
+      - p: group
+        side: answer
+        els:
+          - {p: path, d: "M82 66 L138 48 L148 118 L92 136 Z", fill: white, sw: 2}
+          - {p: path, d: "M98 78 L126 69 M100 92 L128 83 M102 106 L122 99.5", tone: muted, sw: 2}
+          - {p: path, d: "M36 156 L36 52 Q36 28 56 28 Q76 28 76 52 L76 156", fill: white, sw: 2.4}
+          - {p: path, d: "M44 54 L44 48 Q44 36 56 36 Q68 36 68 48 L68 54 Q56 60 44 54 Z", fill: none, sw: 1.8}
+          - {p: path, d: "M46 104 Q56 109 66 104 M46 109 Q56 114 66 109", tone: muted, sw: 1.6}
+          - {p: path, d: "M62 80 L78 86", tone: red, sw: 3}
+          - {p: path, d: "M70 90 Q64 99 70 100 Q76 99 70 90 Z", tone: red, fill: red, sw: 1.8}
+      - p: group
+        side: question
+        els:
+          - {p: box, x: 36, y: 28, w: 112, h: 128, dashed: true, fill: none, stroke: muted}
+          - {p: text, x: 92, y: 100, label: "?", tone: muted, size: 24, weight: 700, anchor: middle}
+      - {p: dot, x: 170, y: 48, r: 4, tone: red}
+      - {p: text, x: 181, y: 52, label: "opens on the wrong month", tone: ink, size: 11}
+      - {p: dot, x: 170, y: 76, r: 4, tone: red}
+      - {p: text, x: 181, y: 80, label: "closes too soon", tone: ink, size: 11}
+      - {p: dot, x: 170, y: 104, r: 4, tone: red}
+      - {p: text, x: 181, y: 108, label: "forgets the filter", tone: ink, size: 11}
+      - {p: text, x: 166, y: 142, label: "each one is tiny,", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 166, y: 158, label: "but they add up", tone: accent, size: 12, weight: 700}

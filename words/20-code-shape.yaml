@@ -169,20 +169,27 @@ words:
   contrast: "<b>vs encapsulation:</b> encapsulation is a language mechanism (private fields). Information hiding is the design choice of what to keep secret, and it works even without private fields."
   catch: "You have to guess what will change, and sometimes you hide the wrong thing."
   related: [encapsulation, deep-module, leaky-abstraction]
-  alt: An iceberg; callers see get and put above the waterline, the format, retries, and cache sit hidden below
+  alt: "An iceberg. Callers see get and put above the water. The file format, retries, locking, and cache eviction are hidden below."
   art:
     kind: scene
-    h: 180
+    h: 202
     L: 3
     els:
-      - {p: chip, x: 110, y: 18, w: 120, h: 30, fill: accent, stroke: accent, label: "get() · put()", size: 12}
-      - {p: text, x: 244, y: 38, label: what callers see, tone: accent, size: 10}
-      - {p: line, x: 10, y: 62, x2: 330, y2: 62, tone: accent, sw: 1.5, dashed: true}
-      - {p: path, d: "M110 48 L60 160 L280 160 L230 48", tone: line, fill: muted}
-      - {p: text, x: 170, y: 92, label: file format, tone: muted, anchor: middle, size: 11, anim: {preset: pulse}}
-      - {p: text, x: 170, y: 114, label: retries · locking, tone: muted, anchor: middle, size: 11, anim: {preset: pulse, delay: 0.6}}
-      - {p: text, x: 170, y: 136, label: cache eviction, tone: muted, anchor: middle, size: 11, anim: {preset: pulse, delay: 1.2}}
-      - {p: text, x: 16, y: 176, label: hidden decisions can change freely, size: 10}
+      - {p: path, d: M108 62 L128 40 L146 34 L166 12 L186 30 L206 38 L230 62 Z, tone: none, fill: white}
+      - {p: path, d: M108 62 L128 40 L146 34 L166 12 L186 30 L206 38 L230 62, tone: accent}
+      - {p: path, d: M108 62 L84 88 L78 116 L108 152 L158 174 L208 166 L250 128 L256 90 L230 62 Z, tone: none, fill: accent}
+      - {p: path, d: M108 62 L84 88 L78 116 L108 152 L158 174 L208 166 L250 128 L256 90 L230 62, tone: accent}
+      - {p: path, d: M166 12 L160 28 L166 36, tone: accent, sw: 1.5}
+      - {p: group, clip: [0, 50, 340, 24], els: [{p: path, d: M-40 62 Q-30 58.4 -20 62 Q-10 65.6 0 62 Q10 58.4 20 62 Q30 65.6 40 62 Q50 58.4 60 62 Q70 65.6 80 62 Q90 58.4 100 62 Q110 65.6 120 62 Q130 58.4 140 62 Q150 65.6 160 62 Q170 58.4 180 62 Q190 65.6 200 62 Q210 58.4 220 62 Q230 65.6 240 62 Q250 58.4 260 62 Q270 65.6 280 62 Q290 58.4 300 62 Q310 65.6 320 62 Q330 58.4 340 62 Q350 65.6 360 62 Q370 58.4 380 62 Q390 65.6 400 62, tone: accent, sw: 4, anim: {preset: keys, seamless: true, L: 5, ease: linear, frames: [[0, 0, 0], [100, -40, 0]]}}]}
+      - {p: text, x: 168, y: 54, label: get() · put(), tone: ink, size: 10.5, anchor: middle, weight: 700}
+      - {p: text, x: 238, y: 38, label: what callers see, tone: accent, size: 10.5}
+      - {p: text, x: 168, y: 92, label: file format, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 112, label: retries, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 132, label: locking, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 168, y: 152, label: cache eviction, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 12, y: 92, label: what they, tone: muted, size: 11}
+      - {p: text, x: 12, y: 106, label: don't see, tone: muted, size: 11}
+      - {p: text, x: 170, y: 194, label: hidden decisions can change freely, tone: ink, size: 11, anchor: middle}
 
 - id: leaky-abstraction
   term: leaky abstraction
@@ -193,19 +200,21 @@ words:
   catch: "All of them leak a little. The question is whether you can live with where it leaks."
   source: Joel Spolsky, "The Law of Leaky Abstractions" (2002)
   related: [information-hiding, deep-module, escape-hatch]
-  alt: A neat save(file) box with red details dripping out of the bottom
+  alt: "A neat box called save(file) has cracks at the bottom. Red drops leak out into a puddle: network timeout, retry, 503."
   art:
     kind: scene
-    h: 180
-    L: 2.4
+    h: 190
+    L: 3
     els:
-      - {p: box, x: 80, y: 24, w: 180, h: 56, fill: accent, stroke: accent, label: save(file), size: 14}
-      - {p: text, x: 170, y: 16, label: looks simple, tone: accent, anchor: middle, size: 10}
-      - {p: dot, x: 130, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30}}
-      - {p: dot, x: 170, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30, delay: 0.8}}
-      - {p: dot, x: 210, y: 86, r: 5, tone: red, anim: {preset: move, dy: 50, hold: 30, delay: 1.6}}
-      - {p: text, x: 170, y: 158, label: network timeout · retry · 503, tone: red, anchor: middle, size: 11, weight: 700}
-      - {p: text, x: 170, y: 174, label: details callers had to learn anyway, anchor: middle, size: 10}
+      - {p: text, x: 170, y: 18, label: looks simple, tone: accent, size: 10, anchor: middle}
+      - {p: box, x: 80, y: 26, w: 180, h: 58, fill: accent, stroke: accent, label: save(file), size: 14}
+      - {p: path, d: M118 84 L122 74 L116 68 L121 62 M170 84 L166 75 L172 69 M222 84 L218 72 L224 66 L220 60, tone: red, sw: 2}
+      - {p: path, d: M66 146 C70 134 110 132 170 132 C230 132 270 134 274 146 C270 160 230 162 170 162 C110 162 70 160 66 146 Z, tone: red, fill: red}
+      - {p: path, d: M 118 87 C 114 94 112 97 112 101 C 112 105 115 107 118 107 C 121 107 124 105 124 101 C 124 97 122 94 118 87 Z, tone: red, fill: red, anim: {preset: move, dy: 26, hold: 20, delay: 0}}
+      - {p: path, d: M 170 93 C 166 100 164 103 164 107 C 164 111 167 113 170 113 C 173 113 176 111 176 107 C 176 103 174 100 170 93 Z, tone: red, fill: red, anim: {preset: move, dy: 26, hold: 20, delay: 1}}
+      - {p: path, d: M 222 87 C 218 94 216 97 216 101 C 216 105 219 107 222 107 C 225 107 228 105 228 101 C 228 97 226 94 222 87 Z, tone: red, fill: red, anim: {preset: move, dy: 26, hold: 20, delay: 2}}
+      - {p: text, x: 170, y: 151, label: network timeout · retry · 503, tone: red, size: 11, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 181, label: details callers had to learn anyway, tone: muted, size: 11, anchor: middle}
 
 - id: deep-module
   term: deep module
@@ -489,13 +498,13 @@ words:
     h: 140
     L: 3.2
     els:
-      - {p: chip, x: 6, y: 50, w: 70, h: 30, fill: white, stroke: ink, label: from(), size: 11, anim: {preset: pop, L: 3.2}}
+      - {p: chip, x: 6, y: 50, w: 70, h: 30, fill: white, stroke: ink, label: from(), size: 11, step: 1}
       - {p: arrow, x: 78, y: 65, x2: 90, y2: 65, tone: accent}
-      - {p: chip, x: 92, y: 50, w: 74, h: 30, fill: white, stroke: ink, label: where(), size: 11, anim: {preset: pop, L: 3.2, delay: 0.4}}
+      - {p: chip, x: 92, y: 50, w: 74, h: 30, fill: white, stroke: ink, label: where(), size: 11, step: 2}
       - {p: arrow, x: 168, y: 65, x2: 180, y2: 65, tone: accent}
-      - {p: chip, x: 182, y: 50, w: 80, h: 30, fill: white, stroke: ink, label: orderBy(), size: 11, anim: {preset: pop, L: 3.2, delay: 0.8}}
+      - {p: chip, x: 182, y: 50, w: 80, h: 30, fill: white, stroke: ink, label: orderBy(), size: 11, step: 3}
       - {p: arrow, x: 264, y: 65, x2: 272, y2: 65, tone: accent}
-      - {p: chip, x: 274, y: 50, w: 60, h: 30, fill: accent, stroke: accent, label: limit(), size: 11, anim: {preset: pop, L: 3.2, delay: 1.2}}
+      - {p: chip, x: 274, y: 50, w: 60, h: 30, fill: accent, stroke: accent, label: limit(), size: 11, step: 4}
       - {p: text, x: 170, y: 32, label: each call returns the query, tone: accent, anchor: middle, size: 10.5}
       - {p: text, x: 170, y: 112, label: reads like one sentence, anchor: middle, size: 10.5}
 
@@ -687,7 +696,7 @@ words:
           - {id: d, label: Duck, x: 110, y: 10, w: 120, h: 50, size: 22, tone: accent, stroke: accent}
           - {id: a, label: Fly, x: 10, y: 140, w: 90, h: 44, size: 18}
           - {id: b, label: Swim, x: 125, y: 140, w: 90, h: 44, size: 18}
-          - {id: c, label: Quack, x: 240, y: 140, w: 90, h: 44, size: 18, anim: {preset: pop}}
+          - {id: c, label: Quack, x: 240, y: 140, w: 90, h: 44, size: 18}
         edges:
           - {from: d, to: a, dots: 1}
           - {from: d, to: b, dots: 1}
@@ -734,7 +743,7 @@ words:
       - {id: core, label: "Exporter core\n(unchanged)", x: 100, y: 12, w: 140, h: 48}
       - {id: a, label: CSV, x: 10, y: 116, w: 90, h: 38}
       - {id: b, label: PDF, x: 125, y: 116, w: 90, h: 38}
-      - {id: c, label: XML (new), x: 240, y: 116, w: 90, h: 38, tone: accent, stroke: accent, anim: {preset: pop, L: 3}}
+      - {id: c, label: XML (new), x: 240, y: 116, w: 90, h: 38, tone: accent, stroke: accent}
     edges:
       - {from: a, to: core, dashed: true}
       - {from: b, to: core, dashed: true}

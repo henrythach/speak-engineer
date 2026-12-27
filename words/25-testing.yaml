@@ -91,9 +91,9 @@ words:
     h: 170
     L: 3
     els:
-      - {p: box, x: 125, y: 20, w: 70, h: 36, fill: white, stroke: ink, label: E2E, size: 11, anim: {preset: pop, delay: 0.6}}
-      - {p: box, x: 85, y: 64, w: 150, h: 36, fill: white, stroke: ink, label: integration, size: 11, anim: {preset: pop, delay: 0.3}}
-      - {p: box, x: 40, y: 108, w: 240, h: 42, fill: accent, stroke: accent, label: unit, size: 12, anim: {preset: pop}}
+      - {p: box, x: 125, y: 20, w: 70, h: 36, fill: white, stroke: ink, label: E2E, size: 11}
+      - {p: box, x: 85, y: 64, w: 150, h: 36, fill: white, stroke: ink, label: integration, size: 11}
+      - {p: box, x: 40, y: 108, w: 240, h: 42, fill: accent, stroke: accent, label: unit, size: 12}
       - {p: text, x: 290, y: 40, label: slow, tone: red, size: 10}
       - {p: text, x: 290, y: 133, label: fast, tone: green, size: 10}
       - {p: arrow, x: 300, y: 118, x2: 300, y2: 52, tone: muted}
@@ -107,16 +107,21 @@ words:
   contrast: "<b>vs test pyramid:</b> the pyramid makes unit tests the biggest layer. The trophy makes integration tests the biggest, and adds static analysis as the base."
   source: Kent C. Dodds (2018)
   related: [test-pyramid, integration-test, static-analysis]
+  alt: "A trophy cup. The small lid is end-to-end tests, the big cup is integration tests, the stem is unit tests, and the base is static checks."
   art:
     kind: scene
-    h: 180
+    h: 184
     L: 3
     els:
-      - {p: box, x: 135, y: 12, w: 70, h: 28, fill: white, stroke: ink, label: E2E, size: 10}
-      - {p: box, x: 85, y: 44, w: 170, h: 54, fill: accent, stroke: accent, label: integration, size: 12, anim: {preset: pop}}
-      - {p: box, x: 115, y: 102, w: 110, h: 28, fill: white, stroke: ink, label: unit, size: 10}
-      - {p: box, x: 150, y: 134, w: 40, h: 14, fill: muted, stroke: muted}
-      - {p: box, x: 95, y: 150, w: 150, h: 24, fill: white, stroke: ink, label: static checks, size: 10}
+      - {p: group, side: answer, els: [{p: path, d: M96 52 C62 44 56 92 112 90 M244 52 C278 44 284 92 228 90, tone: accent, sw: 3}, {p: path, d: M136 42 C138 20 154 10 170 10 C186 10 202 20 204 42 Z, tone: ink, fill: white}, {p: path, d: M88 42 L252 42 C250 82 228 104 200 108 L140 108 C112 104 90 82 88 42 Z, tone: accent, fill: accent}, {p: path, d: M142 108 L198 108 L190 138 L150 138 Z, tone: ink, fill: white}]}
+      - {p: group, side: question, els: [{p: box, x: 136, y: 12, w: 68, h: 30, fill: white, stroke: ink}, {p: box, x: 88, y: 44, w: 164, h: 62, fill: accent, stroke: accent}, {p: box, x: 136, y: 108, w: 68, h: 30, fill: white, stroke: ink}]}
+      - {p: path, d: M112 138 L228 138 L234 172 L106 172 Z, tone: ink, fill: white}
+      - {p: text, x: 170, y: 33, label: E2E, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 78, label: integration, tone: ink, size: 13, anchor: middle, weight: 700}
+      - {p: text, x: 170, y: 126, label: unit, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 170, y: 161, label: static checks, tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 262, y: 33, label: few, tone: muted, size: 11}
+      - {p: text, x: 286, y: 78, label: most, tone: accent, size: 11, weight: 700}
 
 - id: test-double
   term: test double
@@ -161,7 +166,7 @@ words:
       - {p: box, x: 190, y: 40, w: 130, h: 64, fill: accent, stroke: accent}
       - {p: text, x: 255, y: 60, label: mock mailer, tone: ink, size: 11, anchor: middle}
       - {p: text, x: 255, y: 80, label: "expects send() x1", tone: muted, size: 9.5, anchor: middle}
-      - {p: check, x: 255, y: 128, r: 12, tone: green, anim: {preset: pop, delay: 0.8}}
+      - {p: check, x: 255, y: 128, r: 12, tone: green}
       - {p: text, x: 274, y: 132, label: verified, tone: green, size: 10}
 
 - id: stub
@@ -278,9 +283,9 @@ words:
     h: 140
     L: 3
     nodes:
-      - {id: a, label: Arrange, x: 6, y: 46, w: 92, h: 44, anim: {preset: pop, L: 3}}
-      - {id: b, label: Act, x: 124, y: 46, w: 92, h: 44, tone: accent, stroke: accent, anim: {preset: pop, L: 3, delay: 0.8}}
-      - {id: c, label: Assert, x: 242, y: 46, w: 92, h: 44, tone: green, stroke: green, anim: {preset: pop, L: 3, delay: 1.6}}
+      - {id: a, label: Arrange, x: 6, y: 46, w: 92, h: 44, step: 1}
+      - {id: b, label: Act, x: 124, y: 46, w: 92, h: 44, tone: accent, stroke: accent, step: 2}
+      - {id: c, label: Assert, x: 242, y: 46, w: 92, h: 44, tone: green, stroke: green, step: 3}
     edges:
       - {from: a, to: b}
       - {from: b, to: c}
@@ -417,7 +422,7 @@ words:
       - {p: arrow, x: 140, y: 46, x2: 192, y2: 46, tone: muted}
       - {p: text, x: 166, y: 38, label: mutate, tone: muted, size: 9, anchor: middle}
       - {p: chip, x: 198, y: 30, w: 128, h: 32, fill: red, stroke: red, label: "if (a >= b)", size: 12}
-      - {p: check, x: 210, y: 100, r: 10, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 210, y: 100, r: 10, tone: green}
       - {p: text, x: 226, y: 104, label: tests still pass, tone: ink, size: 11}
       - {p: text, x: 262, y: 134, label: mutant survived = weak tests, tone: red, size: 10, anchor: middle}
 
@@ -525,7 +530,7 @@ words:
       - {p: cloud, x: 256, y: 50, tone: muted}
       - {p: text, x: 286, y: 108, label: internet, tone: muted, size: 10, anchor: middle}
       - {p: line, x: 216, y: 76, x2: 254, y2: 76, tone: muted, dashed: true}
-      - {p: cross, x: 236, y: 76, r: 9, anim: {preset: pop}}
+      - {p: cross, x: 236, y: 76, r: 9}
 
 - id: contract-testing
   term: contract testing
@@ -571,11 +576,11 @@ words:
     els:
       - {p: server, x: 20, y: 40, w: 70, h: 70}
       - {p: text, x: 55, y: 130, label: just deployed, tone: muted, size: 10, anchor: middle}
-      - {p: check, x: 130, y: 40, r: 10, tone: green, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 130, y: 40, r: 10, tone: green, step: 1}
       - {p: text, x: 148, y: 44, label: home page loads, tone: ink, size: 11}
-      - {p: check, x: 130, y: 76, r: 10, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 130, y: 76, r: 10, tone: green, step: 2}
       - {p: text, x: 148, y: 80, label: login works, tone: ink, size: 11}
-      - {p: check, x: 130, y: 112, r: 10, tone: green, anim: {preset: pop, delay: 1.0}}
+      - {p: check, x: 130, y: 112, r: 10, tone: green, step: 3}
       - {p: text, x: 148, y: 116, label: API answers, tone: ink, size: 11}
 
 - id: acceptance-test
@@ -593,11 +598,11 @@ words:
     els:
       - {p: doc, x: 20, y: 20, w: 70, h: 90}
       - {p: text, x: 55, y: 130, label: requirement, tone: muted, size: 10, anchor: middle}
-      - {p: check, x: 130, y: 40, r: 10, tone: accent, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 130, y: 40, r: 10, tone: accent}
       - {p: text, x: 148, y: 44, label: sees clear message, tone: ink, size: 11}
-      - {p: check, x: 130, y: 76, r: 10, tone: accent, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 130, y: 76, r: 10, tone: accent}
       - {p: text, x: 148, y: 80, label: can update card, tone: ink, size: 11}
-      - {p: check, x: 130, y: 112, r: 10, tone: accent, anim: {preset: pop, delay: 1.0}}
+      - {p: check, x: 130, y: 112, r: 10, tone: accent}
       - {p: text, x: 148, y: 116, label: order goes through, tone: ink, size: 11}
       - {p: person, x: 300, y: 104, tone: accent}
 
@@ -716,10 +721,10 @@ words:
       - {p: box, x: 84, y: 50, w: 80, h: 40, fill: white, stroke: ink, label: 0 to 17, size: 11}
       - {p: box, x: 168, y: 50, w: 90, h: 40, fill: accent, stroke: accent, label: 18 to 120, size: 11}
       - {p: box, x: 262, y: 50, w: 68, h: 40, fill: red, stroke: red, label: "> 120", size: 11}
-      - {p: dot, x: 45, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.1}}
-      - {p: dot, x: 124, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.4}}
-      - {p: dot, x: 213, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.7}}
-      - {p: dot, x: 296, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 1.0}}
+      - {p: dot, x: 45, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 124, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 213, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 296, y: 112, r: 7, tone: accent}
       - {p: text, x: 170, y: 140, label: one test value per group, tone: accent, size: 10, anchor: middle}
       - {p: text, x: 170, y: 32, label: all possible ages, tone: muted, size: 10, anchor: middle}
 
@@ -884,7 +889,7 @@ words:
     url: https://en.wikipedia.org/wiki/Rubber_duck_debugging
   related: [minimal-reproducible-example, feynman-technique, illusion-of-explanatory-depth, pair-programming]
   source: Andrew Hunt and David Thomas, "The Pragmatic Programmer" (1999)
-  alt: Someone explains their code in three steps to a small toy on the desk, and spots the mistake at the third step
+  alt: Someone explains their code in three steps to a toy on the desk, and spots the mistake at the third step
   art:
     kind: scene
     h: 206
@@ -892,8 +897,7 @@ words:
     L: 7
     els:
       - {p: person, x: 36, y: 118}
-      - {p: path, d: "M50 104 L78 86", tone: muted, sw: 1.5}
-      - {p: box, x: 70, y: 14, w: 152, h: 112, stroke: muted}
+      - {p: speech, x: 70, y: 14, w: 152, h: 112, tail: [48, 114], tone: muted}
       - {p: group, step: 1, els: [{p: text, x: 82, y: 38, label: "1. it loads the cart", tone: ink, size: 11.5}]}
       - {p: group, step: 2, els: [{p: text, x: 82, y: 62, label: "2. it saves the total", tone: ink, size: 11.5}]}
       - {p: group, step: 3, els: [{p: text, x: 82, y: 86, label: "3. then it adds the tax...", tone: ink, size: 11.5}, {p: text, x: 82, y: 112, label: "oh! that's too late", tone: accent, size: 13, weight: 700}]}

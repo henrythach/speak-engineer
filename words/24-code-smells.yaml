@@ -36,21 +36,30 @@ words:
   catch: "What is wrong in one place can be right in another, so say why, not only the name."
   related: [code-smell, golden-hammer, cargo-cult-programming]
   source: Andrew Koenig (1995); Brown et al., AntiPatterns (1998)
-  alt: An obvious fix leads to a quick win and then to long-term pain
+  alt: "Tape over a leaking pipe looks fixed today. A month later the tape has come loose and the pipe leaks in three places."
   art:
-    kind: flow
-    order: true
-    h: 120
-    L: 2.4
-    nodes:
-      - {id: a, x: 8, y: 40, w: 92, h: 44, label: "obvious\nfix"}
-      - {id: b, x: 124, y: 40, w: 92, h: 44, label: "quick win", tone: green, stroke: green}
-      - {id: c, x: 240, y: 40, w: 92, h: 44, label: "long-term\npain", tone: red, anim: {preset: shake, L: 2.4, delay: 1.2}}
-    edges:
-      - {from: a, to: b, dots: 1}
-      - {from: b, to: c, dots: 1, dot_tone: red}
-    notes:
-      - {x: 170, y: 112, text: "looks right, backfires later", anchor: middle}
+    kind: scene
+    h: 172
+    els:
+      - {p: text, x: 84, y: 22, label: "today", tone: green, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 256, y: 22, label: "next month", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 162, tone: line}
+      - {p: path, d: "M18 54 L150 54 L150 82 L18 82 Z", fill: white}
+      - {p: path, d: "M10 48 L20 48 L20 88 L10 88 Z M148 48 L158 48 L158 88 L148 88 Z", fill: muted}
+      - {p: path, d: "M64 50 L104 50 L104 86 L64 86 Z", tone: amber, fill: amber}
+      - {p: path, d: "M76 50 L70 86 M88 50 L82 86 M100 50 L94 86", tone: amber, sw: 1.5}
+      - {p: check, x: 84, y: 114, r: 10, tone: green}
+      - {p: text, x: 84, y: 146, label: "tape it, done", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 84, y: 162, label: "looks fixed", size: 11, anchor: middle}
+      - {p: path, d: "M190 54 L322 54 L322 82 L190 82 Z", fill: white}
+      - {p: path, d: "M182 48 L192 48 L192 88 L182 88 Z M320 48 L330 48 L330 88 L320 88 Z", fill: muted}
+      - {p: path, d: "M236 50 L276 50 L276 78 L262 84 L252 96 L240 92 L236 80 Z", tone: amber, fill: amber}
+      - {p: path, d: "M248 50 L242 82 M260 50 L252 90 M272 50 L267 80", tone: amber, sw: 1.5}
+      - {p: path, d: "M206 82 L209 77 L212 80 L215 74 M297 82 L300 77 L303 80 L306 74", tone: red}
+      - {p: path, d: "M210 90 C206 96 206 100 210 100 C214 100 214 96 210 90 Z M210 106 C206 112 206 116 210 116 C214 116 214 112 210 106 Z M270 92 C266 98 266 102 270 102 C274 102 274 98 270 92 Z M270 108 C266 114 266 118 270 118 C274 118 274 114 270 108 Z M302 90 C298 96 298 100 302 100 C306 100 306 96 302 90 Z M302 106 C298 112 298 116 302 116 C306 116 306 112 302 106 Z", tone: accent, fill: accent, sw: 1.6}
+      - {p: path, d: "M196 126 C214 121 300 121 318 126 C310 131 206 131 196 126 Z", tone: accent, fill: accent, sw: 1.8}
+      - {p: text, x: 256, y: 146, label: "more leaks than before", tone: red, size: 11.5, anchor: middle}
+      - {p: text, x: 256, y: 162, label: "and the tape is in the way", size: 11, anchor: middle}
 
 - id: long-function
   term: long function
@@ -118,7 +127,7 @@ words:
       - {p: chip, x: 22, y: 112, w: 66, h: 24, label: tax, size: 10}
       - {p: chip, x: 94, y: 112, w: 66, h: 24, label: settings, size: 10}
       - {p: chip, x: 166, y: 112, w: 62, h: 24, label: UI, size: 10}
-      - {p: chip, x: 58, y: 144, w: 132, h: 24, fill: red, stroke: red, label: + your new feature, size: 10, anim: {preset: pop}}
+      - {p: chip, x: 58, y: 144, w: 132, h: 24, fill: red, stroke: red, label: + your new feature, size: 10}
       - {p: box, x: 256, y: 30, w: 72, h: 30, fill: white, stroke: line}
       - {p: box, x: 256, y: 74, w: 72, h: 30, fill: white, stroke: line}
       - {p: box, x: 256, y: 118, w: 72, h: 30, fill: white, stroke: line}
@@ -212,7 +221,7 @@ words:
         els:
           - {p: chip, x: 30, y: 20, w: 280, h: 44, fill: accent, stroke: accent, label: Money, size: 22}
           - {p: chip, x: 30, y: 76, w: 280, h: 44, fill: accent, stroke: accent, label: Email, size: 22}
-          - {p: chip, x: 30, y: 132, w: 280, h: 44, fill: accent, stroke: accent, label: Phone, size: 22, anim: {preset: pop}}
+          - {p: chip, x: 30, y: 132, w: 280, h: 44, fill: accent, stroke: accent, label: Phone, size: 22}
 
 - id: stringly-typed
   term: stringly typed
@@ -315,12 +324,12 @@ words:
     L: 2
     nodes:
       - {id: c, x: 110, y: 8, w: 120, h: 36, label: "add a currency", tone: accent, stroke: accent}
-      - {id: f1, x: 6, y: 108, w: 48, h: 34, label: fmt, tone: red, anim: {preset: shake, delay: 0.4}}
-      - {id: f2, x: 61, y: 108, w: 48, h: 34, label: api, tone: red, anim: {preset: shake, delay: 0.5}}
-      - {id: f3, x: 116, y: 108, w: 48, h: 34, label: report, tone: red, anim: {preset: shake, delay: 0.6}}
-      - {id: f4, x: 176, y: 108, w: 48, h: 34, label: csv, tone: red, anim: {preset: shake, delay: 0.7}}
-      - {id: f5, x: 231, y: 108, w: 48, h: 34, label: tests, tone: red, anim: {preset: shake, delay: 0.8}}
-      - {id: f6, x: 286, y: 108, w: 48, h: 34, label: config, tone: red, anim: {preset: shake, delay: 0.9}}
+      - {id: f1, x: 6, y: 108, w: 48, h: 34, label: fmt, tone: red}
+      - {id: f2, x: 61, y: 108, w: 48, h: 34, label: api, tone: red}
+      - {id: f3, x: 116, y: 108, w: 48, h: 34, label: report, tone: red}
+      - {id: f4, x: 176, y: 108, w: 48, h: 34, label: csv, tone: red}
+      - {id: f5, x: 231, y: 108, w: 48, h: 34, label: tests, tone: red}
+      - {id: f6, x: 286, y: 108, w: 48, h: 34, label: config, tone: red}
     edges:
       - {from: c, to: f1, dots: 1}
       - {from: c, to: f2, dots: 1}
@@ -725,7 +734,7 @@ words:
     h: 170
     L: 2.4
     els:
-      - {p: box, x: 20, y: 14, w: 300, h: 30, fill: accent, stroke: accent, label: "today's code", anim: {preset: pop}}
+      - {p: box, x: 20, y: 14, w: 300, h: 30, fill: accent, stroke: accent, label: "today's code"}
       - {p: box, x: 20, y: 50, w: 300, h: 30, fill: "#e7e5e4", stroke: line, label: "temporary fix, 2021"}
       - {p: box, x: 20, y: 86, w: 300, h: 30, fill: "#d6d3d1", stroke: line, label: "v1 API, half done"}
       - {p: box, x: 20, y: 122, w: 300, h: 30, fill: "#c4c0bc", stroke: line, label: "2019 experiment"}
@@ -775,20 +784,37 @@ words:
   aka: ["law of the instrument", "Maslow's hammer"]
   related: [anti-pattern, not-invented-here, cargo-cult-programming]
   source: "Abraham Maslow (1966): if all you have is a hammer, everything looks like a nail"
-  alt: One favorite tool pointed at every different problem
+  alt: "A hammer is used for a nail, a screw, and a light bulb. It only fits the nail."
   art:
-    kind: flow
-    h: 145
-    L: 2
-    nodes:
-      - {id: t, x: 10, y: 64, w: 104, h: 44, label: "our favorite\ntool", tone: accent, stroke: accent}
-      - {id: a, x: 220, y: 8, w: 112, h: 34, label: parse HTML, tone: red}
-      - {id: b, x: 220, y: 54, w: 112, h: 34, label: validate dates, tone: red}
-      - {id: c, x: 220, y: 100, w: 112, h: 34, label: do math, tone: red}
-    edges:
-      - {from: t, to: a, dots: 1}
-      - {from: t, to: b, dots: 1}
-      - {from: t, to: c, dots: 1}
+    kind: scene
+    h: 186
+    hide: ["hammer", "golden"]
+    els:
+      - p: group
+        side: answer
+        els:
+          - {p: path, d: "M56 74 L70 74 L72 150 Q63 156 54 150 Z", fill: amber, tone: amber, sw: 2.2}
+          - {p: path, d: "M44 46 L88 46 L88 42 L102 42 L102 78 L88 78 L88 74 L48 74 Q32 72 20 58 Q32 48 44 46 Z", fill: amber, tone: amber, sw: 2.2}
+      - p: group
+        side: question
+        els:
+          - {p: box, x: 24, y: 42, w: 78, h: 110, dashed: true, fill: none, stroke: muted}
+          - {p: text, x: 63, y: 106, label: "?", tone: muted, size: 24, weight: 700, anchor: middle}
+      - {p: text, x: 63, y: 174, label: "our favorite tool", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 120, y: 78, x2: 190, y2: 36, tone: ink}
+      - {p: arrow, x: 120, y: 92, x2: 190, y2: 92, tone: ink}
+      - {p: arrow, x: 120, y: 106, x2: 190, y2: 148, tone: ink}
+      - {p: path, d: "M206 18 L226 18 M216 18 L216 48 L216 48", tone: ink, sw: 2.6}
+      - {p: text, x: 244, y: 38, label: "a nail", tone: ink, size: 12, weight: 700}
+      - {p: check, x: 324, y: 34, r: 8}
+      - {p: path, d: "M205 78 Q216 66 227 78 Z", fill: white}
+      - {p: path, d: "M212 78 L212 100 L216 109 L220 100 L220 78 M209 86 L223 82 M209 93 L223 89 M210 100 L222 96", tone: ink}
+      - {p: text, x: 244, y: 96, label: "a screw", tone: ink, size: 12, weight: 700}
+      - {p: cross, x: 324, y: 92, r: 8}
+      - {p: path, d: "M210 156 Q210 151 206 147 Q202 142 202 137 A14 14 0 0 1 230 137 Q230 142 226 147 Q222 151 222 156 Z", fill: white}
+      - {p: path, d: "M211 161 L221 161 M213 166 L219 166 M212 146 L212 139 L216 143 L220 139 L220 146", tone: ink}
+      - {p: text, x: 244, y: 152, label: "a light bulb", tone: ink, size: 12, weight: 700}
+      - {p: cross, x: 324, y: 148, r: 8}
 
 - id: not-invented-here
   term: not invented here
@@ -902,24 +928,26 @@ words:
     url: https://www.currentaffairs.org/news/the-worst-magazine-in-america
   related: [boy-scout-rule, technical-debt, software-rot]
   source: Andrew Hunt and David Thomas, The Pragmatic Programmer (1999)
-  alt: A grid of windows where one crack is followed by more and more
+  alt: "A building with eight windows. One is smashed, and then more and more follow."
   art:
     kind: scene
-    h: 160
+    h: 172
     L: 6
     els:
-      - {p: box, x: 30, y: 16, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 110, y: 16, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 190, y: 16, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 270, y: 16, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 30, y: 76, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 110, y: 76, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 190, y: 76, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: box, x: 270, y: 76, w: 60, h: 40, fill: white, stroke: ink}
-      - {p: path, d: "M50 20 L60 36 L52 44 L64 54", tone: red, sw: 2.5, step: 1}
-      - {p: path, d: "M130 20 L142 34 L134 42 L146 54", tone: red, sw: 2.5, step: 2}
-      - {p: path, d: "M50 80 L60 94 L54 104 L66 114", tone: red, sw: 2.5, step: 3}
-      - {p: path, d: "M290 80 L300 96 L292 104 L304 114", tone: red, sw: 2.5, step: 4}
-      - {p: path, d: "M210 20 L220 34 L214 44 L226 54", tone: red, sw: 2.5, step: 5}
-      - {p: path, d: "M130 80 L140 96 L134 104 L146 114", tone: red, sw: 2.5, step: 6}
-      - {p: text, x: 180, y: 146, label: one crack invites the next, tone: red, size: 11, anchor: middle}
+      - {p: group, side: answer, els: [{p: path, d: M24 14 L316 14 L316 140 L24 140 Z, tone: ink, fill: white}, {p: path, d: M16 14 L324 14, tone: ink, sw: 4}]}
+      - {p: path, d: M44 26 L92 26 L92 66 L44 66 Z, tone: ink, fill: accent}
+      - {p: path, d: M112 26 L160 26 L160 66 L112 66 Z, tone: ink, fill: accent}
+      - {p: path, d: M180 26 L228 26 L228 66 L180 66 Z, tone: ink, fill: accent}
+      - {p: path, d: M248 26 L296 26 L296 66 L248 66 Z, tone: ink, fill: accent}
+      - {p: path, d: M44 82 L92 82 L92 122 L44 122 Z, tone: ink, fill: accent}
+      - {p: path, d: M112 82 L160 82 L160 122 L112 122 Z, tone: ink, fill: accent}
+      - {p: path, d: M180 82 L228 82 L228 122 L180 122 Z, tone: ink, fill: accent}
+      - {p: path, d: M248 82 L296 82 L296 122 L248 122 Z, tone: ink, fill: accent}
+      - {p: group, side: answer, els: [{p: path, d: M68 26 L68 66 M44 46 L92 46 M136 26 L136 66 M112 46 L160 46 M204 26 L204 66 M180 46 L228 46 M272 26 L272 66 M248 46 L296 46 M68 82 L68 122 M44 102 L92 102 M136 82 L136 122 M112 102 L160 102 M204 82 L204 122 M180 102 L228 102 M272 82 L272 122 M248 102 L296 102, tone: ink, sw: 1.5}, {p: path, d: M39 70 L97 70 M107 70 L165 70 M175 70 L233 70 M243 70 L301 70 M39 126 L97 126 M107 126 L165 126 M175 126 L233 126 M243 126 L301 126, tone: ink, sw: 3}]}
+      - {p: group, els: [{p: path, d: M 59 41 L 65 42 L 69 36 L 72 43 L 79 42 L 74 49 L 77 56 L 69 52 L 62 55 L 63 48 Z, tone: red, fill: white}, {p: path, d: M 59 41 L 48 32 M 72 43 L 82 29 M 79 42 L 90 38 M 77 56 L 86 64 M 62 55 L 56 64 M 63 48 L 47 51, tone: red, sw: 1.5}], step: 1}
+      - {p: group, els: [{p: path, d: M 127 41 L 133 42 L 137 36 L 140 43 L 147 42 L 142 49 L 145 56 L 137 52 L 130 55 L 131 48 Z, tone: red, fill: white}, {p: path, d: M 127 41 L 116 32 M 140 43 L 150 29 M 147 42 L 158 38 M 145 56 L 154 64 M 130 55 L 124 64 M 131 48 L 115 51, tone: red, sw: 1.5}], step: 2}
+      - {p: group, els: [{p: path, d: M 59 97 L 65 98 L 69 92 L 72 99 L 79 98 L 74 105 L 77 112 L 69 108 L 62 111 L 63 104 Z, tone: red, fill: white}, {p: path, d: M 59 97 L 48 88 M 72 99 L 82 85 M 79 98 L 90 94 M 77 112 L 86 120 M 62 111 L 56 120 M 63 104 L 47 107, tone: red, sw: 1.5}], step: 3}
+      - {p: group, els: [{p: path, d: M 263 97 L 269 98 L 273 92 L 276 99 L 283 98 L 278 105 L 281 112 L 273 108 L 266 111 L 267 104 Z, tone: red, fill: white}, {p: path, d: M 263 97 L 252 88 M 276 99 L 286 85 M 283 98 L 294 94 M 281 112 L 290 120 M 266 111 L 260 120 M 267 104 L 251 107, tone: red, sw: 1.5}], step: 4}
+      - {p: group, els: [{p: path, d: M 195 41 L 201 42 L 205 36 L 208 43 L 215 42 L 210 49 L 213 56 L 205 52 L 198 55 L 199 48 Z, tone: red, fill: white}, {p: path, d: M 195 41 L 184 32 M 208 43 L 218 29 M 215 42 L 226 38 M 213 56 L 222 64 M 198 55 L 192 64 M 199 48 L 183 51, tone: red, sw: 1.5}], step: 5}
+      - {p: group, els: [{p: path, d: M 127 97 L 133 98 L 137 92 L 140 99 L 147 98 L 142 105 L 145 112 L 137 108 L 130 111 L 131 104 Z, tone: red, fill: white}, {p: path, d: M 127 97 L 116 88 M 140 99 L 150 85 M 147 98 L 158 94 M 145 112 L 154 120 M 130 111 L 124 120 M 131 104 L 115 107, tone: red, sw: 1.5}], step: 6}
+      - {p: text, x: 170, y: 162, label: one crack invites the next, tone: red, size: 11, anchor: middle}
