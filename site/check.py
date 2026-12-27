@@ -228,6 +228,10 @@ def misspelled(page, size):
         got = page.evaluate("async t => { window.all ||= (await (await fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name)).json()).words; return guess(window.all, t); }", typed)
         if got != meant:
             yield f"“{typed}” is read as “{got}” and not as “{meant}”"
+    page.fill("#l-q", "constructor")  # every JavaScript object has something by this name
+    page.wait_for_timeout(500)
+    if page.locator("#l-list .it").count() > 80:
+        yield "a search for constructor still shows every word"
     page.fill("#l-q", "debounse")
     page.wait_for_function("document.querySelector('#l-list h2').textContent.includes('“debounce”')")
     if page.locator("#l-list .it").first.get_attribute("data-id") != "debounce":
@@ -239,14 +243,17 @@ def by_phrase(page, size):
     page.wait_for_function("document.querySelector('#l-list .it')?.dataset.id === 'debounce'")
     if size == "Desktop" and page.get_attribute("#l-pane", "data-id") != "debounce":
         yield "the panel does not show the top result"
-    bad = page.evaluate("""async () => {
+    bad, lost = page.evaluate("""async () => {
         const [words, said] = await Promise.all([fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name).then(r => r.json()).then(d => d.words), fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/phrases.')).name).then(r => r.json())]);
         const names = words.filter((w, i) => i % 12 === 0).map(w => w.term), first = () => names.map(n => search(words, n)[0].term);
         for (const t in df) delete df[t]; todo = [...words]; heard = null; const before = first(); await new Promise(done => hear(words, said, done)); const after = first();
-        return names.filter((n, i) => before[i] !== after[i]);
+        const told = words.filter((w, i) => i % 12 === 0).map(w => [said[w.id].split(/[;|]/)[0].trim(), w.id]);
+        return [names.filter((n, i) => before[i] !== after[i]), told.filter(([p, id]) => !search(words, p).slice(0, 5).some(w => w.id === id)).map(([p]) => p)];
     }""")
     if bad:
         yield f"phrases push another word above these names: {bad}"
+    if lost:
+        yield f"these phrases, typed in full, do not find their word: {lost}"
 
 
 def landed(page):
