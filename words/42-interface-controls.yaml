@@ -1207,3 +1207,31 @@ words:
       - {p: text, x: 236, y: 132, label: "Courses", tone: ink, size: 12}
       - {p: text, x: 236, y: 154, label: "Events", tone: ink, size: 12}
       - {p: cursor, x: 116, y: 40}
+
+- id: disabled-state
+  term: disabled state
+  def: When a control is visible but can't be used right now, usually shown grayed out.
+  scenario: On the signup form, the "Sign up" button is gray and does nothing when you click it, until you fill in your email.
+  long: Show that this button exists but can't be used yet; make it gray and ignore clicks until the form is complete.
+  prompt: '"Give the Pay button a disabled state while the card number is incomplete, and say next to it what is missing."'
+  details: ["<b>Whether to hide it instead,</b> when this person can never use it."]
+  catch: "It doesn't say why. Often it is better to keep the button on and explain what is missing after a click."
+  related: [active-state, inline-validation, affordance, contrast-ratio]
+  alt: "Two signup forms. In the first, the email is empty and the Sign up button is gray. In the second, the email is filled in and the button is blue."
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: window, x: 14, y: 10, w: 148, h: 124}
+      - {p: text, x: 28, y: 46, label: Email, tone: ink, size: 11}
+      - {p: field, x: 28, y: 53, w: 120, h: 26}
+      - {p: button, x: 28, y: 94, w: 120, h: 28, label: Sign up, size: 12, fill: muted, stroke: none, text_tone: muted}
+      - {p: cursor, x: 124, y: 108}
+      - {p: text, x: 88, y: 154, label: "email missing", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 88, y: 171, label: "gray, a click does nothing", tone: muted, size: 11, anchor: middle}
+      - {p: window, x: 178, y: 10, w: 148, h: 124}
+      - {p: text, x: 192, y: 46, label: Email, tone: ink, size: 11}
+      - {p: field, x: 192, y: 53, w: 120, h: 26, label: ana@mail.com, size: 11}
+      - {p: button, x: 192, y: 94, w: 120, h: 28, label: Sign up, size: 12}
+      - {p: text, x: 252, y: 154, label: "email filled in", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 252, y: 171, label: "ready to use", tone: muted, size: 11, anchor: middle}
