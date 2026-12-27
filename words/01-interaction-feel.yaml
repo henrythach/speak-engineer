@@ -800,3 +800,50 @@ words:
       - {p: dot, x: 70, y: 60, r: 11, tone: accent, anim: {preset: move, dx: 160, dy: 0, hold: 58}}
       - {p: cursor, x: 72, y: 62, anim: {preset: move, dx: 220, dy: 60, hold: 58}}
       - {p: text, x: 170, y: 140, label: "pointer left the slider, knob still follows", tone: muted, anchor: middle, size: 10}
+
+- id: pull-to-refresh
+  term: pull to refresh
+  def: Pulling a list down past its top, and letting go, to load what is new.
+  scenario: You are at the top of your inbox on your phone. You drag the list down, a spinner shows above it, you let go, and a new email appears at the top.
+  long: When people are already at the top and drag the list down further, show a spinner there, and load the newest items when they let go.
+  prompt: '"Add pull to refresh to the orders list: show the spinner after a 60 px pull, and keep the old rows on screen while it loads."'
+  details: ["<b>What happens when loading fails,</b> such as a short message above the old rows."]
+  catch: "Nothing on the screen shows that it is possible, and it rarely works with a mouse or keyboard, so offer another way to reload."
+  aka: [swipe to refresh]
+  related: [rubber-banding, swipe-to-dismiss, drag-threshold, stale-data]
+  story:
+    kind: origin
+    text: "Loren Brichter pioneered it in Tweetie, his app for reading Twitter. He wanted to make the app simpler, so he made reloading a part of scrolling. Twitter later bought the app, and the gesture spread to many others."
+    source: "Graham Spencer, Loren Brichter Talks About Pull-To-Refresh Patent and Design Process, MacStories"
+    url: https://www.macstories.net/news/loren-brichter-talks-about-pull-to-refresh-patent-and-design-process/
+  alt: "Left, a finger pulls a list down on a phone, and a round arrow shows in the gap above it. Right, the finger has let go and a new row is at the top."
+  art:
+    kind: scene
+    h: 206
+    L: 8
+    els:
+      - {p: phone, x: 40, y: 8, w: 100, h: 164}
+      - {p: loop, x: 90, y: 44, r: 9, start: -60, sweep: 270, tone: accent, sw: 2.4, head_size: 6}
+      - p: group
+        clip: [42, 26, 96, 144]
+        rx: 14
+        els:
+          - p: group
+            anim: {preset: keys, frames: [[0, 0, 0], [10, 0, 0], [40, 0, 18], [65, 0, 18], [90, 0, 0], [100, 0, 0]]}
+            els:
+              - {p: line, x: 48, y: 62, x2: 132, y2: 62, tone: muted, sw: 1.5}
+              - {p: row, x: 46, y: 66, w: 88, h: 28}
+              - {p: row, x: 46, y: 96, w: 88, h: 28}
+              - {p: row, x: 46, y: 126, w: 88, h: 28}
+              - {p: finger, x: 104, y: 88}
+      - {p: path, d: "M22 62 L22 112", tone: accent, sw: 3, head: true}
+      - {p: text, x: 90, y: 192, label: "drag the list down", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: arrow, x: 154, y: 90, x2: 186, y2: 90, tone: ink}
+      - {p: phone, x: 200, y: 8, w: 100, h: 164}
+      - {p: box, x: 206, y: 34, w: 88, h: 28, fill: accent, stroke: accent}
+      - {p: row, x: 206, y: 34, w: 88, h: 28, fill: none}
+      - {p: dot, x: 220, y: 48, r: 9, tone: accent}
+      - {p: row, x: 206, y: 66, w: 88, h: 28}
+      - {p: row, x: 206, y: 96, w: 88, h: 28}
+      - {p: row, x: 206, y: 126, w: 88, h: 28}
+      - {p: text, x: 250, y: 192, label: "let go: new on top", tone: ink, size: 12, weight: 700, anchor: middle}
