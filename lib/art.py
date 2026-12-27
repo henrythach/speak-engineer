@@ -24,9 +24,17 @@ SCRIM, SHADOW = "#57534f", "#a8a29d"  # dark in both modes, unlike the greys nex
 BAR, CODE = "#7b899d", "#b3bfce"  # a chart bar and a line of code that are not highlighted
 # Small text needs more contrast than a shape, so coloured text is drawn a shade darker than its tone.
 TEXT_SHADES = {ACCENT: ACCENT_DARK, RED: "#b91c1c", GREEN: "#166534", AMBER: "#92400e"}
-TONES = {"amber": AMBER, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
+TONES = {"amber": AMBER, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "bar": BAR, "white": "#ffffff"}
 FILLS = {"amber": AMBER_TINT, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
 W = 340
+
+
+def solid(t, default="muted"):
+    """The fill of a part without an outline. A color means "look here", so it is the full color and not its tint, which nobody would see.
+    Gray is context and stays pale; `fill: bar` is a gray that stands out, for plain lines that the picture is about."""
+    return TONES[t] if t in ("accent", "red", "green", "amber", "bar") else fill(t or default)
+
+
 # Calm motion. A card is read while its picture loops beside the text, and anything quick or blinking pulls the eye away.
 # `Ctx.calm` slows down every part of a loop that is quicker than this, so a recipe cannot get it wrong. `check_motion.py` measures the result.
 DOT_SPEED = 45  # canvas units per second, for every traveling dot
@@ -1083,14 +1091,15 @@ def prim(el, cx, L):
             out = f'<g class="{cls}">{out.replace(ca, "", 1)}</g>'
             cls = ""
     elif p == "row":  # list row: avatar + two bars
-        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fl}"/>'
-               f'<circle cx="{x + 14}" cy="{y + h / 2}" r="{min(9, h / 2 - 3)}" fill="{fill(el.get("avatar", "muted"))}"/>'
+        edge = f' stroke="{tone(el["fill"])}" stroke-width="1.8"' if el.get("fill") in ("accent", "red", "green", "amber") else ""  # a tint alone is too pale to see
+        out = (f'<g{ca}><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="6" fill="{fl}"{edge}/>'
+               f'<circle cx="{x + 14}" cy="{y + h / 2}" r="{min(9, h / 2 - 3)}" fill="{solid(el.get("avatar"))}"/>'
                f'<rect x="{x + 30}" y="{y + h / 2 - 7}" width="{w * .5}" height="5" rx="2.5" fill="{LINE}"/>'
                f'<rect x="{x + 30}" y="{y + h / 2 + 2}" width="{w * .32}" height="5" rx="2.5" fill="{TRACK}"/></g>')
         cls = ""
     elif p == "bars":  # stacked placeholder lines
         n = el.get("n", 3)
-        out = f'<g{ca}>' + "".join(f'<rect x="{x}" y="{y + k * (h / n)}" width="{w * (1 - .18 * (k % 3))}" height="{max(3, h / n - 5)}" rx="2.5" fill="{fill(el.get("fill", "muted"))}"/>' for k in range(n)) + "</g>"
+        out = f'<g{ca}>' + "".join(f'<rect x="{x}" y="{y + k * (h / n)}" width="{w * (1 - .18 * (k % 3))}" height="{max(3, h / n - 5)}" rx="2.5" fill="{solid(el.get("fill"))}"/>' for k in range(n)) + "</g>"
         cls = ""
     elif p == "text":
         out = text(x, y, lab, el.get("size", 11), tone(el.get("tone", "muted")), el.get("weight", 600), el.get("anchor", "start"), cls, font=el.get("font", "Inter"))

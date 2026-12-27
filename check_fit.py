@@ -43,10 +43,17 @@ JS = r"""([svg, side, MOMENTS]) => {
   const size = e => { const r = e.getBoundingClientRect(); return { l: r.left - o.left, r: r.right - o.left, t: r.top - o.top, b: r.bottom - o.top, w: r.width, h: r.height }; };
   /* the letters themselves, without the empty space above and below a line */
   const ink = e => { const s = size(e), f = s.h * .22; return { ...s, t: s.t + f, b: s.b - f }; };
+  /* a row that scrolled out of its window is not there */
+  const shown = (e, r) => {
+    const g = e.closest("[clip-path]"), c = g && root.querySelector(g.getAttribute("clip-path").slice(4, -1) + " rect"), M = g && g.getCTM();
+    if (!c) return true;
+    const x = +c.getAttribute("x") * M.a + M.e, y = +c.getAttribute("y") * M.d + M.f;
+    return Math.min(r.r, x + c.getAttribute("width") * M.a) - Math.max(r.l, x) > 2 && Math.min(r.b, y + c.getAttribute("height") * M.d) - Math.max(r.t, y) > 2;
+  };
   const home = new Map();
   for (const m of anims.length ? MOMENTS : [0]) {
     anims.forEach(a => { a.currentTime = loop * m; });
-    const words = all.map(e => [e, ink(e), opacity(e)]).filter(([, , v]) => v > .3), rects = boxes.map(e => [e, size(e), opacity(e)]).filter(([, , v]) => v > .3);
+    const words = all.map(e => [e, ink(e), opacity(e)]).filter(([, , v]) => v > .3), rects = boxes.map(e => [e, size(e), opacity(e)]).filter(([e, r, v]) => v > .3 && shown(e, r));
     for (const [e, t] of words) {
       const clipped = e.closest("[clip-path]");
       if (!clipped && (t.l < -.5 || t.r > W + .5 || t.t < -1 || t.b > H + 1)) put("canvas", clean(e), `“${clean(e)}” runs off the picture by ${Math.max(-t.l, t.r - W, -t.t, t.b - H).toFixed(0)}`);
