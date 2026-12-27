@@ -63,7 +63,8 @@ JS = r"""([svg, side, MOMENTS]) => {
     }
     for (let i = 0; i < words.length; i++) for (let j = i + 1; j < words.length; j++) {
       const [a, p, va] = words[i], [b, q, vb] = words[j], x = Math.min(p.r, q.r) - Math.max(p.l, q.l), y = Math.min(p.b, q.b) - Math.max(p.t, q.t);
-      if (x > 1.5 && y > 1.5 && Math.min(va, vb) > .45 && a.textContent !== b.textContent) put("words", clean(a) + clean(b), `“${clean(a)}” and “${clean(b)}” are on top of each other`);
+      /* letters are up to 1 px wider on another computer, so touching counts already */
+      if (x > .5 && y > 1.5 && Math.min(va, vb) > .45 && a.textContent !== b.textContent) put("words", clean(a) + clean(b), `“${clean(a)}” and “${clean(b)}” are on top of each other`);
     }
   }
   for (const g of root.querySelectorAll("circle + path, circle + line")) {
