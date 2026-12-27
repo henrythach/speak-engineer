@@ -350,6 +350,24 @@ def bubble_path(x, y, w, h, n=9):
     return d + " Z"
 
 
+def speech_path(x, y, w, h, tail=None, r=9, base=13):
+    """One closed speech-bubble outline. `tail: [x, y]` is where it points: the head of whoever is speaking."""
+    r = min(r, h / 2, w / 2)
+    side, at = None, 0
+    if tail:
+        tx, ty = tail
+        out = {"bottom": ty - (y + h), "top": y - ty, "right": tx - (x + w), "left": x - tx}
+        side = max(out, key=out.get)  # the tail leaves from the side that faces the speaker
+        lo, hi = (x + r, x + w - r - base) if side in ("top", "bottom") else (y + r, y + h - r - base)
+        at = max(lo, min(hi, (tx if side in ("top", "bottom") else ty) - base / 2))
+    spike = lambda name, a, b: f" L{a[0]:.1f} {a[1]:.1f} L{tail[0]:.1f} {tail[1]:.1f} L{b[0]:.1f} {b[1]:.1f}" if side == name else ""
+    n = lambda v: f"{v:.1f}"
+    return (f"M{n(x + r)} {n(y)}" + spike("top", (at, y), (at + base, y)) + f" L{n(x + w - r)} {n(y)} Q{n(x + w)} {n(y)} {n(x + w)} {n(y + r)}"
+            + spike("right", (x + w, at), (x + w, at + base)) + f" L{n(x + w)} {n(y + h - r)} Q{n(x + w)} {n(y + h)} {n(x + w - r)} {n(y + h)}"
+            + spike("bottom", (at + base, y + h), (at, y + h)) + f" L{n(x + r)} {n(y + h)} Q{n(x)} {n(y + h)} {n(x)} {n(y + h - r)}"
+            + spike("left", (x, at + base), (x, at)) + f" L{n(x)} {n(y + r)} Q{n(x)} {n(y)} {n(x + r)} {n(y)} Z")
+
+
 def text(x, y, s, size=11, color=MUTED, weight=500, anchor="start", cls="", masked=None, font="Inter"):
     masked = blank(s) if masked is None else masked
     if masked != str(s):  # both versions are drawn; CSS shows the blanked one on the question side only
@@ -1061,6 +1079,13 @@ def prim(el, cx, L):
             out += "".join(f'<circle cx="{sx + (ex - sx) * f:.1f}" cy="{sy + (ey - sy) * f:.1f}" r="{r}" fill="#fff" stroke="{col}" stroke-width="2"/>' for f, r in ((.35, 4), (.85, 2.5)))
         out = f'<g{ca}>{out}</g>'
         cls = ""
+    elif p == "speech":  # what someone says; `tail: [x, y]` points at the speaker's head, and the label may have several lines
+        size, lines = el.get("size", 11), str(lab).split("\n")
+        masked = blank(lab).split("\n")
+        out = f'<path d="{speech_path(x, y, w, h, el.get("tail"))}" fill="{fl}" stroke="{col}" stroke-width="1.8" stroke-linejoin="round"/>'
+        out += "".join(text(x + w / 2, y + h / 2 + size * .364 + (j - (len(lines) - 1) / 2) * size * 1.35, ln, size, tone(el.get("text_tone", "ink")), 600, "middle", masked=masked[j]) for j, ln in enumerate(lines) if ln)
+        out = f'<g{ca}>{out}</g>'
+        lab = cls = ""
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
         cls = ""
