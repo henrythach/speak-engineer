@@ -274,6 +274,16 @@
   before: v1.3.1
   check: check_art.py
   says: ["^semantic-color, dark"]
+- id: lesson-too-pale
+  what: What the picture teaches was so pale that you had to look for it, such as the lines of line height 1.5 at 1.1 to 1
+  before: v1.11.1
+  check: check_art.py line-height line-length pagination row-level-lock whitespace
+  says: ["^line-height, color", "^line-height, label", "^line-length, color", "^pagination, color", "^row-level-lock, color", "^whitespace, all"]
+- id: colored-bars-drawn-as-a-tint
+  what: Lines with a color were drawn in its tint, which nobody sees, in every picture that used them
+  put_back: {file: lib/art.py, find: 'return TONES[t] if t in ("accent", "red", "green", "amber", "bar") else fill(t or default)', replace: "return fill(t or default)"}
+  check: check_art.py pagination
+  says: ["^pagination, color"]
 - id: no-dark-color
   what: A color without a dark version stayed light on a dark card
   put_back: {file: words/04-visual-design.yaml, find: "fill: accent", replace: "fill: '#f7ead0'"}

@@ -25,7 +25,7 @@ QUESTIONS = {  # {what to write down: what the reviewer answers there}
     "title": "New word or title: is it the name most people use, and do people at work say it? Give the page that shows it",
     "text": "New or changed text: is every fact right, and according to which source? Do lines about people read as advice? Is it one word, not two?",
     "picture": "New or changed picture: what do you see, written down before you read the card? Then compare: does it show this word, all of it, and nothing else? "
-               "Do numbers and labels agree? Does it look like the pictures around it? Look at light, dark, and the question side, at three moments, and at the link preview",
+               "Does the part that teaches it stand out at a glance, also when it is gray? Do numbers and labels agree? Does it look like the pictures around it? Look at light, dark, and the question side, at three moments, and at the link preview",
 }
 
 
