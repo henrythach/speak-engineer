@@ -349,10 +349,10 @@ def view(name):
 
 
 # Presses a button and follows the place of every word and heading until all is still. offsetTop leaves out the effect of a transform,
-# so words may rise and fade in. But each has to be in its final place from the first frame on.
+# so words may rise and fade in. It counts from the nearest parent that has one, so all parents are added up. Each word has to be in its final place from the first frame on.
 SWITCH = """b => new Promise(done => {
   document.querySelector(b).click();
-  const all = [...document.querySelectorAll("#l-list .it, #l-list .hd")], at = () => all.map(e => [e.offsetLeft, e.offsetTop]), first = at(), y = scrollY, end = performance.now() + 700;
+  const all = [...document.querySelectorAll("#l-list .it, #l-list .hd")], at = () => all.map(e => { let x = 0, y = 0; for (; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; }), first = at(), y = scrollY, end = performance.now() + 700;
   const f = () => {
     const now = at(), moved = all.filter((_, i) => Math.abs(now[i][0] - first[i][0]) > 1 || Math.abs(now[i][1] - first[i][1]) > 1);
     if (moved.length) return done(`${moved.length} words and headings move after the switch, the first is \u201c${moved[0].querySelector("b, h2").textContent}\u201d`);

@@ -181,7 +181,7 @@
   /* Changing the view, or the width of a panel, keeps that word in place: call anchor() before, and what it returns after. */
   const anchor = () => { const gap = place(); return () => scrollBy(0, gap()); };
   const setView = v => {
-    const hold = anchor();
+    stopRising(); const hold = anchor();  // measured while every word stands still
     view = body.dataset.view = v; try { localStorage.setItem("se-view", v); } catch { }
     $$("[data-view-to]").forEach(b => b.setAttribute("aria-pressed", b.dataset.viewTo === v)); pill();
     hold();
@@ -196,14 +196,19 @@
     const to = i.getBoundingClientRect();
     i.animate([{ inset: `0px ${to.right - from.right}px 0px ${from.left - to.left}px` }, { inset: "0px" }], { duration: 220, easing: "cubic-bezier(.3,.7,.2,1)" });
   });
-  /* After a toggle, the words on screen rise in one after another, from the top left. */
+  /* After a toggle, the words on screen rise in one after another, from the top left. In the Words view they only fade in, and their columns
+     rise as one block: Safari counts a word that moves as taller, and would divide the columns again when it stops. */
   let rising = [];
+  const stopRising = () => { rising.forEach(a => a.cancel()); rising = []; };
   const ripple = () => {
-    rising.forEach(a => a.cancel()); rising = []; if (calm.matches) return;
-    const top = tools.getBoundingClientRect().bottom, left = list.offsetLeft;
-    const seen = items.map(i => [i, i.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < innerHeight);
-    rising = seen.map(([i, r]) => i.animate([{ opacity: 0, transform: "translateY(12px) scale(.96)" }, { opacity: 1, transform: "none" }],
-      { duration: 260, delay: Math.max(0, Math.min(200, (r.left - left) * .06 + (r.top - top) * .16)), easing: "cubic-bezier(.2,.8,.3,1)", fill: "backwards" }));
+    stopRising(); if (calm.matches) return;
+    const top = tools.getBoundingClientRect().bottom, left = list.offsetLeft, easing = "cubic-bezier(.2,.8,.3,1)", flows = view === "words";
+    const onScreen = els => els.map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < innerHeight);
+    const seen = onScreen(items), blocks = flows ? onScreen($$(".items", list)) : [];
+    const [from, to] = flows ? [{}, {}] : [{ transform: "translateY(12px) scale(.96)" }, { transform: "none" }];
+    rising = seen.map(([i, r]) => i.animate([{ opacity: 0, ...from }, { opacity: 1, ...to }],
+      { duration: 260, delay: Math.max(0, Math.min(200, (r.left - left) * .06 + (r.top - top) * .16)), easing, fill: "backwards" }));
+    blocks.forEach(([b]) => rising.push(b.animate([{ transform: "translateY(12px)" }, { transform: "none" }], { duration: 360, easing })));
   };
 
   /* ---------- one word: beside the list when there is room, over it when there isn't ---------- */
