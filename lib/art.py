@@ -128,6 +128,7 @@ class Ctx:
         for L in sorted({a["L"] for a in self.loops if not a["fixed"]}):
             group = [a for a in self.loops if a["L"] == L and not a["fixed"] and not a["done"]]
             legs = []  # (from, to, shortest time it may take)
+            glides = []  # one steady movement: it is stretched as a whole, or it would no longer be where the other parts expect it
             tail = 0
             for a in group:
                 poses = [pose(d) for d in a["d"]]
@@ -142,11 +143,18 @@ class Ctx:
                     if a["t"][k] - a["t"][k - 1] > .002 * L and need:  # a jump on purpose has no length
                         t0 = (a["t"][k - 1] + a["delay"]) % L
                         legs.append((t0, t0 + a["t"][k] - a["t"][k - 1], need))
+                        if math.hypot(poses[k]["x"] - poses[k - 1].get("x", 0), poses[k]["y"] - poses[k - 1].get("y", 0)) > 12:
+                            glides.append(legs[-1][:2])
             cuts = sorted({0.0, L} | {round(t % L, 4) for leg in legs for t in leg[:2]})
-            size = {}
-            for t0, t1 in zip(cuts, cuts[1:]):
-                mid = (t0 + t1) / 2
-                size[t0] = (t1 - t0) * max([1.0] + [need / (b - a) for a, b, need in legs if a < mid < b or a < mid + L < b])
+            slices = list(zip(cuts, cuts[1:]))
+            during = lambda a, b, t0, t1: a < (t0 + t1) / 2 < b or a < (t0 + t1) / 2 + L < b
+            times = {c: max([1.0] + [need / (b - a) for a, b, need in legs if during(a, b, *c)]) for c in slices}
+            while True:
+                even = {c: max([times[c]] + [times[d] for g in glides if during(*g, *c) for d in slices if during(*g, *d)]) for c in slices}
+                if even == times:
+                    break
+                times = even
+            size = {c[0]: (c[1] - c[0]) * times[c] for c in slices}
             new = sum(size.values())
             more = max(1.0, (SHORTEST_LOOP - tail) / new)
 
@@ -213,20 +221,13 @@ class Ctx:
         fr = [(0, place(u0) + (";opacity:0" if hide and t0 else ";opacity:1"))]
         if hide and t0:
             fr.append((max(t0 - 27 / L, .1), place(u0) + ";opacity:0"))
-        fr += [(t0 + (t1 - t0) * k / n, place(u0 + (u1 - u0) * ease(k / n)) + ";opacity:1") for k in range(n + 1)]
+        shares = {k / n for k in range(n + 1)}
+        if not re.search("[QCS]", o["d"]) and "ease" not in o and u1 > u0:  # straight lines: it goes through every corner, instead of cutting it off
+            shares |= {k for u in dist if 0 < (k := (u / total - u0) / (u1 - u0)) < 1}
+        fr += [(t0 + (t1 - t0) * k, place(u0 + (u1 - u0) * ease(k)) + ";opacity:1") for k in sorted(shares)]
         gone = min(t1 + 27 / L, 99) if o.get("fixed") else 99  # traffic leaves when it arrives; anything else rests at the end of its path first
         fr += [(max(t1, gone - 27 / L), place(u1) + ";opacity:1"), (gone, place(u1) + ";opacity:0"), (100, place(u1) + ";opacity:0")] if hide else [(100, place(u1) + ";opacity:1")]
         return self.raw(fr, L, place(o.get("rest", u1)), small=True, fixed=o.get("fixed", False))
-
-    def appear(self, t, L, until=None):
-        """Faint until just before time t, then fully visible (until `until`, if given)."""
-        a = 100 * t / L
-        fr = [(0, "opacity:.15"), (max(a - 6, a / 2), "opacity:.15"), (a, "opacity:1")]
-        if until is not None:
-            fr.append((100 * until / L, "opacity:.15"))
-        else:
-            fr += [(max(a, 97), "opacity:1"), (100, "opacity:.15")]
-        return self.loop(fr, L, small=True)
 
     def preset(self, name, L=2.0, delay=0.0, **o):
         """Named motion presets used by `scene` elements."""
@@ -286,6 +287,10 @@ class Ctx:
             for (p0, a0), (p1, a1) in zip(poses, poses[1:]):
                 fr += [(p0 + (p1 - p0) * k / 6, rot(round(a0 + (a1 - a0) * (k / 6) ** 2 * (3 - k / 3), 2))) for k in range(6 if a0 != a1 else 1)]
             return self.raw(fr + [(100, rot(poses[-1][1]))], L, rot(rest))
+        if name == "spin" and o.get("pivot"):
+            px, py = o["pivot"]
+            turn = lambda a: f"transform:translate({px:g}px,{py:g}px) rotate({a}deg) translate({-px:g}px,{-py:g}px)"
+            return self.raw([(0, turn(0)), (100, turn(360))], max(L, SPIN), turn(0), fixed=True)
         if name == "spin":
             return self.anim([(0, "transform:rotate(0deg)"), (100, "transform:rotate(360deg)")], max(L, SPIN), delay=delay, fixed=True)
         if name == "press":
@@ -367,11 +372,23 @@ def arrow_head(x2, y2, ang, color, size=7):
 
 
 # ---------------------------------------------------------------- timeline
+LEAD, GLOW, REST = .3, .24, 1.6  # seconds: before the line starts, for a mark to light up, and after the line has arrived
+
+
 def timeline(r, cx):
+    """A line sweeps over the tracks, and lights up each mark at the moment it gets there. `L` is the length of the axis."""
     L = r.get("L", 6.0)
     tracks = r["tracks"]
     x0, x1 = 96, W - 16
     tx = lambda t: x0 + (x1 - x0) * t / L
+    sweep = max(L, (x1 - x0) * cx.scale / MOVE_SPEED, SHORTEST_LOOP - LEAD - REST)
+    loop = LEAD + sweep + REST
+
+    def light(t):
+        """Faint until the line touches the mark, and full when the line is on it."""
+        on = LEAD + sweep * t / L
+        at = [(0, .15), (max(0, on - GLOW), .15), (on, 1), (loop - REST, 1), (loop - REST / 2, .15), (loop, .15)]
+        return cx.loop([(100 * u / loop, f"opacity:{o}") for u, o in at], loop, small=True, fixed=True)
     rowh = r.get("rowh", 44)
     H = 20 + rowh * len(tracks) + (16 if r.get("axis") else 0)
     s = []
@@ -388,7 +405,7 @@ def timeline(r, cx):
         col = tone(tr.get("tone", "ink"))
         for t in tr.get("dots", []):
             x = tx(t)
-            c = cx.appear(t, L) if r.get("animate", True) else ""
+            c = light(t) if r.get("animate", True) else ""
             ca = f' data-mark="" class="{c}"' if c else ""  # faint at first is fine here: check_hidden.py skips it
             if kind == "check":
                 s.append(f'<g{ca}><circle cx="{x:.1f}" cy="{y}" r="9" fill="{col}"/><path d="M{x - 4:.1f} {y} L{x - 1:.1f} {y + 4} L{x + 4.5:.1f} {y - 4}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
@@ -405,7 +422,8 @@ def timeline(r, cx):
     if r.get("axis"):
         s.append(text(x0, H - 4, r["axis"], 9, MUTED, 500))
     if r.get("playhead", True):
-        c = cx.anim([(0, "transform:translateX(0)"), (100, f"transform:translateX({x1 - x0}px)")], L)
+        at = [(0, 0, 1), (LEAD, 0, 1), (LEAD + sweep, x1 - x0, 1), (loop - REST / 2, x1 - x0, .3), (loop - REST / 2 + .001, 0, .3), (loop, 0, 1)]
+        c = cx.anim([(100 * u / loop, f"transform:translateX({x}px);opacity:{o}") for u, x, o in at], loop, fixed=True)
         s.append(f'<line class="{c}" x1="{x0}" y1="10" x2="{x0}" y2="{H - 8}" stroke="{INK}" stroke-width="1.5" stroke-opacity=".35"/>')
     return H, "".join(s)
 
@@ -457,23 +475,38 @@ def tower(x, w, h):
     return x + (w - tw) / 2, tw
 
 
+def together(trips):
+    """Dots that leave one box, or go into one box, set off and arrive together. `trips`: {key: (start, end, from, to)}. The dot with the furthest to go
+    keeps its speed, and the others travel slower. Returns when each one arrives."""
+    ends = {k: t[1] for k, t in trips.items()}
+    while True:
+        new = {k: max(ends[j] for j, u in trips.items() if u[2] == t[2] or u[3] == t[3]) for k, t in trips.items()}
+        if new == ends:
+            return ends
+        ends = new
+
+
 def dot_trips(r, steps, ends, L, v):
     """When each dot travels: {id(edge): [(start, end, backwards, period, and in steady traffic the delay)]}, and the length of the loop."""
     edges = [e for e in r.get("edges", []) if id(e) in steps or (not steps and e.get("dots"))]
     lasts = lambda e: math.dist(*ends[id(e)]) * (.5 if e.get("blocked") else 1) / v
     out = {}
     if steps:
-        landed, clock = {}, .3  # landed: the last moment and place where a dot went into each node
+        landed, clock = {}, .5  # landed: the last moment and place where a dot went into each node
         for k in sorted({abs(k) for ks in steps.values() for k in ks}):
             now = [(e, j < 0) for e in edges for j in steps[id(e)] if abs(j) == k]
-            just, done = {}, []
-            for e, back in now:
-                (n, m), (p, q) = ((e["to"], e["from"]), ends[id(e)][::-1]) if back else ((e["from"], e["to"]), ends[id(e)])
+            plan = {}
+            for i, (e, back) in enumerate(now):
+                (n, m), (p, _) = ((e["to"], e["from"]), ends[id(e)][::-1]) if back else ((e["from"], e["to"]), ends[id(e)])
                 t0 = max([t + through(at, p, v) for t, at in landed.get(n, [])], default=clock)
-                out.setdefault(id(e), []).append((t0, t0 + lasts(e), back, 0))
-                just.setdefault(m, []).append((t0 + lasts(e), q))
-                done.append(t0 + lasts(e))
-            landed, clock = just, max(done) + .6
+                plan[i] = (t0, t0 + lasts(e), n, m)
+            stop = together({i: t for i, t in plan.items() if not now[i][0].get("blocked")})
+            just = {}
+            for i, (e, back) in enumerate(now):
+                t0, t1 = plan[i][0], stop.get(i, plan[i][1])
+                out.setdefault(id(e), []).append((t0, t1, back, 0))
+                just.setdefault(plan[i][3], []).append((t1, ends[id(e)][0 if back else 1]))
+            landed, clock = just, max(t for ts in just.values() for t, _ in ts) + .6
         L = max(SHORTEST_LOOP, clock + 1)
         return {e: [(a, b, back, L) for a, b, back, _ in ts] for e, ts in out.items()}, L
     if not edges:
@@ -482,17 +515,29 @@ def dot_trips(r, steps, ends, L, v):
     dur = {id(e): e.get("dur", L) for e in edges}
     slow = max(1, *((lasts(e) + .8) / dur[id(e)] for e in edges), *((3.5 if e["dots"] == 1 else .6 * e["dots"]) / dur[id(e)] for e in edges))
     into, order = {}, edge_order(edges)
-    for e in sorted(edges, key=lambda e: order[id(e)]):
-        p, q = ends[id(e)]
-        came = into.get(e["from"], [])
-        start, every = max(((t + through(at, p, v), gap) for t, at, gap, _ in came), default=(0, 0))
-        period = dur[id(e)] * slow
-        gap = period / e["dots"]
-        if came and gap > 1.4 * every:  # less traffic than comes in: take turns with the other ways out
-            start += every * came[0][3][0]
-            came[0][3][0] += 1
-        out[id(e)] = [(.3, .3 + lasts(e), False, period, (start + k * gap) % period) for k in range(e["dots"])]
-        into.setdefault(e["to"], []).append((start + lasts(e), q, gap, [0]))
+    for k in sorted({order[id(e)][0] for e in edges}):
+        plan, turns = {}, set()
+        now = [e for e in edges if order[id(e)][0] == k]
+        for i, e in enumerate(now):
+            p, _ = ends[id(e)]
+            came = into.get(e["from"], [])
+            start, every = max(((t + through(at, p, v), gap) for t, at, gap, *_ in came), default=(0, 0))
+            gap = dur[id(e)] * slow / e["dots"]
+            if came and gap > 1.4 * every:  # less traffic than comes in: take turns with the other ways out
+                start += every * came[0][3][0]
+                came[0][3][0] += 1
+                turns.add(i)
+            if any(turn for *_, turn in came):
+                turns.add(i)
+            plan[i] = (start, start + lasts(e), e["from"], e["to"])
+        stop = together({i: t for i, t in plan.items() if i not in turns and not now[i].get("blocked")})
+        for i, e in enumerate(now):
+            start, t1 = plan[i][0], stop.get(i, plan[i][1])
+            period = dur[id(e)] * slow
+            t1 = min(t1, start + max(lasts(e), period - .8))
+            gap = period / e["dots"]
+            out[id(e)] = [(.5, .5 + t1 - start, False, period, (start + j * gap) % period) for j in range(e["dots"])]
+            into.setdefault(e["to"], []).append((t1, ends[id(e)][1], gap, [0], i in turns))
     return out, L
 
 
@@ -501,7 +546,7 @@ OPAQUE = ("box", "pill", "db")  # a dot slides under these; at the others it fad
 
 def flow(r, cx):
     """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards.
-    Every dot has the same speed, also inside a box, where it can't be seen."""
+    A dot also takes its time inside a box, where it can't be seen. Dots that share a box at either end arrive together."""
     nodes = {n["id"]: n for n in r["nodes"]}
     H = r.get("h", 170)
     L = r.get("L", 2.0)
@@ -578,18 +623,20 @@ def flow(r, cx):
             size = 4.5 if not e.get("packed") else 4.5 * math.ceil(e["packed"] / 2) + 4
 
             def spot(u, spare):  # `u`: 0 is the first box, 1 the second. `spare`: how far under the edge of a box
-                hidden = ends_at[u > 0] is not None and not (u and e.get("blocked"))
-                k = (-spare if not u else spare) if hidden else (4 if not u else -4)
-                return x1 + (x2 - x1) * u * stop + k * math.cos(ang), y1 + (y2 - y1) * u * stop + k * math.sin(ang)
+                k = spare if under(u) else -4
+                return x1 + (x2 - x1) * u * stop + (2 * u - 1) * k * math.cos(ang), y1 + (y2 - y1) * u * stop + (2 * u - 1) * k * math.sin(ang)
+            under = lambda u: ends_at[u] is not None and not (u and e.get("blocked"))
             path = [spot(0, size + 2), spot(1, size + 2)]
             for lane in ([mine] if steps else [[t] for t in mine]):
                 fr, period = [], lane[0][3]
                 for t0, t1, back, *_ in lane:
-                    p, q = path[::-1] if back else path
+                    a, b = (1, 0) if back else (0, 1)
+                    pace = math.dist(spot(0, 0), spot(1, 0)) / (t1 - t0)  # from edge to edge
+                    before, after = min(size + 2, .45 * pace) if under(a) else 0, size + 2 if under(b) else 0
+                    p, q = spot(a, before), spot(b, after)
                     put = lambda pt, o: f"transform:translate({pt[0] - path[0][0]:.1f}px,{pt[1] - path[0][1]:.1f}px);opacity:{o}"
-                    extra = (math.dist(*path) / v - (t1 - t0)) / 2 if stop == 1 else 0  # the part under the boxes
-                    g0, g1, blink = 100 * (t0 - extra) / period, 100 * (t1 + extra) / period, 100 * .25 / period
-                    last = 0 if e.get("blocked") else blink  # it stops at the block and fades there
+                    g0, g1, blink = 100 * (t0 - before / pace) / period, 100 * (t1 + after / pace) / period, 100 * .25 / period
+                    last = 0 if e.get("blocked") or under(b) else blink  # it stops at the block and fades there; under a box nobody sees it go
                     along = lambda share: put([a + (b - a) * share for a, b in zip(p, q)], 1)
                     fr += [(g0 - .01, put(p, 0)), (g0 + blink, along(blink / (g1 - g0))), (g1 - last, along(1 - last / (g1 - g0))), (g1 + (3 * blink if e.get("blocked") else .01), put(q, 0))]
                 fr = [(0, fr[0][1])] + fr + [(100, fr[0][1])]
@@ -820,13 +867,37 @@ def flat(els):
         yield from flat(e.get("els", []))
 
 
+def further(p, q, far):
+    """The point `far` past `q`, on the line from `p`."""
+    k = math.dist(p, q) or 1
+    return tuple(b + (b - a) / k * far for a, b in zip(p, q))
+
+
 def scene_dots(els, cx):
     """When the dot on each stroke of a scene travels: {path: (start, end)}, and the loop they share. As in a `flow`, a dot that goes into a box comes out
-    of it when it would have crossed it."""
+    of it when it would have crossed it, and dots that leave one box, or go into one box, arrive together."""
     v = DOT_SPEED / cx.scale
     els = list(flat(els))
     lines = [d for e in els if e.get("dot") for d in strokes(e)]
     path = {d: sample_path(d) for d in lines}
+    solid = [(e["x"], e["y"], e["w"], e["h"]) for e in els if e["p"] in SOLID and "w" in e and "h" in e and e.get("fill") != "none" and not e.get("side")]
+
+    def beyond(p, q):
+        """The box that a line from `p` to `q` would run into if it went on, and the point where it would: [box, point]."""
+        inside = lambda b, u: b[0] <= u[0] <= b[0] + b[2] and b[1] <= u[1] <= b[1] + b[3]
+        for far in range(1, 21):
+            on = further(p, q, far)
+            for b in solid:
+                if inside(b, on) and not inside(b, q):
+                    return b, on
+        return None, q
+
+    cx.behind = {}
+    for d, q in path.items():
+        (first, a), (last, b) = beyond(q[1], q[0]), beyond(q[-2], q[-1])
+        path[d] = [a] * bool(first) + q + [b] * bool(last)
+        cx.behind[d] = first, last
+    cx.path = path
     lasts = {d: sum(map(math.dist, q, q[1:])) / v for d, q in path.items()}
     boxes = []
     for e in els:
@@ -838,32 +909,81 @@ def scene_dots(els, cx):
             boxes.append((e["x"] - r, e["y"] - r, e["x"] + r, e["y"] + r))
         elif "w" in e and "x" in e and e["p"] not in ("bars", "gradient") and e.get("w") < 200:
             boxes.append((e["x"], e["y"], e["x"] + e["w"], e["y"] + e.get("h", 20)))
+    gap = lambda b, q: math.hypot(max(b[0] - q[0], 0, q[0] - b[2]), max(b[1] - q[1], 0, q[1] - b[3]))
     near = lambda b, q: b[0] - 24 <= q[0] <= b[2] + 24 and b[1] - 24 <= q[1] <= b[3] + 24
     joined = lambda c, d: math.dist(path[c][-1], path[d][0]) < 12 or any(near(b, path[c][-1]) and near(b, path[d][0]) for b in boxes)
-    start = {}
 
-    def begin(d, seen):
-        if d not in start:
-            came = [c for c in path if c != d and c not in seen and joined(c, d)]
-            start[d] = max((begin(c, seen + [d]) + lasts[c] + through(path[c][-1], path[d][0], v) for c in came), default=.3)
-        return start[d]
+    def place(q):
+        """The box at this end of a stroke: the nearest one."""
+        b = min(boxes, key=lambda b: gap(b, q), default=None)
+        return b if b and gap(b, q) <= 24 else tuple(round(c / 12) for c in q)
 
-    out = {d: (begin(d, [d]), start[d] + lasts[d]) for d in path}
+    came, turn = {}, {}
+
+    def leads(d, c, seen=()):
+        """Whether the dot of `d` goes on, over other lines, to the one of `c`."""
+        return any(e == c or leads(e, c, (*seen, d)) for e in path if e != d and e not in seen and joined(d, e))
+
+    def order(d, seen):
+        """1 for a dot that nothing comes before, 2 for the next one in the chain."""
+        if d not in turn:
+            rank = list(path).index
+            came[d] = [c for c in path if c != d and c not in seen and joined(c, d) and not (rank(c) > rank(d) and leads(d, c))]  # a round trip starts with the line that is listed first
+            turn[d] = 1 + max((order(c, seen + [d]) for c in came[d]), default=0)
+        return turn[d]
+
+    out = {}
+    for k in range(1, max((order(d, [d]) for d in path), default=0) + 1):
+        plan = {}
+        for d in (d for d in path if turn[d] == k):
+            t0 = max((out[c][1] + through(path[c][-1], path[d][0], v) for c in came[d] if c in out), default=.9)  # .9: time to come out from behind its first box
+            plan[d] = (t0, t0 + lasts[d], place(path[d][0]), place(path[d][-1]))
+        for d, t1 in together(plan).items():
+            out[d] = (plan[d][0], t1)
     return out, max([SHORTEST_LOOP - 1] + [t + 1.2 for _, t in out.values()])
 
 
+SOLID = ("box", "button", "chip", "field", "window", "phone", "db")  # a dot on a line that ends beside one of these slides behind it
+
+
 def runner(el, cx, L, col):
-    """`dot: true` on an arrow, a line or a path: a small dot travels along each stroke, to show the direction."""
+    """`dot: true` on an arrow, a line or a path: a small dot travels along each stroke, to show the direction. It goes behind the box at the end."""
     out = ""
     trips, period = cx.dots
+    col = ACCENT if col == LINE else col  # it would not stand out on a pale line
+    r = el.get("dot_r", 4)
     for d in strokes(el):
         t0, t1 = trips[d]
-        c = cx.preset("follow", period, d=d, fade=True, at=[100 * t0 / period, 100 * t1 / period], steps=24 if el.get("d") else 1, fixed=True)
-        out += f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{el.get("dot_r", 4)}" fill="{col}"/>'
+        pts, (first, last) = cx.path[d], cx.behind[d]
+        speed = sum(map(math.dist, pts, pts[1:])) / (t1 - t0)
+        before, after = min(r + 2, (t0 - .35) * speed) if first else 0, r + 2 if last else 0
+        spot = lambda q: f"{q[0]:.1f} {q[1]:.1f}"
+        way = d
+        if first:
+            way = f"M{spot(further(pts[1], pts[0], before))} L" + way.lstrip()[1:]
+        if last:
+            way += f" L{spot(further(pts[-2], pts[-1], after))}"
+        at = [100 * (t0 - before / speed) / period, 100 * (t1 + after / speed) / period]
+        c = cx.preset("follow", period, d=way, fade=True, at=at, steps=24 if el.get("d") else 1, fixed=True)
+        dot = f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{r}" fill="{col}"/>'
+        if first or last:
+            cx.n += 1
+            holes = "".join(f"M{x} {y}h{w}v{h}h{-w}Z" for x, y, w, h in sorted({b for b in (first, last) if b}))
+            dot = f'<clipPath id="{cx.p}{cx.n}"><path clip-rule="evenodd" d="M-40 -40H{W + 40}V600H-40Z{holes}"/></clipPath><g clip-path="url(#{cx.p}{cx.n})">{dot}</g>'
+        out += dot
     return out
 
 
+def middle(el):
+    """The point that a turning element goes around. A circular arrow is open on one side, so the middle of its outline is not the middle of its circle."""
+    if el["p"] in ("loop", "ring", "dot"):
+        return [el["x"], el["y"]]
+    return next((middle(e) for e in el.get("els", []) if e["p"] in ("loop", "ring")), None)
+
+
 def prim(el, cx, L):
+    if (el.get("anim") or {}).get("preset") == "spin" and "pivot" not in el["anim"]:
+        el = {**el, "anim": {**el["anim"], "pivot": middle(el)}}
     if el.get("side"):  # shown only on the answer side, or only on the question side, of a card
         return f'<g class="{ {"answer": "ans", "question": "ans-gap"}[el["side"]] }">{prim({**el, "side": None}, cx, L)}</g>'
     if el.get("step") or el.get("drop"):

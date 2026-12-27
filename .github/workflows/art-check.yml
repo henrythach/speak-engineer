@@ -1,9 +1,9 @@
 name: Check illustrations
 
-# Measures every word in every illustration, on light and on dark cards. Fails when one is too faint to read, when a picture hides a part, or when something moves too fast.
+# Measures every word in every illustration, on light and on dark cards. Fails when one is too faint to read, when a picture hides a part, when something moves too fast, or when moving parts do not fit together.
 on:
   pull_request:
-    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", "check_hidden.py", "check_motion.py", ".github/workflows/art-check.yml", ".github/actions/**"]
+    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", "check_hidden.py", "check_motion.py", "check_timing.py", ".github/workflows/art-check.yml", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:
@@ -32,3 +32,6 @@ jobs:
 
       - name: Check that nothing moves too fast
         run: python check_motion.py
+
+      - name: Check that moving parts fit together
+        run: python check_timing.py

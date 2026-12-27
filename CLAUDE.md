@@ -14,6 +14,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
 | `check_hidden.py` | Fails when a picture hides a part of itself for some of its loop. `art-check.yml` runs it too. |
 | `check_motion.py` | Fails when something in a picture moves, fades, turns, or grows too fast, or a loop repeats too soon. `art-check.yml` runs it too. |
+| `check_timing.py` | Fails when moving parts do not fit together: a circle that wobbles, a `timeline` mark that lights up before the line gets there, a dot that runs over a box, or dots that should arrive together but do not. `art-check.yml` runs it too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
@@ -45,6 +46,7 @@ python preview.py words/06-accessibility.yaml dark-question 3000   # modes: ligh
 python check_art.py                                   # every word in every picture is readable, light and dark
 python check_hidden.py                                # no picture hides a part you need
 python check_motion.py                                # nothing in a picture moves too fast to read beside
+python check_timing.py                                # moving parts fit together: centered, in step, behind boxes, arriving together
 python lib/changelog.py                               # what changed in every version; fails when an entry is missing
 python release_notes.py                               # -> dist/notes-v1.7.md and dist/changes-v1.7.png
 python site/check.py --against origin/main            # layout check of the site, see site/README.md
@@ -142,6 +144,10 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
   - *Still is the default.* Something moves only when it moves, flows, or happens in order in real life. A definition, a list of parts, or a comparison stays still (`acid`).
   - *Slow.* A dot crosses 45 units a second and other parts at most 60 (the picture is 340 wide). A fade takes at least a second, a spinner turns once in 5 seconds, and a loop lasts at least 6 seconds. `art.py` slows down what is quicker, and `check_motion.py` fails on what it missed. When the speed itself is the lesson, set `real_speed: true` and list the word in `check_motion.py`. Words about movement itself (spring, stagger, easing) take `quick: true` instead, and are listed there too: they may go faster for a moment, and then rest.
   - *One dot, one trip.* A dot that goes into a box takes as long inside as it would to cross it, and then comes out on the other side. It never vanishes and starts again somewhere else. `art.py` does this in a `flow`, and in a `scene` when the arrows on both sides end near the box (within 24 units). Check it with `preview.py` at a few moments.
+  - *It goes behind the box.* A dot slides behind a box and comes out on the other side, never over it. Give the line `dot: true`; `art.py` lets the dot go behind the box where the line ends. Don't draw a traveling dot by hand (`follow`, `move`, `keys`): it runs over the box (`begging-the-question`).
+  - *Together.* Dots that go into one box, or leave one box, set off and arrive at the same moment. The longest line sets the pace, and the dots on shorter lines go slower. `art.py` does this for a `flow` and for `dot: true`. The exception is a line that gets only a part of what comes in, such as a load balancer with three servers: there the dots take turns, because that is the lesson.
+  - *In step.* A mark on a `timeline` lights up when the line reaches it, not before. When you change the speed of one part, change everything that goes with it: slowing down only the fades once put 102 timelines out of step.
+  - *One center.* Something that turns, turns around the middle of what it goes around (`analysis-paralysis`). `spin` uses the center of a `loop` or `ring`; for anything else give `pivot: [x, y]`. The middle of a `person` is 15.5 below its `y` (times `s`).
   - *No popping.* `pop` is retired. A shake is small (`check-constraint`). Things that belong together appear together or step by step (`step`), never in a quick burst (`component`).
   - *No jump back.* A part that ends somewhere else fades out there and in again at the start. `art.py` does this too; `seamless: true` turns it off for a pattern whose end looks like its start (`marquee`).
 - Match proportions to the numbers on the labels.
@@ -152,7 +158,7 @@ Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `
 
 ## Checking pictures
 
-`check_art.py` only measures whether words are readable. Look at every new or changed picture yourself with `preview.py`:
+`check_art.py` only measures whether words are readable, and `check_timing.py` knows only the four faults it lists. Look at every new or changed picture yourself with `preview.py`:
 
 - **All four modes:** `light`, `dark`, `question` and `dark-question`. The question side must not give the answer away, in words or in the drawing.
 - **At least three moments**, such as 500, 1500 and 3000 ms. Most animation bugs (a part left behind, a dot off its path, something that never moves) do not show in a single frame.
@@ -211,4 +217,4 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.py` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`build.py` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`build.py` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `build.py` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, look for missing serial commas, run `check_art.py`, `check_hidden.py`, and `check_motion.py`, then go through "Checking pictures" above.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, look for missing serial commas, run `check_art.py`, `check_hidden.py`, `check_motion.py`, and `check_timing.py`, then go through "Checking pictures" above.
