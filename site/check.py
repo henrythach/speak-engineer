@@ -348,6 +348,33 @@ def view(name):
     return lambda page, size: page.click(f"[data-view-to={name}]")
 
 
+# Presses a button and follows the place of every word and heading until all is still. offsetTop leaves out the effect of a transform,
+# so words may rise and fade in. But each has to be in its final place from the first frame on.
+SWITCH = """b => new Promise(done => {
+  document.querySelector(b).click();
+  const all = [...document.querySelectorAll("#l-list .it, #l-list .hd")], at = () => all.map(e => [e.offsetLeft, e.offsetTop]), first = at(), y = scrollY, end = performance.now() + 700;
+  const f = () => {
+    const now = at(), moved = all.filter((_, i) => Math.abs(now[i][0] - first[i][0]) > 1 || Math.abs(now[i][1] - first[i][1]) > 1);
+    if (moved.length) return done(`${moved.length} words and headings move after the switch, the first is \u201c${moved[0].querySelector("b, h2").textContent}\u201d`);
+    if (Math.abs(scrollY - y) > 1) return done(`the list scrolls by ${Math.round(scrollY - y)}px after the switch`);
+    performance.now() < end || document.getAnimations().some(a => a.playState === "running" && a.effect.target?.closest(".items") && a.effect.getComputedTiming().iterations !== Infinity) ? requestAnimationFrame(f) : done("");
+  };
+  f(); })"""
+
+
+def switches(page, size):
+    """Every switch of the view or the order puts the words in their final place at once. In Safari the columns of the Words view once divided again when the words had faded in."""
+    for y in (0, 3000):
+        for b in ("view-to=words", "view-to=pictures", "view-to=words", "view-to=both", "view-to=words", "sort=az", "sort=topic", "view-to=both"):
+            if b == "view-to=words":
+                page.evaluate("y => scrollTo(0, y)", y)
+                page.wait_for_timeout(100)
+            wrong = page.evaluate(SWITCH, f"[data-{b}]")
+            if wrong:
+                yield f"[data-{b}] from {y}px down: {wrong}"
+    page.click("[data-view-to=words]")
+
+
 def word(page, size):
     yield from page.evaluate(WORD, size == "Phone")
     if size == "Desktop" and not page.evaluate("document.querySelector('#l-list .it[aria-current]')?.closest('section').dataset.k === document.querySelector('#l-index [aria-current]')?.dataset.k"):
@@ -900,6 +927,7 @@ SCREENS = {
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
+    "Library, switching": ("words/", switches, {}),
     "Library, names of the icons": ("words/", names, {"only": "Desktop"}),
     "Library, names of the icons, dark": ("words/", names, {"only": "Desktop", "dark": True}),
     "Library, dark": ("words/", None, {"dark": True}),
@@ -1173,7 +1201,7 @@ def shown(engine, size):
 
 def cost(engine, size, screen):
     """About how much work a screen is, to give every computer as much to do. Measured on GitHub; a wrong guess only costs time."""
-    slow = {links: 3, first_screen: 2, chosen: 2, gray_bars: 2, surprise_from_word: 3, closed_elsewhere: 4, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
+    slow = {links: 3, switches: 4, first_screen: 2, chosen: 2, gray_bars: 2, surprise_from_word: 3, closed_elsewhere: 4, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
     return slow.get(SCREENS[screen][1], 1) * (2 if shown(engine, size) else 1)  # these are opened again when they look different
 
 
