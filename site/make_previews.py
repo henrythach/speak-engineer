@@ -34,7 +34,7 @@ AT = {
     "git-reset": .8, "hedging": .8, "immutable-infrastructure": .8, "orphaned-record": .8, "price-elasticity": .8, "remove-dead-code": .8,
     "soft-delete": .8, "squash-merge": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # things that move: where they are furthest apart
-    "big-o-notation": .7,
+    "batching": .35, "big-o-notation": .7,
     "anticipation": .20, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .29, "damping": .16, "delta-time": .29, "duration": .18,
     "ease-in": .27, "ease-out": .24, "easing-curve": .18, "fill-mode": .41, "first-mover-advantage": .35, "follow-through": .20, "frame-rate": .29,
     "interruptible-animation": .25, "iterator-pattern": .35, "jank": .29, "keyframe": .21, "knockback": .35, "lerp": .2, "livelock": .25,

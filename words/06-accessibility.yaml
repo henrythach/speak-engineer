@@ -9,21 +9,35 @@ words:
   prompt: '"Test the checkout with assistive technology: VoiceOver and keyboard only."'
   catch: "An automatic check finds only part of the problems. The rest shows up when someone really uses it."
   related: [screen-reader, keyboard-navigation, accessibility-tree]
+  alt: "An app in the middle, used in four ways: a screen reader that speaks, a microphone for voice control, a magnifier, and one large switch."
   art:
-    kind: flow
-    h: 170
-    L: 2.6
-    nodes:
-      - {id: app, label: Your app, x: 120, y: 60, w: 100, tone: accent}
-      - {id: sr, label: Screen reader, x: 6, y: 10, w: 104}
-      - {id: vc, label: Voice control, x: 230, y: 10, w: 104}
-      - {id: mg, label: Magnifier, x: 6, y: 116, w: 104}
-      - {id: sw, label: Switch, x: 230, y: 116, w: 104}
-    edges:
-      - {from: sr, to: app, dots: 1, both: true}
-      - {from: vc, to: app, dots: 1, both: true}
-      - {from: mg, to: app, dots: 1, both: true}
-      - {from: sw, to: app, dots: 1, both: true}
+    kind: scene
+    h: 212
+    els:
+      - {p: browser, x: 130, y: 70, w: 80, h: 60, fill: accent, tone: accent}
+      - {p: text, x: 170, y: 146, label: "your app", tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: path, d: "M130 78 L100 58 M100 58 L130 78", tone: muted, head: true}
+      - {p: path, d: "M210 78 L240 58 M240 58 L210 78", tone: muted, head: true}
+      - {p: path, d: "M130 122 L100 142 M100 142 L130 122", tone: muted, head: true}
+      - {p: path, d: "M210 122 L240 142 M240 142 L210 122", tone: muted, head: true}
+      - {p: mobile, x: 34, y: 14, w: 30, h: 50}
+      - {p: path, d: "M41 34 L46 34 L52 28 L52 46 L46 40 L41 40 Z", fill: white, sw: 1.8}
+      - {p: path, d: "M71 31 Q75 37 71 43 M78 26 Q85 37 78 48", tone: accent}
+      - {p: text, x: 58, y: 82, label: "screen reader", tone: ink, anchor: middle}
+      - {p: text, x: 58, y: 95, label: "reads it aloud", size: 10, anchor: middle}
+      - {p: path, d: "M282 14 C289 14 293 19 293 25 L293 34 C293 40 289 45 282 45 C275 45 271 40 271 34 L271 25 C271 19 275 14 282 14 Z", fill: white}
+      - {p: path, d: "M264 33 C264 45 272 52 282 52 C292 52 300 45 300 33 M282 52 L282 62 M273 62 L291 62"}
+      - {p: text, x: 282, y: 82, label: "voice control", tone: ink, anchor: middle}
+      - {p: text, x: 282, y: 95, label: "listens", size: 10, anchor: middle}
+      - {p: text, x: 54, y: 148, label: "A", tone: ink, size: 18, weight: 700, anchor: middle}
+      - {p: ring, x: 54, y: 142, r: 17, sw: 2.5}
+      - {p: line, x: 66, y: 154, x2: 78, y2: 166, tone: ink, sw: 5}
+      - {p: text, x: 58, y: 186, label: "magnifier", tone: ink, anchor: middle}
+      - {p: text, x: 58, y: 199, label: "makes it bigger", size: 10, anchor: middle}
+      - {p: path, d: "M262 152 C262 138 302 138 302 152 L302 156 L262 156 Z", tone: red, fill: red}
+      - {p: path, d: "M254 156 L310 156 C313 156 314 158 314 160 L314 166 L250 166 L250 160 C250 158 251 156 254 156 Z", fill: white}
+      - {p: text, x: 282, y: 186, label: "switch", tone: ink, anchor: middle}
+      - {p: text, x: 282, y: 199, label: "one big button", size: 10, anchor: middle}
 
 - id: screen-reader
   term: screen reader
@@ -138,7 +152,7 @@ words:
       - {p: text, x: 72, y: 44, label: '"Click Send"', tone: ink, size: 12}
       - {p: button, x: 160, y: 50, w: 100, h: 34, label: Send}
       - {p: text, x: 210, y: 110, label: 'name: "Submit message"', tone: red, anchor: middle, size: 10}
-      - {p: cross, x: 280, y: 67, anim: {preset: pop}}
+      - {p: cross, x: 280, y: 67}
 
 - id: semantic-html
   term: semantic HTML
@@ -532,14 +546,20 @@ words:
   prompt: '"Add captions to all tutorial videos, including sound cues."'
   catch: "The automatic ones get names and technical words wrong, so someone has to read them."
   related: [assistive-technology, wcag]
+  alt: "A video shows a cursor on a blue Save button. The line that the narrator says, Click the blue button, is written at the bottom."
   art:
     kind: scene
-    h: 170
-    L: 3
+    h: 178
     els:
-      - {p: box, x: 40, y: 14, w: 260, h: 140, keep: true, fill: ink, stroke: muted}
-      - {p: path, d: "M155 60 L155 100 L190 80 Z", keep: true, fill: white, tone: white}
-      - {p: chip, x: 70, y: 118, w: 200, h: 24, keep: true, fill: "#000000", stroke: "#000000", label: '"Click the blue button."', size: 11, text_tone: white}
+      - {p: box, x: 34, y: 10, w: 272, h: 158, keep: true, fill: ink, stroke: muted}
+      - {p: box, x: 74, y: 22, w: 192, h: 88, keep: true, fill: white, stroke: white}
+      - {p: path, d: "M88 38 L160 38 M88 50 L236 50 M88 62 L212 62", keep: true, tone: line, sw: 5}
+      - {p: button, x: 88, y: 76, w: 66, h: 24, label: Save, keep: true}
+      - {p: path, d: "M138 86 L138 104 L142.5 100 L146 107.5 L149 106 L145.5 99 L151 98.5 Z", keep: true, fill: ink, tone: white, sw: 1.2}
+      - {p: chip, x: 80, y: 118, w: 180, h: 24, keep: true, fill: "#000000", stroke: muted, label: "\"Click the blue button.\"", size: 11.5, text_tone: white}
+      - {p: path, d: "M48 151 L48 161 L56 156 Z", keep: true, fill: white, tone: white, sw: 1}
+      - {p: line, x: 66, y: 156, x2: 292, y2: 156, keep: true, tone: muted, sw: 3}
+      - {p: line, x: 66, y: 156, x2: 140, y2: 156, keep: true, tone: white, sw: 3}
 
 - id: flashing-threshold
   term: flashing threshold (three flashes)

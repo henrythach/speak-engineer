@@ -105,19 +105,33 @@ words:
   catch: "You can't call back a copy that sits in someone's browser. It has to expire."
   related: [time-to-live, stale-data, write-through-cache]
   source: "Phil Karlton: \"There are only two hard things in computer science: cache invalidation and naming things.\""
+  alt: "The database changes from v1 to v2, the old v1 in the cache is thrown out, and the app reads v2."
   art:
-    kind: flow
-    h: 160
-    L: 2.4
-    nodes:
-      - {id: app, label: App, x: 8, y: 60, w: 64}
-      - {id: c, label: Cache, x: 130, y: 60, w: 80, tone: red, stroke: red, anim: {preset: pulse}}
-      - {id: db, label: Database, x: 262, y: 60, w: 72, shape: db, tone: accent, stroke: accent}
-    edges:
-      - {from: c, to: app, dots: 1, label: reads, step: 2}
-      - {from: db, to: c, dots: 1, tone: red, dot_tone: red, label: evict, label_tone: red, step: 1}
-    notes:
-      - {x: 175, y: 136, text: old copy dropped, anchor: middle, tone: red, weight: 600}
+    kind: scene
+    h: 196
+    L: 10
+    els:
+      - {p: db, x: 248, y: 34, w: 80, h: 92}
+      - {p: text, x: 288, y: 22, label: "database", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 288, y: 68, label: "v1", tone: muted, size: 12, anchor: middle}
+      - {p: line, x: 278, y: 64, x2: 298, y2: 64, tone: muted, sw: 1.6}
+      - {p: chip, x: 266, y: 80, w: 44, h: 26, fill: accent, stroke: accent, label: "v2", size: 13}
+      - {p: box, x: 122, y: 34, w: 84, h: 92, fill: white}
+      - {p: text, x: 164, y: 22, label: "cache", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: chip, x: 142, y: 44, w: 44, h: 26, fill: red, stroke: red, dashed: true, label: "v1", size: 13}
+      - {p: cross, x: 188, y: 45, r: 7, step: 2}
+      - {p: chip, x: 142, y: 86, w: 44, h: 26, fill: accent, stroke: accent, label: "v2", size: 13, step: 3}
+      - {p: arrow, x: 242, y: 57, x2: 212, y2: 57, tone: red, step: 2}
+      - {p: arrow, x: 242, y: 99, x2: 212, y2: 99, tone: accent, step: 3}
+      - {p: browser, x: 14, y: 72, w: 66, h: 54}
+      - {p: text, x: 47, y: 60, label: "app", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 116, y: 99, x2: 86, y2: 99, tone: accent, step: 3}
+      - {p: text, x: 288, y: 152, label: "1. the data", tone: ink, anchor: middle, step: 1}
+      - {p: text, x: 288, y: 166, label: "changes", tone: ink, anchor: middle, step: 1}
+      - {p: text, x: 164, y: 152, label: "2. the old copy", tone: red, anchor: middle, step: 2}
+      - {p: text, x: 164, y: 166, label: "is thrown out", tone: red, anchor: middle, step: 2}
+      - {p: text, x: 47, y: 152, label: "3. the next read", tone: accent, anchor: middle, step: 3}
+      - {p: text, x: 47, y: 166, label: "gets the new one", tone: accent, anchor: middle, step: 3}
 
 - id: cache-hit-and-miss
   term: cache hit / cache miss
@@ -528,7 +542,6 @@ words:
   art:
     kind: flow
     h: 170
-    pace: 1.4
     nodes:
       - {id: u, label: "upsert\nkey 7", x: 10, y: 60, w: 84, h: 46, tone: accent, stroke: accent}
       - {id: a, label: "exists: update", x: 190, y: 14, w: 140}

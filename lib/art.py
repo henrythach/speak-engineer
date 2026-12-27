@@ -4,6 +4,7 @@ Every card's picture is a small declarative recipe (in words/*.yaml, key `art`)
 that this module turns into one self-contained, animated SVG string.
 Animations are CSS keyframes inside the SVG, so they work in Anki desktop,
 AnkiDroid and AnkiMobile, and they stop under prefers-reduced-motion.
+Every animation goes through `Ctx.loop`, and `Ctx.calm` slows down what is too quick to read beside.
 
 Recipe kinds:
   timeline  events appearing on tracks as a playhead passes; shaded windows
@@ -26,6 +27,13 @@ TEXT_SHADES = {ACCENT: ACCENT_DARK, RED: "#b91c1c", GREEN: "#166534", AMBER: "#9
 TONES = {"amber": AMBER, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "red": RED, "green": GREEN, "tint": TINT, "white": "#ffffff"}
 FILLS = {"amber": AMBER_TINT, "scrim": SCRIM, "shadow": SHADOW, "ink": INK, "muted": TRACK, "accent": TINT, "red": RED_TINT, "green": "#dcfce7", "white": "#ffffff", "none": "none", "bg": BG}
 W = 340
+# Calm motion. A card is read while its picture loops beside the text, and anything quick or blinking pulls the eye away.
+# `Ctx.calm` slows down every part of a loop that is quicker than this, so a recipe cannot get it wrong. `check_motion.py` measures the result.
+DOT_SPEED = 45  # canvas units per second, for every traveling dot
+MOVE_SPEED = 60  # the same for anything else that moves
+FADE_SPEED, SCALE_SPEED, TURN_SPEED = 1.0, .6, 60  # per second: opacity, scale, and degrees
+SHORTEST_LOOP = 6  # seconds; steady traffic in a `flow` has its own rhythm
+SPIN = 5  # seconds for one full turn
 FONTS = {"Inter": "Inter, sans-serif", "heading": "Bricolage Grotesque, Inter, sans-serif"}  # the two bundled fonts
 RM = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}"
 
@@ -64,6 +72,30 @@ def fill(t, default="#ffffff"):
     return FILLS.get(t, t) if t else default
 
 
+def pose(css):
+    """Position, scale, rotation and opacity in one keyframe; only what it mentions."""
+    out = {}
+    if m := re.search(r"translate(?:X)?\((-?[\d.]+)(?:px)?(?:,\s*(-?[\d.]+)(?:px)?)?\)", css):
+        out["x"], out["y"] = float(m[1]), float(m[2] or 0)
+    if m := re.search(r"scale([XY]?)\((-?[\d.]+)(?:,\s*(-?[\d.]+))?\)", css):
+        v = float(m[2])
+        out["sx"], out["sy"] = (v, 1.0) if m[1] == "X" else (1.0, v) if m[1] == "Y" else (v, float(m[3] or v))
+    if m := re.search(r"rotate\((-?[\d.]+)deg\)", css):
+        out["turn"] = float(m[1])
+    if m := re.search(r"opacity:\s*([\d.]+)", css):
+        out["opacity"] = float(m[1])
+    return out
+
+
+def shortest(a, b, scale=1, small=False):
+    """The fewest seconds that a change from pose `a` to pose `b` may take. Nothing counts while it is invisible."""
+    if max(a.get("opacity", 1), b.get("opacity", 1)) < .05:
+        return 0
+    far = lambda name, rest: abs(a.get(name, rest) - b.get(name, rest))
+    return max(math.hypot(far("x", 0), far("y", 0)) * scale / MOVE_SPEED, max(far("sx", 1), far("sy", 1)) / SCALE_SPEED,
+               far("turn", 0) / TURN_SPEED, far("opacity", 1) / (4 if small else 1) / FADE_SPEED)
+
+
 class Ctx:
     """Collects CSS for one illustration; class names are prefixed per word."""
 
@@ -71,28 +103,81 @@ class Ctx:
         self.p = "v" + hashlib.md5(key.encode()).hexdigest()[:5]
         self.n = 0
         self.css = []
+        self.loops = []  # animations that `calm` may still slow down
+        self.scale = 1  # of the panel being drawn: a `split` shrinks its halves
+        self.real = False  # `real_speed: true` in a recipe: the speed itself is the lesson
 
-    def anim(self, frames, L, timing="linear", origin="center", extra=""):
-        """frames: list of (percent, css-declarations). Returns a class name."""
+    def loop(self, frames, L, timing="linear", rule="", delay=0.0, small=False, fixed=False, seamless=False):
+        """frames: [(percent, css declarations)]. Returns a class name. `small`: a dot, which may fade in and out quickly. `fixed`: keep its own clock.
+        `seamless`: the end looks the same as the start, as in a moving pattern."""
         self.n += 1
         c = f"{self.p}{self.n}"
-        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in frames)
-        self.css.append(f".{c}{{transform-box:fill-box;transform-origin:{origin};animation:{c} {L}s {timing} infinite{extra}}}@keyframes {c}{{{kf}}}")
+        self.loops.append({"c": c, "t": [p / 100 * L for p, _ in frames], "d": [d for _, d in frames], "L": L, "timing": timing, "rule": rule, "delay": delay,
+                           "small": small, "fixed": fixed or self.real, "scale": self.scale, "done": False, "seamless": seamless})
         return c
 
-    def raw(self, frames, L, rest):
+    def anim(self, frames, L, timing="linear", origin="center", delay=0.0, small=False, fixed=False, seamless=False):
+        return self.loop(frames, L, timing, f"transform-box:fill-box;transform-origin:{origin}", delay, small, fixed, seamless)
+
+    def raw(self, frames, L, rest, small=False, fixed=False):
         """Keyframes in canvas coordinates (no bounding-box origin). `rest` is the pose under reduced motion."""
-        self.n += 1
-        c = f"{self.p}{self.n}"
-        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in frames)
-        self.css.append(f".{c}{{transform-origin:0 0;{rest};animation:{c} {L}s linear infinite}}@keyframes {c}{{{kf}}}")
-        return c
+        return self.loop(frames, L, "linear", f"transform-origin:0 0;{rest}", 0, small, fixed)
+
+    def calm(self):
+        """Stretch the parts of each loop that are too quick. Animations that share a loop are stretched together, so they stay in step."""
+        for L in sorted({a["L"] for a in self.loops if not a["fixed"]}):
+            group = [a for a in self.loops if a["L"] == L and not a["fixed"] and not a["done"]]
+            legs = []  # (from, to, shortest time it may take)
+            tail = 0
+            for a in group:
+                poses = [pose(d) for d in a["d"]]
+                for k in range(1, len(poses)):
+                    for name in ("x", "y", "sx", "sy", "turn", "opacity"):  # a property that a frame leaves out keeps its value
+                        poses[k].setdefault(name, poses[k - 1].get(name, 1 if name in ("sx", "sy", "opacity") else 0))
+                far = math.hypot(poses[-1]["x"] - poses[0].get("x", 0), poses[-1]["y"] - poses[0].get("y", 0)) * a["scale"]
+                a["back"] = far > 12 and min(poses[-1]["opacity"], poses[0].get("opacity", 1)) > FAINT and not a["seamless"]
+                tail = 1.6 if a["back"] else tail  # it ends somewhere else: time to fade out there and come back at the start, instead of jumping
+                for k in range(1, len(poses)):
+                    need = shortest(poses[k - 1], poses[k], a["scale"], a["small"])
+                    if a["t"][k] - a["t"][k - 1] > .002 * L and need:  # a jump on purpose has no length
+                        t0 = (a["t"][k - 1] + a["delay"]) % L
+                        legs.append((t0, t0 + a["t"][k] - a["t"][k - 1], need))
+            cuts = sorted({0.0, L} | {round(t % L, 4) for leg in legs for t in leg[:2]})
+            size = {}
+            for t0, t1 in zip(cuts, cuts[1:]):
+                mid = (t0 + t1) / 2
+                size[t0] = (t1 - t0) * max([1.0] + [need / (b - a) for a, b, need in legs if a < mid < b or a < mid + L < b])
+            new = sum(size.values())
+            more = max(1.0, (SHORTEST_LOOP - tail) / new)
+
+            def at(t):  # an old moment, as a new one
+                turns, t = divmod(t, L)
+                return turns * (new * more + tail) + more * sum(size[u] * max(0.0, min(1.0, (t - u) / (v - u))) for u, v in zip(cuts, cuts[1:]))
+
+            for a in group:
+                a["t"], a["delay"] = [at(t + a["delay"]) - at(a["delay"]) for t in a["t"]], at(a["delay"])
+                a["L"], a["done"] = new * more + tail, True
+                if a["back"]:
+                    last, first = (re.sub(r";?opacity:[\d.]+", "", a["d"][k]) for k in (-1, 0))
+                    a["t"] += [a["t"][-1] + t for t in (.8, .801, tail)]
+                    a["d"] += [last + ";opacity:.3", first + ";opacity:.3", first + ";opacity:1"]
+                    a["d"][0] = first + ";opacity:1"
+                    a["d"][-4] = last + ";opacity:1"
+                elif a["t"][-1] < a["L"] - .01:
+                    a["t"].append(a["L"])
+                    a["d"].append(a["d"][-1])
+        for a in self.loops:
+            L, late = a["L"], a["delay"]
+            wait = f";animation-delay:{late:.2f}s" + (";animation-fill-mode:backwards" if late > 0 else "") if late else ""
+            rule = a["rule"] + ";" if a["rule"] else ""
+            self.css.append(f'.{a["c"]}{{{rule}animation:{a["c"]} {L:.4g}s {a["timing"]} infinite{wait}}}@keyframes {a["c"]}{{'
+                            + "".join(f"{100 * t / L:.2f}%{{{d}}}" for t, d in zip(a["t"], a["d"])) + "}")
 
     def settle(self, L, start=0.0, axis="Y", origin="bottom"):
         """Calm entrance for bars: always visible, they ease from pale and slightly short to full, then hold."""
         a, b = 100 * start / L, 100 * min(start + 1.1, L * .7) / L
         dim, full = f"opacity:.35;transform:scale{axis}(.9)", f"opacity:1;transform:scale{axis}(1)"
-        return self.anim([(0, dim), (a, dim), (b, full), (88, full), (100, dim)], L, "ease-in-out", origin=origin)
+        return self.anim([(0, dim), (a, dim), (b, full), (85, full), (100, dim)], L, "ease-in-out", origin=origin)
 
     def follow(self, o, L):
         """Ride along a drawn path. The moving element is drawn around (0,0), its contact point with the path."""
@@ -111,7 +196,7 @@ class Ctx:
         base = o.get("base", 0)  # half the wheelbase: tilts the element so both wheels stay on the ground
         off = o.get("offset", 0)  # distance above the path, for balls that roll on it
 
-        def pose(u):
+        def place(u):
             s = u * total
             (ax, ay), (bx, by) = point(s - (base or 2)), point(s + (base or 2))
             ang = math.atan2(by - ay, bx - ax)
@@ -125,58 +210,61 @@ class Ctx:
         ease = {"in": lambda t: t * t, "inout": lambda t: t * t * (3 - 2 * t)}.get(o.get("ease"), lambda t: t)
         n = o.get("steps", 36)
         hide = o.get("fade", False)
-        fr = [(0, pose(u0) + (";opacity:0" if hide and t0 else ";opacity:1"))]
+        fr = [(0, place(u0) + (";opacity:0" if hide and t0 else ";opacity:1"))]
         if hide and t0:
-            fr.append((max(t0 - 4, .1), pose(u0) + ";opacity:0"))
-        fr += [(t0 + (t1 - t0) * k / n, pose(u0 + (u1 - u0) * ease(k / n)) + ";opacity:1") for k in range(n + 1)]
-        fr += [(95, pose(u1) + ";opacity:1"), (100, pose(u1) + ";opacity:0")] if hide else [(100, pose(u1) + ";opacity:1")]
-        return self.raw(fr, L, pose(o.get("rest", u1)))
+            fr.append((max(t0 - 27 / L, .1), place(u0) + ";opacity:0"))
+        fr += [(t0 + (t1 - t0) * k / n, place(u0 + (u1 - u0) * ease(k / n)) + ";opacity:1") for k in range(n + 1)]
+        gone = min(t1 + 27 / L, 99) if o.get("fixed") else 99  # traffic leaves when it arrives; anything else rests at the end of its path first
+        fr += [(max(t1, gone - 27 / L), place(u1) + ";opacity:1"), (gone, place(u1) + ";opacity:0"), (100, place(u1) + ";opacity:0")] if hide else [(100, place(u1) + ";opacity:1")]
+        return self.raw(fr, L, place(o.get("rest", u1)), small=True, fixed=o.get("fixed", False))
 
     def appear(self, t, L, until=None):
-        """Faint until time t, then fully visible (until `until`, if given)."""
-        fr = [(0, "opacity:.15"), (100 * t / L, "opacity:1")]
+        """Faint until just before time t, then fully visible (until `until`, if given)."""
+        a = 100 * t / L
+        fr = [(0, "opacity:.15"), (max(a - 6, a / 2), "opacity:.15"), (a, "opacity:1")]
         if until is not None:
             fr.append((100 * until / L, "opacity:.15"))
-        self.n += 1
-        c = f"{self.p}{self.n}"
-        kf = "".join(f"{p:.2f}%{{{d}}}" for p, d in fr)
-        self.css.append(f".{c}{{animation:{c} {L}s step-end infinite}}@keyframes {c}{{{kf}}}")
-        return c
+        else:
+            fr += [(max(a, 97), "opacity:1"), (100, "opacity:.15")]
+        return self.loop(fr, L, small=True)
 
     def preset(self, name, L=2.0, delay=0.0, **o):
         """Named motion presets used by `scene` elements."""
-        d = f";animation-delay:{delay}s;animation-fill-mode:backwards" if delay else ""
         if name == "keys":  # own keyframes: [percent, dx, dy, opacity, scale x, scale y]
             fr = []
             for f in o["frames"]:
                 pct, dx, dy, op, sx, sy = list(f) + [0, 0, 1, 1, 1][len(f) - 1:]
                 fr.append((pct, f"transform:translate({dx}px,{dy}px) scale({sx},{sy});opacity:{op}"))
-            return self.anim(fr, L, o.get("ease", "ease-in-out"), origin=o.get("origin", "center"), extra=d)
-        if name == "pop" and o.get("at"):  # pops when something reaches it, instead of at the start
-            t = 100 * o["at"]
-            return self.anim([(0, "transform:scale(1)"), (t, "transform:scale(1)"), (t + 4, "transform:scale(1.08)"), (t + 9, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
-        if name == "pop":
-            return self.anim([(0, "transform:scale(.6);opacity:.3"), (10, "transform:scale(1.15);opacity:1"), (20, "transform:scale(1)"), (100, "transform:scale(1)")], L, "ease-out", extra=d)
+            return self.anim(fr, L, o.get("ease", "ease-in-out"), origin=o.get("origin", "center"), delay=delay, seamless=o.get("seamless", False))
+        if name in ("pop", "pulse", "shake") and "at" in o:  # answers when something reaches it: one small, slow movement
+            t, s = 100 * o["at"], 100 / L
+            still, moved = {"pop": ("transform:scale(1)", ["transform:scale(1.05)"]), "pulse": ("opacity:1", ["opacity:.6"]),
+                            "shake": ("transform:translate(0,0)", ["transform:translate(-2px,0)", "transform:translate(2px,0)"])}[name]
+            return self.anim([(0, still), (t, still)] + [(min(99, t + .5 * s * (k + 1)), m) for k, m in enumerate(moved)]
+                             + [(min(99.5, t + (.7 + .5 * len(moved)) * s), still), (100, still)], L, "ease-in-out")
         if name == "blink":
-            return self.anim([(0, "opacity:.2"), (50, "opacity:1"), (100, "opacity:.2")], L, "ease-in-out", extra=d)
+            return self.anim([(0, "opacity:.2"), (50, "opacity:1"), (100, "opacity:.2")], L, "ease-in-out", delay=delay)
         if name == "pulse":
-            return self.anim([(0, "opacity:1"), (50, f"opacity:{o.get('dim', .4)}"), (100, "opacity:1")], L, "ease-in-out", extra=d)
+            return self.anim([(0, "opacity:1"), (50, f"opacity:{o.get('dim', .65)}"), (100, "opacity:1")], L, "ease-in-out", delay=delay)
         if name == "shake":
-            return self.anim([(0, "transform:translate(0,0)"), (10, "transform:translate(-4px,2px)"), (20, "transform:translate(4px,-2px)"), (30, "transform:translate(-3px,1px)"), (40, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, extra=d)
+            return self.anim([(0, "transform:translate(0,0)"), (8, "transform:translate(-2px,0)"), (20, "transform:translate(2px,0)"), (30, "transform:translate(-1px,0)"), (36, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, "ease-in-out", delay=delay)
         if name == "move":
             dx, dy = o.get("dx", 0), o.get("dy", 0)
             hold = o.get("hold", 15)
-            return self.anim([(0, "transform:translate(0,0)"), (100 - hold, f"transform:translate({dx}px,{dy}px)"), (100, f"transform:translate({dx}px,{dy}px)")], L, o.get("ease", "ease-in-out"), extra=d)
+            home, there, end = "transform:translate(0,0)", f"transform:translate({dx}px,{dy}px)", 100 - hold
+            if math.hypot(dx, dy) < 24:  # a small step: it goes back the way it came
+                return self.anim([(0, home), (end * .6, there), (100 - end * .4, there), (100, home)], L, o.get("ease", "ease-in-out"), delay=delay)
+            return self.anim([(0, home), (end, there), (100, there)], L, o.get("ease", "ease-in-out"), delay=delay)
         if name == "fadein":
             t = o.get("at", 0.5)
-            return self.anim([(0, "opacity:0"), (100 * t, "opacity:0"), (100 * t + o.get("fade", 5), "opacity:1"), (95, "opacity:1"), (100, "opacity:0")], L, extra=d)
+            return self.anim([(0, "opacity:0"), (100 * t, "opacity:0"), (100 * t + o.get("fade", 5), "opacity:1"), (95, "opacity:1"), (100, "opacity:0")], L, delay=delay)
         if name == "fadeout":
             t = o.get("at", 0.5)
-            return self.anim([(0, "opacity:1"), (100 * t, "opacity:1"), (100 * t + o.get("fade", 8), "opacity:0"), (95, "opacity:0"), (100, "opacity:1")], L, extra=d)
+            return self.anim([(0, "opacity:1"), (100 * t, "opacity:1"), (100 * t + o.get("fade", 8), "opacity:0"), (95, "opacity:0"), (100, "opacity:1")], L, delay=delay)
         if name == "grow":
-            return self.anim([(0, "transform:scaleX(0)"), (85, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
+            return self.anim([(0, "transform:scaleX(0)"), (85, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", delay=delay)
         if name == "shrink":
-            return self.anim([(0, "transform:scaleX(1)"), (90, "transform:scaleX(0)"), (100, "transform:scaleX(0)")], L, "linear", origin="left", extra=d)
+            return self.anim([(0, "transform:scaleX(1)"), (90, "transform:scaleX(0)"), (100, "transform:scaleX(0)")], L, "linear", origin="left", delay=delay)
         if name == "rise":
             return self.settle(max(L, 6), delay)
         if name == "extend":  # the same calm entrance for horizontal bars
@@ -199,22 +287,22 @@ class Ctx:
                 fr += [(p0 + (p1 - p0) * k / 6, rot(round(a0 + (a1 - a0) * (k / 6) ** 2 * (3 - k / 3), 2))) for k in range(6 if a0 != a1 else 1)]
             return self.raw(fr + [(100, rot(poses[-1][1]))], L, rot(rest))
         if name == "spin":
-            return self.anim([(0, "transform:rotate(0deg)"), (100, "transform:rotate(360deg)")], L, extra=d)
+            return self.anim([(0, "transform:rotate(0deg)"), (100, "transform:rotate(360deg)")], max(L, SPIN), delay=delay, fixed=True)
         if name == "press":
-            return self.anim([(0, "transform:scale(1)"), (10, "transform:scale(.92)"), (25, "transform:scale(1)"), (100, "transform:scale(1)")], L, extra=d)
+            return self.anim([(0, "transform:scale(1)"), (10, "transform:scale(.95)"), (25, "transform:scale(1)"), (100, "transform:scale(1)")], L, delay=delay)
         if name == "ripple":
-            return self.anim([(0, "transform:scale(.3);opacity:.9"), (40, "transform:scale(1.6);opacity:0"), (100, "transform:scale(1.6);opacity:0")], L, "ease-out", extra=d)
+            return self.anim([(0, "transform:scale(.3);opacity:.9"), (40, "transform:scale(1.6);opacity:0"), (100, "transform:scale(1.6);opacity:0")], L, "ease-out", delay=delay)
         if name == "shimmer":
-            return self.anim([(0, "opacity:1"), (50, "opacity:.45"), (100, "opacity:1")], L, "ease-in-out", extra=d)
+            return self.anim([(0, "opacity:1"), (50, "opacity:.65"), (100, "opacity:1")], L, "ease-in-out", delay=delay)
         if name == "flash":
-            return self.anim([(0, "opacity:0"), (5, "opacity:1"), (15, "opacity:0"), (100, "opacity:0")], L, extra=d)
+            return self.anim([(0, "opacity:0"), (5, "opacity:1"), (15, "opacity:0"), (100, "opacity:0")], L, delay=delay)
         if name == "swing":
-            return self.anim([(0, "transform:rotate(-12deg)"), (50, "transform:rotate(12deg)"), (100, "transform:rotate(-12deg)")], L, "ease-in-out", extra=d)
+            return self.anim([(0, "transform:rotate(-12deg)"), (50, "transform:rotate(12deg)"), (100, "transform:rotate(-12deg)")], L, "ease-in-out", delay=delay)
         if name == "pull":
             dy, dx = o.get("dy", 30), o.get("dx", 0)
-            return self.anim([(0, "transform:translate(0,0)"), (35, f"transform:translate({dx}px,{dy}px)"), (55, f"transform:translate({-dx * .12:.1f}px,{-dy * .12:.1f}px)"), (68, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, "ease-out", extra=d)
+            return self.anim([(0, "transform:translate(0,0)"), (35, f"transform:translate({dx}px,{dy}px)"), (55, f"transform:translate({-dx * .12:.1f}px,{-dy * .12:.1f}px)"), (68, "transform:translate(0,0)"), (100, "transform:translate(0,0)")], L, "ease-out", delay=delay)
         if name == "fill":
-            return self.anim([(0, "transform:scaleX(0)"), (60, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", extra=d)
+            return self.anim([(0, "transform:scaleX(0)"), (60, "transform:scaleX(1)"), (100, "transform:scaleX(1)")], L, "linear", origin="left", delay=delay)
         raise ValueError(f"unknown preset {name}")
 
 
@@ -318,7 +406,7 @@ def timeline(r, cx):
         s.append(text(x0, H - 4, r["axis"], 9, MUTED, 500))
     if r.get("playhead", True):
         c = cx.anim([(0, "transform:translateX(0)"), (100, f"transform:translateX({x1 - x0}px)")], L)
-        s.append(f'<line class="{c}" x1="{x0}" y1="10" x2="{x0}" y2="{H - 8}" stroke="{INK}" stroke-width="1.5" opacity=".35"/>')
+        s.append(f'<line class="{c}" x1="{x0}" y1="10" x2="{x0}" y2="{H - 8}" stroke="{INK}" stroke-width="1.5" stroke-opacity=".35"/>')
     return H, "".join(s)
 
 
@@ -351,6 +439,11 @@ def edge_order(edges):
     return {id(e): [level(e)] for e in live}
 
 
+def through(p, q, v):
+    """Seconds a dot spends inside a box between coming in at `p` and leaving at `q`: as long as if the line ran straight on."""
+    return max(math.dist(p, q), 36) / v  # 36: when it leaves where it came in, it still takes a moment to turn around
+
+
 def cylinder(x, y, w, h, fl, stroke, cls=""):
     return f'<g{cls}><path d="M{x} {y + 6} L{x} {y + h - 6} A{w / 2} 6 0 0 0 {x + w} {y + h - 6} L{x + w} {y + 6}" fill="{fl}" stroke="{stroke}" stroke-width="2"/><ellipse cx="{x + w / 2}" cy="{y + 6}" rx="{w / 2}" ry="6" fill="{fl}" stroke="{stroke}" stroke-width="2"/></g>'
 
@@ -364,45 +457,95 @@ def tower(x, w, h):
     return x + (w - tw) / 2, tw
 
 
+def dot_trips(r, steps, ends, L, v):
+    """When each dot travels: {id(edge): [(start, end, backwards, period, and in steady traffic the delay)]}, and the length of the loop."""
+    edges = [e for e in r.get("edges", []) if id(e) in steps or (not steps and e.get("dots"))]
+    lasts = lambda e: math.dist(*ends[id(e)]) * (.5 if e.get("blocked") else 1) / v
+    out = {}
+    if steps:
+        landed, clock = {}, .3  # landed: the last moment and place where a dot went into each node
+        for k in sorted({abs(k) for ks in steps.values() for k in ks}):
+            now = [(e, j < 0) for e in edges for j in steps[id(e)] if abs(j) == k]
+            just, done = {}, []
+            for e, back in now:
+                (n, m), (p, q) = ((e["to"], e["from"]), ends[id(e)][::-1]) if back else ((e["from"], e["to"]), ends[id(e)])
+                t0 = max([t + through(at, p, v) for t, at in landed.get(n, [])], default=clock)
+                out.setdefault(id(e), []).append((t0, t0 + lasts(e), back, 0))
+                just.setdefault(m, []).append((t0 + lasts(e), q))
+                done.append(t0 + lasts(e))
+            landed, clock = just, max(done) + .6
+        L = max(SHORTEST_LOOP, clock + 1)
+        return {e: [(a, b, back, L) for a, b, back, _ in ts] for e, ts in out.items()}, L
+    if not edges:
+        return {}, L
+    # steady traffic: every edge keeps its own rhythm, and a dot leaves a box when one that went in would come out
+    dur = {id(e): e.get("dur", L) for e in edges}
+    slow = max(1, *((lasts(e) + .8) / dur[id(e)] for e in edges), *((3.5 if e["dots"] == 1 else .6 * e["dots"]) / dur[id(e)] for e in edges))
+    into, order = {}, edge_order(edges)
+    for e in sorted(edges, key=lambda e: order[id(e)]):
+        p, q = ends[id(e)]
+        came = into.get(e["from"], [])
+        start, every = max(((t + through(at, p, v), gap) for t, at, gap, _ in came), default=(0, 0))
+        period = dur[id(e)] * slow
+        gap = period / e["dots"]
+        if came and gap > 1.4 * every:  # less traffic than comes in: take turns with the other ways out
+            start += every * came[0][3][0]
+            came[0][3][0] += 1
+        out[id(e)] = [(.3, .3 + lasts(e), False, period, (start + k * gap) % period) for k in range(e["dots"])]
+        into.setdefault(e["to"], []).append((start + lasts(e), q, gap, [0]))
+    return out, L
+
+
+OPAQUE = ("box", "pill", "db")  # a dot slides under these; at the others it fades at the end of the line
+
+
 def flow(r, cx):
-    """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards."""
+    """`order: true` moves one dot at a time through the steps; `step: 2` or `step: [1, 4]` on an edge sets them by hand, and a negative step travels the arrow backwards.
+    Every dot has the same speed, also inside a box, where it can't be seen."""
     nodes = {n["id"]: n for n in r["nodes"]}
     H = r.get("h", 170)
     L = r.get("L", 2.0)
+    v = DOT_SPEED / cx.scale
     s = []
     steps = {id(e): e["step"] if isinstance(e["step"], list) else [e["step"]] for e in r.get("edges", []) if e.get("step")}
     steps = steps or (edge_order(r["edges"]) if r.get("order") else {})
-    if steps:  # each step gets its own slot, then a short rest before the loop restarts
-        pace = r.get("pace", 0.9)
-        L = pace * max(abs(k) for v in steps.values() for k in v) + 1.2
     for n in r["nodes"]:
         n.setdefault("w", 80)
         n.setdefault("h", 40)
     def center(n):
         return n["x"] + n["w"] / 2, n["y"] + n["h"] / 2
-    def edge_pt(n, tx_, ty_):
-        cx_, cy_ = center(n)
-        dx, dy = tx_ - cx_, ty_ - cy_
+    def edge_pt(n, tx_, ty_, at):
+        """Where a line from `at`, inside a box or level with it, to (tx_, ty_) leaves the box."""
+        (cx_, cy_), (px, py) = center(n), at
+        dx, dy = tx_ - px, ty_ - py
         if dx == 0 and dy == 0:
-            return cx_, cy_
+            return px, py
         w = tower(n["x"], n["w"], n["h"])[1] if n.get("shape") == "server" else n["w"]
-        sx = (w / 2) / abs(dx) if dx else 1e9
-        sy = (n["h"] / 2) / abs(dy) if dy else 1e9
-        k = min(sx, sy)
-        return cx_ + dx * k, cy_ + dy * k
+        sx = (w / 2 + (cx_ - px) * math.copysign(1, dx)) / abs(dx) if dx else 1e9
+        sy = (n["h"] / 2 + (cy_ - py) * math.copysign(1, dy)) / abs(dy) if dy else 1e9
+        k = max(0, min(sx, sy))
+        return px + dx * k, py + dy * k
+    ends = {}  # where each edge leaves its first box and reaches its second
     for e in r.get("edges", []):
         a, b = nodes[e["from"]], nodes[e["to"]]
         (ax, ay), (bx, by) = center(a), center(b)
         off = e.get("offset", 0)
-        first = len(s)
         if off:
             nx, ny = -(by - ay), (bx - ax)
             ln = math.hypot(nx, ny) or 1
             ax, ay, bx, by = ax + nx / ln * off, ay + ny / ln * off, bx + nx / ln * off, by + ny / ln * off
-        x1, y1 = edge_pt(a, bx, by) if not off else (ax, ay)
-        x2, y2 = edge_pt(b, ax, ay) if not off else (bx, by)
-        if off:  # clip offset lines to boxes roughly
-            x1, y1 = edge_pt(a, bx, by)[0] if False else x1, y1
+        x1, y1 = edge_pt(a, bx, by, (ax, ay))
+        x2, y2 = edge_pt(b, ax, ay, (bx, by))
+        ends[id(e)] = (x1, y1), (x2, y2)
+    trips, L = dot_trips(r, steps, ends, L, v)
+    arrive = {}  # when the last dot reaches each node, for a node that answers
+    for e in r.get("edges", []):
+        for t0, t1, back, *_ in trips.get(id(e), []):
+            n = e["from"] if back else e["to"]
+            arrive[n] = max(t1, arrive.get(n, 0))
+    for e in r.get("edges", []):
+        (x1, y1), (x2, y2) = ends[id(e)]
+        first = len(s)
         col = tone(e.get("tone", "ink"))
         dash = ' stroke-dasharray="5 4"' if e.get("dashed") else ""
         ang = math.atan2(y2 - y1, x2 - x1)
@@ -427,25 +570,38 @@ def flow(r, cx):
             a = e["anim"]
             c = cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})
             s[first:] = [f'<g class="{c}">' + "".join(s[first:]) + "</g>"]
-        nd = e.get("dots", 0)
         dcol = tone(e.get("dot_tone") or (e.get("tone") if e.get("tone") in ("red", "green", "amber") else "accent"))  # a red, green or amber line has a dot of its own colour
-        if id(e) in steps:
-            stop = 0.5 if e.get("blocked") else 1.0
-            home, there = "transform:translate(0,0)", f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px)"
-            fr = [(0, home + ";opacity:0")]
-            for k in sorted(steps[id(e)], key=abs):
-                a, b = 100 * (abs(k) - 1) * pace / L, 100 * abs(k) * pace / L
-                go, end = (home, there) if k > 0 else (there, home)
-                fr += [(a + .05, go + ";opacity:0"), (a + 1, go + ";opacity:1"), (b - 2, end + ";opacity:1"), (b, end + ";opacity:0")]
-            c = cx.anim(fr + [(100, home + ";opacity:0")], L)
-            s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
-        elif nd:
-            dur = e.get("dur", L)
-            stop = 0.5 if e.get("blocked") else 1.0
-            for k in range(nd):
-                c = cx.anim([(0, f"transform:translate(0,0);opacity:1"), (80, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:1"), (100, f"transform:translate({(x2g - x1g) * stop:.1f}px,{(y2g - y1g) * stop:.1f}px);opacity:0")],
-                            dur, "linear", extra=f";animation-delay:{k * dur / nd:.2f}s")
-                s.append(f'<circle class="{c}" cx="{x1g:.1f}" cy="{y1g:.1f}" r="4.5" fill="{dcol}"/>')
+        mine = trips.get(id(e), [])
+        if mine:
+            stop = .5 if e.get("blocked") else 1
+            ends_at = [p if nodes[n].get("shape", "box") in OPAQUE else None for n, p in ((e["from"], (x1, y1)), (e["to"], (x2, y2)))]
+            size = 4.5 if not e.get("packed") else 4.5 * math.ceil(e["packed"] / 2) + 4
+
+            def spot(u, spare):  # `u`: 0 is the first box, 1 the second. `spare`: how far under the edge of a box
+                hidden = ends_at[u > 0] is not None and not (u and e.get("blocked"))
+                k = (-spare if not u else spare) if hidden else (4 if not u else -4)
+                return x1 + (x2 - x1) * u * stop + k * math.cos(ang), y1 + (y2 - y1) * u * stop + k * math.sin(ang)
+            path = [spot(0, size + 2), spot(1, size + 2)]
+            for lane in ([mine] if steps else [[t] for t in mine]):
+                fr, period = [], lane[0][3]
+                for t0, t1, back, *_ in lane:
+                    p, q = path[::-1] if back else path
+                    put = lambda pt, o: f"transform:translate({pt[0] - path[0][0]:.1f}px,{pt[1] - path[0][1]:.1f}px);opacity:{o}"
+                    extra = (math.dist(*path) / v - (t1 - t0)) / 2 if stop == 1 else 0  # the part under the boxes
+                    g0, g1, blink = 100 * (t0 - extra) / period, 100 * (t1 + extra) / period, 100 * .25 / period
+                    last = 0 if e.get("blocked") else blink  # it stops at the block and fades there
+                    along = lambda share: put([a + (b - a) * share for a, b in zip(p, q)], 1)
+                    fr += [(g0 - .01, put(p, 0)), (g0 + blink, along(blink / (g1 - g0))), (g1 - last, along(1 - last / (g1 - g0))), (g1 + (3 * blink if e.get("blocked") else .01), put(q, 0))]
+                fr = [(0, fr[0][1])] + fr + [(100, fr[0][1])]
+                c = cx.anim(fr, period, small=True, delay=0 if steps else lane[0][4] - period, fixed=not steps)
+                (x, y), n = path[0], e.get("packed", 1)
+                if n > 1:  # one load with several rows in it
+                    wide = 9 * math.ceil(n / 2) + 7
+                    s.append(f'<g class="{c}" data-mark=""><rect x="{x - wide / 2:.1f}" y="{y - 12.5:.1f}" width="{wide}" height="25" rx="7" fill="#fff" stroke="{dcol}" stroke-width="1.8"/>'
+                             + "".join(f'<circle cx="{x + 9 * (k // 2 - (math.ceil(n / 2) - 1) / 2):.1f}" cy="{y + 9 * (k % 2) - 4.5:.1f}" r="3.2" fill="{dcol}"/>' for k in range(n)) + "</g>")
+                else:
+                    s.append(f'<circle class="{c}" cx="{x:.1f}" cy="{y:.1f}" r="{size}" fill="{dcol}"/>')
+    cx.steps = last_step(r["nodes"])
     for n in r["nodes"]:
         first = len(s)
         st = n.get("tone", "white")
@@ -454,9 +610,10 @@ def flow(r, cx):
         cls = ""
         if n.get("anim"):
             a = n["anim"]
-            if steps and a["preset"] == "pop":
-                arrive = [max(map(abs, steps[id(e)])) for e in r["edges"] if e["to"] == n["id"] and id(e) in steps]
-                a = {**a, "L": L, "at": max(arrive) * pace / L} if arrive else a
+            if steps:  # in step with the dots: `step: 2` is when the dot of step 2 lands, and a node with an arrow answers its own dot
+                when = [t1 for e in r["edges"] for (_, t1, *_), k in zip(trips.get(id(e), []), sorted(steps.get(id(e), []), key=abs)) if abs(k) == a.get("step")]
+                when = when or [arrive[n["id"]]] if n["id"] in arrive else when
+                a = {k: x for k, x in a.items() if k not in ("delay", "step")} | {"L": L} | ({"at": max(when) / L} if when else {})
             cls = f' class="{cx.preset(a["preset"], a.get("L", L), a.get("delay", 0), **{k: v for k, v in a.items() if k not in ("preset", "L", "delay")})}"'
         # a box that moves, pops or fades takes its text along; the pulsing presets only dim the box, so text stays readable
         whole = cls and n["anim"]["preset"] not in ("pulse", "blink", "shimmer")
@@ -500,10 +657,13 @@ def flow(r, cx):
             s.append(text(x + w / 2, y + h + 13 + (len(lines) * (fs + 2) if below else 0), n["sub"], 9, MUTED, 500, "middle"))
         if whole:
             s.append("</g>")
+        if n.get("step"):  # as in a scene: faint first, then it stays
+            s[first:] = [f'<g class="{step_class("step", n["step"], cx, steps_loop(L, cx.steps))}">' + "".join(s[first:]) + "</g>"]
         if n.get("keep"):
             s[first:] = [keep_colors("".join(s[first:]))]
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
+    cx.dots = scene_dots(r.get("els", []), cx)
     s += [prim(el, cx, L) for el in r.get("els", [])]  # scene elements on top, such as a lock on a server
     return H, "".join(s)
 
@@ -541,10 +701,18 @@ def trail(frames, timing, times):
     return out
 
 
+MOTION_SPEED, MOTION_PEAK = 70, 220  # canvas units per second: from one end of a track to the other, and in the quickest part of an easing curve
+
+
 def motion(r, cx):
     """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop.
     `onion: 10`: faint copies of the shape at 10 equal steps in time, so the movement can be read while it rests; `onion: turns`: only where it turns or stops."""
     move, pause = r.get("L", 2.4), r.get("rest", 0)
+    if not r.get("real_speed"):  # as a whole, so the easing keeps its shape
+        far = [max(f[1] for f in row["frames"]) - min(f[1] for f in row["frames"]) for row in r["rows"]]
+        busy = [sum(q[0] - p[0] for p, q in zip(row["frames"], row["frames"][1:]) if p[1] != q[1]) / 100 for row in r["rows"]]
+        peak = [abs(q[1] - p[1]) / (q[0] - p[0]) for row in r["rows"] if row.get("timing") != "step-end" for p, q in zip(row["frames"], row["frames"][1:]) if q[0] > p[0]]
+        move = max([move] + [100 * v * (W - 24 - r.get("x0", 96)) * cx.scale / MOTION_PEAK for v in peak] + [d * (W - 24 - r.get("x0", 96)) * cx.scale / MOTION_SPEED for d, b in zip(far, busy) if b])
     L, lead = move + pause, min(.5, pause)  # a short wait at the start, the rest at the end
     rows = r["rows"]
     rowh = r.get("rowh", 50)
@@ -573,7 +741,7 @@ def motion(r, cx):
             frs.append((pct, f"transform:translate({x * span:.1f}px,{yy}px) scale({sx},{sy}) rotate({rot}deg)"))
         if pause:
             frs = [(0, frs[0][1])] + [(100 * (lead + pct / 100 * move) / L, d) for pct, d in frs] + [(100, frs[-1][1])]
-        c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"))
+        c = cx.anim(frs, L, row.get("timing", "linear"), origin=row.get("origin", "center"), fixed=True)
         col = tone(row.get("tone", "accent"))
         shp = row.get("shape", "ball")
         if r.get("onion"):
@@ -600,6 +768,9 @@ def scene(r, cx):
     H = r.get("h", 180)
     L = r.get("L", 2.4)
     cx.steps = r.get("steps") or last_step(r["els"])
+    if cx.steps:
+        L = steps_loop(L, cx.steps)
+    cx.dots = scene_dots(r["els"], cx)
     s = []
     for el in r["els"]:
         s.append(prim(el, cx, L))
@@ -614,26 +785,79 @@ def keep_colors(svg):
 FAINT = .4  # what is still to come, or already thrown away: pale, but readable
 
 
+def steps_loop(L, n):
+    """Long enough for every step to be read: 1.6 seconds each, and half of that when there are many."""
+    return max(L, 1.6 * min(n, 6) + .8 * max(0, n - 6) + 4)
+
+
 def last_step(els):
     return max((max(e.get("step", 0), e.get("drop", 0), last_step(e.get("els", []))) for e in els), default=0)
 
 
 def in_steps(el, cx, L):
     """`step: 2` starts an element faint and fills it in at step 2. `drop: 2` fades a full one at step 2, for what is ruled out."""
-    slot = min(62 / cx.steps, 20)  # the finished picture then stays for at least a third of the loop
     kind = "step" if el.get("step") else "drop"
-    before, after = (FAINT, 1) if kind == "step" else (1, FAINT)
-    t = 6 + (el[kind] - 1) * slot
-    c = cx.anim([(0, f"opacity:{before}"), (t, f"opacity:{before}"), (t + 3, f"opacity:{after}"), (96, f"opacity:{after}"), (100, f"opacity:{before}")], L)
     rest = f' opacity="{FAINT}"' if kind == "drop" else ""  # with reduced motion the finished picture shows
-    return f'<g class="{c}"{rest}>{prim({k: v for k, v in el.items() if k != kind}, cx, L)}</g>'
+    return f'<g class="{step_class(kind, el[kind], cx, L)}"{rest}>{prim({k: v for k, v in el.items() if k != kind}, cx, L)}</g>'
+
+
+def step_class(kind, n, cx, L):
+    slot = min(62 / cx.steps, 20)  # the finished picture then stays for at least a third of the loop
+    before, after = (FAINT, 1) if kind == "step" else (1, FAINT)
+    t = 6 + (n - 1) * slot
+    return cx.anim([(0, f"opacity:{before}"), (t, f"opacity:{before}"), (t + min(10, slot * .8), f"opacity:{after}"), (91, f"opacity:{after}"), (100, f"opacity:{before}")], L)
+
+
+def strokes(el):
+    """The path of each stroke of an arrow, a line or a path."""
+    return [d.strip() for d in re.findall(r"M[^M]*", el.get("d") or f'M{el["x"]} {el["y"]} L{el["x2"]} {el["y2"]}')]
+
+
+def flat(els):
+    for e in els:
+        yield e
+        yield from flat(e.get("els", []))
+
+
+def scene_dots(els, cx):
+    """When the dot on each stroke of a scene travels: {path: (start, end)}, and the loop they share. As in a `flow`, a dot that goes into a box comes out
+    of it when it would have crossed it."""
+    v = DOT_SPEED / cx.scale
+    els = list(flat(els))
+    lines = [d for e in els if e.get("dot") for d in strokes(e)]
+    path = {d: sample_path(d) for d in lines}
+    lasts = {d: sum(map(math.dist, q, q[1:])) / v for d, q in path.items()}
+    boxes = []
+    for e in els:
+        if e["p"] == "person":
+            k = e.get("s", 1)
+            boxes.append((e["x"] - 12 * k, e["y"] - 9 * k, e["x"] + 12 * k, e["y"] + 40 * k))
+        elif e["p"] in ("dot", "ring"):
+            r = e.get("r", 6)
+            boxes.append((e["x"] - r, e["y"] - r, e["x"] + r, e["y"] + r))
+        elif "w" in e and "x" in e and e["p"] not in ("bars", "gradient") and e.get("w") < 200:
+            boxes.append((e["x"], e["y"], e["x"] + e["w"], e["y"] + e.get("h", 20)))
+    near = lambda b, q: b[0] - 24 <= q[0] <= b[2] + 24 and b[1] - 24 <= q[1] <= b[3] + 24
+    joined = lambda c, d: math.dist(path[c][-1], path[d][0]) < 12 or any(near(b, path[c][-1]) and near(b, path[d][0]) for b in boxes)
+    start = {}
+
+    def begin(d, seen):
+        if d not in start:
+            came = [c for c in path if c != d and c not in seen and joined(c, d)]
+            start[d] = max((begin(c, seen + [d]) + lasts[c] + through(path[c][-1], path[d][0], v) for c in came), default=.3)
+        return start[d]
+
+    out = {d: (begin(d, [d]), start[d] + lasts[d]) for d in path}
+    return out, max([SHORTEST_LOOP - 1] + [t + 1.2 for _, t in out.values()])
 
 
 def runner(el, cx, L, col):
     """`dot: true` on an arrow, a line or a path: a small dot travels along each stroke, to show the direction."""
     out = ""
-    for d in re.findall(r"M[^M]*", el.get("d") or f'M{el["x"]} {el["y"]} L{el["x2"]} {el["y2"]}'):
-        c = cx.preset("follow", el.get("dot_L", L), d=d.strip(), fade=True, at=[5, 85], steps=24 if el.get("d") else 1)
+    trips, period = cx.dots
+    for d in strokes(el):
+        t0, t1 = trips[d]
+        c = cx.preset("follow", period, d=d, fade=True, at=[100 * t0 / period, 100 * t1 / period], steps=24 if el.get("d") else 1, fixed=True)
         out += f'<circle data-mark="" class="{c}" cx="0" cy="0" r="{el.get("dot_r", 4)}" fill="{col}"/>'
     return out
 
@@ -745,9 +969,7 @@ def prim(el, cx, L):
                 fr = [(0, "opacity:0"), (on, "opacity:1"), (80, "opacity:0")]
             else:
                 fr = [(0, "opacity:0"), (on, "opacity:1"), (off_, "opacity:0"), (back, "opacity:1"), (back + 20 / n, "opacity:0")]
-            cx.n += 1
-            c = f"{cx.p}{cx.n}"
-            cx.css.append(f".{c}{{opacity:{int(k == n)};animation:{c} {L}s step-end infinite}}@keyframes {c}{{" + "".join(f"{q:.2f}%{{{d}}}" for q, d in fr) + "}")
+            c = cx.loop(fr, max(L, 9), "step-end", f"opacity:{int(k == n)}", fixed=True)
             out += f'<path class="{c}" d="{pts(t * t * (3 - 2 * t))}" fill="{col}" stroke="{col}" stroke-width="1" stroke-linejoin="round"/>'
         cls = ""
     elif p == "gradient":  # a smooth blend; `stops` are [percent, color] or [percent, color, opacity], `dir: y` runs downwards. Same in both modes.
@@ -848,7 +1070,7 @@ def prim(el, cx, L):
         lab = ""
         cls = ""
     elif p == "spinner":
-        c = cx.preset("spin", 1.0)
+        c = cx.preset("spin", SPIN)
         out = f'<g class="{c}"><circle cx="{x}" cy="{y}" r="{el.get("r", 10)}" fill="none" stroke="{LINE}" stroke-width="3"/><path d="M{x} {y - el.get("r", 10)} A{el.get("r", 10)} {el.get("r", 10)} 0 0 1 {x + el.get("r", 10)} {y}" fill="none" stroke="{ACCENT}" stroke-width="3" stroke-linecap="round"/></g>'
     elif p == "toggle":
         on = el.get("on", True)
@@ -945,6 +1167,9 @@ def code(r, cx):
 
 
 # ---------------------------------------------------------------- frames (animation frame strip)
+FRAME = .9  # seconds on each frame of the strip
+
+
 def frames(r, cx):
     angles = r.get("angles", [-70, -45, -20, 5, 30, 55, 75, 85])
     n = len(angles)
@@ -970,10 +1195,7 @@ def frames(r, cx):
     if flash:
         i = min(flash)
         s.append(text(x0 + i * (bw + gap) + bw / 2, y0 - 8, r.get("flash_label", "flash"), 9.5, INK, 700, "middle"))
-    steps = "".join(f"{100 * i / n:.2f}%{{transform:translateX({i * (bw + gap)}px)}}" for i in range(n))
-    cx.n += 1
-    c = f"{cx.p}{cx.n}"
-    cx.css.append(f".{c}{{animation:{c} {L}s step-end infinite}}@keyframes {c}{{{steps}}}")
+    c = cx.loop([(100 * i / n, f"transform:translateX({i * (bw + gap)}px)") for i in range(n)], max(L, n * FRAME), "step-end", fixed=True)
     s.append(f'<rect class="{c}" x="{x0 - 3}" y="{y0 - 3}" width="{bw + 6}" height="{h + 6}" rx="7" fill="none" stroke="{INK}" stroke-width="2"/>')
     return y0 + h + 24, "".join(s)
 
@@ -985,12 +1207,12 @@ def render_inner(r, cx):
     if "panels" in r and r.get("kind") == "split":
         # two sub-recipes side by side, each scaled to half width
         parts, H = [], 0
+        sc = cx.scale = (W - 12) / 2 / W
         subs = []
         for k, sub in enumerate(r["panels"]):
             h, body = KINDS[sub["kind"]](sub, cx)
             subs.append((h, body, sub.get("title")))
             H = max(H, h)
-        sc = (W - 12) / 2 / W
         for k, (h, body, title) in enumerate(subs):
             ox = k * (W / 2 + 6)
             parts.append(f'<g transform="translate({ox:.1f} 18) scale({sc:.3f})">{body}</g>')
@@ -1007,8 +1229,10 @@ def render(key, recipe, label="", term=None):
     global _hide
     _hide = hide_pattern(term, recipe.get("hide", ())) if term and not recipe.get("show_term") else None
     cx = Ctx(key)
+    cx.real = recipe.get("real_speed", False)
     try:
         H, body = render_inner(recipe, cx)
+        cx.calm()
     finally:
         _hide = None
     css = "".join(cx.css) + (".ans-gap{display:none}" if "ans-gap" in body else "") + RM

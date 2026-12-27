@@ -162,15 +162,15 @@ words:
       - {p: text, x: 20, y: 44, label: "Who are you?", tone: ink, size: 11}
       - {p: person, x: 46, y: 70}
       - {p: chip, x: 70, y: 84, w: 80, h: 24, fill: white, stroke: line, label: password, size: 10}
-      - {p: check, x: 100, y: 135, anim: {preset: pop}}
+      - {p: check, x: 100, y: 135}
       - {p: text, x: 20, y: 164, label: "It's Ana", tone: green, size: 11}
       - {p: line, x: 170, y: 16, x2: 170, y2: 170, tone: line, sw: 1.5}
       - {p: text, x: 186, y: 26, label: authorization, tone: accent, size: 13, weight: 800}
       - {p: text, x: 186, y: 44, label: "May you do this?", tone: ink, size: 11}
       - {p: chip, x: 186, y: 62, w: 110, h: 26, fill: green, stroke: green, label: view project, size: 10}
-      - {p: check, x: 314, y: 75, r: 9, anim: {preset: pop, delay: 0.4}}
+      - {p: check, x: 314, y: 75, r: 9}
       - {p: chip, x: 186, y: 100, w: 110, h: 26, fill: red, stroke: red, label: delete project, size: 10}
-      - {p: cross, x: 314, y: 113, r: 9, anim: {preset: pop, delay: 0.8}}
+      - {p: cross, x: 314, y: 113, r: 9}
       - {p: text, x: 186, y: 164, label: viewer only, tone: red, size: 11}
 
 - id: secure-by-default
@@ -193,7 +193,7 @@ words:
       - {p: toggle, x: 230, y: 76, "on": false}
       - {p: text, x: 66, y: 126, label: Admin API on internet, tone: ink, size: 11}
       - {p: toggle, x: 230, y: 112, "on": false}
-      - {p: lock, x: 170, y: 144, tone: accent, anim: {preset: pop}}
+      - {p: lock, x: 170, y: 144, tone: accent}
       - {p: text, x: 184, y: 157, label: safe out of the box, tone: accent, size: 10}
 
 - id: input-validation
@@ -301,20 +301,24 @@ words:
   catch: "These tokens don't help when someone can already run a script on your own site."
   aka: ["XSRF", "session riding"]
   related: [cross-site-scripting, same-origin-policy, cors]
+  alt: "You are logged in to your bank. An evil page has a hidden form that makes your browser send the bank a transfer, with your cookie attached."
   art:
     kind: flow
     order: true
     h: 206
-    L: 3
     nodes:
       - {id: evil, shape: browser, label_at: top, label: evil page, x: 18, y: 26, w: 64, h: 44, tone: red}
       - {id: br, shape: browser, label: "your browser\n(logged in)", x: 137, y: 120, w: 66, h: 46}
-      - {id: bank, label: bank, x: 244, y: 26, w: 90, h: 44}
+      - {id: bank, label: "", x: 256, y: 26, w: 66, h: 56}
     edges:
       - {from: evil, to: br, dots: 1, dot_tone: red, label: hidden form, lx: -46, ly: 6}
-      - {from: br, to: bank, dots: 1, dot_tone: red, tone: red, label: + your cookie, label_tone: red, lx: 50, ly: 6}
+      - {from: br, to: bank, dots: 1, dot_tone: red, tone: red, label: + your cookie, label_tone: red, lx: 50, ly: 10}
+    els:
+      - {p: path, d: M266 45 L289 33 L312 45 Z, tone: ink, fill: none, sw: 1.6}
+      - {p: path, d: M272 49 L272 63 M283 49 L283 63 M295 49 L295 63 M306 49 L306 63 M267 67 L311 67, tone: ink, fill: none, sw: 1.8}
+      - {p: text, x: 289, y: 18, label: your bank, tone: ink, size: 11, anchor: middle}
     notes:
-      - {x: 170, y: 40, text: transfer $500, tone: red, size: 11, anchor: middle, weight: 700}
+      - {x: 170, y: 48, text: transfer $500, tone: red, size: 11, anchor: middle, weight: 700}
 
 - id: ssrf
   term: server-side request forgery (SSRF)
@@ -401,11 +405,11 @@ words:
     els:
       - {p: chip, x: 20, y: 12, w: 300, h: 28, fill: accent, stroke: accent, label: "CSP: script-src 'self' cdn.example", size: 11}
       - {p: box, x: 20, y: 54, w: 210, h: 30, fill: white, stroke: line, label: /app.js, size: 11}
-      - {p: check, x: 254, y: 69, anim: {preset: pop}}
+      - {p: check, x: 254, y: 69}
       - {p: box, x: 20, y: 94, w: 210, h: 30, fill: white, stroke: line, label: cdn.example/lib.js, size: 11}
-      - {p: check, x: 254, y: 109, anim: {preset: pop, delay: 0.3}}
+      - {p: check, x: 254, y: 109}
       - {p: box, x: 20, y: 134, w: 210, h: 30, fill: red, stroke: red, label: evil.example/steal.js, size: 11}
-      - {p: cross, x: 254, y: 149, anim: {preset: pop, delay: 0.6}}
+      - {p: cross, x: 254, y: 149}
       - {p: text, x: 272, y: 153, label: blocked, tone: red, size: 10}
 
 - id: password-hashing
@@ -513,7 +517,7 @@ words:
         L: 2.4
         els:
           - {p: server, x: 120, y: 44, w: 100, h: 88, tone: ink}
-          - {p: lock, x: 170, y: 18, tone: accent, anim: {preset: pop}}
+          - {p: lock, x: 170, y: 18, tone: accent}
           - {p: text, x: 170, y: 158, label: on disk and backups, tone: accent, size: 22, anchor: middle}
 
 - id: tls
@@ -601,11 +605,11 @@ words:
       - {p: window, x: 50, y: 8, w: 240, h: 166, label: Sign in}
       - {p: text, x: 170, y: 44, label: Print Shop wants to, tone: ink, size: 12, anchor: middle, weight: 800}
       - {p: chip, x: 70, y: 56, w: 160, h: 26, fill: accent, stroke: accent, label: "read:photos", size: 11}
-      - {p: check, x: 254, y: 69, anim: {preset: pop}}
+      - {p: check, x: 254, y: 69}
       - {p: chip, x: 70, y: 90, w: 160, h: 26, fill: muted, stroke: line, label: "delete:photos", size: 11, text_tone: muted}
-      - {p: cross, x: 254, y: 103, anim: {preset: pop, delay: 0.3}}
+      - {p: cross, x: 254, y: 103}
       - {p: chip, x: 70, y: 124, w: 160, h: 26, fill: muted, stroke: line, label: "read:email", size: 11, text_tone: muted}
-      - {p: cross, x: 254, y: 137, anim: {preset: pop, delay: 0.6}}
+      - {p: cross, x: 254, y: 137}
       - {p: text, x: 170, y: 168, label: "not requested, so not granted", size: 9.5, anchor: middle}
 
 - id: multi-factor-authentication

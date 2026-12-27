@@ -69,6 +69,7 @@ words:
   art:
     kind: motion
     L: 2.4
+    rest: 3
     rowh: 34
     rows:
       - {label: row 1, shape: bar, timing: ease-out, frames: [[0, 0], [20, 0.6], [100, 0.6]]}
@@ -84,13 +85,22 @@ words:
   prompt: '"Choreograph the expand: card grows, then content fades, then actions appear."'
   catch: "Everything that waits its turn makes the whole thing longer."
   related: [stagger, shared-element-transition, staging]
+  alt: "A card grows first, then its content fades in, then its close button appears. A list beside it lights up the same three steps."
   art:
-    kind: timeline
-    L: 3
-    tracks:
-      - {label: card grows, windows: [{from: 0.1, to: 1.0, label: "1"}]}
-      - {label: content in, windows: [{from: 0.8, to: 1.6, label: "2"}]}
-      - {label: close button, windows: [{from: 1.4, to: 2.0, label: "3"}]}
+    kind: scene
+    h: 186
+    L: 11
+    els:
+      - {p: box, x: 16, y: 16, w: 158, h: 146, fill: none, stroke: line, dashed: true}
+      - {p: box, x: 16, y: 16, w: 158, h: 146, fill: white, anim: {preset: keys, origin: top left, frames: [[0, 0, 0, 1, 0.45, 0.45], [6, 0, 0, 1, 0.45, 0.45], [20, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.45, 0.45]]}}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [27, 0, 0, 0], [40, 0, 0, 1], [82, 0, 0, 1], [90, 0, 0, 0], [100, 0, 0, 0]]}, els: [{p: box, x: 30, y: 46, w: 130, h: 48, fill: accent, stroke: none}, {p: bars, x: 30, y: 106, w: 130, h: 42, n: 3}]}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 0], [47, 0, 0, 0], [58, 0, 0, 1], [82, 0, 0, 1], [90, 0, 0, 0], [100, 0, 0, 0]]}, els: [{p: ring, x: 158, y: 31, r: 9}, {p: path, d: "M154.5 27.5 L161.5 34.5 M161.5 27.5 L154.5 34.5"}]}
+      - {p: text, x: 196, y: 52, label: "1", tone: accent, size: 16, weight: 700, step: 1}
+      - {p: text, x: 214, y: 51, label: "the card grows", tone: ink, size: 12, step: 1}
+      - {p: text, x: 196, y: 92, label: "2", tone: accent, size: 16, weight: 700, step: 2}
+      - {p: text, x: 214, y: 91, label: "the content fades in", tone: ink, size: 12, step: 2}
+      - {p: text, x: 196, y: 132, label: "3", tone: accent, size: 16, weight: 700, step: 3}
+      - {p: text, x: 214, y: 131, label: "a close button", tone: ink, size: 12, step: 3}
 
 - id: ease-in
   term: ease-in
@@ -419,7 +429,7 @@ words:
         els:
           - {p: box, x: 30, y: 44, w: 280, h: 56, fill: white, stroke: none}
           - p: group
-            anim: {preset: keys, ease: linear, frames: [[0, 0, 0], [100, -280, 0]]}
+            anim: {preset: keys, seamless: true, ease: linear, frames: [[0, 0, 0], [100, -280, 0]]}
             els:
               - {p: dot, x: 65, y: 72, r: 16, tone: accent}
               - {p: box, x: 120, y: 57, w: 30, h: 30, fill: ink}
@@ -524,14 +534,14 @@ words:
         L: 2.4
         els:
           - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
-          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: ink, anim: {preset: pop}}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: ink, anim: {preset: keys, frames: [[0, 0, 0, 1, 0.4, 0.4], [10, 0, 0, 1, 0.4, 0.4], [40, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.4, 0.4]]}}
       - kind: scene
         title: from the button
         h: 160
         L: 2.4
         els:
           - {p: button, x: 40, y: 14, w: 100, h: 30, label: Menu, size: 16}
-          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: grow}}
+          - {p: box, x: 40, y: 54, w: 220, h: 96, fill: white, stroke: accent, anim: {preset: keys, origin: top left, frames: [[0, 0, 0, 1, 0.4, 0.4], [10, 0, 0, 1, 0.4, 0.4], [40, 0, 0], [90, 0, 0], [100, 0, 0, 1, 0.4, 0.4]]}}
 
 - id: compositor-friendly-properties
   term: compositor-only properties (transform, opacity)
@@ -693,7 +703,8 @@ words:
   related: [anticipation, easing-curve]
   art:
     kind: motion
-    L: 1.4
+    L: 2.4
+    rest: 3
     rowh: 70
     h: 160
     rows:

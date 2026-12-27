@@ -91,9 +91,9 @@ words:
     h: 170
     L: 3
     els:
-      - {p: box, x: 125, y: 20, w: 70, h: 36, fill: white, stroke: ink, label: E2E, size: 11, anim: {preset: pop, delay: 0.6}}
-      - {p: box, x: 85, y: 64, w: 150, h: 36, fill: white, stroke: ink, label: integration, size: 11, anim: {preset: pop, delay: 0.3}}
-      - {p: box, x: 40, y: 108, w: 240, h: 42, fill: accent, stroke: accent, label: unit, size: 12, anim: {preset: pop}}
+      - {p: box, x: 125, y: 20, w: 70, h: 36, fill: white, stroke: ink, label: E2E, size: 11}
+      - {p: box, x: 85, y: 64, w: 150, h: 36, fill: white, stroke: ink, label: integration, size: 11}
+      - {p: box, x: 40, y: 108, w: 240, h: 42, fill: accent, stroke: accent, label: unit, size: 12}
       - {p: text, x: 290, y: 40, label: slow, tone: red, size: 10}
       - {p: text, x: 290, y: 133, label: fast, tone: green, size: 10}
       - {p: arrow, x: 300, y: 118, x2: 300, y2: 52, tone: muted}
@@ -166,7 +166,7 @@ words:
       - {p: box, x: 190, y: 40, w: 130, h: 64, fill: accent, stroke: accent}
       - {p: text, x: 255, y: 60, label: mock mailer, tone: ink, size: 11, anchor: middle}
       - {p: text, x: 255, y: 80, label: "expects send() x1", tone: muted, size: 9.5, anchor: middle}
-      - {p: check, x: 255, y: 128, r: 12, tone: green, anim: {preset: pop, delay: 0.8}}
+      - {p: check, x: 255, y: 128, r: 12, tone: green}
       - {p: text, x: 274, y: 132, label: verified, tone: green, size: 10}
 
 - id: stub
@@ -283,9 +283,9 @@ words:
     h: 140
     L: 3
     nodes:
-      - {id: a, label: Arrange, x: 6, y: 46, w: 92, h: 44, anim: {preset: pop, L: 3}}
-      - {id: b, label: Act, x: 124, y: 46, w: 92, h: 44, tone: accent, stroke: accent, anim: {preset: pop, L: 3, delay: 0.8}}
-      - {id: c, label: Assert, x: 242, y: 46, w: 92, h: 44, tone: green, stroke: green, anim: {preset: pop, L: 3, delay: 1.6}}
+      - {id: a, label: Arrange, x: 6, y: 46, w: 92, h: 44, step: 1}
+      - {id: b, label: Act, x: 124, y: 46, w: 92, h: 44, tone: accent, stroke: accent, step: 2}
+      - {id: c, label: Assert, x: 242, y: 46, w: 92, h: 44, tone: green, stroke: green, step: 3}
     edges:
       - {from: a, to: b}
       - {from: b, to: c}
@@ -422,7 +422,7 @@ words:
       - {p: arrow, x: 140, y: 46, x2: 192, y2: 46, tone: muted}
       - {p: text, x: 166, y: 38, label: mutate, tone: muted, size: 9, anchor: middle}
       - {p: chip, x: 198, y: 30, w: 128, h: 32, fill: red, stroke: red, label: "if (a >= b)", size: 12}
-      - {p: check, x: 210, y: 100, r: 10, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 210, y: 100, r: 10, tone: green}
       - {p: text, x: 226, y: 104, label: tests still pass, tone: ink, size: 11}
       - {p: text, x: 262, y: 134, label: mutant survived = weak tests, tone: red, size: 10, anchor: middle}
 
@@ -530,7 +530,7 @@ words:
       - {p: cloud, x: 256, y: 50, tone: muted}
       - {p: text, x: 286, y: 108, label: internet, tone: muted, size: 10, anchor: middle}
       - {p: line, x: 216, y: 76, x2: 254, y2: 76, tone: muted, dashed: true}
-      - {p: cross, x: 236, y: 76, r: 9, anim: {preset: pop}}
+      - {p: cross, x: 236, y: 76, r: 9}
 
 - id: contract-testing
   term: contract testing
@@ -576,11 +576,11 @@ words:
     els:
       - {p: server, x: 20, y: 40, w: 70, h: 70}
       - {p: text, x: 55, y: 130, label: just deployed, tone: muted, size: 10, anchor: middle}
-      - {p: check, x: 130, y: 40, r: 10, tone: green, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 130, y: 40, r: 10, tone: green, step: 1}
       - {p: text, x: 148, y: 44, label: home page loads, tone: ink, size: 11}
-      - {p: check, x: 130, y: 76, r: 10, tone: green, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 130, y: 76, r: 10, tone: green, step: 2}
       - {p: text, x: 148, y: 80, label: login works, tone: ink, size: 11}
-      - {p: check, x: 130, y: 112, r: 10, tone: green, anim: {preset: pop, delay: 1.0}}
+      - {p: check, x: 130, y: 112, r: 10, tone: green, step: 3}
       - {p: text, x: 148, y: 116, label: API answers, tone: ink, size: 11}
 
 - id: acceptance-test
@@ -598,11 +598,11 @@ words:
     els:
       - {p: doc, x: 20, y: 20, w: 70, h: 90}
       - {p: text, x: 55, y: 130, label: requirement, tone: muted, size: 10, anchor: middle}
-      - {p: check, x: 130, y: 40, r: 10, tone: accent, anim: {preset: pop, delay: 0.2}}
+      - {p: check, x: 130, y: 40, r: 10, tone: accent}
       - {p: text, x: 148, y: 44, label: sees clear message, tone: ink, size: 11}
-      - {p: check, x: 130, y: 76, r: 10, tone: accent, anim: {preset: pop, delay: 0.6}}
+      - {p: check, x: 130, y: 76, r: 10, tone: accent}
       - {p: text, x: 148, y: 80, label: can update card, tone: ink, size: 11}
-      - {p: check, x: 130, y: 112, r: 10, tone: accent, anim: {preset: pop, delay: 1.0}}
+      - {p: check, x: 130, y: 112, r: 10, tone: accent}
       - {p: text, x: 148, y: 116, label: order goes through, tone: ink, size: 11}
       - {p: person, x: 300, y: 104, tone: accent}
 
@@ -721,10 +721,10 @@ words:
       - {p: box, x: 84, y: 50, w: 80, h: 40, fill: white, stroke: ink, label: 0 to 17, size: 11}
       - {p: box, x: 168, y: 50, w: 90, h: 40, fill: accent, stroke: accent, label: 18 to 120, size: 11}
       - {p: box, x: 262, y: 50, w: 68, h: 40, fill: red, stroke: red, label: "> 120", size: 11}
-      - {p: dot, x: 45, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.1}}
-      - {p: dot, x: 124, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.4}}
-      - {p: dot, x: 213, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 0.7}}
-      - {p: dot, x: 296, y: 112, r: 7, tone: accent, anim: {preset: pop, delay: 1.0}}
+      - {p: dot, x: 45, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 124, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 213, y: 112, r: 7, tone: accent}
+      - {p: dot, x: 296, y: 112, r: 7, tone: accent}
       - {p: text, x: 170, y: 140, label: one test value per group, tone: accent, size: 10, anchor: middle}
       - {p: text, x: 170, y: 32, label: all possible ages, tone: muted, size: 10, anchor: middle}
 

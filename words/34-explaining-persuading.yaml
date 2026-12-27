@@ -201,24 +201,35 @@ words:
   prompt: '"Explain a message queue with an analogy for someone who runs a restaurant, and say where the analogy breaks down."'
   catch: "It works best when it uses something the listener knows well, so find out what that is first."
   related: [mental-model, know-your-audience, ladder-of-abstraction]
+  alt: "Getting milk from the fridge instead of the farm is like an app reading from a cache instead of the database."
   art:
-    kind: flow
-    order: true
-    h: 170
-    nodes:
-      - {id: a, shape: person, x: 42, y: 21, w: 34, h: 46, label: "you"}
-      - {id: b, x: 126, y: 26, w: 90, h: 36, label: "fridge", size: 12, tone: accent, stroke: accent}
-      - {id: c, x: 238, y: 26, w: 90, h: 36, label: "farm", size: 12}
-      - {id: d, x: 14, y: 112, w: 90, h: 36, label: "app", size: 12}
-      - {id: e, x: 126, y: 112, w: 90, h: 36, label: "cache", size: 12, tone: accent, stroke: accent}
-      - {id: f, x: 238, y: 112, w: 90, h: 36, label: "database", size: 12}
-    edges:
-      - {from: a, to: b, dots: 1, step: 1}
-      - {from: b, to: c, dashed: true, tone: muted}
-      - {from: d, to: e, dots: 1, step: 2}
-      - {from: e, to: f, dashed: true, tone: muted}
-    notes:
-      - {x: 171, y: 92, text: "works the same way", anchor: middle, tone: accent, weight: 700}
+    kind: scene
+    h: 214
+    els:
+      - {p: person, x: 42, y: 24}
+      - {p: text, x: 42, y: 80, label: "you", tone: ink, anchor: middle}
+      - {p: arrow, x: 66, y: 40, x2: 132, y2: 40, dot: true}
+      - {p: path, d: "M150 8 L182 8 C185 8 187 10 187 13 L187 62 C187 65 185 67 182 67 L150 67 C147 67 145 65 145 62 L145 13 C145 10 147 8 150 8 Z", tone: accent, fill: accent}
+      - {p: path, d: "M145 28 L187 28 M152 16 L152 22 M152 35 L152 47 M151 67 L151 70 M181 67 L181 70", tone: accent}
+      - {p: text, x: 166, y: 84, label: "milk in the fridge", tone: accent, weight: 700, anchor: middle}
+      - {p: path, d: "M200 40 L250 40", tone: muted, dashed: true, head: true}
+      - {p: path, d: "M262 67 L262 34 L270 20 L290 10 L310 20 L318 34 L318 67 Z", fill: white}
+      - {p: path, d: "M278 67 L278 44 L302 44 L302 67 M278 44 L302 67 M302 44 L278 67 M284 26 L296 26 L296 34 L284 34 Z", sw: 1.6}
+      - {p: text, x: 290, y: 84, label: "the farm", tone: ink, anchor: middle}
+      - {p: line, x: 14, y: 100, x2: 98, y2: 100, tone: line}
+      - {p: text, x: 170, y: 104, label: "works the same way", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: line, x: 242, y: 100, x2: 326, y2: 100, tone: line}
+      - {p: browser, x: 14, y: 124, w: 56, h: 44}
+      - {p: text, x: 42, y: 186, label: "app", tone: ink, anchor: middle}
+      - {p: arrow, x: 78, y: 146, x2: 132, y2: 146, dot: true}
+      - {p: box, x: 142, y: 126, w: 48, h: 40, fill: accent, stroke: accent}
+      - {p: path, d: "M150 139 L182 139 M150 146 L182 146 M150 153 L172 153", tone: accent}
+      - {p: text, x: 166, y: 186, label: "cache", tone: accent, weight: 700, anchor: middle}
+      - {p: path, d: "M200 146 L250 146", tone: muted, dashed: true, head: true}
+      - {p: db, x: 264, y: 120, w: 52, h: 50}
+      - {p: text, x: 290, y: 186, label: "database", tone: ink, anchor: middle}
+      - {p: text, x: 166, y: 204, label: "close and quick", size: 10, anchor: middle}
+      - {p: text, x: 290, y: 204, label: "far and slow", size: 10, anchor: middle}
 
 - id: signposting
   term: signposting
@@ -399,7 +410,7 @@ words:
       - {p: dot, x: 170, y: 66, r: 38, tone: tint}
       - {p: dot, x: 278, y: 66, r: 38, tone: tint}
       - {p: person, x: 62, y: 46, tone: accent}
-      - {p: heart, x: 170, y: 64, anim: {preset: pop}}
+      - {p: heart, x: 170, y: 64}
       - {p: path, d: "M256 84 L256 66 M270 84 L270 54 M284 84 L284 60 M298 84 L298 44", tone: accent, sw: 7}
       - {p: text, x: 62, y: 130, label: "trust", tone: ink, size: 13, anchor: middle, weight: 700}
       - {p: text, x: 170, y: 130, label: "feeling", tone: ink, size: 13, anchor: middle, weight: 700}
@@ -451,20 +462,30 @@ words:
   long: The thing everyone needs to know is halfway down the page; move it to the top.
   prompt: '"Did I bury the lede? Find the most important sentence in this email and tell me if it should come first."'
   aka: ["burying the lead"]
+  story:
+    kind: origin
+    text: "The <i>lede</i> is the opening of a news story, the lead. The odd spelling helped the people who made newspapers tell it apart from lead, the metal strip that kept lines of type apart."
+    source: "Merriam-Webster, Bury the Lede or Bury the Lead?"
+    url: https://www.merriam-webster.com/wordplay/bury-the-lede-versus-lead
   related: [bluf, front-loading, visual-hierarchy]
   source: Newsroom term; "lede" is a newsroom respelling of "lead", in print since at least 1947
+  alt: "A weekly update with lines about photos, a logo, and lunch. In the middle of the text, easy to miss, it says that the server is off on Friday."
   art:
     kind: scene
-    h: 176
-    L: 5
+    h: 208
     els:
-      - {p: box, x: 90, y: 10, w: 160, h: 156, fill: white}
-      - {p: bars, x: 106, y: 24, w: 128, h: 72, n: 6}
-      - {p: box, x: 102, y: 102, w: 136, h: 26, fill: red, stroke: red, label: "server off Friday", size: 11}
-      - {p: bars, x: 106, y: 138, w: 128, h: 20, n: 2}
-      - {p: path, d: "M262 114 C300 100 300 40 264 26", tone: accent, sw: 3, head: true, dot: true}
-      - {p: text, x: 296, y: 76, label: "up top", tone: accent, size: 11, weight: 700}
-      - {p: text, x: 80, y: 40, label: "logo, lunch...", tone: muted, size: 10, anchor: end}
+      - {p: box, x: 62, y: 8, w: 216, h: 192, fill: white}
+      - {p: text, x: 78, y: 30, label: "Weekly update", tone: ink, size: 13, weight: 700}
+      - {p: text, x: 78, y: 50, label: "Photos from the offsite are up", size: 10}
+      - {p: bars, x: 78, y: 57, w: 180, h: 18, n: 2}
+      - {p: text, x: 78, y: 86, label: "We have a new logo", size: 10}
+      - {p: bars, x: 78, y: 93, w: 180, h: 9, n: 1}
+      - {p: box, x: 74, y: 105, w: 118, h: 18, fill: red, stroke: none}
+      - {p: text, x: 78, y: 118, label: "Main server off Friday", tone: red, size: 10}
+      - {p: bars, x: 198, y: 112, w: 60, h: 9, n: 1}
+      - {p: bars, x: 78, y: 129, w: 180, h: 18, n: 2}
+      - {p: text, x: 78, y: 158, label: "Lunch orders close at 10", size: 10}
+      - {p: bars, x: 78, y: 165, w: 180, h: 27, n: 3}
 
 - id: narrative-arc
   term: narrative arc

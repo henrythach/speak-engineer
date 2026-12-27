@@ -34,21 +34,31 @@ words:
   catch: "People tell you what they wish they did, so ask about the last time they really did it."
   related: [user-story, xy-problem, user-interview]
   source: Clayton Christensen, Competing Against Luck (2016); drill quote attributed to Theodore Levitt
+  alt: "Three pictures: a drill, a hole in a wall, and a shelf full of books. The shelf is the real job."
   art:
-    kind: flow
-    order: true
-    h: 140
-    L: 3
-    nodes:
-      - {id: a, x: 10, y: 50, w: 88, h: 44, label: "a drill", tone: white, stroke: muted}
-      - {id: b, x: 126, y: 50, w: 88, h: 44, label: "a hole", tone: white}
-      - {id: c, x: 242, y: 50, w: 88, h: 44, label: "shelf up,\nbooks off floor", tone: accent, stroke: accent, anim: {preset: pulse}}
-    edges:
-      - {from: a, to: b, dots: 1}
-      - {from: b, to: c, dots: 1, tone: accent}
-    notes:
-      - {x: 54, y: 34, text: "what they buy", anchor: middle, size: 10}
-      - {x: 286, y: 34, text: "the job", anchor: middle, size: 10, tone: accent, weight: 700}
+    kind: scene
+    h: 168
+    hide: ["job"]
+    els:
+      - {p: path, d: "M30 42 L70 42 Q76 42 76 48 L76 62 Q76 68 70 68 L52 68 L57 100 L36 100 L31 68 L30 68 Q24 68 24 62 L24 48 Q24 42 30 42 Z", fill: white}
+      - {p: path, d: "M76 49 L86 51 L86 59 L76 61", fill: white}
+      - {p: line, x: 86, y: 55, x2: 106, y2: 55, tone: ink, sw: 2.6}
+      - {p: path, d: "M30 100 L64 100 L64 112 L30 112 Z", fill: white}
+      - {p: path, d: "M52 74 Q60 74 59 82 L54.5 84", tone: ink}
+      - {p: arrow, x: 112, y: 78, x2: 132, y2: 78, tone: muted}
+      - {p: box, x: 140, y: 42, w: 62, h: 70, fill: white, stroke: muted}
+      - {p: dot, x: 171, y: 77, r: 6, tone: ink}
+      - {p: arrow, x: 208, y: 78, x2: 228, y2: 78, tone: muted}
+      - {p: path, d: "M236 98 L330 98 L330 104 L236 104 Z", fill: accent, tone: accent}
+      - {p: path, d: "M248 104 L248 113 L257 104 M318 104 L318 113 L309 104", tone: accent}
+      - {p: path, d: "M246 60 L258 60 L258 98 L246 98 Z M258 66 L268 66 L268 98 L258 98 Z M268 54 L282 54 L282 98 L268 98 Z", fill: accent, tone: accent}
+      - {p: path, d: "M290 96 L303 58 L313 61.5 L300.5 98 Z", fill: accent, tone: accent}
+      - {p: text, x: 60, y: 26, label: "what they buy", size: 11, anchor: middle}
+      - {p: text, x: 283, y: 26, label: "the job", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 54, y: 138, label: "a drill", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 171, y: 138, label: "a hole", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 283, y: 138, label: "books off", tone: accent, size: 11.5, anchor: middle}
+      - {p: text, x: 283, y: 153, label: "the floor", tone: accent, size: 11.5, anchor: middle}
 
 - id: persona
   term: persona
@@ -70,9 +80,9 @@ words:
       - {p: person, x: 92, y: 44, tone: accent}
       - {p: text, x: 134, y: 50, label: "Priya, 41", tone: ink, size: 15, weight: 800}
       - {p: text, x: 134, y: 68, label: "night-shift nurse", tone: muted, size: 11}
-      - {p: chip, x: 66, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "tablet", size: 10, anim: {preset: pop, delay: 0}}
-      - {p: chip, x: 148, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "gloves on", size: 10, anim: {preset: pop, delay: 0.3}}
-      - {p: chip, x: 230, y: 102, w: 50, h: 22, fill: accent, stroke: accent, label: "rushed", size: 10, anim: {preset: pop, delay: 0.6}}
+      - {p: chip, x: 66, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "tablet", size: 10}
+      - {p: chip, x: 148, y: 102, w: 76, h: 22, fill: accent, stroke: accent, label: "gloves on", size: 10}
+      - {p: chip, x: 230, y: 102, w: 50, h: 22, fill: accent, stroke: accent, label: "rushed", size: 10}
       - {p: text, x: 66, y: 142, label: "goal: chart a dose in 10 seconds", tone: accent, size: 10}
 
 - id: user-journey
@@ -155,7 +165,7 @@ words:
         L: 2.4
         els:
           - {p: button, x: 70, y: 50, w: 200, h: 56, label: "Export CSV", size: 22, anim: {preset: press}}
-          - {p: check, x: 170, y: 150, r: 18, tone: green, anim: {preset: pop, delay: 0.3}}
+          - {p: check, x: 170, y: 150, r: 18, tone: green}
       - kind: scene
         title: "non-functional: how well"
         h: 190
@@ -312,9 +322,9 @@ words:
     L: 2.4
     nodes:
       - {id: e, x: 100, y: 10, w: 140, h: 42, label: "Guest checkout", tone: accent, stroke: accent, size: 12}
-      - {id: a, x: 6, y: 104, w: 100, h: 40, label: "pay without\naccount", size: 10, anim: {preset: pop, delay: 0}}
-      - {id: b, x: 120, y: 104, w: 100, h: 40, label: "email\nreceipt", size: 10, anim: {preset: pop, delay: 0.3}}
-      - {id: c, x: 234, y: 104, w: 100, h: 40, label: "claim order\nlater", size: 10, anim: {preset: pop, delay: 0.6}}
+      - {id: a, x: 6, y: 104, w: 100, h: 40, label: "pay without\naccount", size: 10}
+      - {id: b, x: 120, y: 104, w: 100, h: 40, label: "email\nreceipt", size: 10}
+      - {id: c, x: 234, y: 104, w: 100, h: 40, label: "claim order\nlater", size: 10}
     edges:
       - {from: e, to: a, tone: muted}
       - {from: e, to: b, tone: muted}
@@ -528,6 +538,11 @@ words:
   contrast: "<b>vs beta release:</b> dogfooding uses your own team as the first users. A beta release invites selected outside users."
   catch: "You aren't your user. You know where everything is, and you forgive a lot."
   aka: ["eating your own dog food"]
+  story:
+    kind: origin
+    text: "It probably goes back to TV ads in which an actor said he fed Alpo dog food to his own dogs. In the 1980s, Paul Maritz at Microsoft told a team whose product had no customers yet to eat their own dog food. Later, an internal test server was even named dogfood."
+    source: "GeekWire, Eat your own dog food, 2025"
+    url: https://www.geekwire.com/2025/eat-your-own-dog-food-how-microsoft-popularized-one-of-the-yuckiest-terms-in-tech-history/
   related: [beta-release, dark-launch, feature-flag]
   source: '"Eating your own dog food", Microsoft memo by Paul Maritz (1988)'
   art:
@@ -690,7 +705,7 @@ words:
         h: 200
         L: 3
         els:
-          - {p: chip, x: 70, y: 40, w: 200, h: 56, fill: accent, stroke: accent, label: "vendor API", size: 22, anim: {preset: pop}}
+          - {p: chip, x: 70, y: 40, w: 200, h: 56, fill: accent, stroke: accent, label: "vendor API", size: 22}
           - {p: text, x: 170, y: 156, label: "days to integrate", tone: ink, size: 20, anchor: middle}
           - {p: text, x: 170, y: 186, label: "+ fees, lock-in", tone: red, size: 20, anchor: middle}
 

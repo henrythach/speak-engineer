@@ -848,29 +848,39 @@ words:
   choose: '<b>One-way</b> when it is hard to undo: slow down, and get more facts and opinions first. <b>Two-way</b> when it is easy to undo: decide fast, with the people in the room.'
   related: [architecture-decision-record]
   source: Jeff Bezos, letter to shareholders (2015).
+  alt: "Two doors. Through the first, a person can go in and come back. Through the second, a person can only go in, and the way back is crossed out."
   art:
-    kind: split
-    title_tones: [accent, red]
-    panels:
-      - kind: flow
-        title: two-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: try it, x: 216, y: 70, w: 110, h: 60, size: 20, tone: accent}
-        edges:
-          - {from: a, to: b, dots: 2, both: true}
-        notes:
-          - {x: 170, y: 190, text: "easy undo: go fast", size: 20, anchor: middle, tone: accent, weight: 700}
-      - kind: flow
-        title: one-way door
-        h: 220
-        L: 2
-        nodes:
-          - {id: a, label: now, x: 14, y: 70, w: 110, h: 60, size: 20}
-          - {id: b, label: locked in, x: 196, y: 70, w: 130, h: 60, size: 20, tone: red}
-        edges:
-          - {from: a, to: b, dots: 1}
-        notes:
-          - {x: 170, y: 190, text: "no undo: go slow", size: 20, anchor: middle, tone: red, weight: 700}
+    kind: scene
+    h: 186
+    hide: ["two-way door", "one-way door"]
+    els:
+      - {p: text, x: 82, y: 20, label: "two-way door", tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 20, label: "one-way door", tone: red, size: 13, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 12, x2: 170, y2: 174, tone: line, sw: 1.5}
+      - {p: line, x: 10, y: 118, x2: 156, y2: 118, tone: ink}
+      - {p: line, x: 184, y: 118, x2: 330, y2: 118, tone: ink}
+      - {p: person, x: 28, y: 78, tone: accent}
+      - {p: person, x: 202, y: 78, tone: red}
+      - p: group
+        side: answer
+        els:
+          - {p: path, d: "M100 118 L100 38 L148 38 L148 118", fill: white, tone: accent, sw: 2.2}
+          - {p: dot, x: 138, y: 80, r: 3, tone: accent}
+          - {p: path, d: "M274 118 L274 38 L322 38 L322 118", fill: white, tone: red, sw: 2.2}
+          - {p: dot, x: 312, y: 80, r: 3, tone: red}
+      - p: group
+        side: question
+        els:
+          - {p: box, x: 100, y: 38, w: 48, h: 76, dashed: true, fill: none, stroke: muted}
+          - {p: text, x: 124, y: 84, label: "?", tone: muted, size: 22, weight: 700, anchor: middle}
+          - {p: box, x: 274, y: 38, w: 48, h: 76, dashed: true, fill: none, stroke: muted}
+          - {p: text, x: 298, y: 84, label: "?", tone: muted, size: 22, weight: 700, anchor: middle}
+      - {p: arrow, x: 46, y: 66, x2: 94, y2: 66, tone: accent}
+      - {p: arrow, x: 94, y: 94, x2: 46, y2: 94, tone: accent}
+      - {p: arrow, x: 220, y: 66, x2: 268, y2: 66, tone: red}
+      - {p: arrow, x: 268, y: 94, x2: 220, y2: 94, tone: muted, dashed: true}
+      - {p: cross, x: 245, y: 94, r: 8}
+      - {p: text, x: 82, y: 142, label: "a button color", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 82, y: 162, label: "easy to undo: go fast", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 142, label: "a public ID format", tone: ink, size: 11.5, anchor: middle}
+      - {p: text, x: 258, y: 162, label: "hard to undo: go slow", tone: red, size: 11.5, weight: 700, anchor: middle}
