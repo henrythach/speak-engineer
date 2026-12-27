@@ -13,7 +13,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `check_art.py` | Measures the contrast of every word in every illustration, light and dark. `.github/workflows/art-check.yml` runs it on pull requests. |
 | `check_hidden.py` | Fails when a picture hides a part of itself for some of its loop. `art-check.yml` runs it too. |
-| `check_motion.py` | Fails when something in a picture moves, fades, turns, or grows too fast, or a loop repeats too soon. `art-check.yml` runs it too. |
+| `check_motion.py` | Fails when something in a picture moves, fades, turns, or grows too fast, a loop repeats too soon, or an animation has steps after 100%, which browsers skip. `art-check.yml` runs it too. |
 | `check_timing.py` | Fails when moving parts do not fit together: a circle that wobbles, a `timeline` mark that lights up before the line gets there, a dot that runs over a box, or dots that should arrive together but do not. `art-check.yml` runs it too. |
 | `check_drawing.py` | Fails when words that someone says are not in a speech bubble, a server is drawn as a box, or votes for A and B travel as the same dot. `art-check.yml` runs it too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |

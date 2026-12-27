@@ -163,7 +163,11 @@ class Ctx:
                 return turns * (new * more + tail) + more * sum(size[u] * max(0.0, min(1.0, (t - u) / (v - u))) for u, v in zip(cuts, cuts[1:]))
 
             for a in group:
-                a["t"], a["delay"] = [at(t + a["delay"]) - at(a["delay"]) for t in a["t"]], at(a["delay"])
+                if a["back"] and a["delay"]:  # items that follow each other, each in its own time: the pause comes at the end of its own trip
+                    a["t"], a["delay"] = [t / L * new * more for t in a["t"]], a["delay"] / L * (new * more + tail)
+                else:
+                    a["t"], a["delay"] = [at(t + a["delay"]) - at(a["delay"]) for t in a["t"]], at(a["delay"])
+                    a["t"] = [min(t, new * more) for t in a["t"]] if a["back"] else a["t"]  # the time to fade out and come back is added below
                 a["L"], a["done"] = new * more + tail, True
                 if a["back"]:
                     last, first = (re.sub(r";?opacity:[\d.]+", "", a["d"][k]) for k in (-1, 0))
@@ -539,7 +543,7 @@ def dot_trips(r, steps, ends, L, v):
         return {}, L
     # steady traffic: every edge keeps its own rhythm, and a dot leaves a box when one that went in would come out
     dur = {id(e): e.get("dur", L) for e in edges}
-    slow = max(1, *((lasts(e) + .8) / dur[id(e)] for e in edges), *((3.5 if e["dots"] == 1 else .6 * e["dots"]) / dur[id(e)] for e in edges))
+    slow = max(1, *((lasts(e) + (1.3 if e.get("packed") else .8)) / dur[id(e)] for e in edges), *((3.5 if e["dots"] == 1 else .6 * e["dots"]) / dur[id(e)] for e in edges))
     into, order = {}, edge_order(edges)
     for k in sorted({order[id(e)][0] for e in edges}):
         plan, turns = {}, set()

@@ -4,7 +4,8 @@
     python check_motion.py adapter-pattern  # only these words
 
 Reads the finished animation of each picture (not the recipe) and fails when something moves, fades, grows, or turns faster than
-the limits in `lib/art.py`, when a loop repeats too soon, or when something jumps back at the end of its loop. That dots take their time
+the limits in `lib/art.py`, when a loop repeats too soon, when something jumps back at the end of its loop, or when a step comes after 100% of it (browsers skip those,
+so the load in `batching` never left its box). That dots take their time
 inside a box is not measured here: `art.py` does that for every picture. It also slows down what is too fast by itself, so a failure here usually means a new kind of animation that
 does not go through `Ctx.loop`. Where the speed itself is the lesson, set `real_speed: true` in the recipe and list the word below.
 """
@@ -66,6 +67,8 @@ def faults(word):
         wheel = "rotate(360deg)" in frames[-1][1]  # it goes round and round, so nothing jumps back at the end of the loop
         if L * MARGIN < least and not moving and not wheel:
             out.append(f"repeats every {L:g} s, at least {least:g}")
+        if (last := max(p for p, _ in frames)) > 100:
+            out.append(f"has a step at {last:g}% of its loop: a browser skips every step after 100%, so the part stops short or jumps back")
         poses = [art.pose(d) for _, d in frames]
         for (p0, _), (p1, _), a, b in zip(frames, frames[1:], poses, poses[1:]):
             t = (p1 - p0) / 100 * L
