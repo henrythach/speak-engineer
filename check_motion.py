@@ -21,6 +21,11 @@ import art  # noqa: E402
 # the speed is the lesson; each of these stands still for a while in every loop
 REAL_SPEED = set("""
 """.split())
+# words about movement itself: `quick: true` lets them move up to MOTION_PEAK, because at the usual speed a spring or a stagger can no longer be seen
+QUICK = set("""
+    anticipation compositor-friendly-properties damping delta-time duration ease-in ease-out easing-curve fill-mode follow-through frame-rate interruptible-animation jank
+    keyframe lerp magnetism momentum-scrolling overshoot parallax ping-pong-loop render-interpolation scroll-snapping smooth-scrolling spring-physics squash-and-stretch stagger
+""".split())
 MARGIN = 1.05  # rounding
 
 
@@ -29,6 +34,10 @@ def loops(svg):
     frames = {m[1]: [(float(p), d) for p, d in re.findall(r"([\d.]+)%\{([^}]*)\}", m[2])] for m in re.finditer(r"@keyframes (\w+)\{((?:[^{}]*\{[^{}]*\})*)\}", svg)}
     for m in re.finditer(r"animation:(\w+) ([\d.]+)s ([\w-]+(?:\([^)]*\))?) infinite", svg):
         yield m[1], float(m[2]), m[3], frames[m[1]]
+
+
+def quick(recipe):
+    return bool(recipe.get("quick")) or any(quick(p) for p in recipe.get("panels", []))
 
 
 def kinds(recipe):
@@ -67,7 +76,7 @@ def faults(word):
                 continue
             if max(seen(a), seen(b)) < .05:
                 continue
-            speed, most = apart(a, b) * panel / t, art.MOTION_PEAK if moving else art.MOVE_SPEED
+            speed, most = apart(a, b) * panel / t, art.MOTION_PEAK if quick(recipe) else art.MOVE_SPEED
             if speed > most * MARGIN:
                 out.append(f"moves {speed:.0f} units a second, at most {most}")
             fade = abs(seen(a) - seen(b)) / t
@@ -90,6 +99,7 @@ if __name__ == "__main__":
         words = [w for w in words if w["id"] in sys.argv[1:]]
     bad = {w["id"]: f for w in words if w["id"] not in REAL_SPEED and (f := faults(w))}
     bad |= {w["id"]: ["has `real_speed`, but is not listed in check_motion.py"] for w in words if w["art"].get("real_speed") and w["id"] not in REAL_SPEED}
+    bad |= {w["id"]: ["has `quick`, but is not listed in check_motion.py"] for w in words if quick(w["art"]) and w["id"] not in QUICK}
     for i, f in sorted(bad.items()):
         print(f"{i}: " + "; ".join(f[:4]))
     print(f"{len(words)} pictures, {len(bad)} too restless")

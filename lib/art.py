@@ -701,18 +701,19 @@ def trail(frames, timing, times):
     return out
 
 
-MOTION_SPEED, MOTION_PEAK = 70, 220  # canvas units per second: from one end of a track to the other, and in the quickest part of an easing curve
+MOTION_SPEED, MOTION_PEAK = 70, 220  # canvas units per second: from one end of a track to the other, and in the quickest part of an easing curve. For `quick: true` only
 
 
 def motion(r, cx):
     """rows: [{label, frames:[[pct, x, y?, sx?, sy?, rot?]], timing, shape, tone}]; `rest`: seconds of standing still in every loop.
-    `onion: 10`: faint copies of the shape at 10 equal steps in time, so the movement can be read while it rests; `onion: turns`: only where it turns or stops."""
+    `onion: 10`: faint copies of the shape at 10 equal steps in time, so the movement can be read while it rests; `onion: turns`: only where it turns or stops.
+    `quick: true`: a word about movement itself, which may go up to MOTION_PEAK so that its feel can still be seen. All others keep to MOVE_SPEED."""
     move, pause = r.get("L", 2.4), r.get("rest", 0)
     if not r.get("real_speed"):  # as a whole, so the easing keeps its shape
         far = [max(f[1] for f in row["frames"]) - min(f[1] for f in row["frames"]) for row in r["rows"]]
         busy = [sum(q[0] - p[0] for p, q in zip(row["frames"], row["frames"][1:]) if p[1] != q[1]) / 100 for row in r["rows"]]
         peak = [abs(q[1] - p[1]) / (q[0] - p[0]) for row in r["rows"] if row.get("timing") != "step-end" for p, q in zip(row["frames"], row["frames"][1:]) if q[0] > p[0]]
-        move = max([move] + [100 * v * (W - 24 - r.get("x0", 96)) * cx.scale / MOTION_PEAK for v in peak] + [d * (W - 24 - r.get("x0", 96)) * cx.scale / MOTION_SPEED for d, b in zip(far, busy) if b])
+        move = max([move] + [100 * v * (W - 24 - r.get("x0", 96)) * cx.scale / (MOTION_PEAK if r.get("quick") else MOVE_SPEED) for v in peak] + [d * (W - 24 - r.get("x0", 96)) * cx.scale / (MOTION_SPEED if r.get("quick") else MOVE_SPEED) for d, b in zip(far, busy) if b])
     L, lead = move + pause, min(.5, pause)  # a short wait at the start, the rest at the end
     rows = r["rows"]
     rowh = r.get("rowh", 50)
