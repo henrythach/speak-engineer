@@ -58,7 +58,7 @@ RULES = r"""() => {
     if (!(text(e) || e.matches("button, input, select")) || !seen(e) || e.closest(".strip, .chips")) continue;
     const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
     if (r.left < -1 || r.right > W + 1) wrong.push(`runs off the side of the screen: ${name(e)}`);
-    else if (e.matches("button, .btn") && e.scrollWidth > e.clientWidth + 1) wrong.push(`words do not fit the button: ${name(e)}`);
+    else if (e.matches("button:not([data-tip]), .btn") && e.scrollWidth > e.clientWidth + 1) wrong.push(`words do not fit the button: ${name(e)}`);
   }
 
   /* Nothing lies on top of a control. Content sliding under a bar that stays put is fine, because it scrolls back out. */
@@ -310,6 +310,31 @@ def bars(page, size):
         top, bottom = page.evaluate("[document.querySelector('#l-tools').getBoundingClientRect().top, innerHeight - (document.querySelector('.acts').getBoundingClientRect().bottom || innerHeight)]")
         if abs(top) > 1 or abs(bottom) > 1:
             yield f"at {y}px the top bar is {top:.0f}px from the top and the bottom bar {bottom:.0f}px from the bottom"
+
+
+def names(page, size):
+    """Pointing at an icon in the bar shows its name, on the screen and whole. A click puts it away."""
+    shown = """b => { const s = getComputedStyle(b, "::after"); if (s.display === "none") return null;
+      const r = b.getBoundingClientRect(), x = r.left + parseFloat(s.left), y = r.top + parseFloat(s.top), w = parseFloat(s.width), h = parseFloat(s.height), dx = s.translate === "none" ? 0 : -w / 2;
+      return { text: s.content.replace(/^"|"$/g, ""), in: x + dx >= 0 && x + dx + w <= document.documentElement.clientWidth && y >= 0 && y + h <= innerHeight }; }"""
+    buttons = page.locator("#l-tools [data-tip]")
+    if buttons.count() != 6:
+        yield f"{buttons.count()} buttons in the bar have a name to show, not 6"
+    for b in buttons.all():
+        label = b.get_attribute("aria-label")
+        b.hover()
+        tip = b.evaluate(shown)
+        if not tip or tip["text"] != label:
+            yield f"pointing at “{label}” shows {tip and tip['text']}"
+        elif not tip["in"]:
+            yield f"the name “{label}” runs off the screen"
+    b = page.locator("[data-view-to=both]")
+    b.click()
+    if b.evaluate(shown):
+        yield "the name of a button stays after a click"
+    page.mouse.move(0, 400)
+    b.hover()
+    page.wait_for_timeout(700)
 
 
 def view(name):
@@ -833,6 +858,8 @@ SCREENS = {
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
+    "Library, names of the icons": ("words/", names, {"only": "Desktop"}),
+    "Library, names of the icons, dark": ("words/", names, {"only": "Desktop", "dark": True}),
     "Library, dark": ("words/", None, {"dark": True}),
     "What's new": ("changes/", None, {}),
     "What's new, dark": ("changes/", None, {"dark": True}),
