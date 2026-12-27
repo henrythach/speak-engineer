@@ -32,6 +32,13 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .nav nav{display:flex;gap:22px;margin-left:auto}
 .nav nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:inherit;text-decoration:none;white-space:nowrap}.nav nav a:hover{text-decoration:underline}
 .logo{flex:none;display:inline-flex;align-items:center;min-height:44px;font:800 20px/1 var(--head);color:inherit;text-decoration:none;white-space:nowrap}
+/* The name of a button that shows only an icon, for a mouse and for the Tab key. It waits a moment, so nothing pops up when the pointer only passes. */
+[data-tip]{position:relative}
+[data-tip]::after{content:attr(aria-label);position:absolute;z-index:2;top:calc(100% + 8px);left:50%;display:none;padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--surf);font:600 14px/1.3 Inter,system-ui,sans-serif;white-space:nowrap;translate:-50%;pointer-events:none;animation:tip .12s .4s backwards}
+[data-tip]:not(.told):focus-visible::after{display:block}
+@media (hover:hover){[data-tip]:not(.told):hover::after{display:block}}
+@keyframes tip{from{opacity:0}}
+.theme::after{right:0;left:auto;translate:none}
 .theme{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:0 -10px 0 -12px;padding:0;border:0;background:none}
 .theme span{width:18px;height:18px;border:2px solid var(--ink);border-radius:50%;background:linear-gradient(90deg,var(--ink) 50%,transparent 50%)}
 
