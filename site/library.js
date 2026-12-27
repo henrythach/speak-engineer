@@ -242,7 +242,7 @@
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
   const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
   /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to. */
-  const step = () => { const n = byId[target()] ? history.state?.n : 0; return n === undefined ? {} : { n: n + 1 }; };
+  const step = () => { restoring(); const n = byId[target()] ? history.state?.n : 0; return n === undefined ? {} : { n: n + 1 }; };
   /* ---------- the search in the address: words/?q=slow ---------- */
   const asked = () => byId[target()] ? "" : (new URLSearchParams(location.search).get("q") || "").trim();
   const unask = () => { if (location.search) { history.replaceState(null, "", BASE); routed = location.href; canon.href = canon.dataset.root; } };
@@ -261,6 +261,7 @@
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
   const leave = () => {
     if (dlg.classList.contains("out")) return;
+    if (later.length) reveal(current);  // closed before the list was complete
     if (calm.matches) return left();
     dlg.classList.add("out");
   };
@@ -273,8 +274,8 @@
   };
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
-  /* Beside the list, the open word's card is always in sight. If it isn't, the list slides to it from the side it was on, so you see
-     whether you went up or down. */
+  /* The open word's card is always in sight. If it isn't, the list slides to it from the side it was on, so you see whether you went up or down.
+     Where the word lies over the list, the list goes there at once, underneath. So it is in its place, pictures and all, before the word closes. */
   const reveal = (w, slide) => {
     const find = () => items.find(i => i.dataset.id === w.id); if (!find()) finish();
     const i = find(); if (!i) return;  // a search that doesn't have this word
@@ -302,7 +303,11 @@
     canon.href = canon.dataset.root + (w ? `${w.id}/` : location.search);  // what an iPhone's Share button sends
     if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; clear(); draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400, true); return; }
     current = w; mark();
-    if (!wide.matches) { const ready = opening && w.id === first.own && !!$(".entry", dlg); open(w, ready); if (slid !== true && !ready) rise(dlg); return; }
+    if (!wide.matches) {
+      const ready = opening && w.id === first.own && !!$(".entry", dlg); open(w, ready); if (slid !== true && !ready) rise(dlg);
+      if (!opening && (R || popped || byId[from])) reveal(w);  // not for a card you tapped: the list stays exactly where it was
+      return;
+    }
     const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh && !opening) rise(pane);
     if (R) clear();  // a random word comes from the whole list, so a search would hide its card
     reveal(w, !opening);
@@ -461,9 +466,10 @@
     addEventListener("resize", fit);
   };
 
-  /* Beside the list, Back and Forward slide to the word instead of letting the browser jump. The browser gets the job back
-     when you leave the page, so a reload still opens where you were. */
-  const restoring = () => { history.scrollRestoration = wide.matches ? "manual" : "auto"; };
+  /* This page and not the browser decides where the list is after Back and Forward: it slides to the word, or is already there underneath it (reveal).
+     The browser gets the job back when you leave the page, so a reload still opens where you were. A phone can throw away a hidden page
+     without another word, so hidden counts as left. */
+  const restoring = () => { history.scrollRestoration = document.hidden ? "auto" : "manual"; };
 
   /* ---------- search phrases ----------
      Only search needs them, so they load last, or at once when you go to the search box or open the link of a search. Results already on screen are looked up again,
@@ -602,8 +608,8 @@
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
-    wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
-    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
+    wide.addEventListener("change", () => { close(); show(current); mark(); });
+    addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); }); document.addEventListener("visibilitychange", restoring);
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
@@ -620,7 +626,7 @@
     if (early) { await early; await loadPhrases(); }
     await seen();
     first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
-    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
     if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
     first.ready();
   }).catch(e => { console.error(e); arrived(); body.classList.remove("settling"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
