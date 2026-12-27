@@ -33,8 +33,9 @@ const first = (() => {
 
   /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
   const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
-  /* The part of a scroll that the page has room for, at the very top and the very bottom. */
-  const room = d => Math.max(-scrollY, Math.min(d, root.scrollHeight - innerHeight - scrollY));
+  /* The part of a scroll that the page has room for, at the very top and the very bottom. In whole pixels that are all there: in the last,
+     half pixel of a page the panels beside the list would move along. */
+  const room = d => Math.max(-scrollY, Math.min(d, Math.floor(root.getBoundingClientRect().height) - innerHeight - scrollY));
   /* How far to scroll to bring a card into sight, asked again on every frame of a slide, or null when it is in sight. It lands in the middle,
      or higher near the start of a topic, so that the topic marked at the side is the word's own. */
   const toCard = i => {
@@ -67,7 +68,8 @@ const first = (() => {
     if (own || topic || q) markTopic(own ? $("section", list).dataset.k : topic ? topic.dataset.k : "");
     /* Back to top is there from the start when the topic is far down for sure. */
     if (body.dataset.view !== "words" && $$("button", side).findIndex(b => b.hasAttribute("aria-current")) > 2) body.classList.add("far");
-    const gap = own && toCard($(`[data-id="${own}"]`, list)); if (gap) scrollTo(0, scrollY + gap());
+    if (own) scrollTo(0, 0);  // after a reload the browser goes back to where you were in the whole list, and here is only one topic yet
+    const gap = own && toCard($(`[data-id="${own}"]`, list)); if (gap) scrollBy(0, gap());
   };
 
   /* What you press before library.js is ready happens as soon as it is. */

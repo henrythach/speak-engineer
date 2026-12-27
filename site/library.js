@@ -87,11 +87,10 @@
     later = sections(); shown = later.flatMap(s => s.list);
     if (beside) {
       list.innerHTML = later.splice(0).map(section).join(""); watch(list); finish();
-      const off = () => card().getBoundingClientRect().top - y, to = scrollY + Math.ceil(off());
-      const short = to + innerHeight - document.documentElement.scrollHeight;  // at the very end of the page, which browsers round in different ways, there can be a pixel too little to scroll
-      if (short > -2) list.style.paddingBottom = parseFloat(getComputedStyle(list).paddingBottom) + short + 2 + "px";
-      scrollTo(0, to);  // once, to a place that exists: Safari adds up two scrolls in a row, also the part of the first that the page had no room for
-      if (off() > -1 && off() < 0) list.style.paddingTop = -off() + "px";  // a page scrolls by whole pixels, and letters show the rest
+      const off = card().getBoundingClientRect().top - y, to = scrollY + Math.ceil(off), pad = getComputedStyle(list), short = to + innerHeight - document.documentElement.scrollHeight;
+      list.style.paddingTop = Math.ceil(off) - off + "px";  // a page scrolls by whole pixels, and letters show the rest
+      if (short > -2) list.style.paddingBottom = parseFloat(pad.paddingBottom) + short + 2 + "px";  // at the very end of the page, which browsers round in different ways, there can be a pixel too little to scroll
+      scrollTo(0, to);  // last: when something above changes its height after it, Safari scrolls along by a whole pixel
       if (view !== "words") inSight(items).forEach(i => fill(i));
     } else {
       const one = later.shift(); if ($("section", list)?.dataset.k === one.key && !body.classList.contains("waiting")) watch(list); else { list.replaceChildren(); add([one]); }
@@ -608,13 +607,10 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
-  /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page
-     appear, and give it two frames: Safari adds the scroll of first.place() to the next one when that comes sooner, and the open word's card moved a pixel. */
+  /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page appear. */
   const seen = () => new Promise(done => {
-    const root = document.documentElement, held = () => root.classList.contains("hold");
-    const go = () => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 200); };  // a tab in the background has no frames
-    if (!held()) return go();
-    new MutationObserver((_, o) => { if (!held()) { o.disconnect(); go(); } }).observe(root, { attributeFilter: ["class"] });
+    const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();
+    new MutationObserver((_, o) => { if (!held()) { o.disconnect(); setTimeout(done, 20); } }).observe(root, { attributeFilter: ["class"] });
   });
   /* The results of a search in the address show once, so they wait for the phrases too. */
   const early = asked() && fetch(ROOT + "phrases.json").catch(() => { });
