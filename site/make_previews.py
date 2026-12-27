@@ -36,7 +36,7 @@ AT = {
     # things that move: where they are furthest apart
     "batching": .35, "big-o-notation": .7,
     "anticipation": .20, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .29, "damping": .16, "delta-time": .29, "duration": .18,
-    "ease-in": .27, "ease-out": .24, "easing-curve": .18, "fill-mode": .41, "first-mover-advantage": .35, "follow-through": .20, "frame-rate": .29,
+    "ease-in": .27, "ease-out": .24, "easing-curve": .18, "fill-mode": .41, "first-mover-advantage": .62, "follow-through": .20, "frame-rate": .29,
     "interruptible-animation": .25, "iterator-pattern": .35, "jank": .29, "keyframe": .21, "knockback": .35, "lerp": .2, "livelock": .25,
     "magnetism": .25, "momentum-scrolling": .28, "overshoot": .25, "parallax": .25, "ping-pong-loop": .25, "render-interpolation": .16,
     "round-trip-time": .45, "scroll-snapping": .15, "smooth-scrolling": .45, "spring-physics": .18, "squash-and-stretch": .44, "stagger": .2,
