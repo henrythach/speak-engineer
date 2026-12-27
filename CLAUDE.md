@@ -26,6 +26,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `site/links.yaml` | How words are linked on the site (easily confused, opposite, similar, part of). Add the pairs of a new word here; the rest of its `related` shows under "Goes with". The deck does not use it. |
 | `site/phrases/` | What people type when they can't think of a word's name. Only search reads them. One file per topic, named like the one in `words/`: a new word there needs phrases and loose words, or the build fails. Rules in `site/README.md`. |
 | `site/make_previews.py` | Draws the link-preview picture of every word. The Pages workflow runs it. |
+| `site/first.js` | Makes the library's first screen right before anything is painted. Read "The first screen" in `site/README.md` before you change how a page starts. |
 | `site/logo.py` | The logo. After changing it, run `python site/make_icons.py` and commit the icons. |
 | `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |
 | `site/check_app.py` | Checks the home screen app: works offline, never shows an old version. Run it after changing `site/app.js`, `site/sw.js` or how files are named. `site-check.yml` runs it too. |
@@ -155,6 +156,7 @@ A new or changed picture is also the word's link preview, as a still. Draw it wi
 - Work the way other sites and apps do (Jakob's law): Back undoes the last step, Escape clears the search, `/` goes to it. Before you design a control, look up what people expect from it, and tell the owner when an idea goes against that.
 - A new feature must not noticeably slow the site. Load what is extra last, in its own file, and measure before and after on a simulated slow phone (`site/README.md`, "Speed"). Give the owner both numbers.
 - The promise is precision, not brevity: the exact word for what you picture. Don't sell fewer words or less typing, on the site, in the README, or on a card.
+- A page appears once, finished: the first thing you see never changes by itself while the rest loads. How that works, and the only exceptions, are in `site/README.md`, "The first screen".
 - Nothing jumps: content that changes (search results, a carousel) must not push the rest of the page around.
 - Effects the user triggers often stay small: about a quarter of a second, one movement, no wobble, no movement on hover. Desktop is calmer than phone. Respect `prefers-reduced-motion`.
 

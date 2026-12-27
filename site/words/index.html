@@ -15,25 +15,21 @@
 <!-- /about this page -->
 __HEAD__
 __LIBRARY_CSS__
-<link rel="preload" href="../words.json" as="fetch" crossorigin>
-<link rel="preload" href="../__FIRST_ART__" as="fetch" crossorigin>
-<script src="../search.js" defer></script>
-<script src="../library.js" defer></script>
+<script src="../search.js" defer fetchpriority="low"></script>
+<script src="../library.js" defer fetchpriority="low"></script>
 </head>
 <body class="lib" data-view="both" data-title="Browse the words · Speak Engineer">
-<script>/* the view you chose last time, before first paint */try{var v=localStorage.getItem("se-view");if(/^(words|both|pictures)$/.test(v))document.body.dataset.view=v}catch(e){}
-/* a search in the address: hold back the first topic until the results are there */if(/[?&]q=[^&]/.test(location.search))document.body.classList.add("asked","searching")</script>
 <h1 class="sr">__N_WORDS__ words for engineers, drawn and explained</h1>
 <header id="l-tools">
-  <a class="logo" href="../" aria-label="Speak Engineer, front page"><img src="../favicon.svg" alt="" width="36" height="36"><span>Speak Engineer</span></a>
+  <a class="logo" href="../" aria-label="Speak Engineer, front page">__LOGO__<span>Speak Engineer</span></a>
   <!-- Safari ignores autocomplete="off" and guesses what a box is for. The name and the form tell it this is a search, so it doesn't offer your contacts. -->
   <form class="find" role="search" onsubmit="return false"><label class="sr" for="l-q">Search words</label><input id="l-q" name="search" type="search" placeholder="Search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" writingsuggestions="false" enterkeyhint="go"><button type="button" class="wipe" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 8.5 7 7M15.5 8.5l-7 7"/></svg></button></form>
-  <label class="jump"><span class="sr">Jump to</span><select id="l-jump"></select></label>
+  <label class="jump"><span class="sr">Jump to</span><select id="l-jump">__JUMP__</select></label>
   <!-- On a phone this is the bar at the bottom. -->
   <div class="acts">
-  <button type="button" class="lucky" data-lucky aria-keyshortcuts="r" disabled><svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="7" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="7" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/></svg><span>Surprise me</span><kbd aria-hidden="true">R</kbd></button>
-  <div class="seg" role="group" aria-label="Order"><button type="button" data-sort="topic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8 9.5h12M4 15h9M8 19.5h12"/></svg><span>By topic</span></button><button type="button" data-sort="az"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 7 7l4 10M4.4 13.8h5.2M14 7h6.5L14 17h6.5"/></svg><span>A to Z</span></button></div>
-  <div class="seg views" role="group" aria-label="Show"><button type="button" data-view-to="words"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Words</span></button><button type="button" data-view-to="both"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="8" height="6" rx="1.5"/><rect x="3" y="13.5" width="8" height="6" rx="1.5"/><path d="M15 6h6M15 9h4M15 15h6M15 18h4"/></svg><span>Both</span></button><button type="button" data-view-to="pictures"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4 3 2.5 4-4.5 4.5 4"/></svg><span>Pictures</span></button></div>
+  <button type="button" class="lucky" data-lucky aria-keyshortcuts="r"><svg class="die" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><circle cx="7" cy="7" r="1.7"/><circle cx="17" cy="7" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="7" cy="17" r="1.7"/><circle cx="17" cy="17" r="1.7"/></svg><span>Surprise me</span><kbd aria-hidden="true">R</kbd></button>
+  <div class="seg" role="group" aria-label="Order"><button type="button" data-sort="topic" aria-pressed="true"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h9M8 9.5h12M4 15h9M8 19.5h12"/></svg><span>By topic</span></button><button type="button" data-sort="az" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17 7 7l4 10M4.4 13.8h5.2M14 7h6.5L14 17h6.5"/></svg><span>A to Z</span></button></div>
+  <div class="seg views" role="group" aria-label="Show"><button type="button" data-view-to="words" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Words</span></button><button type="button" data-view-to="both" aria-pressed="true"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="8" height="6" rx="1.5"/><rect x="3" y="13.5" width="8" height="6" rx="1.5"/><path d="M15 6h6M15 9h4M15 15h6M15 18h4"/></svg><span>Both</span></button><button type="button" data-view-to="pictures" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m4 17 5-4 3 2.5 4-4.5 4.5 4"/></svg><span>Pictures</span></button></div>
   </div>
   __THEME__
   <button type="button" class="info" popovertarget="l-about" aria-label="About, Anki deck, and GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.01"/></svg></button>
@@ -41,11 +37,11 @@ __LIBRARY_CSS__
 <noscript><p class="none in">Without JavaScript you only see the first topic here. You can <a href="__REPO__/tree/main/words">read every word on GitHub</a>.</p></noscript>
 <div class="cols">
   <div id="l-side">
-    <nav id="l-index" aria-label="Jump to"></nav>
+    <nav id="l-index" aria-label="Jump to">__INDEX__</nav>
     <footer>__N_WORDS__ words, made by Henry Thach<nav aria-label="Project"><a href="../#get">Anki deck</a><a href="../changes/">What's new</a><a href="__REPO__" rel="noopener">GitHub</a><a href="__REPO__/issues" rel="noopener">Suggest a word</a></nav></footer>
   </div>
   <main id="l-list" aria-busy="true">__FIRST_TOPIC__</main>
-  <aside id="l-pane" aria-label="Word"></aside>
+  <aside id="l-pane" aria-label="Word" data-id="__FIRST_ID__">__FIRST_WORD__</aside>
   <div class="grip" data-panel="side" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the topic list" aria-controls="l-side" title="Drag to resize, double-click to reset"></div>
   <div class="grip" data-panel="pane" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the open word" aria-controls="l-pane" title="Drag to resize, double-click to reset"></div>
 </div>
@@ -66,5 +62,9 @@ __LIBRARY_CSS__
 </div>
 <dialog id="l-word" aria-label="Word"></dialog>
 <div id="fx" popover="manual" aria-hidden="true"></div>
+<script>
+__FIRST_JS__
+drawn(first.place);
+</script>
 </body>
 </html>

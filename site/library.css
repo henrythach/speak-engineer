@@ -1,5 +1,7 @@
 /* The word library (words/). Colours and the theme button come from site.css. */
-.lib{background:var(--surf)}
+.lib,.hold{background:var(--surf)}
+/* The scrollbar is there from the start. Otherwise everything moves aside when the list grows longer than the screen. */
+html:has(.lib){overflow-y:scroll}
 /* Clear of the notch when a phone lies on its side. */
 .lib{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
 #l-tools{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;height:61px;padding:8px calc(24px + var(--r)) 8px calc(24px + var(--l));background:var(--surf);border-bottom:1px solid var(--ink)}
@@ -8,14 +10,22 @@
 ::placeholder{color:var(--muted);opacity:1}
 /* Clears the search. Only there when there is something to clear, and in place of the browser's own X, which iPhones don't show. */
 .find input{padding-right:44px}.find ::-webkit-search-cancel-button{display:none}
-.asked #l-list{visibility:hidden}
+/* What the address asks for is on its way: gray bars where the words will be, on the lines of the first topic. */
+.waiting :is(#l-list section,.entry){pointer-events:none}
+.waiting #l-list .it b,.waiting #l-list .it span,.waiting.unknown :is(#l-list .hd :is(h2,span),#l-pane .entry :is(p,h2,h3,li,a,button)){color:transparent!important;text-decoration-color:transparent;background:repeating-linear-gradient(transparent 0 .2lh,var(--chip) .2lh .8lh,transparent .8lh 1lh)}
+.waiting #l-list .it b,.waiting .hd h2{justify-self:start}.waiting.unknown #l-pane .entry p *{background:none!important}
+.waiting :is(#l-list .pic,.unknown #l-pane) svg,.waiting.unknown #l-pane svg{visibility:hidden}.waiting.unknown #l-pane .pic{background:var(--chip);border-radius:9px}.waiting.unknown #l-pane .say{background:none}
+/* A picture that comes later than its card fades into its frame. */
+.pic.came svg{animation:came .2s ease-out}@keyframes came{from{opacity:0}}@media (prefers-reduced-motion:reduce){.pic.came svg{animation:none}}
+/* The page of a word starts with one topic: room to scroll its card to where it stays. */
+.own:not(.last) #l-list[aria-busy]{padding-bottom:100vh}
 .wipe{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none}
 :placeholder-shown+.wipe{display:none}
 .wipe svg{width:22px;height:22px;fill:var(--muted);stroke:var(--bg);stroke-width:2;stroke-linecap:round}.wipe circle{stroke:none}
 @media (hover:hover){.wipe:hover svg{fill:var(--ink)}}
 .jump,.seg svg,.info{display:none}
 .acts{display:contents}
-#l-tools .logo{gap:10px}#l-tools .logo img{flex:none;border-radius:9px}
+#l-tools .logo{gap:10px}#l-tools .logo svg{flex:none;border-radius:9px}
 #l-tools .theme{margin:0 -10px 0 -4px;border-radius:10px}
 @media (hover:hover){#l-tools .theme:hover,.info:hover{background:var(--chip)}}
 /* On a wide screen the search box starts where the words start. */

@@ -44,7 +44,7 @@ RULES = r"""() => {
 
   /* Nothing is tilted or skewed. */
   for (const e of all) {
-    if (e.closest(".wall, #fx")) continue;
+    if (e.closest(".wall, #fx, .theme")) continue;
     const s = getComputedStyle(e), m = new DOMMatrix(s.transform);
     if (Math.abs(m.b) > .001 || Math.abs(m.c) > .001 || !/^(none|0deg)$/.test(s.rotate || "none")) wrong.push(`tilted: ${name(e)}`);
   }
@@ -225,7 +225,7 @@ def long_way(page, size):
 def misspelled(page, size):
     """A slip still finds the word, and says so. What is spelled right is left alone."""
     for typed, meant in {"debounse": "debounce", "race conditon": "race condition", "back pressure": "backpressure", "rubberduck": "rubber duck debugging", "retry": "", "slow query": "", "xyzzyq": ""}.items():
-        got = page.evaluate("async t => { window.all ||= (await (await fetch(document.querySelector('link[rel=preload][href*=words]').href)).json()).words; return guess(window.all, t); }", typed)
+        got = page.evaluate("async t => { window.all ||= (await (await fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name)).json()).words; return guess(window.all, t); }", typed)
         if got != meant:
             yield f"“{typed}” is read as “{got}” and not as “{meant}”"
     page.fill("#l-q", "debounse")
@@ -240,7 +240,7 @@ def by_phrase(page, size):
     if size == "Desktop" and page.get_attribute("#l-pane", "data-id") != "debounce":
         yield "the panel does not show the top result"
     bad = page.evaluate("""async () => {
-        const [words, said] = await Promise.all([fetch(document.querySelector('link[rel=preload][href*=words]').href).then(r => r.json()).then(d => d.words), fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/phrases.')).name).then(r => r.json())]);
+        const [words, said] = await Promise.all([fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name).then(r => r.json()).then(d => d.words), fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/phrases.')).name).then(r => r.json())]);
         const names = words.filter((w, i) => i % 12 === 0).map(w => w.term), first = () => names.map(n => search(words, n)[0].term);
         for (const t in df) delete df[t]; todo = [...words]; heard = null; const before = first(); await new Promise(done => hear(words, said, done)); const after = first();
         return names.filter((n, i) => before[i] !== after[i]);
@@ -337,6 +337,86 @@ def own_page(page, size):
         yield f"the page of a word jumps while it opens: {before} becomes {after}"
     page.unroute("**/library.*.js")
     page.reload()
+
+
+# Runs before the page. shown: how the page looked at the moment it appeared. jumps: everything that moved by itself after that (only Chrome reports it).
+# On a busy computer the fonts can take longer than the second the page waits for them, and it then rightly appears without them. So here it waits longer.
+FIRST = """window.jumps = []; window.shown = "";
+  { const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms === 1000 ? 20000 : ms, ...a); }
+  try { new PerformanceObserver(l => l.getEntries().forEach(e => { if (!e.hadRecentInput && e.value > .0005) window.jumps.push(e.value.toFixed(4) + " " + e.sources.map(s => s.node && (s.node.id || s.node.className || s.node.nodeName)).join()); })).observe({ type: "layout-shift", buffered: true }); } catch { }
+  { const r = () => document.documentElement; let held = false; const look = () => { if (!r()) return; if (r().classList.contains("hold")) held = true; else if (held && !window.shown) window.shown = document.fonts.size && [...document.fonts].every(f => f.status === "loaded") ? "with its fonts" : "without its fonts"; };
+    new MutationObserver(look).observe(document, { attributes: true, childList: true, subtree: true }); addEventListener("DOMContentLoaded", () => { if (!held) window.shown = "without waiting for its fonts"; }); }"""
+
+
+def first_screen(page, size):
+    """What you see first stays as it is: the page appears with its own fonts, looks the same before any script or data arrives as after, and nothing moves."""
+    page.emulate_media(reduced_motion="reduce")  # so the two pictures can be compared: everything holds still in its finished state
+    page.add_init_script(FIRST)
+    late = lambda r: r.abort()
+
+    def look_at():
+        """Two things may come later, with a fade: the wall behind the headline, and on the page of a word the pictures in the list. The last pixels at the side are half ones on some phones."""
+        shot = Image.open(io.BytesIO(page.screenshot(style=".wall, .own #l-list .pic svg { visibility: hidden }"))).convert("RGB")
+        return shot.crop((0, 0, shot.width - 2, shot.height))
+    page.route(re.compile(r"\.(js|json|svg)$"), late)
+    fonts = []
+    page.route("**/*.woff2", lambda r: fonts.append(r))  # the fonts come a little later than the page
+    page.reload(wait_until="commit")
+    page.wait_for_timeout(400)
+    for r in sorted(fonts, key=lambda r: r.request.url):  # and one after the other, so that a page that waits for only one is found out
+        r.continue_()
+        page.wait_for_timeout(200)
+    page.unroute("**/*.woff2")
+    page.wait_for_function("window.shown")
+    page.wait_for_timeout(300)
+    if page.evaluate("window.shown") != "with its fonts":
+        yield "the page appears before its fonts are there"
+    card = "document.querySelector('#l-list .it[aria-current]')?.getBoundingClientRect().top"
+    before, was = look_at(), page.evaluate(card)
+    page.unroute(re.compile(r"\.(js|json|svg)$"), late)
+    page.reload()
+    settle(page)
+    after = look_at()
+    box = changed(before, after)
+    if box and share_changed(before, after) > .0002:
+        os.makedirs(os.path.join(HERE, "_check"), exist_ok=True)
+        name = os.path.join(HERE, "_check", re.sub(r"[^a-z0-9]+", "-", f"first {size} {page.url.split('/', 3)[3]}".lower()))
+        before.save(name + "-1.png"), after.save(name + "-2.png")
+        yield f"the first screen changes while it loads, inside {box} of {after.size}" + (f". The open word's card was at {was:.2f}px and is at {page.evaluate(card):.2f}px" if was else "")
+    jumps = page.evaluate("window.jumps")
+    if jumps:
+        yield f"something moves while the page loads: {jumps[:3]}"
+
+
+def chosen(page, size):
+    """The same with everything you can choose set to something else."""
+    page.evaluate("""() => { localStorage.setItem("se-view", "pictures"); localStorage.setItem("se-theme", "dark"); localStorage.setItem("se-panels", '{"side":300,"pane":500}'); }""")
+    yield from first_screen(page, size)
+
+
+def gray_bars(page, size):
+    """What the address asks for shows as gray bars until it is there, never as other words first. What you press meanwhile happens afterwards."""
+    held = []
+    page.route("**/words.*.json", lambda r: held.append(r))
+    page.reload()
+    page.wait_for_function("!document.documentElement.classList.contains('hold')")
+    if page.evaluate("getComputedStyle(document.querySelector('#l-list .it b')).color") != "rgba(0, 0, 0, 0)":
+        yield "words that the address does not ask for show first"
+    if page.locator("#l-list h2").inner_text() != "Security":
+        yield "the topic of the address is not named from the start"
+    page.click("[data-view-to=pictures]")
+    page.wait_for_timeout(200)
+    for r in held:
+        r.continue_()
+    page.unroute("**/words.*.json")
+    page.wait_for_selector("body[data-view=pictures]")
+    settle(page)
+    landed(page)
+    if page.locator(".waiting").count():
+        yield "the gray bars stay"
+    top = page.evaluate("document.querySelector('#l-list [data-k=security]').getBoundingClientRect().top - document.querySelector('#l-tools').offsetHeight")
+    if abs(top) > 60:  # the view changed meanwhile, which keeps the card at the top in place and not the heading
+        yield f"the topic of the address lands {top:.0f}px off"
 
 
 def old_link(page, size):
@@ -710,6 +790,13 @@ SCREENS = {
     "A word with every extra, dark": ("words/soft-delete/", extras, {"dark": True}),
     "A word, when to use which": ("words/continuous-delivery-vs-deployment/", story, {}),
     "A word, before its script": ("words/debounce/", own_page, {}),
+    "First screen, library": ("words/", first_screen, {}),
+    "First screen, library as you left it": ("words/", chosen, {}),
+    "First screen, a word": ("words/debounce/", first_screen, {}),
+    "First screen, a word from the last topic": ("words/working-agreement/", first_screen, {}),
+    "First screen, front page": ("", first_screen, {}),
+    "First screen, what's new": ("changes/", first_screen, {}),
+    "First screen, a link to a topic": ("words/#topic-security", gray_bars, {}),
     "A word, old link": ("words/#debounce", old_link, {}),
     "A word, its links": ("words/debounce/", links, {}),
     "A word, linked words": ("words/debounce/", linked_words, {}),
@@ -1015,7 +1102,7 @@ def shown(engine, size):
 
 def cost(engine, size, screen):
     """About how much work a screen is, to give every computer as much to do. Measured on GitHub; a wrong guess only costs time."""
-    slow = {links: 3, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
+    slow = {links: 3, first_screen: 2, chosen: 2, gray_bars: 2, surprise_from_word: 3, follows: 5, follows_back: 5, own_page: 2, far_down: 2, closed: 2, back_to_results: 2, topic: 2, surprise: 2, pulled: 2, card_keys: 3, escape: 2, long_way: 2}
     return slow.get(SCREENS[screen][1], 1) * (2 if shown(engine, size) else 1)  # these are opened again when they look different
 
 

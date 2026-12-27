@@ -3,6 +3,8 @@
    Every word has a page of its own (word_page in make_site.py), so a shared link has a preview and search engines can list it.
    It is this same library with the word already open. From there on the address changes without loading another page.
    words.json holds the text, art/<topic>.json the illustrations, loaded only for topics on screen.
+   The first screen is already there when this runs, and stays as it is: the page holds one topic, the side panels and the open word, and first.js,
+   inside the page, set them the way the address and your choices ask. So what is drawn here again has to come out the same.
    The build adds a fingerprint to both names; words.json says what each topic's file is called. */
 "use strict";
 {
@@ -15,20 +17,28 @@
   $$("a[href], link[rel~=icon], link[rel=manifest], link[rel=apple-touch-icon]").forEach(e => { e.href = e.href; }); $$("img[src]").forEach(e => { e.src = e.src; });
   const url = id => `${BASE}${id}/`;
   let words = [], topics = [], byId = {}, topicBy = {};
-  let view = "both", sort = "topic", q = "", meant = "", shown = [], current = null, before = 0, items = [];
-  try { const v = localStorage.getItem("se-view"); if (/^(words|both|pictures)$/.test(v)) view = v; } catch { }
+  const { PANELS, want, now, within, fit, under, room, toCard, toMark } = first;
+  let view = body.dataset.view, sort = "topic", q = "", meant = "", shown = [], current = null, before = 0, items = [];
 
   /* ---------- illustrations ---------- */
-  const cache = {};
-  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).catch(e => { delete cache[c]; throw e; });
+  const cache = {}, got = {};
+  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(m => got[c] = m).catch(e => { delete cache[c]; throw e; });
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
-  /* The picture of the word this page was made for is already here. */
-  const g = $(".entry .pic[data-art]"), given = g ? { id: g.dataset.art, svg: g.innerHTML } : {};
+  /* The pictures that came with the page. */
+  const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; });
+  const inSight = els => els.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  /* On the page of a word, the pictures of its topic are on their way already (make_site.py). Those beside the word need not wait for all the words. */
+  const ahead = first.own && !first.phone && $("link[rel=preload][as=fetch]");
+  if (ahead) fetch(ahead.href).then(r => r.json()).then(m => {
+    if (words.length) return;
+    Object.assign(given, m); if (view === "words") return;
+    inSight($$("#l-list .pic")).forEach(e => { e.classList.add("came"); e.innerHTML = m[e.dataset.art]; });
+  }).catch(() => { });
   const fill = root => $$("[data-art]", root).forEach(el => {
     if (el.firstChild) return;
     const id = el.dataset.art;
-    if (id === given.id) { el.innerHTML = given.svg; return; }
-    loadArt(byId[id].c).then(m => { if (!el.firstChild) el.innerHTML = m[id]; }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load. Try reloading the page."; });
+    const svg = given[id] || got[byId[id].c]?.[id]; if (svg) { el.innerHTML = svg; return; }
+    loadArt(byId[id].c).then(m => { if (!el.firstChild) { el.classList.add("came"); el.innerHTML = m[id]; } }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load. Try reloading the page."; });
   });
   /* Only pictures near the screen exist, so a phone never animates a thousand at once. */
   const io = new IntersectionObserver(es => es.forEach(e => {
@@ -50,17 +60,18 @@
     [...words].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })).forEach(w => (by[letter(w)] ||= []).push(w));
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
   };
-  /* make_site.py (first_topic) writes the same HTML for the first topic. Change both together. */
+  /* make_site.py (first_topic) writes the same HTML for the topic in the page. Change both together. */
   const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${s.note ? `<span>${esc(s.note)}</span>` : q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
   const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
-    const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = [];
-    body.classList.remove("asked"); list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
+    const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = []; arrived();
+    list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
     body.classList.toggle("searching", !!q);
     watch(list); index(); mark(); spy();
   };
   /* A thousand words drawn in one go freeze a phone for a moment. So the page arrives with the first topic already in it,
-     and the others follow two at a time whenever the browser has nothing better to do.
+     and the others follow two at a time whenever the browser has nothing better to do. Beside an open word the topic in the page is one from
+     the middle. Then the whole list takes its place at once, with the word's card where it was, so nothing on screen moves.
      Pictures hold still until all that is over (.settling in library.css): measured in Chrome, animations that start
      while the page is still growing often use about a tenth of the main thread for as long as they play, and next to nothing when
      they start 300 ms after it is done. */
@@ -68,9 +79,23 @@
   const add = ss => ss.forEach(s => { list.insertAdjacentHTML("beforeend", section(s)); watch(list.lastElementChild); });
   /* Draws what is still missing right now, for anything that needs the whole list. */
   const finish = () => { add(later.splice(0)); list.removeAttribute("aria-busy"); };
+  /* What the address asked for is here: the gray bars of first.js go. */
+  const arrived = () => body.classList.remove("waiting", "unknown");
   const start = done => {
-    if (q) { body.classList.add("settling"); draw(); return idle(done); }
-    body.classList.add("settling"); later = sections(); shown = later.flatMap(s => s.list); const first = later.shift(); if ($("section", list)) watch(list); else add([first]); index(); mark(); spy();
+    if (q) { draw(); return idle(done); }
+    const beside = first.own && target() === first.own && !first.phone, card = () => $(`[data-id="${first.own}"]`, list), y = beside && card().getBoundingClientRect().top;
+    later = sections(); shown = later.flatMap(s => s.list);
+    if (beside) {
+      list.innerHTML = later.splice(0).map(section).join(""); watch(list); finish();
+      const off = card().getBoundingClientRect().top - y, to = scrollY + Math.ceil(off), pad = getComputedStyle(list), short = to + innerHeight - document.documentElement.scrollHeight;
+      list.style.paddingTop = Math.ceil(off) - off + "px";  // a page scrolls by whole pixels, and letters show the rest
+      if (short > -2) list.style.paddingBottom = parseFloat(pad.paddingBottom) + short + 2 + "px";  // at the very end of the page, which browsers round in different ways, there can be a pixel too little to scroll
+      scrollTo(0, to);  // last: when something above changes its height after it, Safari scrolls along by a whole pixel
+      if (view !== "words") inSight(items).forEach(i => fill(i));
+    } else {
+      const one = later.shift(); if ($("section", list)?.dataset.k === one.key && !body.classList.contains("waiting")) watch(list); else { list.replaceChildren(); add([one]); }
+    }
+    arrived(); index(); mark(); spy();
     const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
     idle(next);
   };
@@ -84,8 +109,6 @@
       : topics.map(t => `<option value="${t.slug}">${esc(t.name)} (${inTopic(t.slug).length})</option>`).join("");
     $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort)); pill();
   };
-  /* Where the list becomes visible: below the toolbar and, on narrow screens, the heading that sticks under it. */
-  const under = () => tools.getBoundingClientRect().bottom + (narrow.matches ? $(".hd", list)?.offsetHeight || 0 : 0);
   /* The section you are in, or will be in when the page has scrolled d further. */
   const here = (d = 0) => $$("section", list).filter(s => s.getBoundingClientRect().top - d < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list);
   /* Marks the section you are in, in the side index and the phone menu. With T, the mark travels there in that many milliseconds. */
@@ -96,8 +119,7 @@
     $$("#l-index > button").forEach(b => {
       const on = !!at && b.dataset.k === at.dataset.k; if (on === b.hasAttribute("aria-current")) return;
       b.toggleAttribute("aria-current", on); if (!on) return;
-      const r = b.getBoundingClientRect(), n = side.getBoundingClientRect();
-      const by = r.top < n.top + 60 || r.bottom > n.bottom - 20 ? r.top - n.top - n.height / 2 : 0;
+      const by = toMark(b);
       if (was && (T || trip)) travel(was, b, by, T); else side.scrollTop += by;
     });
   };
@@ -144,8 +166,6 @@
     gliding = requestAnimationFrame(step);
     if (along && !q) spy(here(gap()), T);
   };
-  /* The part of a scroll that the page has room for, at the very top and the very bottom. */
-  const room = d => Math.max(-scrollY, Math.min(d, document.documentElement.scrollHeight - innerHeight - scrollY));
   const jump = (k, slide) => {
     clear(); halt(); finish(); const s = $$("section", list).find(s => s.dataset.k === k); if (!s) return;
     const gap = () => room(s.getBoundingClientRect().top - tools.offsetHeight + (narrow.matches && s.previousElementSibling ? 20 : 0));
@@ -206,12 +226,12 @@
   const PIPS = { 1: [4], 2: [2, 6], 3: [2, 4, 6], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
   const pips = n => PIPS[n].map(p => `<circle cx="${7 + p % 3 * 5}" cy="${7 + Math.floor(p / 3) * 5}" r="1.7"/>`).join("");
   const side6 = n => `<rect x="2.5" y="2.5" width="19" height="19" rx="5"/>${pips(n)}`, die = n => `<svg class="die" viewBox="0 0 24 24" aria-hidden="true">${side6(n)}</svg>`;
-  const open = w => {
+  const open = (w, ready) => {  // ready: the page came with this word open
     const l = shown.includes(w) ? shown : inTopic(w.c), i = l.indexOf(w), at = k => l[(i + k + l.length) % l.length];
     const kept = dlg.contains(document.activeElement) && document.activeElement.dataset.turn;
     const link = (k, name, arrow) => `<a data-turn="${k}" href="${url(near[k].id)}" aria-label="${name} word: ${esc(near[k].term)}"><i aria-hidden="true">${arrow}</i><span><small>${name}</small><b>${esc(near[k].term)}</b></span></a>`;
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
-    dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
+    if (!ready) dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">${die(up)}</button>${link(1, "Next", "→")}</nav>` : "") + "</div>";
     still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); dlg.showModal(); } dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
@@ -254,13 +274,11 @@
   /* The parts of a word slide up and fade in one after another. */
   const rise = root => { if (!calm.matches) $$(".entry > *", root).forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: i * 35, easing: "ease-out", fill: "backwards" })); };
   /* Beside the list, the open word's card is always in sight. If it isn't, the list slides to it from the side it was on, so you see
-     whether you went up or down. It stops in the middle, or higher near the start of a topic, so that the topic marked at the side is the word's own. */
+     whether you went up or down. */
   const reveal = (w, slide) => {
     const find = () => items.find(i => i.dataset.id === w.id); if (!find()) finish();
     const i = find(); if (!i) return;  // a search that doesn't have this word
-    const off = () => { const r = i.getBoundingClientRect(); return r.top + r.height / 2 - under(); }, high = innerHeight - under();
-    if (off() > 0 && off() < high) return;
-    const gap = () => room(Math.max(off() - high / 2, i.closest("section").getBoundingClientRect().top - under()));
+    const gap = toCard(i); if (!gap) return;
     if (slide) slideTo(gap, 400, true); else scrollBy(0, gap());
   };
   /* last: the word or topic in the address before this one, null while the page opens. home: the way back to where the list was before a word was opened. */
@@ -284,8 +302,8 @@
     canon.href = canon.dataset.root + (w ? `${w.id}/` : location.search);  // what an iPhone's Share button sends
     if (!w) { close(); if (!back && h.startsWith("topic-") && topicBy[h.slice(6)]) { if (sort !== "topic") { sort = "topic"; clear(); draw(); } jump(h.slice(6), wide.matches && !opening); } else if ((back || !h) && from && home && !q && wide.matches) slideTo(home, 400, true); return; }
     current = w; mark();
-    if (!wide.matches) { open(w); if (slid !== true && !(opening && w.id === given.id)) rise(dlg); return; }
-    const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh) rise(pane);
+    if (!wide.matches) { const ready = opening && w.id === first.own && !!$(".entry", dlg); open(w, ready); if (slid !== true && !ready) rise(dlg); return; }
+    const fresh = pane.dataset.id !== w.id; close(); show(w); if (fresh && !opening) rise(pane);
     if (R) clear();  // a random word comes from the whole list, so a search would hide its card
     reveal(w, !opening);
   };
@@ -418,21 +436,7 @@
     window.visualViewport?.addEventListener("resize", () => dlg.classList.toggle("zoomed", visualViewport.scale > 1.05));
   };
 
-  /* ---------- side panels you can drag wider or narrower ----------
-     want is the width you chose; fit() shows as much of it as the window has room for, so a small window never loses your choice. */
-  const LIST = 370, PANELS = { side: { min: 180, max: 360, start: 226, dir: 1 }, pane: { min: 340, max: 1000, start: 400, dir: -1 } };  // LIST: always left for the words
-  const want = {}, now = {};
-  try { const v = JSON.parse(localStorage.getItem("se-panels")) || {}; for (const k in PANELS) if (Number.isFinite(v[k])) want[k] = v[k]; } catch { }
-  const limit = k => Math.min(PANELS[k].max, document.documentElement.clientWidth - LIST - (k === "pane" ? now.side : wide.matches ? PANELS.pane.min : 0));
-  const within = (k, w) => Math.round(Math.max(PANELS[k].min, Math.min(w, limit(k))));
-  const fit = () => {
-    for (const k in PANELS) {  // the side panel first: the pane gets what it leaves
-      now[k] = within(k, want[k] ?? PANELS[k].start);
-      document.documentElement.style.setProperty("--" + k, now[k] + "px");
-      const g = $(`[data-panel=${k}]`), aria = { min: PANELS[k].min, max: Math.max(PANELS[k].min, limit(k)), now: now[k], text: now[k] + " pixels" };
-      for (const n in aria) g.setAttribute("aria-value" + n, aria[n]);
-    }
-  };
+  /* ---------- side panels you can drag wider or narrower (first.js sets their widths) ---------- */
   const resizing = () => {
     const save = () => { try { localStorage.setItem("se-panels", JSON.stringify(want)); } catch { } };
     $$(".grip").forEach(g => {
@@ -465,8 +469,8 @@
      Only search needs them, so they load last, or at once when you go to the search box or open the link of a search. Results already on screen are looked up again,
      unless you have moved on to them. */
   let phrases = null;
-  const loadPhrases = () => phrases ||= fetch(ROOT + "phrases.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(p => new Promise(done => hear(words, p, done))).then(() => {
-    if (q && !dlg.open && !list.contains(document.activeElement) && !body.classList.contains("asked")) {
+  const loadPhrases = () => phrases ||= fetch(ROOT + "phrases.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(p => new Promise(done => hear(words, p, done, body.classList.contains("waiting")))).then(() => {
+    if (q && !dlg.open && !list.contains(document.activeElement) && !body.classList.contains("waiting")) {
       const was = shown; if (search(words, guess(words, q) || q).map(w => w.id).join() === was.map(w => w.id).join()) return;
       draw(); if (!target() && current === was[0] && shown[0]) { show(current = shown[0]); mark(); }  // the panel beside the list keeps showing the top result
     }
@@ -597,17 +601,27 @@
     swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
-    $("[data-lucky]", tools).disabled = false;
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); restoring(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); });
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
-  fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
+  /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page appear. */
+  const seen = () => new Promise(done => {
+    const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();
+    new MutationObserver((_, o) => { if (!held()) { o.disconnect(); setTimeout(done, 20); } }).observe(root, { attributeFilter: ["class"] });
+  });
+  /* The results of a search in the address show once, so they wait for the phrases too. */
+  const early = asked() && fetch(ROOT + "phrases.json").catch(() => { });
+  fetch(ROOT + "words.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(async d => {
     ({ words, topics } = d);
     words.forEach(w => { byId[w.id] = w; }); topics.forEach(t => { topicBy[t.slug] = t; });
-    fit(); q = box.value = asked(); if (q) loadPhrases(); else unask();
-    setView(view); start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
-  }).catch(e => { console.error(e); body.classList.remove("asked"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
+    if (early) { await early; await loadPhrases(); }
+    await seen();
+    first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
+    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
+    first.ready();
+  }).catch(e => { console.error(e); arrived(); body.classList.remove("settling"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });
 }
