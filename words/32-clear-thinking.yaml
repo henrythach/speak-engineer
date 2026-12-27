@@ -169,21 +169,24 @@ words:
   contrast: "<b>Proximate:</b> the disk was full. <b>Root:</b> nothing ever deletes old logs. Fix the first to recover, the second to prevent."
   catch: "There is often more than one, so don't stop at the first."
   related: [five-whys, blameless-postmortem, leverage-point]
+  alt: "A plant. The service being down is what shows above the ground. Below it, the disk is full, and at the root, the logs are never deleted."
   art:
     kind: scene
-    h: 180
+    h: 206
     L: 5
     els:
+      - {p: box, x: 0, y: 78, w: 340, h: 130, fill: muted, stroke: none}
+      - {p: group, side: answer, els: [{p: path, d: M170 66 C156 68 144 62 138 50 C154 48 166 54 170 66 Z M170 72 C184 74 196 68 202 56 C186 54 174 60 170 72 Z, tone: green, fill: green}, {p: path, d: M170 78 C150 92 100 88 82 112 C76 120 70 124 60 126 M100 96 C90 98 78 96 66 100 M170 78 C190 92 226 84 244 94 M130 170 C124 182 112 184 102 194 M170 170 C168 182 174 188 170 200 M210 170 C216 182 228 184 238 194, tone: amber, sw: 3}]}
       - {p: line, x: 10, y: 78, x2: 330, y2: 78, tone: muted}
-      - {p: path, d: "M170 78 L170 42", tone: green, sw: 4}
-      - {p: box, x: 100, y: 14, w: 140, h: 32, fill: red, stroke: red, label: "service down", size: 12}
-      - {p: text, x: 252, y: 34, label: "what you see", tone: muted, size: 10}
-      - {p: path, d: "M170 78 L170 100", tone: ink, sw: 4}
-      - {p: box, x: 110, y: 96, w: 120, h: 28, label: "disk full", size: 11}
-      - {p: text, x: 242, y: 114, label: "proximate", tone: muted, size: 10}
-      - {p: path, d: "M170 124 L170 142", tone: ink, sw: 4}
-      - {p: box, x: 90, y: 142, w: 160, h: 28, fill: accent, stroke: accent, label: "logs never deleted", size: 11, anim: {preset: pulse}}
-      - {p: text, x: 262, y: 160, label: "root", tone: accent, size: 11, weight: 800}
+      - {p: path, d: M170 78 L170 42, tone: green, sw: 4}
+      - {p: box, x: 100, y: 14, w: 140, h: 32, fill: red, stroke: red, label: service down, size: 12}
+      - {p: text, x: 252, y: 34, label: what you see, tone: muted, size: 10}
+      - {p: path, d: M170 78 L170 100, tone: amber, sw: 4}
+      - {p: box, x: 110, y: 96, w: 120, h: 28, label: disk full, size: 11}
+      - {p: text, x: 242, y: 114, label: proximate, tone: ink, size: 10}
+      - {p: path, d: M170 124 L170 142, tone: amber, sw: 4}
+      - {p: box, x: 90, y: 142, w: 160, h: 28, fill: accent, stroke: accent, label: logs never deleted, size: 11, anim: {preset: pulse}}
+      - {p: text, x: 262, y: 160, label: root, tone: accent, size: 11, weight: 800}
 
 - id: five-whys
   term: five whys
@@ -284,21 +287,23 @@ words:
   contrast: "<b>vs optimizing:</b> optimizing looks at every option to find the best. This stops at the first one that clears the bar."
   related: [diminishing-returns, analysis-paralysis, timebox]
   source: Herbert A. Simon (1956); a blend of "satisfy" and "suffice"
+  alt: "A person walks past two options that are too low and takes the third, the first one above the line for good enough. The last two are never checked."
   art:
     kind: scene
-    h: 170
+    h: 204
     L: 5
     els:
       - {p: line, x: 10, y: 70, x2: 330, y2: 70, tone: accent, dashed: true}
-      - {p: text, x: 12, y: 62, label: "good enough", tone: accent, size: 10}
+      - {p: text, x: 12, y: 62, label: good enough, tone: accent, size: 10}
       - {p: box, x: 26, y: 100, w: 40, h: 40, fill: muted, stroke: line}
       - {p: box, x: 86, y: 84, w: 40, h: 56, fill: muted, stroke: line}
       - {p: box, x: 146, y: 56, w: 40, h: 84, fill: accent, stroke: accent}
       - {p: box, x: 206, y: 80, w: 40, h: 60, fill: none, stroke: muted, dashed: true}
       - {p: box, x: 266, y: 40, w: 40, h: 100, fill: none, stroke: muted, dashed: true}
       - {p: check, x: 166, y: 36, r: 11, tone: green}
-      - {p: path, d: "M38 156 L48 146 L58 156", tone: ink, sw: 3, anim: {preset: keys, frames: [[0, 0, 0], [15, 0, 0], [25, 60, 0], [38, 60, 0], [48, 120, 0], [100, 120, 0]]}}
-      - {p: text, x: 256, y: 160, label: "never checked", tone: muted, size: 10, anchor: middle}
+      - {p: text, x: 256, y: 160, label: never checked, tone: muted, size: 10, anchor: middle}
+      - {p: person, x: 166, y: 152, s: 0.75, anim: {preset: keys, frames: [[0, -120, 0], [15, -120, 0], [25, -60, 0], [38, -60, 0], [48, 0, 0], [96, 0, 0], [100, -120, 0]]}}
+      - {p: text, x: 166, y: 194, label: takes this one, tone: ink, size: 10, anchor: middle}
 
 - id: counterfactual
   term: counterfactual
@@ -377,27 +382,27 @@ words:
   contrast: "<b>vs straw man:</b> a straw man is a weak, distorted version of the other view that is easy to knock down. This is the opposite."
   catch: "Ask the other person if you got it right. Only they can tell."
   related: [straw-man, confirmation-bias, crux]
+  alt: "Left, a scarecrow made of straw: the weak version, easy to knock down. Right, a knight in armor with a shield: the strongest version, and a fair one."
   art:
     kind: split
     title_tones: [muted, accent]
     panels:
       - kind: scene
-        title: "weak version"
-        h: 200
+        title: weak version
+        h: 230
         L: 4
         els:
-          - {p: path, d: "M170 60 L170 140 M130 90 L210 90 M170 140 L145 180 M170 140 L195 180 M128 82 L120 98 M212 82 L220 98", tone: muted, sw: 4, dashed: true}
-          - {p: ring, x: 170, y: 40, r: 20, tone: muted, dashed: true, sw: 4}
-          - {p: text, x: 290, y: 60, label: "easy", tone: muted, size: 20, anchor: middle}
+          - {p: group, side: answer, els: [{p: path, d: M 150 146 L 150 203.6, tone: ink, sw: 6.0}, {p: path, d: M 92.4 98 L 76.4 90 M 92.4 104.4 L 71.6 104.4 M 92.4 110.8 L 76.4 118.8 M 207.6 98 L 223.6 90 M 207.6 104.4 L 228.4 104.4 M 207.6 110.8 L 223.6 118.8 M 134 152.4 L 127.6 166.8 M 143.6 152.4 L 142 171.6 M 156.4 152.4 L 158 171.6 M 166 152.4 L 172.4 166.8, tone: amber, sw: 4}, {p: path, d: M 130.8 90 L 92.4 94.8 L 92.4 114 L 127.6 114 L 127.6 152.4 L 172.4 152.4 L 172.4 114 L 207.6 114 L 207.6 94.8 L 169.2 90 Z, tone: ink, sw: 4, fill: white}, {p: path, d: M 138.8 125.2 L 153.2 123.6 L 154.8 138 L 140.4 139.6 Z, tone: amber, sw: 4, fill: amber}, {p: path, d: M130.8 66 C130.8 55.4 139.4 46.8 150 46.8 C160.6 46.8 169.2 55.4 169.2 66 C169.2 76.6 160.6 85.2 150 85.2 C139.4 85.2 130.8 76.6 130.8 66 Z, tone: ink, fill: amber, sw: 4}, {p: path, d: M 140.4 74 L 159.6 74 M 145.2 70.8 L 145.2 77.2 M 150 70.8 L 150 77.2 M 154.8 70.8 L 154.8 77.2, tone: ink, sw: 3.0}, {p: dot, x: 142.8, y: 62.8, r: 2.4000000000000004, tone: ink}, {p: dot, x: 157.2, y: 62.8, r: 2.4000000000000004, tone: ink}, {p: path, d: M 132.4 51.6 L 137.2 29.2 L 162.8 29.2 L 167.6 51.6 Z, tone: ink, sw: 4, fill: amber}, {p: path, d: M 118 51.6 L 182 51.6, tone: ink, sw: 5.0}]}
+          - {p: person, x: 150, y: 60, s: 2.8, tone: muted, side: question}
+          - {p: text, x: 248, y: 60, label: easy, tone: muted, size: 20}
       - kind: scene
-        title: "strongest version"
-        h: 200
+        title: strongest version
+        h: 230
         L: 4
         els:
-          - {p: path, d: "M130 74 L210 74 L200 134 L140 134 Z", fill: accent, tone: accent, sw: 5}
-          - {p: path, d: "M150 134 L144 184 M190 134 L196 184 M130 76 L106 120 M210 76 L234 120", tone: accent, sw: 8}
-          - {p: dot, x: 170, y: 42, r: 22, tone: accent, anim: {preset: pulse}}
-          - {p: text, x: 292, y: 60, label: "fair", tone: accent, size: 20, anchor: middle}
+          - {p: group, side: answer, els: [{p: path, d: M 121 145.6 L 117.2 202.6 L 102 202.6 M 159 145.6 L 162.8 202.6 L 178 202.6 M 109.6 100 L 83 122.8, tone: ink, sw: 4}, {p: path, d: M 77.3 109.5 L 77.3 46.8 L 83 33.5 L 88.7 46.8 L 88.7 109.5 Z, tone: ink, sw: 4, fill: white}, {p: path, d: M 67.8 111.4 L 98.2 111.4 M 83 111.4 L 83 136.1, tone: ink, sw: 4}, {p: path, d: M 140 37.3 C 130.5 12.6 159 6.9 176.1 22.1 C 162.8 24 155.2 29.7 140 37.3 Z, tone: red, sw: 4, fill: red}, {p: path, d: M 115.3 84.8 L 115.3 58.2 C 115.3 29.7 164.7 29.7 164.7 58.2 L 164.7 84.8 Z, tone: ink, sw: 4, fill: white}, {p: path, d: M 122.9 60.1 L 157.1 60.1 M 140 60.1 L 140 82.9, tone: ink, sw: 4}, {p: path, d: M 107.7 92.4 L 172.3 92.4 L 164.7 149.4 L 115.3 149.4 Z, tone: ink, sw: 4, fill: white}, {p: path, d: M 159 103.8 L 216 103.8 L 216 134.2 C 216 157 198.9 170.3 187.5 176 C 176.1 170.3 159 157 159 134.2 Z, tone: accent, sw: 4, fill: accent}, {p: path, d: M 187.5 115.2 L 187.5 157 M 170.4 130.4 L 204.6 130.4, tone: accent, sw: 4}]}
+          - {p: person, x: 140, y: 60, s: 2.8, tone: accent, side: question}
+          - {p: text, x: 256, y: 60, label: fair, tone: accent, size: 20}
 
 - id: crux
   term: crux

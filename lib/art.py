@@ -683,7 +683,7 @@ def prim(el, cx, L):
                + (text(x + w / 2, y + 11.5, lab, 8.5, MUTED, 600, "middle") if lab else ""))
         lab = ""
     elif p in ("box", "button", "field", "chip"):
-        rx = {"box": 8, "button": 8, "field": 5, "chip": h / 2}[p]
+        rx = min({"box": 8, "button": 8, "field": 5, "chip": h / 2}[p], w / 2, h / 2)  # more would turn a thin bar into a lens
         if p == "button" and el.get("fill") is None:
             fl = ACCENT
         dash = ' stroke-dasharray="5 4"' if el.get("dashed") else ""

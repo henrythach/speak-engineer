@@ -28,7 +28,7 @@ AT = {
     # a highlight that spreads: show it near the end
     "breadth-first-search": .42, "trie": .45,
     # one of two states is the word
-    "active-state": .5, "rubber-banding": .35,
+    "active-state": .5, "crossfade": .42, "rubber-banding": .35,
     # removal is the lesson: the part is gone and its outline is left
     "bus-factor": .8, "cattle-not-pets": .8, "compaction": .8, "container-orchestration": .8, "crypto-shredding": .8, "force-push": .7,
     "git-reset": .8, "hedging": .8, "immutable-infrastructure": .8, "orphaned-record": .8, "price-elasticity": .8, "remove-dead-code": .8,

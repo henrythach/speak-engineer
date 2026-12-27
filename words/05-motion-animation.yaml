@@ -244,13 +244,20 @@ words:
   prompt: '"Stage the achievement: dim the page and animate only the badge."'
   catch: "Dimming everything else stops people in their work, so save it for moments that deserve it."
   related: [choreography, focal-point]
+  alt: "A dimmed page. Only the message in the middle, Payment sent, is bright."
   art:
     kind: scene
     h: 170
     L: 2.6
     els:
-      - {p: box, x: 20, y: 10, w: 300, h: 150, fill: shadow, stroke: none}
-      - {p: check, x: 170, y: 85, r: 26, anim: {preset: pop, at: 0.2}}
+      - {p: window, x: 50, y: 8, w: 240, h: 154}
+      - {p: path, d: M51.5 31 L288.5 31 L288.5 154 Q288.5 160.5 281 160.5 L59 160.5 Q51.5 160.5 51.5 154 Z, tone: ink, fill: scrim, sw: 1, keep: true}
+      - {p: bars, x: 70, y: 44, w: 90, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: bars, x: 200, y: 44, w: 70, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: bars, x: 70, y: 134, w: 200, h: 26, n: 2, fill: shadow, keep: true}
+      - {p: box, x: 104, y: 66, w: 132, h: 60, fill: white, stroke: accent}
+      - {p: check, x: 170, y: 84, r: 12, anim: {preset: pulse}}
+      - {p: text, x: 170, y: 114, label: Payment sent, tone: ink, size: 12, anchor: middle, weight: 700}
 
 - id: shared-element-transition
   term: shared element transition
@@ -280,15 +287,25 @@ words:
   prompt: '"Crossfade between the chart views over 200 ms."'
   catch: "Halfway, both are see-through at once, so text on top of text is unreadable for a moment."
   related: [shared-element-transition, enter-and-exit-transitions]
+  alt: "A bar chart on the left, a line chart on the right. In the middle, one fades into the other in the same place."
   art:
     kind: scene
     h: 150
     L: 5
     els:
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: white, stroke: ink, anim: {preset: fadeout, at: 0.25, fade: 35}}
-      - {p: bars, x: 112, y: 46, w: 116, h: 50, n: 3, anim: {preset: fadeout, at: 0.25, fade: 35}}
-      - {p: box, x: 100, y: 30, w: 140, h: 90, fill: accent, stroke: accent, anim: {preset: fadein, at: 0.25, fade: 35}}
-      - {p: dot, x: 170, y: 75, r: 22, tone: white, anim: {preset: fadein, at: 0.25, fade: 35}}
+      - {p: box, x: 12, y: 34, w: 90, h: 70, fill: white, stroke: ink}
+      - {p: box, x: 26, y: 58, w: 14, h: 34, fill: muted, stroke: ink}
+      - {p: box, x: 50, y: 46, w: 14, h: 46, fill: muted, stroke: ink}
+      - {p: box, x: 74, y: 66, w: 14, h: 26, fill: muted, stroke: ink}
+      - {p: text, x: 57, y: 24, label: before, tone: muted, size: 11, anchor: middle}
+      - {p: box, x: 238, y: 34, w: 90, h: 70, fill: white, stroke: accent}
+      - {p: path, d: M250 88 L270 66 L288 76 L316 46, tone: accent, sw: 3}
+      - {p: text, x: 170, y: 24, label: halfway, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 283, y: 24, label: after, tone: accent, size: 11, anchor: middle}
+      - {p: box, x: 125, y: 34, w: 90, h: 70, fill: white, stroke: ink}
+      - {p: group, anim: {preset: fadeout, at: 0.25, fade: 35}, els: [{p: box, x: 139, y: 58, w: 14, h: 34, fill: muted, stroke: ink}, {p: box, x: 163, y: 46, w: 14, h: 46, fill: muted, stroke: ink}, {p: box, x: 187, y: 66, w: 14, h: 26, fill: muted, stroke: ink}]}
+      - {p: group, anim: {preset: fadein, at: 0.25, fade: 35}, els: [{p: box, x: 125, y: 34, w: 90, h: 70, fill: white, stroke: accent}, {p: path, d: M137 88 L157 66 L175 76 L203 46, tone: accent, sw: 3}]}
+      - {p: text, x: 170, y: 128, label: one fades out while the other fades in, tone: ink, size: 11, anchor: middle}
 
 - id: shape-morphing
   term: shape morphing
