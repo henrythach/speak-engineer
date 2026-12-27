@@ -3,7 +3,7 @@
     python check_drawing.py             # every word, a few seconds
     python check_drawing.py consensus   # only these words
 
-1. What a person says is in a speech bubble (`speech`), not in a box, a chip, or a quote next to a stick figure.
+1. What a person says is in a speech bubble (`speech`), not in a box, a chip, or a loose quote, also when nobody is drawn.
 2. A machine is drawn as a machine (`server`), not as a box with "prod" or "replica" in it.
 3. When boxes send different things to one place, such as votes for A and B, the traveling dots say which (`carry`).
 It reads the recipes in words/*.yaml. Where a plain box or quote is right, the word is in a list below, with the reason.
@@ -17,10 +17,10 @@ import yaml
 
 # quoted words that nobody in the picture says out loud
 NOT_SAID = set("""
-    captions alt-text prompt-injection re-identification worked-example few-shot-prompting zero-shot-prompting temperature model-drift
-    hash-map hash-collision truthy-and-falsy robustness-principle
+    captions alt-text idor structured-logging oltp-vs-olap linter pull-quote re-identification worked-example few-shot-prompting zero-shot-prompting temperature model-drift
+    random-seed stemming cattle-not-pets hash-map hash-collision truthy-and-falsy robustness-principle
     preempting-objections dot-voting brainwriting round-robin go-and-see spike route-guard pair-programming crux
-    bystander-effect intent-vs-impact interview-debrief feedback-sandwich catastrophizing rumination tacit-knowledge self-compassion
+    bystander-effect intent-vs-impact interview-debrief feedback-sandwich catastrophizing rumination
     loaded-question gish-gallop xy-problem
 """.split())
 # line 1: text on a screen or in data; line 2: values in code; line 3: written on a page or a board, a result, or a question that a step asks;
@@ -60,7 +60,7 @@ def faults(word):
             short = label.replace("\n", " ")
             if kind == "speech" and QUOTED.search(label):
                 yield "said", f"“{short}” is in a bubble, so it needs no quotation marks"
-            elif kind in BOXES and QUOTED.search(label) or people and kind in ("text", "person") and QUOTED.search(label):
+            elif kind in (*BOXES, "text", "person") and QUOTED.search(label):
                 yield "said", f"“{short}” is a quote: use a speech bubble"
             elif people and kind in BOXES and SPOKEN.search(label):
                 yield "said", f"“{short}” sounds like something a person says: use a speech bubble"
