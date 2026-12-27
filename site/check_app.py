@@ -61,7 +61,7 @@ def build(tmp, name, change=False):
         path = os.path.join(src, "site", "library.js")
         open(path, "a").write("\ndocument.documentElement.dataset.newScript = 1;\n")
     out = os.path.join(tmp, name)
-    subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL, env={**os.environ, "SPEAK_ENGINEER_REPO": ROOT})
+    subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL, env={"SPEAK_ENGINEER_REPO": ROOT, **os.environ})
     return out
 
 

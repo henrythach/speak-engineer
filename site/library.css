@@ -80,7 +80,8 @@ html:has(.lib){overflow-y:scroll}
 @media (pointer:coarse){.grip{width:20px}}
 #l-side{grid-row:1;grid-column:1}
 /* One pixel taller than the panels beside it, so they stay stuck when a search finds only a few words. */
-#l-list{grid-row:1;grid-column:2;min-height:calc(100vh - 60px);padding:0 20px 48px}
+/* library.js keeps your word in place. A browser that also scrolls along by itself (Chrome, and the test version of Safari's engine) once jumped 480 px after a switch */
+#l-list{overflow-anchor:none;grid-row:1;grid-column:2;min-height:calc(100vh - 60px);padding:0 20px 48px}
 #l-list>section{padding:0}
 /* While the list is still filling, pictures show their finished state. See start() in library.js. */
 .settling .pic svg *{animation:none!important}

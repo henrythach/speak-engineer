@@ -1,0 +1,511 @@
+# Every kind of mistake that was fixed or corrected in this project, and what catches it now. check_past.py replays them.
+#
+#   what      the mistake, in plain words. One entry is one kind of mistake, however many cards had it
+#   before    a version (git tag or commit) that still had it. Its words and code are checked with the checks of today, or:
+#   put_back  the change that puts the mistake back into the files of today, for code that has changed too much since:
+#             {file, find, replace}, or {file, add} for lines at the end
+#   check     the command that has to fail
+#   says      what it has to say: patterns, so that failing for another reason does not count
+#   judgment  instead of all these: why no script can see it. The rule is then in CLAUDE.md, and the mistake counts as missed
+#   review    with judgment: the question of check_review.py that makes a reviewer look for it on every new or changed card
+#
+# Add an entry with every bug fix and every correction by the owner, also when no check can catch it.
+
+# ---------------------------------------------------------------- texts
+- id: raw-html
+  what: Angle brackets in a text broke the card
+  put_back: {file: words/19-logic-language.yaml, find: "age &gt; 30", replace: "age <thirty>"}
+  check: build.py 0
+  says: ["has raw HTML"]
+- id: stray-backslash
+  what: The DRI card showed backslashes before its quotes
+  put_back: {file: words/35-working-with-people.yaml, find: "''the team''", replace: "\\\"the team\\\""}
+  check: build.py 0
+  says: ["shows a backslash"]
+- id: double-escaped
+  what: A screen reader read out "&gt;" instead of ">"
+  before: v1.3
+  check: check_text.py
+  says: ["^three-valued-logic, escaped"]
+- id: sentence-cut-off
+  what: A "#" cut a sentence in half, and nobody saw it for six days
+  before: v1.9
+  check: check_text.py
+  says: ["^deep-link, ending"]
+- id: british-spelling
+  what: British spelling, such as grey and behaviour
+  put_back: {file: words/21-design-patterns.yaml, find: "behavior", replace: "behaviour"}
+  check: build.py 0
+  says: ["has British wording"]
+- id: british-phrases
+  what: British words and phrases that a spelling check does not know, such as "work out" and "carry on"
+  before: v1.9
+  check: check_text.py
+  says: [", british: .*(?i:carry(ing)? on|work(s|ed|ing)? out)"]
+- id: british-leftover
+  what: '"Worked out" slipped back in with new words, after the whole deck had been changed'
+  before: v1.10
+  check: check_text.py
+  says: ["^moving-average, british|^monte-carlo-simulation, british"]
+- id: british-dates
+  what: The "What's new" page wrote dates as 26 December 2026
+  put_back: {file: changelog.yaml, find: "summary: Everything that moves", replace: "summary: Since 26 December 2026, everything that moves"}
+  check: check_text.py
+  says: ["26 December 2026"]
+- id: money-without-dollar
+  what: Amounts without a dollar sign, such as "earn 40,000"
+  before: v1.9
+  check: check_text.py
+  says: [", money: "]
+- id: serial-commas
+  what: 667 lists without the comma before the last "and"
+  before: v1.8
+  check: check_text.py
+  says: ["^cve, comma", "^system-prompt, comma"]
+- id: unexplained-abbreviations
+  what: 68 cards used an abbreviation without saying what it stands for
+  before: v1.7
+  check: check_text.py
+  says: ["^empty-state, short: “CTA”", "^poison-message, short: “DLQ”", "^shadow-dom, short: “DOM”"]
+- id: sells-brevity
+  what: The front page and the README sold fewer words, and the promise is the exact word
+  before: v1.7
+  check: check_text.py
+  says: ["^README.md, pitch", "^site/index.html, pitch"]
+- id: mynotes-promise
+  what: The README promised that an update keeps your notes, and it wipes them
+  before: v1.2
+  check: check_text.py
+  says: ["pitch: .*MyNotes"]
+- id: title-not-the-common-name
+  what: 25 cards had a title that is not the name most people use
+  judgment: Which name is most common has to be looked up in sources. An independent reviewer does that for every new title
+  review: title
+- id: people-lines-divisive
+  what: Lines about people read as criticism instead of advice
+  judgment: Tone is a matter of reading. The owner approves each of these lines
+  review: text
+- id: wrong-facts
+  what: 19 of the first words from other fields had a wrong or shaky fact
+  judgment: Only someone who checks the sources can tell. An independent reviewer does that for every new card
+  review: text
+- id: two-words-on-one-card
+  what: Two words that people use apart shared one card
+  judgment: Whether people say one word without the other is not in the files
+  review: text
+- id: textbook-words
+  what: Words nobody says at work, such as conditional probability
+  judgment: Whether people at work say a word is not in the files
+  review: title
+
+# ---------------------------------------------------------------- pictures: how they are put together
+- id: value-cut-at-comma
+  what: YAML cut an animation setting at its comma, and the ball in "lerp" never moved
+  put_back: {file: words/01-interaction-feel.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
+  check: build.py 0
+  says: ["cut at a comma"]
+- id: yes-turned-into-true
+  what: The labels "yes" and "no" showed as True and False
+  put_back: {file: words/19-logic-language.yaml, find: "label: '\"\"'", replace: "label: yes"}
+  check: build.py 0
+  says: ["yes/no/on/off without quotes"]
+- id: seesaw-drifts-apart
+  what: The parts of a seesaw each turned around their own middle
+  before: v1.0
+  check: check_recipe.py
+  says: ["^visual-weight, drift", "^trade-off, drift"]
+- id: words-stay-behind
+  what: Boxes moved and left their words behind, on 48 cards
+  before: v1.0
+  check: check_fit.py
+  says: ["stays behind while its box moves away"]
+- id: bars-from-zero
+  what: Bars grew from zero over and over, on 45 charts
+  before: v1.0
+  check: check_recipe.py
+  says: ["^context-window, zero"]
+- id: text-over-the-border
+  what: Words ran over the border of their box
+  before: v1.1
+  check: check_fit.py
+  says: ["^front-loading, "]
+- id: words-that-touch
+  what: Two words in the query of "SQL injection" touched. The check saw it on one computer and not on another
+  before: v1.11
+  check: check_fit.py
+  says: ["^sql-injection, words: "]
+- id: patch-off-the-picture
+  what: The patch in "polyfill" started outside the picture
+  before: v1.1
+  check: check_fit.py
+  says: ["^polyfill, canvas"]
+- id: arrows-squeezed-out
+  what: Boxes stood so close that the arrow between them could not be seen, on 23 cards
+  before: v1.1.1
+  check: check_recipe.py
+  says: [", arrow: only"]
+- id: arrowhead-aims-wrong
+  what: Arrowheads on paths with corners pointed the wrong way
+  put_back: {file: words/27-version-control-review.yaml, find: 'path, d: "M110 50 Q130 110 170 110 L300 110"', replace: 'path, head: true, d: "M110 50 V110 H300"'}
+  check: check_recipe.py
+  says: ["arrow: the arrowhead ignores"]
+- id: arrowhead-missing
+  what: An arrow was drawn as a curve without a head
+  judgment: A curve without a head is right in many pictures. Only someone who knows what it should show can tell
+  review: picture
+- id: outline-open
+  what: A cloud was made of loose circles and a line, and its outline was open
+  judgment: To a script it is a set of shapes like any other. Look at every new shape in lib/art.py
+  review: picture
+- id: goes-through-the-air
+  what: Wheels rolled in a straight line through the air instead of down the ramp
+  judgment: The script does not know that the line is the ground
+  review: picture
+- id: answer-on-question-side
+  what: The picture or the example showed the word you had to guess, on 99 cards
+  before: v1.1.1
+  check: check_recipe.py
+  says: [", answer: "]
+- id: answer-in-another-form
+  what: '"Preloading" was hidden on the question side, and "preload" was not'
+  before: v1.11
+  check: check_recipe.py
+  says: ["^preloading, answer", "^guardrails, answer"]
+- id: dot-in-the-wrong-color
+  what: Blue dots traveled along red arrows
+  before: v1.7
+  check: check_recipe.py
+  says: [", color: .*dot on a (red|green|amber) line"]
+- id: names-a-color-that-is-not-there
+  what: A caption said "the blue button", and there was no blue button
+  before: v1.8
+  check: check_recipe.py
+  says: ["^captions, color"]
+- id: people-as-dots-and-boxes
+  what: Users and customers were dots and boxes, not stick figures
+  before: v1.7
+  check: check_recipe.py
+  says: [", person: “(user|customer|attacker|you)"]
+- id: devices-as-boxes
+  what: Laptops, phones, and browsers were boxes with a name in them
+  before: v1.8.1
+  check: check_recipe.py
+  says: [", device: “(?i:browser|laptop|phone)"]
+- id: servers-as-boxes
+  what: Servers were boxes with a name in them
+  before: v1.8.1
+  check: check_drawing.py
+  says: ["is a box: draw a server"]
+- id: speech-without-bubble
+  what: What people said was in a box or in loose quotes
+  before: v1.10
+  check: check_drawing.py
+  says: ["^compassion-fatigue: ", "^active-listening: "]
+- id: votes-look-the-same
+  what: Votes for A and for B traveled as the same dot
+  before: v1.10
+  check: check_drawing.py
+  says: ["^consensus: .*carry"]
+- id: diagrams-that-move
+  what: Dots moved through the diagrams, which people read standing still
+  put_back: {file: words/54-diagrams.yaml, find: "p: arrow, ", replace: "p: arrow, dot: true, "}
+  check: check_recipe.py
+  says: [", still: "]
+- id: seams-in-a-blend
+  what: A smooth blend was built from strips, and the seams showed
+  before: a838e13fc934b2f0ffe8b3d2044d1c1c87dddf61
+  check: check_recipe.py
+  says: [", strips: "]
+- id: boxes-with-words
+  what: Pictures that were only boxes with words in them, for things you can draw
+  before: v1.10
+  check: check_recipe.py
+  says: [", boxes: "]
+- id: list-instead-of-chart
+  what: Explosive growth was a list of numbers instead of a chart
+  before: v1.10
+  check: check_recipe.py
+  says: ["^combinatorial-explosion, growth"]
+- id: equation-that-moves
+  what: The letters of an equation, and of ACID, moved around while you tried to compare them
+  before: v1.10
+  check: check_recipe.py
+  says: ["^commutative, letters", "^acid, letters"]
+- id: hard-to-recognize
+  what: A red bull that nobody recognized, and 37 other drawings like it
+  judgment: Recognizing a drawing takes someone who looks at it without having read the card
+  review: picture
+- id: wrong-thing-shown
+  what: About 60 pictures showed the wrong thing, such as a force push that did not overwrite anything
+  judgment: That takes knowing what the word means. An independent reviewer looks at every new picture
+  review: picture
+- id: no-reason-for-the-change
+  what: Blue-green deployment did not show why you would switch
+  judgment: Whether a story makes sense is for a reader to say
+  review: picture
+- id: numbers-that-are-wrong
+  what: Numbers in a picture did not fit what it showed, such as a contrast of 2.3 to 1 that was really 1.9 to 1
+  judgment: The script does not know what a number is about
+  review: picture
+- id: labels-inside-and-outside
+  what: Some labels of a set were inside their shapes and some outside
+  judgment: The script does not know which labels belong together
+  review: picture
+- id: looks-out-of-place
+  what: A drawing had another style than the ones around it, such as a fox filled with color
+  judgment: Whether a drawing fits in is a matter of looking. The owner picks from two or three versions
+  review: picture
+- id: preview-at-a-bad-moment
+  what: The still picture for a shared link stopped at a moment that said the wrong thing
+  judgment: The script only sees that words lie on top of each other. What a moment says takes understanding the word
+  review: picture
+- id: order-is-the-lesson
+  what: All dots ran at once where the order was the lesson
+  judgment: The script cannot know for which words the order matters
+  review: picture
+- id: shows-more-than-the-word
+  what: An arrow in "buried lede" gave the advice instead of the meaning
+  judgment: Whether a part belongs to the meaning takes understanding the word
+  review: picture
+
+# ---------------------------------------------------------------- pictures: what you see
+- id: faint-words
+  what: 518 words were too faint to read
+  before: v1.3.1
+  check: check_art.py
+  says: ["^semantic-color, dark"]
+- id: no-dark-color
+  what: A color without a dark version stayed light on a dark card
+  put_back: {file: words/04-visual-design.yaml, find: "fill: accent", replace: "fill: '#f7ead0'"}
+  check: build.py 0
+  says: ["has no dark mode entry"]
+- id: mark-out-of-its-circle
+  what: Small check marks stuck out of their circle
+  before: v1.7
+  check: check_fit.py
+  says: [", mark: "]
+- id: halves-that-take-turns
+  what: The two things to compare replaced each other
+  before: v1.5
+  check: check_hidden.py
+  says: ["^stable-sort: "]
+- id: steps-that-disappear
+  what: Steps and key parts came late or vanished, so you had to wait for the replay
+  before: v1.6
+  check: check_hidden.py
+  says: ["^event-sourcing: "]
+- id: jumps-back
+  what: A part jumped back to its start at the end of each loop
+  before: v1.10
+  check: check_motion.py
+  says: ["jumps back at the end of the loop"]
+- id: frame-that-moves-around
+  what: A frame moved from step to step, and the owner found it distracting
+  before: c7c86511bf98fd5ef3492c99524dfbe899965516
+  check: check_recipe.py
+  says: [", frame: an empty frame"]
+- id: too-restless
+  what: Pictures moved too fast to read beside
+  before: v1.10
+  check: check_motion.py
+  says: ["^knockback: ", "moves \\d+ units a second"]
+- id: steps-after-the-end
+  what: Browsers skipped the last steps of an animation, so a load never left its box
+  before: 093311b47db638c65045945f7a36c3cdde20a966
+  check: check_motion.py
+  says: ["a step at 1\\d\\d(\\.\\d+)?% of its loop"]
+- id: wobble
+  what: A circular arrow wobbled around the person
+  before: d2ccab892db839f12665d70eec93c8a864f44c35
+  check: check_timing.py
+  says: ["^wobble +analysis-paralysis: "]
+- id: dots-over-boxes
+  what: Dots ran over boxes
+  before: d2ccab892db839f12665d70eec93c8a864f44c35
+  check: check_timing.py
+  says: ["^over +begging-the-question: "]
+- id: dots-apart
+  what: Dots that belong together arrived one by one
+  before: d2ccab892db839f12665d70eec93c8a864f44c35
+  check: check_timing.py
+  says: ["^arrive +consensus: "]
+- id: lights-up-too-early
+  what: Marks on a timeline lit up before the line got there
+  before: d2ccab892db839f12665d70eec93c8a864f44c35
+  check: check_timing.py
+  says: ["^line +zero-downtime-deployment: "]
+
+# ---------------------------------------------------------------- the website
+- id: toolbar-jumps
+  what: The toolbar jumped each time you typed in the search box
+  put_back: {file: site/library.css, add: "\n.searching #l-tools{top:8px}\n"}
+  check: site/check.py --browsers chromium --only "Library, searching"
+  says: ["the toolbar jumps"]
+- id: word-panel-tilts
+  what: A style for the front page tilted the word you opened on a phone
+  put_back: {file: site/site.css, find: ".wall .sheet{", replace: ".sheet{"}
+  check: site/check.py --browsers chromium --only "A word"
+  says: ["tilted"]
+- id: same-name-twice
+  what: Two style sheets used one name for two things, and headings lost their font
+  put_back: {file: site/library.css, add: "\n:root{--head:60px}\n"}
+  check: check_repo.py
+  says: ["--head"]
+- id: carousel-pushes-the-page
+  what: The page went up and down each time the front page showed another card
+  put_back: {file: site/index.html, find: "</body>", replace: "<script>setInterval(() => { document.querySelector('.hero').style.paddingBottom = Math.random() * 90 + 'px'; }, 2000);</script></body>"}
+  check: site/check.py --browsers chromium --only "Front page, left alone"
+  says: ["the page moves by itself"]
+- id: old-files-after-an-update
+  what: Browsers kept showing old files after an update
+  put_back: {file: site/make_site.py, find: 'self.names[name] = f"{stem}.{hashlib.sha256(data).hexdigest()[:10]}{ext}"', replace: "self.names[name] = name"}
+  check: site/check.py --browsers chromium --only "Library, drawn in parts"
+  says: ["no fingerprint"]
+- id: page-freezes
+  what: The library drew all its words at once, and a phone stopped answering for a second
+  put_back: {file: site/library.js, find: "add(later.splice(0, 2)); mark();", replace: "add(later.splice(0)); mark();"}
+  check: site/check.py --browsers chromium --only "Library, drawn in parts"
+  says: ["in one go"]
+- id: search-offers-your-contacts
+  what: An iPhone offered to fill your own name and address into the search box
+  put_back: {file: site/words/index.html, find: ' name="search"', replace: ""}
+  check: site/check.py --browsers chromium --only "Library, search cleared"
+  says: ["offers contacts"]
+- id: list-stays-behind
+  what: The list beside a random word stayed where it was, so you lost your place
+  put_back: {file: site/library.js, find: "    reveal(w, !opening);\n", replace: ""}
+  check: site/check.py --browsers chromium --only "Random words, and back"
+  says: ["card is not on screen"]
+- id: highlight-jumps
+  what: The mark in the topic list jumped to another topic instead of moving there
+  put_back: {file: site/library.js, find: "if (along && !q) spy(here(gap()), T);", replace: ""}
+  check: site/check.py --browsers chromium --only "Random words, and back"
+  says: ["the mark at the side jumps"]
+- id: back-leaves-the-library
+  what: Back after a search left the library instead of clearing the search
+  put_back: {file: site/library.js, find: 'const ask = to => history[history.state?.live ? "replaceState" : "pushState"]', replace: 'const ask = to => history["replaceState"]'}
+  check: site/check.py --browsers chromium --only "Back after a search"
+  says: ["Back after a search, desktop"]
+- id: closed-word-opens-again
+  what: Back opened a word again that you had just closed
+  put_back: {file: site/library.js, find: "if (n) { going = true; return history.go(-n); }", replace: "if (n) { history.pushState(null, '', BASE); return route(); }"}
+  check: site/check.py --browsers chromium --only "A closed word"
+  says: ["Back after closing a word leads to"]
+- id: back-through-every-word
+  what: After ten swipes from word to word, you had to go Back ten times
+  put_back: {file: site/library.js, find: 'if (R.home && !R.i) R = null; } history.replaceState(history.state, "", url(near[k].id));', replace: 'if (R.home && !R.i) R = null; } history.pushState(step(), "", url(near[k].id));'}
+  check: site/check.py --browsers chromium --only "The next word"
+  says: ["Back after going from word to word"]
+- id: closing-loses-your-place
+  what: Closing a random word on a phone left you somewhere else in the list
+  put_back: {file: site/library.js, find: "if (!opening && (R || popped || byId[from])) reveal(w);", replace: ""}
+  check: site/check.py --browsers chromium --only "A closed word, somewhere else in the list"
+  says: ["is not on screen"]
+- id: wrong-link-dead-end
+  what: A link with a typing mistake led to a page of GitHub, not of this site
+  put_back: {file: site/404.html, find: "<body", replace: "<body hidden"}
+  check: site/check.py --browsers chromium --only "Not found"
+  says: ["Not found, phone"]
+- id: first-screen-changes
+  what: Parts of the page came in one by one, up to three seconds late
+  put_back: {file: site/partials.html, find: '  r.classList.add("hold");', replace: ""}
+  check: site/check.py --browsers chromium --only "First screen, library"
+  says: ["before its fonts|changes while it loads"]
+- id: pointing-too-quick
+  what: Moving the mouse across the list kept changing the picture beside it
+  put_back: {file: site/library.js, find: "show(byId[i.dataset.id]), 300)", replace: "show(byId[i.dataset.id]), 90)"}
+  check: site/check.py --browsers chromium --only "Library, pointing at words"
+  says: ["shows words on the way"]
+- id: mouse-that-lies-still
+  what: The list scrolled under a mouse that lay still, and that opened another word
+  put_back: {file: site/library.js, find: "keyed = true; lucky();", replace: "lucky();"}
+  check: site/check.py --browsers chromium --only "Library, pointing at words"
+  says: ["Surprise me opens"]
+- id: search-for-constructor
+  what: Searching for "constructor" broke the search
+  put_back:
+    - {file: site/search.js, find: "const df = Object.create(null);", replace: "const df = {};"}
+    - {file: site/search.js, find: "__proto__: null, ", replace: ""}
+    - {file: site/search.js, find: "v = w.v = Object.create(null)", replace: "v = w.v = {}"}
+  check: site/check.py --browsers chromium --only "Library, a misspelled search"
+  says: ["constructor"]
+- id: phrase-of-small-words
+  what: Searching for "AI makes things up" only looked for "AI"
+  put_back: {file: site/search.js, find: "const full = typed?.includes(w) ? 1 : 0;", replace: "const full = 0;"}
+  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  says: ["do not find their word"]
+- id: words-jump-to-another-column
+  what: In Safari, words jumped to another column after you chose the Words view
+  put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}
+  check: site/check.py --browsers chromium --only "Library, switching"
+  says: ["Safari puts them in other columns"]
+- id: check-waits-by-the-clock
+  what: The layout check sometimes failed for no reason, because it waited by the clock
+  put_back: {file: site/check.py, find: 'page.wait_for_function("window.watched")', replace: 'page.wait_for_function("window.watched", polling=100)'}
+  check: check_repo.py
+  says: ["waiting|polling"]
+- id: closed-twice
+  what: Closing a word twice in a row led out of the library
+  put_back: {file: site/library.js, find: "if (going || !dlg", replace: "if (!dlg"}
+  check: site/check.py --browsers chromium --only "A closed word"
+  says: ["A closed word, phone, Chrome: "]
+- id: phrase-pushes-a-name-away
+  what: A phrase that fits put another word above the word that is also called that
+  put_back: {file: site/search.js, find: "{ s += 400; named = 1; }", replace: "{ s += 4; }"}
+  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  says: ["these other names"]
+- id: buttons-below-the-edge
+  what: On a small laptop, the buttons on the front page were below the edge of the screen
+  put_back: {file: site/site.css, find: "(max-height:790px)", replace: "(max-height:1px)"}
+  check: site/check.py --browsers chromium --only "Front page, small laptop"
+  says: ["below the edge of a small laptop"]
+- id: app-looks-in-the-wrong-folder
+  what: The home screen app looked for its offline file in the wrong folder
+  put_back: {file: site/partials.html, find: 's.src=new URL("__ROOT__app.js",location)', replace: 's.src="__ROOT__app.js"'}
+  check: site/check_app.py --browsers chromium
+  says: ["FAIL app.js keeps its address"]
+
+# ---------------------------------------------------------------- releases and the repository
+- id: notes-too-long
+  what: Release 1.9.1 was not published, because its notes were longer than GitHub allows
+  put_back: {file: release_notes.py, find: "if len(text) >= 125_000 and not brief:", replace: "if False:"}
+  check: release_notes.py 1.9.1
+  says: ["125,000"]
+- id: before-looks-like-after
+  what: The "What's new" page showed a before and after that looked the same
+  put_back: []
+  check: release_notes.py 1.6
+  says: ["nearly the same for xy-problem"]
+- id: preview-ignored-its-mode
+  what: The preview took a wrong mode without a word, so nobody looked at dark mode
+  put_back: {file: preview.py, find: "assert mode in (", replace: "assert True or mode in ("}
+  check: check_repo.py
+  says: ["refuses: python preview.py"]
+- id: slower-counts-as-redrawn
+  what: The "What's new" page was going to call 198 pictures redrawn, and most of them only got slower
+  put_back: {file: changelog.yaml, find: "  timing: true\n", replace: ""}
+  check: lib/changelog.py
+  says: ["pictures only move differently"]
+- id: version-not-raised
+  what: Cards changed and the version did not, so nobody would get them
+  put_back:
+    - {file: VERSION, write: "1.11"}
+    - {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
+  check: check_updates.py
+  says: ["VERSION"]
+- id: fixed-after-the-review
+  what: Cards were changed after their review, and the last changes went out without a second look
+  put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
+  check: check_review.py
+  says: ["changed after its review, or was never reviewed"]
+- id: live-too-early
+  what: Version 1.1.1 went live before the owner said so
+  judgment: Whether the owner said "ship it" is in a conversation, not in the files. Nothing is merged without those words
+- id: die-distracts
+  what: The die that was tossed on a computer distracted the owner
+  judgment: Whether an effect is too much is a matter of taste. The owner sees a new effect before it goes live
+- id: scrolls-twice
+  what: The word list jumped by up to 480 px after a switch of the view, on some runs, because the browser scrolled along by itself
+  put_back: {file: site/library.css, find: "overflow-anchor:none;", replace: ""}
+  check: site/check.py --browsers chromium --only "Library, switching"
+  says: ["the browser may scroll the list by itself"]

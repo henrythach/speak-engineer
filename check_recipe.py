@@ -1,0 +1,287 @@
+"""Reads the recipe of every picture and finds what a drawing got wrong before, without opening a browser.
+
+    python check_recipe.py             # every word, a few seconds
+    python check_recipe.py trade-off   # only these words
+
+  ignored   a key or a name in the recipe that lib/art.py never reads: a typing mistake, so something is missing from the picture
+  zero      a shape that grows from nothing, so half of the time the picture shows the wrong size
+  arrow     an arrow between two boxes that stand too close, so nothing of it shows; or an arrowhead that aims wrong
+  color     a dot in another color than its red, green, or amber line, or a label that names a color that is not in the picture
+  drift     parts of one thing that turn or move separately, each around its own middle
+  letters   words that move around, or come in one after the other, while someone reads them
+  tail      a speech bubble that points at nobody
+  person    a user, a customer, or an attacker drawn as a box or a dot
+  device    a laptop, a phone, or a browser drawn as a box
+  boxes     nothing but boxes with words in them, for a word that is not about software
+  still     something that moves in the Diagrams topic
+  strips    a smooth blend built from strips, which shows seams
+  frame     an empty frame that moves from step to step, which distracts
+  growth    a list of numbers that shoots up, instead of a chart
+  answer    the word itself, on the question side of its card
+
+What is right for a reason is in check_recipe_ok.yaml: {rule: [words]}. A word that is no longer found there has to go, so that the list stays short.
+Speech, servers, and votes are in check_drawing.py. Text that runs out of its box is in check_fit.py.
+"""
+import html
+import itertools
+import math
+import os
+import re
+import sys
+
+import yaml
+
+import build
+from build import art
+from check_drawing import BOXES, flat, scenes
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+LETTERS = re.compile(r"[A-Za-z]{2}")
+PERSON = re.compile(r"^(?:(?:the|a|an|your|our|new|other|first|second|each|same|angry|happy|real) )*(?:users?|customers?|attackers?|hackers?|you|me|manager|team lead|lead|engineers?|developers?|devs?|reviewers?|author|boss|colleagues?|teammates?|visitors?|buyers?|sellers?|employees?|new hire|"
+                    r"mentor|sponsor|facilitator|patients?|students?|teachers?|designers?|expert|beginner|CEO|founder|admin|intern|everyone|somebody|someone|nobody|human|person|people|owner|speaker|listener)(?: [A-Z0-9])?$", re.I)
+DEVICE = re.compile(r"^(?:(?:the|a|your|my|user's|client's|old|new) )*(?:laptop|phone|mobile|tablet|browser|computer|desktop|smartphone)(?: [A-Z0-9])?$", re.I)
+COLORS = {"red": "red", "green": "green", "amber": "amber", "blue": "accent"}
+SOFTWARE = set("""frontend-architecture resilience-failure-handling correctness-concurrency data-state distributed-systems security observability databases-queries apis-networking performance-engineering
+    algorithms-data-structures logic-precise-language code-shape-api-design design-patterns architecture-styles refactoring-moves code-smells testing-verification build-deploy-ops version-control-review
+    privacy-compliance agent-collaboration cloud-networking talking-about-code machine-learning diagrams""".split())  # services and functions have no looks of their own, so a box is right
+
+
+class Watched(dict):
+    """A part of a recipe that remembers which of its keys were asked for."""
+
+    def __init__(self, d):
+        super().__init__({k: watched(v) for k, v in d.items()})
+        self.read = set()
+
+    def __getitem__(self, k):
+        self.read.add(k)
+        return super().__getitem__(k)
+
+    def get(self, k, default=None):
+        self.read.add(k)
+        return super().get(k, default)
+
+    def __contains__(self, k):
+        self.read.add(k)
+        return super().__contains__(k)
+
+    def items(self):
+        self.read |= set(self)
+        return super().items()
+
+    def __iter__(self):  # without this, {**part} copies the keys without asking for them
+        return super().__iter__()
+
+    def __or__(self, other):  # a copy, with some keys changed: who reads that copy can't be seen
+        self.read |= set(self)
+        return super().__or__(other)
+
+
+def watched(o):
+    return Watched(o) if isinstance(o, dict) else [watched(x) for x in o] if isinstance(o, list) else o
+
+
+def parts(o, name=""):
+    """(what it is, the part itself) of everything in a recipe, such as ("box", {...}) and ("box anim", {...})."""
+    if isinstance(o, Watched):
+        name = dict.get(o, "p") or dict.get(o, "preset") or dict.get(o, "kind") or name
+        yield name, o
+        for k, v in dict.items(o):
+            yield from parts(v, k)
+    elif isinstance(o, list):
+        for x in o:
+            yield from parts(x, name)
+
+
+def gap(a, b):
+    """The free space between two boxes, in a straight line."""
+    dx = max(b["x"] - a["x"] - a["w"], a["x"] - b["x"] - b["w"], 0)
+    dy = max(b["y"] - a["y"] - a.get("h", 30), a["y"] - b["y"] - b.get("h", 30), 0)
+    return math.hypot(dx, dy)
+
+
+def moves(e):
+    """Whether this part goes somewhere else, instead of only getting brighter or darker."""
+    a = e.get("anim") or {}
+    return a.get("preset") in ("move", "pop", "follow", "swing", "tip", "pull", "spin") or a.get("preset") == "keys" and any(abs(x) > 6 for f in a.get("frames", []) for x in f[1:3])
+
+
+def words_in(r):
+    return [(e, str(e["label"])) for e in flat(r.get("els")) if e.get("label")] + [(n, str(n["label"])) for n in r.get("nodes") or [] if n.get("label")] + [(n, str(n["text"])) for n in r.get("notes") or [] if n.get("text")]
+
+
+def scene_faults(r, word, category):
+    els, nodes, edges = list(flat(r.get("els"))), r.get("nodes") or [], r.get("edges") or []
+    people = [e for e in els if e["p"] == "person"] + [n for n in nodes if n.get("shape") == "person"]
+    # arrow
+    at = {n["id"]: {"w": 60, "h": 30} | n for n in nodes}
+    for e in edges:
+        a, b = at[e["from"]], at[e["to"]]
+        if not e.get("nohead") and e["from"] != e["to"] and (space := gap(a, b)) < 18:
+            yield "arrow", f"only {space:.0f} between {a.get('label', a['id'])} and {b.get('label', b['id'])}"
+    for e in els:
+        if e["p"] == "path" and e.get("head") and re.search(r"[HVZhvzA-Z]", re.sub(r"[MLQC S]", "", re.sub(r"[-\d.,\s]", "", e["d"]))) and re.search(r"[HVZhvz]", e["d"]):
+            yield "arrow", f"the arrowhead ignores H, V, and Z in {e['d'][:40]}"
+    # color
+    said = [t for _, t in words_in(r)]
+    drawn = set(re.findall(r"red|green|amber|accent", " ".join(str(v) for e in els + nodes + edges for k, v in e.items() if k in ("tone", "fill", "stroke", "dot_tone", "text_tone"))))
+    drawn |= {"accent"} & {"accent" for e in els if e["p"] in ("button", "toggle", "spinner", "check") and "fill" not in e and "tone" not in e}  # blue by themselves
+    own = lambda c: any(re.search(rf"#(?:{c})", str(v), re.I) for e in els + nodes for v in e.values())  # a color written out, such as #1d4ed8
+    shades = {"red": "[b-f]\\w[0-5]\\w[0-5]\\w", "green": "[0-8]\\w[6-f]\\w[0-9]\\w", "amber": "[c-f]\\w[6-c]\\w[0-6]\\w", "blue": "[0-9]\\w[0-b]\\w[c-f]\\w"}
+    for t in said:
+        for name in re.findall(r"\b(red|green|amber|blue) (?:\w+ )?(?:button|box|card|line|dot|check(?:mark)?|light|heart|bar|circle|text|banner)\b|\b(?:turns|is|goes) (red|green|amber|blue)\b", t, re.I):
+            c = "".join(name).lower()
+            if COLORS[c] not in drawn and not own(shades[c]):
+                yield "color", f"“{t}”, and nothing in the picture is {c}"
+    # drift: a seesaw, or anything else that turns, in separate parts
+    for preset in ("swing", "tip", "spin"):
+        some = [e for e in els if (e.get("anim") or {}).get("preset") == preset]
+        if len({str((e["anim"].get("pivot"))) for e in some}) < len(some) or len(some) > 1 and any(not e["anim"].get("pivot") for e in some):
+            yield "drift", f"{len(some)} parts each {preset} by themselves: put them in one group"
+    # frame
+    for e in els:
+        if e["p"] == "box" and e.get("fill") == "none" and not e.get("label") and e.get("w", 0) > 24 and e.get("h", 0) > 14 and (e.get("anim") or {}).get("preset") == "keys":
+            rests = {tuple(a[1:3]) for a, b in itertools.pairwise(e["anim"]["frames"]) if list(a[1:3]) == list(b[1:3])}
+            if len(rests) > 2:
+                yield "frame", f"an empty frame moves to {len(rests)} places: light the steps up one by one instead (`step`)"
+    # letters
+    carried = [t for e, t in words_in(r) if e.get("p") in (*BOXES, "text") and moves(e) and re.search(r"\w", t)]
+    if carried:
+        yield "letters", ", ".join(f"“{t}”" for t in carried[:3]).replace("\n", " ") + " move" + "s" * (len(carried) == 1)
+    # tail
+    for e in els:
+        if e["p"] == "speech":
+            near = min((math.dist(e["tail"], (p["x"] + p.get("w", 0) / 2, p["y"])) for p in people), default=None) if e.get("tail") else None
+            devices = any(x["p"] in ("phone", "laptop", "mobile", "tablet", "browser", "window", "server") for x in els)
+            if not e.get("tail"):
+                yield "tail", f"“{e.get('label', '')}” has no tail"
+            elif near is None and not devices or near is not None and near > 60 and not devices:
+                yield "tail", f"“{str(e.get('label', ''))[:30]}” points at nobody".replace("\n", " ")
+    # person, device
+    for e, t in words_in(r):
+        kind = e.get("p") or e.get("shape", "box" if "id" in e else "text")
+        if kind in (*BOXES, "box", "circle"):
+            if PERSON.match(t.split("\n")[0]):
+                yield "person", f"“{t}” is a {kind}".replace("\n", " ")
+            if DEVICE.match(t.split("\n")[0]):
+                yield "device", f"“{t}” is a {kind}".replace("\n", " ")
+    dots = [e for e in els if e["p"] in ("dot", "ring") and e.get("r", 6) >= 5]
+    for e, t in words_in(r):
+        if e.get("p") == "text" and PERSON.match(t) and not people:
+            close = [d for d in dots if abs(d["x"] - e["x"]) < 26 and abs(d["y"] - e["y"]) < 34]
+            if close:
+                yield "person", f"“{t}” is a dot"
+    # boxes
+    drawn = [e for e in els if e["p"] not in ("text", "arrow", "line", "group") and not e.get("side")] + nodes
+    plain = [e for e in drawn if e.get("p", e.get("shape", "box")) in (*BOXES, "box", "circle", "none")]
+    if len(plain) >= 2 and len(plain) == len(drawn) and all(e.get("label") for e in plain) and build.slug(category) not in SOFTWARE and r["kind"] in ("scene", "flow"):
+        yield "boxes", "only boxes with words in them: draw the thing itself"
+    # still
+    if category == "Diagrams" and (any(e.get("dot") or e.get("anim") for e in els) or any(e.get("dots") for e in edges) or r.get("order")):
+        yield "still", "a diagram is read standing still"
+    # strips
+    row = []
+    for e in els:
+        m = re.fullmatch(r"M([\d.]+) ([\d.]+) H([\d.]+) V([\d.]+) H([\d.]+) Z", str(e.get("d", "")))
+        if e["p"] == "box" and not e.get("label") and e.get("stroke") in (None, "none"):
+            x, y, x2, y2 = e["x"], e["y"], e["x"] + e["w"], e["y"] + e["h"]
+        elif m and e.get("tone") == "none":
+            x, y, x2, y2 = map(float, m.groups()[:4])
+        else:
+            continue
+        row.append((y, y2, x, x2, str(e.get("fill"))))
+    for _, same in itertools.groupby(sorted(row), key=lambda s: s[:2]):
+        same = list(same)
+        if len(same) >= 12 and len({s[4] for s in same}) > 6 and all(abs(a[3] - b[2]) < 1.5 for a, b in zip(same, same[1:])):
+            yield "strips", f"{len(same)} strips side by side: use a gradient"
+    # growth
+    columns = {}
+    for e, t in words_in(r):
+        if re.fullmatch(r"(?:over )?\d+(?:,\d{3})*(?:\.\d+)?(?: (?:thousand|million|billion))?(?: →)?", t.strip()):
+            big = float(re.sub(r"[^\d.]", "", t)) * {"thousand": 1e3, "million": 1e6, "billion": 1e9}.get((re.search("thousand|million|billion", t) or [""])[0], 1)
+            columns.setdefault(e.get("tone") or e.get("fill"), []).append((e["y"], big))
+    for some in columns.values():
+        up = [n for _, n in sorted(some)]
+        if len(up) >= 4 and up == sorted(set(up)) and up[-1] >= 50 * max(up[0], 1) and len({y for y, _ in some}) >= 4 and not any(e["p"] == "path" and not e.get("fill") for e in els):
+            yield "growth", f"{', '.join(f'{n:g}' for n in up)}: draw a chart"
+
+
+def answers(word):
+    """The word itself, where the question side of the card can show it."""
+    if word["art"].get("show_term"):
+        return
+    term = re.sub(r"\(.*?\)", "", word["term"]).strip()
+    svg = art.render(word["id"], word["art"], "", word["term"])
+    shown = [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
+    # stems, so that "debouncing" and "stable sorted" count too
+    stem = [short if len(short := re.sub(r"(?:ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
+    text = " | ".join([*shown, build.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
+    if len("".join(stem)) > 2 and re.search(r"[\s/-]+".join(rf"\b{re.escape(s)}\w{{0,4}}" for s in stem), text):
+        where = next((t for t in shown if stem[0] in t.lower()), "the scenario")
+        yield "answer", f"“{term}” can be read on the question side: {where}"
+
+
+KNOWN = {}  # {what it is: the keys that lib/art.py reads from it, in some picture}
+
+
+def learn(cats):
+    """Draws the whole deck once, and remembers which keys were read. Returns [word, category, picture, recipe]."""
+    out = []
+    for c in cats:
+        for w in c["words"]:
+            recipe = watched(w["art"])
+            out.append((w, c["category"], art.render(w["id"], recipe, "", w["term"]), recipe))
+            for name, o in parts(recipe):
+                KNOWN.setdefault(name, set()).update(o.read)
+    return out
+
+
+def faults(word, category, svg, recipe):
+    lost = [f"{name} has `{k}: {str(dict.__getitem__(o, k))[:30]}`" for name, o in parts(recipe) for k in o if k not in KNOWN[name]]
+    if lost:
+        yield "ignored", "; ".join(dict.fromkeys(lost))
+    for m in re.finditer(r"@keyframes (\w+)\{((?:[^{}]*\{[^{}]*\})*)\}", svg):
+        if re.search(r"scale[XY]?\((?:0?\.0\d*|0)[,)]", m[2]):
+            yield "zero", "a shape grows from nothing"
+            break
+    yield from answers(word)
+    if word["art"]["kind"] == "flow" and not any(e.get("dot_tone") for e in word["art"]["edges"]):
+        name = {art.tone(c): c for c in ("red", "green", "amber", "accent")}
+        line = None
+        for m in re.finditer(r'<(line|path|circle)\b([^>]*)>', svg):
+            color = (re.findall(r'\b(?:stroke|fill)="(#\w+)"', m[2]) or [None])[0 if m[1] != "circle" else -1]
+            if m[1] == "line":
+                line = color
+            elif m[1] == "circle" and 'class="' in m[2] and "stroke" not in m[2] and name.get(line, "accent") != "accent" and color in name and color != line:
+                yield "color", f"a {name[color]} dot on a {name[line]} line"
+    for r in scenes(word["art"]):
+        yield from scene_faults(r, word, category)
+
+
+def main(only=()):
+    path = os.path.join(ROOT, "check_recipe_ok.yaml")
+    fine = {rule: set(some) for rule, some in (yaml.load(open(path, encoding="utf-8"), Loader) or {}).items()} if os.path.exists(path) else {}
+    n, bad, used = 0, 0, set()
+    for w, *rest in learn(build.load_words()):
+        if only and w["id"] not in only:
+            continue
+        n += 1
+        found = {}
+        for rule, what in faults(w, *rest):
+            found.setdefault(rule, []).append(what)
+        for rule, what in found.items():
+            if w["id"] in fine.get(rule, ()):
+                used.add((rule, w["id"]))
+                continue
+            bad += 1
+            print(f"{w['id']}, {rule}: " + "; ".join(list(dict.fromkeys(what))[:3]))
+    stale = [] if only else sorted({(r, i) for r, some in fine.items() for i in some} - used)
+    for rule, i in stale:
+        print(f"check_recipe_ok.yaml: {rule}, {i} is no longer found, so take it out")
+    print(f"{n} recipes, {bad} faults")
+    return bool(bad or stale)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

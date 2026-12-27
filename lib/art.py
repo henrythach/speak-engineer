@@ -48,10 +48,17 @@ def hide_pattern(term, extra=()):
     forms += [f for t in forms[:1] if "/" in t for f in t.split("/")]
     words = [re.findall(r"[A-Za-z0-9]+", f) for f in forms]
     words = [w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))]
-    words = sorted(words + [re.findall(r"[A-Za-z0-9]+", str(e)) for e in extra], key=lambda w: -len(w))
-    if not words:
+
+    def ending(w):
+        """The last word in its other forms too: "debounce" also hides debounced and debouncing, and "sandboxing" hides sandbox."""
+        stem = re.sub(r"(?:ing|ed|e|y|s)$", "", w)
+        return re.escape(stem) + r"(?:e|y|ed|ing|er|ier|ied)?" if len(stem) > 3 or len(stem) == 3 < len(w) else re.escape(w)
+
+    parts = [[*map(re.escape, w[:-1]), re.escape(w[-1]) if k else ending(w[-1])] for k, w in enumerate(words)] + [list(map(re.escape, re.findall(r"[A-Za-z0-9]+", str(e)))) for e in extra]
+    if not parts:
         return None
-    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(r"[\s/-]+".join(map(re.escape, w)) for w in words) + r")(?:e?s)?(?![A-Za-z0-9])", re.I)
+    parts.sort(key=lambda w: -len(w))
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(r"[\s/-]+".join(w) for w in parts) + r")(?:e?s|ies)?(?![A-Za-z0-9])", re.I)
 
 
 def blank(s, pattern=None):

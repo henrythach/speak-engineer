@@ -10,7 +10,7 @@ before and after look the same side by side. A change to lib/art.py can move a l
 of pictures; when readers should know, say it in the summary.
 Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
 """
-import concurrent.futures, datetime, glob, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
+import concurrent.futures, datetime, glob, hashlib, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
 
 import yaml
 
@@ -24,6 +24,17 @@ Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 def git(*args, **how):
     return subprocess.run(["git", "-C", REPO, *args], check=True, stdout=subprocess.PIPE, **how).stdout
+
+
+def changed_since(tag, *paths):
+    """The files under these paths that are not the same as in that version. It reads the files themselves, so it also works in a copy without git."""
+    then = {line.split("\t")[1]: line.split()[2] for line in git("ls-tree", "-r", tag, "--", *paths, text=True).splitlines()}
+    now = {os.path.relpath(f, ROOT) for p in paths for f in ([os.path.join(ROOT, p)] if os.path.isfile(os.path.join(ROOT, p)) else glob.glob(os.path.join(ROOT, p, "**"), recursive=True)) if os.path.isfile(f)}
+
+    def blob(f):
+        data = open(os.path.join(ROOT, f), "rb").read()
+        return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+    return sorted((set(then) ^ now) | {f for f in set(then) & now if blob(f) != then[f]})
 
 
 def entries():
@@ -120,6 +131,14 @@ def still(recipe):
     return [still(v) for v in recipe] if isinstance(recipe, list) else recipe
 
 
+def same_picture(art, a, b):
+    """Whether two recipes give the very same picture, so that only the way it was written down changed."""
+    try:
+        return art.render("x", a) == art.render("x", b)
+    except Exception:  # the old recipe asks for something that art.py no longer draws
+        return False
+
+
 def compare(old, new, timing=False):
     """The facts between two versions. `timing`: leave out pictures that only move differently."""
     look = still if timing else lambda recipe: recipe
@@ -129,7 +148,7 @@ def compare(old, new, timing=False):
     added = topics([i for i in b if i not in a], b)
     return {
         "new_topics": [t for t in added if t[0] not in known], "added": [t for t in added if t[0] in known],
-        "redrawn": topics([i for i in both if differ(look(a[i][1]["art"]), look(b[i][1]["art"]))], b),
+        "redrawn": topics([i for i in both if differ(look(a[i][1]["art"]), look(b[i][1]["art"])) and not same_picture(new.art, a[i][1]["art"], b[i][1]["art"])], b),
         "text": [(i, name, a[i][1][k], b[i][1][k]) for i in both for k, name in TEXT.items() if differ(a[i][1][k], b[i][1][k])],
         "renamed": [(i, a[i][1]["term"], b[i][1]["term"]) for i in both if differ(a[i][1]["term"], b[i][1]["term"])],
         "moved": [(i, a[i][0], b[i][0]) for i in both if a[i][0] != b[i][0]],
@@ -167,6 +186,9 @@ def load(only=None):
         k = names.index(e["version"])
         v, old = made[e["version"]], made.get(names[k + 1]) if k + 1 < len(names) else None
         e = {"show": {}, "corrections": {}} | e | {"v": v, "old": old, "date": v.date} | (compare(old, v, e.get("timing", False)) if old else NOTHING)
+        if old and "timing" not in e and e["version"] not in ("1.2", "1.6", "1.7"):  # in those, parts that used to disappear stay on screen
+            slower = [i for i in ids(e["redrawn"]) if not differ(*(still(x.words[i][1]["art"]) for x in (old, v)))]
+            assert len(slower) < 20, f"changelog.yaml, {v.name}: {len(slower)} pictures only move differently, such as {slower[0]}. Add timing: true, or readers look for a difference that is not there"
         e["new"] = ids(e["new_topics"] + e["added"])
         for i in e["show"]:
             assert i in ids(e["redrawn"]), f"changelog.yaml, {v.name}: show names {i}, whose picture did not change in this version"

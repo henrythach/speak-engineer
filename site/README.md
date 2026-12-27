@@ -138,6 +138,7 @@ python site/check_app.py   # publishes a new version and cuts the connection, in
 pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
 python site/check.py --against origin/main                       # about a minute per browser
 python site/check.py --against origin/main --browsers chromium   # when WebKit is not installed
+python site/check.py --browsers chromium --only "A word"          # one screen
 ```
 
 - **Rules** fail the check: something is tilted, runs off the screen, scrolls sideways or lies on top of a button, an open word does not fill the screen, the toolbar jumps during a search, a file is missing, or a script breaks.
@@ -149,5 +150,7 @@ The workflow is built to answer in under two minutes:
 
 - **Several computers each open a part of the screens** (`--shard 2/8`), and one more puts the results together (`--merge`). It fails when a screen was never opened. WebKit needs the most computers: it keeps the processor busy all the time. When the check gets slow, add a part in the workflow. The log shows the seconds of every screen, and `cost` in `check.py` is what divides them.
 - **What stays the same is kept between runs**: the browsers, the pictures of the site as it is on `main` (`--keep`), and the link previews. The workflow also runs on `main` after a merge, to have them ready. Anything missing is made on the spot, so a first run takes about a minute longer and gives the same answer.
+
+When a fault got through, add the rule or the screen that sees it, and an entry in `past_mistakes.yaml` that puts the fault back. `check_past.py` then proves on every pull request that it is still caught.
 
 A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.
