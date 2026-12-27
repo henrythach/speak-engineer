@@ -245,6 +245,7 @@ words:
   catch: "The old leader may not know it lost, and just goes on working for a while."
   related: [consensus, split-brain, heartbeat]
   art:
+    hide: [leader]
     kind: flow
     h: 196
     L: 2.4
@@ -339,6 +340,7 @@ words:
   aka: ["primary-replica replication"]
   related: [replication-lag, multi-leader-replication, failover]
   art:
+    hide: [leader, follower]
     kind: flow
     order: true
     h: 186
@@ -365,6 +367,7 @@ words:
   aka: ["multi-master replication"]
   related: [leader-follower-replication, crdt, eventual-consistency]
   art:
+    hide: [leader]
     kind: flow
     h: 200
     L: 2.2
@@ -840,15 +843,13 @@ words:
   related: [eventual-consistency, multi-leader-replication, vector-clock]
   source: Shapiro, Preguiça, Baquero, and Zawirski (2011).
   art:
-    kind: flow
-    h: 184
-    L: 2.4
-    nodes:
-      - {id: a, label: "copy A: +3", x: 6, y: 14, w: 104}
-      - {id: b, label: "copy B: +2", x: 6, y: 116, w: 104}
-      - {id: m, label: "both: 5", x: 226, y: 62, w: 104, h: 46, tone: accent}
-    edges:
-      - {from: a, to: m, dots: 1, carry: "+3"}
-      - {from: b, to: m, dots: 1, carry: "+2"}
-    notes:
-      - {x: 170, y: 176, text: "any merge order, same result", anchor: middle, tone: ink, weight: 600}
+    kind: scene
+    h: 160
+    els:
+      - {p: text, x: 62, y: 26, label: "copy A", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 278, y: 26, label: "copy B", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 8, y: 36, w: 108, h: 76, fill: accent, stroke: accent, label: "3 + 2 = 5", size: 14}
+      - {p: box, x: 224, y: 36, w: 108, h: 76, fill: accent, stroke: accent, label: "2 + 3 = 5", size: 14}
+      - {p: arrow, x: 122, y: 56, x2: 218, y2: 56, tone: ink, dot: true, carry: "+3"}
+      - {p: arrow, x: 218, y: 92, x2: 122, y2: 92, tone: ink, dot: true, carry: "+2"}
+      - {p: text, x: 170, y: 144, label: "any merge order, same result", tone: ink, size: 11, weight: 600, anchor: middle}
