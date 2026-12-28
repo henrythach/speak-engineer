@@ -62,12 +62,29 @@ words:
   catch: "Numbers that were handed out aren't given back, so gaps in the order numbers are normal."
   related: [transaction, compensating-action, orphaned-record]
   art:
-    kind: timeline
-    L: 6
-    tracks:
-      - {label: writes, dots: [0.8, 1.8, 2.8], labels: [{t: 0.8, text: order}, {t: 1.8, text: item 1}, {t: 2.8, text: item 2}]}
-      - {label: inventory, kind: cross, dots: [3.7], labels: [{t: 3.7, text: fails}]}
-      - {label: result, kind: check, tone: green, dots: [4.8], windows: [{from: 4.2, to: 5.6, tone: green}], labels: [{t: 4.9, text: back to before}]}
+    kind: scene
+    h: 214
+    els:
+      - {p: text, x: 55, y: 20, label: before, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 20, label: halfway, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 285, y: 20, label: after, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: db, x: 8, y: 34, w: 94, h: 132, fill: white}
+      - {p: db, x: 123, y: 34, w: 94, h: 132, fill: white}
+      - {p: db, x: 238, y: 34, w: 94, h: 132, fill: white}
+      - {p: box, x: 17, y: 61, w: 76, h: 19, fill: muted, stroke: line, size: 10, label: "order 41"}
+      - {p: box, x: 132, y: 61, w: 76, h: 19, fill: muted, stroke: line, size: 10, label: "order 41"}
+      - {p: box, x: 247, y: 61, w: 76, h: 19, fill: muted, stroke: line, size: 10, label: "order 41"}
+      - {p: box, x: 132, y: 85, w: 76, h: 19, fill: amber, stroke: amber, size: 10, label: "+ order 42", step: 1}
+      - {p: box, x: 132, y: 109, w: 76, h: 19, fill: amber, stroke: amber, size: 10, label: "+ item 1", step: 2}
+      - {p: box, x: 132, y: 133, w: 76, h: 19, fill: amber, stroke: amber, size: 10, label: "+ item 2", step: 3}
+      - {p: box, x: 247, y: 85, w: 76, h: 19, fill: none, stroke: muted, dashed: true}
+      - {p: box, x: 247, y: 109, w: 76, h: 19, fill: none, stroke: muted, dashed: true}
+      - {p: box, x: 247, y: 133, w: 76, h: 19, fill: none, stroke: muted, dashed: true}
+      - {p: arrow, x: 105, y: 100, x2: 120, y2: 100, tone: ink}
+      - {p: arrow, x: 220, y: 100, x2: 235, y2: 100, tone: red, step: 5}
+      - {p: group, step: 4, els: [{p: cross, x: 122, y: 184, r: 8}, {p: text, x: 135, y: 188, label: "out of stock", tone: red, size: 11}]}
+      - {p: text, x: 285, y: 188, label: "same as before", tone: green, size: 11, anchor: middle, step: 5}
+      - {p: text, x: 170, y: 207, label: "one step fails, so every step is undone", tone: ink, anchor: middle}
 
 - id: isolation-level
   term: isolation level
