@@ -17,6 +17,7 @@
   strips    a smooth blend built from strips, which shows seams
   frame     an empty frame that moves from step to step, which distracts
   crooked   a lock, a check mark, or another small icon that is a little off the line of its neighbors, its row, or the words beside it
+  magnifier a magnifying glass whose handle does not point down and to the right, at about five o'clock
   growth    a list of numbers that shoots up, instead of a chart
   answer    the word itself, on the question side of its card
 
@@ -143,6 +144,16 @@ def crooked(r):
                 yield f"a {e['p']} is {off:.1f} above or below the words “{t['label']}”"
 
 
+def magnifiers(r):
+    """A ring with a line that starts on its edge and points away from it is a magnifying glass. People hold it in the right hand."""
+    rings, lines = ([e for e in r.get("els", []) if e.get("p") == p] for p in ("ring", "line"))
+    for o, e in itertools.product(rings, lines):
+        (sx, sy), (dx, dy) = (e["x"] - o["x"], e["y"] - o["y"]), (e["x2"] - e["x"], e["y2"] - e["y"])
+        start, long = math.hypot(sx, sy), math.hypot(dx, dy)
+        if long and abs(start - o["r"]) <= 6 and sx * dx + sy * dy > .95 * start * long and not (dx > 0 and dy > 0):
+            yield f"the handle points to {(math.degrees(math.atan2(dx, -dy)) % 360 / 30) or 12:.0f} o'clock"
+
+
 def scene_faults(r, word, category):
     els, nodes, edges = list(flat(r.get("els"))), r.get("nodes") or [], r.get("edges") or []
     people = [e for e in els if e["p"] == "person"] + [n for n in nodes if n.get("shape") == "person"]
@@ -239,6 +250,8 @@ def scene_faults(r, word, category):
             yield "growth", f"{', '.join(f'{n:g}' for n in up)}: draw a chart"
     for what in crooked(r):
         yield "crooked", what
+    for what in magnifiers(r):
+        yield "magnifier", what
 
 
 def answers(word):

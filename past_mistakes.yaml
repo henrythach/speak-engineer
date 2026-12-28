@@ -524,3 +524,17 @@
   put_back: {file: site/library.css, find: "overflow-anchor:none;", replace: ""}
   check: site/check.py --browsers chromium --only "Library, switching"
   says: ["the browser may scroll the list by itself"]
+- id: magnifier-upside-down
+  what: The handle of a magnifying glass pointed up, or to the left, and nobody saw at a glance what it was
+  before: v1.11.2
+  check: check_recipe.py
+  says: ["^hasty-generalization, magnifier", "^recency-bias, magnifier"]
+- id: one-connection-as-two
+  what: The WebSocket card said "one open connection" and drew two separate arrows
+  judgment: Two arrows between two boxes are right on other cards, such as coupling. Only the meaning of the word tells which one it should be
+  review: picture
+- id: deck-on-library-page
+  what: The library page kept advertising the Anki deck
+  put_back: {file: site/words/index.html, find: "<a href=\"../changes/\">What's new</a>", replace: "<a href=\"../#get\">Anki deck</a><a href=\"../changes/\">What's new</a>"}
+  check: site/check.py --browsers chromium --only "Library, quiet"
+  says: ["mentions the Anki deck"]

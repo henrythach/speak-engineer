@@ -292,6 +292,25 @@ def topic(page, size):
             yield f"{k} is not marked in the topic list after the jump"
 
 
+def quiet(page, size):
+    """The library does not advertise the deck. The search box shows its key on a computer only, and only while the key works."""
+    if "anki" in page.content().lower():
+        yield "the library page mentions the Anki deck"
+    key, box = page.locator(".find kbd"), page.locator("#l-q")
+    if key.is_visible() != (size == "Desktop"):
+        yield f"the / in the search box is {'there' if key.is_visible() else 'missing'}"
+    box.focus()
+    if key.is_visible():
+        yield "the / stays in the search box while you are in it"
+    box.fill("cache")
+    box.blur()
+    if key.is_visible():
+        yield "the / lies under the X of the search box"
+    box.fill("")
+    box.blur()
+    settle(page)
+
+
 def about(page, size):
     """The sheet behind the info button on a phone opens from the button, closes with Escape and with its X, and shows every link."""
     is_open = "document.querySelector('#l-about').matches(':popover-open')"
@@ -939,7 +958,7 @@ def left_alone(page, size):
 
 
 def small_laptop(page, size):
-    """On a low window, both buttons under the headline are on screen without scrolling."""
+    """On a low window, the button under the headline is on screen without scrolling."""
     page.set_viewport_size({"width": 1280, "height": 650})
     page.wait_for_timeout(200)
     low = page.evaluate("[...document.querySelectorAll('.hero .btn')].map(b => Math.round(b.getBoundingClientRect().bottom)).filter(y => y > innerHeight)")
@@ -1003,6 +1022,7 @@ SCREENS = {
     "Random words, back to the list and forward": ("words/", follows_back, {"only": "Desktop"}),
     "A random word, from a word": ("words/debounce/", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
+    "Library, quiet": ("words/", quiet, {}),
     "Library, about": ("words/", about, {"only": "Phone"}),
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
