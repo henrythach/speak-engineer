@@ -226,27 +226,33 @@ words:
   contrast: "<b>vs shallow module:</b> a shallow module's interface is nearly as complex as what it does, so it adds cost without hiding much."
   catch: "What is hidden is harder to adjust, so it needs a way out for special cases."
   related: [information-hiding, api-surface-area, leaky-abstraction]
-  alt: Shallow module, a wide interface on a thin body, beside a deep module, a narrow interface on a tall body
+  alt: "On the left, a wide, thin sheet of ice: a shallow module of 3 classes and 5 methods that hides 1 line of code. On the right, an iceberg: a deep module with 4 calls above the water, and caching, permissions, and disk layout below it."
   art:
-    kind: split
-    title_tones: [red, accent]
-    panels:
-      - kind: scene
-        title: shallow
-        h: 220
-        els:
-          - {p: box, x: 30, y: 40, w: 280, h: 30, fill: red, stroke: red, label: interface, size: 18}
-          - {p: box, x: 30, y: 70, w: 280, h: 36, fill: muted, stroke: line}
-          - {p: text, x: 170, y: 140, label: lots to learn, tone: red, anchor: middle, size: 20}
-          - {p: text, x: 170, y: 168, label: little done for you, tone: red, anchor: middle, size: 20}
-      - kind: scene
-        title: deep
-        h: 220
-        els:
-          - {p: box, x: 120, y: 20, w: 100, h: 30, fill: accent, stroke: accent, label: interface, size: 18, anim: {preset: pulse}}
-          - {p: box, x: 50, y: 50, w: 240, h: 160, fill: muted, stroke: line}
-          - {p: text, x: 170, y: 120, label: lots of work, tone: ink, anchor: middle, size: 20}
-          - {p: text, x: 170, y: 148, label: hidden inside, tone: ink, anchor: middle, size: 20}
+    kind: scene
+    h: 222
+    L: 3
+    hide: [deep, shallow]
+    els:
+      - {p: text, x: 82, y: 18, label: "shallow", tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 252, y: 18, label: "deep", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: path, d: "M14 84 L22 52 L52 46 L92 50 L128 45 L144 54 L150 84 Z", tone: none, fill: white}
+      - {p: path, d: "M14 84 L30 97 L70 102 L112 99 L136 96 L150 84 Z", tone: none, fill: red}
+      - {p: path, d: "M14 84 L22 52 L52 46 L92 50 L128 45 L144 54 L150 84", tone: red}
+      - {p: path, d: "M14 84 L30 97 L70 102 L112 99 L136 96 L150 84", tone: red}
+      - {p: path, d: "M222 84 L232 56 L246 50 L258 32 L270 48 L276 62 L284 84 Z", tone: none, fill: white}
+      - {p: path, d: "M222 84 L194 104 L184 136 L200 172 L240 192 L282 186 L314 160 L322 124 L306 100 L284 84 Z", tone: none, fill: accent}
+      - {p: path, d: "M222 84 L232 56 L246 50 L258 32 L270 48 L276 62 L284 84", tone: accent}
+      - {p: path, d: "M222 84 L194 104 L184 136 L200 172 L240 192 L282 186 L314 160 L322 124 L306 100 L284 84", tone: accent}
+      - {p: group, clip: [0, 72, 340, 24], els: [{p: path, d: "M-40 84 Q-30 80.4 -20 84 Q-10 87.6 0 84 Q10 80.4 20 84 Q30 87.6 40 84 Q50 80.4 60 84 Q70 87.6 80 84 Q90 80.4 100 84 Q110 87.6 120 84 Q130 80.4 140 84 Q150 87.6 160 84 Q170 80.4 180 84 Q190 87.6 200 84 Q210 80.4 220 84 Q230 87.6 240 84 Q250 80.4 260 84 Q270 87.6 280 84 Q290 80.4 300 84 Q310 87.6 320 84 Q330 80.4 340 84 Q350 87.6 360 84 Q370 80.4 380 84 Q390 87.6 400 84", tone: accent, sw: 3, anim: {preset: keys, seamless: true, L: 5, ease: linear, frames: [[0, 0, 0], [100, -40, 0]]}}]}
+      - {p: text, x: 82, y: 67, label: "3 classes, 5 methods", tone: ink, size: 10.5, weight: 600, anchor: middle}
+      - {p: text, x: 82, y: 122, label: "hides 1 line of code", tone: red, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 253, y: 74, label: "4 calls", tone: ink, size: 10.5, weight: 600, anchor: middle}
+      - {p: text, x: 253, y: 120, label: "caching", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 253, y: 140, label: "permissions", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 253, y: 160, label: "disk layout", tone: ink, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 186, y: 72, label: "interface", tone: muted, size: 10.5, weight: 600, anchor: middle}
+      - {p: text, x: 163, y: 108, label: "hidden", tone: muted, size: 10.5, weight: 600, anchor: middle}
+      - {p: text, x: 170, y: 214, label: "small on the outside, a lot done inside", tone: ink, size: 11, weight: 600, anchor: middle}
 
 - id: interface-segregation
   term: interface segregation principle (ISP)
