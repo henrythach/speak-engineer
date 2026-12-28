@@ -1,12 +1,12 @@
-"""Finds pictures whose moving parts do not fit together: a circle that wobbles, a mark that lights up before the line gets there, a dot that runs over
-a box, and dots that should arrive together but do not.
+"""Finds pictures whose moving parts do not fit together: a circle that wobbles, a mark that lights up before the line is at its center, a dot that
+runs over a box, and dots that should arrive together but do not.
 
     python check_timing.py              # every word
     python check_timing.py autoscaling  # only these words
 
 `check_motion.py` measures how fast one part moves. This one compares the parts with each other, four rules in all:
   wobble   something that turns all the way round keeps its center in one place, and that is the center of what it goes around
-  line     on a `timeline`, a mark is faint until the line reaches it, and full when the line is on it
+  line     on a `timeline`, a mark is faint until the line is at its center, not at its edge, and full right after
   over     a dot goes behind a box, never over it, unless the line it follows is drawn on top of that box
   arrive   dots that leave one box, or go into one box, arrive at the same moment
 The first three are measured in Chrome, on the picture as it is drawn. A picture that breaks a rule for a good reason goes in ALLOWED.
@@ -25,7 +25,7 @@ import art  # noqa: E402
 from check_motion import loops  # noqa: E402
 
 ALLOWED = {"over": "cache-locality"}  # {rule: words}. Here the dot is the reader: it goes from item to item on purpose
-LATE = {"line": .15, "arrive": .08}  # seconds between a mark and the line, and between two dots, that nobody sees
+LATE = {"line": .3, "arrive": .08}  # seconds a mark may take to light up once the line is at its center, and between two dots, that nobody sees
 
 JS = """(timeline) => {
   const svg = document.querySelector("svg"), anims = document.getAnimations(), found = [];
@@ -75,8 +75,10 @@ JS = """(timeline) => {
       marks.forEach((m, i) => log[i].push([k * L / n / 1000, x, +getComputedStyle(m).opacity]));
     }
     log.forEach((l, i) => {
-      const lit = l.find(([, , o]) => o > .9), there = l.find(([, x]) => x >= where[i] - .5);
-      if (lit && there) found.push(["line", lit[0] - there[0]]);
+      const faint = Math.min(...l.map(([, , o]) => o)), there = l.find(([, x]) => x >= where[i] - .5), starts = l.find(([, , o]) => o > faint + .05), lit = l.find(([, , o]) => o > .9);
+      if (!there || !lit) return;
+      if (starts[0] < there[0]) found.push(["line", starts[0] - there[0]]);  // on its way before the line is at the center
+      else found.push(["line", lit[0] - there[0]]);
     });
   }
 
@@ -114,7 +116,7 @@ def measured(words):
                 continue
             page.set_content(f"<style>*{{margin:0}} svg{{display:block;width:340px}} .ans-gap{{display:none}}</style>{svg}")
             faults = page.evaluate(JS, w["art"].get("kind") == "timeline")
-            late = [t for rule, t in faults if rule == "line" and abs(t) > LATE["line"]]
+            late = [t for rule, t in faults if rule == "line" and (t < 0 or t > LATE["line"])]
             found += [(w["id"], rule, what) for rule, what in faults if rule != "line"]
             if late:
                 worst = max(late, key=abs)
