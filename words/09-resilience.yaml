@@ -427,31 +427,41 @@ words:
 - id: blast-radius
   term: blast radius
   def: How much of the system or how many users a single failure or bad change can affect.
-  scenario: The bad config went to one cell of twelve, so only about 8% of users saw errors before the rollout was stopped.
+  scenario: One bad config went to 10 of our 20 servers at once, and half of the users saw errors. If it had gone to one server first, only about 5% would have.
   long: If this goes wrong, how far does the damage spread? Set things up so a mistake can only hurt a small part.
   prompt: '"Limit the blast radius: roll the migration out to one region first and stop on errors."'
   catch: "Keeping things apart costs money and work, because every part needs its own copy."
   related: [bulkhead, single-point-of-failure, cascading-failure]
   art:
     kind: scene
-    h: 170
-    L: 2.4
+    h: 204
+    L: 8
     els:
-      - {p: box, x: 40, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 106, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 172, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 238, y: 14, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 40, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 106, y: 60, w: 56, h: 36, fill: red, stroke: red}
-      - {p: box, x: 172, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 238, y: 60, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 40, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 106, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 172, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: box, x: 238, y: 106, w: 56, h: 36, fill: accent, stroke: accent}
-      - {p: ring, x: 134, y: 78, r: 30, tone: red, anim: {preset: ripple}}
-      - {p: cross, x: 134, y: 78, r: 9}
-      - {p: text, x: 170, y: 162, label: a bad change hits 1 cell of 12, anchor: middle, tone: ink}
+      - {p: path, d: "M86 92 A84 84 0 0 1 254 92 A84 84 0 0 1 86 92 Z", tone: red, dashed: true}
+      - {p: ring, x: 170, y: 92, r: 84, tone: red, anim: {preset: ripple}}
+      - {p: server, x: 124, y: 28, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 160, y: 28, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 196, y: 28, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 124, y: 128, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 160, y: 128, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 196, y: 128, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 94, y: 78, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 124, y: 78, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 196, y: 78, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 226, y: 78, w: 20, h: 28, tone: red, fill: red}
+      - {p: server, x: 12, y: 18, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 12, y: 78, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 12, y: 138, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 48, y: 18, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 48, y: 138, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 308, y: 18, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 308, y: 78, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 308, y: 138, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 272, y: 18, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: server, x: 272, y: 138, w: 20, h: 28, tone: accent, fill: accent}
+      - {p: path, d: "M190.0 92.0 L181.5 96.8 L184.1 106.1 L174.8 103.5 L170.0 112.0 L165.2 103.5 L155.9 106.1 L158.5 96.8 L150.0 92.0 L158.5 87.2 L155.9 77.9 L165.2 80.5 L170.0 72.0 L174.8 80.5 L184.1 77.9 L181.5 87.2 Z", tone: red, fill: white}
+      - {p: cross, x: 170, y: 92, r: 7}
+      - {p: text, x: 170, y: 197, label: "one bad change takes down 10 of 20 servers", anchor: middle, tone: ink}
 
 - id: single-point-of-failure
   term: single point of failure
