@@ -294,7 +294,7 @@ def topic(page, size):
 
 def quiet(page, size):
     """The library does not advertise the deck. The search box shows its key on a computer only, and only while the key works."""
-    if "anki" in page.content().lower():
+    if page.evaluate("[...document.querySelectorAll('body *:not(#l-list *, #l-pane *, #l-word *)')].some(e => [...e.childNodes].some(n => n.nodeType === 3 && /anki/i.test(n.data)) && !e.matches('script, style') || /anki/i.test(e.ariaLabel) || e.matches('a[href$=\"#get\"]'))"):  # a word may name it, the page around the words does not
         yield "the library page mentions the Anki deck"
     key, box = page.locator(".find kbd"), page.locator("#l-q")
     if key.is_visible() != (size == "Desktop"):
