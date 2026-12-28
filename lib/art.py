@@ -414,7 +414,7 @@ LEAD, GLOW, REST = .3, .24, 1.6  # seconds: before the line starts, for a mark t
 
 
 def timeline(r, cx):
-    """A line sweeps over the tracks, and lights up each mark at the moment it gets there. `L` is the length of the axis."""
+    """A line sweeps over the tracks, and lights up each mark at the moment it is at the center of that mark. `L` is the length of the axis."""
     L = r.get("L", 6.0)
     tracks = r["tracks"]
     x0, x1 = 96, W - 16
@@ -423,9 +423,9 @@ def timeline(r, cx):
     loop = LEAD + sweep + REST
 
     def light(t):
-        """Faint until the line touches the mark, and full when the line is on it."""
+        """Faint until the line is at the center of the mark, not at its edge, and full right after."""
         on = LEAD + sweep * t / L
-        at = [(0, .15), (max(0, on - GLOW), .15), (on, 1), (loop - REST, 1), (loop - REST / 2, .15), (loop, .15)]
+        at = [(0, .15), (on, .15), (on + GLOW, 1), (max(on + GLOW, loop - REST), 1), (loop - REST / 2, .15), (loop, .15)]
         return cx.loop([(100 * u / loop, f"opacity:{o}") for u, o in at], loop, small=True, fixed=True)
     rowh = r.get("rowh", 44)
     H = 20 + rowh * len(tracks) + (16 if r.get("axis") else 0)

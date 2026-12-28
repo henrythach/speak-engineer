@@ -349,6 +349,11 @@
   before: d2ccab892db839f12665d70eec93c8a864f44c35
   check: check_timing.py
   says: ["^line +zero-downtime-deployment: "]
+- id: lights-up-at-the-edge
+  what: Marks on a timeline lit up when the line touched their left edge, instead of when it was at their center
+  put_back: {file: lib/art.py, find: "(on, .15), (on + GLOW, 1), (max(on + GLOW, loop - REST), 1)", replace: "(max(0, on - GLOW), .15), (on, 1), (loop - REST, 1)"}
+  check: check_timing.py throttle debounce
+  says: ["^line +debounce: .* too early", "^line +throttle: .* too early"]
 
 # ---------------------------------------------------------------- the website
 - id: toolbar-jumps
