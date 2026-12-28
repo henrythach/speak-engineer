@@ -145,12 +145,12 @@ def crooked(r):
 
 
 def magnifiers(r):
-    """A ring with a line that starts on its edge and points away from it is a magnifying glass. People hold it in the right hand."""
+    """A ring with a thicker line that starts on its edge and points away from it is a magnifying glass. People hold it in the right hand."""
     rings, lines = ([e for e in r.get("els", []) if e.get("p") == p] for p in ("ring", "line"))
     for o, e in itertools.product(rings, lines):
         (sx, sy), (dx, dy) = (e["x"] - o["x"], e["y"] - o["y"]), (e["x2"] - e["x"], e["y2"] - e["y"])
         start, long = math.hypot(sx, sy), math.hypot(dx, dy)
-        if long and abs(start - o["r"]) <= 6 and sx * dx + sy * dy > .95 * start * long and not (dx > 0 and dy > 0):
+        if long and e.get("sw", 2) > o.get("sw", 2) and abs(start - o["r"]) <= 6 and sx * dx + sy * dy > .95 * start * long and not (dx > 0 and dy > 0):
             yield f"the handle points to {(math.degrees(math.atan2(dx, -dy)) % 360 / 30) or 12:.0f} o'clock"
 
 
