@@ -20,7 +20,9 @@ html:has(.lib){overflow-y:scroll}
 /* The page of a word starts with one topic: room to scroll its card to where it stays. */
 .own:not(.last) #l-list[aria-busy]{padding-bottom:100vh}
 .wipe{position:absolute;top:0;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none}
-:placeholder-shown+.wipe{display:none}
+:placeholder-shown~.wipe{display:none}
+/* The key that goes to the search box, where the X comes once you type. Gone while the cursor is in the box: there, / is just a character. */
+.find kbd{position:absolute;top:10px;right:12px;color:var(--muted);pointer-events:none}.find input:is(:focus,:not(:placeholder-shown))+kbd{display:none}
 .wipe svg{width:22px;height:22px;fill:var(--muted);stroke:var(--bg);stroke-width:2;stroke-linecap:round}.wipe circle{stroke:none}
 @media (hover:hover){.wipe:hover svg{fill:var(--ink)}}
 .jump,.info{display:none}
@@ -32,7 +34,7 @@ html:has(.lib){overflow-y:scroll}
 @media (min-width:1240px){#l-tools .logo{width:calc(var(--side,226px) - 16px)}}
 /* Surprise me: a random word. The press gives under your finger, then library.js plays the effect. */
 .lucky,.turn button{display:flex;flex:none;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:var(--accent);color:var(--on);font-weight:650;white-space:nowrap}
-.lucky{margin-right:auto}.lucky kbd{padding:1px 7px;border:1px solid currentColor;border-radius:5px;font:600 13px/1.4 Inter,sans-serif;opacity:.75}
+.lucky{margin-right:auto}.lucky kbd,.find kbd{padding:1px 7px;border:1px solid currentColor;border-radius:5px;font:600 13px/1.4 Inter,sans-serif;opacity:.75}
 [data-lucky]{transition:transform .12s ease-out;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 [data-lucky]:active{transform:scale(.93)}
 .die{flex:none;width:24px;height:24px;overflow:visible}.die rect{fill:none;stroke:currentColor;stroke-width:2}.die circle{fill:currentColor}
@@ -214,7 +216,8 @@ html:has(.lib){overflow-y:scroll}
   #l-top{right:calc(14px + var(--r));bottom:calc(75px + env(safe-area-inset-bottom))}
 }
 @media (max-width:1239px){#l-tools .logo span{display:none}}
-@media (max-width:1100px){.lucky kbd{display:none}}
+/* Keys are for a keyboard: not on a phone or tablet. */
+@media (max-width:1100px),(hover:none){.lucky kbd,.find kbd{display:none}}
 @media (max-width:640px){
   .lib{--bar:57px}
   /* The arrow goes beside "Previous", so the word below gets the whole width. */
