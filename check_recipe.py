@@ -308,8 +308,8 @@ def answers(word):
     term = re.sub(r"\(.*?\)", "", word["term"]).strip()
     svg = art.render(word["id"], word["art"], "", word["term"])
     shown = [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
-    # stems, so that "debouncing" and "stable sorted" count too
-    stem = [short if len(short := re.sub(r"(?:ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
+    # stems, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too
+    stem = [short if len(short := re.sub(r"(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
     text = " | ".join([*shown, build.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
     if len("".join(stem)) > 2 and re.search(r"[\s/-]+".join(rf"\b{re.escape(s)}\w{{0,4}}" for s in stem), text):
         where = next((t for t in shown if stem[0] in t.lower()), "the scenario")

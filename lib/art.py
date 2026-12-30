@@ -58,7 +58,11 @@ def hide_pattern(term, extra=()):
     words = [w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))]
 
     def ending(w):
-        """The last word in its other forms too: "debounce" also hides debounced and debouncing, and "sandboxing" hides sandbox."""
+        """The last word in its other forms too: "debounce" also hides debounced and debouncing, "sandboxing" hides sandbox,
+        and "orchestration" hides orchestrator."""
+        if len(w) > 7 and w.endswith("ion"):
+            verb = w[:-5] if w.endswith("ization") else w[:-3]
+            return re.escape(verb) + r"(?:ation|ion|e|ed|ing|or|er)?"
         stem = re.sub(r"(?:ing|ed|e|y|s)$", "", w)
         return re.escape(stem) + r"(?:e|y|ed|ing|er|ier|ied)?" if len(stem) > 3 or len(stem) == 3 < len(w) else re.escape(w)
 
