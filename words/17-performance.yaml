@@ -463,8 +463,8 @@ words:
 - id: amdahls-law
   term: Amdahl's law
   def: The speedup from adding more processors is capped by the part of the work that can't run in parallel.
-  scenario: 10% of the job must run on one thread. Going from 8 to 64 cores barely helps; the speedup can never pass 10x.
-  long: However many cores we add, the part that has to run one-step-at-a-time sets a hard limit on how much faster the whole job can get.
+  scenario: 10% of the job must run on one thread. With 8 cores it runs 4.7x faster. With 64, eight times as many, it runs only 8.8x faster, and it can never pass 10x.
+  long: However many cores we add, the part that has to run one step at a time sets a hard limit on how much faster the whole job can get.
   prompt: '"Before adding workers, measure the serial part; Amdahl''s law says it caps the speedup."'
   source: Gene Amdahl, 1967
   related: [parallelism, bottleneck, horizontal-scaling]
@@ -504,11 +504,11 @@ words:
 - id: utilization-knee
   term: utilization knee
   def: The point where a busy resource's waiting time shoots up as it nears full use.
-  scenario: At 50% CPU, requests wait 2 ms in the queue. At 90% they wait 10 ms, and at 95% 20 ms, though load rose only a little.
+  scenario: A request needs 1 ms of work. At 50% CPU, it takes 2 ms, waiting included. At 90% it takes 10 ms. At 95%, only a little busier, it takes 20 ms.
   long: Once the server is mostly busy, queues grow much faster than the load does, so running near 100% makes everything wait a lot.
   prompt: '"Keep the workers below 70% utilization; past the knee the queue wait explodes."'
   catch: "The space you keep free looks like waste to whoever pays the bill."
-  source: Queueing theory (M/M/1 wait grows like 1 / (1 − utilization))
+  source: Queueing theory (M/M/1 total time grows like 1 / (1 − utilization))
   related: [littles-law, load-shedding, load-test]
   art:
     kind: chart

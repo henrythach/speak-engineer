@@ -3,31 +3,22 @@
 #   title, text, picture   the answers to the questions in check_review.py, for what is new or changed. For a picture: what you saw before you read the card
 # The reviewer did not make the card, and writes these lines. Start empty again after a release.
 
-blast-radius:
-  card: "46a49da4"
-  text: "The arithmetic is right: 10 of 20 is half, and 1 of 20 is 5%, when the traffic is spread evenly, which “about” covers. The English is American."
-  picture: "A burst with a red cross in the middle of a dashed circle, with 10 red servers inside it and 10 untouched blue ones outside. It fits, because it shows how far one failure reaches, and the caption agrees with the count and the scenario. The caption first said “takes down”, while the scenario talks about errors, so it now says “breaks”. After the last look, only the ring that spreads was changed: it now stops at the dashed circle."
+retry-storm:
+  card: "943a4d7c"
+  text: "3 x 3 x 3 = 27 when each service tries 3 times, and 4 x 4 x 4 = 64 when each retries 3 times, as in the Google SRE book, chapter 22 (https://sre.google/sre-book/addressing-cascading-failures/). The picture says 3, 9, and 27 too. “Can turn into” was added, because 27 needs every try to fail."
 
-crdt:
-  card: "dfe8e205"
-  picture: "Two people edit the same list offline, one adding eggs and the other bread, and arrows carry both edits to both phones, which end up with the same list. It fits, because this is how two separate additions merge. A heading that was off center was moved."
+online-schema-migration:
+  card: "e37ea1e9"
+  text: "PostgreSQL renames a column without touching the stored data, but a new type normally rewrites the table under a lock (https://www.postgresql.org/docs/17/sql-altertable.html). The hour is plausible, not sourced. The reviewer asked for writing to both columns before the copy (https://planetscale.com/blog/backward-compatible-databases-changes), and it is there now. The picture leaves that step out."
 
-rollback:
-  card: "19f3d5e4"
-  picture: "Three databases side by side: before with order 41, halfway with an order and two items added when “out of stock” strikes, and after with only order 41 and dashed outlines where the new rows were. It fits: everything is undone, as in the scenario."
+amdahls-law:
+  card: "92ec9af1"
+  text: "Calculated again: 4.71 with 8 cores, 8.77 with 64, and a limit of 10. The chart has the same numbers. The formula: https://www.techtarget.com/whatis/definition/Amdahls-law"
 
-deep-module:
-  card: "50924144"
-  picture: "Two pieces of ice in one waterline: a wide, shallow one with 3 classes and 5 methods that hides 1 line of code, and a deep one with 4 calls above the water and a lot below. It fits, and the numbers match the scenario."
+utilization-knee:
+  card: "c875358a"
+  text: "Calculated again: 1 ms of work takes 2, 10, and 20 ms in total at 50%, 90%, and 95%, as in the chart. These are total times, not the wait (https://en.wikipedia.org/wiki/M/M/1_queue). The reviewer asked to say that the work itself is 1 ms."
 
-serverless:
-  card: "0650e812"
-  picture: "One code file goes to two clouds: with 3 uploads at once, 3 copies run, and with none there are only dashed outlines and $0. It fits: on demand, down to zero, and pay per use are all there. The reviewer asked for “at once”, because uploads one after another can share a copy."
-
-change-management:
-  card: "73664bbd"
-  picture: "A person walks from “old script” to “new tool” over a suspension bridge whose parts are why, training, help, and listen. It fits, because it shows helping people move to a new way of working. The water and the feet of the towers were made to meet after the first look."
-
-false-dichotomy:
-  card: "afd3b595"
-  picture: "Someone says “We rewrite it all, or we do nothing!” above a line between those two ends, with two choices in between in a dashed frame. It fits, because two options are presented as the only ones, and the squares match the labels."
+back-of-the-envelope-estimate:
+  card: "7422dca7"
+  text: "1,000,000 x 10 x 2 MB = 20 TB, five times the 4 TB disk. Hard disks of 36 TB are sold, so “won’t fit on one disk” was no longer true. The picture has the same numbers."
