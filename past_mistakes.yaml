@@ -27,6 +27,11 @@
   before: v1.3
   check: check_text.py
   says: ["^three-valued-logic, escaped"]
+- id: clipped-by-a-stacking-context
+  what: An example said that a stacking context clips a tooltip. It decides what is on top, and clipping is another problem with another fix
+  before: v1.11.5
+  check: check_text.py
+  says: ["^stacking-context, mixup"]
 - id: sentence-cut-off
   what: A "#" cut a sentence in half, and nobody saw it for six days
   before: v1.9
@@ -255,6 +260,11 @@
   what: A number in an example did not add up, such as 27 calls when each of three services retries 3 times, which is 64
   judgment: The script does not know what a number is about. The reviewer calculates it again
   review: text
+- id: wrong-direction
+  what: An example moved something the wrong way. Turning a lightness dial down gave a paler blue, kerning pulled the V under the A, and a gray was made lighter on a dark sidebar, where it already looks lighter. The script knows only these three. A reviewer tries every direction in a new text
+  before: v1.11.5
+  check: check_text.py
+  says: ["^hue-saturation-lightness, direction", "^kerning, direction", "^simultaneous-contrast, direction"]
 - id: labels-inside-and-outside
   what: Some labels of a set were inside their shapes and some outside
   judgment: The script does not know which labels belong together

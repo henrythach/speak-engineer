@@ -10,6 +10,8 @@
   money     an amount without its dollar sign
   escaped   &gt; or &amp; where a reader would see it as code
   dash      an em dash
+  mixup     two ideas that people mix up, one said where the other is meant: a stacking context (what is on top) that cuts something off (clipping)
+  direction something that goes the wrong way: less of a color dial gives a paler color, a letter moves under its neighbor, or a color is made lighter on a dark background to look the same (it already looks lighter there)
   missing   a card without a part that every card has, or a misspelled key that would silently be ignored
   pitch     a page that sells fewer words instead of the exact word, or promises that Anki keeps MyNotes
 
@@ -42,6 +44,16 @@ BRITISH = re.compile(r"""\b(
     kilomet\w+|centimet\w+|pounds\ sterling|\d\ quid|half\ (?:past\ )?(?:one|two|three|four|five|six|seven|eight|nine)\ o'clock|fill(?:s|ed)?\ in\ a\ form|(?<!real\ )estate\ agents?|cooker|jumper|trousers|holidaymakers?|cv|a\ tidy[\ -]up|meant\ to\ be\ \w+ing
 )\b""", re.I | re.X)
 BRITISH_DATE = re.compile(r"\b\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \d{4})?\b")
+
+# a stacking context or a z-index decides what is on top, and cuts nothing off. "The z-index doesn't help, because it is clipped" is right, so only a cause counts
+MIXUP = re.compile(r"\b(?:clipp?(?:ed|ing)?|cut(?:ting)? off|cropp?(?:ed|ing)?) (?:by|because of|due to|behind|under|in|inside) (?:\w+ ){0,3}?(?:stacking (?:context|order)|z-index)|\b(?:stacking (?:context|order)|z-index) (?:is |that )?(?:clip|cut|crop|hid(?:e|ing) (?:everything|what\w*) (?:outside|past))", re.I)
+
+# only the directions that were once wrong. Less saturation or opacity does make a color paler, so a sentence that names those is fine
+DIRECTION = re.compile(r"""
+    \b(?:[Tt]urn(?:ed|ing)?|[Dd]ial(?:ed|ing)?)\ down\b(?![^.!?]*\b(?:saturation|opacity|alpha|chroma)\b)[^.!?]*\b(?:paler|lighter)\b|\b(?:lower|drop|reduce|decrease)\w*\ the\ lightness\b[^.!?]*\b(?:paler|lighter)\b|
+    \b(?:pull|push|move|slide|tuck|nudge)\w*\ (?:the\ )?[A-Z]\ (?:\w+\ )?(?:under|below|beneath)\ the\ [A-Z]\b|
+    \blighter\ \w+\ on\ (?:the|a)\ dark\ [^.!?]*\blooks?\ the\ same\b|\bdarker\ \w+\ on\ (?:the|a)\ (?:light|white|pale)\ [^.!?]*\blooks?\ the\ same\b
+""", re.X)
 
 # everyone at work knows these without their long form, or they are names
 EVERYDAY = set("""
@@ -121,6 +133,8 @@ def words_of(text):
     yield from (("british", m[0]) for m in BRITISH_DATE.finditer(text))
     yield from (("comma", x) for x in lists(text))
     yield from (("money", m[0]) for m in MONEY.finditer(text) if "$" not in m[0])
+    yield from (("mixup", m[0]) for m in MIXUP.finditer(text))
+    yield from (("direction", m[0]) for m in DIRECTION.finditer(text))
     yield from (("dash", m[0].strip()) for m in re.finditer(r".{0,25}—.{0,25}", text))
 
 

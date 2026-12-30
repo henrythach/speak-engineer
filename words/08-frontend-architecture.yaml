@@ -876,7 +876,7 @@ words:
   def: A layer group in CSS; z-index only orders elements within the same group, so a child can never rise above its parent's group.
   scenario: A dropdown has z-index 9999 but still appears under the next section, because its parent created its own stacking context with z-index 1.
   long: The dropdown is trapped inside its parent's layer, so raising its z-index won't help; the parent's layer is what's being ordered.
-  prompt: '"The tooltip is clipped by a stacking context; render it in a portal at the body level."'
+  prompt: '"The tooltip is trapped in a stacking context; render it in a portal at the body level."'
   catch: "A harmless style, such as slight transparency, can create one without you noticing."
   related: [css-specificity, modal-dialog]
   art:
