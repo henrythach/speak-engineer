@@ -18,6 +18,7 @@
   frame     an empty frame that moves from step to step, which distracts
   crooked   a lock, a check mark, or another small icon that is a little off the line of its neighbors, its row, or the words beside it
   magnifier a magnifying glass whose handle does not point down and to the right, at about five o'clock
+  icon      a word that people know by an icon, such as search or payments, in a plain box; the wrong icon for it; or an icon on some boxes of a set, and not on the others
   growth    a list of numbers that shoots up, instead of a chart
   answer    the word itself, on the question side of its card
 
@@ -48,6 +49,25 @@ ICONS = ("check", "cross", "lock", "key", "toggle", "spinner", "heart")  # small
 SOFTWARE = set("""frontend-architecture resilience-failure-handling correctness-concurrency data-state distributed-systems security observability databases-queries apis-networking performance-engineering
     algorithms-data-structures logic-precise-language code-shape-api-design design-patterns architecture-styles refactoring-moves code-smells testing-verification build-deploy-ops version-control-review
     privacy-compliance agent-collaboration cloud-networking talking-about-code machine-learning diagrams""".split())  # services and functions have no looks of their own, so a box is right
+
+
+# {icon: the words that people know it by}, without a word in front such as "real" or "your"
+FAMILIAR = {
+    "cloud": "internet|network",  # as a shape, with the word in it: that is how people have always drawn it
+    "bag": "orders", "bell": "alerts?|alert badge|notifications?", "book": "catalog", "box": "inventory|stock", "card": "payments?|payment provider|charge card",
+    "cart": "cart|checkout", "chart": "analytics|reports|charts?", "clock": "clock", "file": "files|logs?", "gear": "config|settings", "globe": "web", "headset": "support|support tool",
+    "mail": "e?mails?|newsletter", "person": "accounts|users", "receipt": "billing|invoic(?:e|es|ing)", "return": "refunds", "search": "search|search index", "shield": "fraud check|new fraud check",
+    "shop": "shop|store|web store", "tag": "prices", "truck": "shipping", "warehouse": "warehouse",
+}
+ALSO = {"plane": ["flight"], "bed": ["hotel"], "db": ["db", "database"], "clock": [r"\d+:\d\d"], "card": ["stand-in"]}  # right where they are used, and not worth asking for elsewhere
+BEFORE = r"(?:(?:the|a|an|your|our|real|fake|public) )?"
+
+
+def familiar(label):
+    """The icon that people know this word by, or None. A second line in the box, such as “(source)”, does not matter."""
+    first = label.split("\n")[0].strip()
+    whole = label.replace("\n", " ").strip()
+    return next((icon for icon, words in FAMILIAR.items() for t in (whole, first) if re.fullmatch(BEFORE + f"(?:{words})", t, re.I)), None)
 
 
 class Watched(dict):
@@ -142,6 +162,30 @@ def crooked(r):
             two_lines = any(o is not t and o["x"] == t["x"] and abs(o["y"] - t["y"]) < 18 for o in words)  # the icon is then in the middle of both
             if 0 < t["x"] - x < 30 and 1.6 < off < 8 and not two_lines:
                 yield f"a {e['p']} is {off:.1f} above or below the words “{t['label']}”"
+
+
+def iconless(els, nodes):
+    """Words in plain boxes that people know by an icon. A script can only suggest: whether the icon helps on this card is for a person to judge."""
+    boxes = [(e, e.get("p") or e.get("shape", "box")) for e in [*els, *nodes] if e.get("label")]
+    boxes = [(e, str(e["label"])) for e, kind in boxes if kind in ("box", "chip", "pill")]
+    size = lambda e: (e.get("w", 80), e.get("h"), e.get("p"))
+    with_icon = [e for e, _ in boxes if e.get("icon")]
+
+    def left_out(e):  # in one row or column with at least two boxes of its size that have an icon
+        same = [o for o in with_icon if size(o) == size(e)]
+        return any(sum(o[k] == e[k] for o in same) > 1 for k in "xy")
+    for e, t in boxes:
+        want, has, short = familiar(t), e.get("icon"), t.replace("\n", " ")
+        if want == "cloud":
+            yield f"“{short}” is a box: draw a cloud with the word in it"
+        elif has and want and want != has:
+            yield f"“{short}” has the icon {has}, and {want} on other cards"
+        elif has and not want and not any(re.search(rf"\b(?:{w})\b", t, re.I) for w in (*FAMILIAR.get(has, "-").split("|"), *ALSO.get(has, ()))):
+            yield f"“{short}” has the icon {has}, which FAMILIAR does not know it by"
+        elif want and not has:
+            yield f"“{short}” is a plain box: give it `icon: {want}`"
+        elif not has and left_out(e):
+            yield f"“{short}” has no icon, and boxes of the same set do"
 
 
 def magnifiers(r):
@@ -248,6 +292,9 @@ def scene_faults(r, word, category):
         up = [n for _, n in sorted(some)]
         if len(up) >= 4 and up == sorted(set(up)) and up[-1] >= 50 * max(up[0], 1) and len({y for y, _ in some}) >= 4 and not any(e["p"] == "path" and not e.get("fill") for e in els):
             yield "growth", f"{', '.join(f'{n:g}' for n in up)}: draw a chart"
+    if category != "Diagrams":  # real diagrams use boxes
+        for what in iconless(els, nodes):
+            yield "icon", what
     for what in crooked(r):
         yield "crooked", what
     for what in magnifiers(r):
@@ -261,8 +308,8 @@ def answers(word):
     term = re.sub(r"\(.*?\)", "", word["term"]).strip()
     svg = art.render(word["id"], word["art"], "", word["term"])
     shown = [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
-    # stems, so that "debouncing" and "stable sorted" count too
-    stem = [short if len(short := re.sub(r"(?:ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
+    # stems, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too
+    stem = [short if len(short := re.sub(r"(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
     text = " | ".join([*shown, build.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
     if len("".join(stem)) > 2 and re.search(r"[\s/-]+".join(rf"\b{re.escape(s)}\w{{0,4}}" for s in stem), text):
         where = next((t for t in shown if stem[0] in t.lower()), "the scenario")

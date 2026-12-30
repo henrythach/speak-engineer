@@ -493,6 +493,26 @@
   check: site/check_app.py --browsers chromium
   says: ["FAIL app.js keeps its address"]
 
+- id: word-without-its-icon
+  what: Payments, search, email, and the internet were plain boxes with a word in them, although everybody knows an icon for them
+  before: v1.11.5
+  check: check_recipe.py
+  says: ["^microservices, icon", "^nat, icon: “internet” is a box: draw a cloud"]
+- id: answer-in-a-noun-form
+  what: The question side of orchestration showed “orchestrator”, and that of compression showed “compress”
+  before: v1.11.5
+  check: check_recipe.py
+  says: ["^services-orchestration, answer", "^compression, answer"]
+- id: half-the-answer
+  what: The question side of test seam still said “seam”, because only the whole name was blanked
+  judgment: Many names hold an everyday word such as test, event, or build, and that word may stay. Only a person can tell which one gives the answer away
+  review: picture
+- id: one-box-without-an-icon
+  what: While the icons were added, one box of a set stayed plain, so the others looked more important
+  put_back: {file: words/22-architecture-styles.yaml, find: "label: inventory, icon: box, x: 244, y: 62", replace: "label: stockroom, x: 244, y: 62"}
+  check: check_recipe.py
+  says: ["^microservices, icon: “stockroom” has no icon"]
+
 # ---------------------------------------------------------------- releases and the repository
 - id: notes-too-long
   what: Release 1.9.1 was not published, because its notes were longer than GitHub allows
