@@ -553,7 +553,7 @@ words:
 - id: incremental-static-regeneration
   term: incremental static regeneration (ISR)
   def: Serving pages that were built ahead of time, and rebuilding a single page in the background when someone visits it after it got too old.
-  scenario: The store has 50,000 product pages. Each one is rebuilt by itself, at most once a minute and only when someone visits it, so a new price shows up soon without a full build.
+  scenario: The store has 50,000 product pages. Each one is rebuilt by itself, at most once a minute and only when someone visits it, so on a popular page a new price shows up soon, without a full build.
   long: Keep serving the ready-made page, but when it's older than a set time, make a fresh copy behind the scenes and swap it in for the next visitor.
   prompt: '"Use incremental static regeneration for the product pages, and refresh each one at most every 60 seconds."'
   contrast: "<b>vs static site generation:</b> SSG changes a page only when the whole site is built again. ISR replaces one page at a time while the site is running."
