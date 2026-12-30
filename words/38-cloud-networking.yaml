@@ -89,10 +89,11 @@ words:
       - {p: text, x: 272, y: 144, label: "subnet", tone: ink, size: 12, weight: 700, anchor: middle}
       - {p: box, x: 126, y: 26, w: 92, h: 40, stroke: accent, label: "load balancer"}
       - {p: db, x: 126, y: 110, w: 92, h: 44, label: "database"}
-      - {p: chip, x: 10, y: 28, w: 70, h: 36, label: "internet"}
+      - {p: cloud, x: 0, y: 17, w: 86, h: 56}
+      - {p: text, x: 42, y: 51, label: "internet", tone: ink, size: 11, anchor: middle}
       - {p: arrow, x: 84, y: 46, x2: 122, y2: 46, tone: accent, dot: true, dot_r: 5}
       - {p: arrow, x: 172, y: 70, x2: 172, y2: 106, tone: accent, dot: true, dot_r: 5}
-      - {p: path, d: "M45 68 L45 132 L122 132", tone: red, dashed: true, head: true}
+      - {p: path, d: "M45 76 L45 132 L122 132", tone: red, dashed: true, head: true}
       - {p: cross, x: 74, y: 132, r: 11}
 
 - id: security-group
@@ -135,7 +136,7 @@ words:
       - {id: b, shape: server, x: 28, y: 66, w: 46, h: 34, label: "10.0.1.8"}
       - {id: c, shape: server, x: 28, y: 124, w: 46, h: 34, label: "10.0.1.9"}
       - {id: n, x: 134, y: 57, w: 84, h: 52, label: "swaps the\naddress", tone: accent, stroke: accent}
-      - {id: w, x: 262, y: 61, w: 70, h: 44, label: "internet", shape: pill}
+      - {id: w, x: 248, y: 53, w: 90, h: 60, label: "internet", shape: cloud}
     edges:
       - {from: a, to: n, dots: 1, step: 1}
       - {from: b, to: n, dots: 1, step: 1}
@@ -216,12 +217,13 @@ words:
       - {p: text, x: 98, y: 154, label: "your network", tone: accent, size: 11, weight: 700, anchor: middle}
       - {p: server, x: 26, y: 88, w: 44, h: 40}
       - {p: box, x: 122, y: 92, w: 50, h: 32, stroke: accent, label: "10.0.4.2", size: 10}
-      - {p: box, x: 244, y: 84, w: 84, h: 48, label: "storage"}
+      - {p: db, x: 244, y: 82, w: 84, h: 52, label: "storage"}
       - {p: arrow, x: 67, y: 108, x2: 118, y2: 108, tone: accent, dot: true, dot_r: 5}
       - {p: arrow, x: 176, y: 108, x2: 240, y2: 108, tone: accent, dot: true, dot_r: 5}
       - {p: path, d: "M48 86 C52 34 86 30 104 30", tone: muted, dashed: true}
       - {p: path, d: "M236 30 C262 32 284 48 286 80", tone: muted, dashed: true, head: true}
-      - {p: box, x: 108, y: 12, w: 124, h: 34, stroke: muted, label: "public internet"}
+      - {p: cloud, x: 104, y: 0, w: 132, h: 62, tone: muted}
+      - {p: text, x: 169, y: 39, label: "public internet", tone: ink, size: 11, anchor: middle}
       - {p: cross, x: 62, y: 46, r: 8}
 
 - id: bastion-host
@@ -483,12 +485,12 @@ words:
     h: 170
     L: 5.1
     els:
-      - {p: box, x: 14, y: 50, w: 92, h: 64, label: "orders", size: 13}
-      - {p: box, x: 234, y: 50, w: 92, h: 64, label: "payments", size: 13}
+      - {p: box, x: 14, y: 46, w: 92, h: 72, label: "orders", icon: bag, size: 13}
+      - {p: box, x: 234, y: 46, w: 92, h: 72, label: "payments", icon: card, size: 13}
       - {p: group, els: [{p: arrow, x: 228, y: 66, x2: 114, y2: 66, tone: accent}, {p: text, x: 170, y: 54, label: "here's my ID", tone: accent, size: 11, anchor: middle}], step: 1}
       - {p: group, els: [{p: arrow, x: 112, y: 98, x2: 226, y2: 98, tone: accent}, {p: text, x: 170, y: 118, label: "and here's mine", tone: accent, size: 11, anchor: middle}], step: 3}
-      - {p: check, x: 60, y: 50, r: 10, tone: green, step: 2}
-      - {p: check, x: 280, y: 50, r: 10, tone: green, step: 4}
+      - {p: check, x: 60, y: 46, r: 10, tone: green, step: 2}
+      - {p: check, x: 280, y: 46, r: 10, tone: green, step: 4}
       - {p: text, x: 170, y: 150, label: "both sides are checked", tone: muted, size: 11, anchor: middle}
 
 - id: north-south-vs-east-west
@@ -511,11 +513,11 @@ words:
       - {p: person, x: 194, y: 9, s: 0.65, tone: ink}
       - {p: text, x: 212, y: 24, label: "users", tone: ink, size: 11, weight: 600}
       - {p: box, x: 14, y: 70, w: 312, h: 98, fill: white, stroke: muted, dashed: true}
-      - {p: box, x: 30, y: 96, w: 72, h: 46, label: "orders"}
-      - {p: box, x: 134, y: 96, w: 72, h: 46, label: "web"}
-      - {p: box, x: 238, y: 96, w: 72, h: 46, label: "payments"}
-      - {p: path, d: "M170 92 L170 42", tone: ink, sw: 3, head: true}
-      - {p: path, d: "M170 42 L170 92", tone: ink, sw: 3, head: true}
+      - {p: box, x: 30, y: 92, w: 72, h: 54, label: "orders", icon: bag}
+      - {p: box, x: 134, y: 92, w: 72, h: 54, label: "web", icon: globe}
+      - {p: box, x: 238, y: 92, w: 72, h: 54, label: "payments", icon: card}
+      - {p: path, d: "M170 88 L170 42", tone: ink, sw: 3, head: true}
+      - {p: path, d: "M170 42 L170 88", tone: ink, sw: 3, head: true}
       - {p: text, x: 182, y: 56, label: "north-south", tone: ink, size: 11, weight: 700}
       - {p: path, d: "M130 119 L106 119 M210 119 L234 119", tone: accent, sw: 4, head: true, anim: {preset: pulse}}
       - {p: text, x: 170, y: 160, label: "east-west", tone: accent, size: 11, weight: 700, anchor: middle}
@@ -533,9 +535,9 @@ words:
     kind: flow
     h: 176
     nodes:
-      - {id: o, x: 10, y: 98, w: 78, h: 44, label: "orders"}
+      - {id: o, x: 10, y: 92, w: 78, h: 60, label: "orders", icon: bag}
       - {id: r, x: 124, y: 12, w: 92, h: 44, label: "address\nbook", tone: accent, stroke: accent}
-      - {id: p, x: 250, y: 98, w: 80, h: 44, label: "payments\n10.0.3.8"}
+      - {id: p, x: 250, y: 92, w: 80, h: 60, label: "payments\n10.0.3.8", icon: card}
     edges:
       - {from: p, to: r, dots: 1, step: 1, label: "I'm here now", lx: 44, ly: -4}
       - {from: o, to: r, dots: 1, step: [2, -3], tone: accent, label: "where is it?", lx: -40, ly: -4, both: true}
