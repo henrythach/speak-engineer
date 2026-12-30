@@ -312,6 +312,34 @@ words:
       - {label: no cleanup, windows: [{from: 0.5, to: 6, tone: red, label: still listening}], kind: cross, dots: [4.6]}
     axis: unmount at 3.5 s
 
+- id: error-boundary
+  term: error boundary
+  def: A wrapper around part of the screen that catches a crash inside it and shows a fallback there, so the rest keeps working.
+  scenario: One chart on the dashboard gets data it can't draw and crashes. The other panels stay up, and that one spot says "Couldn't load" with a Retry button.
+  long: If this part of the page breaks while it's being drawn, show a small message in its place instead of letting the whole screen go blank.
+  prompt: '"Wrap each dashboard panel in an error boundary, so one crash doesn''t blank the page."'
+  details: ["<b>What the fallback offers:</b> a retry, a link, or only a message.", "<b>Where the error is reported,</b> so someone fixes it."]
+  catch: "It catches crashes while the screen is being drawn. Errors in a click handler or a late response usually need their own handling."
+  related: [fallback, graceful-degradation, component]
+  alt: Two dashboards with the same broken chart. Without the wrapper, the whole window is blank. With it, only the chart's spot shows a message and the other panels still work.
+  art:
+    kind: scene
+    h: 170
+    L: 6
+    els:
+      - {p: text, x: 82, y: 16, label: "without", tone: muted, size: 12, anchor: middle}
+      - {p: window, x: 10, y: 26, w: 144, h: 112}
+      - {p: cross, x: 82, y: 90, r: 13}
+      - {p: text, x: 82, y: 158, label: "the whole page is blank", tone: red, anchor: middle}
+      - {p: text, x: 258, y: 16, label: "with", tone: muted, size: 12, anchor: middle}
+      - {p: window, x: 186, y: 26, w: 144, h: 112}
+      - {p: bars, x: 196, y: 52, w: 56, h: 32, n: 3, fill: bar}
+      - {p: bars, x: 264, y: 52, w: 56, h: 32, n: 3, fill: bar}
+      - {p: bars, x: 196, y: 98, w: 56, h: 32, n: 3, fill: bar}
+      - {p: box, x: 258, y: 92, w: 64, h: 38, fill: none, stroke: accent, dashed: true}
+      - {p: cross, x: 290, y: 111, r: 9}
+      - {p: text, x: 258, y: 158, label: "only one part is lost", tone: accent, anchor: middle}
+
 - id: render-memoization
   term: memoization (rendering)
   def: Remembering a component's output or a computed value and reusing it when its inputs haven't changed, to skip needless re-renders.
@@ -465,6 +493,33 @@ words:
       - {p: box, x: 202, y: 40, w: 112, h: 34, fill: accent, stroke: accent}
       - {p: bars, x: 202, y: 86, w: 112, h: 54, n: 4}
 
+- id: server-component
+  term: server component
+  def: A UI component whose code runs only on the server or during the build, so the browser gets what it drew but never its code.
+  scenario: The article page uses a large library to format text. The article is formatted on the server and arrives finished, and only the Like button sends JavaScript to the phone.
+  long: Run this part of the UI on the server and send only the result, so its code and its libraries never get downloaded.
+  prompt: '"Make the article body a server component, and keep only the Like button on the client."'
+  contrast: "<b>vs server-side rendering:</b> SSR makes the first HTML on the server, but the browser usually still downloads the components' code to hydrate them. A server component's code never leaves the server."
+  catch: "It can't react to clicks or remember anything by itself, so every interactive part has to be a separate client component."
+  aka: ["React Server Component (RSC)"]
+  related: [server-side-rendering, hydration, islands-architecture]
+  alt: A server sends the finished article to the page and keeps the code for it. Only the Like button gets its code sent to the browser.
+  art:
+    kind: scene
+    h: 178
+    L: 6
+    els:
+      - {p: server, x: 14, y: 26, w: 56, h: 84}
+      - {p: text, x: 42, y: 128, label: "article code", tone: ink, anchor: middle}
+      - {p: text, x: 42, y: 142, label: "stays here", tone: ink, anchor: middle}
+      - {p: arrow, x: 74, y: 62, x2: 186, y2: 62, tone: accent, dot: true}
+      - {p: text, x: 130, y: 52, label: "finished article", tone: accent, anchor: middle}
+      - {p: window, x: 196, y: 14, w: 132, h: 136}
+      - {p: bars, x: 208, y: 42, w: 108, h: 52, n: 4, fill: accent}
+      - {p: button, x: 208, y: 108, w: 60, h: 28, fill: white, stroke: ink, label: Like, size: 12}
+      - {p: arrow, x: 74, y: 100, x2: 200, y2: 122, tone: ink, dot: true}
+      - {p: text, x: 134, y: 134, label: "button code", tone: ink, anchor: middle}
+
 - id: static-site-generation
   term: static site generation (SSG)
   def: Rendering pages to plain HTML files once at build time, then serving the same files to everyone.
@@ -489,6 +544,40 @@ words:
       - {p: text, x: 290, y: 116, label: CDN, tone: ink, anchor: middle}
       - {p: text, x: 170, y: 160, label: "rendered once, served to everyone", tone: accent, anchor: middle}
 
+- id: incremental-static-regeneration
+  term: incremental static regeneration (ISR)
+  def: Serving pages that were built ahead of time, and rebuilding a single page in the background once it gets too old.
+  scenario: The store has 50,000 product pages. When a price changes, only that page is rebuilt, within about a minute of someone visiting it, and nobody waits for a full build.
+  long: Keep serving the ready-made page, but when it's older than a set time, make a fresh copy behind the scenes and swap it in for the next visitor.
+  prompt: '"Use incremental static regeneration for the product pages, and refresh each one at most every 60 seconds."'
+  contrast: "<b>vs static site generation:</b> SSG changes a page only when the whole site is built again. ISR replaces one page at a time while the site is running."
+  details: ["<b>Whether an edit should refresh the page right away,</b> instead of waiting for the time to run out."]
+  catch: "The first visitor after the time runs out still gets the old page."
+  related: [static-site-generation, stale-while-revalidate, time-to-live]
+  alt: Three visitors in a row. The first gets the page while it is fresh. The second comes after a minute, still gets the old page, and sets off a rebuild. The third gets the new page.
+  art:
+    kind: scene
+    h: 186
+    L: 8
+    els:
+      - {p: text, x: 56, y: 16, label: "after 20 s", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 16, label: "after 70 s", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 284, y: 16, label: "after 80 s", tone: muted, size: 11, anchor: middle}
+      - {p: doc, x: 38, y: 28, w: 36, h: 44, step: 1}
+      - {p: doc, x: 152, y: 28, w: 36, h: 44, step: 2}
+      - {p: doc, x: 266, y: 28, w: 36, h: 44, tone: accent, step: 4}
+      - {p: arrow, x: 196, y: 50, x2: 258, y2: 50, tone: accent, step: 3}
+      - {p: text, x: 227, y: 42, label: "rebuild", tone: accent, size: 11, anchor: middle, step: 3}
+      - {p: arrow, x: 56, y: 78, x2: 56, y2: 102, step: 1}
+      - {p: arrow, x: 170, y: 78, x2: 170, y2: 102, step: 2}
+      - {p: arrow, x: 284, y: 78, x2: 284, y2: 102, tone: accent, step: 4}
+      - {p: person, x: 56, y: 114, s: 0.9, step: 1}
+      - {p: person, x: 170, y: 114, s: 0.9, step: 2}
+      - {p: person, x: 284, y: 114, s: 0.9, step: 4}
+      - {p: text, x: 56, y: 168, label: "ready-made page", tone: ink, anchor: middle, step: 1}
+      - {p: text, x: 170, y: 168, label: "still the old page", tone: ink, anchor: middle, step: 2}
+      - {p: text, x: 284, y: 168, label: "new page", tone: accent, anchor: middle, step: 4}
+
 - id: client-side-rendering
   term: client-side rendering (CSR)
   def: Sending a mostly empty HTML page plus JavaScript, which then builds the whole UI in the browser.
@@ -496,7 +585,7 @@ words:
   long: 'Let the browser do all the work: download the app code, fetch the data, and build the page there, instead of the server sending finished HTML.'
   prompt: '"This admin tool can be client-side rendered; no server-side rendering (SSR) needed."'
   catch: "The first visit starts with an empty screen, longest on slow phones."
-  related: [server-side-rendering, static-site-generation, code-splitting]
+  related: [single-page-application, server-side-rendering, static-site-generation, code-splitting]
   art:
     kind: scene
     h: 170
@@ -512,6 +601,71 @@ words:
       - {p: box, x: 212, y: 52, w: 108, h: 22, fill: accent, stroke: accent}
       - {p: bars, x: 212, y: 84, w: 108, h: 48, n: 4}
       - {p: text, x: 170, y: 162, label: "the browser draws the page", tone: muted, anchor: middle}
+
+- id: single-page-application
+  term: single-page application (SPA)
+  def: A web app that loads one page once and then changes what's on it with JavaScript, instead of loading a new page for every click.
+  scenario: In your email, you go from the inbox to a message to the settings. The menu never blinks, the music keeps playing, and only the middle changes.
+  long: Load the whole app one time, then swap the content in place as people move around, instead of getting a new page from the server each time.
+  prompt: '"Build the dashboard as a single-page application, and the marketing site as normal pages."'
+  contrast: "<b>vs client-side rendering:</b> an SPA is about moving around without loading a new page. Client-side rendering is about where the HTML is made. Most SPAs do both, but an SPA can get its first screen from the server. The opposite is a multi-page application (MPA), where each click loads a new page."
+  details: ["<b>What the first screen needs,</b> so people don't wait for the whole app.", "<b>What search engines should be able to read.</b>"]
+  catch: "The browser no longer does the basics for you, such as the back button, the scroll position, and telling screen readers that the page changed."
+  aka: ["single-page app"]
+  related: [client-side-rendering, client-side-routing, code-splitting, server-side-rendering]
+  alt: The same app window before and after a click. The menu and the header stay, and only the content in the middle is new.
+  art:
+    kind: scene
+    h: 176
+    L: 6
+    els:
+      - {p: text, x: 76, y: 16, label: "Inbox", tone: muted, size: 12, anchor: middle}
+      - {p: window, x: 10, y: 26, w: 132, h: 112}
+      - {p: bars, x: 18, y: 52, w: 28, h: 76, n: 5, fill: bar}
+      - {p: line, x: 52, y: 42, x2: 52, y2: 138, tone: line}
+      - {p: row, x: 58, y: 50, w: 78, h: 22, fill: white}
+      - {p: row, x: 58, y: 78, w: 78, h: 22, fill: white}
+      - {p: row, x: 58, y: 106, w: 78, h: 22, fill: white}
+      - {p: arrow, x: 150, y: 86, x2: 190, y2: 86, tone: accent}
+      - {p: text, x: 170, y: 76, label: "click", tone: accent, anchor: middle}
+      - {p: text, x: 264, y: 16, label: "Settings", tone: muted, size: 12, anchor: middle}
+      - {p: window, x: 198, y: 26, w: 132, h: 112}
+      - {p: bars, x: 206, y: 52, w: 28, h: 76, n: 5, fill: bar}
+      - {p: line, x: 240, y: 42, x2: 240, y2: 138, tone: line}
+      - {p: box, x: 246, y: 48, w: 78, h: 82, fill: accent, stroke: accent}
+      - {p: toggle, x: 267, y: 60}
+      - {p: toggle, x: 267, y: 98, "on": false}
+      - {p: text, x: 170, y: 164, label: "the menu stays, only the blue part is new", tone: accent, anchor: middle}
+
+- id: client-side-routing
+  term: client-side routing
+  def: Letting JavaScript in the browser handle a link, by changing the address and showing the right screen without asking the server for a new page.
+  scenario: You click Settings. The address changes from /inbox to /settings and the new screen is there at once, with no white flash. The back button still works.
+  long: When someone clicks a link inside the app, don't load a new page; update the address bar and draw the matching screen ourselves.
+  prompt: '"Use client-side routing between the tabs, with a real URL for each, so the back button works."'
+  details: ["<b>What an unknown address shows.</b>", "<b>Where the scroll position and the keyboard focus go</b> on a new screen."]
+  catch: "The server has to know the addresses too, or a refresh on /settings gives a 404."
+  related: [single-page-application, url-as-state, route-guard, deep-link]
+  alt: A click changes the address from /inbox to /settings and shows the settings screen. The line to the server is crossed out, because no new page is requested.
+  art:
+    kind: scene
+    h: 190
+    L: 6
+    els:
+      - {p: window, x: 10, y: 10, w: 132, h: 98}
+      - {p: field, x: 18, y: 32, w: 116, h: 22, label: "/inbox", size: 12}
+      - {p: text, x: 24, y: 80, label: "Settings", tone: accent, size: 13}
+      - {p: line, x: 24, y: 84, x2: 77, y2: 84, tone: accent, sw: 1.5}
+      - {p: cursor, x: 62, y: 80}
+      - {p: arrow, x: 150, y: 60, x2: 190, y2: 60, tone: accent, dot: true}
+      - {p: window, x: 198, y: 10, w: 132, h: 98}
+      - {p: field, x: 206, y: 32, w: 116, h: 22, label: "/settings", size: 12, stroke: accent}
+      - {p: toggle, x: 206, y: 70}
+      - {p: bars, x: 252, y: 73, w: 66, h: 26, n: 2, fill: bar}
+      - {p: line, x: 76, y: 114, x2: 146, y2: 150, tone: muted, dashed: true}
+      - {p: cross, x: 111, y: 132, r: 10}
+      - {p: server, x: 148, y: 124, w: 44, h: 56, tone: muted}
+      - {p: text, x: 204, y: 156, label: "no new page needed", tone: ink}
 
 - id: islands-architecture
   term: islands architecture
@@ -532,6 +686,38 @@ words:
       - {p: bars, x: 46, y: 104, w: 130, h: 42, n: 3}
       - {p: box, x: 190, y: 104, w: 106, h: 42, fill: accent, stroke: accent, label: comments, size: 11, anim: {preset: pulse, delay: 0.6}}
       - {p: text, x: 170, y: 174, label: "only the blue islands load JS", tone: accent, anchor: middle}
+
+- id: micro-frontends
+  term: micro frontends
+  def: Splitting one website into parts that separate teams build and release on their own, and that visitors still see as one site.
+  scenario: At a large store, the search team ships a new search bar on Tuesday without waiting for the cart team. Shoppers just see one page.
+  long: Let each team own its own piece of the page, with its own code and its own releases, and put the pieces together in the browser or on the server.
+  prompt: '"Split the store into micro frontends, so the checkout team can release without the search team."'
+  details: ["<b>What all parts share,</b> such as the design system, the login, and one version of the framework.", "<b>Where the parts are put together:</b> in the build, on the server, or in the browser."]
+  catch: "It helps when many teams get in each other's way. For a few teams it's mostly extra work, and visitors may download the same library twice."
+  related: [microservices, modular-monolith, backend-for-frontend, design-system]
+  alt: One store page made of three parts. A different team owns each part and releases it by itself.
+  art:
+    kind: scene
+    h: 200
+    L: 6
+    els:
+      - {p: window, x: 20, y: 6, w: 300, h: 94, label: one store}
+      - {p: box, x: 28, y: 30, w: 88, h: 60, fill: accent, stroke: accent, label: search, size: 12}
+      - {p: box, x: 126, y: 30, w: 88, h: 60, fill: green, stroke: green, label: products, size: 12}
+      - {p: box, x: 224, y: 30, w: 88, h: 60, fill: amber, stroke: amber, label: cart, size: 12}
+      - {p: arrow, x: 72, y: 134, x2: 72, y2: 106, tone: accent}
+      - {p: arrow, x: 170, y: 134, x2: 170, y2: 106, tone: green}
+      - {p: arrow, x: 268, y: 134, x2: 268, y2: 106, tone: amber}
+      - {p: person, x: 62, y: 146, s: 0.7, tone: accent}
+      - {p: person, x: 82, y: 146, s: 0.7, tone: accent}
+      - {p: person, x: 160, y: 146, s: 0.7, tone: green}
+      - {p: person, x: 180, y: 146, s: 0.7, tone: green}
+      - {p: person, x: 258, y: 146, s: 0.7, tone: amber}
+      - {p: person, x: 278, y: 146, s: 0.7, tone: amber}
+      - {p: text, x: 72, y: 192, label: "ships Tuesday", tone: ink, anchor: middle}
+      - {p: text, x: 170, y: 192, label: "ships daily", tone: ink, anchor: middle}
+      - {p: text, x: 268, y: 192, label: "ships Friday", tone: ink, anchor: middle}
 
 - id: code-splitting
   term: code splitting
@@ -722,7 +908,7 @@ words:
   contrast: "<b>vs native app:</b> a native app is built for one system and usually comes from a store. This is one website for every device, with less access to the phone's own features."
   details: ["<b>What should still work offline.</b>"]
   catch: "Phones don't give it everything a real app gets, and few people know they can install a website."
-  related: [progressive-enhancement, stale-while-revalidate, asset-fingerprinting]
+  related: [service-worker, progressive-enhancement, stale-while-revalidate, asset-fingerprinting]
   source: Named by Frances Berriman and Alex Russell (2015)
   art:
     kind: scene
@@ -743,6 +929,31 @@ words:
       - {p: text, x: 280, y: 95, label: "screen", tone: accent, size: 11, weight: 700}
       - {p: text, x: 280, y: 119, label: "works", tone: accent, size: 11, weight: 700}
       - {p: text, x: 280, y: 132, label: "offline", tone: accent, size: 11, weight: 700}
+
+- id: service-worker
+  term: service worker
+  def: A script that the browser runs apart from the page, between your site and the network, so it can answer requests from saved files.
+  scenario: On the subway, you open the train schedule without a connection. A script that was installed on your last visit answers with the saved copy.
+  long: Put a small script between the page and the internet that keeps copies of files and hands them out when the network is slow or gone.
+  prompt: '"Add a service worker that saves the app''s files for offline use, and always tries the network first for prices."'
+  details: ["<b>What to save,</b> and what must always be fresh.", "<b>When a new version takes over:</b> right away, or after all tabs are closed."]
+  catch: "A mistake in it can keep showing people an old version of your site, even after you fixed the site."
+  related: [progressive-web-app, stale-while-revalidate, cache-invalidation]
+  alt: A page without internet asks for a file. The script in between can't reach the internet, so it answers with a saved copy.
+  art:
+    kind: flow
+    order: true
+    h: 180
+    L: 8
+    nodes:
+      - {id: p, shape: browser, x: 14, y: 40, w: 62, h: 48, label: your site}
+      - {id: w, label: "service\nworker", x: 130, y: 40, w: 84, h: 48, tone: accent}
+      - {id: n, shape: cloud, x: 268, y: 40, w: 62, h: 42, label: internet}
+      - {id: c, shape: db, label: saved, x: 138, y: 126, w: 68, h: 46}
+    edges:
+      - {from: p, to: w, step: [1, -4]}
+      - {from: w, to: n, blocked: true}
+      - {from: w, to: c, step: [2, -3]}
 
 - id: feature-detection
   term: feature detection
@@ -784,6 +995,81 @@ words:
       - {p: chip, x: 24, y: 110, w: 144, h: 26, fill: none, stroke: red, dashed: true, label: "newApi ✗", size: 11}
       - {p: chip, x: 188, y: 110, w: 144, h: 26, fill: accent, stroke: accent, label: "newApi (polyfill)", size: 11, anim: {preset: move, dx: -164, dy: 0, hold: 30}}
 
+- id: web-component
+  term: web component
+  def: A custom HTML tag that you make yourself with what browsers have built in, so it works on any site, with or without a framework.
+  scenario: One team uses React, one uses Vue, and the help pages are plain HTML. All three put the same &lt;date-picker&gt; tag on the page and get the same calendar.
+  long: Build this piece as our own HTML tag, so every team can use it, no matter which framework they picked.
+  prompt: '"Build the date picker as a web component, so the React app and the plain HTML pages can both use it."'
+  contrast: "<b>vs component:</b> most components belong to one framework, such as React. A web component is part of the browser's own standards, so any page can use it."
+  catch: "It needs JavaScript to come alive, and drawing it on the server first takes extra work."
+  aka: ["custom element"]
+  related: [component, shadow-dom, design-system]
+  alt: One date-picker tag is used on a React page, a Vue page, and a plain HTML page, and shows the same calendar on each.
+  art:
+    kind: scene
+    h: 190
+    L: 6
+    els:
+      - {p: chip, x: 104, y: 8, w: 132, h: 30, fill: accent, stroke: accent, label: "<date-picker>", size: 13}
+      - {p: arrow, x: 130, y: 44, x2: 62, y2: 72, tone: accent, dot: true}
+      - {p: arrow, x: 170, y: 44, x2: 170, y2: 72, tone: accent, dot: true}
+      - {p: arrow, x: 210, y: 44, x2: 278, y2: 72, tone: accent, dot: true}
+      - {p: window, x: 10, y: 78, w: 92, h: 90}
+      - {p: box, x: 27, y: 104, w: 58, h: 54, fill: white, stroke: accent}
+      - {p: line, x: 27, y: 118, x2: 85, y2: 118, tone: accent}
+      - {p: line, x: 42, y: 100, x2: 42, y2: 108, tone: accent, sw: 2.5}
+      - {p: line, x: 70, y: 100, x2: 70, y2: 108, tone: accent, sw: 2.5}
+      - {p: dot, x: 36.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 49.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 62.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 75.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 36.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 49.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 62.5, y: 137, r: 2.8, tone: accent}
+      - {p: dot, x: 75.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 36.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 49.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 62.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 75.5, y: 148, r: 2.8, tone: bar}
+      - {p: window, x: 124, y: 78, w: 92, h: 90}
+      - {p: box, x: 141, y: 104, w: 58, h: 54, fill: white, stroke: accent}
+      - {p: line, x: 141, y: 118, x2: 199, y2: 118, tone: accent}
+      - {p: line, x: 156, y: 100, x2: 156, y2: 108, tone: accent, sw: 2.5}
+      - {p: line, x: 184, y: 100, x2: 184, y2: 108, tone: accent, sw: 2.5}
+      - {p: dot, x: 150.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 163.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 176.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 189.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 150.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 163.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 176.5, y: 137, r: 2.8, tone: accent}
+      - {p: dot, x: 189.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 150.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 163.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 176.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 189.5, y: 148, r: 2.8, tone: bar}
+      - {p: window, x: 238, y: 78, w: 92, h: 90}
+      - {p: box, x: 255, y: 104, w: 58, h: 54, fill: white, stroke: accent}
+      - {p: line, x: 255, y: 118, x2: 313, y2: 118, tone: accent}
+      - {p: line, x: 270, y: 100, x2: 270, y2: 108, tone: accent, sw: 2.5}
+      - {p: line, x: 298, y: 100, x2: 298, y2: 108, tone: accent, sw: 2.5}
+      - {p: dot, x: 264.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 277.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 290.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 303.5, y: 127, r: 2.8, tone: bar}
+      - {p: dot, x: 264.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 277.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 290.5, y: 137, r: 2.8, tone: accent}
+      - {p: dot, x: 303.5, y: 137, r: 2.8, tone: bar}
+      - {p: dot, x: 264.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 277.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 290.5, y: 148, r: 2.8, tone: bar}
+      - {p: dot, x: 303.5, y: 148, r: 2.8, tone: bar}
+      - {p: text, x: 56, y: 182, label: React, tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 170, y: 182, label: Vue, tone: ink, size: 12, anchor: middle}
+      - {p: text, x: 284, y: 182, label: plain HTML, tone: ink, size: 12, anchor: middle}
+
 - id: shadow-dom
   term: shadow DOM
   def: A hidden, encapsulated DOM subtree attached to an element, whose styles and markup are isolated from the rest of the page. DOM is short for Document Object Model, the browser's live tree of the page.
@@ -791,7 +1077,7 @@ words:
   long: Give this widget its own sealed-off inner DOM so the page's CSS can't reach in and its CSS can't leak out.
   prompt: '"Build the widget as a web component with shadow DOM so host page styles don''t break it."'
   catch: "The wall works both ways: most of your own site's styles can't get in either, except inherited ones, such as the font, and CSS variables."
-  related: [css-specificity, component]
+  related: [web-component, css-specificity, component]
   art:
     kind: scene
     h: 170
