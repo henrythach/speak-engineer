@@ -116,7 +116,7 @@ def waiting():
 
 def refuses():
     """A tool that takes a wrong setting without a word shows you something else than you asked for."""
-    for command in (["preview.py", "words/06-accessibility.yaml", "drak"], ["site/check.py", "--only", "No such screen"], ["check_past.py", "--only", "no-such-mistake"]):
+    for command in (["preview.py", "words/06-accessibility.yaml", "drak"], ["site/check.py", "--only", "No such screen"], ["check_past.py", "--only", "no-such-mistake"], ["compare.py", "--chek"]):
         if subprocess.run([sys.executable, *command], cwd=ROOT, capture_output=True, timeout=60).returncode == 0:
             yield f"python {' '.join(command)} says nothing about the last word, which it does not know"
 
