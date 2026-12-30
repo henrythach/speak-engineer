@@ -348,15 +348,20 @@ words:
   details: ["<b>What people get who turned motion down:</b> no movement at all."]
   catch: "It can make people feel sick, and it is easy to make scrolling stutter with it."
   related: [scroll-driven-animation, reduced-motion]
+  alt: 'Two layers, one behind the other. The far one with mountains slides a little, while the near one with trees slides four times as far.'
   art:
-    kind: motion
-    quick: true
-    onion: turns
-    L: 2.6
-    rest: 3
-    rows:
-      - {label: background, tone: muted, shape: box, timing: ease-in-out, frames: [[0, 0.1], [50, 0.35], [100, 0.1]], note: slow}
-      - {label: foreground, shape: box, timing: ease-in-out, frames: [[0, 0.1], [50, 0.9], [100, 0.1]], note: fast}
+    kind: scene
+    h: 206
+    L: 8
+    els:
+      - {p: path, d: "M26.0 14.0 L146.0 45.2 L146.0 115.2 L26.0 84.0 Z", tone: muted, dashed: true, sw: 1.6}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [10, 0, 0], [45, 9, 2.3], [60, 9, 2.3], [95, 0, 0], [100, 0, 0]]}, els: [{p: path, d: "M26.0 14.0 L146.0 45.2 L146.0 115.2 L26.0 84.0 Z", fill: white, tone: muted, sw: 2.2}, {p: path, d: "M26.0 84.0 L26.0 64.4 L50.0 46.8 L69.2 71.4 L95.6 46.1 L124.4 83.0 L146.0 76.7 L146.0 115.2 Z", fill: muted, tone: muted, sw: 1.8}]}
+      - {p: path, d: "M150.0 52.0 L300.0 91.0 L300.0 179.0 L150.0 140.0 Z", tone: accent, dashed: true, sw: 1.6}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0], [10, 0, 0], [45, 36, 9.4], [60, 36, 9.4], [95, 0, 0], [100, 0, 0]]}, els: [{p: path, d: "M150.0 52.0 L300.0 91.0 L300.0 179.0 L150.0 140.0 Z", fill: accent, tone: accent, sw: 2.2}, {p: path, d: "M180.0 142.5 V128.5 M167.0 128.5 L180.0 92.5 L193.0 128.5 Z M228.0 155.0 V141.0 M215.0 141.0 L228.0 105.0 L241.0 141.0 Z M273.0 166.7 V152.7 M260.0 152.7 L273.0 116.7 L286.0 152.7 Z", tone: accent, sw: 2.2}]}
+      - {p: text, x: 20, y: 150, label: "far layer", tone: ink, size: 12, weight: 700}
+      - {p: text, x: 20, y: 166, label: "moves a little", tone: muted, size: 11}
+      - {p: text, x: 150, y: 176, label: "near layer", tone: accent, size: 12, weight: 700}
+      - {p: text, x: 150, y: 192, label: "moves a lot", tone: accent, size: 11}
 
 - id: enter-and-exit-transitions
   term: enter and exit transitions

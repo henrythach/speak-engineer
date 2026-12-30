@@ -19,6 +19,10 @@
   crooked   a lock, a check mark, or another small icon that is a little off the line of its neighbors, its row, or the words beside it
   magnifier a magnifying glass whose handle does not point down and to the right, at about five o'clock
   icon      a word that people know by an icon, such as search or payments, in a plain box; the wrong icon for it; or an icon on some boxes of a set, and not on the others
+  overlap   two spans on one line of a timeline that cover each other: they look like one bar with a mistake in it
+  place     a café, a store, or another building drawn as a box with its name in it
+  code      digits such as 0-1-0 that nothing on the card explains
+  verdict   something said in red and something said in green: only one of them can be the word, and nobody can tell which
   growth    a list of numbers that shoots up, instead of a chart
   answer    the word itself, on the question side of its card
 
@@ -198,6 +202,10 @@ def magnifiers(r):
             yield f"the handle points to {(math.degrees(math.atan2(dx, -dy)) % 360 / 30) or 12:.0f} o'clock"
 
 
+PLACE = re.compile(r"^(?:(?:the|a|an|your|our|new|old) )*(?:cafés?|cafe|coffee shop|restaurant|bakery|shop|store|bank|school|hospital|hotel|house|library building|museum|factory|airport)(?: [A-Z0-9])?$", re.I)
+CODE = re.compile(r"(?<![\w-])\d(?:-\d){2,}(?![\w-])")
+
+
 def scene_faults(r, word, category):
     els, nodes, edges = list(flat(r.get("els"))), r.get("nodes") or [], r.get("edges") or []
     people = [e for e in els if e["p"] == "person"] + [n for n in nodes if n.get("shape") == "person"]
@@ -232,6 +240,23 @@ def scene_faults(r, word, category):
             rests = {tuple(a[1:3]) for a, b in itertools.pairwise(e["anim"]["frames"]) if list(a[1:3]) == list(b[1:3])}
             if len(rests) > 2:
                 yield "frame", f"an empty frame moves to {len(rests)} places: light the steps up one by one instead (`step`)"
+    # overlap
+    for t in r.get("tracks") or []:
+        spans = sorted((w["from"], w["to"]) for w in t.get("windows", []))
+        if any(b[0] < a[1] - .01 for a, b in itertools.pairwise(spans)):
+            yield "overlap", f"two spans on “{t['label']}” cover each other: give each its own line"
+    # place
+    for e, t in words_in(r):
+        if build.slug(category) not in SOFTWARE and e.get("p") in ("box", "chip", "button") and not e.get("icon") and PLACE.match(t.strip()):
+            yield "place", f"“{t}” is a box: draw the building"
+    # code
+    for t in said:
+        for c in CODE.findall(t):
+            if c not in " ".join(str(word.get(k, "")) for k in ("term", "def", "scenario", "long", "prompt", "details", "choose")):
+                yield "code", f"“{c}” is not explained on the card"
+    # verdict
+    if {"red", "green"} <= {e.get("tone") for e in els if e["p"] == "speech"}:
+        yield "verdict", "one thing is said in red and another in green: show only what the word means"
     # letters
     carried = [t for e, t in words_in(r) if e.get("p") in (*BOXES, "text") and moves(e) and re.search(r"\w", t)]
     if carried:

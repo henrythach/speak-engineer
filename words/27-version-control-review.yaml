@@ -283,34 +283,37 @@ words:
 - id: squash-merge
   term: squash merge
   def: Merge a branch as one single commit that contains all its changes combined.
-  scenario: The branch has twelve commits like "wip" and "oops", but main gets one clean commit called "Add CSV export".
+  scenario: The branch has twelve small commits, one for the button, one for the file name, one for the tests, and so on. Main gets a single commit called "Add CSV export".
   long: When the branch goes into main, combine all of its little commits into one commit with a good message.
   prompt: '"Squash merge this PR into one commit titled ''Add CSV export''."'
   contrast: "<b>vs merge commit:</b> squash leaves one new commit and throws away the branch's step-by-step history. A merge commit keeps every commit and joins them."
   catch: "If a bug turns up later, you can only trace it to the whole branch, not to one small step."
   related: [merge-commit, atomic-commit, pull-request]
+  alt: 'Four small commits on a branch come together as one commit on main, called Add CSV export.'
   art:
     kind: scene
-    h: 150
-    L: 4
+    h: 176
+    L: 6
     els:
-      - {p: line, x: 20, y: 110, x2: 320, y2: 110, tone: line, sw: 3}
-      - {p: dot, x: 40, y: 110, r: 8}
-      - {p: dot, x: 100, y: 110, r: 8}
-      - {p: ring, x: 70, y: 40, r: 4.8, tone: muted, sw: 1.5, dashed: true}
-      - {p: ring, x: 110, y: 40, r: 4.8, tone: muted, sw: 1.5, dashed: true}
-      - {p: ring, x: 150, y: 40, r: 4.8, tone: muted, sw: 1.5, dashed: true}
-      - {p: ring, x: 190, y: 40, r: 4.8, tone: muted, sw: 1.5, dashed: true}
-      - {p: ring, x: 230, y: 40, r: 4.8, tone: muted, sw: 1.5, dashed: true}
-      - {p: dot, x: 70, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 190, dy: 70, hold: 50}}
-      - {p: dot, x: 110, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 150, dy: 70, hold: 50}}
-      - {p: dot, x: 150, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 110, dy: 70, hold: 50}}
-      - {p: dot, x: 190, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 70, dy: 70, hold: 50}}
-      - {p: dot, x: 230, y: 40, r: 6, tone: muted, anim: {preset: move, dx: 30, dy: 70, hold: 50}}
-      - {p: text, x: 150, y: 20, label: 'wip, oops, fix test...', tone: muted, size: 10, anchor: middle}
-      - {p: dot, x: 260, y: 110, r: 12, tone: accent}
-      - {p: text, x: 260, y: 140, label: 1 commit, tone: accent, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 20, y: 140, label: main, tone: ink, size: 11, weight: 700}
+      - {p: line, x: 16, y: 52, x2: 324, y2: 52, tone: line, sw: 3}
+      - {p: path, d: "M48 52 C48 96 58 128 82 128 L250 128", tone: muted, sw: 3}
+      - {p: dot, x: 22, y: 52, r: 8}
+      - {p: dot, x: 48, y: 52, r: 8}
+      - {p: dot, x: 82, y: 128, r: 7, tone: muted}
+      - {p: text, x: 82, y: 150, label: "button", tone: muted, size: 10.5, anchor: middle}
+      - {p: dot, x: 138, y: 128, r: 7, tone: muted}
+      - {p: text, x: 138, y: 150, label: "columns", tone: muted, size: 10.5, anchor: middle}
+      - {p: dot, x: 196, y: 128, r: 7, tone: muted}
+      - {p: text, x: 196, y: 150, label: "file name", tone: muted, size: 10.5, anchor: middle}
+      - {p: dot, x: 250, y: 128, r: 7, tone: muted}
+      - {p: text, x: 250, y: 150, label: "tests", tone: muted, size: 10.5, anchor: middle}
+      - {p: path, d: "M82 116 L82 100 L250 100 L250 116 M138 100 L138 116 M196 100 L196 116", tone: accent, sw: 2}
+      - {p: path, d: "M250 100 C282 100 288 92 288 72", tone: accent, sw: 2, head: true, dot: true}
+      - {p: dot, x: 288, y: 52, r: 12, tone: accent}
+      - {p: text, x: 324, y: 28, label: "Add CSV export", tone: accent, size: 12, weight: 700, anchor: end}
+      - {p: text, x: 16, y: 28, label: main, tone: ink, size: 11.5, weight: 700}
+      - {p: text, x: 166, y: 88, label: "4 commits become 1", tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 16, y: 170, label: "your branch", tone: muted, size: 11}
 
 - id: merge-conflict
   term: merge conflict

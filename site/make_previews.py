@@ -32,7 +32,7 @@ AT = {
     # removal is the lesson: the part is gone and its outline is left
     "blue-green-deployment": .75, "bus-factor": .8, "cattle-not-pets": .8, "compaction": .8, "container-orchestration": .8, "crypto-shredding": .8, "force-push": .7,
     "git-reset": .8, "hedging": .8, "immutable-infrastructure": .8, "orphaned-record": .8, "price-elasticity": .8, "remove-dead-code": .8,
-    "soft-delete": .8, "squash-merge": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
+    "soft-delete": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # what is sent is the lesson: halfway its arrow
     "consensus": .17, "service-worker": .08, "crdt": .22, "build-artifact": .5,
     # things that move: where they are furthest apart
@@ -40,7 +40,7 @@ AT = {
     "anticipation": .20, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .29, "damping": .16, "delta-time": .29, "duration": .18,
     "ease-in": .27, "ease-out": .24, "easing-curve": .18, "fill-mode": .41, "first-mover-advantage": .62, "follow-through": .20, "frame-rate": .29,
     "interruptible-animation": .25, "iterator-pattern": .35, "jank": .29, "keyframe": .21, "knockback": .35, "lerp": .2, "livelock": .25,
-    "magnetism": .25, "momentum-scrolling": .28, "overshoot": .25, "parallax": .25, "ping-pong-loop": .25, "render-interpolation": .16,
+    "magnetism": .25, "momentum-scrolling": .28, "overshoot": .25, "ping-pong-loop": .25, "render-interpolation": .16,
     "round-trip-time": .45, "scroll-snapping": .15, "smooth-scrolling": .45, "spring-physics": .18, "squash-and-stretch": .44, "stagger": .2,
 }
 

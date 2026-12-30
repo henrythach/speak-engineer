@@ -590,26 +590,43 @@ words:
   catch: "A deep one can be slow, and can go around in circles if things point to each other."
   choose: '<b>Shallow</b> when you change only the top level, because it is cheap. <b>Deep</b> when you will change things inside and the original must stay as it is.'
   related: [immutability, side-effect, prototype-pattern, global-mutable-state]
-  alt: On the left two orders point to one shared address. On the right each order has its own address.
+  alt: 'On the left, an order and its copy point to one shared address, so changing the city in the copy changes the order too. On the right, each has its own address, and the order stays as it was.'
   art:
     kind: scene
-    h: 188
+    h: 208
     hide: [shallow, deep]
     els:
       - {p: text, x: 85, y: 20, label: shallow, tone: red, size: 12.5, weight: 700, anchor: middle}
       - {p: text, x: 255, y: 20, label: deep, tone: accent, size: 12.5, weight: 700, anchor: middle}
-      - {p: line, x: 170, y: 10, x2: 170, y2: 178, tone: line, sw: 1.5}
-      - {p: box, x: 10, y: 34, w: 68, h: 34, label: order, size: 12}
-      - {p: box, x: 92, y: 34, w: 68, h: 34, dashed: true, label: copy, size: 12}
-      - {p: path, d: "M44 72 L70 102 M126 72 L100 102", tone: red, head: true, head_size: 7}
-      - {p: box, x: 32, y: 108, w: 106, h: 40, fill: red, stroke: red, label: "city: Rome", size: 12}
-      - {p: text, x: 85, y: 170, label: "one address, shared", tone: red, size: 11, anchor: middle}
-      - {p: box, x: 180, y: 34, w: 68, h: 34, label: order, size: 12}
-      - {p: box, x: 262, y: 34, w: 68, h: 34, dashed: true, label: copy, size: 12}
-      - {p: path, d: "M214 72 L214 102 M296 72 L296 102", tone: accent, head: true, head_size: 7}
-      - {p: box, x: 178, y: 108, w: 72, h: 40, fill: accent, stroke: accent, label: "city: Rome", size: 11}
-      - {p: box, x: 260, y: 108, w: 72, h: 40, fill: accent, stroke: accent, dashed: true, label: "city: Rome", size: 11}
-      - {p: text, x: 255, y: 170, label: "each has its own", tone: accent, size: 11, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 198, tone: line, sw: 1.5}
+      - {p: path, d: "M8 32 H66 L78 44 V98 H8 Z M66 32 V44 H78", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 15, y: 50, label: "order", tone: ink, size: 11.5, weight: 800}
+      - {p: text, x: 15, y: 70, label: "2 mugs", tone: muted, size: 10.5}
+      - {p: text, x: 15, y: 88, label: "ship to:", tone: muted, size: 10.5}
+      - {p: path, d: "M92 32 H150 L162 44 V98 H92 Z M150 32 V44 H162", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 99, y: 50, label: "copy", tone: ink, size: 11.5, weight: 800}
+      - {p: text, x: 99, y: 70, label: "2 mugs", tone: muted, size: 10.5}
+      - {p: text, x: 99, y: 88, label: "ship to:", tone: muted, size: 10.5}
+      - {p: path, d: "M43 102 L68 122 M127 102 L102 122", tone: red, head: true, head_size: 7}
+      - {p: box, x: 30, y: 128, w: 110, h: 32, fill: red, stroke: red}
+      - {p: text, x: 47, y: 148, label: Rome, tone: muted, size: 12}
+      - {p: line, x: 45, y: 144, x2: 80, y2: 144, tone: red, sw: 2}
+      - {p: text, x: 92, y: 148, label: Paris, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 85, y: 180, label: "change it in the copy,", tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 85, y: 195, label: "and the order changes too", tone: red, size: 10.5, weight: 700, anchor: middle}
+      - {p: path, d: "M178 32 H236 L248 44 V98 H178 Z M236 32 V44 H248", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 185, y: 50, label: "order", tone: ink, size: 11.5, weight: 800}
+      - {p: text, x: 185, y: 70, label: "2 mugs", tone: muted, size: 10.5}
+      - {p: text, x: 185, y: 88, label: "ship to:", tone: muted, size: 10.5}
+      - {p: path, d: "M262 32 H320 L332 44 V98 H262 Z M320 32 V44 H332", fill: white, tone: ink, sw: 1.8}
+      - {p: text, x: 269, y: 50, label: "copy", tone: ink, size: 11.5, weight: 800}
+      - {p: text, x: 269, y: 70, label: "2 mugs", tone: muted, size: 10.5}
+      - {p: text, x: 269, y: 88, label: "ship to:", tone: muted, size: 10.5}
+      - {p: path, d: "M213 102 L213 122 M297 102 L297 122", tone: accent, head: true, head_size: 7}
+      - {p: box, x: 178, y: 128, w: 70, h: 32, fill: white, stroke: ink, label: Rome, size: 12}
+      - {p: box, x: 262, y: 128, w: 70, h: 32, fill: accent, stroke: accent, label: Paris, size: 12}
+      - {p: text, x: 255, y: 180, label: "change it in the copy,", tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 255, y: 195, label: "and the order stays as it was", tone: accent, size: 10.5, weight: 700, anchor: middle}
 
 - id: shadowing
   term: shadowing
