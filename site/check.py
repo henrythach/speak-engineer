@@ -244,18 +244,21 @@ def by_phrase(page, size):
     page.wait_for_function("document.querySelector('#l-list .it')?.dataset.id === 'debounce'")
     if size == "Desktop" and page.get_attribute("#l-pane", "data-id") != "debounce":
         yield "the panel does not show the top result"
-    bad, lost, other = page.evaluate("""async () => {
+    bad, lost, other, short = page.evaluate("""async () => {
         const [words, said] = await Promise.all([fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/words.')).name).then(r => r.json()).then(d => d.words), fetch(performance.getEntriesByType('resource').find(e => e.name.includes('/phrases.')).name).then(r => r.json())]);
         const names = words.filter((w, i) => i % 12 === 0).map(w => w.term), first = () => names.map(n => search(words, n)[0].term);
         for (const t in df) delete df[t]; todo = [...words]; heard = null; const before = first(); await new Promise(done => hear(words, said, done)); const after = first();
         const told = words.filter((w, i) => i % 12 === 0).map(w => [said[w.id].split(/[;|]/)[0].trim(), w.id]);
         return [names.filter((n, i) => before[i] !== after[i]), told.filter(([p, id]) => !search(words, p).slice(0, 5).some(w => w.id === id)).map(([p]) => p),
-          words.flatMap(w => w.aka || []).filter(a => { const w = search(words, a)[0]; return ![w.term, ...w.aka || []].some(n => n.toLowerCase() === a.toLowerCase()); })];
+          words.flatMap(w => w.aka || []).filter(a => { const w = search(words, a)[0]; return ![w.term, ...w.aka || []].some(n => n.toLowerCase() === a.toLowerCase()); }),
+          words.flatMap(w => [...w.term.matchAll(/\\(([A-Z][A-Za-z]*[A-Z][A-Za-z]*)\\)/g)].map(m => m[1])).filter(a => !search(words, a)[0].term.includes(`(${a})`))];
     }""")
     if bad:
         yield f"phrases push another word above these names: {bad}"
     if other:
         yield f"these other names, typed in full, do not find their word first: {other[:5]}"
+    if short:
+        yield f"these short names from a title do not find their word first: {short[:5]}"
     if lost:
         yield f"these phrases, typed in full, do not find their word: {lost}"
 

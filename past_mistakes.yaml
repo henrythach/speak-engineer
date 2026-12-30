@@ -571,3 +571,8 @@
   put_back: {file: site/words/index.html, find: "<a href=\"../changes/\">What's new</a>", replace: "<a href=\"../#get\">Anki deck</a><a href=\"../changes/\">What's new</a>"}
   check: site/check.py --browsers chromium --only "Library, quiet"
   says: ["mentions the Anki deck"]
+- id: short-name-not-first
+  what: A search for SPA showed spaghetti code first, and other short names, such as RAG and CI, did not find their word first either
+  put_back: {file: site/search.js, find: "if (n.includes(`(${q})`)) { s += 400; named = 1; }", replace: ""}
+  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  says: ["short names from a title"]
