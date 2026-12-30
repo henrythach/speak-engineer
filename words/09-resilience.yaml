@@ -375,7 +375,7 @@ words:
 - id: retry-storm
   term: retry storm
   def: Retries at several layers multiplying into far more traffic than the original requests, making an outage worse.
-  scenario: Each of three services retries 3 times. One failing call at the bottom turns into 27 calls, and the database never gets a chance to recover.
+  scenario: Each of three services tries 3 times before it gives up. One request can turn into 27 calls to the struggling database, which never gets a chance to recover.
   long: Every layer retrying on its own multiplies the load on whatever is already failing, so the retries themselves keep it down.
   prompt: '"Avoid a retry storm: retry only at the edge, and make inner services fail fast without retrying."'
   related: [retry-budget, thundering-herd, circuit-breaker]

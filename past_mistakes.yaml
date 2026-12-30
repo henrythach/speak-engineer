@@ -27,6 +27,11 @@
   before: v1.3
   check: check_text.py
   says: ["^three-valued-logic, escaped"]
+- id: clipped-by-a-stacking-context
+  what: An example said that a stacking context clips a tooltip. It decides what is on top, and clipping is another problem with another fix
+  before: v1.11.5
+  check: check_text.py
+  says: ["^stacking-context, mixup"]
 - id: sentence-cut-off
   what: A "#" cut a sentence in half, and nobody saw it for six days
   before: v1.9
@@ -161,6 +166,10 @@
   what: Wheels rolled in a straight line through the air instead of down the ramp
   judgment: The script does not know that the line is the ground
   review: picture
+- id: places-without-a-map
+  what: Words about users and servers on different continents, such as CDN, were drawn as boxes at no place in particular
+  judgment: Whether distance in the world is the lesson is a matter of meaning. Words such as "region" and "abroad" are also on cards where a map adds nothing
+  review: picture
 - id: answer-on-question-side
   what: The picture or the example showed the word you had to guess, on 99 cards
   before: v1.1.1
@@ -247,6 +256,15 @@
   what: Numbers in a picture did not fit what it showed, such as a contrast of 2.3 to 1 that was really 1.9 to 1
   judgment: The script does not know what a number is about
   review: picture
+- id: numbers-in-a-text
+  what: A number in an example did not add up, such as 27 calls when each of three services retries 3 times, which is 64
+  judgment: The script does not know what a number is about. The reviewer calculates it again
+  review: text
+- id: wrong-direction
+  what: An example moved something the wrong way. Turning a lightness dial down gave a paler blue, kerning pulled the V under the A, and a gray was made lighter on a dark sidebar, where it already looks lighter. The script knows only these three. A reviewer tries every direction in a new text
+  before: v1.11.5
+  check: check_text.py
+  says: ["^hue-saturation-lightness, direction", "^kerning, direction", "^simultaneous-contrast, direction"]
 - id: labels-inside-and-outside
   what: Some labels of a set were inside their shapes and some outside
   judgment: The script does not know which labels belong together
@@ -485,6 +503,26 @@
   check: site/check_app.py --browsers chromium
   says: ["FAIL app.js keeps its address"]
 
+- id: word-without-its-icon
+  what: Payments, search, email, and the internet were plain boxes with a word in them, although everybody knows an icon for them
+  before: v1.11.5
+  check: check_recipe.py
+  says: ["^microservices, icon", "^nat, icon: “internet” is a box: draw a cloud"]
+- id: answer-in-a-noun-form
+  what: The question side of orchestration showed “orchestrator”, and that of compression showed “compress”
+  before: v1.11.5
+  check: check_recipe.py
+  says: ["^services-orchestration, answer", "^compression, answer"]
+- id: half-the-answer
+  what: The question side of test seam still said “seam”, because only the whole name was blanked
+  judgment: Many names hold an everyday word such as test, event, or build, and that word may stay. Only a person can tell which one gives the answer away
+  review: picture
+- id: one-box-without-an-icon
+  what: While the icons were added, one box of a set stayed plain, so the others looked more important
+  put_back: {file: words/22-architecture-styles.yaml, find: "label: inventory, icon: box, x: 244, y: 62", replace: "label: stockroom, x: 244, y: 62"}
+  check: check_recipe.py
+  says: ["^microservices, icon: “stockroom” has no icon"]
+
 # ---------------------------------------------------------------- releases and the repository
 - id: notes-too-long
   what: Release 1.9.1 was not published, because its notes were longer than GitHub allows
@@ -543,3 +581,8 @@
   put_back: {file: site/words/index.html, find: "<a href=\"../changes/\">What's new</a>", replace: "<a href=\"../#get\">Anki deck</a><a href=\"../changes/\">What's new</a>"}
   check: site/check.py --browsers chromium --only "Library, quiet"
   says: ["mentions the Anki deck"]
+- id: short-name-not-first
+  what: A search for SPA showed spaghetti code first, and other short names, such as RAG and CI, did not find their word first either
+  put_back: {file: site/search.js, find: "if (n.includes(`(${q})`)) { named = 1; s += 400; }", replace: ""}
+  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  says: ["short names from a title"]

@@ -222,9 +222,9 @@ words:
     h: 180
     L: 2.4
     nodes:
-      - {id: a, label: charge card, x: 10, y: 10, w: 110, h: 40}
-      - {id: b, label: fraud check, x: 10, y: 70, w: 110, h: 40}
-      - {id: c, label: newsletter, x: 10, y: 130, w: 110, h: 40}
+      - {id: a, label: charge card, icon: card, x: 10, y: 10, w: 110, h: 40}
+      - {id: b, label: fraud check, icon: shield, x: 10, y: 70, w: 110, h: 40}
+      - {id: c, label: newsletter, icon: mail, x: 10, y: 130, w: 110, h: 40}
       - {id: x, label: contract, x: 210, y: 10, w: 120, h: 40, tone: accent}
       - {id: y, label: legit. interest, x: 210, y: 70, w: 120, h: 40, tone: accent}
       - {id: z, label: consent, x: 210, y: 130, w: 120, h: 40, tone: accent}
@@ -265,22 +265,22 @@ words:
     els:
       - {p: person, x: 51, y: 84, tone: accent}
       - {p: speech, x: 8, y: 30, w: 84, h: 30, tail: [51, 73], fill: accent, tone: accent, label: "Delete me", size: 11}
-      - {p: box, x: 176, y: 4, w: 84, h: 34, label: "main DB", size: 11}
+      - {p: box, x: 152, y: 4, w: 108, h: 34, label: "main DB", icon: db, size: 11}
       - {p: box, x: 266, y: 8, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
       - {p: cross, x: 327, y: 9, r: 6}
-      - {p: arrow, x: 84, y: 80, x2: 171, y2: 21, tone: accent, dot: true}
-      - {p: box, x: 176, y: 52, w: 84, h: 34, label: "search index", size: 11}
+      - {p: arrow, x: 84, y: 80, x2: 147, y2: 21, tone: accent, dot: true}
+      - {p: box, x: 152, y: 52, w: 108, h: 34, label: "search index", icon: search, size: 11}
       - {p: box, x: 266, y: 56, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
       - {p: cross, x: 327, y: 57, r: 6}
-      - {p: arrow, x: 84, y: 89, x2: 171, y2: 69, tone: accent, dot: true}
-      - {p: box, x: 176, y: 100, w: 84, h: 34, label: "analytics", size: 11}
+      - {p: arrow, x: 84, y: 89, x2: 147, y2: 69, tone: accent, dot: true}
+      - {p: box, x: 152, y: 100, w: 108, h: 34, label: "analytics", icon: chart, size: 11}
       - {p: box, x: 266, y: 104, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
       - {p: cross, x: 327, y: 105, r: 6}
-      - {p: arrow, x: 84, y: 97, x2: 171, y2: 117, tone: accent, dot: true}
-      - {p: box, x: 176, y: 148, w: 84, h: 34, label: "support tool", size: 11}
+      - {p: arrow, x: 84, y: 97, x2: 147, y2: 117, tone: accent, dot: true}
+      - {p: box, x: 152, y: 148, w: 108, h: 34, label: "support tool", icon: headset, size: 11}
       - {p: box, x: 266, y: 152, w: 62, h: 26, fill: none, stroke: muted, dashed: true, label: "your data", size: 10, text_tone: muted}
       - {p: cross, x: 327, y: 153, r: 6}
-      - {p: arrow, x: 84, y: 106, x2: 171, y2: 165, tone: accent, dot: true}
+      - {p: arrow, x: 84, y: 106, x2: 147, y2: 165, tone: accent, dot: true}
 
 - id: access-request
   term: data subject access request (DSAR)
@@ -550,21 +550,24 @@ words:
   prompt: '"Enforce data residency per tenant: pin storage, replicas, and backups to the tenant''s region and fail any cross-region write."'
   catch: "Support staff who look at it from another country may count as moving it."
   related: [multi-tenancy, data-classification, controller-vs-processor]
+  alt: A map with a dashed line around Europe, the region where a customer's data and backups are stored. An arrow to a server in North America is crossed out
   art:
     kind: scene
-    h: 180
+    h: 176
     L: 2.4
     els:
-      - {p: box, x: 14, y: 20, w: 170, h: 140, fill: accent, stroke: accent, dashed: true}
-      - {p: text, x: 26, y: 40, label: Region A, size: 12, tone: accent, weight: 700}
-      - {p: person, x: 50, y: 70}
-      - {p: server, x: 100, y: 64, w: 60, h: 48}
-      - {p: text, x: 130, y: 136, label: "data + backups", size: 10, tone: ink, anchor: middle}
-      - {p: box, x: 230, y: 20, w: 100, h: 140, fill: white, stroke: line, dashed: true}
-      - {p: text, x: 242, y: 40, label: Region B, size: 12, tone: muted, weight: 700}
-      - {p: server, x: 250, y: 64, w: 60, h: 48, tone: muted}
-      - {p: arrow, x: 150, y: 88, x2: 260, y2: 88, tone: red}
-      - {p: cross, x: 205, y: 88, r: 11, anim: {preset: pulse}}
+      - {p: map, x: 8, y: 8, w: 324, view: [-112, 11, 48, 74]}
+      - {p: box, x: 8, y: 8, w: 324, h: 159.5, fill: none, stroke: line}
+      - {p: box, x: 184, y: 18, w: 138, h: 112, fill: none, stroke: accent, dashed: true}
+      - {p: text, x: 253, y: 36, label: "customer's region", tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: server, x: 206, y: 50, w: 44, h: 44, tone: accent}
+      - {p: person, x: 292, y: 56}
+      - {p: text, x: 228, y: 112, label: "data + backups", tone: ink, size: 10, anchor: middle}
+      - {p: text, x: 292, y: 112, label: user, tone: ink, size: 10, anchor: middle}
+      - {p: server, x: 46, y: 50, w: 44, h: 44, tone: muted}
+      - {p: text, x: 68, y: 112, label: another region, size: 10, anchor: middle}
+      - {p: arrow, x: 208, y: 72, x2: 88, y2: 72, tone: red}
+      - {p: cross, x: 148, y: 72, r: 11}
 
 - id: data-lineage
   term: data lineage

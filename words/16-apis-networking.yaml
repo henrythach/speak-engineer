@@ -264,10 +264,11 @@ words:
   related: [long-polling, idempotency-key, at-least-once-delivery]
   art:
     kind: flow
+    hide: ["hooks"]
     h: 150
     L: 2.4
     nodes:
-      - {id: p, label: "Payment\nprovider", x: 10, y: 30, w: 96, h: 48, anim: {preset: pulse}}
+      - {id: p, label: "Payment\nprovider", icon: card, x: 10, y: 20, w: 96, h: 68, anim: {preset: pulse}}
       - {id: y, shape: server, label: "Your server\n/hooks/payment", x: 244, y: 28, w: 60, h: 52, tone: accent}
     edges:
       - {from: p, to: y, dots: 1, label: POST on event, ly: -9}
@@ -585,21 +586,26 @@ words:
   catch: "Set it up wrong, and one person's private page is shown to others."
   aka: ["content distribution network"]
   related: [cache-control, edge-computing, round-trip-time]
+  alt: A world map. User A in Europe and user B in Australia each get their files from an edge cache nearby. Only what is missing there comes from the origin in North America
   art:
     kind: flow
-    h: 178
+    h: 180
     L: 2.4
     nodes:
-      - {id: u1, shape: person, x: 26, y: 9, w: 34, h: 46, label: User A}
-      - {id: u2, shape: person, x: 26, y: 103, w: 34, h: 46, label: User B}
-      - {id: e1, shape: server, label: Edge cache, x: 138, y: 10, w: 56, h: 44, tone: accent}
-      - {id: e2, shape: server, label: Edge cache, x: 138, y: 104, w: 56, h: 44, tone: accent}
-      - {id: o, shape: server, label: Origin, x: 268, y: 57, w: 56, h: 44}
+      - {id: o, shape: server, label: Origin, x: 54, y: 38, w: 30, h: 32}
+      - {id: e1, shape: server, label: Edge cache, label_at: top, x: 140, y: 38, w: 30, h: 32, tone: accent}
+      - {id: u1, shape: person, label: User A, x: 192, y: 38, w: 22, h: 32}
+      - {id: e2, shape: server, label: Edge cache, label_at: top, x: 250, y: 116, w: 30, h: 32, tone: accent}
+      - {id: u2, shape: person, label: User B, x: 303, y: 116, w: 22, h: 32}
     edges:
-      - {from: u1, to: e1, dots: 2, dur: 1.2}
-      - {from: u2, to: e2, dots: 2, dur: 1.2}
+      - {from: u1, to: e1, dots: 1}
+      - {from: u2, to: e2, dots: 1}
       - {from: e1, to: o, dashed: true, tone: muted}
-      - {from: e2, to: o, dashed: true, tone: muted, label: misses only, lx: 4, ly: 30}
+      - {from: e2, to: o, dashed: true, tone: muted}
+    notes:
+      - {x: 146, y: 122, text: misses only, anchor: middle, size: 10, weight: 600}
+    els:
+      - {p: map, x: 0, y: 8}
 
 - id: edge-computing
   term: edge computing
@@ -609,17 +615,21 @@ words:
   prompt: '"Move the auth-cookie check and redirects to an edge function; keep the rest in the region."'
   catch: "It is close to the user but often far from your database, so every query to it takes longer."
   related: [cdn, round-trip-time]
+  alt: A world map. A user in North America gets an answer from code on a server nearby in 20 ms. The main region in Australia takes 300 ms
   art:
+    hide: [edge]
     kind: flow
-    h: 184
+    h: 180
     L: 2.4
     nodes:
-      - {id: u, shape: person, x: 24, y: 57, w: 34, h: 46, label: User}
-      - {id: e, shape: server, label: "Edge code\n20 ms", x: 162, y: 10, w: 56, h: 44, tone: accent}
-      - {id: r, shape: server, label: "Far region\n180 ms", x: 260, y: 104, w: 56, h: 44}
+      - {id: u, shape: person, label: User, x: 87, y: 44, w: 26, h: 32}
+      - {id: e, shape: server, label: "Edge code\n20 ms", x: 29, y: 44, w: 30, h: 32, tone: accent}
+      - {id: r, shape: server, label: "Far region\n300 ms", x: 280, y: 110, w: 30, h: 32}
     edges:
-      - {from: u, to: e, dots: 3, dur: 0.9, both: true}
-      - {from: u, to: r, dots: 1, dur: 3.6, dashed: true, tone: muted}
+      - {from: u, to: e, dots: 1, both: true}
+      - {from: u, to: r, dots: 1, both: true, dashed: true, tone: muted}
+    els:
+      - {p: map, x: 0, y: 8}
 
 - id: cache-control
   term: Cache-Control
@@ -758,9 +768,9 @@ words:
       - {id: w, shape: browser, label: Web, x: 10, y: 16, w: 58, h: 42}
       - {id: m, shape: mobile, label: Mobile, x: 26, y: 98, w: 27, h: 44}
       - {id: g, label: "API\ngateway", x: 106, y: 56, w: 96, h: 52, tone: accent}
-      - {id: u, label: Users, x: 252, y: 4, w: 80}
-      - {id: o, label: Orders, x: 252, y: 62, w: 80}
-      - {id: b, label: Billing, x: 252, y: 120, w: 80}
+      - {id: u, label: Users, icon: person, x: 252, y: 4, w: 80}
+      - {id: o, label: Orders, icon: bag, x: 252, y: 62, w: 80}
+      - {id: b, label: Billing, icon: receipt, x: 252, y: 120, w: 80}
     edges:
       - {from: w, to: g, dots: 1}
       - {from: m, to: g, dots: 1, dur: 2.8}

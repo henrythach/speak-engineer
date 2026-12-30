@@ -17,6 +17,8 @@ Any recipe can be wrapped in `panels` to show two pictures side by side.
 """
 import hashlib, html, math, re
 
+import world
+
 INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#c4beb8", "#dedad5", "#f5f1ea"
 ACCENT, ACCENT_DARK, TINT, RED, RED_TINT, GREEN = "#2563eb", "#1d4ed8", "#dbe6fd", "#dc2626", "#fde2e2", "#15803d"
 AMBER, AMBER_TINT = "#c2650a", "#fef3c7"
@@ -58,7 +60,11 @@ def hide_pattern(term, extra=()):
     words = [w for w in words if len("".join(w)) > 1 and re.search("[A-Za-z]", "".join(w))]
 
     def ending(w):
-        """The last word in its other forms too: "debounce" also hides debounced and debouncing, and "sandboxing" hides sandbox."""
+        """The last word in its other forms too: "debounce" also hides debounced and debouncing, "sandboxing" hides sandbox,
+        and "orchestration" hides orchestrator."""
+        if len(w) > 7 and w.endswith("ion"):
+            verb = w[:-5] if w.endswith("ization") else w[:-3]
+            return re.escape(verb) + r"(?:ation|ion|e|ed|ing|or|er)?"
         stem = re.sub(r"(?:ing|ed|e|y|s)$", "", w)
         return re.escape(stem) + r"(?:e|y|ed|ing|er|ier|ied)?" if len(stem) > 3 or len(stem) == 3 < len(w) else re.escape(w)
 
@@ -363,6 +369,89 @@ def cloud_path(x, y, w=62, h=42):
             f"A{R(14.2)} 0 0 1 {X(47)} {Y(40)} Z")
 
 
+def in_cloud(u, v):
+    """Whether a point is inside `cloud_path`, measured on its own grid of 62 by 42."""
+    return any(math.hypot(u - a, v - b) <= r for a, b, r in ((15.9, 27.7, 12.5), (29.1, 19.1, 16.5), (43.7, 26.2, 14.2))) or 14 <= u <= 47 and 20 <= v <= 40
+
+
+def wide(s, size):
+    """About how wide a word is in Inter 600."""
+    return size * sum(.28 if c in "iljI.,:' " else .4 if c in "tfr()-" else .9 if c in "mwMW" else .68 if c.isupper() else .59 for c in s)
+
+
+def gear():
+    """Eight teeth around one center."""
+    p = []
+    for k in range(8):
+        for a, r in ((-15, 7.2), (-9, 10.2), (9, 10.2), (15, 7.2)):
+            t = math.radians(45 * k + a)
+            p.append(f"{12 + r * math.sin(t):.1f} {12 - r * math.cos(t):.1f}")
+    return "M" + " L".join(p) + " Z"
+
+
+def circle(x, y, r):
+    return f"M{x - r:g} {y} A{r:g} {r:g} 0 1 1 {x + r:g} {y} A{r:g} {r:g} 0 1 1 {x - r:g} {y} Z"
+
+
+# Familiar icons that go with a word in a box: `icon: card` on a node of a `flow`, or on a `box` or a `chip` in a `scene`.
+# Each is drawn on a grid of 24 by 24, in lines of one width. A new one has to be so common that people name it without its word, such as the
+# magnifying glass for search. FAMILIAR in check_recipe.py says which words get which icon.
+ICONS = {
+    "bag": "M5 8 L19 8 L20.5 21.5 L3.5 21.5 Z M8.5 11.5 L8.5 6 A3.5 3.5 0 0 1 15.5 6 L15.5 11.5",
+    "bed": "M2 5 L2 20 M2 16.5 L22 16.5 M22 20 L22 13 A3 3 0 0 0 19 10 L11 10 L11 16.5 " + circle(6.5, 11.5, 2.2),
+    "bell": "M5.5 17 L18.5 17 C17 15.5 17 13.5 17 10 A5 5 0 0 0 7 10 C7 13.5 7 15.5 5.5 17 Z M12 5 L12 2.8 M9.8 20 A2.3 2.3 0 0 0 14.2 20",
+    "book": "M12 6 C9.5 4.3 6 4 2.5 4.6 L2.5 18.8 C6 18.2 9.5 18.6 12 20.4 C14.5 18.6 18 18.2 21.5 18.8 L21.5 4.6 C18 4 14.5 4.3 12 6 Z M12 6 L12 20.4",
+    "box": "M12 2.5 L20.5 7 L20.5 17 L12 21.5 L3.5 17 L3.5 7 Z M3.5 7 L12 11.5 L20.5 7 M12 11.5 L12 21.5",
+    "card": "M4 4.5 L20 4.5 A2 2 0 0 1 22 6.5 L22 17.5 A2 2 0 0 1 20 19.5 L4 19.5 A2 2 0 0 1 2 17.5 L2 6.5 A2 2 0 0 1 4 4.5 Z M2 9.6 L22 9.6 M5.8 15 L10.5 15",
+    "cart": "M1.5 3 L4.8 3 L7.4 15.5 L18.8 15.5 L21.5 6.8 L5.6 6.8 " + circle(9, 20, 1.3) + " " + circle(17.3, 20, 1.3),
+    "chart": "M2.5 2.5 L2.5 21.5 L22 21.5 M7.5 17.5 L7.5 12.5 M13 17.5 L13 5 M18.5 17.5 L18.5 9",
+    "clock": circle(12, 12, 9.5) + " M12 6.5 L12 12 L15.8 14.2",
+    "db": "M4 5.5 A8 3 0 0 1 20 5.5 A8 3 0 0 1 4 5.5 L4 18.5 A8 3 0 0 0 20 18.5 L20 5.5 M4 12 A8 3 0 0 0 20 12",
+    "file": "M5 2.5 L14 2.5 L19.5 8 L19.5 21.5 L5 21.5 Z M14 2.5 L14 8 L19.5 8 M8.5 12.8 L16 12.8 M8.5 17 L13.5 17",
+    "gear": gear() + " " + circle(12, 12, 3.2),
+    "globe": circle(12, 12, 9.5) + " M2.5 12 L21.5 12 M12 2.5 A14.5 14.5 0 0 0 12 21.5 A14.5 14.5 0 0 0 12 2.5",
+    "headset": "M3 15 L3 12 A9 9 0 0 1 21 12 L21 15 M3 13.5 L6.8 13.5 L6.8 20 L3 20 Z M21 13.5 L17.2 13.5 L17.2 20 L21 20 Z",
+    "mail": "M4 4.5 L20 4.5 A2 2 0 0 1 22 6.5 L22 17.5 A2 2 0 0 1 20 19.5 L4 19.5 A2 2 0 0 1 2 17.5 L2 6.5 A2 2 0 0 1 4 4.5 Z M2.6 6 L12 13 L21.4 6",
+    "person": circle(12, 5.5, 3.5) + " M12 9 L12 16 M6.5 14 L12 11 L17.5 14 M7.5 22 L12 16 L16.5 22",
+    "plane": "M12 1.8 C13.2 1.8 13.8 3.4 13.8 5 L13.8 8.8 L22 14 L22 16.2 L13.8 13.8 L13.4 18.4 L16 20.4 L16 22 L12 21 L8 22 L8 20.4 L10.6 18.4 L10.2 13.8 L2 16.2 L2 14 L10.2 8.8 L10.2 5 C10.2 3.4 10.8 1.8 12 1.8 Z",
+    "receipt": "M5 2.5 L19 2.5 L19 21.5 L16.7 19.4 L14.3 21.5 L12 19.4 L9.7 21.5 L7.3 19.4 L5 21.5 Z M8.8 7.5 L15.2 7.5 M8.8 12.5 L15.2 12.5",
+    "return": "M8 3 L3 8 L8 13 M3 8 L15 8 A6 6 0 0 1 15 20 L7 20",
+    "search": circle(9.8, 9.3, 7) + " M14.1 14.9 L19.3 21.8",
+    "shield": "M12 2.2 L20.5 5.2 L20.5 11.5 C20.5 16.5 17 20 12 22 C7 20 3.5 16.5 3.5 11.5 L3.5 5.2 Z M8 11.8 L11 14.8 L16 9.2",
+    "shop": "M4 11.5 L4 21.5 L20 21.5 L20 11.5 M4.5 2.5 L19.5 2.5 L22 8.5 A3.3 3.3 0 0 1 15.4 8.5 A3.4 3.4 0 0 1 8.6 8.5 A3.3 3.3 0 0 1 2 8.5 Z M9.5 21.5 L9.5 15.5 L14.5 15.5 L14.5 21.5",
+    "tag": "M3 3 L12 3 L21.5 12.5 L12.5 21.5 L3 12 Z " + circle(7.7, 7.7, 1.3),
+    "truck": "M1.5 5 L14 5 L14 17 L1.5 17 Z M14 9.5 L18.8 9.5 L22.5 13 L22.5 17 L14 17 " + circle(6, 19, 2) + " " + circle(18, 19, 2),
+    "warehouse": "M2 21.5 L2 8.5 L12 2.8 L22 8.5 L22 21.5 Z M6.5 21.5 L6.5 12 L17.5 12 L17.5 21.5 M6.5 16.7 L17.5 16.7",
+}
+
+
+def iconed(name, x, y, w, h, lines, size):
+    """Where an icon and its word go in a box: the icon above the word, or before it in a low box. Returns (the icon's x, y, and size, the middle of the words' x and y)."""
+    assert name in ICONS, f"unknown icon {name}: lib/art.py has {', '.join(ICONS)}"
+    tall, across = len(lines) * (size + 2), max(wide(t, size) for t in lines)
+    if h >= 21 + tall + 8:
+        k = min(26, h - tall - 11)
+        top = y + (h - k - 4 - tall) / 2
+        return (x + (w - k) / 2, top, k), (x + w / 2, top + k + 4 + tall / 2)
+    k = min(18, h - 10)
+    left = x + (w - k - 6 - across) / 2
+    return (left, y + (h - k) / 2, k), (left + k + 6 + across / 2, y + h / 2)
+
+
+def icon(name, x, y, k, col):
+    """One of the ICONS in a square of `k`. Its lines are as wide as those of the other drawings, whatever its size."""
+    f = k / 24
+    d = re.sub(r"([A-Z])([^A-Z]*)", lambda m: m[1] + " ".join(scaled(m[1], [float(v) for v in m[2].split()], x, y, f)) + " ", ICONS[name]).strip()
+    return f'<path d="{d}" fill="none" stroke="{col}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'
+
+
+def scaled(letter, v, x, y, f):
+    n = lambda q: f"{q:.2f}".rstrip("0").rstrip(".")
+    if letter == "A":  # two radii, a turn, and two flags come before the point
+        return [n(v[0] * f), n(v[1] * f), *(f"{q:g}" for q in v[2:5]), n(x + v[5] * f), n(y + v[6] * f)]
+    return [n((y if i % 2 else x) + q * f) for i, q in enumerate(v)]
+
+
 def bubble_path(x, y, w, h, n=9):
     """Closed thought-bubble outline: bumps all the way round an oval."""
     cx_, cy_, rx, ry = x + w / 2, y + h / 2, w / 2 * .84, h / 2 * .82
@@ -586,7 +675,7 @@ def dot_trips(r, steps, ends, L, v):
     return out, L
 
 
-OPAQUE = ("box", "pill", "db")  # a dot slides under these; at the others it fades at the end of the line
+OPAQUE = ("box", "pill", "db", "cloud")  # a dot slides under these; at the others it fades at the end of the line
 
 
 def flow(r, cx):
@@ -610,6 +699,10 @@ def flow(r, cx):
         dx, dy = tx_ - px, ty_ - py
         if dx == 0 and dy == 0:
             return px, py
+        if n.get("shape") == "cloud":  # its outline is round, so walk from the middle until the line is out of it
+            out = lambda k: not in_cloud((px + dx * k - n["x"]) * 62 / n["w"], (py + dy * k - n["y"]) * 42 / n["h"])
+            k = next((k / 400 for k in range(401) if out(k / 400)), 0)
+            return px + dx * k, py + dy * k
         w = tower(n["x"], n["w"], n["h"])[1] if n.get("shape") == "server" else n["w"]
         sx = (w / 2 + (cx_ - px) * math.copysign(1, dx)) / abs(dx) if dx else 1e9
         sy = (n["h"] / 2 + (cy_ - py) * math.copysign(1, dy)) / abs(dy) if dy else 1e9
@@ -627,6 +720,7 @@ def flow(r, cx):
         x1, y1 = edge_pt(a, bx, by, (ax, ay))
         x2, y2 = edge_pt(b, ax, ay, (bx, by))
         ends[id(e)] = (x1, y1), (x2, y2)
+    s += [prim(el, cx, L) for el in r.get("els", []) if el["p"] == "map"]  # under the lines
     trips, L = dot_trips(r, steps, ends, L, v)
     arrive = {}  # when the last dot reaches each node, for a node that answers
     for e in r.get("edges", []):
@@ -721,6 +815,9 @@ def flow(r, cx):
             s.append(f'<circle{cls} cx="{x + w / 2}" cy="{y + h / 2}" r="{min(w, h) / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
         elif shape == "pill":
             s.append(f'<rect{cls} x="{x}" y="{y}" width="{w}" height="{h}" rx="{h / 2}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2"/>')
+        elif shape == "cloud":
+            dash = ' stroke-dasharray="5 4"' if n.get("dashed") else ""
+            s.append(f'<path{cls} d="{cloud_path(x, y, w, h)}" fill="{fill(st)}" stroke="{stroke}" stroke-width="2" stroke-linejoin="round"{dash}/>')
         elif shape == "none":
             pass
         elif shape == "person":  # a stick figure as high as the node, with its label below; `count` draws a small group
@@ -744,9 +841,15 @@ def flow(r, cx):
             tc, mid = tone(col), y + h + fs - 1 + (len(lines) - 1) / 2 * (fs + 2)
             if n.get("label_at") == "top":  # when an arrow leaves from the bottom
                 mid = y - 10 - (len(lines) - 1) / 2 * (fs + 2)
+        mx = x + w / 2
+        if shape == "cloud":
+            mid = y + h * .6  # the bottom of a cloud is wider than its top
+        if n.get("icon"):
+            at, (mx, mid) = iconed(n["icon"], x, y, w, h, lines, fs)
+            s.append(icon(n["icon"], *at, tc))
         for j, ln in enumerate(lines):
             yy = mid + 4 + (j - (len(lines) - 1) / 2) * (fs + 2)
-            s.append(text(x + w / 2, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
+            s.append(text(mx, yy, ln, fs, tc, 600, "middle", masked=masked[j]))
         if n.get("sub"):
             s.append(text(x + w / 2, y + h + 13 + (len(lines) * (fs + 2) if below else 0), n["sub"], 9, MUTED, 500, "middle"))
         if whole:
@@ -758,7 +861,7 @@ def flow(r, cx):
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
     cx.dots = scene_dots(r.get("els", []), cx)
-    s += [prim(el, cx, L) for el in r.get("els", [])]  # scene elements on top, such as a lock on a server
+    s += [prim(el, cx, L) for el in r.get("els", []) if el["p"] != "map"]  # scene elements on top, such as a lock on a server
     return H, "".join(s)
 
 
@@ -1085,7 +1188,11 @@ def prim(el, cx, L):
             tc = "#ffffff" if (p == "button" and el.get("fill") is None) or el.get("fill") == "ink" else INK
             al = "start" if p == "field" else "middle"
             tx_ = x + 8 if p == "field" else x + w / 2
-            out += text(tx_, y + h / 2 + el.get("size", 11) * .364, lab, el.get("size", 11), tone(el.get("text_tone"), tc) if el.get("text_tone") else tc, 600, al)
+            ty_ = y + h / 2
+            if el.get("icon"):
+                at, (tx_, ty_) = iconed(el["icon"], x, y, w, h, [lab], el.get("size", 11))
+                out += icon(el["icon"], *at, tc)
+            out += text(tx_, ty_ + el.get("size", 11) * .364, lab, el.get("size", 11), tone(el.get("text_tone"), tc) if el.get("text_tone") else tc, 600, al)
         lab = ""
         if cls:
             out = f'<g class="{cls}">{out.replace(ca, "", 1)}</g>'
@@ -1238,6 +1345,12 @@ def prim(el, cx, L):
         out += "".join(text(x + w / 2, y + h / 2 + size * .364 + (j - (len(lines) - 1) / 2) * size * 1.35, ln, size, tone(el.get("text_tone", "ink")), 600, "middle", masked=masked[j]) for j, ln in enumerate(lines) if ln)
         out = f'<g{ca}>{out}</g>'
         lab = cls = ""
+    elif p == "map":  # the world, behind everything else; `view: [west, south, east, north]` in degrees shows a part of it. Its height follows from its width
+        cx.n += 1
+        i, view = f"{cx.p}{cx.n}", el.get("view", world.WORLD)
+        w, h = el.get("w", W), world.height(view, el.get("w", W))
+        out = (f'<clipPath id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{el.get("rx", 10)}"/></clipPath>'
+               f'<path clip-path="url(#{i})" d="{world.outline(view, x, y, w)}" fill="{fill(el.get("fill", "white"))}" fill-rule="evenodd" stroke="{TRACK}" stroke-width="1.5" stroke-linejoin="round"/>')
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
         cls = ""

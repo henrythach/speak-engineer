@@ -210,7 +210,7 @@ def word_page(library, w, by_id, cat, cats, in_order, i):
     return page
 
 
-MANY, FEW = 100, 20  # "What's new" folds more new words than this, and more changed texts or moved words than this
+MANY, FEW, TEXTS = 100, 20, 8  # "What's new" folds more new words than this, more moved words than this, and more changed texts than this (each one is long)
 
 
 def changes_page(log, by_id, files):
@@ -253,7 +253,7 @@ def changes_page(log, by_id, files):
             body.append(f'<div class="feat"><p><b>{term(i)}</b>{esc(why)}</p><div class="ba"><figure><figcaption>Before</figcaption>{frame(old.svg(i))}</figure>'
                         f'<figure><figcaption>Now</figcaption>{frame(v.svg(i))}</figure></div></div>')
         texts = "".join(f'<div class="fix"><b>{term(i)}</b><span>{part}</span><p><del>{was}</del></p><p><ins>{now}</ins></p></div>' for i, part, was, now in e["text"])
-        body.append(fold(f"See all {len(e['text'])} changed texts", texts) if len(e["text"]) > FEW else texts)
+        body.append(fold(f"See all {len(e['text'])} changed texts", texts) if len(e["text"]) > TEXTS else texts)
         lists = [("Renamed", [f"<del>{esc(was)}</del> is now {page_link(i)}" for i, was, _ in e["renamed"]]),
                  ("Moved to another topic", [f"{page_link(i)}: from {esc(was)} to {esc(now)}" for i, was, now in e["moved"]]),
                  ("Retired", [esc(was) for _, was in e["retired"]])]

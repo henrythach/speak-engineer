@@ -734,9 +734,9 @@ words:
 - id: online-schema-migration
   term: online schema migration
   def: Changing a table's structure while the app keeps running, in small backward-compatible steps instead of one locking change.
-  scenario: Renaming a column on a 200-million-row table would lock it for an hour. Instead you add the new column, copy data, switch code over, then drop the old one.
+  scenario: Changing a column from text to a number on a 200-million-row table would lock it for an hour. Instead you add the new column, write to both, copy the old data, switch reads over, then drop the old one.
   long: Change the database structure without taking the app down, by adding the new shape first, moving everything over gradually, and only then removing the old shape.
-  prompt: '"Do the rename as an online schema migration: add, backfill, dual-read, then drop in a later deploy."'
+  prompt: '"Change the column type as an online schema migration: add, dual-write, backfill, switch reads, then drop in a later deploy."'
   catch: "One simple change becomes four or five releases, and it is easy to forget the last."
   aka: ["online schema change"]
   source: Often called the expand-and-contract (or parallel change) pattern.
