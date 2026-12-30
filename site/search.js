@@ -68,7 +68,7 @@ const search = (words, q, max = 80) => {
     if (p) s += BEST * p.best + LOOSE * p.loose;
     if (hit) s *= 1 + MORE * (hit - 1);
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
-    if (n.includes(`(${q})`)) { s += 400; named = 1; }  // the short name in its title, such as SPA, before a word that only starts with those letters
+    if (n.includes(`(${q})`)) { named = 1; s += 400; }  // the short name in its title, such as SPA, before a word that only starts with those letters
     if (w.aka?.some(a => a.toLowerCase() === q)) { s += 400; named = 1; }  // another name for it, typed in full
     const full = typed?.includes(w) ? 1 : 0;
     if (s > 0 || full) out.push([s, w, named, full]);
