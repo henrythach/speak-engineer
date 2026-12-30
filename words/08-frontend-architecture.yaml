@@ -509,16 +509,16 @@ words:
     h: 178
     L: 6
     els:
-      - {p: server, x: 14, y: 26, w: 56, h: 84}
-      - {p: text, x: 42, y: 128, label: "article code", tone: ink, anchor: middle}
-      - {p: text, x: 42, y: 142, label: "stays here", tone: ink, anchor: middle}
-      - {p: arrow, x: 74, y: 62, x2: 186, y2: 62, tone: accent, dot: true}
-      - {p: text, x: 130, y: 52, label: "finished article", tone: accent, anchor: middle}
+      - {p: server, x: 10, y: 30, w: 64, h: 104}
+      - {p: text, x: 42, y: 150, label: "article code", tone: ink, anchor: middle}
+      - {p: text, x: 42, y: 164, label: "stays here", tone: ink, anchor: middle}
+      - {p: arrow, x: 82, y: 68, x2: 188, y2: 68, tone: accent, dot: true}
+      - {p: text, x: 134, y: 58, label: "finished article", tone: accent, anchor: middle}
       - {p: window, x: 196, y: 14, w: 132, h: 136}
       - {p: bars, x: 208, y: 42, w: 108, h: 52, n: 4, fill: accent}
       - {p: button, x: 208, y: 108, w: 60, h: 28, fill: white, stroke: ink, label: Like, size: 12}
-      - {p: arrow, x: 74, y: 100, x2: 200, y2: 122, tone: ink, dot: true}
-      - {p: text, x: 134, y: 134, label: "button code", tone: ink, anchor: middle}
+      - {p: arrow, x: 82, y: 122, x2: 188, y2: 122, tone: ink, dot: true}
+      - {p: text, x: 134, y: 112, label: "button code", tone: ink, anchor: middle}
 
 - id: static-site-generation
   term: static site generation (SSG)
@@ -547,7 +547,7 @@ words:
 - id: incremental-static-regeneration
   term: incremental static regeneration (ISR)
   def: Serving pages that were built ahead of time, and rebuilding a single page in the background once it gets too old.
-  scenario: The store has 50,000 product pages. When a price changes, only that page is rebuilt, within about a minute of someone visiting it, and nobody waits for a full build.
+  scenario: The store has 50,000 product pages. Each one is rebuilt by itself, at most once a minute and only when someone visits it, so a new price shows up soon without a full build.
   long: Keep serving the ready-made page, but when it's older than a set time, make a fresh copy behind the scenes and swap it in for the next visitor.
   prompt: '"Use incremental static regeneration for the product pages, and refresh each one at most every 60 seconds."'
   contrast: "<b>vs static site generation:</b> SSG changes a page only when the whole site is built again. ISR replaces one page at a time while the site is running."
@@ -604,11 +604,11 @@ words:
 
 - id: single-page-application
   term: single-page application (SPA)
-  def: A web app that loads one page once and then changes what's on it with JavaScript, instead of loading a new page for every click.
-  scenario: In your email, you go from the inbox to a message to the settings. The menu never blinks, the music keeps playing, and only the middle changes.
+  def: A web app that loads one page once and then changes what's on it with JavaScript. The opposite is a multi-page application (MPA), which loads a new page for every click.
+  scenario: In your email, you go from the inbox to a message to the settings. The menu never blinks, your half-written reply stays open, and only the middle changes.
   long: Load the whole app one time, then swap the content in place as people move around, instead of getting a new page from the server each time.
   prompt: '"Build the dashboard as a single-page application, and the marketing site as normal pages."'
-  contrast: "<b>vs client-side rendering:</b> an SPA is about moving around without loading a new page. Client-side rendering is about where the HTML is made. Most SPAs do both, but an SPA can get its first screen from the server. The opposite is a multi-page application (MPA), where each click loads a new page."
+  contrast: "<b>vs client-side rendering:</b> an SPA is about moving around without loading a new page. Client-side rendering is about where the HTML is made. Most SPAs do both, but an SPA can get its first screen from the server."
   details: ["<b>What the first screen needs,</b> so people don't wait for the whole app.", "<b>What search engines should be able to read.</b>"]
   catch: "The browser no longer does the basics for you, such as the back button, the scroll position, and telling screen readers that the page changed."
   aka: ["single-page app"]
@@ -656,7 +656,7 @@ words:
       - {p: field, x: 18, y: 32, w: 116, h: 22, label: "/inbox", size: 12}
       - {p: text, x: 24, y: 80, label: "Settings", tone: accent, size: 13}
       - {p: line, x: 24, y: 84, x2: 77, y2: 84, tone: accent, sw: 1.5}
-      - {p: cursor, x: 62, y: 80}
+      - {p: cursor, x: 72, y: 83}
       - {p: arrow, x: 150, y: 60, x2: 190, y2: 60, tone: accent, dot: true}
       - {p: window, x: 198, y: 10, w: 132, h: 98}
       - {p: field, x: 206, y: 32, w: 116, h: 22, label: "/settings", size: 12, stroke: accent}
@@ -948,12 +948,14 @@ words:
     nodes:
       - {id: p, shape: browser, x: 14, y: 40, w: 62, h: 48, label: your site}
       - {id: w, label: "service\nworker", x: 130, y: 40, w: 84, h: 48, tone: accent}
-      - {id: n, shape: cloud, x: 268, y: 40, w: 62, h: 42, label: internet}
+      - {id: n, x: 264, y: 40, w: 66, h: 48, label: "", tone: none}
       - {id: c, shape: db, label: saved, x: 138, y: 126, w: 68, h: 46}
     edges:
       - {from: p, to: w, step: [1, -4]}
       - {from: w, to: n, blocked: true}
       - {from: w, to: c, step: [2, -3]}
+    els:
+      - {p: cloud, x: 264, y: 40, w: 66, h: 48, label: internet}
 
 - id: feature-detection
   term: feature detection
