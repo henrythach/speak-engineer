@@ -1246,7 +1246,7 @@ def prim(el, cx, L):
         i, view = f"{cx.p}{cx.n}", el.get("view", world.WORLD)
         w, h = el.get("w", W), world.height(view, el.get("w", W))
         out = (f'<clipPath id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{el.get("rx", 10)}"/></clipPath>'
-               f'<path clip-path="url(#{i})" d="{world.outline(view, x, y, w)}" fill="{fill(el.get("fill", "white"))}" fill-rule="evenodd" stroke="{tone(el.get("tone", "line"))}" stroke-width="1.2" stroke-linejoin="round"/>')
+               f'<path clip-path="url(#{i})" d="{world.outline(view, x, y, w)}" fill="{fill(el.get("fill", "white"))}" fill-rule="evenodd" stroke="{TRACK}" stroke-width="1.5" stroke-linejoin="round"/>')
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
         cls = ""
