@@ -17,6 +17,8 @@ Any recipe can be wrapped in `panels` to show two pictures side by side.
 """
 import hashlib, html, math, re
 
+import world
+
 INK, MUTED, LINE, TRACK, BG = "#1c1917", "#57534e", "#c4beb8", "#dedad5", "#f5f1ea"
 ACCENT, ACCENT_DARK, TINT, RED, RED_TINT, GREEN = "#2563eb", "#1d4ed8", "#dbe6fd", "#dc2626", "#fde2e2", "#15803d"
 AMBER, AMBER_TINT = "#c2650a", "#fef3c7"
@@ -627,6 +629,7 @@ def flow(r, cx):
         x1, y1 = edge_pt(a, bx, by, (ax, ay))
         x2, y2 = edge_pt(b, ax, ay, (bx, by))
         ends[id(e)] = (x1, y1), (x2, y2)
+    s += [prim(el, cx, L) for el in r.get("els", []) if el["p"] == "map"]  # under the lines
     trips, L = dot_trips(r, steps, ends, L, v)
     arrive = {}  # when the last dot reaches each node, for a node that answers
     for e in r.get("edges", []):
@@ -758,7 +761,7 @@ def flow(r, cx):
     for nt in r.get("notes", []):
         s.append(text(nt["x"], nt["y"], nt["text"], nt.get("size", 10), tone(nt.get("tone", "muted")), nt.get("weight", 500), nt.get("anchor", "start")))
     cx.dots = scene_dots(r.get("els", []), cx)
-    s += [prim(el, cx, L) for el in r.get("els", [])]  # scene elements on top, such as a lock on a server
+    s += [prim(el, cx, L) for el in r.get("els", []) if el["p"] != "map"]  # scene elements on top, such as a lock on a server
     return H, "".join(s)
 
 
@@ -1238,6 +1241,12 @@ def prim(el, cx, L):
         out += "".join(text(x + w / 2, y + h / 2 + size * .364 + (j - (len(lines) - 1) / 2) * size * 1.35, ln, size, tone(el.get("text_tone", "ink")), 600, "middle", masked=masked[j]) for j, ln in enumerate(lines) if ln)
         out = f'<g{ca}>{out}</g>'
         lab = cls = ""
+    elif p == "map":  # the world, behind everything else; `view: [west, south, east, north]` in degrees shows a part of it. Its height follows from its width
+        cx.n += 1
+        i, view = f"{cx.p}{cx.n}", el.get("view", world.WORLD)
+        w, h = el.get("w", W), world.height(view, el.get("w", W))
+        out = (f'<clipPath id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{el.get("rx", 10)}"/></clipPath>'
+               f'<path clip-path="url(#{i})" d="{world.outline(view, x, y, w)}" fill="{fill(el.get("fill", "white"))}" fill-rule="evenodd" stroke="{tone(el.get("tone", "line"))}" stroke-width="1.2" stroke-linejoin="round"/>')
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
         cls = ""

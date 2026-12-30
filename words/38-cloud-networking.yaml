@@ -394,15 +394,25 @@ words:
   contrast: "<b>Despite the name</b>, nothing is being pushed out. Old copies are simply timing out, so the TTL you set <i>before</i> the change decides how long it takes."
   catch: "You can only shorten it beforehand. Once the old answer is out there, you have to wait."
   related: [time-to-live, stale-data, dns-lookup, cache-invalidation]
+  alt: A world map one hour after the change. You in North America, and people in Europe and South America, already get the new address. In Asia and Australia the old copy is still saved, for 2 and 3 more hours
   art:
-    kind: timeline
-    L: 6
-    rowh: 46
-    tracks:
-      - {label: "you", windows: [{from: 0, to: 1, tone: muted, label: "old"}, {from: 1, to: 6, tone: accent, label: "new"}]}
-      - {label: "office", windows: [{from: 0, to: 2.6, tone: muted, label: "old"}, {from: 2.6, to: 6, tone: accent, label: "new"}]}
-      - {label: "abroad", windows: [{from: 0, to: 4.4, tone: muted, label: "old copy, not expired yet"}, {from: 4.4, to: 6, tone: accent, label: "new"}]}
-    axis: "time after the change"
+    kind: scene
+    h: 202
+    els:
+      - {p: map, x: 0, y: 26}
+      - {p: text, x: 170, y: 16, label: 1 hour after the change, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: person, x: 52, y: 62, s: 0.72}
+      - {p: text, x: 52, y: 104, label: you, tone: ink, size: 10, anchor: middle}
+      - {p: chip, x: 66, y: 66, w: 36, h: 20, label: new, fill: accent, stroke: accent, size: 10.5}
+      - {p: person, x: 154, y: 58, s: 0.72}
+      - {p: chip, x: 168, y: 62, w: 36, h: 20, label: new, fill: accent, stroke: accent, size: 10.5}
+      - {p: person, x: 104, y: 134, s: 0.72}
+      - {p: chip, x: 118, y: 138, w: 36, h: 20, label: new, fill: accent, stroke: accent, size: 10.5}
+      - {p: person, x: 236, y: 66, s: 0.72}
+      - {p: text, x: 236, y: 108, label: colleague, tone: ink, size: 10, anchor: middle}
+      - {p: chip, x: 250, y: 70, w: 78, h: 20, label: "old, 2 h left", fill: amber, stroke: amber, size: 10.5}
+      - {p: person, x: 292, y: 140, s: 0.72}
+      - {p: chip, x: 200, y: 144, w: 78, h: 20, label: "old, 3 h left", fill: amber, stroke: amber, size: 10.5}
 
 - id: layer-4-vs-layer-7
   term: layer 4 vs layer 7

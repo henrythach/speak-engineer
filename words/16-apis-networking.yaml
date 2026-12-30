@@ -585,21 +585,26 @@ words:
   catch: "Set it up wrong, and one person's private page is shown to others."
   aka: ["content distribution network"]
   related: [cache-control, edge-computing, round-trip-time]
+  alt: A world map. User A in Europe and user B in Australia each get their files from an edge cache nearby. Only what is missing there comes from the origin in North America
   art:
     kind: flow
-    h: 178
+    h: 180
     L: 2.4
     nodes:
-      - {id: u1, shape: person, x: 26, y: 9, w: 34, h: 46, label: User A}
-      - {id: u2, shape: person, x: 26, y: 103, w: 34, h: 46, label: User B}
-      - {id: e1, shape: server, label: Edge cache, x: 138, y: 10, w: 56, h: 44, tone: accent}
-      - {id: e2, shape: server, label: Edge cache, x: 138, y: 104, w: 56, h: 44, tone: accent}
-      - {id: o, shape: server, label: Origin, x: 268, y: 57, w: 56, h: 44}
+      - {id: o, shape: server, label: Origin, x: 54, y: 38, w: 30, h: 32}
+      - {id: e1, shape: server, label: Edge cache, label_at: top, x: 148, y: 38, w: 30, h: 32, tone: accent}
+      - {id: u1, shape: person, label: User A, x: 202, y: 38, w: 26, h: 32}
+      - {id: e2, shape: server, label: Edge cache, label_at: top, x: 242, y: 116, w: 30, h: 32, tone: accent}
+      - {id: u2, shape: person, label: User B, x: 294, y: 116, w: 26, h: 32}
     edges:
-      - {from: u1, to: e1, dots: 2, dur: 1.2}
-      - {from: u2, to: e2, dots: 2, dur: 1.2}
+      - {from: u1, to: e1, dots: 1}
+      - {from: u2, to: e2, dots: 1}
       - {from: e1, to: o, dashed: true, tone: muted}
-      - {from: e2, to: o, dashed: true, tone: muted, label: misses only, lx: 4, ly: 30}
+      - {from: e2, to: o, dashed: true, tone: muted}
+    notes:
+      - {x: 146, y: 122, text: misses only, anchor: middle, size: 10, weight: 600}
+    els:
+      - {p: map, x: 0, y: 8}
 
 - id: edge-computing
   term: edge computing
@@ -609,17 +614,20 @@ words:
   prompt: '"Move the auth-cookie check and redirects to an edge function; keep the rest in the region."'
   catch: "It is close to the user but often far from your database, so every query to it takes longer."
   related: [cdn, round-trip-time]
+  alt: A world map. A user in North America gets an answer from code on a server nearby in 20 ms. The main region in Australia takes 300 ms
   art:
     kind: flow
-    h: 184
+    h: 180
     L: 2.4
     nodes:
-      - {id: u, shape: person, x: 24, y: 57, w: 34, h: 46, label: User}
-      - {id: e, shape: server, label: "Edge code\n20 ms", x: 162, y: 10, w: 56, h: 44, tone: accent}
-      - {id: r, shape: server, label: "Far region\n180 ms", x: 260, y: 104, w: 56, h: 44}
+      - {id: u, shape: person, label: User, x: 86, y: 44, w: 26, h: 32}
+      - {id: e, shape: server, label: "Edge code\n20 ms", x: 34, y: 44, w: 30, h: 32, tone: accent}
+      - {id: r, shape: server, label: "Far region\n300 ms", x: 280, y: 110, w: 30, h: 32}
     edges:
-      - {from: u, to: e, dots: 3, dur: 0.9, both: true}
-      - {from: u, to: r, dots: 1, dur: 3.6, dashed: true, tone: muted}
+      - {from: u, to: e, dots: 1, both: true}
+      - {from: u, to: r, dots: 1, dashed: true, tone: muted}
+    els:
+      - {p: map, x: 0, y: 8}
 
 - id: cache-control
   term: Cache-Control
