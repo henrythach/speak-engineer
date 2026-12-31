@@ -143,19 +143,6 @@ def words_of(text):
 PROMISE = re.compile(r"\bso (?:[\w'’]+ ){0,5}?(?:there's )?(?:never|always)\b[^.;,]*|\bcan't (?:happen again|spread|go wrong|fail)\b[^.;,]*")
 
 
-# names of people in examples: ones that people in the US know at once. Two or three letters is where the odd ones slipped in, to follow A, B, C, D
-NAMES = set("Ada Ana Ann Ben Bob Dan Eve Joe Kim Lee Leo Mei Mia Mo Raj Sam Sue Tom".split())
-UNUSUAL = re.compile(r"\b(?:Bo|Chi|Dev|Jo|Ines|Noor|Ivo|Dov|Cleo|Hana|Pia|Una|Ola)\b")  # longer ones, and ones that also look like a piece of code
-NOT_A_NAME = set("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec Mon Tue Wed Thu Fri Sat Sun Mo Tu We Th Fr Sa Su Vue Lax Hz Wi Fi Seq Cs Qv Aa Tin II Hxa Di\u00e1".split())
-
-
-def odd_names(text, usual):
-    """`usual`: every word that the deck also writes without a capital, such as "app"."""
-    text = plain(text)
-    yield from (m[0] for m in UNUSUAL.finditer(text))
-    yield from (m for m in re.findall(r"(?<![\w’'-])[A-Z][a-z]{1,2}(?![\w-])", text) if m not in NAMES | NOT_A_NAME and m.lower() not in usual)
-
-
 def faults(w):
     """(rule, what) of every slip on one card."""
     if set(w) - KEYS:
@@ -217,9 +204,7 @@ def accepted():
 def main(only=()):
     every = [w for c in build.load_words() for w in c["words"]]
     cards = [w for w in every if not only or w["id"] in only]
-    usual = {x for w in every for t in [*(t for _, t in prose(w)), *labels(w["art"])] for x in re.findall(r"\b[a-z]+\b", plain(t))}
-    names = [(w["id"], "name", n) for w in cards for t in [*(t for k, t in prose(w) if k != "story"), *labels(w["art"])] for n in odd_names(t, usual)]
-    found = names + [(w["id"], rule, what) for w in cards for rule, what in faults(w)] + ([] if only else [(name, rule, what) for name, text in pages() for rule, what in page_faults(text)])
+    found = [(w["id"], rule, what) for w in cards for rule, what in faults(w)] + ([] if only else [(name, rule, what) for name, text in pages() for rule, what in page_faults(text)])
     fine, used, bad = accepted(), set(), {}
     for where, rule, what in dict.fromkeys(found):
         ok = [x for x in fine.get(rule, {}).get(where, []) if str(x) in what]

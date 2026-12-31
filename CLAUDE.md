@@ -14,6 +14,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `past_mistakes.yaml` | Every kind of mistake ever made here, with the version that had it and the check that catches it now. `check_past.py` puts each one back. |
 | `compare.py`, `compare.yaml` | The before-and-after page that the owner reviews. The YAML has the categories, the notes, what to look at first, and what needs a yes; `templates/compare.html` is the template. |
 | `compare/` | Screenshots that `compare.yaml` shows. Empty it for a new version. |
+| `names.yaml` | The name bank: every made-up person has a name from here. `lib/us_first_names.txt` is the Census list that `check_names.py` knows a name by. |
 | `reviews.yaml` | Who looked at the new and changed cards of the coming version, and what they saw. `check_review.py` asks for it. |
 | `check_text_ok.yaml`, `check_recipe_ok.yaml` | What breaks a rule for a good reason. An entry that is no longer needed fails too. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
@@ -77,7 +78,8 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | Script | Fails when |
 | --- | --- |
 | `build.py` | The YAML is broken: a value cut at a comma, `yes` turned into true, a stray backslash, raw HTML, British spelling, a color without a dark version, an unknown id. |
-| `check_text.py` | A sentence stops halfway, a British phrase, a list without its serial comma, an amount without a dollar sign, an unexplained abbreviation, a stacking context that cuts something off (that is clipping), a dash as a pause, double-escaped text, an example with commits called “oops”, a name that is uncommon in the US, or a sales line about "fewer words". Also reads the README, the website, and `changelog.yaml`. |
+| `check_text.py` | A sentence stops halfway, a British phrase, a list without its serial comma, an amount without a dollar sign, an unexplained abbreviation, a stacking context that cuts something off (that is clipping), a dash as a pause, double-escaped text, an example with commits called “oops”, or a sales line about "fewer words". Also reads the README, the website, and `changelog.yaml`. |
+| `check_names.py` | A made-up person has a name that is not in the bank, a special name is on a card it is not meant for, a last name stands alone, or the bank breaks its own rules. |
 | `check_recipe.py` | A picture is only boxes, a person or a device is a box, an arrow has no room, parts of a seesaw move apart, a dot has another color than its line, an empty frame travels around, letters of an equation move, a blend is built from strips, a list of numbers should be a chart, a speech bubble points at nobody, `art.py` ignores a key, a word such as search or payments is in a plain box without its icon, a small icon is a little off the line of its neighbors, a café or a store is a box, two spans of a timeline cover each other, a score such as 0-1-0 is not explained, the picture disagrees with its card (a total that does not add up, a time without a unit, a constant with another name), one thing is said in red and another in green, the handle of a magnifying glass does not point to five o'clock, or the answer shows on the question side. |
 | `check_fit.py` | Something runs off the picture, words cross the border of their box or stay behind when it moves, or a check mark sticks out of its circle. |
 | `check_art.py` | A word is too faint, light or dark (4.5 : 1), or a part that teaches something is (3 : 1): a colored part, the bars that a colored label is about, or everything in the picture. |
@@ -104,7 +106,7 @@ pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
-for c in art hidden motion timing drawing text recipe fit updates review compare repo; do python check_$c.py; done   # about a minute
+for c in art hidden motion timing drawing text names recipe fit updates review compare repo; do python check_$c.py; done   # about a minute
 python compare.py                                     # -> dist/compare-v1.13.html, the before-and-after page for the owner
 python check_review.py --list                         # which cards still need a review, and the questions
 python check_past.py                                  # puts every past mistake back, about four minutes; --only <id> for one, --skip-browser for the quick ones
@@ -300,7 +302,7 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - `details` never repeats what the `prompt` sentence already says.
 - A `catch` may be opinionated. On a word about people, write it as advice on when the idea works ("It works best when ..."), not as criticism, and let the owner approve each one before it goes live.
 - **A word borrowed from somewhere else gets its origin as a `story`.** People wonder where above the fold (newspapers) or andon cord (Toyota) comes from. When you write or review such a card, look the origin up. No good source, no story: say so to the owner instead of guessing.
-- **People in examples have names that everybody in the US knows**, also the short ones: Ana, Ben, Chris, and Dan for A, B, C, and D, not Cy, Bo, or Chi. `check_text.py` asks about a new name of two or three letters: add it to `NAMES` only if it is common.
+- **Made-up people have a name from the bank, `names.yaml`** (`python check_names.py --bank`). An everyday name is one of the 300 most common first names in the 2020 Census, or short for one of the top 100, and can only be a name: not Mark, April, or Austin. People in a row are Ana, Ben, Chris, Dan, and Emma. A special name (José García, Mary-Kate Smith-Jones, Amy Null) is only for a card where the name is the lesson: add the card under `cards`. Real people in stories and sources keep their names. Before you add a name to the bank, look up its rank, and don't stretch the limit for one name.
 - An example shows the ordinary use. Don't put a neutral word in a bad light: squash merge combines commits, it is not there to hide mistakes.
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Write American English everywhere a reader looks: cards, `alt` texts, words in pictures, the website, and `changelog.yaml`. That covers more than spelling (gray, behavior, canceled, license, practice):
