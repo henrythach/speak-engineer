@@ -951,3 +951,116 @@ words:
       - {p: text, x: 284, y: 136, label: "= 0", tone: red, size: 15, weight: 700}
       - {p: text, x: 20, y: 168, label: "no 9th place, so this 1 is lost", tone: red, size: 11}
       - {p: text, x: 20, y: 185, label: "256 should follow 255, but the counter reads 0", size: 10.5}
+
+- id: cache-aside
+  term: cache-aside
+  def: The app looks in the cache first. If the value isn't there, the app reads it from the database and puts it in the cache for next time.
+  scenario: The first visitor of a product page waits for the database. The app then keeps the result in the cache, and the next thousand visitors get it from there.
+  long: Check the cache ourselves. When it's not there, get it from the database, store a copy in the cache with an end time, and return it.
+  prompt: '"Use cache-aside for the product pages, let entries expire after five minutes, and delete the entry when a product changes."'
+  details: ["<b>What happens on a write:</b> delete the entry, or let it expire by itself."]
+  catch: "Between a change in the database and the next refresh, people see the old value."
+  source: 'Microsoft Azure Architecture Center, "Cache-Aside pattern"'
+  related: [write-through-cache, cache-hit-and-miss, cache-invalidation, time-to-live, request-coalescing]
+  alt: The app asks the cache and gets nothing back. It then asks the database, gets the value, and puts it in the cache.
+  art:
+    kind: flow
+    h: 190
+    nodes:
+      - {id: app, label: app, x: 12, y: 70, w: 74, h: 46}
+      - {id: c, label: cache, x: 236, y: 10, w: 92, h: 44, tone: accent}
+      - {id: db, label: database, shape: db, x: 240, y: 118, w: 84, h: 58}
+    edges:
+      - {from: app, to: c, step: [1, -2, 5], tone: accent}
+      - {from: app, to: db, step: [3, -4]}
+    notes:
+      - {x: 142, y: 36, text: "1. got it?", anchor: middle, tone: accent, weight: 700}
+      - {x: 178, y: 84, text: 3. keep a copy, anchor: start, tone: accent, weight: 700}
+      - {x: 134, y: 146, text: 2. if not, anchor: middle, tone: ink, weight: 700}
+
+- id: lakehouse
+  term: lakehouse
+  def: Keep all data as cheap files, as in a data lake, and add a layer on top that makes them behave like the tables of a data warehouse.
+  scenario: The raw events sit in cheap file storage, and a copy sits in an expensive warehouse for the reports. The two never quite agree. With one set of files that both the reports and the machine learning team can query as tables, the copy can go.
+  long: Don't copy everything from the cheap file storage into the warehouse. Add a table format to the files themselves, with transactions and a schema, and query them there.
+  prompt: '"Could we move the warehouse tables to a lakehouse, with Iceberg tables on our own storage, so we stop paying for two copies?"'
+  details: ["<b>Which table format,</b> because every tool that you use has to be able to read it."]
+  catch: "Somebody has to look after the files: merge the small ones, and throw away old versions."
+  source: 'Michael Armbrust et al., "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics", 2021'
+  related: [data-lake, data-warehouse, columnar-storage, etl]
+  alt: A house that stands in a lake. In the water are files. In the house are tables with a schema and transactions, and both reports and machine learning use them.
+  art:
+    kind: scene
+    h: 200
+    els:
+      - {p: path, d: "M104 74 L170 30 L236 74 L236 136 L104 136 Z", fill: white, tone: ink, sw: 2.2}
+      - {p: text, x: 170, y: 76, label: tables, tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 98, label: schema, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 114, label: transactions, tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: "M6 138 Q20 130 34 138 Q48 146 62 138 Q76 130 90 138 Q104 146 118 138 Q132 130 146 138 Q160 146 174 138 Q188 130 202 138 Q216 146 230 138 Q244 130 258 138 Q272 146 286 138 Q300 130 314 138 Q324 144 334 138", tone: accent, sw: 2.5}
+      - {p: doc, x: 60, y: 154, w: 28, h: 34}
+      - {p: doc, x: 108, y: 154, w: 28, h: 34}
+      - {p: doc, x: 156, y: 154, w: 28, h: 34}
+      - {p: doc, x: 204, y: 154, w: 28, h: 34}
+      - {p: text, x: 246, y: 176, label: cheap files, tone: ink, size: 11}
+      - {p: text, x: 48, y: 72, label: reports, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 24, y: 86, x2: 96, y2: 86, dot: true}
+      - {p: text, x: 290, y: 60, label: machine, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 290, y: 74, label: learning, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 316, y: 86, x2: 244, y2: 86, dot: true}
+
+- id: watermark-streaming
+  term: watermark (in stream processing)
+  def: A marker in a stream of events that says "everything up to this time has probably arrived", so the system knows when it can finish a total.
+  scenario: You count orders per five minutes, but phones without a signal send theirs late. At 12:06 the system assumes that everything up to 12:05 is in, and publishes that total. An order from 12:04 that comes in after that is late.
+  long: Events don't arrive in order, so we have to decide how long we wait for stragglers before we call a period complete.
+  prompt: '"Let the watermark trail the newest event by one minute, and send events that come later than that to a separate table."'
+  details: ["<b>How far it trails behind.</b> Longer catches more late events, and every result comes later.", "<b>What happens to events that are later still:</b> drop them, correct the total, or set them aside."]
+  catch: "It's a guess. No setting catches every late event and is also quick."
+  source: 'Apache Flink documentation, "Timely Stream Processing"'
+  related: [event-stream, sliding-window, message-ordering, clock-skew]
+  alt: Events arrive in the order 12:01, 12:04, 12:02, 12:06. The last one moves the marker to 12:05, so the total up to 12:05 closes with three events. An event from 12:03 that comes after that is too late.
+  art:
+    kind: scene
+    h: 166
+    els:
+      - {p: text, x: 12, y: 22, label: "events, in the order they arrive", tone: muted, size: 10.5}
+      - {p: box, x: 12, y: 40, w: 46, h: 30, label: "12:01", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 64, y: 40, w: 46, h: 30, label: "12:04", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 116, y: 40, w: 46, h: 30, label: "12:02", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 168, y: 40, w: 46, h: 30, label: "12:06", size: 10.5}
+      - {p: line, x: 232, y: 30, x2: 232, y2: 106, tone: accent, sw: 3}
+      - {p: text, x: 232, y: 124, label: "all up to 12:05", tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 232, y: 138, label: is probably here, tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: box, x: 252, y: 40, w: 46, h: 30, label: "12:03", size: 10.5, fill: red, stroke: red}
+      - {p: text, x: 275, y: 90, label: too late, tone: red, size: 10.5, weight: 700, anchor: middle}
+      - {p: path, d: "M12 80 L12 86 L162 86 L162 80", tone: green}
+      - {p: text, x: 87, y: 104, label: "total up to 12:05 = 3", tone: green, size: 10.5, weight: 700, anchor: middle}
+
+- id: data-contract
+  term: data contract
+  def: A written agreement between the team that produces data and the teams that use it, about the fields, what they mean, and how fresh they are.
+  scenario: The orders team renames a column on Friday, and on Monday three dashboards are empty. With an agreement that their build checks, the rename would have failed before it went live.
+  long: Write down which fields you promise us, what each one means, and how often they are updated, and check it automatically, so you can't change it by accident.
+  prompt: '"Write a data contract for the orders events, and fail the build when a change breaks it."'
+  details: ["<b>The owner,</b> and who has to be told before a change.", "<b>What happens on a breach:</b> stop the data, or let it through with a warning."]
+  catch: "A document that nothing checks is soon out of date."
+  related: [schema-evolution, backward-compatibility, openapi-spec, etl, breaking-change]
+  alt: A page between the orders team and the reports team. It lists three promises, that the order ID is always there, that the amount is in cents, and that it is updated every hour.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: person, x: 34, y: 52, s: 1}
+      - {p: text, x: 34, y: 108, label: orders team, tone: ink, size: 10.5, anchor: middle}
+      - {p: person, x: 304, y: 52, s: 1}
+      - {p: text, x: 302, y: 108, label: reports team, tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: "M92 12 L236 12 L250 26 L250 146 L92 146 Z", fill: white, tone: accent, sw: 2.2}
+      - {p: text, x: 106, y: 36, label: we promise, tone: accent, size: 12, weight: 700}
+      - {p: check, x: 112, y: 60, r: 7, tone: accent}
+      - {p: text, x: 126, y: 64, label: order ID always there, tone: ink, size: 10.5}
+      - {p: check, x: 112, y: 88, r: 7, tone: accent}
+      - {p: text, x: 126, y: 92, label: amount in cents, tone: ink, size: 10.5}
+      - {p: check, x: 112, y: 116, r: 7, tone: accent}
+      - {p: text, x: 126, y: 120, label: updated every hour, tone: ink, size: 10.5}
+      - {p: text, x: 171, y: 166, label: checked at every build, tone: muted, size: 10.5, anchor: middle}

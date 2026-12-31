@@ -283,6 +283,12 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - One card or two for "X vs Y"? Two only if both words pass all three tests: people say it without the other one, you can explain it without the other one, and it would be worth a card even if the other one did not exist. If the difference is the lesson (continuous delivery vs continuous deployment) or the choice is the idea (build vs buy), keep one card. Two cards you choose between carry the same `choose` line and link to each other (`kanban`, `scrum`). A pair that is already released keeps its old id on the first word, and only the second word gets a new id (`message-queue-vs-event-stream` is now "message queue"), so learners keep their progress.
 - The title is always the name most people know. Look it up when in doubt. Any other name goes in `aka` ("impostor syndrome", also called impostor phenomenon). Changing a title never changes the `id`.
 - **Calculate every number in a text again**, and check that it agrees with the picture. "Retries 3 times" is 4 tries, so three layers make 64 calls, not 27 (`retry-storm`). `amdahls-law` said that 64 cores "barely help" above a chart that nearly doubled. Sizes and prices also go out of date: 20 TB does fit on one disk now.
+- **Read every card as an expert who wants to catch it out.** An expert reader called the deck "riddled with mistakes", and one card in 40 was wrong or left out something that matters. Ask of each card:
+  - *Is one kind sold as the whole?* Serverless is more than functions, and a service mesh can do without sidecars.
+  - *Does it promise too much?* "Never" and "every time" are true of an invariant, not of a cache (`write-through-cache`) or an election (`leader-election`).
+  - *Does the advice do what the catch warns about?* (`health-check`)
+  - *Is the picture right, and not only neat?* In `consensus` the majority won, and that is not how it works.
+  - *Is the example about this word, and not about its neighbor?* (`closure`)
 - **Try every direction in a text**: up or down, over or under, more or less. Turning lightness down does not make a blue paler (`hue-saturation-lightness`), and in “AV” the V moves over the foot of the A, not under it (`kerning`).
 - `details` never repeats what the `prompt` sentence already says.
 - A `catch` may be opinionated. On a word about people, write it as advice on when the idea works ("It works best when ..."), not as criticism, and let the owner approve each one before it goes live.

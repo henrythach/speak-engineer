@@ -883,3 +883,42 @@ words:
       - {p: text, x: 268, y: 114, label: "total: 12", tone: accent, size: 11.5, weight: 700}
       - {p: text, x: 268, y: 134, label: "total: 25", tone: accent, size: 11.5, weight: 700}
       - {p: text, x: 170, y: 184, label: "only the fields you name, in the same shape", tone: ink, size: 11, anchor: middle}
+
+- id: http-3
+  term: HTTP/3
+  def: The newest version of HTTP. It runs over QUIC, a newer way to send data that connects faster than the older TCP (Transmission Control Protocol), and where one lost packet only holds up the file it belongs to.
+  scenario: On a train, one lost packet makes every image on the page stop. After the server switches to the new version, only the image that lost a piece has to wait. The others keep loading.
+  long: Use the version of HTTP that doesn't send everything through one strict line, so a lost piece of one file doesn't hold up all the others.
+  prompt: '"Turn on HTTP/3 at the content delivery network, keep HTTP/2 as the fallback, and compare page loads for phones on slow networks."'
+  details: ["<b>What happens when it's blocked.</b> It uses UDP, a simple way of sending packets, and some company networks don't let that through."]
+  catch: "The gain is largest on phones and bad networks. On a good cable you may notice nothing."
+  source: "RFC 9114, HTTP/3, 2022"
+  related: [head-of-line-blocking, tcp-handshake, round-trip-time, cdn]
+  alt: Two sets of three files, A, B, and C. With HTTP/2, a packet of B is lost and all three wait behind it. With HTTP/3, a packet of B is lost and only B waits.
+  art:
+    kind: scene
+    h: 180
+    els:
+      - {p: text, x: 82, y: 20, label: HTTP/2, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 20, label: HTTP/3, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 170, tone: line}
+      - {p: text, x: 10, y: 54, label: A, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 10, y: 92, label: B, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 10, y: 130, label: C, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 28, y: 36, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 88, y: 36, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 28, y: 74, w: 54, h: 28, label: lost, fill: red, stroke: red}
+      - {p: box, x: 88, y: 74, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 28, y: 112, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 88, y: 112, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: text, x: 186, y: 54, label: A, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 186, y: 92, label: B, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 186, y: 130, label: C, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 204, y: 36, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 264, y: 36, w: 64, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 204, y: 74, w: 54, h: 28, label: lost, fill: red, stroke: red}
+      - {p: box, x: 264, y: 74, w: 64, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 204, y: 112, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 264, y: 112, w: 64, h: 28, label: here, fill: green, stroke: green}
+      - {p: text, x: 82, y: 164, label: everything waits, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 164, label: only B waits, tone: green, size: 11, weight: 700, anchor: middle}

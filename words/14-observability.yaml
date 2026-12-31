@@ -687,3 +687,62 @@ words:
       - {p: box, x: 20, y: 78, w: 60, h: 22, fill: muted, stroke: line, label: auth, size: 10}
       - {p: box, x: 84, y: 78, w: 116, h: 22, fill: red, stroke: red, label: "parse_json 38%", size: 10, anim: {preset: pulse}}
       - {p: box, x: 84, y: 52, w: 70, h: 22, fill: muted, stroke: line, label: decode, size: 10}
+
+- id: opentelemetry
+  term: OpenTelemetry (OTel)
+  def: A shared, open way for programs to produce logs, metrics, and traces, so you can send them to any tool and switch later.
+  scenario: Your monitoring tool doubles its price. Because the services send their data in the shared format, you point them at another tool, and don't touch the code of 40 services.
+  long: Build the measuring into our code once, in a format that all the tools understand, instead of using the library of one supplier.
+  prompt: '"Instrument the services with OpenTelemetry, and send everything through the collector, so we can change the monitoring tool in one place."'
+  details: ["<b>What to leave out.</b> By default it can record more than you want to pay for."]
+  catch: "It only makes and sends the data. You still need a tool to store it and to look at it."
+  aka: [OTel]
+  source: 'OpenTelemetry documentation, "What is OpenTelemetry?"'
+  related: [instrumentation, three-pillars-of-observability, distributed-tracing, trace-sampling, vendor-lock-in]
+  alt: Three services send their data in one shared format to a collector. From there it goes to tool A, and tool B could take its place.
+  art:
+    kind: flow
+    h: 172
+    nodes:
+      - {id: a, label: service, x: 8, y: 8, w: 68, h: 32}
+      - {id: b, label: service, x: 8, y: 66, w: 68, h: 32}
+      - {id: c, label: service, x: 8, y: 124, w: 68, h: 32}
+      - {id: o, label: "one shared\nformat", x: 124, y: 56, w: 90, h: 52, tone: accent}
+      - {id: t1, label: tool A, x: 262, y: 26, w: 68, h: 40}
+      - {id: t2, label: tool B, x: 262, y: 98, w: 68, h: 40, dashed: true}
+    edges:
+      - {from: a, to: o}
+      - {from: b, to: o}
+      - {from: c, to: o}
+      - {from: o, to: t1, tone: accent}
+      - {from: o, to: t2, dashed: true, dots: 0, tone: muted}
+    notes:
+      - {x: 296, y: 158, text: easy to switch, anchor: middle, weight: 600}
+
+- id: ebpf
+  term: eBPF
+  def: A way to run small, checked programs inside the core of the operating system, to watch or change what it does without changing its code. The name comes from Berkeley Packet Filter, but it no longer stands for anything.
+  scenario: A service is slow and nobody can say why. Without restarting it or adding a line of code, you load a small program that records how long each disk read takes, and see it within a minute.
+  long: Put a tiny, safety-checked program right at the place in the operating system where the thing happens, and let it count or block there.
+  prompt: '"Can we use eBPF to see which process opens these connections, without changing or restarting the services?"'
+  details: ["<b>Which version of the operating system</b> your servers have, because older ones allow less."]
+  catch: "It takes powerful rights to load one, so who may do that is a security question."
+  source: 'ebpf.io, "What is eBPF?"'
+  related: [system-call, continuous-profiling, instrumentation, observability, service-mesh]
+  alt: Below a line is the core of the operating system, where network packets pass. A small program goes through a safety check and is placed next to the packets, where it counts them.
+  art:
+    kind: scene
+    h: 192
+    els:
+      - {p: box, x: 16, y: 12, w: 104, h: 38, label: small program, fill: accent, stroke: accent}
+      - {p: arrow, x: 126, y: 31, x2: 160, y2: 31, tone: accent, step: 1}
+      - {p: box, x: 168, y: 12, w: 110, h: 38}
+      - {p: check, x: 186, y: 31, r: 8, tone: green}
+      - {p: text, x: 200, y: 35, label: safety check, tone: ink, size: 11}
+      - {p: line, x: 12, y: 76, x2: 328, y2: 76, tone: muted, dashed: true}
+      - {p: arrow, x: 222, y: 56, x2: 222, y2: 102, tone: accent, step: 2}
+      - {p: text, x: 16, y: 98, label: core of the operating system, tone: ink, size: 11, weight: 700}
+      - {p: arrow, x: 14, y: 148, x2: 326, y2: 148, dot: true}
+      - {p: text, x: 16, y: 170, label: network packets, tone: muted, size: 10.5}
+      - {p: box, x: 176, y: 106, w: 92, h: 30, label: "counts: 1,204", size: 11, fill: accent, stroke: accent}
+      - {p: line, x: 222, y: 136, x2: 222, y2: 148, tone: accent}

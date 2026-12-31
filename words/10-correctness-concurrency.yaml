@@ -779,3 +779,101 @@ words:
       - {label: editor A, tone: accent, dots: [0.6], windows: [{from: 0.6, to: 3.2, label: holds lock}]}
       - {label: editor B, windows: [{from: 1.2, to: 3.2, tone: muted, label: waits}]}
       - {label: B edits, kind: check, tone: accent, dots: [3.4], labels: [{t: 3.4, text: gets lock}]}
+
+- id: concurrency-vs-parallelism
+  term: concurrency vs parallelism
+  def: Concurrency is having several tasks in progress, and switching between them. Parallelism is doing several at the very same moment, which takes more than one worker.
+  scenario: One cook stirs the soup, chops an onion while it simmers, and goes back to the soup. That is the first. Two cooks who each make a dish at the same time is the second.
+  long: Is one worker juggling several jobs that are mostly waiting, or are several workers really busy at the same time?
+  prompt: '"These jobs mostly wait for the network, so make them concurrent on one thread. Don''t add processes for parallelism."'
+  details: ["<b>What the tasks are busy with:</b> waiting (network, disk) or calculating."]
+  choose: "<b>Concurrency</b> when tasks mostly wait for something. <b>Parallelism</b> when they keep a processor busy."
+  source: 'Rob Pike, "Concurrency is not parallelism", 2012'
+  related: [parallelism, async-await, event-loop, thread-pool, amdahls-law]
+  alt: Above, one worker goes back and forth between task A and task B. Below, two workers each do one task at the same time and are done sooner.
+  art:
+    kind: scene
+    h: 190
+    els:
+      - {p: text, x: 12, y: 18, label: Concurrency, tone: ink, size: 12, weight: 700}
+      - {p: person, x: 30, y: 38, s: 0.8}
+      - {p: box, x: 62, y: 34, w: 62, h: 26, label: A, fill: accent, stroke: accent}
+      - {p: box, x: 128, y: 34, w: 62, h: 26, label: B, fill: amber, stroke: amber}
+      - {p: box, x: 194, y: 34, w: 62, h: 26, label: A, fill: accent, stroke: accent}
+      - {p: box, x: 260, y: 34, w: 62, h: 26, label: B, fill: amber, stroke: amber}
+      - {p: line, x: 12, y: 82, x2: 328, y2: 82, tone: line}
+      - {p: text, x: 12, y: 104, label: Parallelism, tone: ink, size: 12, weight: 700}
+      - {p: person, x: 30, y: 120, s: 0.6}
+      - {p: box, x: 62, y: 116, w: 128, h: 26, label: A, fill: accent, stroke: accent}
+      - {p: person, x: 30, y: 154, s: 0.6}
+      - {p: box, x: 62, y: 150, w: 128, h: 26, label: B, fill: amber, stroke: amber}
+      - {p: text, x: 202, y: 150, label: done in half the time, tone: green, size: 10.5, weight: 700}
+
+- id: thread-pool
+  term: thread pool
+  def: A fixed group of threads that stay alive and take jobs from a queue, so the program doesn't start a new thread for every job.
+  scenario: Every upload started its own thread. On a busy day that made 5,000 threads, and the server spent its time switching between them. Now 16 threads take the uploads one after another, and the rest wait in line.
+  long: Keep a small number of workers ready, give each the next job when it's free, and let the other jobs wait.
+  prompt: '"Run the image jobs on a thread pool of 8 with a queue of at most 100, and reject new jobs when the queue is full."'
+  details: ["<b>How many threads.</b> For calculating, about one per processor core. For waiting on a network, more.", "<b>How long the queue may get,</b> and what happens when it is full."]
+  catch: "If jobs in the pool wait for other jobs in the same pool, they can all get stuck."
+  aka: [worker pool]
+  related: [connection-pool, backpressure, object-pooling, deadlock, concurrency-vs-parallelism]
+  alt: Four jobs wait in a line. Three workers each take the next job when they are free.
+  art:
+    kind: scene
+    hide: ["thread"]
+    h: 176
+    els:
+      - {p: text, x: 74, y: 40, label: jobs waiting, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 66, w: 28, h: 36, label: "7", fill: accent, stroke: accent}
+      - {p: box, x: 44, y: 66, w: 28, h: 36, label: "6", fill: accent, stroke: accent}
+      - {p: box, x: 78, y: 66, w: 28, h: 36, label: "5", fill: accent, stroke: accent}
+      - {p: box, x: 112, y: 66, w: 28, h: 36, label: "4", fill: accent, stroke: accent}
+      - {p: box, x: 206, y: 8, w: 124, h: 158, dashed: true}
+      - {p: arrow, x: 148, y: 84, x2: 198, y2: 84, tone: accent, dot: true}
+      - {p: box, x: 218, y: 20, w: 100, h: 36, label: "thread: job 1"}
+      - {p: box, x: 218, y: 68, w: 100, h: 36, label: "thread: job 2"}
+      - {p: box, x: 218, y: 116, w: 100, h: 36, label: "thread: job 3"}
+      - {p: text, x: 74, y: 128, label: always three threads, tone: muted, size: 10.5, anchor: middle}
+
+- id: copy-on-write
+  term: copy-on-write
+  def: Let everyone share one copy, and make a separate copy only at the moment that somebody changes it.
+  scenario: You duplicate a 10 GB disk image, and it's done at once. Nothing was copied yet. Only the blocks that you change later get a copy of their own.
+  long: Don't copy it now, just point both at the same thing. As soon as one of them wants to change a part, copy that part first and change the copy.
+  prompt: '"Make the snapshots copy-on-write, so that taking one is instant and uses no extra space until something changes."'
+  catch: "The cost doesn't go away, it moves to the first write. And two things that look separate can still share a disk that fails."
+  aka: [COW]
+  related: [snapshot, immutability, mvcc, lazy-evaluation, container-image]
+  alt: Before a change, A and B point to the same three blocks. After B changes the middle one, B points to its own copy of that block, and both still share the other two.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: text, x: 80, y: 18, label: before, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 256, y: 18, label: B changes block 2, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 164, y: 10, x2: 164, y2: 186, tone: line}
+      - {p: box, x: 14, y: 90, w: 28, h: 30, label: A}
+      - {p: box, x: 118, y: 90, w: 28, h: 30, label: B, fill: accent, stroke: accent}
+      - {p: box, x: 64, y: 34, w: 32, h: 34, label: "1"}
+      - {p: box, x: 64, y: 88, w: 32, h: 34, label: "2"}
+      - {p: box, x: 64, y: 142, w: 32, h: 34, label: "3"}
+      - {p: line, x: 42, y: 100, x2: 64, y2: 56}
+      - {p: line, x: 42, y: 105, x2: 64, y2: 105}
+      - {p: line, x: 42, y: 110, x2: 64, y2: 154}
+      - {p: line, x: 118, y: 100, x2: 96, y2: 56, tone: accent}
+      - {p: line, x: 118, y: 105, x2: 96, y2: 105, tone: accent}
+      - {p: line, x: 118, y: 110, x2: 96, y2: 154, tone: accent}
+      - {p: box, x: 180, y: 90, w: 28, h: 30, label: A}
+      - {p: box, x: 304, y: 90, w: 28, h: 30, label: B, fill: accent, stroke: accent}
+      - {p: box, x: 226, y: 34, w: 32, h: 34, label: "1"}
+      - {p: box, x: 226, y: 88, w: 32, h: 34, label: "2"}
+      - {p: box, x: 226, y: 142, w: 32, h: 34, label: "3"}
+      - {p: box, x: 264, y: 88, w: 32, h: 34, label: "2", fill: accent, stroke: accent}
+      - {p: line, x: 208, y: 100, x2: 226, y2: 56}
+      - {p: line, x: 208, y: 105, x2: 226, y2: 105}
+      - {p: line, x: 208, y: 110, x2: 226, y2: 154}
+      - {p: line, x: 308, y: 90, x2: 258, y2: 54, tone: accent}
+      - {p: line, x: 304, y: 105, x2: 296, y2: 105, tone: accent}
+      - {p: line, x: 308, y: 120, x2: 258, y2: 156, tone: accent}

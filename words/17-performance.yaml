@@ -733,3 +733,51 @@ words:
           - {id: n, label: network, x: 210, y: 20, w: 120, h: 56, size: 22}
         edges:
           - {from: d, to: n, dots: 2}
+
+- id: system-call
+  term: system call
+  def: A request from a program to the operating system, to do something that the program may not do itself, such as reading a file or sending data over the network.
+  scenario: A tool reads a big file one byte at a time and takes minutes. Each of those reads has to ask the operating system. Reading 64 KB at a time asks 65,536 times less often.
+  long: The program can't touch the disk itself, so it stops, asks the operating system to do it, and goes on when it gets the answer.
+  prompt: '"Count the system calls with strace. I think that we write each log line separately and should buffer them."'
+  details: ["<b>How often it happens,</b> not only how long one takes. A small cost a million times is a big one."]
+  catch: "Fewer calls means more waiting in memory, and what was still waiting is lost in a crash."
+  aka: [syscall]
+  related: [batching, zero-copy, ebpf, sandboxing, containers-vs-virtual-machines]
+  alt: A program above a line asks the operating system below the line to read a file. The operating system gets it from the disk and hands it back up.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 20, y: 14, w: 130, h: 42, label: your program}
+      - {p: line, x: 12, y: 88, x2: 328, y2: 88, tone: muted, dashed: true}
+      - {p: box, x: 20, y: 122, w: 130, h: 46, label: operating system, fill: accent, stroke: accent}
+      - {p: db, x: 248, y: 118, w: 70, h: 54, label: disk}
+      - {p: arrow, x: 62, y: 62, x2: 62, y2: 114, tone: accent, dot: true}
+      - {p: arrow, x: 112, y: 114, x2: 112, y2: 62, tone: accent, dot: true}
+      - {p: text, x: 126, y: 106, label: the data, tone: ink, size: 10.5}
+      - {p: text, x: 54, y: 106, label: read, tone: ink, size: 10.5, anchor: end}
+      - {p: arrow, x: 158, y: 145, x2: 240, y2: 145}
+      - {p: text, x: 328, y: 80, label: "a program can't cross this line itself", tone: muted, size: 10, anchor: end}
+
+- id: coordinated-omission
+  term: coordinated omission
+  def: A measuring mistake where the load test waits for each slow answer before it sends the next request, so the requests that would have been slow are never sent and never counted.
+  scenario: The server froze for ten seconds, but the test report says that 99% of requests took under 5 ms. The tester was waiting too, so it counted one slow request, where real users would have made thousands.
+  long: The test stopped sending while the server was stuck. Real users don't stop, so the report leaves out exactly the bad moments.
+  prompt: '"Check our load test for coordinated omission: send at a fixed rate, and measure from when each request should have started."'
+  details: ["<b>Whether the tool sends at a fixed rate,</b> or waits for an answer first."]
+  story:
+    kind: origin
+    text: "Gil Tene, who worked on Java programs that must not pause, gave the mistake this name. In 2013 he described it on a mailing list about fast software: the tester and the system unintentionally coordinate, and leave out the bad results."
+    source: "Gil Tene, Mechanical Sympathy mailing list, 2013"
+    url: https://groups.google.com/g/mechanical-sympathy/c/icNZJejUHfE/m/BfDekfBEs_sJ
+  related: [load-test, tail-latency, percentile, benchmark, survivorship-bias]
+  alt: A timeline. The server is frozen for a while. Users would have sent four requests in that time. The load test sent none of them, so they are missing from the report.
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: server, windows: [{from: 1.3, to: 4.0, label: frozen, tone: red}]}
+      - {label: real users, tone: accent, dots: [0.4, 0.9, 1.4, 1.9, 2.4, 2.9, 3.4, 4.2, 4.7, 5.2, 5.7]}
+      - {label: load test, dots: [0.4, 0.9, 1.4, 4.2, 4.7, 5.2, 5.7], labels: [{t: 2.7, text: nothing sent}]}

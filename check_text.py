@@ -12,6 +12,7 @@
   dash      an em dash
   mixup     two ideas that people mix up, one said where the other is meant: a stacking context (what is on top) that cuts something off (clipping)
   direction something that goes the wrong way: less of a color dial gives a paler color, a letter moves under its neighbor, or a color is made lighter on a dark background to look the same (it already looks lighter there)
+  promise   a definition or its long way that says that something can never go wrong. That is true of a guarantee, and not of most tools
   belittles an example with commits called wip or oops, which makes a neutral word look like a way to hide mistakes
   missing   a card without a part that every card has, or a misspelled key that would silently be ignored
   pitch     a page that sells fewer words instead of the exact word, or promises that Anki keeps MyNotes
@@ -139,6 +140,9 @@ def words_of(text):
     yield from (("dash", m[0].strip()) for m in re.finditer(r".{0,25}—.{0,25}", text))
 
 
+PROMISE = re.compile(r"\bso (?:[\w'’]+ ){0,5}?(?:there's )?(?:never|always)\b[^.;,]*|\bcan't (?:happen again|spread|go wrong|fail)\b[^.;,]*")
+
+
 def faults(w):
     """(rule, what) of every slip on one card."""
     if set(w) - KEYS:
@@ -149,6 +153,8 @@ def faults(w):
         if "alt" not in k and not re.search(r"[.!?…][\"'”’)]*$", plain(t).strip()):
             yield "ending", f"{k} ends with “{plain(t)[-40:]}”"
         yield from words_of(t)
+    for k in ("def", "long"):
+        yield from (("promise", m[0]) for m in PROMISE.finditer(plain(w.get(k, ""))))
     for t in labels(w["art"]):
         yield from words_of(t)
     for t in [*(t for _, t in prose(w)), *labels(w["art"])]:

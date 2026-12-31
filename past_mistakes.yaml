@@ -91,8 +91,8 @@
   judgment: Tone is a matter of reading. The owner approves each of these lines
   review: text
 - id: wrong-facts
-  what: 19 of the first words from other fields had a wrong or shaky fact
-  judgment: Only someone who checks the sources can tell. An independent reviewer does that for every new card
+  what: 19 of the first words from other fields had a wrong or shaky fact. Later an expert found more: consensus let the majority win, and serverless, INP, and factory method showed one kind or one case as the whole
+  judgment: Only someone who checks the sources can tell. An independent reviewer does that for every new card, and the questions name these faults
   review: text
 - id: two-words-on-one-card
   what: Two words that people use apart shared one card
@@ -652,7 +652,7 @@
   check: check_recipe.py
   says: ["^k-anonymity, agree: the picture says k = 3"]
 - id: example-breaks-its-own-rule
-  what: The example for active voice ended with a passive sentence, as the better one
+  what: The example for active voice ended with a passive sentence, as the better one. The example for closure showed another principle, proximity
   judgment: Whether an example does what its word says depends on the meaning of the word
   review: text
 - id: half-of-the-answer
@@ -660,3 +660,17 @@
   put_back: {file: lib/art.py, find: "*sides(term)]", replace: "]"}
   check: check_recipe.py
   says: ["^fail-open-vs-fail-closed, answer: .*part of the answer", "^encryption-at-rest-vs-in-transit, answer: .*at rest"]
+- id: british-spelling-in-a-source
+  what: The source lines of five cards said “popularised” and “metre”, because the spelling check left out sources
+  before: v1.13.1
+  check: build.py 0
+  says: ["[Pp]opularised|metre"]
+- id: promise-too-much
+  what: “So they never disagree” (write-through cache) and “so there's never zero or two in charge” (leader election). No cache and no election can promise that
+  before: v1.13.1
+  check: check_text.py
+  says: ["^write-through-cache, promise", "^leader-election, promise"]
+- id: advice-against-its-own-catch
+  what: The prompt of health check asked for the database check that its own catch warns about, and split-brain asked for a quorum of two servers
+  judgment: It takes understanding of both sentences to see that one breaks the other
+  review: text
