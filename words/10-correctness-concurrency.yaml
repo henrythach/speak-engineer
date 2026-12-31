@@ -251,7 +251,7 @@ words:
   scenario: Three threads push onto the same queue using compare-and-swap loops. If one is paused mid-push, the other two keep going.
   long: Make this shared queue work without any locks, so one slow or paused thread can't hold everyone else up.
   prompt: '"Is there a lock-free queue we can use here instead of wrapping a list in a mutex?"'
-  catch: "It is very hard to get right, and with little traffic a plain lock is often just as fast."
+  catch: "It is very hard to get right. And it only promises that some thread gets through. When every thread must, ask for wait-free."
   related: [compare-and-swap, atomic-operation, mutex]
   art:
     kind: flow
@@ -274,14 +274,14 @@ words:
   def: An instruction that stops the CPU or compiler from reordering memory reads and writes across it, so other threads see them in order.
   scenario: Core A writes the data, then sets "ready". Without a barrier, core B can see "ready" first and read stale data.
   long: Make sure the write to the data is visible to the other thread before it can see the flag that says the data is ready.
-  prompt: '"Publish the flag with release semantics so the reader can''t see it before the data."'
+  prompt: '"Set the flag with release semantics and read it with acquire, so the reader can''t see it before the data."'
   catch: "It may seem to work without one on your computer and fail on another kind of processor."
   aka: ["memory fence"]
   source: Also called a memory fence. Atomics with acquire/release ordering insert them for you.
   related: [happens-before, data-race]
   art:
     kind: scene
-    h: 175
+    h: 192
     L: 3
     els:
       - {p: text, x: 70, y: 22, label: core A, tone: ink, anchor: middle, weight: 700}
@@ -292,7 +292,8 @@ words:
       - {p: box, x: 20, y: 94, w: 100, h: 30, label: ready = true, size: 11}
       - {p: arrow, x: 126, y: 109, x2: 202, y2: 109, tone: muted, dashed: true, step: 1}
       - {p: box, x: 208, y: 94, w: 114, h: 30, label: sees ready, size: 11, step: 1}
-      - {p: box, x: 208, y: 134, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, step: 2}
+      - {p: line, x: 200, y: 137, x2: 330, y2: 137, tone: accent, sw: 3}
+      - {p: box, x: 208, y: 150, w: 114, h: 30, fill: accent, stroke: accent, label: reads 42, size: 11, step: 2}
 
 - id: happens-before
   term: happens-before
@@ -329,6 +330,7 @@ words:
   source: Herlihy and Wing, "Linearizability" (1990).
   contrast: "<b>vs serializability:</b> linearizability is about single operations on one object and respects real time. Serializability is about whole transactions over many objects and only promises some serial order."
   catch: "Every answer has to be checked with others, so it is slower, and it can stop when the network breaks."
+  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. A database that promises both is called strictly serializable.'
   aka: ["atomic consistency"]
   related: [serializability, happens-before, atomic-operation]
   art:
@@ -348,6 +350,7 @@ words:
   source: Eswaran, Gray, Lorie, and Traiger (1976); Papadimitriou (1979).
   contrast: "<b>vs linearizability:</b> serializability is about multi-step transactions and any serial order. Linearizability is about single operations and real-time order."
   catch: "The database can refuse one of the two at the end, so your code has to be ready to try again."
+  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. A database that promises both is called strictly serializable.'
   related: [linearizability, optimistic-locking, pessimistic-locking]
   art:
     kind: flow

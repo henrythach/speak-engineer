@@ -27,29 +27,33 @@ words:
 
 - id: factory-method
   term: factory method
-  def: A method whose job is to create an object, so callers ask for "one of these" without naming the exact class.
-  scenario: Code all over the app writes new PdfExport() or new CsvExport() depending on a setting. You want one place that picks the right class from the setting.
-  long: Don't call the constructors directly everywhere; put the "which class do I create" decision in one function that hands back the right object.
-  prompt: '"Replace the scattered constructors with a factory method that returns the right exporter for the format."'
+  def: A method that creates an object for the code around it, where each subclass can decide which class to create.
+  scenario: Every report screen makes an exporter, writes the file, and shows a link. Only the exporter differs, so the sales screen and the tax screen each override that one step.
+  long: Keep the shared steps in the parent class, call one method there to get the object, and let each subclass choose what that method makes.
+  prompt: '"Use a factory method here: ReportScreen calls createExporter(), and each subclass returns its own exporter."'
   contrast: "<b>vs abstract factory:</b> a factory method makes one kind of thing. An abstract factory makes a whole matching family (button + menu + dialog) and you swap the entire family at once."
-  catch: "One more place to look before you know what you really get."
+  catch: "Many people call any function that creates objects a factory, so say whether you mean one with subclasses."
   related: [abstract-factory, builder-pattern, registry-pattern]
   source: Gang of Four, <i>Design Patterns</i>, 1994.
+  alt: "ReportScreen calls createExporter() and leaves it open. SalesScreen makes a PdfExporter in it, and TaxScreen makes a CsvExporter."
   art:
-    kind: flow
-    h: 176
-    L: 2.4
-    nodes:
-      - {id: c, label: caller, x: 6, y: 58, w: 70}
-      - {id: f, label: "create(format)", x: 108, y: 58, w: 104, tone: accent}
-      - {id: a, label: PdfExport, x: 246, y: 14, w: 88}
-      - {id: b, label: CsvExport, x: 246, y: 102, w: 88}
-    edges:
-      - {from: c, to: f, dots: 1, step: 1}
-      - {from: f, to: a, dots: 1, step: 2}
-      - {from: f, to: b, dashed: true, tone: muted}
-    notes:
-      - {x: 170, y: 166, anchor: middle, text: "caller asks for \"pdf\", never writes new PdfExport()", tone: muted}
+    kind: scene
+    h: 206
+    els:
+      - {p: box, x: 85, y: 8, w: 170, h: 52, stroke: ink, label: ""}
+      - {p: text, x: 170, y: 28, label: ReportScreen, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 48, label: "calls createExporter()", tone: accent, size: 11, anchor: middle, weight: 600}
+      - {p: line, x: 130, y: 60, x2: 90, y2: 92, tone: ink}
+      - {p: line, x: 210, y: 60, x2: 250, y2: 92, tone: ink}
+      - {p: text, x: 170, y: 88, label: two subclasses, tone: muted, size: 10, anchor: middle}
+      - {p: box, x: 20, y: 94, w: 130, h: 34, label: SalesScreen, size: 12}
+      - {p: box, x: 190, y: 94, w: 130, h: 34, label: TaxScreen, size: 12}
+      - {p: arrow, x: 85, y: 130, x2: 85, y2: 158, tone: accent}
+      - {p: arrow, x: 255, y: 130, x2: 255, y2: 158, tone: accent}
+      - {p: text, x: 93, y: 148, label: creates, tone: accent, size: 10}
+      - {p: text, x: 263, y: 148, label: creates, tone: accent, size: 10}
+      - {p: box, x: 20, y: 162, w: 130, h: 34, label: PdfExporter, size: 12, fill: accent, stroke: accent}
+      - {p: box, x: 190, y: 162, w: 130, h: 34, label: CsvExporter, size: 12, fill: accent, stroke: accent}
 
 - id: abstract-factory
   term: abstract factory
@@ -90,7 +94,7 @@ words:
   contrast: "<b>vs factory:</b> a factory picks <i>which</i> object to create in one call. A builder controls <i>how</i> one object is put together across many steps."
   catch: "You only find out at the end that you forgot something required."
   related: [factory-method, prototype-pattern]
-  source: Gang of Four, <i>Design Patterns</i>, 1994; the fluent style popularised by Joshua Bloch, <i>Effective Java</i>.
+  source: Gang of Four, <i>Design Patterns</i>, 1994; the fluent style popularized by Joshua Bloch, <i>Effective Java</i>.
   art:
     kind: scene
     h: 170

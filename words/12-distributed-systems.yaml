@@ -207,42 +207,42 @@ words:
 
 - id: consensus
   term: consensus
-  def: Getting a group of machines to agree on one value, even if some of them crash or messages are delayed.
-  scenario: Five servers must decide which one holds the lock. Two of them proposed A, three proposed B, one is slow, and they still must all end up agreeing.
+  def: Getting a group of machines to agree on one value that one of them proposed, even if some of them crash or messages are delayed.
+  scenario: Five servers must decide which one holds the lock. Two propose A, three propose B, and one is slow. Either answer is fine, as long as all five end up with the same one.
   long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
   prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
   catch: "Every decision takes a few messages back and forth, and more than half have to be up."
   related: [leader-election, quorum, byzantine-fault]
   source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
-  alt: "Five servers send their proposal to the center at the same moment: two send A, and three send B. All five agree on B."
+  alt: "Five servers send their proposal to the center at the same moment: two send A, and three send B. All five settle on A."
   art:
     kind: scene
     h: 222
     els:
-      - {p: arrow, x: 78.0, y: 150.0, x2: 132.0, y2: 150.0, tone: ink, dot: true, carry: "A"}
-      - {p: arrow, x: 100.6, y: 89.6, x2: 141.3, y2: 125.1, tone: accent, dot: true, carry: "B"}
-      - {p: arrow, x: 170.0, y: 58.0, x2: 170.0, y2: 112.0, tone: accent, dot: true, carry: "B"}
-      - {p: arrow, x: 239.4, y: 89.6, x2: 198.7, y2: 125.1, tone: ink, dot: true, carry: "A"}
-      - {p: arrow, x: 262.0, y: 150.0, x2: 208.0, y2: 150.0, tone: accent, dot: true, carry: "B"}
-      - {p: server, x: 23, y: 127, w: 30, h: 46, tone: ink}
-      - {p: text, x: 38, y: 188, label: "A", tone: ink, size: 14, weight: 700, anchor: middle}
-      - {p: server, x: 65, y: 39, w: 30, h: 46, tone: accent}
-      - {p: text, x: 58, y: 67, label: "B", tone: accent, size: 14, weight: 700, anchor: end}
-      - {p: server, x: 155, y: 8, w: 30, h: 46, tone: accent}
-      - {p: text, x: 192, y: 36, label: "B", tone: accent, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 245, y: 39, w: 30, h: 46, tone: ink}
-      - {p: text, x: 282, y: 67, label: "A", tone: ink, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 287, y: 127, w: 30, h: 46, tone: accent}
-      - {p: text, x: 302, y: 188, label: "B", tone: accent, size: 14, weight: 700, anchor: middle}
-      - {p: chip, x: 138, y: 118, w: 64, h: 64, fill: accent, stroke: accent, label: "B", size: 26}
-      - {p: text, x: 170, y: 210, label: "3 of 5 propose B, so all five agree on B", tone: ink, size: 11, anchor: middle}
+      - {p: arrow, x: 78.0, y: 150.0, x2: 132.0, y2: 150.0, tone: accent, dot: true, carry: "A"}
+      - {p: arrow, x: 100.6, y: 89.6, x2: 141.3, y2: 125.1, tone: ink, dot: true, carry: "B"}
+      - {p: arrow, x: 170.0, y: 58.0, x2: 170.0, y2: 112.0, tone: ink, dot: true, carry: "B"}
+      - {p: arrow, x: 239.4, y: 89.6, x2: 198.7, y2: 125.1, tone: accent, dot: true, carry: "A"}
+      - {p: arrow, x: 262.0, y: 150.0, x2: 208.0, y2: 150.0, tone: ink, dot: true, carry: "B"}
+      - {p: server, x: 23, y: 127, w: 30, h: 46, tone: accent}
+      - {p: text, x: 38, y: 188, label: "A", tone: accent, size: 14, weight: 700, anchor: middle}
+      - {p: server, x: 65, y: 39, w: 30, h: 46, tone: ink}
+      - {p: text, x: 58, y: 67, label: "B", tone: ink, size: 14, weight: 700, anchor: end}
+      - {p: server, x: 155, y: 8, w: 30, h: 46, tone: ink}
+      - {p: text, x: 192, y: 36, label: "B", tone: ink, size: 14, weight: 700, anchor: start}
+      - {p: server, x: 245, y: 39, w: 30, h: 46, tone: accent}
+      - {p: text, x: 282, y: 67, label: "A", tone: accent, size: 14, weight: 700, anchor: start}
+      - {p: server, x: 287, y: 127, w: 30, h: 46, tone: ink}
+      - {p: text, x: 302, y: 188, label: "B", tone: ink, size: 14, weight: 700, anchor: middle}
+      - {p: chip, x: 138, y: 118, w: 64, h: 64, fill: accent, stroke: accent, label: "A", size: 26}
+      - {p: text, x: 170, y: 210, label: "two answers proposed, and all five settle on one", tone: ink, size: 11, anchor: middle}
 
 - id: leader-election
   term: leader election
   def: The process by which a group of nodes picks one of them to be in charge, and picks a new one when it fails.
   scenario: The node that coordinates writes stops responding. After a few seconds the remaining nodes vote, and one of them takes over.
-  long: Have the nodes automatically choose a single node to coordinate, and choose another when that one dies, so there's never zero or two in charge.
-  prompt: '"Use leader election so only one worker runs the nightly job."'
+  long: Have the nodes choose one of them to coordinate, and choose another when that one dies, so nobody has to step in by hand.
+  prompt: '"Use leader election so that one worker runs the nightly job, and make the job safe to run twice."'
   catch: "The old leader may not know it lost, and just goes on working for a while."
   related: [consensus, split-brain, heartbeat]
   art:
@@ -265,6 +265,7 @@ words:
   scenario: A write goes to 5 replicas. It's confirmed as soon as 3 say "stored", so two slow or dead replicas don't block it.
   long: Only treat a read or write as done once more than half the copies have acknowledged it, so any two majorities overlap.
   prompt: '"Require a write quorum of 2 out of 3 replicas before acknowledging."'
+  details: ["<b>How many copies a write needs, and how many a read.</b> Together they have to be more than all the copies, or a read can miss the newest write."]
   catch: "Four machines survive no more failures than three, so use an odd number."
   related: [consensus, split-brain, strong-consistency]
   art:
@@ -290,7 +291,7 @@ words:
   def: A failure where two parts of a cluster each believe they're in charge and accept conflicting writes.
   scenario: A partition cuts a database pair in two. Each side thinks the other died, promotes itself to primary, and they both take orders for the same last item.
   long: Both halves think they're the leader and keep working independently, so the data diverges and has to be reconciled by hand.
-  prompt: '"Add a quorum check so a partition can''t cause split brain between the two primaries."'
+  prompt: '"Add a third voter to this pair, and accept writes only on the side with two of the three votes, so a partition can''t cause split brain."'
   catch: "Putting the two histories back together afterward is often work for people."
   related: [network-partition, fencing-token, quorum]
   art:
@@ -432,7 +433,7 @@ words:
 - id: consistent-hashing
   term: consistent hashing
   def: A way to map keys to servers on a ring so that adding or removing a server moves only a small share of the keys.
-  scenario: With plain "hash mod 4", adding a fifth cache server reshuffles almost every key. You want adding one server to move only about a fifth of them.
+  scenario: With plain "hash mod 4", adding a fifth cache server moves about 80% of the keys. You want it to move only about 20%.
   long: Place servers and keys on a circle and give each key to the next server clockwise, so a new server only takes keys from its neighbor.
   prompt: '"Use consistent hashing for the cache cluster so scaling out doesn''t invalidate everything."'
   catch: "With few servers the load can be uneven, so each one usually gets many places on the ring."

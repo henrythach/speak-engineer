@@ -447,12 +447,11 @@ words:
 
 - id: serverless
   term: serverless
-  def: A way of running code where the platform starts instances per request or event, scales them automatically down to zero, and bills only for use.
+  def: A way of running code where the platform starts instances when there is work, scales them automatically, often down to zero, and bills only for use. Function as a service (FaaS) is the best-known kind.
   scenario: A thumbnail function runs only when someone uploads a photo. Overnight nothing runs and nothing is billed; on launch day hundreds of copies start by themselves.
-  long: Write just the function and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
+  long: Hand over just the code and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
   prompt: '"Make the PDF export a serverless function; it runs a few times a day, so an always-on server is wasteful. Watch the cold start."'
   catch: "Cheap when quiet, but with steady traffic it can cost more than a server."
-  aka: ["function as a service", "FaaS"]
   related: [cold-start, autoscaling, stateless-service]
   art:
     kind: scene
@@ -565,10 +564,11 @@ words:
 
 - id: service-mesh
   term: service mesh
-  def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security, and telemetry.
+  def: An infrastructure layer of proxies, managed from one place, that handles the traffic, security, and telemetry between services, so the services don't have to.
   scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries, and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
-  long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries, and metrics come for free.
+  long: Route all calls between services through proxies that we manage from one place, so every service gets encryption, retries, and metrics without changing its code.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
+  details: ["<b>Where the proxies run:</b> a sidecar beside each service, or shared ones on each machine (sidecarless)."]
   catch: "With only a handful of services, running it is more work than what it saves."
   related: [sidecar, distributed-tracing, retry]
   art:
@@ -765,6 +765,7 @@ words:
   scenario: Checkout calls the loyalty service synchronously to add points. Whenever loyalty is down for a minute, customers can't pay, though points could have been added later.
   long: This part only works when that other part is running right now too, because it waits on it directly instead of leaving it a message.
   prompt: '"Remove the temporal coupling: publish a PointsEarned event and let loyalty catch up, so checkout no longer fails when loyalty is down."'
+  details: ["<b>Which kind you mean.</b> People also say it about calls that must happen in a fixed order, such as open before read."]
   catch: "Loosening it means the other side is a bit behind for a while, so agree that this is fine."
   related: [message-broker, distributed-monolith, cascading-failure]
   art:

@@ -169,12 +169,12 @@ words:
 
 - id: write-through-cache
   term: write-through cache
-  def: Every write goes to the cache and the database at the same time, so they never disagree.
+  def: Every write goes to the cache and the database in the same step, before it counts as saved.
   scenario: When a user saves their profile, the app writes it to the database and updates the cached copy in the same step before saying "saved".
-  long: When we save something, write it to the database and to the cache together, right away, so the cache is never behind.
+  long: When we save something, write it to the database and to the cache together, right away, so the next read finds the new value in the cache.
   prompt: '"Make the session cache write-through: update the cache and the database in the same save."'
   contrast: "<b>vs write-back:</b> write-through writes to the database immediately (safe, slower writes). Write-back writes to the cache first and flushes to the database later (fast, but unsaved data can be lost)."
-  catch: "Every save waits for two places, and fills the cache with things nobody may read."
+  catch: "Every save waits for two places. And when one of the two writes fails, they disagree until you repair it."
   related: [write-back-cache, cache-invalidation]
   art:
     kind: timeline

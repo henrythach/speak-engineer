@@ -74,18 +74,19 @@ def hide_word(s, term):
 
 
 BRITISH = re.compile(r"\b(\w*(?:behaviour|colour|favour|flavour|honour|neighbour|rumour|armour|labour|catalogue|sceptic)\w*|(?:data-?)?centres?|greys?|greyed|cheques?|maths|"
-                     r"licences?|judgements?|acknowledgements?|kilomet\w+|litres?|whilst|amongst|learnt|spelt|programmes?|(?:cancel|label|model|travel|signal)l(?:ed|ing)|practis(?:e[sd]?|ing)|"
-                     r"(?:organ|recogn|optim|normal|summar|prior\w+|minim|maxim|real|custom|categor|general|serial|synchron|initial|emphas|critic|author|standard|visual|final|apolog)is(?:e[sdr]?|ing|ations?|able)|"
+                     r"licences?|judgements?|acknowledgements?|kilomet\w+|metres?|litres?|whilst|amongst|learnt|spelt|programmes?|(?:cancel|label|model|travel|signal)l(?:ed|ing)|practis(?:e[sd]?|ing)|"
+                     r"(?:popular|organ|recogn|optim|normal|summar|prior\w+|minim|maxim|real|custom|categor|general|serial|synchron|initial|emphas|critic|author|standard|visual|final|apolog)is(?:e[sdr]?|ing|ations?|able)|"
                      r"analys(?:e[sd]?|ing)|fortnights?|postcodes?|satnav|timetables?|(?:pre-|un)?ticked|parcels?)\b", re.I)
 
 
 def british(w):
-    """British spellings and words on a card. The deck is in American English; quotes and sources keep their own."""
+    """British spellings and words on a card. The deck is in American English; quotes and the titles in a source keep their own."""
     def texts(o):
         if isinstance(o, dict):
             return [x for k, v in o.items() if k not in ("id", "source", "url", "related", "story") for x in texts(v)]
         return [x for v in o for x in texts(v)] if isinstance(o, list) else [o] if isinstance(o, str) else []
-    return sorted({m[0] for t in texts(w) for m in BRITISH.finditer(t)})
+    prose = re.sub(r'"[^"]*"|<i>.*?</i>', "", w.get("source") or "")
+    return sorted({m[0] for t in [*texts(w), prose] for m in BRITISH.finditer(t)})
 
 
 def light_only(svg, css):

@@ -302,7 +302,7 @@ words:
   scenario: Every few minutes, requests stall for 300 ms at once, exactly when the runtime cleans up memory.
   long: The language runtime freezes the program for a moment to clean up memory, and nothing gets served during that time.
   prompt: '"Cut allocations in the request handler; the GC pauses are showing up in p99."'
-  catch: "More memory means fewer of them, but each can take longer."
+  catch: "More memory means fewer of them, but each can take longer. Newer collectors do most of the work while your code runs, so try one before you rewrite anything."
   aka: ["GC pause", "stop-the-world pause"]
   related: [object-pooling, memory-leak, tail-latency]
   art:
@@ -390,7 +390,7 @@ words:
   def: Two threads slowing each other down because their separate variables sit on the same CPU cache line.
   scenario: Two threads each update their own counter, yet adding the second thread makes it slower. The counters are 8 bytes apart in memory.
   long: These two variables are independent, but they're so close in memory that the cores keep fighting over the same cache block; pad them apart.
-  prompt: '"Pad the per-thread counters to 64 bytes to avoid false sharing."'
+  prompt: '"Give each per-thread counter its own cache line to avoid false sharing: 64 bytes on most chips, 128 on some."'
   catch: "You can't see it in the code. It only shows when you measure."
   related: [cache-locality, lock-contention]
   art:

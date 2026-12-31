@@ -374,6 +374,7 @@ words:
   scenario: The web app on app.example calls api.example. The browser blocks the reply until the API answers with a header allowing app.example.
   long: Have the API send headers saying which other websites' scripts are allowed to read its responses, so the browser lets those through.
   prompt: '"Configure CORS on the API to allow only our app origin, with credentials, no wildcard."'
+  details: ["<b>Which methods and headers to allow.</b> Before anything but a simple request, the browser asks the server first. That question is called a preflight."]
   catch: "It protects people in a browser. Anyone else can still call your server directly."
   related: [same-origin-policy, csrf]
   art:
@@ -549,7 +550,7 @@ words:
   def: A compact, signed token that carries claims like user id and expiry, which a server can verify without a database lookup.
   scenario: The login service hands back a token whose payload says user 42, role editor, expires in 15 minutes. Any service with the public key can check the signature and trust those claims.
   long: A self-contained, signed string that says who the user is and when it expires; anyone can read it, but only the issuer can create a valid one.
-  prompt: '"Verify the JWT signature and the exp, iss, and aud claims on every request; reject alg=none."'
+  prompt: '"Verify the signature and the exp, iss, and aud claims of the JWT on every request, and accept only our own algorithm, whatever the token says."'
   contrast: "<b>vs opaque session ID:</b> a session ID is a random lookup key the server checks in its store, easy to revoke. A JWT carries its own claims, so it's hard to revoke before it expires. Keep JWTs short-lived."
   catch: "You can't easily take one back before it expires. And anyone who has it can read what is inside."
   source: RFC 7519
@@ -672,6 +673,7 @@ words:
   prompt: '"Fix the IDOR on /invoices/:id: check that the invoice belongs to the current user and return 404 otherwise."'
   contrast: "<b>vs authentication bug:</b> the user is logged in correctly; the app just never checks that this object is theirs. Also called broken object level authorization (BOLA)."
   catch: "IDs that are hard to guess only hide the problem. The check is what fixes it."
+  aka: ["broken object level authorization", "BOLA"]
   related: [authentication-vs-authorization, privilege-escalation]
   art:
     kind: scene
@@ -911,6 +913,7 @@ words:
   scenario: You need to know if two 4 GB files are identical. Instead of comparing them byte by byte across the network, each server boils its copy down to 64 characters and you compare those.
   long: Run the data through a formula that always gives back the same short fingerprint for the same input and a completely different one if anything changes.
   prompt: '"Which hash function does this use? SHA-256 is fine for file fingerprints, but passwords need a slow one like argon2id."'
+  details: ["<b>Whether someone may try to cheat.</b> A fast one is fine for a hash map. Against an attacker you need a cryptographic one, where nobody can find two inputs with the same output."]
   contrast: Cryptographic ones also make it infeasible to go back to the input or to find two inputs with the same output.
   catch: "You can't turn it back, but you can guess. Short or common inputs are found quickly."
   related: [hash-map, hash-collision, password-hashing, checksum]

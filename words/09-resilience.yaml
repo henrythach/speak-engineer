@@ -111,7 +111,7 @@ words:
   details: ["<b>When to give up,</b> and what happens then."]
   catch: "If everyone started at the same moment, they still come back at the same moment. Add some randomness."
   related: [retry, jitter, retry-budget]
-  source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularised the idea.
+  source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularized the idea.
   art:
     kind: timeline
     L: 6
@@ -225,7 +225,7 @@ words:
   prompt: '"Wrap the shipping API in a circuit breaker: open after 5 failures in 10 s, half-open after 30 s."'
   details: ["<b>What people get while it is open:</b> a saved answer, a message, or nothing."]
   related: [fail-fast, fallback, retry-storm]
-  source: Popularised by Michael Nygard, Release It! (2007).
+  source: Popularized by Michael Nygard, Release It! (2007).
   art:
     kind: flow
     order: true
@@ -248,7 +248,7 @@ words:
   prompt: '"Bulkhead the report exports: give them their own worker pool of 4 so they can''t starve the API."'
   catch: "Space kept for one job stands idle when that job is quiet."
   related: [blast-radius, cascading-failure, load-shedding]
-  source: Named after the watertight walls in a ship's hull; popularised by Michael Nygard, Release It! (2007).
+  source: Named after the watertight walls in a ship's hull; popularized by Michael Nygard, Release It! (2007).
   alt: "A ship cut open from the side. One of its four compartments is flooded, and the walls keep the other three dry."
   art:
     kind: scene
@@ -531,7 +531,7 @@ words:
   def: A small, regular test (often an endpoint) that tells a load balancer or monitor whether a service is working.
   scenario: Every 10 seconds the load balancer calls /health on each server; one that fails three times stops getting traffic.
   long: Give the service a simple way to answer "are you OK?" and have something ask it regularly and act on the answer.
-  prompt: '"Add a /health endpoint that checks the DB connection and returns 503 if it''s down."'
+  prompt: '"Add a /health endpoint that says whether this server can do its own work, and alert on the database separately, so a database problem doesn''t take every server out."'
   catch: "When a shared dependency breaks, every copy reports that it is unhealthy, and the load balancer can take them all away at once."
   related: [liveness-probe, readiness-probe, failover]
   art:

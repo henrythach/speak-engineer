@@ -92,6 +92,7 @@ words:
   scenario: A report reads the same table twice within one transaction and gets different totals because other writes landed in between. You can ask the database for a stricter mode.
   long: How strictly should the database keep simultaneous transactions from seeing each other's changes, trading safety against speed.
   prompt: '"Run the transfer at the serializable isolation level and retry on serialization failures."'
+  details: ["<b>What the name means in your database.</b> In PostgreSQL, repeatable read is snapshot isolation. Elsewhere the same name can promise something else."]
   catch: "Stricter is safer, but more work is refused and has to be tried again."
   source: Defined in the ANSI SQL-92 standard; critiqued by Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
   related: [dirty-read, snapshot-isolation, serializability]
@@ -209,7 +210,7 @@ words:
   prompt: '"Run the export under snapshot isolation so it gets a consistent view without blocking writes."'
   source: Multi-version concurrency control (MVCC) is how most databases implement it; named in Berenson et al. (1995).
   contrast: "<b>vs serializable:</b> snapshot isolation stops dirty and non-repeatable reads but still allows write skew. Serializable also forbids that."
-  catch: "You may be deciding on a picture that is already out of date."
+  catch: "Two transactions can each decide on a picture that is already out of date, and break a rule together (write skew). Serializable prevents that."
   related: [isolation-level, write-skew, snapshot]
   art:
     kind: flow
@@ -1022,6 +1023,7 @@ words:
   scenario: Checkout reads and updates one order in milliseconds. The finance report adds up every order of the last three years, and it slows checkout down when both use the same database.
   long: Keep the everyday work on single records apart from the heavy reports that read millions of rows, because each needs a database built for its own kind of question.
   prompt: '"This dashboard runs OLAP queries on our OLTP database. Move them to the warehouse, or to a read replica for now."'
+  details: ["<b>How the data is stored.</b> By row is best for single records. Most databases for reports store it by column, so adding up one column can skip the rest."]
   catch: "A separate copy for reports is often a little behind, so its numbers may not match the live ones."
   choose: '<b>OLTP</b> for the app itself, where people read and change single records. <b>OLAP</b> for reports over millions of records. Many teams run both and copy data from the first to the second.'
   related: [data-warehouse, read-replica, transaction, full-table-scan]
