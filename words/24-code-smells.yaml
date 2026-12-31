@@ -11,20 +11,27 @@ words:
   catch: "It is a hint, not a verdict. Sometimes the code is fine and only looks odd."
   related: [anti-pattern, refactoring, technical-debt]
   source: Kent Beck, in Martin Fowler, Refactoring (1999)
-  alt: Code where one highlighted line blinks as a warning
+  alt: "A program on the screen passes its tests, but it stinks. One person holds their nose, and another looks unhappy."
   art:
-    kind: code
-    L: 2.4
-    panels:
-      - title: works, tests pass
-        lines:
-          - {w: 0.4, tone: ink}
-          - {w: 0.5, i: 1}
-          - {w: 0.45, i: 1}
-          - {w: 0.3, i: 1, tone: red, hl: red, label: "something smells off", label_tone: red, anim: {preset: blink}}
-          - {w: 0.55, i: 1}
-          - {w: 0.4, i: 1}
-          - {w: 0.25, tone: green, label: all green, label_tone: green}
+    kind: scene
+    h: 196
+    els:
+      - {p: window, x: 176, y: 58, w: 140, h: 104}
+      - {p: bars, x: 190, y: 84, w: 108, h: 52, n: 6}
+      - {p: check, x: 197, y: 146, tone: green}
+      - {p: text, x: 209, y: 150, label: tests pass, tone: green, size: 11, weight: 700, anchor: start}
+      - {p: group, side: answer, els: [{p: path, d: M204 50 Q196 42 204 34 Q212 26 204 16, tone: amber, sw: 3}, {p: path, d: M246 50 Q238 42 246 34 Q254 26 246 16, tone: amber, sw: 3}, {p: path, d: M288 50 Q280 42 288 34 Q296 26 288 16, tone: amber, sw: 3}]}
+      - {p: box, side: question, x: 200, y: 14, w: 92, h: 36, fill: white, stroke: muted, dashed: true, label: '?', size: 22}
+      - {p: person, x: 120, y: 98, s: 1.5, tone: red, reach: [143, 120]}
+      - {p: path, d: M114.0 94.4 L117.6 96.2 L114.0 98.0 M126.0 94.4 L122.4 96.2 L126.0 98.0 M116.1 104.0 Q120.0 101.3 123.9 104.0, tone: red, sw: 1.5}
+      - {p: path, d: M143 120 L123 100, tone: red, sw: 3.2}
+      - {p: person, x: 50, y: 98, s: 1.5, tone: ink}
+      - {p: dot, x: 45.8, y: 96.2, r: 1.4, tone: ink}
+      - {p: dot, x: 54.2, y: 96.2, r: 1.4, tone: ink}
+      - {p: path, d: M46.1 104.0 Q50.0 99.8 53.9 104.0, tone: ink, sw: 1.5}
+      - {p: speech, x: 18, y: 18, w: 126, h: 44, label: "It works, but\nsomething is off", tail: [119, 84], size: 11, tone: red, fill: red}
+      - {p: line, x: 14, y: 158, x2: 172, y2: 158, tone: muted, sw: 2}
+      - {p: text, x: 170, y: 182, label: 'not a bug, but 300 lines and nine arguments', tone: red, size: 12, weight: 700, anchor: middle}
 
 - id: anti-pattern
   term: anti-pattern
@@ -679,18 +686,30 @@ words:
   catch: "Rewriting it from scratch loses all the small fixes that nobody wrote down."
   related: [big-ball-of-mud, arrow-code, cyclomatic-complexity]
   source: Brown et al., AntiPatterns (1998)
-  alt: Lines loop and cross between steps in a tangle
+  alt: "A plate of tangled spaghetti. Somebody tries to follow one strand from start to end, and gives up."
   art:
     kind: scene
-    h: 160
-    L: 7
+    h: 200
     els:
-      - {p: path, d: "M30 30 C120 10 150 140 60 120 S200 20 260 60 S150 150 220 130 S320 90 300 30 S180 80 120 70 S40 160 300 140", tone: red, sw: 2.5}
-      - {p: dot, x: 30, y: 30, r: 7, tone: ink}
-      - {p: dot, x: 300, y: 140, r: 7, tone: ink}
-      - {p: text, x: 18, y: 20, label: start, tone: ink, size: 10}
-      - {p: text, x: 300, y: 158, label: end, tone: ink, size: 10, anchor: middle}
-      - {p: dot, x: 0, y: 0, r: 6, tone: accent, anim: {preset: follow, at: [2, 90], steps: 80, d: "M30 30 C120 10 150 140 60 120 S200 20 260 60 S150 150 220 130 S320 90 300 30 S180 80 120 70 S40 160 300 140"}}
+      - {p: group, side: answer, els: [{p: path, d: M76 116 C76 84 254 84 254 116 C254 160 76 160 76 116 Z, fill: white, tone: ink, sw: 2.2}, {p: path, d: M94 114 C94 92 236 92 236 114 C236 144 94 144 94 114 Z, tone: line, sw: 1.8}]}
+      - {p: path, d: M169 92 C173 92 187 91 192 92 C198 93 199 95 202 99 C205 102 211 109 210 112 C209 116 203 120 197 122 C191 123 180 123 173 123 C166 123 163 124 157 123 C151 122 141 120 137 117 C133 113 131 107 133 103 C136 99 148 95 152 93 C157 92 156 92 161 92 C166 92 178 91 184 92 C190 93 192 94 196 97 C199 100 203 107 205 111 C207 115 208 119 209 121, tone: amber, sw: 2.4}
+      - {p: path, d: M164 101 C166 101 175 101 179 103 C183 104 187 107 188 110 C189 113 190 116 186 118 C181 120 170 120 163 120 C156 121 149 121 141 120 C134 120 123 120 118 119 C113 117 110 114 110 112 C111 109 116 105 120 103 C124 102 125 101 132 101 C140 100 157 100 166 101 C174 101 180 101 183 102 C185 103 182 106 182 109 C182 111 186 115 182 117 C179 119 165 120 161 120, tone: amber, sw: 2.4}
+      - {p: path, d: M179 122 C175 121 160 121 154 119 C149 116 147 111 148 107 C149 103 154 98 159 95 C164 92 171 92 177 91 C184 91 192 91 200 91 C207 92 216 92 222 94 C228 96 234 101 234 105 C235 109 230 115 226 117 C222 120 218 121 210 122 C202 122 185 122 177 122 C169 121 166 122 162 119 C158 117 153 113 154 109 C154 105 161 99 165 96 C170 93 177 92 179 91, tone: amber, sw: 2.4}
+      - {p: path, d: M175 107 C172 107 162 108 157 107 C152 106 146 104 144 102 C143 99 145 95 148 93 C151 90 156 89 161 88 C166 87 173 87 179 87 C185 87 194 87 197 88 C200 89 197 90 200 93 C202 95 215 99 213 101 C212 104 199 106 192 107 C185 108 179 107 173 107 C166 107 159 108 153 107 C148 106 140 105 138 103 C136 100 137 96 142 94 C146 91 161 89 164 88, tone: amber, sw: 2.4}
+      - {p: path, d: M52 60 C84 50 104 74 128 92 C176 128 206 122 196 96 C184 66 122 78 126 112 C130 140 214 136 224 106 C230 86 240 70 256 62, tone: red, sw: 3.4}
+      - {p: path, d: M184 112 C181 113 171 114 164 115 C158 115 151 115 145 115 C138 114 131 114 128 111 C124 109 121 104 122 100 C122 96 126 91 130 89 C135 87 142 87 148 86 C155 86 166 86 170 86 C174 87 171 87 175 89 C179 91 190 96 193 100 C195 104 196 109 191 111 C186 114 167 114 161 115 C155 115 159 115 154 115 C150 114 139 114 135 112 C131 110 131 104 130 102, tone: amber, sw: 2.4}
+      - {p: path, d: M171 95 C171 97 172 103 169 106 C166 108 158 109 153 109 C149 110 147 110 142 109 C137 109 127 109 123 107 C119 105 117 100 118 97 C120 93 127 88 131 86 C134 83 135 82 140 82 C144 81 152 81 156 82 C161 82 166 82 168 84 C169 86 166 90 165 93 C165 97 168 102 165 105 C163 107 153 108 151 109 C148 110 152 109 149 109 C146 109 136 108 134 107, tone: amber, sw: 2.4}
+      - {p: path, d: M161 82 C164 82 172 81 179 81 C185 81 195 80 201 81 C207 82 211 83 215 87 C219 90 226 96 225 100 C224 104 217 108 211 110 C204 112 194 112 187 112 C181 112 179 113 173 112 C167 111 157 110 153 107 C148 104 143 98 145 94 C147 90 161 85 165 83 C169 81 164 81 171 81 C177 80 198 80 206 81 C214 82 215 82 219 85 C223 88 227 96 229 98, tone: amber, sw: 2.4}
+      - {p: path, d: M140 108 C139 107 133 104 133 101 C133 99 139 95 141 93 C144 91 144 90 148 90 C152 89 160 89 166 89 C172 90 181 89 185 90 C190 92 192 94 194 96 C196 99 201 103 198 105 C195 107 180 108 175 109 C170 110 172 109 166 109 C160 109 142 109 138 108 C133 107 137 105 138 103 C139 100 142 96 145 94 C148 92 150 90 154 90 C159 89 170 89 173 89, tone: amber, sw: 2.4}
+      - {p: path, d: M118 118 C140 142 160 116 186 134 C200 142 214 128 222 112 M134 126 C150 112 176 148 206 120, tone: amber, sw: 2.4}
+      - {p: dot, x: 52, y: 60, r: 5, tone: red}
+      - {p: dot, x: 256, y: 62, r: 5, tone: red}
+      - {p: text, x: 46, y: 48, label: start, tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 238, y: 60, label: end, tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: person, x: 300, y: 110, s: 1.35, tone: ink}
+      - {p: path, d: M294.6 106.8 L297.8 108.4 L294.6 110.0 M305.4 106.8 L302.2 108.4 L305.4 110.0 M296.5 115.4 Q300.0 113.0 303.5 115.4, tone: ink, sw: 1.5}
+      - {p: speech, x: 204, y: 14, w: 122, h: 28, label: 'Wait, where was I?', tail: [300, 95], size: 11}
+      - {p: text, x: 165, y: 184, label: try to follow what runs next, tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: big-ball-of-mud
   term: big ball of mud

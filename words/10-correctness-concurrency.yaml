@@ -125,23 +125,43 @@ words:
   contrast: "<b>vs livelock:</b> in a deadlock everyone is stuck waiting and nothing runs. In a livelock everyone is busy reacting to each other, but still nothing gets done."
   catch: "It can go well for months and then stop everything on one busy day."
   related: [livelock, mutex, starvation]
-  alt: A holds lock 1 and wants lock 2; B holds lock 2 and wants lock 1, a cycle
+  alt: "Four cars meet at a crossing. Each one stands in the way of the next, so none of them can move."
   art:
-    kind: flow
-    h: 170
-    L: 2
-    nodes:
-      - {id: a, label: Thread A, x: 20, y: 16, w: 90, anim: {preset: pulse}}
-      - {id: l2, label: Lock 2, x: 230, y: 16, w: 90, tone: muted}
-      - {id: l1, label: Lock 1, x: 20, y: 112, w: 90, tone: muted}
-      - {id: b, label: Thread B, x: 230, y: 112, w: 90, anim: {preset: pulse}}
-    edges:
-      - {from: l1, to: a, label: held by, lx: 26, ly: 4}
-      - {from: a, to: l2, dashed: true, tone: red, label: wants, label_tone: red}
-      - {from: l2, to: b, label: held by, lx: -26, ly: 4}
-      - {from: b, to: l1, dashed: true, tone: red, label: wants, label_tone: red, ly: 16}
-    notes:
-      - {x: 170, y: 92, text: everyone waits forever, tone: red, anchor: middle, weight: 700}
+    kind: scene
+    h: 206
+    els:
+      - {p: path, d: M10 42 H116 V4 M224 4 V42 H330 M10 134 H116 V172 M224 172 V134 H330, tone: line, sw: 2.4}
+      - {p: box, x: 106, y: 96, w: 66, h: 34, rx: 9, fill: red, stroke: red}
+      - {p: path, d: M157.5 101 V125 M116.6 101 V125, tone: red, sw: 2}
+      - {p: path, d: M131 113 L146 113 M140 107 L147 113 L140 119, tone: red, sw: 2.8}
+      - {p: dot, x: 171.0, y: 101.0, r: 2.6, tone: amber}
+      - {p: dot, x: 171.0, y: 125.0, r: 2.6, tone: amber}
+      - {p: box, x: 178, y: 84, w: 34, h: 66, rx: 9, fill: red, stroke: red}
+      - {p: path, d: M183 98.5 H207 M183 139.4 H207, tone: red, sw: 2}
+      - {p: path, d: M195 125 L195 110 M201 116 L195 109 L189 116, tone: red, sw: 2.8}
+      - {p: dot, x: 183.0, y: 85.0, r: 2.6, tone: amber}
+      - {p: dot, x: 207.0, y: 85.0, r: 2.6, tone: amber}
+      - {p: box, x: 168, y: 46, w: 66, h: 34, rx: 9, fill: red, stroke: red}
+      - {p: path, d: M182.5 51 V75 M223.4 51 V75, tone: red, sw: 2}
+      - {p: path, d: M209 63 L194 63 M200 69 L193 63 L200 57, tone: red, sw: 2.8}
+      - {p: dot, x: 169.0, y: 51.0, r: 2.6, tone: amber}
+      - {p: dot, x: 169.0, y: 75.0, r: 2.6, tone: amber}
+      - {p: box, x: 128, y: 26, w: 34, h: 66, rx: 9, fill: red, stroke: red}
+      - {p: path, d: M133 77.5 H157 M133 36.6 H157, tone: red, sw: 2}
+      - {p: path, d: M145 51 L145 66 M139 60 L145 67 L151 60, tone: red, sw: 2.8}
+      - {p: dot, x: 133.0, y: 91.0, r: 2.6, tone: amber}
+      - {p: dot, x: 157.0, y: 91.0, r: 2.6, tone: amber}
+      - {p: box, x: 28, y: 96, w: 66, h: 34, rx: 9, fill: muted, stroke: muted}
+      - {p: path, d: M79.5 101 V125 M38.6 101 V125, tone: muted, sw: 2}
+      - {p: dot, x: 93.0, y: 101.0, r: 2.6, tone: amber}
+      - {p: dot, x: 93.0, y: 125.0, r: 2.6, tone: amber}
+      - {p: box, x: 246, y: 46, w: 66, h: 34, rx: 9, fill: muted, stroke: muted}
+      - {p: path, d: M260.5 51 V75 M301.4 51 V75, tone: muted, sw: 2}
+      - {p: dot, x: 247.0, y: 51.0, r: 2.6, tone: amber}
+      - {p: dot, x: 247.0, y: 75.0, r: 2.6, tone: amber}
+      - {p: speech, x: 236, y: 96, w: 92, h: 32, label: Me neither!, tail: [215, 113], size: 11.5}
+      - {p: speech, x: 12, y: 46, w: 92, h: 32, label: I can't go!, tail: [126, 62], size: 11.5}
+      - {p: text, x: 170, y: 192, label: 'each one blocks the next, so nobody ever moves', tone: red, size: 12, weight: 700, anchor: middle}
 
 - id: livelock
   term: livelock

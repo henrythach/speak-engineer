@@ -47,6 +47,11 @@ def faults(plan, need):
     yield from (f"{i} is on the page twice" for i in sorted({i for i in listed if listed.count(i) > 1}))
     yield from (f"{i} is under `first`, and not in a category" for i in plan["first"] if i not in listed)
     yield from (f"{i} is under `first` without a reason" for i, why in plan["first"].items() if len(str(why or "")) < 15)
+    later = [i for g in plan.get("next", {}).get("lists", []) for i in g["cards"]]
+    known = {i for f in glob.glob(os.path.join(ROOT, "words", "*.yaml")) for i in re.findall(r"^- id: (\S+)", open(f, encoding="utf-8").read(), re.M)}
+    yield from (f"{i} is under `next`, and already on the page" for i in later if i in listed)
+    yield from (f"{i} is under `next` twice" for i in sorted({i for i in later if later.count(i) > 1}))
+    yield from (f"{i} is under `next`, and is no word" for i in later if i not in known)
     if not 1 <= len(plan["first"]) <= MOST:
         yield f"`first` has {len(plan['first'])} cards: pick 1 to {MOST}"
 
@@ -104,6 +109,12 @@ def page(plan, tmp):
             number[i] = len(number) + 1
             groups += entry(number[i], i, note, old, new)
         menu.append(f'<a href="#g{k}">{g["title"]}</a> ({start} to {len(number)})' if start < len(number) else f'<a href="#g{k}">{g["title"]}</a> ({start})')
+    if plan.get("next"):  # ideas for a later round: folded, because reading them is optional
+        groups += f'<h2 id="next">{plan["next"]["title"]}</h2><p>{plan["next"]["intro"]}</p>'
+        for g in plan["next"]["lists"]:
+            ideas = "".join(f'<li><b>{new.words[i][1]["term"]}</b><br>{idea}</li>' for i, idea in g["cards"].items())
+            groups += f'<details><summary>{g["title"]} ({len(g["cards"])})</summary><ul>{ideas}</ul></details>'
+        menu.append(f'<a href="#next">{plan["next"]["title"]}</a>')
     names = {i: note["title"] if isinstance(note, dict) else new.words[i][1]["term"] for g in plan["groups"] for i, note in g["cards"].items()}
     first = "".join(f'<li><a href="#c{number[i]}"><i class="n">{number[i]}</i>{names[i]}</a><br>{why}</li>' for i, why in plan["first"].items())
     out = open(os.path.join(ROOT, "templates", "compare.html"), encoding="utf-8").read()

@@ -539,21 +539,41 @@ words:
     url: https://www.smithsonianmag.com/smart-news/story-real-canary-coal-mine-180961570/
   related: [blue-green-deployment, rolling-deployment, feature-flag]
   source: Named after the canaries miners carried to detect gas early.
+  alt: "In a mine, one person carries a canary in a cage ahead of the others. The bird is fine, so the group will go on: from 5% to 25% to everyone."
   art:
-    kind: flow
-    h: 186
-    L: 2
-    nodes:
-      - {id: u, shape: person, x: 8, y: 63, w: 62, h: 46, label: users, count: 3}
-      - {id: r, label: router, x: 112, y: 64, w: 80, h: 44}
-      - {id: a, shape: server, label: "v1 · 95%", x: 254, y: 8, w: 50, h: 48}
-      - {id: b, shape: server, label: "v2 · 5%", x: 254, y: 116, w: 50, h: 48, tone: accent}
-    edges:
-      - {from: u, to: r, dots: 3}
-      - {from: r, to: a, dots: 6}
-      - {from: r, to: b, dots: 1, tone: accent}
-    notes:
-      - {x: 279, y: 98, text: watch errors, anchor: middle, tone: accent, weight: 600}
+    kind: scene
+    h: 204
+    hide: [canary]
+    els:
+      - {p: box, x: 0, y: 0, w: 340, h: 204, rx: 0, fill: muted, stroke: none}
+      - {p: path, d: M-4 52 Q90 36 180 48 Q270 58 344 46 V146 H-4 Z, fill: white, tone: ink, sw: 2.2}
+      - {p: person, x: 32, y: 92, s: 1.25, tone: ink}
+      - {p: dot, x: 28.5, y: 90.5, r: 1.2, tone: ink}
+      - {p: dot, x: 35.5, y: 90.5, r: 1.2, tone: ink}
+      - {p: path, d: M28.8 95.5 H35.2, tone: ink, sw: 1.5}
+      - {p: person, x: 62, y: 92, s: 1.25, tone: ink}
+      - {p: dot, x: 58.5, y: 90.5, r: 1.2, tone: ink}
+      - {p: dot, x: 65.5, y: 90.5, r: 1.2, tone: ink}
+      - {p: path, d: M58.8 95.5 H65.2, tone: ink, sw: 1.5}
+      - {p: person, x: 108, y: 92, s: 1.3, tone: accent, reach: [177, 69]}
+      - {p: dot, x: 104.4, y: 90.4, r: 1.2, tone: accent}
+      - {p: dot, x: 111.6, y: 90.4, r: 1.2, tone: accent}
+      - {p: path, d: M104.6 94.3 Q108.0 98.5 111.4 94.3, tone: accent, sw: 1.5}
+      - {p: path, d: M96 86 Q108 70 120 86 Z, fill: accent, tone: accent, sw: 2}
+      - {p: path, d: M178 68 V80 M156 128 V96 Q156 80 178 80 Q200 80 200 96 V128 Z, tone: ink, sw: 1.8}
+      - {p: path, d: M167 83 V128 M178 80 V128 M189 83 V128 M160 119 H196, tone: ink, sw: 1.3, side: answer}
+      - {p: group, side: answer, els: [{p: path, d: M168 105 Q168 94 178 94 Q186 94 186 101 L192 103 L186 106 Q184 117 174 117 L163 122 Z, fill: amber, tone: amber, sw: 2}, {p: dot, x: 181, y: 101, r: 1.4, tone: ink}, {p: path, d: M172 107 Q176 112 181 107, tone: amber, sw: 1.6}]}
+      - {p: text, side: question, x: 178, y: 112, label: '?', tone: ink, size: 20, weight: 800, anchor: middle}
+      - {p: path, d: M236 146 V100 M300 146 V100, tone: muted, sw: 2.4}
+      - {p: box, x: 216, y: 78, w: 42, h: 24, fill: white, stroke: ink, label: 25%, size: 12}
+      - {p: box, x: 277, y: 78, w: 48, h: 24, fill: white, stroke: ink, label: 100%, size: 12}
+      - {p: speech, x: 66, y: 8, w: 128, h: 26, label: 'Still fine? Then go on', tail: [106, 70], size: 11, tone: accent}
+      - {p: text, x: 48, y: 166, label: 95% of users, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 48, y: 182, label: on the old one, tone: ink, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 158, y: 166, label: 5% go first, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 158, y: 182, label: on the new version, tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 270, y: 166, label: then more, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 270, y: 182, label: step by step, tone: ink, size: 10.5, weight: 700, anchor: middle}
 
 - id: rolling-deployment
   term: rolling deployment
@@ -1149,14 +1169,36 @@ words:
   details: ["<b>How fast someone has to answer,</b> and who is next if they don't."]
   catch: "It works best when the people who are called at night may also fix the cause during the day."
   related: [runbook, alert-fatigue, actionable-alert]
+  alt: "It is 3:07 at night. A phone rings, and the person whose week it is sits up in bed. On the wall, a schedule says that Ana has next week."
   art:
-    kind: timeline
-    L: 5
-    rowh: 46
-    tracks:
-      - {label: primary, windows: [{from: 0, to: 2.4, label: you}, {from: 2.6, to: 5, tone: muted, label: teammate}], dots: [1.3], kind: cross}
-      - {label: secondary, windows: [{from: 0, to: 2.4, tone: muted, label: teammate}, {from: 2.6, to: 5, label: you}]}
-    axis: week 1 / week 2
+    kind: scene
+    h: 200
+    els:
+      - {p: box, x: 16, y: 16, w: 58, h: 52, rx: 4, fill: '#1c1917', stroke: ink, keep: true}
+      - {p: path, d: M50 28 Q38 34 43 46 Q48 54 58 48 Q46 46 50 28 Z, fill: amber, tone: amber, sw: 1.4, keep: true}
+      - {p: dot, x: 29, y: 30, r: 1.5, tone: '#ffffff', keep: true}
+      - {p: dot, x: 32, y: 54, r: 1.5, tone: '#ffffff', keep: true}
+      - {p: dot, x: 63, y: 30, r: 1.3, tone: '#ffffff', keep: true}
+      - {p: box, x: 222, y: 14, w: 106, h: 56, fill: white, stroke: ink}
+      - {p: path, d: M222 42 H328, tone: line, sw: 1.6}
+      - {p: text, x: 231, y: 33, label: 'this week:', tone: ink, size: 10.5, weight: 600, anchor: start}
+      - {p: text, x: 319, y: 33, label: you, tone: accent, size: 11, weight: 800, anchor: end}
+      - {p: text, x: 231, y: 60, label: 'next week:', tone: ink, size: 10.5, weight: 600, anchor: start}
+      - {p: text, x: 319, y: 60, label: Ana, tone: ink, size: 11, weight: 700, anchor: end}
+      - {p: path, d: M96 170 V104 M96 158 H300 M300 170 V134, tone: ink, sw: 3}
+      - {p: path, d: M100 146 Q98 126 112 124 H128 V146 Z, fill: white, tone: ink, sw: 2}
+      - {p: person, x: 150, y: 92, s: 1.45, tone: accent, pose: desk}
+      - {p: dot, x: 145.9, y: 90.3, r: 1.4, tone: accent}
+      - {p: dot, x: 154.1, y: 90.3, r: 1.4, tone: accent}
+      - {p: path, d: M148.0 96.3 Q150.0 93.3 152.0 96.3 Q150.0 99.5 148.0 96.3 Z, tone: accent, sw: 1.5}
+      - {p: path, d: M100 158 V146 H132 Q140 126 166 126 H284 Q300 128 298 158 Z, fill: accent, tone: accent, sw: 2.2}
+      - {p: path, d: M36 170 V130 H78 V170 M36 146 H78, tone: ink, sw: 2.2}
+      - {p: mobile, x: 50, y: 100, w: 17, h: 29, tone: red}
+      - {p: path, d: M42 102 Q36 114 42 126 M75 102 Q81 114 75 126, tone: red, sw: 2.4}
+      - {p: speech, x: 80, y: 16, w: 126, h: 30, label: Payments are down!, tail: [62, 97], size: 11, tone: red, fill: red}
+      - {p: text, x: 16, y: 88, label: '3:07', tone: ink, size: 15, weight: 800, anchor: start}
+      - {p: line, x: 12, y: 171, x2: 328, y2: 171, tone: muted, sw: 2}
+      - {p: text, x: 170, y: 190, label: 'for one week, the phone rings for you', tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: runbook
   term: runbook

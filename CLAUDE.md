@@ -191,6 +191,13 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
   - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement. When it starts from a different look, keep that look still beside it (`accordion`, `toast`, `drawer`).
   - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - **Every picture should look like it belongs with the others.** The house style is simple line art: clean outlines of one even width. Use color sparingly, where it helps the reader recognize or understand something. When a drawing looks out of place next to the others, or the style is a judgment call, show the owner two or three versions and let them pick.
+- **The best picture is a scene you could walk in on, at the moment the word bites**, not a diagram about the word (`yak-shaving`, `bikeshedding`, `deadlock`, `on-call`). Ask three questions:
+  1. *Is the real thing there?* What the word is named after, or the place where it happens. Look up how it really works: a strangler fig starts high in the tree, not at the ground.
+  2. *Does somebody feel it?* Show it in a face, a body, or a sentence, at the worst or the best moment.
+  3. *Could it only be this word?* Cover the labels: if another card could use the picture, it is not done.
+  - Every detail carries meaning. Something funny that teaches nothing makes people learn less, so leave it out.
+  - Keep the diagram when the word is about how something is laid out: a screen, a graph, a timeline, a data structure, a branch in git.
+  - `next` in `compare.yaml` lists the cards that would still gain from this, each with an idea.
 - **Draw the thing itself, not a box with its name in it.** Rectangles with words, joined by arrows, are the last resort. Before you write a recipe, answer these:
   - *Is there a familiar thing or logo?* Draw it, with its name below: a phone that talks for a screen reader, a microphone for voice control (`assistive-technology`), a fridge and a barn (`analogy`).
   - *Is the idea abstract?* Find its counterpart in the real world: a travel plug for `adapter-pattern`, a taped pipe that leaks again for `anti-pattern`, a door or a tool for a choice (`one-way-vs-two-way-door`, `golden-hammer`). When the word is named after a thing (bulkhead, hammer, door), that thing is in the picture and is recognizable without its label.

@@ -324,20 +324,29 @@ words:
   details: ["<b>Which side wins</b> if you can't keep both."]
   catch: "No conflict doesn't mean it is right. Two changes can clash without touching the same line."
   related: [rebase, merge-commit, trunk-based-development]
+  alt: "Two people pull at the same page until it tears. On one half the discount is 10%, on the other half it is 20%."
   art:
-    kind: code
-    L: 2.4
-    panels:
-      - title: pricing file during merge
-        lines:
-          - {w: 0.5}
-          - {w: 0.35, tone: red, label: "<<<<<<< ours", label_tone: red}
-          - {w: 0.6, i: 1, hl: red, tone: red}
-          - {w: 0.35, tone: ink, label: "=======", label_tone: ink}
-          - {w: 0.5, i: 1, hl: accent, tone: accent}
-          - {w: 0.35, tone: accent, label: ">>>>>>> theirs", label_tone: accent}
-          - {w: 0.45}
-          - {w: 0.5, tone: muted, label: you pick, label_tone: ink}
+    kind: scene
+    h: 196
+    els:
+      - {p: path, d: M102 58 H160 L166 70 L156 82 L168 94 L157 106 L167 118 L160 134 H102 Z, fill: white, tone: accent, sw: 2.4}
+      - {p: path, d: M238 58 H174 L180 70 L170 82 L182 94 L171 106 L181 118 L174 134 H238 Z, fill: white, tone: red, sw: 2.4}
+      - {p: path, d: M114 72 H146 M114 120 H146, tone: line, sw: 4}
+      - {p: path, d: M194 72 H226 M194 120 H226, tone: line, sw: 4}
+      - {p: text, x: 129, y: 101, label: 10% off, tone: accent, size: 11, weight: 800, anchor: middle}
+      - {p: text, x: 210, y: 101, label: 20% off, tone: red, size: 11, weight: 800, anchor: middle}
+      - {p: person, x: 62, y: 96, s: 1.5, tone: accent, reach: [101, 100]}
+      - {p: dot, x: 57.8, y: 94.2, r: 1.4, tone: accent}
+      - {p: dot, x: 66.2, y: 94.2, r: 1.4, tone: accent}
+      - {p: path, d: M59.9 100.5 Q62.0 97.3 64.1 100.5 Q62.0 103.8 59.9 100.5 Z, tone: accent, sw: 1.5}
+      - {p: person, x: 278, y: 96, s: 1.5, tone: red, reach: [239, 100]}
+      - {p: dot, x: 273.8, y: 94.2, r: 1.4, tone: red}
+      - {p: dot, x: 282.2, y: 94.2, r: 1.4, tone: red}
+      - {p: path, d: M275.9 100.5 Q278.0 97.3 280.1 100.5 Q278.0 103.8 275.9 100.5 Z, tone: red, sw: 1.5}
+      - {p: speech, x: 20, y: 24, w: 92, h: 30, label: I changed it!, tail: [62, 82], size: 11.5, tone: accent, fill: accent}
+      - {p: speech, x: 228, y: 24, w: 92, h: 30, label: So did I!, tail: [278, 82], size: 11.5, tone: red, fill: red}
+      - {p: line, x: 12, y: 158, x2: 328, y2: 158, tone: muted, sw: 2}
+      - {p: text, x: 170, y: 182, label: 'both changed line 12, so somebody has to choose', tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: cherry-pick
   term: cherry-pick
