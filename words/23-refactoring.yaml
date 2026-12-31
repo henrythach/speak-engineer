@@ -276,6 +276,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
   alt: A bare 86400 becomes SECONDS_PER_DAY
   art:
+    hide: ["magic number", "named constant"]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -291,7 +292,7 @@ words:
         h: 130
         els:
           - {p: box, x: 10, y: 30, w: 320, h: 56, fill: accent, stroke: accent}
-          - {p: text, x: 170, y: 66, label: "wait(ONE_DAY_SEC)", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 170, y: 66, label: "wait(SECONDS_PER_DAY)", tone: ink, size: 22, anchor: middle}
           - {p: text, x: 170, y: 116, label: says what it is, tone: accent, size: 20, anchor: middle}
 
 - id: decompose-conditional
@@ -400,6 +401,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
   art:
+    hide: ["guard clause"]
     kind: code
     panels:
       - title: nested
@@ -745,6 +747,7 @@ words:
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
   art:
+    hide: ["error code", "exception"]
     kind: code
     panels:
       - title: error codes
@@ -931,6 +934,7 @@ words:
   related: [rule-of-three, open-closed-principle, yagni]
   alt: A long refactor step that changes no behavior, followed by a short feature step
   art:
+    hide: ["make the change easy", "easy change"]
     kind: timeline
     L: 6
     rowh: 50
