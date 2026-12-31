@@ -817,12 +817,12 @@ words:
 
 - id: metastable-failure
   term: metastable failure
-  def: An outage that keeps itself going after the thing that caused it is gone, because the overloaded system creates its own extra load.
+  def: 'An outage that keeps itself going after the thing that caused it is gone, because a feedback loop, such as retries, keeps the system overloaded.'
   scenario: A two-minute traffic spike makes requests time out, and every client tries again. The spike ends, but the retries alone are now enough to keep the servers overloaded for hours.
   long: The original problem is over, but we stay down, because all the retries and cold caches it left behind keep us overloaded until we cut the load ourselves.
   prompt: '"This looks like a metastable failure. The spike is over, so don''t only add servers: turn off retries and shed load until the queue is empty, then let traffic back in slowly."'
   details: ["<b>What feeds the loop:</b> retries, an empty cache, or a queue full of requests that nobody is waiting for anymore."]
-  catch: "Restarting often doesn't help, because the same load is waiting. You usually have to take away load first."
+  catch: 'It doesn''t heal by itself. It takes a strong push, such as cutting most of the load. A restart can clear the queues, but if all the clients are still waiting to retry, it can tip over again.'
   source: 'Nathan Bronson et al., "Metastable Failures in Distributed Systems", 2021'
   related: [retry-storm, load-shedding, cascading-failure, thundering-herd, retry-budget]
   alt: Two lines over time. Traffic jumps up and comes back to normal. The number of requests answered in time drops at the same moment, and stays down after the traffic is back to normal.

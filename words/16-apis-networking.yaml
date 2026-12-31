@@ -890,7 +890,7 @@ words:
   scenario: On a train, one lost packet makes every image on the page stop. After the server switches to the new version, only the image that lost a piece has to wait. The others keep loading.
   long: Use the version of HTTP that doesn't send everything through one strict line, so a lost piece of one file doesn't hold up all the others.
   prompt: '"Turn on HTTP/3 at the content delivery network, keep HTTP/2 as the fallback, and compare page loads for phones on slow networks."'
-  details: ["<b>What happens when it's blocked.</b> It uses UDP, a simple way of sending packets, and some company networks don't let that through."]
+  details: ['<b>What happens when it''s blocked.</b> It uses UDP (User Datagram Protocol), and some company networks don''t let that through. The browser then has to fall back to HTTP/2.']
   catch: "The gain is largest on phones and bad networks. On a good cable you may notice nothing."
   source: "RFC 9114, HTTP/3, 2022"
   related: [head-of-line-blocking, tcp-handshake, round-trip-time, cdn]
@@ -909,7 +909,7 @@ words:
       - {p: box, x: 88, y: 36, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
       - {p: box, x: 28, y: 74, w: 54, h: 28, label: lost, fill: red, stroke: red}
       - {p: box, x: 88, y: 74, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
-      - {p: box, x: 28, y: 112, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 28, y: 112, w: 54, h: 28, label: waits, dashed: true, stroke: muted}
       - {p: box, x: 88, y: 112, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
       - {p: text, x: 186, y: 54, label: A, tone: ink, size: 12, weight: 700}
       - {p: text, x: 186, y: 92, label: B, tone: ink, size: 12, weight: 700}

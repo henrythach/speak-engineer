@@ -1365,7 +1365,7 @@ words:
   def: Before a database changes its tables, it first writes down what it is going to change. After a crash, it reads that list and finishes the job.
   scenario: The power fails one second after a customer paid. The table on disk was not updated yet, but the payment is in the list, so the database repeats it when it starts again. Nothing is lost.
   long: First add the change to the end of a file and make sure that it is safely on disk. Then say "saved", and update the real tables later.
-  prompt: '"Keep the write-ahead log on its own fast disk, and archive it so we can restore to any minute."'
+  prompt: '"Keep the write-ahead log on its own fast disk, and archive it next to the nightly backup, so we can restore to any minute."'
   details: ["<b>When to say \"saved\":</b> after the log is safely on disk, or a moment earlier, which is faster but can lose the last few changes."]
   catch: "If something that reads the log falls behind, the database keeps the old part for it, and that can fill the disk."
   source: 'PostgreSQL documentation, "Write-Ahead Logging (WAL)"'
@@ -1377,19 +1377,19 @@ words:
     els:
       - {p: box, x: 10, y: 62, w: 62, h: 42, label: app}
       - {p: arrow, x: 80, y: 83, x2: 110, y2: 83, dot: true}
-      - {p: text, x: 160, y: 22, label: 1. write it down, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 160, y: 22, label: 1. write it down, tone: accent, size: 10.5, weight: 700, anchor: middle}
       - {p: box, x: 118, y: 32, w: 84, h: 26, label: "Ana + $5", size: 10.5}
       - {p: box, x: 118, y: 62, w: 84, h: 26, label: "Ben − $2", size: 10.5}
       - {p: box, x: 118, y: 92, w: 84, h: 26, label: "Cy + $9", size: 10.5, fill: accent, stroke: accent}
       - {p: arrow, x: 210, y: 83, x2: 242, y2: 83, dot: true}
-      - {p: text, x: 290, y: 22, label: 2. then the tables, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 284, y: 22, label: 2. then the tables, tone: ink, size: 10.5, weight: 700, anchor: middle}
       - {p: db, x: 250, y: 50, w: 78, h: 66, label: tables}
       - {p: text, x: 170, y: 150, label: "power cut between 1 and 2? repeat it from the list", tone: muted, size: 10.5, anchor: middle}
 
 - id: b-tree-vs-lsm-tree
   term: B-tree vs LSM tree
   def: "Two ways for a database to keep data in order on disk. A B-tree finds the right page and changes it there. An LSM tree collects changes in memory, writes them out as new sorted files, and merges those later. LSM is short for log-structured merge."
-  scenario: You store 200,000 sensor readings a second, and the database can't keep up, because every one of them changes a page somewhere on the disk. A database that only adds new files can.
+  scenario: You store 200,000 sensor readings a second, and the database can't keep up, because every one of them changes a page somewhere on the disk. A database that only adds new files has a much better chance.
   long: Do we change each record in its place, which makes reading quick and predictable, or do we keep adding new files and tidy up in the background, which makes writing quick?
   prompt: '"We write far more than we read. Would a store with an LSM tree fit better than our B-tree database, and what would it cost us in reads?"'
   details: ["<b>How many reads there are for each write.</b>", "<b>Whether you look up one key or a range.</b>"]
@@ -1413,18 +1413,18 @@ words:
       - {p: box, x: 60, y: 98, w: 44, h: 28, label: "30, 41", size: 10, fill: accent, stroke: accent}
       - {p: box, x: 110, y: 98, w: 44, h: 28, label: "60, 70", size: 10}
       - {p: text, x: 82, y: 152, label: changed in its place, tone: accent, size: 10.5, weight: 700, anchor: middle}
-      - {p: box, x: 210, y: 34, w: 96, h: 26, label: "in memory: 41", size: 10}
+      - {p: box, x: 210, y: 34, w: 96, h: 26, label: "in memory: 30, 41", size: 10}
       - {p: arrow, x: 258, y: 62, x2: 258, y2: 82, tone: accent}
-      - {p: box, x: 200, y: 86, w: 116, h: 22, label: "41, 55", size: 10, fill: accent, stroke: accent}
-      - {p: box, x: 200, y: 112, w: 116, h: 22, label: "20, 40, 70", size: 10}
-      - {p: box, x: 200, y: 138, w: 116, h: 22, label: "10, 30, 60", size: 10}
+      - {p: box, x: 200, y: 86, w: 116, h: 22, label: "30, 41", size: 10, fill: accent, stroke: accent}
+      - {p: box, x: 200, y: 112, w: 116, h: 22, label: "20, 70", size: 10}
+      - {p: box, x: 200, y: 138, w: 116, h: 22, label: "10, 60", size: 10}
       - {p: text, x: 258, y: 182, label: "added as a new file, merged later", tone: accent, size: 9.5, weight: 700, anchor: middle}
 
 - id: mvcc
   term: MVCC (multiversion concurrency control)
   def: A database keeps the old version of a row when it changes, so people who are reading and people who are writing don't have to wait for each other.
   scenario: A long report is running when somebody changes a price. The report keeps seeing the old price until it is done, and new visitors see the new one right away. Neither waits.
-  long: Instead of locking the row while someone reads it, keep both the old and the new version for a while, and show each reader the one that was current when they started.
+  long: Instead of locking the row while someone reads it, keep both the old and the new version for a while, and show each reader the one that was current when their query or transaction started.
   prompt: '"Our database uses MVCC, so readers don''t block writers. Then what is this report waiting for?"'
   details: ["<b>Two writers of the same row</b> still wait for each other, or one of them has to try again."]
   catch: "The old versions take up room, and somebody has to clean them up. One transaction that stays open for hours can stop that for the whole database."
@@ -1450,16 +1450,17 @@ words:
 - id: columnar-storage
   term: columnar storage
   def: Keep all values of one column together on disk, instead of all values of one row, so a question about one column doesn't have to read the others.
-  scenario: You ask for the average price over a billion orders. The table has 80 columns, but the database reads only the one with the prices, and is done in seconds.
+  scenario: 'You ask for the average price over a billion orders. The table has 80 fields per order, but the database reads only the prices, and is done in seconds.'
   long: Store the table column by column, not row by row, because our reports add up two or three columns over millions of rows.
   prompt: '"Store the event history in a columnar format such as Parquet, sorted by date, so the dashboards read only the columns they need."'
-  details: ["<b>What to sort by.</b> Sorted data can skip whole blocks that don't match."]
+  details: ['<b>What to sort by.</b> When the data is sorted, a query can skip whole blocks that don''t match.']
   catch: "Fetching or changing one whole row is slow, because its values are all over the place. Keep the live app on a row store."
   aka: [column-oriented storage, column store]
   related: [oltp-vs-olap, data-warehouse, compression, lakehouse, vectorization]
   alt: The same nine values stored in two ways. Row by row, the three prices are spread out. Column by column, the three prices sit next to each other.
   art:
     kind: scene
+    hide: ["column"]
     h: 164
     els:
       - {p: text, x: 12, y: 24, label: row by row, tone: ink, size: 12, weight: 700}

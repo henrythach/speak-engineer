@@ -879,7 +879,7 @@ words:
   def: A right to use something that ends by itself after a set time, unless the holder renews it.
   scenario: Only one worker may send the invoices. It holds the job for 30 seconds and renews every 10. When it crashes, nobody has to clean up. Its time runs out, and another worker takes over.
   long: Lock it, but with an end time. The holder has to keep saying "I still need it", and if it goes silent, the lock ends by itself.
-  prompt: '"Use a 30-second lease instead of a lock for the invoice job, and renew it every 10 seconds."'
+  prompt: '"Use a 30-second lease instead of a lock for the invoice job, renew it every 10 seconds, and make sure that no invoice can go out twice."'
   details: ["<b>How long it lasts.</b> A short one means a quick takeover. A long one copes better with a slow network."]
   catch: "A holder that was frozen for a while can think it still has the lease. Give each lease a rising number, and let the storage refuse older ones."
   source: 'Cary Gray and David Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency", 1989'
@@ -889,10 +889,10 @@ words:
     kind: timeline
     L: 6
     tracks:
-      - {label: worker 1, windows: [{from: 0.4, to: 3.6, label: has the job}]}
-      - {label: renews, tone: accent, dots: [0.4, 1.4]}
-      - {label: crashes, kind: cross, dots: [2.2]}
-      - {label: worker 2, windows: [{from: 3.6, to: 5.7, label: has the job, tone: green}]}
+      - {label: worker 1, windows: [{from: 0.4, to: 4.0, label: has the job}]}
+      - {label: renews, tone: accent, dots: [1.1, 1.8]}
+      - {label: crashes, kind: cross, dots: [2.6]}
+      - {label: worker 2, windows: [{from: 4.0, to: 5.7, label: has the job, tone: green}]}
     axis: "each renewal is good for a fixed time, then it runs out"
 
 - id: control-plane-vs-data-plane
@@ -902,9 +902,9 @@ words:
   long: One half moves the actual traffic. The other half keeps the settings and tells the first half what to do. They can fail separately.
   prompt: '"Keep the data plane running when the control plane is down: the proxies should go on with the last routes they were given."'
   details: ["<b>What still has to work when the control plane is down.</b> Often that is everything except making changes."]
-  catch: "Don't let a recovery plan depend on the control plane. During a big outage, that is often the part that fails first."
+  catch: "Don't let a recovery plan depend on the control plane. It has more moving parts, so it is more likely to be down when you need it."
   related: [static-stability, service-mesh, container-orchestration, blast-radius]
-  alt: Above, a box that keeps the settings and sends them to two routers. Below, the traffic goes from users through those routers to the servers, without passing through the box above.
+  alt: 'Above, a box that sets the rules and sends them down to a router. Below, a request goes from a user through that router to a server, without passing through the box above.'
   art:
     kind: scene
     h: 196
@@ -928,10 +928,10 @@ words:
   def: A program that keeps comparing how things are with how they should be, and fixes the difference, over and over.
   scenario: You wrote down that three copies of the app should run. One crashes at night. Within seconds the cluster sees two instead of three, and starts a new one. Nobody had to give an order.
   long: Don't tell it the steps. Tell it the result you want, and let it keep checking and repairing until reality matches, also when something breaks later.
-  prompt: '"Build it as a reconciliation loop: read the wanted state, compare it with what is running, and correct the difference. Every run must be safe to repeat."'
+  prompt: '"Build it as a reconciliation loop: read the desired state, compare it with what is running, and correct the difference. Every run must be safe to repeat."'
   details: ["<b>Who wins when a person changes something by hand.</b> The loop will change it back."]
   catch: "Two loops that want different things will undo each other's work forever."
-  aka: [control loop, reconcile loop]
+  aka: ['reconcile loop']
   source: 'Kubernetes documentation, "Controllers"'
   related: [declarative-vs-imperative, container-orchestration, gitops, idempotence, configuration-drift]
   alt: On the left, a note that says 3 copies wanted. On the right, two servers and an empty place for a third. Between them a circular arrow that says compare and fix.

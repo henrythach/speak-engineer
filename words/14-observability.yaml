@@ -695,8 +695,7 @@ words:
   long: Build the measuring into our code once, in a format that all the tools understand, instead of using the library of one supplier.
   prompt: '"Instrument the services with OpenTelemetry, and send everything through the collector, so we can change the monitoring tool in one place."'
   details: ["<b>What to leave out.</b> By default it can record more than you want to pay for."]
-  catch: "It only makes and sends the data. You still need a tool to store it and to look at it."
-  aka: [OTel]
+  catch: 'It only makes, collects, and sends the data. You still need a tool to store and show it, and your dashboards and alerts don''t move along when you switch.'
   source: 'OpenTelemetry documentation, "What is OpenTelemetry?"'
   related: [instrumentation, three-pillars-of-observability, distributed-tracing, trace-sampling, vendor-lock-in]
   alt: Three services send their data in one shared format to a collector. From there it goes to tool A, and tool B could take its place.
@@ -721,7 +720,7 @@ words:
 
 - id: ebpf
   term: eBPF
-  def: A way to run small, checked programs inside the core of the operating system, to watch or change what it does without changing its code. The name comes from Berkeley Packet Filter, but it no longer stands for anything.
+  def: A way to run small, checked programs inside the core (the kernel) of the operating system, usually Linux, to watch or change what it does without changing its code. The name comes from Berkeley Packet Filter, but it no longer stands for anything.
   scenario: A service is slow and nobody can say why. Without restarting it or adding a line of code, you load a small program that records how long each disk read takes, and see it within a minute.
   long: Put a tiny, safety-checked program right at the place in the operating system where the thing happens, and let it count or block there.
   prompt: '"Can we use eBPF to see which process opens these connections, without changing or restarting the services?"'

@@ -272,7 +272,7 @@ words:
 - id: memory-barrier
   term: memory barrier
   def: An instruction that stops the CPU or compiler from reordering memory reads and writes across it, so other threads see them in order.
-  scenario: Core A writes the data, then sets "ready". Without a barrier, core B can see "ready" first and read stale data.
+  scenario: 'Core A writes the data, then sets "ready". With nothing to keep those two in order, core B can see "ready" first and read stale data.'
   long: Make sure the write to the data is visible to the other thread before it can see the flag that says the data is ready.
   prompt: '"Set the flag with release semantics and read it with acquire, so the reader can''t see it before the data."'
   catch: "It may seem to work without one on your computer and fail on another kind of processor."
@@ -281,6 +281,7 @@ words:
   related: [happens-before, data-race]
   art:
     kind: scene
+    hide: ["barrier"]
     h: 192
     L: 3
     els:
@@ -330,7 +331,7 @@ words:
   source: Herlihy and Wing, "Linearizability" (1990).
   contrast: "<b>vs serializability:</b> linearizability is about single operations on one object and respects real time. Serializability is about whole transactions over many objects and only promises some serial order."
   catch: "Every answer has to be checked with others, so it is slower, and it can stop when the network breaks."
-  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. A database that promises both is called strictly serializable.'
+  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. When whole transactions must also follow real time, ask for strict serializability.'
   aka: ["atomic consistency"]
   related: [serializability, happens-before, atomic-operation]
   art:
@@ -350,7 +351,7 @@ words:
   source: Eswaran, Gray, Lorie, and Traiger (1976); Papadimitriou (1979).
   contrast: "<b>vs linearizability:</b> serializability is about multi-step transactions and any serial order. Linearizability is about single operations and real-time order."
   catch: "The database can refuse one of the two at the end, so your code has to be ready to try again."
-  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. A database that promises both is called strictly serializable.'
+  choose: '<b>Linearizability</b> when a read must show the newest value. <b>Serializability</b> when transactions of several steps must not mix. When whole transactions must also follow real time, ask for strict serializability.'
   related: [linearizability, optimistic-locking, pessimistic-locking]
   art:
     kind: flow
@@ -782,7 +783,7 @@ words:
 
 - id: concurrency-vs-parallelism
   term: concurrency vs parallelism
-  def: Concurrency is having several tasks in progress, and switching between them. Parallelism is doing several at the very same moment, which takes more than one worker.
+  def: 'Concurrency is having several tasks in progress during the same period, even if one worker has to switch between them. Parallelism is doing several at the very same moment, which takes more than one worker.'
   scenario: One cook stirs the soup, chops an onion while it simmers, and goes back to the soup. That is the first. Two cooks who each make a dish at the same time is the second.
   long: Is one worker juggling several jobs that are mostly waiting, or are several workers really busy at the same time?
   prompt: '"These jobs mostly wait for the network, so make them concurrent on one thread. Don''t add processes for parallelism."'
@@ -811,7 +812,7 @@ words:
 
 - id: thread-pool
   term: thread pool
-  def: A fixed group of threads that stay alive and take jobs from a queue, so the program doesn't start a new thread for every job.
+  def: 'A group of threads that stay alive and take jobs from a queue, so the program doesn''t start a new thread for every job. Its size is fixed, or grows and shrinks within a limit.'
   scenario: Every upload started its own thread. On a busy day that made 5,000 threads, and the server spent its time switching between them. Now 16 threads take the uploads one after another, and the rest wait in line.
   long: Keep a small number of workers ready, give each the next job when it's free, and let the other jobs wait.
   prompt: '"Run the image jobs on a thread pool of 8 with a queue of at most 100, and reject new jobs when the queue is full."'
@@ -842,7 +843,7 @@ words:
   def: Let everyone share one copy, and make a separate copy only at the moment that somebody changes it.
   scenario: You duplicate a 10 GB disk image, and it's done at once. Nothing was copied yet. Only the blocks that you change later get a copy of their own.
   long: Don't copy it now, just point both at the same thing. As soon as one of them wants to change a part, copy that part first and change the copy.
-  prompt: '"Make the snapshots copy-on-write, so that taking one is instant and uses no extra space until something changes."'
+  prompt: '"Make the snapshots copy-on-write, so that taking one is instant and uses almost no extra space until something changes."'
   catch: "The cost doesn't go away, it moves to the first write. And two things that look separate can still share a disk that fails."
   aka: [COW]
   related: [snapshot, immutability, mvcc, lazy-evaluation, container-image]

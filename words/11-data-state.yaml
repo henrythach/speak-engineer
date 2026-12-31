@@ -959,7 +959,7 @@ words:
   long: Check the cache ourselves. When it's not there, get it from the database, store a copy in the cache with an end time, and return it.
   prompt: '"Use cache-aside for the product pages, let entries expire after five minutes, and delete the entry when a product changes."'
   details: ["<b>What happens on a write:</b> delete the entry, or let it expire by itself."]
-  catch: "Between a change in the database and the next refresh, people see the old value."
+  catch: 'People can see the old value for a moment after a change, and until the entry expires when nobody deletes it.'
   source: 'Microsoft Azure Architecture Center, "Cache-Aside pattern"'
   related: [write-through-cache, cache-hit-and-miss, cache-invalidation, time-to-live, request-coalescing]
   alt: The app asks the cache and gets nothing back. It then asks the database, gets the value, and puts it in the cache.
@@ -986,6 +986,7 @@ words:
   prompt: '"Could we move the warehouse tables to a lakehouse, with Iceberg tables on our own storage, so we stop paying for two copies?"'
   details: ["<b>Which table format,</b> because every tool that you use has to be able to read it."]
   catch: "Somebody has to look after the files: merge the small ones, and throw away old versions."
+  aka: ['data lakehouse']
   source: 'Michael Armbrust et al., "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics", 2021'
   related: [data-lake, data-warehouse, columnar-storage, etl]
   alt: A house that stands in a lake. In the water are files. In the house are tables with a schema and transactions, and both reports and machine learning use them.
@@ -993,11 +994,13 @@ words:
     kind: scene
     h: 200
     els:
-      - {p: path, d: "M104 74 L170 30 L236 74 L236 136 L104 136 Z", fill: white, tone: ink, sw: 2.2}
+      - {p: path, d: "M104 74 L170 30 L236 74 L236 136 L104 136 Z", fill: white, tone: ink, sw: 2.2, side: answer}
+      - {p: box, x: 104, y: 44, w: 132, h: 92, dashed: true, stroke: ink, side: question}
       - {p: text, x: 170, y: 76, label: tables, tone: accent, size: 13, weight: 700, anchor: middle}
       - {p: text, x: 170, y: 98, label: schema, tone: ink, size: 10.5, anchor: middle}
       - {p: text, x: 170, y: 114, label: transactions, tone: ink, size: 10.5, anchor: middle}
-      - {p: path, d: "M6 138 Q20 130 34 138 Q48 146 62 138 Q76 130 90 138 Q104 146 118 138 Q132 130 146 138 Q160 146 174 138 Q188 130 202 138 Q216 146 230 138 Q244 130 258 138 Q272 146 286 138 Q300 130 314 138 Q324 144 334 138", tone: accent, sw: 2.5}
+      - {p: path, d: "M6 138 Q20 130 34 138 Q48 146 62 138 Q76 130 90 138 Q104 146 118 138 Q132 130 146 138 Q160 146 174 138 Q188 130 202 138 Q216 146 230 138 Q244 130 258 138 Q272 146 286 138 Q300 130 314 138 Q324 144 334 138", tone: accent, sw: 2.5, side: answer}
+      - {p: text, x: 170, y: 38, label: "?", tone: accent, size: 14, weight: 700, anchor: middle, side: question}
       - {p: doc, x: 60, y: 154, w: 28, h: 34}
       - {p: doc, x: 108, y: 154, w: 28, h: 34}
       - {p: doc, x: 156, y: 154, w: 28, h: 34}
@@ -1012,7 +1015,7 @@ words:
 - id: watermark-streaming
   term: watermark (in stream processing)
   def: A marker in a stream of events that says "everything up to this time has probably arrived", so the system knows when it can finish a total.
-  scenario: You count orders per five minutes, but phones without a signal send theirs late. At 12:06 the system assumes that everything up to 12:05 is in, and publishes that total. An order from 12:04 that comes in after that is late.
+  scenario: 'You count orders per five minutes, but phones without a signal send theirs late. When the first order stamped 12:06 comes in, the system assumes that everything up to 12:05 has arrived, and publishes that total. An order from 12:04 that comes in after that is late.'
   long: Events don't arrive in order, so we have to decide how long we wait for stragglers before we call a period complete.
   prompt: '"Let the watermark trail the newest event by one minute, and send events that come later than that to a separate table."'
   details: ["<b>How far it trails behind.</b> Longer catches more late events, and every result comes later.", "<b>What happens to events that are later still:</b> drop them, correct the total, or set them aside."]
@@ -1063,4 +1066,4 @@ words:
       - {p: text, x: 126, y: 92, label: amount in cents, tone: ink, size: 10.5}
       - {p: check, x: 112, y: 116, r: 7, tone: accent}
       - {p: text, x: 126, y: 120, label: updated every hour, tone: ink, size: 10.5}
-      - {p: text, x: 171, y: 166, label: checked at every build, tone: muted, size: 10.5, anchor: middle}
+      - {p: text, x: 171, y: 166, label: checked automatically, tone: muted, size: 10.5, anchor: middle}

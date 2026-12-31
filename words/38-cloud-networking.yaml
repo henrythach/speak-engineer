@@ -584,7 +584,7 @@ words:
   def: Many servers in different places share one IP address, and the network takes each user to one that is close by.
   scenario: The same address, 192.0.2.1, answers from Virginia, Frankfurt, and Tokyo. A user in Brazil ends up in Virginia and a user in India in Frankfurt, without choosing anything.
   long: Give all locations the same address, and let the routers of the internet bring everyone to the one that is nearest for them.
-  prompt: '"Put the name servers behind one anycast address, so each user reaches the closest one, and a site that goes down drops out by itself."'
+  prompt: '"Put the name servers behind one anycast address, so each user reaches a close one, and let a site stop announcing the address when its health check fails."'
   details: ["<b>What happens to open connections.</b> When routes change, a user can suddenly land in another place."]
   catch: "Closest means the best route on the network, not the shortest distance on the map."
   source: "RFC 4786, Operation of Anycast Services, 2006"
