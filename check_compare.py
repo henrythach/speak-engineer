@@ -31,7 +31,7 @@ ADDRESS = "http://review.test/"  # a page from a file sometimes forgets what it 
 def tries(plan, browser, text):
     cards = [i for g in plan["groups"] for i in g["cards"]]
     asked = list(plan.get("approve") or {})
-    for screen, size in (("desktop", (1400, 900)), ("phone", (360, 740))):
+    for screen, size in (("desktop", (1200, 610)), ("phone", (360, 740))):
         context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=screen == "phone")
         page = context.new_page()
         page.route("**/*", lambda route: route.fulfill(body=text, content_type="text/html; charset=utf-8"))
@@ -51,6 +51,7 @@ def tries(plan, browser, text):
             has("k => document.querySelector('#g' + k).scrollIntoView({behavior: 'instant'})", k)
             settle()
             at, left = has("document.querySelector('.menu [aria-current]').getAttribute('href')"), has("document.querySelector('.menu .at').textContent")
+            yield from says(screen == "phone" or has("document.querySelector('.menu .at').getBoundingClientRect().top >= 0"), f"at category {k}, how many cards are left has scrolled out of the menu")
             yield from says(at == f"#g{k}", f"at category {k}, the menu lights up {at}")
             before = sum(len(g["cards"]) for g in plan["groups"][:k - 1])
             yield from says(any(f"Card {n} of {len(cards)}, {len(cards) - n} left" == left for n in (before, before + 1, before + 2)), f"at category {k}, the menu says “{left}”")
