@@ -4,7 +4,7 @@ words:
 - id: transaction
   term: transaction
   def: A group of database changes that succeed together or not at all.
-  scenario: Moving money means taking 50 from Ana and giving 50 to Bo. If the server dies between the two steps, neither change may stick.
+  scenario: Moving money means taking 50 from Ana and giving 50 to Ben. If the server dies between the two steps, neither change may stick.
   long: Wrap these writes so they either all happen or none of them happen, and nobody ever sees the halfway state.
   prompt: '"Do the debit, the credit, and the ledger insert in one transaction."'
   contrast: "<b>vs batch:</b> a batch just sends many statements together to save round trips. A transaction promises all-or-nothing; a batch can half-succeed."
@@ -20,7 +20,7 @@ words:
       - {p: text, x: 30, y: 22, label: BEGIN, tone: accent, weight: 700}
       - {p: text, x: 310, y: 22, label: COMMIT, tone: accent, weight: 700, anchor: end}
       - {p: chip, x: 34, y: 56, w: 80, h: 28, label: debit Ana, step: 1}
-      - {p: chip, x: 130, y: 56, w: 80, h: 28, label: credit Bo, step: 2}
+      - {p: chip, x: 130, y: 56, w: 80, h: 28, label: credit Ben, step: 2}
       - {p: chip, x: 226, y: 56, w: 80, h: 28, label: write log, step: 3}
       - {p: check, x: 150, y: 136, tone: green, step: 4}
       - {p: text, x: 168, y: 140, label: all or nothing, tone: ink, step: 4}
@@ -793,7 +793,7 @@ words:
       - {p: line, x: 66, y: 81, x2: 104, y2: 101, tone: accent}
       - {p: line, x: 66, y: 141, x2: 104, y2: 141, tone: accent}
       - {p: box, x: 12, y: 67, w: 54, h: 28, fill: accent, stroke: accent, label: Ana}
-      - {p: box, x: 12, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: Bo}
+      - {p: box, x: 12, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: Ben}
       - {p: box, x: 104, y: 47, w: 54, h: 28, fill: white, label: "#1"}
       - {p: box, x: 104, y: 87, w: 54, h: 28, fill: white, label: "#2"}
       - {p: box, x: 104, y: 127, w: 54, h: 28, fill: white, label: "#3"}
@@ -1013,8 +1013,8 @@ words:
       - {p: text, x: 275, y: 20, label: ready to try out, tone: ink, size: 11, anchor: middle}
       - {p: window, x: 220, y: 30, w: 110, h: 118, label: customers}
       - {p: box, x: 228, y: 54, w: 94, h: 24, fill: accent, stroke: accent, label: "Ana, 3 orders", size: 10}
-      - {p: box, x: 228, y: 84, w: 94, h: 24, fill: accent, stroke: accent, label: "Bo, 1 order", size: 10}
-      - {p: box, x: 228, y: 114, w: 94, h: 24, fill: accent, stroke: accent, label: "Cy, no orders", size: 10}
+      - {p: box, x: 228, y: 84, w: 94, h: 24, fill: accent, stroke: accent, label: "Ben, 1 order", size: 10}
+      - {p: box, x: 228, y: 114, w: 94, h: 24, fill: accent, stroke: accent, label: "Chris, no orders", size: 10}
       - {p: text, x: 170, y: 178, label: the same starting records for everyone, tone: ink, size: 11, anchor: middle}
 
 - id: oltp-vs-olap
@@ -1044,16 +1044,16 @@ words:
       - {p: text, x: 76, y: 48, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 48, label: "12", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 73, label: "#2", size: 10.5, anchor: middle}
-      - {p: text, x: 76, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 73, label: Ben, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 73, label: "30", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 98, label: "#3", size: 10.5, tone: ink, anchor: middle}
-      - {p: text, x: 76, y: 98, label: Cy, size: 10.5, tone: ink, anchor: middle}
+      - {p: text, x: 76, y: 98, label: Chris, size: 10.5, tone: ink, anchor: middle}
       - {p: text, x: 134, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 34, y: 123, label: "#4", size: 10.5, anchor: middle}
       - {p: text, x: 76, y: 123, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 123, label: "25", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 148, label: "#5", size: 10.5, anchor: middle}
-      - {p: text, x: 76, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 148, label: Dan, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 148, label: "15", size: 10.5, anchor: end}
       - {p: text, x: 82, y: 180, label: '"Change order #3"', tone: ink, size: 11, anchor: middle}
       - {p: text, x: 82, y: 196, label: "one row, many times a second", size: 9.5, anchor: middle}
@@ -1067,16 +1067,16 @@ words:
       - {p: text, x: 252, y: 48, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 48, label: "12", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 73, label: "#2", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 73, label: Ben, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 73, label: "30", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 98, label: "#3", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 98, label: Cy, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 98, label: Chris, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 123, label: "#4", size: 10.5, anchor: middle}
       - {p: text, x: 252, y: 123, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 123, label: "25", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 148, label: "#5", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 148, label: Dan, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 148, label: "15", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 258, y: 180, label: '"Total sales?" 90', tone: ink, size: 11, anchor: middle}
       - {p: text, x: 258, y: 196, label: "every row, now and then", size: 9.5, anchor: middle}
@@ -1380,7 +1380,7 @@ words:
       - {p: text, x: 160, y: 22, label: 1. write it down, tone: accent, size: 10.5, weight: 700, anchor: middle}
       - {p: box, x: 118, y: 32, w: 84, h: 26, label: "Ana + $5", size: 10.5}
       - {p: box, x: 118, y: 62, w: 84, h: 26, label: "Ben − $2", size: 10.5}
-      - {p: box, x: 118, y: 92, w: 84, h: 26, label: "Cy + $9", size: 10.5, fill: accent, stroke: accent}
+      - {p: box, x: 118, y: 92, w: 84, h: 26, label: "Chris + $9", size: 10.5, fill: accent, stroke: accent}
       - {p: arrow, x: 210, y: 83, x2: 242, y2: 83, dot: true}
       - {p: text, x: 284, y: 22, label: 2. then the tables, tone: ink, size: 10.5, weight: 700, anchor: middle}
       - {p: db, x: 250, y: 50, w: 78, h: 66, label: tables}
