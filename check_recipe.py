@@ -24,6 +24,8 @@
   code      digits such as 0-1-0 that nothing on the card explains
   verdict   something said in red and something said in green: only one of them can be the word, and nobody can tell which
   growth    a list of numbers that shoots up, instead of a chart
+  agree     a picture that disagrees with itself or its card: a total that is not where the last step ended, a time without its unit
+            ("done at 4.4"), k = 3 next to an example that says 5 times, or a constant such as ONE_DAY_SEC that the text calls something else
   answer    the word itself, on the question side of its card
 
 What is right for a reason is in check_recipe_ok.yaml: {rule: [words]}. A word that is no longer found there has to go, so that the list stays short.
@@ -326,6 +328,25 @@ def scene_faults(r, word, category):
         yield "magnifier", what
 
 
+CONSTANT = re.compile(r"\b[A-Z]{2,}(?:_[A-Z]+)+\b")
+
+
+def disagrees(word, recipe):
+    """Numbers and names in the picture that do not fit each other, or the text of the card."""
+    seen = []
+    for _, o in parts(recipe):
+        seen += [o[k] for k in ("label", "text", "title", "axis") if isinstance(o.get(k), str)]
+        labels = {lb["i"]: str(lb["text"]) for lb in o.get("labels", []) if isinstance(lb, dict) and "i" in lb} if "values" in o else {}
+        for i, t in labels.items():
+            if i and re.match("total|score", t, re.I) and labels.get(i - 1, "").startswith("+") and o["values"][i] != o["values"][i - 1]:
+                yield f"the steps add up to {o['values'][i - 1]}, and the {t.split()[0]} is {o['values'][i]}"
+    yield from (f"“{t}” has no unit" for t in seen if re.search(r"\b(?:at|after|in) \d+\.\d+$", t))
+    least = re.findall(r"at least (\d+) times", str(word.get("scenario", "")))
+    yield from (f"the picture says {t}, and the example at least {least[0]} times" for t in seen if least and (m := re.fullmatch(r"[a-z] = (\d+)", t)) and m[1] != least[0])
+    said = CONSTANT.findall(" ".join(str(word.get(k, "")) for k in ("def", "scenario", "long", "prompt", "alt")))
+    yield from (f"the picture says {c}, and the text {said[0]}" for t in seen for c in CONSTANT.findall(t) if said and c not in said)
+
+
 def answers(word):
     """The word itself, where the question side of the card can show it."""
     if word["art"].get("show_term"):
@@ -339,6 +360,24 @@ def answers(word):
     if len("".join(stem)) > 2 and re.search(r"[\s/-]+".join(rf"\b{re.escape(s)}\w{{0,4}}" for s in stem), text):
         where = next((t for t in shown if stem[0] in t.lower()), "the scenario")
         yield "answer", f"“{term}” can be read on the question side: {where}"
+
+
+def halves(word):
+    """A part of the title that is as good as the answer, on the question side: one side of “X vs Y”, or a few words in a row from a long title."""
+    if word["art"].get("show_term"):
+        return
+    svg = art.render(word["id"], word["art"], "", word["term"])
+    shown = [" ".join(re.findall(r"[a-z0-9]+", html.unescape(t).lower())) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
+    title = re.sub(r"\(.*?\)", "", word["term"]).lower()
+    sides = [" ".join(re.findall(r"[a-z0-9]+", t)) for t in art.sides(title)]
+    small = {"vs", "the", "a", "an", "of", "to", "and", "in", "on", "for", "with", "by", "or", "then"}
+    words = re.findall(r"[a-z0-9]+", title)
+    if not sides and len([x for x in words if x not in small]) > 2:
+        runs = [words[i:j] for i in range(len(words)) for j in range(i + 2, len(words) + 1)]
+        sides = [" ".join(r) for r in runs if r[0] not in small and r[-1] not in small]
+    for t in dict.fromkeys(sides):
+        if t and any(re.search(rf"\b{re.escape(t)}s?\b", x) for x in shown):
+            yield "answer", f"“{t}” is part of the answer, and can be read on the question side"
 
 
 KNOWN = {}  # {what it is: the keys that lib/art.py reads from it, in some picture}
@@ -365,6 +404,8 @@ def faults(word, category, svg, recipe):
             yield "zero", "a shape grows from nothing"
             break
     yield from answers(word)
+    yield from halves(word)
+    yield from (("agree", what) for what in disagrees(word, recipe))
     if word["art"]["kind"] == "flow" and not any(e.get("dot_tone") for e in word["art"]["edges"]):
         name = {art.tone(c): c for c in ("red", "green", "amber", "accent")}
         line = None

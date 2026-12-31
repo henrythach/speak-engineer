@@ -631,3 +631,32 @@
   before: v1.12
   check: check_text.py
   says: ["^squash-merge, belittles"]
+- id: total-does-not-add-up
+  what: The steps of cumulative layout shift ended at 0.2, and the total beside them was 0.28
+  before: v1.13
+  check: check_recipe.py
+  says: ["^cumulative-layout-shift, agree: the steps add up"]
+- id: time-without-a-unit
+  what: Request waterfall was “done at 4.4”, without a unit, and its text said 1.5 seconds
+  before: v1.13
+  check: check_recipe.py
+  says: ["^request-waterfall, agree: .*no unit"]
+- id: constant-with-two-names
+  what: The text said SECONDS_PER_DAY and DATABASE_URL, and the pictures ONE_DAY_SEC and DB_URL
+  before: v1.13
+  check: check_recipe.py
+  says: ["^environment-variable, agree: the picture says"]
+- id: count-differs-from-the-picture
+  what: The k-anonymity example said at least 5 times, and its picture shows groups with k = 3
+  before: v1.13
+  check: check_recipe.py
+  says: ["^k-anonymity, agree: the picture says k = 3"]
+- id: example-breaks-its-own-rule
+  what: The example for active voice ended with a passive sentence, as the better one
+  judgment: Whether an example does what its word says depends on the meaning of the word
+  review: text
+- id: half-of-the-answer
+  what: The question side of 39 cards showed a part of the answer in its picture, such as “fail open” and “fail closed”, because only the whole title was blanked
+  put_back: {file: lib/art.py, find: "*sides(term)]", replace: "]"}
+  check: check_recipe.py
+  says: ["^fail-open-vs-fail-closed, answer: .*part of the answer", "^encryption-at-rest-vs-in-transit, answer: .*at rest"]

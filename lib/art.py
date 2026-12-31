@@ -75,6 +75,15 @@ def hide_pattern(term, extra=()):
     return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(r"[\s/-]+".join(w) for w in parts) + r")(?:e?s|ies)?(?![A-Za-z0-9])", re.I)
 
 
+def sides(term):
+    """Each side of “X vs Y” is half of the answer: "encryption at rest vs in transit" gives both sides, and "at rest" too, because the shared word can be on one side only."""
+    both = [t.split() for t in re.sub(r"\(.*?\)", "", term).split(" vs ")]
+    if len(both) < 2:
+        return []
+    short = min(map(len, both))
+    return [" ".join(t) for t in both + [both[0][-short:]] * (short > 1) + [t[:short] for t in both[1:]]]
+
+
 def blank(s, pattern=None):
     """Swap the hidden word for underscores, keeping line breaks and spacing."""
     pattern = pattern or _hide
@@ -1518,7 +1527,7 @@ def render_inner(r, cx):
 def render(key, recipe, label="", term=None):
     """Return a complete <svg> string for one recipe. With `term`, the word can be blanked out by the card's CSS."""
     global _hide
-    _hide = hide_pattern(term, recipe.get("hide", ())) if term and not recipe.get("show_term") else None
+    _hide = hide_pattern(term, [*recipe.get("hide", ()), *sides(term)]) if term and not recipe.get("show_term") else None
     cx = Ctx(key)
     cx.real = recipe.get("real_speed", False)
     try:

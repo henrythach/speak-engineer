@@ -650,7 +650,7 @@ words:
 - id: deploy-vs-release
   term: deploy vs release
   def: Deploying puts code on production servers; releasing makes the change visible to users. They can happen at different times.
-  scenario: The code went to production on Tuesday, switched off. Marketing turned it on for users on Thursday morning, with no new deploy.
+  scenario: The code went to production on Tuesday, switched off. Marketing turned it on for users on Thursday morning, and nothing new went to the servers.
   long: Getting the code onto the servers and letting users actually see the feature are two separate steps, and we want to control them separately.
   prompt: '"Decouple deploy from release here: ship the code dark this week, release it with the flag on launch day."'
   contrast: "<b>Deploy</b> is a technical event (new code running). <b>Release</b> is a product event (users get the change). Feature flags let you separate them."
@@ -777,8 +777,8 @@ words:
     h: 196
     L: 2.4
     nodes:
-      - {id: e1, label: DB_URL=staging-db, x: 6, y: 15, w: 130, h: 40, size: 10}
-      - {id: e2, label: DB_URL=prod-db, x: 6, y: 123, w: 130, h: 40, size: 10, tone: accent}
+      - {id: e1, label: "DATABASE_URL=\nstaging-db", x: 6, y: 15, w: 130, h: 40, size: 10}
+      - {id: e2, label: "DATABASE_URL=\nprod-db", x: 6, y: 123, w: 130, h: 40, size: 10, tone: accent}
       - {id: a1, shape: server, label: "staging, same build", x: 236, y: 10, w: 50, h: 50}
       - {id: a2, shape: server, label: "prod, same build", x: 236, y: 118, w: 50, h: 50}
     edges:

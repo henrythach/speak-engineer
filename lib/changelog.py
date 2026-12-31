@@ -156,6 +156,9 @@ def compare(old, new, timing=False):
     }
 
 
+# Words that the owner took out of the deck: the id, and the id of the word that took its place (or None). Its old address on the site leads there.
+RETIRED = {"make-the-change-easy": "preparatory-refactoring"}
+
 NOTHING = {k: [] for k in ("new_topics", "added", "redrawn", "text", "renamed", "moved", "retired")}
 
 

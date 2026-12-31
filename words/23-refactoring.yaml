@@ -276,6 +276,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
   alt: A bare 86400 becomes SECONDS_PER_DAY
   art:
+    hide: ["magic number", "named constant"]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -291,7 +292,7 @@ words:
         h: 130
         els:
           - {p: box, x: 10, y: 30, w: 320, h: 56, fill: accent, stroke: accent}
-          - {p: text, x: 170, y: 66, label: "wait(ONE_DAY_SEC)", tone: ink, size: 24, anchor: middle}
+          - {p: text, x: 170, y: 66, label: "wait(SECONDS_PER_DAY)", tone: ink, size: 22, anchor: middle}
           - {p: text, x: 170, y: 116, label: says what it is, tone: accent, size: 20, anchor: middle}
 
 - id: decompose-conditional
@@ -400,6 +401,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
   art:
+    hide: ["guard clause"]
     kind: code
     panels:
       - title: nested
@@ -745,6 +747,7 @@ words:
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
   art:
+    hide: ["error code", "exception"]
     kind: code
     panels:
       - title: error codes
@@ -820,10 +823,12 @@ words:
   prompt: '"Do a preparatory refactoring first: pull the shipping rules into one module, then add the new carrier in a separate commit."'
   contrast: "<b>vs boy scout rule:</b> preparatory refactoring is cleanup aimed at the change you're about to make. The boy scout rule is small, opportunistic cleanup of whatever you touch."
   catch: "It is easy to keep tidying. Stop when the change has become simple."
-  related: [refactoring, boy-scout-rule, parallel-change]
+  aka: ["make the change easy, then make the easy change"]
+  related: [refactoring, boy-scout-rule, parallel-change, rule-of-three, open-closed-principle]
   source: 'Kent Beck: "Make the change easy (warning: this may be hard), then make the easy change."'
   alt: A longer refactor window comes first, then a short feature window
   art:
+    hide: ["make the change easy", "easy change", refactor]
     kind: timeline
     L: 6
     tracks:
@@ -920,29 +925,3 @@ words:
         kind: check
         tone: accent
         labels: [{t: 1.4, text: expand}, {t: 3.0, text: migrate}, {t: 4.6, text: contract}]
-
-- id: make-the-change-easy
-  term: make the change easy, then make the easy change
-  def: Before adding a feature, first reshape the code so the feature becomes simple, then add it as a small separate step.
-  scenario: Adding a third payment method means touching ten tangled if-statements. You first refactor payment methods into one shape, then the new one is a ten-line addition.
-  long: Don't force the feature into the code as it is; first clean up the code (without changing behavior) so the feature fits naturally, then add it.
-  prompt: '"First a refactor-only commit that makes payment methods pluggable, then a second commit that adds the new one."'
-  source: Kent Beck (2012)
-  related: [rule-of-three, open-closed-principle, yagni]
-  alt: A long refactor step that changes no behavior, followed by a short feature step
-  art:
-    kind: timeline
-    L: 6
-    rowh: 50
-    axis: two separate commits
-    tracks:
-      - label: refactor
-        tone: muted
-        dots: [3.2]
-        kind: check
-        windows: [{from: 0.3, to: 3.4, tone: muted, label: make the change easy}]
-      - label: feature
-        tone: accent
-        dots: [4.8]
-        kind: check
-        windows: [{from: 3.8, to: 5, label: easy change}]

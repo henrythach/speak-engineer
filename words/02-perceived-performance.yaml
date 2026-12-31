@@ -365,10 +365,10 @@ words:
 
 - id: request-waterfall
   term: request waterfall
-  def: Requests that run one after another because each needs the previous result, adding up the delays.
-  scenario: The page loads the user, then their team, then the team's projects. Three round trips in a row make it take 1.5 seconds.
+  def: Requests that run one after another, each waiting for the one before it to finish, so the delays add up.
+  scenario: The dashboard loads the user, then the news, then the weather, although none of them needs an answer from another. Three round trips in a row make it take 1.5 seconds.
   long: Each request waits for the one before it to finish, so the waits stack up; start them in parallel or combine them where you can.
-  prompt: '"Fix the request waterfall on the dashboard: fetch user, team, and projects in parallel."'
+  prompt: '"Fix the request waterfall on the dashboard: fetch the user, the news, and the weather in parallel."'
   catch: "Asking for everything at once only works when no request needs an answer from another one."
   related: [critical-rendering-path, preloading]
   art:
@@ -376,9 +376,9 @@ words:
     L: 5
     tracks:
       - {label: "1. user", windows: [{from: 0, to: 1.4, tone: muted}]}
-      - {label: "2. team", windows: [{from: 1.5, to: 2.9, tone: muted}]}
-      - {label: "3. projects", windows: [{from: 3.0, to: 4.4, tone: red, label: "done at 4.4"}]}
-      - {label: parallel, windows: [{from: 0, to: 1.4, label: "all 3 at once"}]}
+      - {label: "2. news", windows: [{from: 1.5, to: 2.9, tone: muted}]}
+      - {label: "3. weather", windows: [{from: 3.0, to: 4.4, tone: red, label: "done after 1.5 s"}]}
+      - {label: parallel, windows: [{from: 0, to: 1.4, label: "all in 0.5 s"}]}
 
 - id: layout-shift
   term: layout shift
@@ -525,6 +525,7 @@ words:
   catch: "A fast first byte says nothing about when people can see or use the page."
   related: [first-contentful-paint, streaming-rendering]
   art:
+    hide: ["first byte"]
     kind: timeline
     L: 4
     tracks:
@@ -587,20 +588,20 @@ words:
 
 - id: cumulative-layout-shift
   term: cumulative layout shift (CLS)
-  def: A score for how much visible content unexpectedly moves around while the page is open.
-  scenario: Three late-loading banners each push the article down. The page's CLS score climbs to 0.3, well past the 0.1 target.
-  long: A number that adds up all the unexpected jumps on the page; lower is better, and under 0.1 is considered good.
+  def: A score for the worst burst of unexpected movement on a page, for as long as it is open.
+  scenario: Three banners load late, one right after the other, and each pushes the article down. The page's CLS score climbs to 0.3, well past the 0.1 target.
+  long: A number for the worst burst of unexpected jumps on the page; lower is better, and 0.1 or less is considered good.
   prompt: '"CLS is 0.28 on article pages; reserve space for embeds."'
   source: web.dev Core Web Vitals
   related: [layout-shift, reserved-space]
   art:
     kind: chart
-    values: [0.05, 0.12, 0.2, 0.28]
-    max: 0.32
+    values: [0.08, 0.19, 0.3, 0.3]
+    max: 0.34
     limit: 0.1
     limit_label: "0.1 good"
     limit_at: start
-    labels: [{i: 0, text: shift 1}, {i: 1, text: "+ shift 2"}, {i: 2, text: "+ shift 3"}, {i: 3, text: total}]
+    labels: [{i: 0, text: shift 1}, {i: 1, text: "+ shift 2"}, {i: 2, text: "+ shift 3"}, {i: 3, text: score 0.3}]
     highlight: [3]
     stagger: 0.3
 
