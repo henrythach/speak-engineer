@@ -12,7 +12,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `build.py` | Builds `dist/speak-engineer-v<version>.apkg`. |
 | `past_mistakes.yaml` | Every kind of mistake ever made here, with the version that had it and the check that catches it now. `check_past.py` puts each one back. |
-| `compare.py`, `compare.yaml` | The before-and-after page that the owner reviews. The YAML has the categories, the notes, and what to look at first; `templates/compare.html` is the template. |
+| `compare.py`, `compare.yaml` | The before-and-after page that the owner reviews. The YAML has the categories, the notes, what to look at first, and what needs a yes; `templates/compare.html` is the template. |
 | `compare/` | Screenshots that `compare.yaml` shows. Empty it for a new version. |
 | `reviews.yaml` | Who looked at the new and changed cards of the coming version, and what they saw. `check_review.py` asks for it. |
 | `check_text_ok.yaml`, `check_recipe_ok.yaml` | What breaks a rule for a good reason. An entry that is no longer needed fails too. |
@@ -87,7 +87,8 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `check_drawing.py` | Words that someone says are not in a speech bubble, a server is a box, or votes for A and B travel as the same dot. |
 | `check_updates.py` | An update could not be imported over an older one, a released word lost its id, two words have one name, or cards changed and `VERSION` did not. |
 | `check_review.py` | A new or changed card has no review of the card as it is now. `--list` shows the questions. |
-| `compare.py --check` | A new or changed card is not on the before-and-after page, or the list to look at first is empty, too long, or gives no reason. |
+| `compare.py --check` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
+| `check_compare.py` | The before-and-after page does not work on a desktop or a phone: the menu does not count or follow, the slider is on at the start or does not cut the pictures, a comment is lost, or an empty box counts as a yes where one is needed. |
 | `check_repo.py` | A check does not run on pull requests, this file names something that does not exist, a style sheet reuses a name of another one, or a tool accepts a setting it does not know. |
 | `check_past.py` | A mistake from `past_mistakes.yaml` is no longer caught. |
 | `site/check.py`, `site/check_app.py` | A screen breaks a layout rule, or the home screen app shows an old version. |
@@ -103,7 +104,7 @@ pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
-for c in art hidden motion timing drawing text recipe fit updates review repo; do python check_$c.py; done   # about a minute
+for c in art hidden motion timing drawing text recipe fit updates review compare repo; do python check_$c.py; done   # about a minute
 python compare.py                                     # -> dist/compare-v1.13.html, the before-and-after page for the owner
 python check_review.py --list                         # which cards still need a review, and the questions
 python check_past.py                                  # puts every past mistake back, about four minutes; --only <id> for one, --skip-browser for the quick ones
@@ -126,7 +127,10 @@ Before you ask the owner to look at a change to `site/`, run `site/check.py --ag
 - Before the owner sees new or rewritten cards, independent AI reviewers check them: agents that did not write them and have not seen the writer's reasons. They check that each title is the most common name (from sources, not from memory), that lines about people read as advice, and the wording, facts, and pictures. Fix what they find first, let them look again at what you fixed, and put their notes in `reviews.yaml` (`check_review.py` fails without). Then say what they checked and changed.
 - Bring the owner everything to review on one page, in one go: the before-and-after page. Every such page is made from the same template, never by hand. Write `compare.yaml`, and `python compare.py` builds it from `templates/compare.html`: before on the left, after on the right, categories that mean something to the owner, a number per card, and a light and dark switch that stays on the screen.
   - The page starts with "Look at these first": a short list of the cards that need the owner's judgment most, each with one line on why. Put there what you are least sure of, where a reviewer and the writer disagreed, and everything that a rule says they must approve.
-  - The rest is optional to read. The owner replies only with the numbers that feel off, and no reply on a card means that it is fine. That does not hold for what they must approve, such as a `catch` on a word about people: that needs a yes. It is no go-ahead for the release either.
+  - The menu on the left has every category with its number of cards, follows the page, and says how many cards are left. On a phone and a tablet it is behind a button. It takes the place of a table of contents.
+  - The floating switch has light, dark, and a slider that lays the old and the new picture on top of each other. The slider is off when the page opens: side by side stays the normal view. A card whose picture did not change says so, and has no slider.
+  - The rest is optional to read. Every card has a comment box, and an empty box means that the card is fine: no checkboxes. That does not hold for what they must approve, such as a `catch` on a word about people: that needs a yes. Put it under `approve` in `compare.yaml`, and the card asks for a yes or a no. An empty box is no go-ahead for the release either.
+  - The comments are saved with the page, so the owner only has to say "done". Before you publish the page, let the artifact declare `db` with the rule `{path: "releases", read: "admin", write: "admin"}`: only the owner reads and writes them. After publishing, write one test comment and remove it. Then read `releases/<version>/comments`: one document per card, with `number`, `comment`, and `answer`. Without a database the page keeps them in the browser, and has a button that copies them all.
   - A page they already have keeps its link and its numbers: add new cards at the end.
 
 How to release: bump the number in `VERSION`, add its entry to `changelog.yaml` and push to `main`. The workflow sees there's no Release for that version yet, tags the commit and publishes the Release with the `.apkg`. Don't push tags or create releases by hand. Never commit `.apkg` files; `dist/` is ignored.
