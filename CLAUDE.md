@@ -191,16 +191,16 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
   - Words that name a movement (crossfade, screen shake, haptic feedback) may play that movement. When it starts from a different look, keep that look still beside it (`accordion`, `toast`, `drawer`).
   - When removal is the lesson (`git-reset`, `orphaned-record`, `undo-window`), the part may fade, but a faded or dashed outline of it stays behind. Draw the outline under it, in `muted`.
 - **Every picture should look like it belongs with the others.** The house style is simple line art: clean outlines of one even width. Use color sparingly, where it helps the reader recognize or understand something. When a drawing looks out of place next to the others, or the style is a judgment call, show the owner two or three versions and let them pick.
-- **The best picture is a scene you could walk in on, at the moment the word bites**, not a diagram about the word (`yak-shaving`, `bikeshedding`, `deadlock`, `on-call`). Ask three questions:
-  1. *Is the real thing there?* What the word is named after, or the place where it happens. Look up how it really works: a strangler fig starts high in the tree, not at the ground.
-  2. *Does somebody feel it?* Show it in a face, a body, or a sentence, at the worst or the best moment.
-  3. *Could it only be this word?* Cover the labels: if another card could use the picture, it is not done.
-  - Every detail carries meaning. Something funny that teaches nothing makes people learn less, so leave it out.
-  - Keep the diagram when the word is about how something is laid out: a screen, a graph, a timeline, a data structure, a branch in git.
+- **Teach the concept first. Memorable comes second.** The best picture shows the word at work, where people really use it, at the moment it matters. Ask three questions:
+  1. *Could you explain the word from the picture alone?* If the picture we have does that better, keep it (`goodharts-law`).
+  2. *Is it in the word's own world?* Deadlock is about threads and locks, not a traffic jam. A thing from another world is only right when its shape is the idea: the tangle of `spaghetti-code`, or a word whose story is its meaning (`yak-shaving`, `bikeshedding`).
+  3. *Do you see the moment that matters?* Two threads stuck for ten minutes (`deadlock`), the phone that rings in your week (`on-call`), two days of work for 5 ms (`premature-optimization`). Use a real example with real names and numbers, not A and B.
+  - Where a word comes from is not a reason to draw it: the canary in the mine is the `story` of `canary-release`. The owner turned down nine scenes that were memorable and did not teach.
+  - Every detail carries meaning. Something funny that teaches nothing makes people learn less.
   - `next` in `compare.yaml` lists the cards that would still gain from this, each with an idea.
 - **Draw the thing itself, not a box with its name in it.** Rectangles with words, joined by arrows, are the last resort. Before you write a recipe, answer these:
   - *Is there a familiar thing or logo?* Draw it, with its name below: a phone that talks for a screen reader, a microphone for voice control (`assistive-technology`), a fridge and a barn (`analogy`).
-  - *Is the idea abstract?* Find its counterpart in the real world: a travel plug for `adapter-pattern`, a taped pipe that leaks again for `anti-pattern`, a door or a tool for a choice (`one-way-vs-two-way-door`, `golden-hammer`). When the word is named after a thing (bulkhead, hammer, door), that thing is in the picture and is recognizable without its label.
+  - *Is the idea abstract?* Find its counterpart in the real world: a travel plug for `adapter-pattern`, a taped pipe that leaks again for `anti-pattern`, a door or a tool for a choice (`one-way-vs-two-way-door`, `golden-hammer`). When that thing is in the picture, it is recognizable without its label.
   - *Is it about real life, or about what goes on in people?* Then show the real thing, not a diagram of it: working memory is a brain that holds a name and a door code, not a box with the letters a to d (`working-memory`). A rule for software can borrow a scene that everybody knows, such as traffic lights that are never both green (`safety-property`).
   - *Is it about something people say or do?* Then the picture does it. In `active-listening` the second person really repeats the first one's point in other words.
   - *Is it about a change?* Then the change is visible: v1 is crossed out because v2 has come (`cache-invalidation`), the card really grows (`choreography`).

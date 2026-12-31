@@ -44,6 +44,7 @@ def faults(plan, need):
     listed = [i for g in plan["groups"] for i in g["cards"]]
     yield from (f"{i} is new or changed, and not on the page" for i in need if i not in listed)
     yield from (f"{i} is on the page, and did not change" for g in plan["groups"] for i, c in g["cards"].items() if i not in need and not isinstance(c, dict))
+    yield from (f"{i} is marked as kept, and it changed" for g in plan["groups"] for i, c in g["cards"].items() if isinstance(c, dict) and c.get("kept") and i in need)
     yield from (f"{i} is on the page twice" for i in sorted({i for i in listed if listed.count(i) > 1}))
     yield from (f"{i} is under `first`, and not in a category" for i in plan["first"] if i not in listed)
     yield from (f"{i} is under `first` without a reason" for i, why in plan["first"].items() if len(str(why or "")) < 15)
@@ -75,6 +76,8 @@ def pair(left, right):
 
 def entry(n, i, note, old, new):
     head = lambda name, extra="": f'<section id="c{n}"><h3><i class="n">{n}</i>{name}{extra}</h3>'
+    if isinstance(note, dict) and note.get("kept"):  # a card that keeps its number after its new picture was dropped
+        return f'{head(new.words[i][1]["term"], " <em>stays as it is</em>")}<p>{note["note"]}</p><div class="two"><div class="card">{new.svg(i)}</div></div></section>'
     if isinstance(note, dict):  # something else than a card, such as a screen of the website
         return f'{head(html.escape(note["title"]))}<p>{note["note"]}</p>{pair(shot(note["before"], "Before"), shot(note["after"], "After"))}</section>'
     w = new.words[i][1]
@@ -115,7 +118,7 @@ def page(plan, tmp):
             ideas = "".join(f'<li><b>{new.words[i][1]["term"]}</b><br>{idea}</li>' for i, idea in g["cards"].items())
             groups += f'<details><summary>{g["title"]} ({len(g["cards"])})</summary><ul>{ideas}</ul></details>'
         menu.append(f'<a href="#next">{plan["next"]["title"]}</a>')
-    names = {i: note["title"] if isinstance(note, dict) else new.words[i][1]["term"] for g in plan["groups"] for i, note in g["cards"].items()}
+    names = {i: note["title"] if isinstance(note, dict) and "title" in note else new.words[i][1]["term"] for g in plan["groups"] for i, note in g["cards"].items()}
     first = "".join(f'<li><a href="#c{number[i]}"><i class="n">{number[i]}</i>{names[i]}</a><br>{why}</li>' for i, why in plan["first"].items())
     out = open(os.path.join(ROOT, "templates", "compare.html"), encoding="utf-8").read()
     fill = {"css": css, "name": f"release {plan['version']}", "title": plan["title"], "first": first, "menu": " · ".join(menu), "groups": groups}

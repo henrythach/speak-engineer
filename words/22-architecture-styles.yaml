@@ -604,28 +604,24 @@ words:
   aka: ["strangler pattern"]
   related: [anti-corruption-layer, monolith]
   source: Martin Fowler, "StranglerFigApplication" (2004), named after fig vines that grow around a host tree.
-  alt: "A fig grows over an old tree in three steps. It starts small, high in the tree. Then its roots reach the ground. In the end it stands by itself, and only an outline of the old tree is left."
+  alt: "A router in front of the old app sends one route after another to the new app. In month 1 only invoices moved, in month 6 refunds too, and in month 12 the old app has nothing left and is switched off."
   art:
     kind: scene
-    h: 208
-    hide: [fig]
+    h: 214
     els:
-      - {p: group, side: answer, step: 1, els: [{p: path, d: M49 150 Q55 116 52 84 H72 Q69 116 75 150 Z M52 86 Q24 84 28 62 Q26 38 48 38 Q62 22 78 38 Q100 40 96 62 Q100 84 72 86, fill: muted, tone: muted, sw: 2.2}, {p: path, d: M64 74 Q71 92 67 104 Q63 114 67 122, tone: accent, sw: 3}, {p: path, d: M60 77 Q60 66 47 66 Q47 77 60 77 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M66 75 Q66 64 79 64 Q79 75 66 75 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M56 67 Q56 56 69 56 Q69 67 56 67 Z, fill: accent, tone: accent, sw: 1.8}, {p: text, x: 62, y: 48, label: old app, tone: ink, size: 10.5, weight: 700, anchor: middle}]}
-      - {p: group, side: answer, step: 2, els: [{p: path, d: M157 150 Q163 116 160 84 H180 Q177 116 183 150 Z M160 86 Q132 84 136 62 Q134 38 156 38 Q170 22 186 38 Q208 40 204 62 Q208 84 180 86, fill: muted, tone: muted, sw: 2.2}, {p: path, d: M182 151 Q190 130 170 118 Q154 106 168 90 Q186 78 192 58, tone: accent, sw: 3}, {p: path, d: M157 151 Q150 130 170 118 Q186 106 172 90 Q156 80 164 62, tone: accent, sw: 3}, {p: path, d: M186 59 Q186 48 199 48 Q199 59 186 59 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M170 63 Q170 52 157 52 Q157 63 170 63 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M176 77 Q176 66 189 66 Q189 77 176 77 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M194 71 Q194 60 207 60 Q207 71 194 71 Z, fill: accent, tone: accent, sw: 1.8}]}
-      - {p: group, side: answer, step: 3, els: [{p: path, d: M265 150 Q271 116 268 84 H288 Q285 116 291 150 Z M268 86 Q240 84 244 62 Q242 38 264 38 Q278 22 294 38 Q316 40 312 62 Q316 84 288 86, tone: muted, sw: 2.2, dashed: true}, {p: path, d: M292 151 Q300 130 278 118 Q260 106 276 90 Q296 78 302 54, tone: accent, sw: 3}, {p: path, d: M263 151 Q256 130 278 118 Q296 106 280 90 Q260 78 254 54, tone: accent, sw: 3}, {p: path, d: M254 151 Q264 134 263 104 Q266 80 278 44, tone: accent, sw: 3}, {p: path, d: M302 151 Q292 134 293 104 Q290 80 278 44, tone: accent, sw: 3}, {p: path, d: M260 55 Q260 44 247 44 Q247 55 260 55 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M296 55 Q296 44 309 44 Q309 55 296 55 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M272 43 Q272 32 285 32 Q285 43 272 43 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M250 71 Q250 60 237 60 Q237 71 250 71 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M306 71 Q306 60 319 60 Q319 71 306 71 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M272 67 Q272 56 259 56 Q259 67 272 67 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M284 67 Q284 56 297 56 Q297 67 284 67 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M270 43 Q270 32 257 32 Q257 43 270 43 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M288 43 Q288 32 301 32 Q301 43 288 43 Z, fill: accent, tone: accent, sw: 1.8}, {p: path, d: M272 81 Q272 70 285 70 Q285 81 272 81 Z, fill: accent, tone: accent, sw: 1.8}]}
-      - {p: box, side: question, x: 28, y: 40, w: 68, h: 96, fill: white, stroke: muted, dashed: true, label: '?', size: 22}
-      - {p: box, side: question, x: 136, y: 40, w: 68, h: 96, fill: white, stroke: muted, dashed: true, label: '?', size: 22}
-      - {p: box, side: question, x: 244, y: 40, w: 68, h: 96, fill: white, stroke: muted, dashed: true, label: '?', size: 22}
-      - {p: line, x: 12, y: 152, x2: 328, y2: 152, tone: muted, sw: 2}
-      - {p: text, x: 62, y: 14, label: month 1, tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 170, y: 14, label: month 6, tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 278, y: 14, label: month 12, tone: ink, size: 11.5, weight: 700, anchor: middle}
-      - {p: text, x: 62, y: 172, label: /invoices moved, tone: accent, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 170, y: 172, label: /refunds too, tone: accent, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 278, y: 172, label: everything moved, tone: accent, size: 11, weight: 700, anchor: middle}
-      - {p: text, x: 62, y: 188, label: most is still old, tone: muted, size: 9.5, weight: 600, anchor: middle}
-      - {p: text, x: 170, y: 188, label: half is still old, tone: muted, size: 9.5, weight: 600, anchor: middle}
-      - {p: text, x: 278, y: 188, label: the old app is off, tone: muted, size: 9.5, weight: 600, anchor: middle}
+      - {p: text, x: 58, y: 18, label: month 1, tone: ink, size: 12, weight: 800, anchor: middle}
+      - {p: text, x: 170, y: 18, label: month 6, tone: ink, size: 12, weight: 800, anchor: middle}
+      - {p: text, x: 282, y: 18, label: month 12, tone: ink, size: 12, weight: 800, anchor: middle}
+      - {p: box, x: 8, y: 28, w: 324, h: 22, fill: none, stroke: ink, label: 'router: who answers this request?', size: 11}
+      - {p: arrow, x: 46, y: 51, x2: 46, y2: 69, tone: ink}
+      - {p: arrow, x: 158, y: 51, x2: 158, y2: 69, tone: ink}
+      - {p: arrow, x: 98, y: 51, x2: 98, y2: 141, tone: accent}
+      - {p: arrow, x: 210, y: 51, x2: 210, y2: 127, tone: accent}
+      - {p: arrow, x: 322, y: 51, x2: 322, y2: 99, tone: accent}
+      - {p: group, step: 1, els: [{p: box, x: 8, y: 72, w: 76, h: 64, fill: muted, stroke: muted}, {p: text, x: 46.0, y: 87, label: old app, tone: ink, size: 11, weight: 800, anchor: middle}, {p: text, x: 46.0, y: 101, label: /refunds, tone: ink, size: 11, weight: 600, anchor: middle}, {p: text, x: 46.0, y: 115, label: /plans, tone: ink, size: 11, weight: 600, anchor: middle}, {p: text, x: 46.0, y: 129, label: /taxes, tone: ink, size: 11, weight: 600, anchor: middle}, {p: box, x: 8, y: 144, w: 100, h: 36, fill: accent, stroke: accent}, {p: text, x: 58.0, y: 159, label: new app, tone: accent, size: 11, weight: 800, anchor: middle}, {p: text, x: 58.0, y: 173, label: /invoices, tone: accent, size: 11, weight: 600, anchor: middle}]}
+      - {p: group, step: 2, els: [{p: box, x: 120, y: 72, w: 76, h: 50, fill: muted, stroke: muted}, {p: text, x: 158.0, y: 87, label: old app, tone: ink, size: 11, weight: 800, anchor: middle}, {p: text, x: 158.0, y: 101, label: /plans, tone: ink, size: 11, weight: 600, anchor: middle}, {p: text, x: 158.0, y: 115, label: /taxes, tone: ink, size: 11, weight: 600, anchor: middle}, {p: box, x: 120, y: 130, w: 100, h: 50, fill: accent, stroke: accent}, {p: text, x: 170.0, y: 145, label: new app, tone: accent, size: 11, weight: 800, anchor: middle}, {p: text, x: 170.0, y: 159, label: /invoices, tone: accent, size: 11, weight: 600, anchor: middle}, {p: text, x: 170.0, y: 173, label: /refunds, tone: accent, size: 11, weight: 600, anchor: middle}]}
+      - {p: group, step: 3, els: [{p: box, x: 232, y: 72, w: 76, h: 22, fill: none, stroke: muted, label: switched off, size: 10.5, dashed: true}, {p: box, x: 232, y: 102, w: 100, h: 78, fill: accent, stroke: accent}, {p: text, x: 282.0, y: 117, label: new app, tone: accent, size: 11, weight: 800, anchor: middle}, {p: text, x: 282.0, y: 131, label: /invoices, tone: accent, size: 11, weight: 600, anchor: middle}, {p: text, x: 282.0, y: 145, label: /refunds, tone: accent, size: 11, weight: 600, anchor: middle}, {p: text, x: 282.0, y: 159, label: /plans, tone: accent, size: 11, weight: 600, anchor: middle}, {p: text, x: 282.0, y: 173, label: /taxes, tone: accent, size: 11, weight: 600, anchor: middle}]}
+      - {p: text, x: 170, y: 204, label: 'one route at a time, and it keeps working', tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: anti-corruption-layer
   term: anti-corruption layer

@@ -324,29 +324,35 @@ words:
   details: ["<b>Which side wins</b> if you can't keep both."]
   catch: "No conflict doesn't mean it is right. Two changes can clash without touching the same line."
   related: [rebase, merge-commit, trunk-based-development]
-  alt: "Two people pull at the same page until it tears. On one half the discount is 10%, on the other half it is 20%."
+  alt: "Line 12 said 5% off. You changed it to 10% and Ana changed it to 20%. The merge stops, and a person has to choose."
   art:
     kind: scene
-    h: 196
+    h: 206
+    hide: [merge]
     els:
-      - {p: path, d: M102 58 H160 L166 70 L156 82 L168 94 L157 106 L167 118 L160 134 H102 Z, fill: white, tone: accent, sw: 2.4}
-      - {p: path, d: M238 58 H174 L180 70 L170 82 L182 94 L171 106 L181 118 L174 134 H238 Z, fill: white, tone: red, sw: 2.4}
-      - {p: path, d: M114 72 H146 M114 120 H146, tone: line, sw: 4}
-      - {p: path, d: M194 72 H226 M194 120 H226, tone: line, sw: 4}
-      - {p: text, x: 129, y: 101, label: 10% off, tone: accent, size: 11, weight: 800, anchor: middle}
-      - {p: text, x: 210, y: 101, label: 20% off, tone: red, size: 11, weight: 800, anchor: middle}
-      - {p: person, x: 62, y: 96, s: 1.5, tone: accent, reach: [101, 100]}
-      - {p: dot, x: 57.8, y: 94.2, r: 1.4, tone: accent}
-      - {p: dot, x: 66.2, y: 94.2, r: 1.4, tone: accent}
-      - {p: path, d: M59.9 100.5 Q62.0 97.3 64.1 100.5 Q62.0 103.8 59.9 100.5 Z, tone: accent, sw: 1.5}
-      - {p: person, x: 278, y: 96, s: 1.5, tone: red, reach: [239, 100]}
-      - {p: dot, x: 273.8, y: 94.2, r: 1.4, tone: red}
-      - {p: dot, x: 282.2, y: 94.2, r: 1.4, tone: red}
-      - {p: path, d: M275.9 100.5 Q278.0 97.3 280.1 100.5 Q278.0 103.8 275.9 100.5 Z, tone: red, sw: 1.5}
-      - {p: speech, x: 20, y: 24, w: 92, h: 30, label: I changed it!, tail: [62, 82], size: 11.5, tone: accent, fill: accent}
-      - {p: speech, x: 228, y: 24, w: 92, h: 30, label: So did I!, tail: [278, 82], size: 11.5, tone: red, fill: red}
-      - {p: line, x: 12, y: 158, x2: 328, y2: 158, tone: muted, sw: 2}
-      - {p: text, x: 170, y: 182, label: 'both changed line 12, so somebody has to choose', tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 8, y: 58, w: 78, h: 46, fill: white, stroke: ink}
+      - {p: text, x: 47, y: 76, label: line 12, tone: ink, size: 10.5, weight: 600, anchor: middle}
+      - {p: text, x: 47, y: 94, label: 5% off, tone: ink, size: 13, weight: 800, anchor: middle}
+      - {p: box, x: 116, y: 12, w: 96, h: 46, fill: accent, stroke: accent}
+      - {p: text, x: 164, y: 30, label: your branch, tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 164, y: 48, label: 10% off, tone: accent, size: 13, weight: 800, anchor: middle}
+      - {p: box, x: 116, y: 104, w: 96, h: 46, fill: amber, stroke: amber}
+      - {p: text, x: 164, y: 122, label: Ana's branch, tone: amber, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 164, y: 140, label: 20% off, tone: amber, size: 13, weight: 800, anchor: middle}
+      - {p: arrow, x: 88, y: 70, x2: 114, y2: 46, tone: ink}
+      - {p: arrow, x: 88, y: 92, x2: 114, y2: 116, tone: ink}
+      - {p: arrow, x: 214, y: 46, x2: 238, y2: 68, tone: ink}
+      - {p: arrow, x: 214, y: 116, x2: 238, y2: 94, tone: ink}
+      - {p: box, x: 240, y: 46, w: 94, h: 70, fill: red, stroke: red}
+      - {p: text, x: 287, y: 64, label: merge stops, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 287, y: 84, label: line 12 is, tone: red, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 287, y: 102, label: '10% or 20%?', tone: red, size: 11.5, weight: 800, anchor: middle}
+      - {p: person, x: 304, y: 146, s: 1.2, tone: ink}
+      - {p: dot, x: 300.6, y: 144.6, r: 1.1, tone: ink}
+      - {p: dot, x: 307.4, y: 144.6, r: 1.1, tone: ink}
+      - {p: path, d: M302.3 149.6 Q304.0 147.1 305.7 149.6 Q304.0 152.2 302.3 149.6 Z, tone: ink, sw: 1.5}
+      - {p: speech, x: 216, y: 150, w: 68, h: 32, label: "I have to\nchoose", tail: [295, 150], size: 10.5}
+      - {p: text, x: 110, y: 176, label: both changed the same line, tone: ink, size: 12, weight: 700, anchor: middle}
 
 - id: cherry-pick
   term: cherry-pick
