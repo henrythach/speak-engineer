@@ -916,15 +916,17 @@ words:
   prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
   catch: "The power can still fail, so it has to survive a hard stop too."
   related: [zero-downtime-deployment, readiness-probe, rolling-deployment]
+  alt: 'Two requests that started before the stop signal may finish. New ones go to another server, and only then does the process exit.'
   art:
     kind: timeline
     L: 5
     rowh: 44
     tracks:
       - {label: stop signal, kind: tick, tone: red, dots: [1.2]}
-      - {label: new requests, dots: [0.3, 0.6, 0.9], windows: [{from: 1.25, to: 4.8, label: sent elsewhere, tone: muted}]}
-      - {label: in-flight, windows: [{from: 0.5, to: 2.3, label: finish}, {from: 0.9, to: 3.0}]}
-      - {label: exit, kind: check, tone: accent, dots: [3.4]}
+      - {label: request 1, windows: [{from: 0.4, to: 2.2, label: may finish}]}
+      - {label: request 2, windows: [{from: 0.8, to: 3.0, label: may finish}]}
+      - {label: new requests, windows: [{from: 1.25, to: 4.8, label: go to another server, tone: muted}]}
+      - {label: exit, kind: check, tone: accent, dots: [3.5], labels: [{t: 3.5, text: nothing cut off}]}
 
 - id: zero-downtime-deployment
   term: zero-downtime deployment
@@ -1179,6 +1181,42 @@ words:
       - {p: check, x: 304, y: 116, r: 9, step: 3}
       - {p: text, x: 144, y: 152, label: "still bad? escalate", tone: muted, size: 10}
 
+- id: mean-time-to-detect
+  term: MTTD (mean time to detect)
+  def: The average time between something breaking and somebody, or an alert, noticing it.
+  scenario: "Checkout broke at 2:00, but no alert went off. The team found out at 2:45, when a customer called. The fix itself took five minutes."
+  long: On average, how long is something broken before we even know about it?
+  prompt: '"Our MTTD for failed payments is 40 minutes. Add an alert that gets it under five."'
+  contrast: "<b>vs MTTR:</b> mean time to recovery runs until service is restored. This one stops as soon as somebody knows."
+  details: ["<b>When it really broke:</b> look it up in the logs afterward, because the first alert is often later."]
+  catch: "It only counts what you found in the end, so problems that nobody noticed are missing from it."
+  aka: ["mean time to discover"]
+  related: [mean-time-to-recovery, monitoring, actionable-alert, synthetic-monitoring]
+  alt: 'Three outages that were noticed after 8, 14, and 5 minutes. The average is 9 minutes.'
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: text, x: 10, y: 44, label: "outage 1", tone: ink, size: 10.5}
+      - {p: box, x: 101.2, y: 30, w: 52.8, h: 20, fill: white, stroke: line}
+      - {p: box, x: 66, y: 30, w: 35.2, h: 20, fill: accent, stroke: accent}
+      - {p: text, x: 162.0, y: 44, label: "noticed after 8 min", tone: accent, size: 10.5}
+      - {p: cross, x: 66, y: 40, r: 8}
+      - {p: text, x: 10, y: 80, label: "outage 2", tone: ink, size: 10.5}
+      - {p: box, x: 127.6, y: 66, w: 96.8, h: 20, fill: white, stroke: line}
+      - {p: box, x: 66, y: 66, w: 61.6, h: 20, fill: accent, stroke: accent}
+      - {p: text, x: 232.4, y: 80, label: "noticed after 14 min", tone: accent, size: 10.5}
+      - {p: cross, x: 66, y: 76, r: 8}
+      - {p: text, x: 10, y: 116, label: "outage 3", tone: ink, size: 10.5}
+      - {p: box, x: 88.0, y: 102, w: 48.4, h: 20, fill: white, stroke: line}
+      - {p: box, x: 66, y: 102, w: 22.0, h: 20, fill: accent, stroke: accent}
+      - {p: text, x: 144.4, y: 116, label: "noticed after 5 min", tone: accent, size: 10.5}
+      - {p: cross, x: 66, y: 112, r: 8}
+      - {p: text, x: 66, y: 20, label: breaks, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 102, y: 20, label: "known, being fixed", tone: muted, size: 11}
+      - {p: line, x: 10, y: 136, x2: 330, y2: 136, tone: line, sw: 1.5}
+      - {p: text, x: 10, y: 160, label: "average: 9 min until somebody knows", tone: accent, size: 13, weight: 700}
+
 - id: mean-time-to-recovery
   term: MTTR (mean time to recovery)
   def: The average time from when something breaks to when service is restored.
@@ -1188,12 +1226,29 @@ words:
   contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
   catch: "One very long outage pulls the average up, so look at the separate ones too."
   aka: ["mean time to restore"]
-  related: [runbook, on-call, burn-rate-alert]
+  related: [mean-time-to-detect, runbook, on-call, burn-rate-alert]
+  alt: 'Three outages of 20, 36, and 16 minutes, each from the moment it breaks until it works again. The average is 24 minutes.'
+  details: ["<b>When the clock starts:</b> when it breaks, or when somebody notices. Teams count both ways."]
   art:
-    kind: timeline
-    L: 5
-    rowh: 50
-    tracks:
-      - {label: incident, windows: [{from: 0.5, to: 1.6, tone: red, label: MTTD}, {from: 1.6, to: 4.3, label: fixing}], dots: [0.5], kind: cross}
-      - {label: "", dots: [1.6, 4.3], kind: check, labels: [{t: 0.5, text: breaks}, {t: 1.6, text: detected}, {t: 4.3, text: recovered}]}
-    axis: "MTTR: breaks to recovered"
+    kind: scene
+    h: 176
+    els:
+      - {p: text, x: 10, y: 44, label: "outage 1", tone: ink, size: 10.5}
+      - {p: box, x: 66, y: 30, w: 124.0, h: 20, fill: accent, stroke: accent}
+      - {p: check, x: 190.0, y: 40, r: 8, tone: green}
+      - {p: text, x: 130.0, y: 44, label: "20 min", tone: ink, size: 11, anchor: middle}
+      - {p: cross, x: 66, y: 40, r: 8}
+      - {p: text, x: 10, y: 80, label: "outage 2", tone: ink, size: 10.5}
+      - {p: box, x: 66, y: 66, w: 223.2, h: 20, fill: accent, stroke: accent}
+      - {p: check, x: 289.2, y: 76, r: 8, tone: green}
+      - {p: text, x: 179.6, y: 80, label: "36 min", tone: ink, size: 11, anchor: middle}
+      - {p: cross, x: 66, y: 76, r: 8}
+      - {p: text, x: 10, y: 116, label: "outage 3", tone: ink, size: 10.5}
+      - {p: box, x: 66, y: 102, w: 99.2, h: 20, fill: accent, stroke: accent}
+      - {p: check, x: 165.2, y: 112, r: 8, tone: green}
+      - {p: text, x: 117.6, y: 116, label: "16 min", tone: ink, size: 11, anchor: middle}
+      - {p: cross, x: 66, y: 112, r: 8}
+      - {p: text, x: 66, y: 20, label: breaks, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 190, y: 20, label: "works again", tone: green, size: 11, weight: 700, anchor: middle}
+      - {p: line, x: 10, y: 136, x2: 330, y2: 136, tone: line, sw: 1.5}
+      - {p: text, x: 10, y: 160, label: "average: 24 min until it works again", tone: accent, size: 13, weight: 700}

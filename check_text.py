@@ -6,12 +6,13 @@
   ending    a sentence that stops halfway, the sign that YAML cut it at an unquoted # or comma
   british   words, phrases, and examples that are not American (`build.py` refuses British spellings)
   comma     a list of three or more without the comma before "and" or "or"
-  short     an abbreviation that its card never spells out
+  short     an abbreviation that its card never spells out, also when only the picture has it
   money     an amount without its dollar sign
   escaped   &gt; or &amp; where a reader would see it as code
   dash      an em dash
   mixup     two ideas that people mix up, one said where the other is meant: a stacking context (what is on top) that cuts something off (clipping)
   direction something that goes the wrong way: less of a color dial gives a paler color, a letter moves under its neighbor, or a color is made lighter on a dark background to look the same (it already looks lighter there)
+  belittles an example with commits called wip or oops, which makes a neutral word look like a way to hide mistakes
   missing   a card without a part that every card has, or a misspelled key that would silently be ignored
   pitch     a page that sells fewer words instead of the exact word, or promises that Anki keeps MyNotes
 
@@ -118,7 +119,7 @@ def spelled_out(short, text):
 
 
 def short_forms(w):
-    text = " ".join(plain(x) for x in [w["term"], *(t for k, t in prose(w) if "alt" not in k)])
+    text = " ".join(plain(x) for x in [w["term"], *(t for k, t in prose(w) if "alt" not in k), *labels(w["art"])])  # not `contrast`: no card shows it
     shouted = lambda a: a.lower() in {x.lower() for x in re.findall(r"\b[A-Za-z]?[a-z]+\b", text)}  # CUSTOMER in a sentence that also says customer
     for a in sorted({re.sub(r"s$", "", a) for a in re.findall(r"\b[A-Z][A-Z0-9]*[A-Z][A-Z0-9]*s?\b", text)}):
         if (a not in EVERYDAY and not re.fullmatch(r"[A-Z]+\d+", a) and not shouted(a) and not re.search(rf"\({a}\)|\b{a} \(|\b{a}, an? ", text) and not re.search("[Ss]hort for|stands for", text) and not spelled_out(a, text)
@@ -150,6 +151,8 @@ def faults(w):
         yield from words_of(t)
     for t in labels(w["art"]):
         yield from words_of(t)
+    for t in [*(t for _, t in prose(w)), *labels(w["art"])]:
+        yield from (("belittles", m[0]) for m in re.finditer(r"\b(?:wip|oops)\b", t))
     # the finished picture and the finished text, because lib/art.py escapes too
     shown = art.render(w["id"], w["art"], w.get("alt", ""), w["term"]) + " ".join(str(t) for _, t in prose(w))
     yield from (("escaped", m[0]) for m in re.finditer(r"&amp;(?:amp|lt|gt|quot|#\d+);\w*", shown))

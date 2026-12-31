@@ -25,7 +25,7 @@ REAL_SPEED = set("""
 # words about movement itself: `quick: true` lets them move up to MOTION_PEAK, because at the usual speed a spring or a stagger can no longer be seen
 QUICK = set("""
     anticipation compositor-friendly-properties damping delta-time duration ease-in ease-out easing-curve fill-mode follow-through frame-rate interruptible-animation jank
-    keyframe lerp magnetism momentum-scrolling overshoot parallax ping-pong-loop render-interpolation scroll-snapping smooth-scrolling spring-physics squash-and-stretch stagger
+    keyframe lerp magnetism momentum-scrolling overshoot ping-pong-loop render-interpolation scroll-snapping smooth-scrolling spring-physics squash-and-stretch stagger
 """.split())
 MARGIN = 1.05  # rounding
 

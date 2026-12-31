@@ -22,10 +22,10 @@ from build import ROOT, art
 
 ALLOWED = {
     # the part travels, and passes over something on its way; or the box is meant to be too small, or to run through its words
-    "box": "accordion card-sorting cooldown in-place-algorithm lateral-move move-function moving-the-goalposts overflow parking-lot polyfill scrollspy slack span throwaway-prototype working-memory",
+    "box": "accordion card-sorting cooldown in-place-algorithm lateral-move move-function moving-the-goalposts overflow parking-lot polyfill scrollspy slack span throwaway-prototype",
     # one word takes the place of another, or both are the same slot; in text-expansion the crowding is the lesson.
     # Or the pieces are parts of one word or number, so there is no space between them
-    "words": "hash-map polyfill text-expansion toast working-memory cve dirty-state floating-point-error kerning letter-spacing path-traversal tabular-figures typeahead x-height",
+    "words": "hash-map polyfill text-expansion toast cve dirty-state floating-point-error kerning letter-spacing path-traversal tabular-figures typeahead x-height",
 }
 JOBS = min(4, os.cpu_count() or 1)
 MOMENTS = [0, .13, .31, .5, .68, .87]

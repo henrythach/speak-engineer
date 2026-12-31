@@ -25,7 +25,7 @@ MOVEMENT = """
 MARKER = """
     arrow-code atomic-operation beachhead binary-search-tree blast-radius breadth-first-search code-review code-smell continuity counterexample decision-fatigue diff duplicated-code error-budget focal-point
     focus-trap instrumentation keyboard-navigation peter-principle pit-of-success repeated-switch reward-hacking snapshot-test
-    todo-marker touch-target trie working-memory
+    todo-marker touch-target trie
 """
 # removal is the lesson: the part fades, and an outline of it stays
 OUTLINE = """

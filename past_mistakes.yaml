@@ -586,3 +586,48 @@
   put_back: {file: site/search.js, find: "if (n.includes(`(${q})`)) { named = 1; s += 400; }", replace: ""}
   check: site/check.py --browsers chromium --only "Library, a search by phrase"
   says: ["short names from a title"]
+
+# ---------------------------------------------------------------- pictures that needed an explanation (1.12)
+- id: numbers-nobody-explains
+  what: The CSS specificity picture showed 0-1-0 and 1-0-0, which mean nothing to someone who is learning the word
+  before: v1.12
+  check: check_recipe.py
+  says: ["^css-specificity, code"]
+- id: two-spans-look-like-a-bug
+  what: Two requests in graceful shutdown were drawn over each other on one line, and looked like a drawing mistake
+  before: v1.12
+  check: check_recipe.py
+  says: ["^graceful-shutdown, overlap", "^combo-window, overlap"]
+- id: abbreviation-only-in-the-picture
+  what: The MTTR picture said MTTD, and nothing on the card explained it
+  before: v1.12
+  check: check_text.py
+  says: ["^mean-time-to-recovery, short", "^apex-domain, short"]
+- id: which-one-is-the-word
+  what: Toxic positivity showed a red answer and a green one, so a reader could take the good answer for the word
+  before: v1.12
+  check: check_recipe.py
+  says: ["^toxic-positivity, verdict"]
+- id: building-as-a-box
+  what: The cafés of social proof were boxes with their name in them
+  before: v1.12
+  check: check_recipe.py
+  says: ["^social-proof, place"]
+- id: letters-instead-of-things
+  what: Working memory held the letters a to e in a box, although it is about what a person has in mind. It was also on the list of exceptions
+  before: v1.12
+  check: check_recipe.py
+  says: ["^working-memory, letters"]
+- id: picture-stays-abstract
+  what: A dot that wanders past a box for safety property, two squares on a line for parallax, and a slope with nothing on it for slippery slope did not say what the word means
+  judgment: A script sees dots and lines, and not whether a person understands them
+  review: picture
+- id: cause-left-out
+  what: The webhook picture showed the message, and not the event that sets it off
+  judgment: Which part of an idea is missing depends on its meaning
+  review: picture
+- id: example-looks-down-on-it
+  what: Squash merge was explained with commits called wip and oops, as if it were only there to hide mistakes
+  before: v1.12
+  check: check_text.py
+  says: ["^squash-merge, belittles"]
