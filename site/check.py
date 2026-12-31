@@ -315,24 +315,31 @@ def quiet(page, size):
 
 
 def about(page, size):
-    """The sheet behind the info button on a phone opens from the button, closes with Escape and with its X, and shows every link."""
+    """About opens from the info button on a phone and from the line under the topics on a wide screen, closes with Escape and with its X, shows every link, and says that AI made the cards."""
+    button = "[popovertarget=l-about]:not(.shut):visible"
+    if not page.locator(button).count():
+        yield "nothing on this screen opens About, so nobody reads there that AI made the cards"
+        return
     is_open = "document.querySelector('#l-about').matches(':popover-open')"
-    page.click(".info")
+    page.click(button)
     settle(page)
     page.keyboard.press("Escape")
     settle(page)
     if page.evaluate(is_open):
         yield "Escape does not close the about sheet"
-    page.click(".info")
+    page.click(button)
     settle(page)
     page.click("#l-about .shut")
     settle(page)
     if page.evaluate(is_open):
         yield "the X does not close the about sheet"
-    page.click(".info")
+    page.click(button)
     settle(page)
     if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
         yield "a link in the about sheet is off the screen"
+    note = page.locator("#l-about .note")
+    if not note.count() or "AI" not in note.inner_text() or not note.locator("a").count():
+        yield "About does not say that AI made the cards, or has no link to report a mistake"
 
 
 def bars(page, size):
@@ -1026,7 +1033,7 @@ SCREENS = {
     "A random word, from a word": ("words/debounce/", surprise_from_word, {"skip": "Desktop"}),
     "Library": ("words/", None, {}),
     "Library, quiet": ("words/", quiet, {}),
-    "Library, about": ("words/", about, {"only": "Phone"}),
+    "Library, about": ("words/", about, {}),
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
