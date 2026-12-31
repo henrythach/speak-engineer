@@ -6,6 +6,7 @@
 1. What a person says is in a speech bubble (`speech`), not in a box, a chip, or a loose quote, also when nobody is drawn.
 2. A machine is drawn as a machine (`server`), not as a box with "prod" or "replica" in it.
 3. When boxes send different things to one place, such as votes for A and B, the traveling dots say which (`carry`).
+4. A signature is handwriting (`signature`), not a wave.
 It reads the recipes in words/*.yaml. Where a plain box or quote is right, the word is in a list below, with the reason.
 Whether a chart, a still picture, or a step-by-step story would teach more is not something a script can see: read the rules in CLAUDE.md.
 """
@@ -42,6 +43,10 @@ def flat(els):
         yield from flat(e.get("els"))
 
 
+SIGNED = re.compile(r"(?i)\bsigned\b|\bsignature\b")
+HANDWRITTEN = {"responsibility-vs-accountability"}  # a real name in handwriting: Mo
+
+
 def scenes(recipe):
     if recipe.get("panels") and recipe["kind"] == "split":
         for p in recipe["panels"]:
@@ -66,6 +71,11 @@ def faults(word):
                 yield "said", f"“{short}” sounds like something a person says: use a speech bubble"
             if kind in BOXES and MACHINE.match(label):
                 yield "machine", f"“{short}” is a box: draw a server"
+        if any(SIGNED.search(label) for _, label, _ in parts):
+            for kind, _, e in parts:
+                d = str(e.get("d", ""))
+                if kind == "path" and not e.get("fill") and not e.get("head") and len(re.findall("[QCSqcs]", d)) > 2:
+                    yield "scribble", "the signature is a wave drawn by hand: use `p: signature`, which looks like handwriting"
         name = {n["id"]: str(n.get("label", "")) for n in nodes}
         for to in name:
             into = [e for e in r.get("edges") or [] if e["to"] == to and e.get("dots") and not e.get("carry")]
@@ -78,7 +88,7 @@ if __name__ == "__main__":
     words = [w for f in sorted(glob.glob("words/*.yaml")) for w in yaml.load(open(f, encoding="utf-8"), getattr(yaml, "CSafeLoader", yaml.SafeLoader))["words"]]
     if sys.argv[1:]:
         words = [w for w in words if w["id"] in sys.argv[1:]]
-    allowed = {"said": NOT_SAID, "machine": NOT_A_MACHINE, "votes": NOT_VOTES}
+    allowed = {"said": NOT_SAID, "machine": NOT_A_MACHINE, "votes": NOT_VOTES, "scribble": HANDWRITTEN}
     bad = 0
     for w in words:
         found = [text for rule, text in faults(w) if w["id"] not in allowed[rule]]

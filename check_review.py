@@ -24,7 +24,7 @@ import changelog  # noqa: E402
 QUESTIONS = {  # {what to write down: what the reviewer answers there}
     "title": "New word or title: is it the name most people use, and do people at work say it? Give the page that shows it",
     "text": "New or changed text: is every fact right, and according to which source? Calculate every number again: what do you get? Does every direction (up or down, over or under, more or less) agree with the picture and with the result it names? Do lines about people read as advice? Does the example do what the word says, and show the ordinary use, and not make a neutral word look bad? Is it one word, not two? Does it promise more than the thing can do, such as “never” or “every time”? Does the example or the advice break the definition, or do what the catch warns about? Is the definition wide or narrow enough: one kind is not the whole, and one case is not the rule? Is another name for it really the same thing? What would an expert in this field add or correct?",
-    "picture": "New or changed picture: what do you see, written down before you read the card? Then compare: does it show this word, all of it, also what sets it off, and nothing else? Is what it teaches true, also to an expert? Would somebody who has never heard the word understand it? "
+    "picture": "New or changed picture: what do you see, written down before you read the card? Then compare: does it show this word, all of it, also what sets it off, and nothing else? Is what it teaches true, also to an expert? Would somebody who has never heard the word understand it? Did anything look odd, also for a moment? Then say so, and ask for a clearer picture: a caption does not repair it. "
                "Does the part that teaches it stand out at a glance, also when it is gray? Do numbers and labels agree with each other and with the example? Do the parts line up? Does it look like the pictures around it? Look at light, dark, and the question side, at three moments, and at the link preview",
 }
 
@@ -55,6 +55,10 @@ def changed():
     return out
 
 
+# what a reviewer writes when a card is right, and still not clear
+PUZZLED = re.compile(r"(?i)\b(?:looks? odd|(?:is|are|looks?) (?:confusing|unclear)|(?:is|are)(?:n't| not) clear|confused me|puzzled|puzzling|had to think|hard to (?:see|read|tell|follow|understand))\b")
+
+
 def main():
     path = os.path.join(ROOT, "reviews.yaml")
     done = yaml.safe_load(open(path, encoding="utf-8")) or {}
@@ -66,6 +70,8 @@ def main():
             bad.append((i, parts, f"changed after its review, or was never reviewed. Its fingerprint is {fingerprint(w)}"))
         elif lost:
             bad.append((i, lost, f"the review says nothing about: {', '.join(lost)}"))
+    bad += [(i, [], f"a reviewer was puzzled ({m[0]}). The owner will be too, and has no note that explains it: make the card clearer, and let them look again")
+            for i, entry in done.items() if (m := PUZZLED.search(" ".join(str(v) for v in entry.values())))]
     for i, parts, what in bad:
         print(f"{i}: {what}" + "".join(f"\n    {p}: {QUESTIONS[p]}" for p in parts if "--list" in sys.argv))
     print(f"{len(need)} cards are new or changed since the last release, {len(bad)} of them without a review")

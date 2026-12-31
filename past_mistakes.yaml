@@ -215,6 +215,16 @@
   before: v1.10
   check: check_drawing.py
   says: ["^consensus: .*carry"]
+- id: signature-is-a-scribble
+  what: The signatures on OpenID Connect and provenance were waves that did not look like handwriting
+  before: 118b09a9fee50c1da140fc71ebba5cc6ddd8c6e2
+  check: check_drawing.py
+  says: ["^openid-connect: .*signature", "^provenance: .*signature"]
+- id: reviewer-was-puzzled
+  what: A reviewer wrote that the consensus picture “looks odd at first”, and it went to the owner anyway, who did not understand it
+  put_back: {file: reviews.yaml, add: "\nzz-puzzled:\n  picture: That the smaller group wins looks odd at first.\n"}
+  check: check_review.py
+  says: ["^zz-puzzled: a reviewer was puzzled"]
 - id: diagrams-that-move
   what: Dots moved through the diagrams, which people read standing still
   put_back: {file: words/54-diagrams.yaml, find: "p: arrow, ", replace: "p: arrow, dot: true, "}

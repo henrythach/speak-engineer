@@ -34,7 +34,7 @@ AT = {
     "git-reset": .8, "hedging": .8, "immutable-infrastructure": .8, "orphaned-record": .8, "price-elasticity": .8, "remove-dead-code": .8,
     "soft-delete": .8, "throwaway-prototype": .8, "tree-shaking": .8, "undo-window": .5, "write-skew": .8,
     # what is sent is the lesson: halfway its arrow
-    "consensus": .17, "service-worker": .08, "crdt": .22, "build-artifact": .5,
+    "consensus": .9, "service-worker": .08, "crdt": .22, "build-artifact": .5,
     # things that move: where they are furthest apart
     "batching": .35, "big-o-notation": .7,
     "anticipation": .20, "churn": .45, "autonomy-level": .4, "compositor-friendly-properties": .29, "damping": .16, "delta-time": .29, "duration": .18,

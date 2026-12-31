@@ -207,35 +207,43 @@ words:
 
 - id: consensus
   term: consensus
-  def: Getting a group of machines to agree on one value that one of them proposed, even if some of them crash or messages are delayed.
-  scenario: Five servers must decide which one holds the lock. Two propose A, three propose B, and one is slow. Either answer is fine, as long as all five end up with the same one.
+  def: Getting a group of machines to settle on the same answer, even if some of them crash or messages are delayed. It can be any answer that one of them proposed. It doesn't have to be the most popular one.
+  scenario: "Five servers must agree on who gets the lock: client A or client B. Two propose A, and three propose B. A's proposal gets through first, so they all settle on A. B would have been just as good. What must never happen is that some servers say A while others say B, because then both clients think they have the lock."
   long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
   prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
-  catch: "Every decision takes a few messages back and forth, and more than half have to be up."
+  catch: "Every decision takes a few messages back and forth, and more than half have to be up to accept it."
   related: [leader-election, quorum, byzantine-fault]
   source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
-  alt: "Five servers send their proposal to the center at the same moment: two send A, and three send B. All five settle on A."
+  alt: "Two rows with the same five servers. First, two of them say A and three say B. A's proposal gets through first, and then all five say A. All five saying B would be just as good."
   art:
     kind: scene
-    h: 222
+    h: 242
     els:
-      - {p: arrow, x: 78.0, y: 150.0, x2: 132.0, y2: 150.0, tone: accent, dot: true, carry: "A"}
-      - {p: arrow, x: 100.6, y: 89.6, x2: 141.3, y2: 125.1, tone: ink, dot: true, carry: "B"}
-      - {p: arrow, x: 170.0, y: 58.0, x2: 170.0, y2: 112.0, tone: ink, dot: true, carry: "B"}
-      - {p: arrow, x: 239.4, y: 89.6, x2: 198.7, y2: 125.1, tone: accent, dot: true, carry: "A"}
-      - {p: arrow, x: 262.0, y: 150.0, x2: 208.0, y2: 150.0, tone: ink, dot: true, carry: "B"}
-      - {p: server, x: 23, y: 127, w: 30, h: 46, tone: accent}
-      - {p: text, x: 38, y: 188, label: "A", tone: accent, size: 14, weight: 700, anchor: middle}
-      - {p: server, x: 65, y: 39, w: 30, h: 46, tone: ink}
-      - {p: text, x: 58, y: 67, label: "B", tone: ink, size: 14, weight: 700, anchor: end}
-      - {p: server, x: 155, y: 8, w: 30, h: 46, tone: ink}
-      - {p: text, x: 192, y: 36, label: "B", tone: ink, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 245, y: 39, w: 30, h: 46, tone: accent}
-      - {p: text, x: 282, y: 67, label: "A", tone: accent, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 287, y: 127, w: 30, h: 46, tone: ink}
-      - {p: text, x: 302, y: 188, label: "B", tone: ink, size: 14, weight: 700, anchor: middle}
-      - {p: chip, x: 138, y: 118, w: 64, h: 64, fill: accent, stroke: accent, label: "A", size: 26}
-      - {p: text, x: 170, y: 210, label: "two answers proposed, and all five settle on one", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 18, label: "first, they propose different answers", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: server, x: 37, y: 30, w: 26, h: 40, tone: accent}
+      - {p: text, x: 50, y: 88, label: "A", tone: accent, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 97, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 110, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 157, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 170, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 217, y: 30, w: 26, h: 40, tone: accent}
+      - {p: text, x: 230, y: 88, label: "A", tone: accent, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 277, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 290, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: arrow, x: 170, y: 98, x2: 170, y2: 122}
+      - {p: text, x: 182, y: 114, label: A gets through first, tone: muted, size: 10.5}
+      - {p: server, x: 37, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 50, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 97, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 110, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 157, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 170, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 217, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 230, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 277, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 290, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: text, x: 170, y: 214, label: "then all five say A", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 231, label: "(all five saying B would be just as good)", tone: ink, size: 10.5, anchor: middle}
 
 - id: leader-election
   term: leader election

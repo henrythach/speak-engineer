@@ -1360,6 +1360,13 @@ def prim(el, cx, L):
         w, h = el.get("w", W), world.height(view, el.get("w", W))
         out = (f'<clipPath id="{i}"><rect x="{x}" y="{y}" width="{w}" height="{h:.1f}" rx="{el.get("rx", 10)}"/></clipPath>'
                f'<path clip-path="url(#{i})" d="{world.outline(view, x, y, w)}" fill="{fill(el.get("fill", "white"))}" fill-rule="evenodd" stroke="{TRACK}" stroke-width="1.5" stroke-linejoin="round"/>')
+    elif p == "signature":  # handwriting that nobody has to read; (x, y) is the left end of the line that it stands on, `s` the size
+        k = el.get("s", 1)
+        strokes = ("M10 -17 C4 -15 2 -10 6 -10 C12 -10 18 -18 15 -20 C12 -21 10 -8 7 0 C6 3 3 3 3 0 C4 -4 14 -5 19 -7 C16 -2 18 0 20 -1 C23 -3 25 -14 25 -17 C24 -19 22 -10 23 -2 C24 1 27 -5 29 -7 "
+                   "C28 -3 28 0 30 -1 C32 -2 33 -7 35 -7 C36 -6 34 -1 36 -1 C39 -1 40 -6 42 -7 C44 -6 41 -1 44 -1 C49 -1 54 -6 64 -5")
+        pairs = re.sub(r"(-?\d+) (-?\d+)", lambda m: f"{x + int(m[1]) * k:g} {y + int(m[2]) * k:g}", strokes)
+        out = f'<path{ca} d="{pairs}" fill="none" stroke="{tone(el.get("tone", "ink"))}" stroke-width="{el.get("sw", 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>'
+        cls = ""
     elif p == "heart":
         out = f'<path{ca} d="M{x} {y + 12} L{x - 11} {y + 1} A7.5 7.5 0 0 1 {x} {y - 8} A7.5 7.5 0 0 1 {x + 11} {y + 1} Z" fill="{tone(el.get("tone", "red"))}"/>'
         cls = ""
