@@ -139,6 +139,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `build.py`. `Spare1` holds `story` and `Spare2` holds `details`, `catch`, and `choose`, with their labels; `aka` is the last line of `Definition`; no spare field is left. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
 3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
+5. A word that the owner takes out goes in `RETIRED` in `lib/changelog.py`, with the word that takes its place, so its old address on the site leads there. Its name goes in `aka` of that word, and its phrases move along. Anki keeps the old cards until the learner deletes them.
 
 ## Word entry schema
 

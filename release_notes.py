@@ -69,7 +69,7 @@ def notes(e, todos, brief=False):
     elif e["text"]:
         out += ["## Changed text", "\n".join(f"- **{link(i)}**, {part.lower()}: <del>{prose(was)}</del> {prose(now)}" for i, part, was, now in e["text"])]
     other = [f"- **Renamed:** {plain(was)} is now {link(i)}" for i, was, _ in e["renamed"]] + [f"- **Moved:** {link(i)}, from {plain(a)} to {plain(b)}" for i, a, b in e["moved"]]
-    other += [f"- **Retired:** {plain(was)}. Anki keeps its cards until you delete the note." for _, was in e["retired"]]
+    other += [f"- **Retired:** {plain(was)}{f', now part of {link(changelog.RETIRED[i])}' if changelog.RETIRED.get(i) else ''}. Anki keeps its cards until you delete the note." for i, was in e["retired"]]
     if other:
         out += ["## Other words", "\n".join(other)]
     if "thanks" in e:

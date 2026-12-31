@@ -4,7 +4,8 @@
 
 Anki finds a note by its hidden id (GUID) and refuses an update when the note type changed. So this compares the deck of today, note by note, with
 every released version, and fails when:
-  - a released word is gone or got another id (list it in RETIRED only when the owner retired it)
+  - a released word is gone or got another id (list it in RETIRED in lib/changelog.py only when the owner retired it)
+  - a retired word is still there, or the word that took its place is not
   - the note type changed: its number, its 16 fields and their order, or the names of its card templates
   - a retired field is filled again, or MyNotes, which belongs to the learner
   - two words have the same name, so nobody can answer the card
@@ -18,8 +19,6 @@ import genanki
 
 import build
 import changelog
-
-RETIRED = set()  # ids that the owner took out of the deck
 
 # What people have in their Anki. These lines never change: the point is that build.py can't drift away from them.
 MODEL_ID, DECK_ID, GUID_NS = 1734567101, 1734567102, "speak-engineer"
@@ -63,8 +62,11 @@ def faults():
                 yield f"{w['id']}: {name} has to stay empty"
         if terms.setdefault(w["term"].casefold(), w["id"]) != w["id"]:
             yield f"{w['id']} and {terms[w['term'].casefold()]} have the same name, {w['term']}"
-    for i in sorted(set(before) - now - RETIRED):
+    for i in sorted(set(before) - now - set(changelog.RETIRED)):
         yield f"{i}: people have had this word since {before[i]}, and now it is gone. Its id never changes, also when its title does"
+    for i, instead in changelog.RETIRED.items():
+        if i in now or instead not in now | {None}:
+            yield f"{i} is in RETIRED: " + ("take it out of words/, or out of that list" if i in now else f"{instead}, which should take its place, does not exist")
     version = open(os.path.join(build.ROOT, "VERSION")).read().strip()
     if f"v{version}" in tags:
         changed = changelog.changed_since(f"v{version}", "words", "templates", "media", "lib/art.py", "lib/sections.py", "lib/story.py")

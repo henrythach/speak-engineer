@@ -213,6 +213,15 @@ def word_page(library, w, by_id, cat, cats, in_order, i):
 MANY, FEW, TEXTS = 100, 20, 8  # "What's new" folds more new words than this, more moved words than this, and more changed texts than this (each one is long)
 
 
+def forward(i):
+    """The page at the address of a retired word: it leads to the word that took its place, so links that people saved keep working."""
+    return f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Speak Engineer</title><meta name="robots" content="noindex"><meta name="color-scheme" content="light dark">
+<link rel="canonical" href="{SITE_URL}words/{i}/"><meta http-equiv="refresh" content="0; url=../{i}/"></head>
+<body><a href="../{i}/">This word moved</a></body></html>
+'''
+
+
 def changes_page(log, by_id, files):
     """The entries of "What's new" as HTML. The pictures you see right away are in the page. Those behind the other words
     are in one file per version, which changes.js gets on the first tap."""
@@ -256,7 +265,7 @@ def changes_page(log, by_id, files):
         body.append(fold(f"See all {len(e['text'])} changed texts", texts) if len(e["text"]) > TEXTS else texts)
         lists = [("Renamed", [f"<del>{esc(was)}</del> is now {page_link(i)}" for i, was, _ in e["renamed"]]),
                  ("Moved to another topic", [f"{page_link(i)}: from {esc(was)} to {esc(now)}" for i, was, now in e["moved"]]),
-                 ("Retired", [esc(was) for _, was in e["retired"]])]
+                 ("Retired", [esc(was) + (f" is now part of {page_link(changelog.RETIRED[i])}" if changelog.RETIRED.get(i) else "") for i, was in e["retired"]])]
         for head, items in lists:
             if items:
                 items_html = f'<ul>{"".join(f"<li>{x}</li>" for x in items)}</ul>'
@@ -489,6 +498,9 @@ def main():
         for i, w in enumerate(in_order):
             if w["c"] == c["slug"]:
                 write(os.path.join(a.out, "words", w["id"], "index.html"), word_page(base, w, by_id, c, cats, in_order, i))
+    for was, now in changelog.RETIRED.items():
+        if now:
+            write(os.path.join(a.out, "words", was, "index.html"), forward(now))
     write(os.path.join(a.out, "sitemap.xml"), sitemap(words))
     write(os.path.join(a.out, "sw.js"), sw.replace("__BUILD__", build).replace("__PAGES__", to_json(saved)).replace("__FILES__", to_json([*saved.values(), *offline])))
 
