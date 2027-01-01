@@ -596,6 +596,11 @@
     - {file: words/16-apis-networking.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
   check: changelog
   says: ["pictures only move differently"]
+- id: checked-with-an-old-program
+  what: A pull request was checked with the program of main. Another run had compiled and kept it a moment after the files were checked out, so it looked up to date. It never went live
+  put_back: {file: .github/actions/speak/action.yml, find: "        touch src/main.rs\n", replace: ""}
+  check: repo
+  says: ["a kept program from other code"]
 - id: version-not-raised
   what: Cards changed and the version did not, so nobody would get them
   version: released
