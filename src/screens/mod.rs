@@ -218,6 +218,22 @@ fn visit(browser: &Browser, job: Job, site: &Site, root: &Path) -> Seen {
     Seen { shots: vec![Arc::new(shot)], wrong: crate::check::once(wrong), files }
 }
 
+/// Whether one screen of a site that is built says all of this is wrong, at some size, and what it did say.
+pub fn finds(browser: &Browser, name: &str, folder: &Path, root: &Path, enough: impl Fn(&str) -> bool) -> String {
+    let (site, mut said) = (Site::of(folder), String::new());
+    let some: Vec<Job> = every_job().into_iter().filter(|j| j.engine == "chromium" && j.screen().name == name).collect();
+    assert!(!some.is_empty(), "there is no screen {name}");
+    for job in some {
+        for w in visit(browser, job, &site, root).wrong {
+            said += &format!("{}: {w}\n", job.said());
+        }
+        if enough(&said) {
+            break;
+        }
+    }
+    said
+}
+
 /// The screens that were opened before: a small file for each time, and its pictures beside it.
 struct Kept {
     folder: PathBuf,

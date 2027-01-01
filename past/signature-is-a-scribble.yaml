@@ -1,0 +1,190 @@
+cards:
+- topic: Security
+  word:
+    id: openid-connect
+    term: OpenID Connect (OIDC)
+    def: A standard way for an app to let you log in with an account from somewhere else, and to get signed proof of who you are.
+    scenario: An app has a button "Sign in with Google". You log in at Google, and the app gets back a signed note that says who you are. It never sees your password.
+    long: Let another service that people already trust do the login, and have it send us a signed statement of who just logged in.
+    prompt: '"Use OpenID Connect for login, and check the signature, the issuer, the audience, and the end time of every ID token."'
+    details:
+    - <b>Which login services you accept.</b>
+    catch: OAuth alone only says what an app may do, not who the user is. An access token is no proof of a login.
+    source: OpenID Foundation, "How OpenID Connect Works"
+    related:
+    - oauth-scopes
+    - single-sign-on
+    - jwt
+    - authentication-vs-authorization
+    - workload-identity
+    alt: The app sends a user to a login service. The login service checks the password and sends back an ID card for Ana, with a signature.
+    art:
+      kind: scene
+      h: 196
+      els:
+      - p: box
+        x: 10
+        y: 20
+        w: 92
+        h: 56
+        label: your app
+      - p: box
+        x: 238
+        y: 20
+        w: 92
+        h: 56
+      - p: text
+        x: 284
+        y: 44
+        label: login service
+        tone: ink
+        size: 11
+        anchor: middle
+      - p: text
+        x: 284
+        y: 60
+        label: checks password
+        tone: muted
+        size: 9.5
+        anchor: middle
+      - p: arrow
+        x: 110
+        y: 48
+        x2: 230
+        y2: 48
+        step: 1
+      - p: text
+        x: 170
+        y: 38
+        label: who is this?
+        tone: ink
+        size: 11
+        anchor: middle
+      - p: box
+        x: 106
+        y: 100
+        w: 128
+        h: 64
+        stroke: accent
+        fill: white
+      - p: person
+        x: 130
+        y: 116
+        s: 0.8
+        tone: accent
+      - p: text
+        x: 152
+        y: 124
+        label: Ana
+        tone: accent
+        size: 13
+        weight: 700
+      - p: path
+        d: M152 148 Q158 134 164 146 Q170 156 176 142 Q184 134 188 148 L206 144
+        tone: ink
+        sw: 1.8
+      - p: path
+        d: M284 82 L284 132 L242 132
+        tone: accent
+        head: true
+        step: 2
+      - p: path
+        d: M98 132 L56 132 L56 82
+        tone: accent
+        head: true
+        step: 3
+      - p: text
+        x: 170
+        y: 184
+        label: ID card, signed
+        tone: accent
+        size: 11
+        weight: 700
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="The app sends a user to a login service. The login service checks the password and sends back an ID card for Ana, with a signature." viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.vd442f1{transform-box:fill-box;transform-origin:center;animation:vd442f1 8.8s linear infinite}@keyframes vd442f1{0.00%{opacity:0.4}6.00%{opacity:0.4}16.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.vd442f2{transform-box:fill-box;transform-origin:center;animation:vd442f2 8.8s linear infinite}@keyframes vd442f2{0.00%{opacity:0.4}26.00%{opacity:0.4}36.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.vd442f3{transform-box:fill-box;transform-origin:center;animation:vd442f3 8.8s linear infinite}@keyframes vd442f3{0.00%{opacity:0.4}46.00%{opacity:0.4}56.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><rect x="10" y="20" width="92" height="56" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="56.0" y="52.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">your app</text><rect x="238" y="20" width="92" height="56" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="284.0" y="44.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">login service</text><text x="284.0" y="60.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#57534e" text-anchor="middle">checks password</text><g class="vd442f1"><g><line x1="110" y1="48" x2="230" y2="48" stroke="#1c1917" stroke-width="2"/><path d="M223.9 51.5 L230.0 48.0 L223.9 44.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="170.0" y="38.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">who is this?</text><rect x="106" y="100" width="128" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/><g><circle cx="130" cy="116" r="5.6" fill="none" stroke="#2563eb" stroke-width="1.8"/><path d="M130 121.6 L130 136.8 M130 126.4 L122.8 132 M130 126.4 L137.2 132 M130 136.8 L124.4 146.4 M130 136.8 L135.6 146.4" stroke="#2563eb" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="152.0" y="124.0" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="start">Ana</text><path d="M152 148 Q158 134 164 146 Q170 156 176 142 Q184 134 188 148 L206 144" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><g class="vd442f2"><path d="M284 82 L284 132 L242 132" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M248.9 128.0 L242.0 132.0 L248.9 136.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="vd442f3"><path d="M98 132 L56 132 L56 82" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M60.0 88.9 L56.0 82.0 L52.0 88.9" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="170.0" y="184.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">ID card, signed</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.vd442f1{transform-box:fill-box;transform-origin:center;animation:vd442f1 8.8s linear infinite}@keyframes vd442f1{0.00%{opacity:0.4}6.00%{opacity:0.4}16.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.vd442f2{transform-box:fill-box;transform-origin:center;animation:vd442f2 8.8s linear infinite}@keyframes vd442f2{0.00%{opacity:0.4}26.00%{opacity:0.4}36.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.vd442f3{transform-box:fill-box;transform-origin:center;animation:vd442f3 8.8s linear infinite}@keyframes vd442f3{0.00%{opacity:0.4}46.00%{opacity:0.4}56.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><rect x="10" y="20" width="92" height="56" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="56.0" y="52.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">your app</text><rect x="238" y="20" width="92" height="56" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="284.0" y="44.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">login service</text><text x="284.0" y="60.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#57534e" text-anchor="middle">checks password</text><g class="vd442f1"><g><line x1="110" y1="48" x2="230" y2="48" stroke="#1c1917" stroke-width="2"/><path d="M223.9 51.5 L230.0 48.0 L223.9 44.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g><text x="170.0" y="38.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">who is this?</text><rect x="106" y="100" width="128" height="64" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/><g><circle cx="130" cy="116" r="5.6" fill="none" stroke="#2563eb" stroke-width="1.8"/><path d="M130 121.6 L130 136.8 M130 126.4 L122.8 132 M130 126.4 L137.2 132 M130 136.8 L124.4 146.4 M130 136.8 L135.6 146.4" stroke="#2563eb" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="152.0" y="124.0" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="start">Ana</text><path d="M152 148 Q158 134 164 146 Q170 156 176 142 Q184 134 188 148 L206 144" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><g class="vd442f2"><path d="M284 82 L284 132 L242 132" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M248.9 128.0 L242.0 132.0 L248.9 136.0" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g class="vd442f3"><path d="M98 132 L56 132 L56 82" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M60.0 88.9 L56.0 82.0 L52.0 88.9" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="170.0" y="184.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">ID card, signed</text></svg>'
+- topic: Security
+  word:
+    id: provenance
+    term: provenance
+    def: Proof of where something came from and how it was made. For software, a signed note that says which code, which build system, and when.
+    scenario: A file that is called "version 2.4" is ready to go live. Its signed note says that the build system made it from commit 4f2a at 14:02. A file that somebody built on their laptop has no such note, so the deploy stops.
+    long: Don't only check that the file wasn't changed. Check that it was really built from our code, by our build system.
+    prompt: '"Generate build provenance for every image, and only let the cluster run images whose provenance names our repository and our build system."'
+    details:
+    - <b>Who checks it, and where.</b> A signed note that nobody reads protects nothing.
+    catch: It tells you where something came from, not that it's good. Bad code that was built properly has a perfect note.
+    source: SLSA (Supply-chain Levels for Software Artifacts), Provenance
+    related:
+    - supply-chain-attack
+    - digital-signature
+    - sbom
+    - reproducible-build
+    - build-artifact
+    alt: A package with a tag tied to it. The tag says from commit 4f2a, by the build system, at 14:02, and has a signature.
+    art:
+      kind: scene
+      h: 176
+      els:
+      - p: path
+        d: M20 66 L80 48 L140 66 L140 134 L80 154 L20 134 Z
+        fill: white
+        tone: ink
+        sw: 2.2
+      - p: path
+        d: M20 66 L80 86 L140 66 M80 86 L80 154
+        tone: ink
+        sw: 2.2
+      - p: text
+        x: 80
+        y: 36
+        label: version 2.4
+        tone: ink
+        size: 12
+        weight: 700
+        anchor: middle
+      - p: path
+        d: M196 24 L328 24 L328 156 L196 156 L176 134 L176 46 Z
+        fill: white
+        tone: accent
+        sw: 2.2
+      - p: ring
+        x: 190
+        y: 74
+        r: 5
+        tone: accent
+      - p: path
+        d: M120 72 Q148 44 186 71
+        tone: ink
+        sw: 1.8
+      - p: text
+        x: 206
+        y: 52
+        label: from commit 4f2a
+        tone: ink
+        size: 11
+      - p: text
+        x: 206
+        y: 76
+        label: by the build system
+        tone: ink
+        size: 11
+      - p: text
+        x: 206
+        y: 100
+        label: at 14:02
+        tone: ink
+        size: 11
+      - p: path
+        d: M206 136 Q214 116 222 132 Q230 146 238 126 Q248 116 252 136 L276 130
+        tone: accent
+        sw: 2
+      - p: text
+        x: 288
+        y: 138
+        label: signed
+        tone: accent
+        size: 10.5
+        weight: 700
+  full: '<svg class="art" role="img" aria-label="A package with a tag tied to it. The tag says from commit 4f2a, by the build system, at 14:02, and has a signature." viewBox="0 0 340 176" xmlns="http://www.w3.org/2000/svg"><style>@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="176" rx="10" fill="#f5f1ea"/><path d="M20 66 L80 48 L140 66 L140 134 L80 154 L20 134 Z" fill="#ffffff" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 66 L80 86 L140 66 M80 86 L80 154" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="80.0" y="36.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#1c1917" text-anchor="middle">version 2.4</text><path d="M196 24 L328 24 L328 156 L196 156 L176 134 L176 46 Z" fill="#ffffff" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="74" r="5" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M120 72 Q148 44 186 71" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="206.0" y="52.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">from commit 4f2a</text><text x="206.0" y="76.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">by the build system</text><text x="206.0" y="100.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">at 14:02</text><path d="M206 136 Q214 116 222 132 Q230 146 238 126 Q248 116 252 136 L276 130" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="288.0" y="138.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="start">signed</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 176" xmlns="http://www.w3.org/2000/svg"><style>@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="176" rx="10" fill="#f5f1ea"/><path d="M20 66 L80 48 L140 66 L140 134 L80 154 L20 134 Z" fill="#ffffff" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 66 L80 86 L140 66 M80 86 L80 154" fill="none" stroke="#1c1917" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><text x="80.0" y="36.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#1c1917" text-anchor="middle">version 2.4</text><path d="M196 24 L328 24 L328 156 L196 156 L176 134 L176 46 Z" fill="#ffffff" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="190" cy="74" r="5" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M120 72 Q148 44 186 71" fill="none" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><text x="206.0" y="52.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">from commit 4f2a</text><text x="206.0" y="76.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">by the build system</text><text x="206.0" y="100.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">at 14:02</text><path d="M206 136 Q214 116 222 132 Q230 146 238 126 Q248 116 252 136 L276 130" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="288.0" y="138.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#1d4ed8" text-anchor="start">signed</text></svg>'

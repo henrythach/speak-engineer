@@ -559,13 +559,13 @@ fn learn(d: &Deck) -> HashMap<String, BTreeSet<String>> {
 }
 
 pub fn find(d: &Deck) -> Vec<Found> {
-    let known = learn(d);
+    let known = if d.drawn.is_empty() { Some(learn(d)) } else { None }; // src/art.rs may no longer know what an old picture asks for
     let one = |c: &Card| {
         let (recipe, mut out) = (c.w.at("art"), vec![]);
         let mut put = |rule: &'static str, what: String| out.push(found(c.id, rule, what));
         for (name, o) in every_part(recipe) {
             for (k, v) in o.map() {
-                if !known.get(name).is_some_and(|s| s.contains(k)) {
+                if known.as_ref().is_some_and(|known| !known.get(name).is_some_and(|s| s.contains(k))) {
                     put("ignored", format!("{name} has `{k}: {}`", start(&v.to_string(), 30)));
                 }
             }

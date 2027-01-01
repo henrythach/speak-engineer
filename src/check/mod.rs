@@ -44,6 +44,8 @@ pub struct Deck {
     pub only: HashSet<String>,
     /// Pictures as an older version drew them, by the name that draw() uses.
     pub drawn: HashMap<String, String>,
+    /// Keeps what was measured for a past mistake apart from that of the deck of today.
+    pub label: String,
     pictures: Vec<OnceLock<(String, String)>>,
 }
 
@@ -66,7 +68,7 @@ impl Deck {
     }
     pub fn of(root: &Path, over: HashMap<String, Option<String>>, topics: Vec<Topic>, only: HashSet<String>) -> Deck {
         let n = topics.iter().map(|t| t.words.len()).sum();
-        Deck { root: root.into(), over, topics, only, drawn: HashMap::new(), pictures: (0..n).map(|_| OnceLock::new()).collect() }
+        Deck { root: root.into(), over, topics, only, drawn: HashMap::new(), label: String::new(), pictures: (0..n).map(|_| OnceLock::new()).collect() }
     }
     /// Every card, also when only some words are asked for.
     pub fn all(&self) -> Vec<Card<'_>> {
@@ -182,6 +184,11 @@ const PICTURES: &[Check] = &[
     ("fit", pictures::fit::check, Some(pictures::fit::find)),
     ("timing", pictures::timing::check, Some(pictures::timing::find)),
 ];
+
+/// What one check says about a deck.
+pub fn one(name: &str, d: &Deck) -> Option<Said> {
+    QUICK.iter().chain(PICTURES).find(|c| c.0 == name).map(|c| (c.1)(d))
+}
 
 /// Runs the checks that are asked for. False when one of them found something.
 pub fn run(root: &Path, which: &[String], only: HashSet<String>, raw: bool) -> bool {

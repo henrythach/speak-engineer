@@ -1,0 +1,131 @@
+cards:
+- topic: Performance engineering
+  word:
+    id: compression
+    term: compression
+    def: Encoding data in fewer bytes so it is faster to send or cheaper to store.
+    scenario: The 800 KB JSON response shrinks to 90 KB before it goes over the network and expands again in the browser.
+    long: Shrink the data before sending it, and unpack it on the other side, trading a little CPU for much less transfer.
+    prompt: '"Enable compression on the API responses over 1 KB, prefer brotli, fall back to gzip."'
+    catch: Photos and videos are already small, so doing it again only costs time.
+    related:
+    - batching
+    - zero-copy
+    - time-to-first-byte
+    art:
+      kind: scene
+      h: 160
+      L: 2.4
+      els:
+      - p: doc
+        x: 40
+        y: 20
+        w: 80
+        h: 106
+      - p: text
+        x: 80
+        y: 146
+        label: 800 KB
+        tone: muted
+        size: 11
+        anchor: middle
+      - p: arrow
+        x: 136
+        y: 73
+        x2: 196
+        y2: 73
+        tone: accent
+        anim:
+          preset: pulse
+      - p: text
+        x: 166
+        y: 62
+        label: compress
+        tone: accent
+        size: 10
+        anchor: middle
+      - p: doc
+        x: 226
+        y: 56
+        w: 40
+        h: 40
+        tone: accent
+      - p: text
+        x: 246
+        y: 116
+        label: 90 KB
+        tone: accent
+        size: 11
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg"><style>.v07f5d1{transform-box:fill-box;transform-origin:center;animation:v07f5d1 6s ease-in-out infinite}@keyframes v07f5d1{0.00%{opacity:1}50.00%{opacity:0.65}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="160" rx="10" fill="#f5f1ea"/><g><path d="M40 20 L110 20 L120 30 L120 126 L40 126 Z" fill="#fff" stroke="#1c1917" stroke-width="2"/><line x1="46" y1="34" x2="112" y2="34" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="42" x2="104" y2="42" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="50" x2="112" y2="50" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="58" x2="104" y2="58" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="66" x2="112" y2="66" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="74" x2="104" y2="74" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="82" x2="112" y2="82" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="90" x2="104" y2="90" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="98" x2="112" y2="98" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="106" x2="104" y2="106" stroke="#c4beb8" stroke-width="2"/><line x1="46" y1="114" x2="112" y2="114" stroke="#c4beb8" stroke-width="2"/></g><text x="80.0" y="146.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">800 KB</text><g class="v07f5d1"><line x1="136" y1="73" x2="196" y2="73" stroke="#2563eb" stroke-width="2"/><path d="M189.9 76.5 L196.0 73.0 L189.9 69.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="166.0" y="62.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1d4ed8" text-anchor="middle">compress</text><g><path d="M226 56 L256 56 L266 66 L266 96 L226 96 Z" fill="#fff" stroke="#2563eb" stroke-width="2"/><line x1="232" y1="70" x2="258" y2="70" stroke="#c4beb8" stroke-width="2"/><line x1="232" y1="78" x2="250" y2="78" stroke="#c4beb8" stroke-width="2"/></g><text x="246.0" y="116.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">90 KB</text></svg>'
+- topic: Architecture styles
+  word:
+    id: services-orchestration
+    term: orchestration (services)
+    def: Coordinating a multi-step business process with one central coordinator that tells each service what to do and in what order.
+    scenario: A signup workflow calls accounts, then billing, then email in order, tracks which steps finished, and runs undo steps if billing fails.
+    long: Put one component in charge of the whole process; it calls each service step by step and knows the state of the flow.
+    prompt: '"Use orchestration for refunds: one workflow calls payments, inventory, and email in order and records each step''s status."'
+    catch: The coordinator knows everyone, so every change passes through it.
+    related:
+    - services-choreography
+    - saga
+    - compensating-action
+    art:
+      kind: flow
+      h: 190
+      L: 2.4
+      nodes:
+      - id: c
+        label: orchestrator
+        x: 120
+        y: 74
+        w: 100
+        h: 42
+        tone: ink
+      - id: a
+        label: accounts
+        x: 10
+        y: 14
+        w: 84
+        h: 34
+      - id: b
+        label: billing
+        x: 246
+        y: 14
+        w: 84
+        h: 34
+      - id: d
+        label: email
+        x: 10
+        y: 142
+        w: 84
+        h: 34
+      - id: e
+        label: inventory
+        x: 246
+        y: 142
+        w: 84
+        h: 34
+      edges:
+      - from: c
+        to: a
+        dots: 1
+        both: true
+        label: '1'
+      - from: c
+        to: b
+        dots: 1
+        both: true
+        label: '2'
+      - from: c
+        to: e
+        dots: 1
+        both: true
+        label: '3'
+      - from: c
+        to: d
+        dots: 1
+        both: true
+        label: '4'
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg"><style>.v4f2691{transform-box:fill-box;transform-origin:center;animation:v4f2691 3.5s linear infinite;animation-delay:-3.50s}@keyframes v4f2691{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.15%{transform:translate(0.0px,0.0px);opacity:0}17.30%{transform:translate(-9.9px,-5.4px);opacity:1}53.04%{transform:translate(-59.4px,-32.2px);opacity:1}53.05%{transform:translate(-59.4px,-32.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v4f2692{transform-box:fill-box;transform-origin:center;animation:v4f2692 3.5s linear infinite;animation-delay:-3.50s}@keyframes v4f2692{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.15%{transform:translate(0.0px,0.0px);opacity:0}17.30%{transform:translate(9.9px,-5.4px);opacity:1}53.04%{transform:translate(59.4px,-32.2px);opacity:1}53.05%{transform:translate(59.4px,-32.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v4f2693{transform-box:fill-box;transform-origin:center;animation:v4f2693 3.5s linear infinite;animation-delay:-3.50s}@keyframes v4f2693{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.15%{transform:translate(0.0px,0.0px);opacity:0}17.30%{transform:translate(9.9px,5.4px);opacity:1}53.04%{transform:translate(59.4px,32.2px);opacity:1}53.05%{transform:translate(59.4px,32.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v4f2694{transform-box:fill-box;transform-origin:center;animation:v4f2694 3.5s linear infinite;animation-delay:-3.50s}@keyframes v4f2694{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.15%{transform:translate(0.0px,0.0px);opacity:0}17.30%{transform:translate(-9.9px,5.4px);opacity:1}53.04%{transform:translate(-59.4px,32.2px);opacity:1}53.05%{transform:translate(-59.4px,32.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="190" rx="10" fill="#f5f1ea"/><line x1="127.8" y1="72.1" x2="86.9" y2="49.9" stroke="#1c1917" stroke-width="2"/><path d="M93.9 49.7 L86.9 49.9 L90.5 55.9" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M120.8 72.3 L127.8 72.1 L124.1 66.1" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="107.3" y="54.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">1</text><circle class="v4f2691" cx="137.0" cy="77.1" r="4.5" fill="#2563eb"/><line x1="212.2" y1="72.1" x2="253.1" y2="49.9" stroke="#1c1917" stroke-width="2"/><path d="M249.5 55.9 L253.1 49.9 L246.1 49.7" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M215.9 66.1 L212.2 72.1 L219.2 72.3" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="232.7" y="54.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">2</text><circle class="v4f2692" cx="203.0" cy="77.1" r="4.5" fill="#2563eb"/><line x1="212.2" y1="117.9" x2="253.1" y2="140.1" stroke="#1c1917" stroke-width="2"/><path d="M246.1 140.3 L253.1 140.1 L249.5 134.1" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M219.2 117.7 L212.2 117.9 L215.9 123.9" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="232.7" y="122.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">3</text><circle class="v4f2693" cx="203.0" cy="112.9" r="4.5" fill="#2563eb"/><line x1="127.8" y1="117.9" x2="86.9" y2="140.1" stroke="#1c1917" stroke-width="2"/><path d="M90.5 134.1 L86.9 140.1 L93.9 140.3" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M124.1 123.9 L127.8 117.9 L120.8 117.7" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="107.3" y="122.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">4</text><circle class="v4f2694" cx="137.0" cy="112.9" r="4.5" fill="#2563eb"/><rect x="120" y="74" width="100" height="42" rx="8" fill="#1c1917" stroke="#1c1917" stroke-width="2"/><text x="170.0" y="99.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#ffffff" text-anchor="middle">orchestrator</text><rect x="10" y="14" width="84" height="34" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="52.0" y="35.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">accounts</text><rect x="246" y="14" width="84" height="34" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="288.0" y="35.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">billing</text><rect x="10" y="142" width="84" height="34" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="52.0" y="163.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">email</text><rect x="246" y="142" width="84" height="34" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="288.0" y="163.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">inventory</text></svg>'

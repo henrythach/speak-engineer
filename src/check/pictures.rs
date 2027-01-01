@@ -52,7 +52,7 @@ fn measured(d: &Deck, name: &str, stands: &[Stand], mut jobs: Vec<Job>) -> Vec<(
         h.update(&j.svg);
         j.key = text::hex(&h.finalize()[..16]);
     }
-    let file = d.root.join("target/measured").join(format!("{name}.json"));
+    let file = d.root.join("target/measured").join(format!("{}{name}.json", d.label));
     let kept: HashMap<String, Val> = match std::fs::read_to_string(&file).ok().map(|s| crate::val::parse_json(&s)) {
         Some(Val::Map(m)) => m.into_iter().collect(),
         _ => HashMap::new(),
@@ -60,7 +60,7 @@ fn measured(d: &Deck, name: &str, stands: &[Stand], mut jobs: Vec<Job>) -> Vec<(
     let todo: Vec<&Job> = jobs.iter().filter(|j| !kept.contains_key(&j.key)).collect();
     const ONCE: usize = 12; // pictures that go to a page together
     let (next, fresh) = (AtomicUsize::new(0), Mutex::new(HashMap::<String, Val>::new()));
-    let folder = std::env::temp_dir().join(format!("speak-{name}-{}", std::process::id()));
+    let folder = std::env::temp_dir().join(format!("speak-{}{name}-{}", d.label, std::process::id()));
     for (k, s) in stands.iter().enumerate().filter(|_| !todo.is_empty()) {
         crate::words::save(folder.join(format!("{k}.html")), s.html.as_bytes());
     }

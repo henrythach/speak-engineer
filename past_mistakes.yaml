@@ -1,86 +1,88 @@
-# Every kind of mistake that was fixed or corrected in this project, and what catches it now. check_past.py replays them.
+# Every kind of mistake that was fixed or corrected in this project, and what catches it now. `speak past` replays them.
 #
 #   what      the mistake, in plain words. One entry is one kind of mistake, however many cards had it
-#   before    a version (git tag or commit) that still had it. Its words and code are checked with the checks of today, or:
-#   put_back  the change that puts the mistake back into the files of today, for code that has changed too much since:
-#             {file, find, replace}, or {file, add} for lines at the end
-#   check     the command that has to fail
+#   before    the version (git tag or commit) that still had it. The cards as they were then, with their pictures, are in past/<id>.yaml. Or:
+#   put_back  the change that puts the mistake back into the files of today: {file, find, replace}, with `all: true` for every place,
+#             or {file, add} for lines at the end. `version: next` does that in the version after the newest release, and `version: released` in that one
+#   built     the same for the finished website: {page, find, replace}, where `find` is a pattern. A file whose name fits gets the new name too
+#   check     what has to fail: a check of `speak check`, `deck`, `changelog`, `app`, `screens` with the name of a screen, or a whole `speak` command
 #   says      what it has to say: patterns, so that failing for another reason does not count
+#   design    instead of all these: how it is made now rules this mistake out, and why
 #   judgment  instead of all these: why no script can see it. The rule is then in CLAUDE.md, and the mistake counts as missed
-#   review    with judgment: the question of check_review.py that makes a reviewer look for it on every new or changed card
+#   review    with judgment: the question of `speak reviews` that makes a reviewer look for it on every new or changed card
 #
-# Add an entry with every bug fix and every correction by the owner, also when no check can catch it.
+# Add an entry with every bug fix and every correction by the owner, also when no check can catch it. `speak past --save <id> <word>` makes the example.
 
 # ---------------------------------------------------------------- texts
 - id: raw-html
   what: Angle brackets in a text broke the card
   put_back: {file: words/19-logic-language.yaml, find: "age &gt; 30", replace: "age <thirty>"}
-  check: speak deck 0
+  check: deck
   says: ["has raw HTML"]
 - id: stray-backslash
   what: The DRI card showed backslashes before its quotes
   put_back: {file: words/35-working-with-people.yaml, find: "''the team''", replace: "\\\"the team\\\""}
-  check: speak deck 0
+  check: deck
   says: ["shows a backslash"]
 - id: double-escaped
   what: A screen reader read out "&gt;" instead of ">"
   before: v1.3
-  check: check_text.py
+  check: text
   says: ["^three-valued-logic, escaped"]
 - id: clipped-by-a-stacking-context
   what: An example said that a stacking context clips a tooltip. It decides what is on top, and clipping is another problem with another fix
   before: v1.11.5
-  check: check_text.py
+  check: text
   says: ["^stacking-context, mixup"]
 - id: sentence-cut-off
   what: A "#" cut a sentence in half, and nobody saw it for six days
   before: v1.9
-  check: check_text.py
+  check: text
   says: ["^deep-link, ending"]
 - id: british-spelling
   what: British spelling, such as grey and behaviour
   put_back: {file: words/21-design-patterns.yaml, find: "behavior", replace: "behaviour"}
-  check: speak deck 0
+  check: deck
   says: ["has British wording"]
 - id: british-phrases
   what: British words and phrases that a spelling check does not know, such as "work out" and "carry on"
   before: v1.9
-  check: check_text.py
+  check: text
   says: [", british: .*(?i:carry(ing)? on|work(s|ed|ing)? out)"]
 - id: british-leftover
   what: '"Worked out" slipped back in with new words, after the whole deck had been changed'
   before: v1.10
-  check: check_text.py
+  check: text
   says: ["^moving-average, british|^monte-carlo-simulation, british"]
 - id: british-dates
   what: The "What's new" page wrote dates as 26 December 2026
   put_back: {file: changelog.yaml, find: "summary: Everything that moves", replace: "summary: Since 26 December 2026, everything that moves"}
-  check: check_text.py
+  check: text
   says: ["26 December 2026"]
 - id: money-without-dollar
   what: Amounts without a dollar sign, such as "earn 40,000"
   before: v1.9
-  check: check_text.py
+  check: text
   says: [", money: "]
 - id: serial-commas
   what: 667 lists without the comma before the last "and"
   before: v1.8
-  check: check_text.py
+  check: text
   says: ["^cve, comma", "^system-prompt, comma"]
 - id: unexplained-abbreviations
   what: 68 cards used an abbreviation without saying what it stands for
   before: v1.7
-  check: check_text.py
+  check: text
   says: ["^empty-state, short: “CTA”", "^poison-message, short: “DLQ”", "^shadow-dom, short: “DOM”"]
 - id: sells-brevity
   what: The front page and the README sold fewer words, and the promise is the exact word
   before: v1.7
-  check: check_text.py
+  check: text
   says: ["^README.md, pitch", "^site/index.html, pitch"]
 - id: mynotes-promise
   what: The README promised that an update keeps your notes, and it wipes them
   before: v1.2
-  check: check_text.py
+  check: text
   says: ["pitch: .*MyNotes"]
 - id: title-not-the-common-name
   what: 25 cards had a title that is not the name most people use
@@ -107,52 +109,52 @@
 - id: value-cut-at-comma
   what: YAML cut an animation setting at its comma, and the ball in "lerp" never moved
   put_back: {file: words/01-interaction-feel.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
-  check: speak deck 0
+  check: deck
   says: ["cut at a comma"]
 - id: yes-turned-into-true
   what: The labels "yes" and "no" showed as True and False
   put_back: {file: words/19-logic-language.yaml, find: "label: '\"\"'", replace: "label: yes"}
-  check: speak deck 0
+  check: deck
   says: ["yes/no/on/off without quotes"]
 - id: seesaw-drifts-apart
   what: The parts of a seesaw each turned around their own middle
   before: v1.0
-  check: check_recipe.py
+  check: recipe
   says: ["^visual-weight, drift", "^trade-off, drift"]
 - id: words-stay-behind
   what: Boxes moved and left their words behind, on 48 cards
   before: v1.0
-  check: check_fit.py
+  check: fit
   says: ["stays behind while its box moves away"]
 - id: bars-from-zero
   what: Bars grew from zero over and over, on 45 charts
   before: v1.0
-  check: check_recipe.py
+  check: recipe
   says: ["^context-window, zero"]
 - id: text-over-the-border
   what: Words ran over the border of their box
   before: v1.1
-  check: check_fit.py
+  check: fit
   says: ["^front-loading, "]
 - id: words-that-touch
   what: Two words in the query of "SQL injection" touched. The check saw it on one computer and not on another
   before: v1.11
-  check: check_fit.py
+  check: fit
   says: ["^sql-injection, words: "]
 - id: patch-off-the-picture
   what: The patch in "polyfill" started outside the picture
   before: v1.1
-  check: check_fit.py
+  check: fit
   says: ["^polyfill, canvas"]
 - id: arrows-squeezed-out
   what: Boxes stood so close that the arrow between them could not be seen, on 23 cards
   before: v1.1.1
-  check: check_recipe.py
+  check: recipe
   says: [", arrow: only"]
 - id: arrowhead-aims-wrong
   what: Arrowheads on paths with corners pointed the wrong way
   put_back: {file: words/27-version-control-review.yaml, find: 'path, d: "M110 50 Q130 110 170 110 L300 110"', replace: 'path, head: true, d: "M110 50 V110 H300"'}
-  check: check_recipe.py
+  check: recipe
   says: ["arrow: the arrowhead ignores"]
 - id: arrowhead-missing
   what: An arrow was drawn as a curve without a head
@@ -173,82 +175,82 @@
 - id: answer-on-question-side
   what: The picture or the example showed the word you had to guess, on 99 cards
   before: v1.1.1
-  check: check_recipe.py
+  check: recipe
   says: [", answer: "]
 - id: answer-in-another-form
   what: '"Preloading" was hidden on the question side, and "preload" was not'
   before: v1.11
-  check: check_recipe.py
+  check: recipe
   says: ["^preloading, answer", "^guardrails, answer"]
 - id: dot-in-the-wrong-color
   what: Blue dots traveled along red arrows
   before: v1.7
-  check: check_recipe.py
+  check: recipe
   says: [", color: .*dot on a (red|green|amber) line"]
 - id: names-a-color-that-is-not-there
   what: A caption said "the blue button", and there was no blue button
   before: v1.8
-  check: check_recipe.py
+  check: recipe
   says: ["^captions, color"]
 - id: people-as-dots-and-boxes
   what: Users and customers were dots and boxes, not stick figures
   before: v1.7
-  check: check_recipe.py
+  check: recipe
   says: [", person: “(user|customer|attacker|you)"]
 - id: devices-as-boxes
   what: Laptops, phones, and browsers were boxes with a name in them
   before: v1.8.1
-  check: check_recipe.py
+  check: recipe
   says: [", device: “(?i:browser|laptop|phone)"]
 - id: servers-as-boxes
   what: Servers were boxes with a name in them
   before: v1.8.1
-  check: check_drawing.py
+  check: drawing
   says: ["is a box: draw a server"]
 - id: speech-without-bubble
   what: What people said was in a box or in loose quotes
   before: v1.10
-  check: check_drawing.py
-  says: ["^compassion-fatigue: ", "^active-listening: "]
+  check: drawing
+  says: ["^compassion-fatigue, said", "^active-listening, said"]
 - id: votes-look-the-same
   what: Votes for A and for B traveled as the same dot
   before: v1.10
-  check: check_drawing.py
-  says: ["^consensus: .*carry"]
+  check: drawing
+  says: ["^consensus, votes: .*carry"]
 - id: signature-is-a-scribble
   what: The signatures on OpenID Connect and provenance were waves that did not look like handwriting
   before: 118b09a9fee50c1da140fc71ebba5cc6ddd8c6e2
-  check: check_drawing.py
-  says: ["^openid-connect: .*signature", "^provenance: .*signature"]
+  check: drawing
+  says: ["^openid-connect, scribble", "^provenance, scribble"]
 - id: reviewer-was-puzzled
   what: A reviewer wrote that the consensus picture “looks odd at first”, and it went to the owner anyway, who did not understand it
   put_back: {file: reviews.yaml, add: "\nzz-puzzled:\n  picture: That the smaller group wins looks odd at first.\n"}
-  check: check_review.py
+  check: review
   says: ["^zz-puzzled: a reviewer was puzzled"]
 - id: diagrams-that-move
   what: Dots moved through the diagrams, which people read standing still
   put_back: {file: words/54-diagrams.yaml, find: "p: arrow, ", replace: "p: arrow, dot: true, "}
-  check: check_recipe.py
+  check: recipe
   says: [", still: "]
 - id: seams-in-a-blend
   what: A smooth blend was built from strips, and the seams showed
   before: a838e13fc934b2f0ffe8b3d2044d1c1c87dddf61
-  check: check_recipe.py
+  check: recipe
   says: [", strips: "]
 - id: boxes-with-words
   what: Pictures that were only boxes with words in them, for things you can draw
   before: v1.10
-  check: check_recipe.py
+  check: recipe
   says: [", boxes: "]
 - id: list-instead-of-chart
   what: Explosive growth was a list of numbers instead of a chart
   before: v1.10
-  check: check_recipe.py
+  check: recipe
   says: ["^combinatorial-explosion, growth"]
 - id: equation-that-moves
   what: The letters of an equation, and of ACID, moved around while you tried to compare them
   before: v1.10
-  check: check_recipe.py
+  check: recipe
   says: ["^commutative, letters", "^acid, letters"]
 - id: hard-to-recognize
   what: A red bull that nobody recognized, and 37 other drawings like it. Later, a house on a wavy line for a lake house
@@ -273,7 +275,7 @@
 - id: wrong-direction
   what: An example moved something the wrong way. Turning a lightness dial down gave a paler blue, kerning pulled the V under the A, and a gray was made lighter on a dark sidebar, where it already looks lighter. The script knows only these three. A reviewer tries every direction in a new text
   before: v1.11.5
-  check: check_text.py
+  check: text
   says: ["^hue-saturation-lightness, direction", "^kerning, direction", "^simultaneous-contrast, direction"]
 - id: labels-inside-and-outside
   what: Some labels of a set were inside their shapes and some outside
@@ -300,174 +302,174 @@
 - id: faint-words
   what: 518 words were too faint to read
   before: v1.3.1
-  check: check_art.py
+  check: contrast
   says: ["^semantic-color, dark"]
 - id: lesson-too-pale
   what: What the picture teaches was so pale that you had to look for it, such as the lines of line height 1.5 at 1.1 to 1
   before: v1.11.1
-  check: check_art.py line-height line-length pagination row-level-lock whitespace
+  check: contrast
   says: ["^line-height, color", "^line-height, label", "^line-length, color", "^pagination, color", "^row-level-lock, color", "^whitespace, all"]
 - id: icons-out-of-line
   what: A lock stood a little to the left of the check marks above and below it, and locks sat too high in their row or beside their words
   before: v1.11.1
-  check: check_recipe.py row-level-lock need-to-know critical-section passkey
+  check: recipe
   says: ["^row-level-lock, crooked: a lock and a check", "^row-level-lock, crooked: .* middle of its row", "^need-to-know, crooked", "^critical-section, crooked: .* the words", "^passkey, crooked: .* the middle of “private key”"]
 - id: colored-bars-drawn-as-a-tint
   what: Lines with a color were drawn in its tint, which nobody sees, in every picture that used them
-  put_back: {file: src/art.rs, find: 'if matches!(t, "accent" | "red" | "green" | "amber" | "bar") { tones(t) } else', replace: 'if t == "bar" { tones(t) } else'}
-  check: check_art.py pagination
+  before: v1.15 with the change taken out of src/art.rs
+  check: contrast
   says: ["^pagination, color"]
 - id: no-dark-color
   what: A color without a dark version stayed light on a dark card
   put_back: {file: words/04-visual-design.yaml, find: "fill: accent", replace: "fill: '#f7ead0'"}
-  check: speak deck 0
+  check: deck
   says: ["has no dark mode entry"]
 - id: mark-out-of-its-circle
   what: Small check marks stuck out of their circle
   before: v1.7
-  check: check_fit.py
+  check: fit
   says: [", mark: "]
 - id: halves-that-take-turns
   what: The two things to compare replaced each other
   before: v1.5
-  check: check_hidden.py
-  says: ["^stable-sort: "]
+  check: hidden
+  says: ["^stable-sort, hidden"]
 - id: steps-that-disappear
   what: Steps and key parts came late or vanished, so you had to wait for the replay
   before: v1.6
-  check: check_hidden.py
-  says: ["^event-sourcing: "]
+  check: hidden
+  says: ["^event-sourcing, hidden"]
 - id: jumps-back
   what: A part jumped back to its start at the end of each loop
   before: v1.10
-  check: check_motion.py
+  check: motion
   says: ["jumps back at the end of the loop"]
 - id: frame-that-moves-around
   what: A frame moved from step to step, and the owner found it distracting
   before: c7c86511bf98fd5ef3492c99524dfbe899965516
-  check: check_recipe.py
+  check: recipe
   says: [", frame: an empty frame"]
 - id: too-restless
   what: Pictures moved too fast to read beside
   before: v1.10
-  check: check_motion.py
-  says: ["^knockback: ", "moves \\d+ units a second"]
+  check: motion
+  says: ["^knockback, motion", "moves \\d+ units a second"]
 - id: steps-after-the-end
   what: Browsers skipped the last steps of an animation, so a load never left its box
   before: 093311b47db638c65045945f7a36c3cdde20a966
-  check: check_motion.py
+  check: motion
   says: ["a step at 1\\d\\d(\\.\\d+)?% of its loop"]
 - id: wobble
   what: A circular arrow wobbled around the person
   before: d2ccab892db839f12665d70eec93c8a864f44c35
-  check: check_timing.py
-  says: ["^wobble +analysis-paralysis: "]
+  check: timing
+  says: ["^analysis-paralysis, wobble"]
 - id: dots-over-boxes
   what: Dots ran over boxes
   before: d2ccab892db839f12665d70eec93c8a864f44c35
-  check: check_timing.py
-  says: ["^over +begging-the-question: "]
+  check: timing
+  says: ["^begging-the-question, over"]
 - id: dots-apart
   what: Dots that belong together arrived one by one
   before: d2ccab892db839f12665d70eec93c8a864f44c35
-  check: check_timing.py
-  says: ["^arrive +consensus: "]
+  check: timing
+  says: ["^consensus, arrive"]
 - id: lights-up-too-early
   what: Marks on a timeline lit up before the line got there
   before: d2ccab892db839f12665d70eec93c8a864f44c35
-  check: check_timing.py
-  says: ["^line +zero-downtime-deployment: "]
+  check: timing
+  says: ["^zero-downtime-deployment, line"]
 - id: lights-up-at-the-edge
   what: Marks on a timeline lit up when the line touched their left edge, instead of when it was at their center
-  put_back: {file: src/art.rs, find: '(on, "0.15"), (on + GLOW, "1"), ((on + GLOW).max(full - REST), "1")', replace: '((on - GLOW).max(0.0), "0.15"), (on, "1"), (full - REST, "1")'}
-  check: check_timing.py throttle debounce
-  says: ["^line +debounce: .* too early", "^line +throttle: .* too early"]
+  before: v1.15 with the change taken out of src/art.rs
+  check: timing
+  says: ["^debounce, line: .* too early", "^throttle, line: .* too early"]
 
 # ---------------------------------------------------------------- the website
 - id: toolbar-jumps
   what: The toolbar jumped each time you typed in the search box
   put_back: {file: site/library.css, add: "\n.searching #l-tools{top:8px}\n"}
-  check: site/check.py --browsers chromium --only "Library, searching"
+  check: screens Library, searching
   says: ["the toolbar jumps"]
 - id: word-panel-tilts
   what: A style for the front page tilted the word you opened on a phone
   put_back: {file: site/site.css, find: ".wall .sheet{", replace: ".sheet{"}
-  check: site/check.py --browsers chromium --only "A word"
+  check: screens A word
   says: ["tilted"]
 - id: same-name-twice
   what: Two style sheets used one name for two things, and headings lost their font
   put_back: {file: site/library.css, add: "\n:root{--head:60px}\n"}
-  check: check_repo.py
+  check: repo
   says: ["--head"]
 - id: carousel-pushes-the-page
   what: The page went up and down each time the front page showed another card
   put_back: {file: site/index.html, find: "</body>", replace: "<script>setInterval(() => { document.querySelector('.hero').style.paddingBottom = Math.random() * 90 + 'px'; }, 2000);</script></body>"}
-  check: site/check.py --browsers chromium --only "Front page, left alone"
+  check: screens Front page, left alone
   says: ["the page moves by itself"]
 - id: old-files-after-an-update
   what: Browsers kept showing old files after an update
-  put_back: {file: src/site.rs, find: "let as_ = hashed(name, &data);", replace: "let as_ = name.to_string();"}
-  check: site/check.py --browsers chromium --only "Library, drawn in parts"
+  built: {page: words/index.html, find: 'library\.\w{10}\.js', replace: library.js}
+  check: screens Library, drawn in parts
   says: ["no fingerprint"]
 - id: page-freezes
   what: The library drew all its words at once, and a phone stopped answering for a second
   put_back: {file: site/library.js, find: "add(later.splice(0, 2)); mark();", replace: "add(later.splice(0)); mark();"}
-  check: site/check.py --browsers chromium --only "Library, drawn in parts"
-  says: ["in one go"]
+  check: screens Library, drawn in parts
+  says: ["all at once"]
 - id: search-offers-your-contacts
   what: An iPhone offered to fill your own name and address into the search box
   put_back: {file: site/words/index.html, find: ' name="search"', replace: ""}
-  check: site/check.py --browsers chromium --only "Library, search cleared"
+  check: screens Library, search cleared
   says: ["offers contacts"]
 - id: list-stays-behind
   what: The list beside a random word stayed where it was, so you lost your place
   put_back: {file: site/library.js, find: "    reveal(w, !opening);\n", replace: ""}
-  check: site/check.py --browsers chromium --only "Random words, and back"
+  check: screens Random words, and back
   says: ["card is not on screen"]
 - id: highlight-jumps
   what: The mark in the topic list jumped to another topic instead of moving there
   put_back: {file: site/library.js, find: "if (along && !q) spy(here(gap()), T);", replace: ""}
-  check: site/check.py --browsers chromium --only "Random words, and back"
+  check: screens Random words, and back
   says: ["the mark at the side jumps"]
 - id: back-leaves-the-library
   what: Back after a search left the library instead of clearing the search
   put_back: {file: site/library.js, find: 'const ask = to => history[history.state?.live ? "replaceState" : "pushState"]', replace: 'const ask = to => history["replaceState"]'}
-  check: site/check.py --browsers chromium --only "Back after a search"
+  check: screens Back after a search
   says: ["Back after a search, desktop"]
 - id: closed-word-opens-again
   what: Back opened a word again that you had just closed
   put_back: {file: site/library.js, find: "if (n) { going = true; return history.go(-n); }", replace: "if (n) { history.pushState(null, '', BASE); return route(); }"}
-  check: site/check.py --browsers chromium --only "A closed word"
+  check: screens A closed word
   says: ["Back after closing a word leads to"]
 - id: back-through-every-word
   what: After ten swipes from word to word, you had to go Back ten times
   put_back: {file: site/library.js, find: 'if (R.home && !R.i) R = null; } history.replaceState(history.state, "", url(near[k].id));', replace: 'if (R.home && !R.i) R = null; } history.pushState(step(), "", url(near[k].id));'}
-  check: site/check.py --browsers chromium --only "The next word"
+  check: screens The next word
   says: ["Back after going from word to word"]
 - id: closing-loses-your-place
   what: Closing a random word on a phone left you somewhere else in the list
   put_back: {file: site/library.js, find: "if (!opening && (R || popped || byId[from])) reveal(w);", replace: ""}
-  check: site/check.py --browsers chromium --only "A closed word, somewhere else in the list"
+  check: screens A closed word, somewhere else in the list
   says: ["is not on screen"]
 - id: wrong-link-dead-end
   what: A link with a typing mistake led to a page of GitHub, not of this site
   put_back: {file: site/404.html, find: "<body", replace: "<body hidden"}
-  check: site/check.py --browsers chromium --only "Not found"
+  check: screens Not found
   says: ["Not found, phone"]
 - id: first-screen-changes
   what: Parts of the page came in one by one, up to three seconds late
   put_back: {file: site/partials.html, find: '  r.classList.add("hold");', replace: ""}
-  check: site/check.py --browsers chromium --only "First screen, library"
+  check: screens First screen, library
   says: ["before its fonts|changes while it loads"]
 - id: pointing-too-quick
   what: Moving the mouse across the list kept changing the picture beside it
   put_back: {file: site/library.js, find: "show(byId[i.dataset.id]), 300)", replace: "show(byId[i.dataset.id]), 90)"}
-  check: site/check.py --browsers chromium --only "Library, pointing at words"
+  check: screens Library, pointing at words
   says: ["shows words on the way"]
 - id: mouse-that-lies-still
   what: The list scrolled under a mouse that lay still, and that opened another word
   put_back: {file: site/library.js, find: "keyed = true; lucky();", replace: "lucky();"}
-  check: site/check.py --browsers chromium --only "Library, pointing at words"
+  check: screens Library, pointing at words
   says: ["Surprise me opens"]
 - id: search-for-constructor
   what: Searching for "constructor" broke the search
@@ -475,70 +477,68 @@
     - {file: site/search.js, find: "const df = Object.create(null);", replace: "const df = {};"}
     - {file: site/search.js, find: "__proto__: null, ", replace: ""}
     - {file: site/search.js, find: "v = w.v = Object.create(null)", replace: "v = w.v = {}"}
-  check: site/check.py --browsers chromium --only "Library, a misspelled search"
+  check: screens Library, a misspelled search
   says: ["constructor"]
 - id: phrase-of-small-words
   what: Searching for "AI makes things up" only looked for "AI"
   put_back: {file: site/search.js, find: "const full = typed?.includes(w) ? 1 : 0;", replace: "const full = 0;"}
-  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  check: screens Library, a search by phrase
   says: ["do not find their word"]
 - id: words-jump-to-another-column
   what: In Safari, words jumped to another column after you chose the Words view
   put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}
-  check: site/check.py --browsers chromium --only "Library, switching"
+  check: screens Library, switching
   says: ["Safari puts them in other columns"]
 - id: check-waits-by-the-clock
   what: The layout check sometimes failed for no reason, because it waited by the clock
-  put_back: {file: site/check.py, find: 'page.wait_for_function("window.watched")', replace: 'page.wait_for_function("window.watched", polling=100)'}
-  check: check_repo.py
-  says: ["waiting|polling"]
+  design: Every step that waits asks the browser to look again each time it draws (Page::until in src/browser.rs), and there is no other way to wait for a movement
 - id: keyboard-comes-back
   what: On an iPhone, closing a word put the cursor back in the search box you had used before, and the keyboard came up over the list. The About sheet did the same
   put_back:
     - {file: site/library.js, find: "dlg.close(); box.blur(); dlg.showModal();", replace: "dlg.close(); dlg.showModal();"}
     - {file: site/first.js, find: "box.blur(); if (!about.open)", replace: "if (!about.open)"}
-  check: site/check.py --browsers chromium --only "Closed, without the keyboard"
+  check: screens Closed, without the keyboard
   says: ["a random word, closed with the X: the search box has the cursor again", "desktop, Chrome: About: the search box has the cursor again"]
 - id: scrolling-stutters-in-safari
   what: In Safari, every picture that scrolled into view made the browser work out the look of the whole library again, so scrolling and the arrow keys stuttered
   put_back: {file: site/library.js, find: 'css.push(s.split(still)[0]); return "";', replace: "return _;"}
-  check: site/check.py --browsers chromium --only "Library, far down"
+  check: screens Library, far down
   says: ["brought their own <style>"]
 - id: bar-above-the-keyboard
   what: On an iPhone, the bar at the bottom floated above the keyboard while the cursor was in the search box
   put_back: {file: site/library.css, find: ".lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}", replace: ""}
-  check: site/check.py --browsers chromium --only "Library, typing a search"
+  check: screens Library, typing a search
   says: ["stays above the keyboard while you type"]
 - id: closed-twice
   what: Closing a word twice in a row led out of the library
   put_back: {file: site/library.js, find: "if (going || !dlg", replace: "if (!dlg"}
-  check: site/check.py --browsers chromium --only "A closed word"
+  check: screens A closed word
   says: ["A closed word, phone, Chrome: "]
 - id: phrase-pushes-a-name-away
   what: A phrase that fits put another word above the word that is also called that
   put_back: {file: site/search.js, find: "{ s += 400; named = 1; }", replace: "{ s += 4; }"}
-  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  check: screens Library, a search by phrase
   says: ["these other names"]
 - id: buttons-below-the-edge
   what: On a small laptop, the buttons on the front page were below the edge of the screen
   put_back: {file: site/site.css, find: "(max-height:790px)", replace: "(max-height:1px)"}
-  check: site/check.py --browsers chromium --only "Front page, small laptop"
+  check: screens Front page, small laptop
   says: ["below the edge of a small laptop"]
 - id: app-looks-in-the-wrong-folder
   what: The home screen app looked for its offline file in the wrong folder
   put_back: {file: site/partials.html, find: 's.src=new URL("__ROOT__app.js",location)', replace: 's.src="__ROOT__app.js"'}
-  check: site/check_app.py --browsers chromium
+  check: app
   says: ["FAIL app.js keeps its address"]
 
 - id: word-without-its-icon
   what: Payments, search, email, and the internet were plain boxes with a word in them, although everybody knows an icon for them
   before: v1.11.5
-  check: check_recipe.py
+  check: recipe
   says: ["^microservices, icon", "^nat, icon: “internet” is a box: draw a cloud"]
 - id: answer-in-a-noun-form
   what: The question side of orchestration showed “orchestrator”, and that of compression showed “compress”
   before: v1.11.5
-  check: check_recipe.py
+  check: recipe
   says: ["^services-orchestration, answer", "^compression, answer"]
 - id: half-the-answer
   what: The question side of test seam still said “seam”, because only the whole name was blanked
@@ -547,7 +547,7 @@
 - id: one-box-without-an-icon
   what: While the icons were added, one box of a set stayed plain, so the others looked more important
   put_back: {file: words/22-architecture-styles.yaml, find: "label: inventory, icon: box, x: 244, y: 62", replace: "label: stockroom, x: 244, y: 62"}
-  check: check_recipe.py
+  check: recipe
   says: ["^microservices, icon: “stockroom” has no icon"]
 
 # ---------------------------------------------------------------- releases and the repository
@@ -563,25 +563,24 @@
   says: ["nearly the same for xy-problem"]
 - id: preview-ignored-its-mode
   what: The preview took a wrong mode without a word, so nobody looked at dark mode
-  put_back: {file: preview.py, find: "assert mode in (", replace: "assert True or mode in ("}
-  check: check_repo.py
-  says: ["refuses: python preview.py"]
+  check: speak preview words/06-accessibility.yaml drak
+  says: ["drak"]
 - id: slower-counts-as-redrawn
   what: The "What's new" page was going to call 198 pictures redrawn, and most of them only got slower
-  put_back: {file: changelog.yaml, find: "  timing: true\n", replace: ""}
-  check: lib/changelog.py
+  version: next
+  put_back: {file: words/13-security.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+  check: changelog
   says: ["pictures only move differently"]
 - id: version-not-raised
   what: Cards changed and the version did not, so nobody would get them
-  put_back:
-    - {file: VERSION, write: "1.11"}
-    - {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
-  check: check_updates.py
-  says: ["VERSION"]
+  version: released
+  put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
+  check: updates
+  says: ["Raise VERSION"]
 - id: fixed-after-the-review
   what: Cards were changed after their review, and the last changes went out without a second look
   put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
-  check: check_review.py
+  check: review
   says: ["changed after its review, or was never reviewed"]
 - id: live-too-early
   what: Version 1.1.1 went live before the owner said so
@@ -592,12 +591,12 @@
 - id: scrolls-twice
   what: The word list jumped by up to 480 px after a switch of the view, on some runs, because the browser scrolled along by itself
   put_back: {file: site/library.css, find: "overflow-anchor:none;", replace: ""}
-  check: site/check.py --browsers chromium --only "Library, switching"
+  check: screens Library, switching
   says: ["the browser may scroll the list by itself"]
 - id: magnifier-upside-down
   what: The handle of a magnifying glass pointed up, or to the left, and nobody saw at a glance what it was
   before: v1.11.2
-  check: check_recipe.py
+  check: recipe
   says: ["^hasty-generalization, magnifier", "^recency-bias, magnifier"]
 - id: one-connection-as-two
   what: The WebSocket card said "one open connection" and drew two separate arrows
@@ -606,69 +605,67 @@
 - id: deck-on-library-page
   what: The library page kept advertising the Anki deck
   put_back: {file: site/words/index.html, find: "<b>What's new</b>", replace: "<b>Anki deck</b>"}
-  check: site/check.py --browsers chromium --only "Library, quiet"
+  check: screens Library, quiet
   says: ["mentions the Anki deck"]
 - id: note-of-the-owner-fails-a-check
   what: The owner wrote a note of their own, which names the Anki deck, and the check for advertising the deck failed on it
-  put_back: {file: site/check.py, find: ":not(.note, .note *, ", replace: ":not("}
-  check: site/check.py --browsers chromium --only "Library, quiet"
-  says: ["mentions the Anki deck"]
+  design: The check itself puts a note that names the deck on the page before it looks (any_note in src/screens/visits.rs), so it fails on every run when it reads the note of the owner
 - id: personal-note-on-the-front-page
   what: The owner wrote a personal note for the library, and it also showed on the front page, because both read the same file
-  put_back: {file: src/site.rs, find: 'if library { "library" } else { "front-page-and-deck" }', replace: '"library"'}
-  check: site/check.py --browsers chromium --only "Front page, note"
+  built: {page: index.html, find: '(?s)<div class="note">.*?</div>', replace: '<div class="note"><p>Another note.</p></div>'}
+  check: screens Front page, note
   says: ["does not show its own note"]
 - id: note-inside-the-flashcards
   what: The note that the cards are made with AI stood in the part about flashcards, as if the words on the website were not made with AI
   put_back: {file: site/index.html, find: "  </div>\n  <div class=\"note\">__NOTE__</div>", replace: "  <div class=\"note\">__NOTE__</div></div>"}
-  check: site/check.py --browsers chromium --only "Front page, note"
+  check: screens Front page, note
   says: ["about the flashcards only"]
 - id: click-through-a-panel
   what: A click beside the open About panel closed it, and also pressed the word or the button behind it
   put_back: {file: site/first.js, find: "if (!about.open) about.showModal();", replace: "if (!about.open) about.show();"}
-  check: site/check.py --browsers chromium --only "Library, beside about"
+  check: screens Library, beside about
   says: ["does not close it|also presses what lies behind it"]
 - id: panel-closes-from-inside
   what: An open word closed when you selected text in it and let go beside it, and on the What's new page also when you clicked on its own edge
   put_back: {file: site/partials.html, find: "if (down && out(e)) close();", replace: "if (out(e)) close();"}
-  check: site/check.py --browsers chromium --only "Library, beside a word"
+  check: screens Library, beside a word
   says: ["letting go beside it closes it"]
 - id: short-name-not-first
   what: A search for SPA showed spaghetti code first, and other short names, such as RAG and CI, did not find their word first either
   put_back: {file: site/search.js, find: "if (n.includes(`(${q})`)) { named = 1; s += 400; }", replace: ""}
-  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  check: screens Library, a search by phrase
   says: ["short names from a title"]
 
 # ---------------------------------------------------------------- pictures that needed an explanation (1.12)
 - id: numbers-nobody-explains
   what: The CSS specificity picture showed 0-1-0 and 1-0-0, which mean nothing to someone who is learning the word
   before: v1.12
-  check: check_recipe.py
+  check: recipe
   says: ["^css-specificity, code"]
 - id: two-spans-look-like-a-bug
   what: Two requests in graceful shutdown were drawn over each other on one line, and looked like a drawing mistake
   before: v1.12
-  check: check_recipe.py
+  check: recipe
   says: ["^graceful-shutdown, overlap", "^combo-window, overlap"]
 - id: abbreviation-only-in-the-picture
   what: The MTTR picture said MTTD, and nothing on the card explained it
   before: v1.12
-  check: check_text.py
+  check: text
   says: ["^mean-time-to-recovery, short", "^apex-domain, short"]
 - id: which-one-is-the-word
   what: Toxic positivity showed a red answer and a green one, so a reader could take the good answer for the word
   before: v1.12
-  check: check_recipe.py
+  check: recipe
   says: ["^toxic-positivity, verdict"]
 - id: building-as-a-box
   what: The cafés of social proof were boxes with their name in them
   before: v1.12
-  check: check_recipe.py
+  check: recipe
   says: ["^social-proof, place"]
 - id: letters-instead-of-things
   what: Working memory held the letters a to e in a box, although it is about what a person has in mind. It was also on the list of exceptions
   before: v1.12
-  check: check_recipe.py
+  check: recipe
   says: ["^working-memory, letters"]
 - id: picture-stays-abstract
   what: A dot that wanders past a box for safety property, two squares on a line for parallax, and a slope with nothing on it for slippery slope did not say what the word means
@@ -681,27 +678,27 @@
 - id: example-looks-down-on-it
   what: Squash merge was explained with commits called wip and oops, as if it were only there to hide mistakes
   before: v1.12
-  check: check_text.py
+  check: text
   says: ["^squash-merge, belittles"]
 - id: total-does-not-add-up
   what: The steps of cumulative layout shift ended at 0.2, and the total beside them was 0.28
   before: v1.13
-  check: check_recipe.py
+  check: recipe
   says: ["^cumulative-layout-shift, agree: the steps add up"]
 - id: time-without-a-unit
   what: Request waterfall was “done at 4.4”, without a unit, and its text said 1.5 seconds
   before: v1.13
-  check: check_recipe.py
+  check: recipe
   says: ["^request-waterfall, agree: .*no unit"]
 - id: constant-with-two-names
   what: The text said SECONDS_PER_DAY and DATABASE_URL, and the pictures ONE_DAY_SEC and DB_URL
   before: v1.13
-  check: check_recipe.py
+  check: recipe
   says: ["^environment-variable, agree: the picture says"]
 - id: count-differs-from-the-picture
   what: The k-anonymity example said at least 5 times, and its picture shows groups with k = 3
   before: v1.13
-  check: check_recipe.py
+  check: recipe
   says: ["^k-anonymity, agree: the picture says k = 3"]
 - id: example-breaks-its-own-rule
   what: The example for active voice ended with a passive sentence, as the better one. The example for closure showed another principle, proximity
@@ -709,23 +706,23 @@
   review: text
 - id: half-of-the-answer
   what: The question side of 39 cards showed a part of the answer in its picture, such as “fail open” and “fail closed”, because only the whole title was blanked
-  put_back: {file: src/art.rs, find: ".chain(sides(t))", replace: ""}
-  check: check_recipe.py
+  before: v1.15 with the change taken out of src/art.rs
+  check: recipe
   says: ["^fail-open-vs-fail-closed, answer: .*part of the answer", "^encryption-at-rest-vs-in-transit, answer: .*at rest"]
 - id: uncommon-names
   what: People in examples had names that are uncommon in the US, such as Cy, Chi, and Ines, picked to be short or to follow A, B, C
   before: ff31018b058a09f3aa96396e3d2c5598e059a796
-  check: check_names.py
+  check: names
   says: ["^write-ahead-log: Cy ", "^pepper: Chi ", "^pair-programming: Ines ", "^credential-stuffing: chi ", "^unique-constraint: bo@"]
 - id: british-spelling-in-a-source
   what: The source lines of five cards said “popularised” and “metre”, because the spelling check left out sources
   before: v1.13.1
-  check: speak deck 0
+  check: deck
   says: ["[Pp]opularised|metre"]
 - id: promise-too-much
   what: “So they never disagree” (write-through cache) and “so there's never zero or two in charge” (leader election). No cache and no election can promise that
   before: v1.13.1
-  check: check_text.py
+  check: text
   says: ["^write-through-cache, promise", "^leader-election, promise"]
 - id: advice-against-its-own-catch
   what: The prompt of health check asked for the database check that its own catch warns about, and split-brain asked for a quorum of two servers
@@ -733,13 +730,13 @@
   review: text
 - id: answer-in-the-description
   what: The question side of 34 cards gave the answer to a screen reader, such as “A router sends each user to one of three shards” for sharding, because only the words in the picture were blanked, and not its description
-  put_back: {file: src/art.rs, find: '|h| swap(&label, &h, |out, _| *out += "blank")', replace: '|_| label.clone()'}
-  check: check_recipe.py
+  before: v1.15 with the change taken out of src/art.rs
+  check: recipe
   says: ["^sharding, answer: ", "^library-vs-framework, answer: .*part of the answer"]
 - id: title-hides-the-word-itself
   what: A search for QUIC showed only “quick win”, and not HTTP/3, which runs over QUIC. A title with a longer word in it pushed the cards that use the word out of the results
   put_back: {file: site/search.js, find: "inside ? text : s", replace: "s"}
-  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  check: screens Library, a search by phrase
   says: ["find none of the cards that use them.*QUIC"]
 - id: internet-by-assumption
   what: Private endpoint said that traffic to a storage service goes over the public internet without one. At Amazon it stays on their own network

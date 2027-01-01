@@ -147,10 +147,12 @@ fn tries(browser: &Browser, url: &str, how: &Mutex<How>, old: &Path, new: &Path,
 }
 
 pub fn run(root: &Path, engines: &[String]) -> bool {
-    let tmp = std::env::temp_dir().join(format!("speak-app-{}", std::process::id()));
+    look(root, engines, &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
+}
+pub fn look(root: &Path, engines: &[String], tmp: &Path, tell: &dyn Fn(String)) -> bool {
     let (old, new) = std::thread::scope(|s| {
-        let new = s.spawn(|| build(root, &tmp, true));
-        (build(root, &tmp, false), new.join().unwrap())
+        let new = s.spawn(|| build(root, tmp, true));
+        (build(root, tmp, false), new.join().unwrap())
     });
     let (url, how) = serve(How { folder: old.clone(), under: "speak-engineer/", keep: 600, online: true, asked: vec![] });
     let mut good = true;
@@ -159,15 +161,15 @@ pub fn run(root: &Path, engines: &[String]) -> bool {
         let done = attempt(|| {
             tries(&browser, &url, &how, &old, &new, &mut |name, ok| {
                 good &= ok;
-                println!("{} {name} ({engine})", if ok { "ok  " } else { "FAIL" });
+                tell(format!("{} {name} ({engine})", if ok { "ok  " } else { "FAIL" }));
             })
         });
         if let Err(why) = done {
             good = false;
-            println!("FAIL could not finish ({engine}): {why}");
+            tell(format!("FAIL could not finish ({engine}): {why}"));
         }
         browser.close();
     }
-    drop(std::fs::remove_dir_all(&tmp));
+    drop(std::fs::remove_dir_all(tmp));
     good
 }

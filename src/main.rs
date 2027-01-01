@@ -12,6 +12,7 @@ mod check;
 mod deck;
 mod history;
 mod icons;
+mod past;
 mod publish;
 mod screens;
 mod site;
@@ -78,6 +79,25 @@ fn main() {
             a.browsers = ["firefox", "webkit", "chromium"].map(String::from).into();
         }
         std::process::exit(!screens::run(&root, &a) as i32);
+    }
+    if what == "past" {
+        let (mut a, mut rest) = (past::Asked { only: vec![], quick: false, show: false }, false);
+        let args: Vec<String> = args.collect();
+        if let [save, id, words @ ..] = &args[..]
+            && save == "--save"
+        {
+            return println!("{}", past::save_example(&root, id, words));
+        }
+        for x in args {
+            match x.as_str() {
+                "--only" => rest = true,
+                "--quick" => a.quick = true,
+                "--show" => a.show = true,
+                x if x.starts_with('-') || !rest => usage(&format!("What is {x}?")),
+                x => a.only.push(x.into()),
+            }
+        }
+        std::process::exit(!past::run(&root, &a) as i32);
     }
     if what == "app" {
         let some: Vec<String> = args.collect();

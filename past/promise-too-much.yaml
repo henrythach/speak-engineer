@@ -1,0 +1,101 @@
+cards:
+- topic: Data & state
+  word:
+    id: write-through-cache
+    term: write-through cache
+    def: Every write goes to the cache and the database at the same time, so they never disagree.
+    scenario: When a user saves their profile, the app writes it to the database and updates the cached copy in the same step before saying "saved".
+    long: When we save something, write it to the database and to the cache together, right away, so the cache is never behind.
+    prompt: '"Make the session cache write-through: update the cache and the database in the same save."'
+    contrast: <b>vs write-back:</b> write-through writes to the database immediately (safe, slower writes). Write-back writes to the cache first and flushes to the database later (fast, but unsaved data can be lost).
+    catch: Every save waits for two places, and fills the cache with things nobody may read.
+    related:
+    - write-back-cache
+    - cache-invalidation
+    art:
+      kind: timeline
+      L: 5
+      tracks:
+      - label: app saves
+        dots:
+        - 0.6
+        - 1.6
+        - 2.4
+        - 3.6
+      - label: cache
+        kind: check
+        tone: accent
+        dots:
+        - 0.6
+        - 1.6
+        - 2.4
+        - 3.6
+      - label: database
+        kind: check
+        tone: accent
+        dots:
+        - 0.6
+        - 1.6
+        - 2.4
+        - 3.6
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg"><style>.v2f5b31{animation:v2f5b31 6.9s linear infinite}@keyframes v2f5b31{0.00%{opacity:0.15}13.04%{opacity:0.15}16.52%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b32{animation:v2f5b32 6.9s linear infinite}@keyframes v2f5b32{0.00%{opacity:0.15}27.54%{opacity:0.15}31.01%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b33{animation:v2f5b33 6.9s linear infinite}@keyframes v2f5b33{0.00%{opacity:0.15}39.13%{opacity:0.15}42.61%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b34{animation:v2f5b34 6.9s linear infinite}@keyframes v2f5b34{0.00%{opacity:0.15}56.52%{opacity:0.15}60.00%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b35{animation:v2f5b35 6.9s linear infinite}@keyframes v2f5b35{0.00%{opacity:0.15}13.04%{opacity:0.15}16.52%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b36{animation:v2f5b36 6.9s linear infinite}@keyframes v2f5b36{0.00%{opacity:0.15}27.54%{opacity:0.15}31.01%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b37{animation:v2f5b37 6.9s linear infinite}@keyframes v2f5b37{0.00%{opacity:0.15}39.13%{opacity:0.15}42.61%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b38{animation:v2f5b38 6.9s linear infinite}@keyframes v2f5b38{0.00%{opacity:0.15}56.52%{opacity:0.15}60.00%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b39{animation:v2f5b39 6.9s linear infinite}@keyframes v2f5b39{0.00%{opacity:0.15}13.04%{opacity:0.15}16.52%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b310{animation:v2f5b310 6.9s linear infinite}@keyframes v2f5b310{0.00%{opacity:0.15}27.54%{opacity:0.15}31.01%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b311{animation:v2f5b311 6.9s linear infinite}@keyframes v2f5b311{0.00%{opacity:0.15}39.13%{opacity:0.15}42.61%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b312{animation:v2f5b312 6.9s linear infinite}@keyframes v2f5b312{0.00%{opacity:0.15}56.52%{opacity:0.15}60.00%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v2f5b313{transform-box:fill-box;transform-origin:center;animation:v2f5b313 6.9s linear infinite}@keyframes v2f5b313{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="152" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">app saves</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><circle data-mark="" class="v2f5b31" cx="123.4" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v2f5b32" cx="169.0" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v2f5b33" cx="205.4" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v2f5b34" cx="260.2" cy="28" r="6" fill="#1c1917"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">cache</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v2f5b35"><circle cx="123.4" cy="72" r="9" fill="#2563eb"/><path d="M119.4 72 L122.4 76 L127.9 68" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b36"><circle cx="169.0" cy="72" r="9" fill="#2563eb"/><path d="M165.0 72 L168.0 76 L173.5 68" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b37"><circle cx="205.4" cy="72" r="9" fill="#2563eb"/><path d="M201.4 72 L204.4 76 L209.9 68" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b38"><circle cx="260.2" cy="72" r="9" fill="#2563eb"/><path d="M256.2 72 L259.2 76 L264.7 68" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">database</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v2f5b39"><circle cx="123.4" cy="116" r="9" fill="#2563eb"/><path d="M119.4 116 L122.4 120 L127.9 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b310"><circle cx="169.0" cy="116" r="9" fill="#2563eb"/><path d="M165.0 116 L168.0 120 L173.5 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b311"><circle cx="205.4" cy="116" r="9" fill="#2563eb"/><path d="M201.4 116 L204.4 120 L209.9 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v2f5b312"><circle cx="260.2" cy="116" r="9" fill="#2563eb"/><path d="M256.2 116 L259.2 120 L264.7 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><line class="v2f5b313" x1="96" y1="10" x2="96" y2="144" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'
+- topic: Distributed systems
+  word:
+    id: leader-election
+    term: leader election
+    def: The process by which a group of nodes picks one of them to be in charge, and picks a new one when it fails.
+    scenario: The node that coordinates writes stops responding. After a few seconds the remaining nodes vote, and one of them takes over.
+    long: Have the nodes automatically choose a single node to coordinate, and choose another when that one dies, so there's never zero or two in charge.
+    prompt: '"Use leader election so only one worker runs the nightly job."'
+    catch: The old leader may not know it lost, and just goes on working for a while.
+    related:
+    - consensus
+    - split-brain
+    - heartbeat
+    art:
+      hide:
+      - leader
+      kind: flow
+      h: 196
+      L: 2.4
+      nodes:
+      - id: o
+        shape: server
+        label: old leader
+        label_at: top
+        x: 146
+        y: 22
+        w: 48
+        h: 50
+        tone: red
+      - id: n
+        shape: server
+        label: new leader
+        x: 42
+        y: 124
+        w: 48
+        h: 50
+        tone: accent
+      - id: f
+        shape: server
+        label: follower
+        x: 250
+        y: 124
+        w: 48
+        h: 50
+      edges:
+      - from: o
+        to: n
+        blocked: true
+        dashed: true
+      - from: o
+        to: f
+        blocked: true
+        dashed: true
+      - from: f
+        to: n
+        dots: 2
+        label: vote
+        ly: -8
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v426db1{transform-box:fill-box;transform-origin:center;animation:v426db1 4.733s linear infinite;animation-delay:-4.73s}@keyframes v426db1{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.55%{transform:translate(0.0px,0.0px);opacity:0}15.85%{transform:translate(-10.7px,0.0px);opacity:1}88.38%{transform:translate(-158.3px,0.0px);opacity:1}93.67%{transform:translate(-169.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v426db2{transform-box:fill-box;transform-origin:center;animation:v426db2 4.733s linear infinite;animation-delay:-2.37s}@keyframes v426db2{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.55%{transform:translate(0.0px,0.0px);opacity:0}15.85%{transform:translate(-10.7px,0.0px);opacity:1}88.38%{transform:translate(-158.3px,0.0px);opacity:1}93.67%{transform:translate(-169.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.ans-gap{display:none}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><line x1="151.6" y1="65.0" x2="84.4" y2="131.0" stroke="#1c1917" stroke-width="2" stroke-dasharray="5 4"/><path d="M112.0 92.0 L124.0 104.0 M124.0 92.0 L112.0 104.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><line x1="188.4" y1="65.0" x2="255.6" y2="131.0" stroke="#1c1917" stroke-width="2" stroke-dasharray="5 4"/><path d="M216.0 92.0 L228.0 104.0 M228.0 92.0 L216.0 104.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><line x1="254.5" y1="149.0" x2="85.5" y2="149.0" stroke="#1c1917" stroke-width="2"/><path d="M91.6 145.5 L85.5 149.0 L91.6 152.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="170.0" y="141.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">vote</text><circle class="v426db1" cx="254.5" cy="149.0" r="4.5" fill="#2563eb"/><circle class="v426db2" cx="254.5" cy="149.0" r="4.5" fill="#2563eb"/><g><g><rect x="154.5" y="22" width="31.0" height="50" rx="3.2" fill="#fde2e2" stroke="#dc2626" stroke-width="2"/><rect x="160.1" y="28.0" width="19.8" height="6.5" rx="1" fill="#fde2e2" stroke="#dc2626" stroke-width="1.8"/><rect x="160.1" y="37.5" width="19.8" height="6.5" rx="1" fill="#fde2e2" stroke="#dc2626" stroke-width="1.8"/><circle cx="170.0" cy="51.0" r="3.0" fill="#dc2626"/><line x1="161.9" y1="59.0" x2="178.1" y2="59.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="161.9" y1="63.0" x2="178.1" y2="63.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="161.9" y1="67.0" x2="178.1" y2="67.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/></g></g><text class="ans" x="170.0" y="16.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="middle">old leader</text><text class="ans-gap" x="170.0" y="16.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="middle">old ______</text><g><g><rect x="50.5" y="124" width="31.0" height="50" rx="3.2" fill="#dbe6fd" stroke="#2563eb" stroke-width="2"/><rect x="56.1" y="130.0" width="19.8" height="6.5" rx="1" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><rect x="56.1" y="139.5" width="19.8" height="6.5" rx="1" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><circle cx="66.0" cy="153.0" r="3.0" fill="#2563eb"/><line x1="57.9" y1="161.0" x2="74.1" y2="161.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/><line x1="57.9" y1="165.0" x2="74.1" y2="165.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/><line x1="57.9" y1="169.0" x2="74.1" y2="169.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></g></g><text class="ans" x="66.0" y="188.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">new leader</text><text class="ans-gap" x="66.0" y="188.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">new ______</text><g><g><rect x="258.5" y="124" width="31.0" height="50" rx="3.2" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="264.1" y="130.0" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><rect x="264.1" y="139.5" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><circle cx="274.0" cy="153.0" r="3.0" fill="#2563eb"/><line x1="265.9" y1="161.0" x2="282.1" y2="161.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="265.9" y1="165.0" x2="282.1" y2="165.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="265.9" y1="169.0" x2="282.1" y2="169.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="274.0" y="188.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">follower</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v426db1{transform-box:fill-box;transform-origin:center;animation:v426db1 4.733s linear infinite;animation-delay:-4.73s}@keyframes v426db1{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.55%{transform:translate(0.0px,0.0px);opacity:0}15.85%{transform:translate(-10.7px,0.0px);opacity:1}88.38%{transform:translate(-158.3px,0.0px);opacity:1}93.67%{transform:translate(-169.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v426db2{transform-box:fill-box;transform-origin:center;animation:v426db2 4.733s linear infinite;animation-delay:-2.37s}@keyframes v426db2{0.00%{transform:translate(0.0px,0.0px);opacity:0}10.55%{transform:translate(0.0px,0.0px);opacity:0}15.85%{transform:translate(-10.7px,0.0px);opacity:1}88.38%{transform:translate(-158.3px,0.0px);opacity:1}93.67%{transform:translate(-169.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><line x1="151.6" y1="65.0" x2="84.4" y2="131.0" stroke="#1c1917" stroke-width="2" stroke-dasharray="5 4"/><path d="M112.0 92.0 L124.0 104.0 M124.0 92.0 L112.0 104.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><line x1="188.4" y1="65.0" x2="255.6" y2="131.0" stroke="#1c1917" stroke-width="2" stroke-dasharray="5 4"/><path d="M216.0 92.0 L228.0 104.0 M228.0 92.0 L216.0 104.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><line x1="254.5" y1="149.0" x2="85.5" y2="149.0" stroke="#1c1917" stroke-width="2"/><path d="M91.6 145.5 L85.5 149.0 L91.6 152.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="170.0" y="141.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">vote</text><circle class="v426db1" cx="254.5" cy="149.0" r="4.5" fill="#2563eb"/><circle class="v426db2" cx="254.5" cy="149.0" r="4.5" fill="#2563eb"/><g><g><rect x="154.5" y="22" width="31.0" height="50" rx="3.2" fill="#fde2e2" stroke="#dc2626" stroke-width="2"/><rect x="160.1" y="28.0" width="19.8" height="6.5" rx="1" fill="#fde2e2" stroke="#dc2626" stroke-width="1.8"/><rect x="160.1" y="37.5" width="19.8" height="6.5" rx="1" fill="#fde2e2" stroke="#dc2626" stroke-width="1.8"/><circle cx="170.0" cy="51.0" r="3.0" fill="#dc2626"/><line x1="161.9" y1="59.0" x2="178.1" y2="59.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="161.9" y1="63.0" x2="178.1" y2="63.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/><line x1="161.9" y1="67.0" x2="178.1" y2="67.0" stroke="#dc2626" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="170.0" y="16.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="middle">old leader</text><g><g><rect x="50.5" y="124" width="31.0" height="50" rx="3.2" fill="#dbe6fd" stroke="#2563eb" stroke-width="2"/><rect x="56.1" y="130.0" width="19.8" height="6.5" rx="1" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><rect x="56.1" y="139.5" width="19.8" height="6.5" rx="1" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><circle cx="66.0" cy="153.0" r="3.0" fill="#2563eb"/><line x1="57.9" y1="161.0" x2="74.1" y2="161.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/><line x1="57.9" y1="165.0" x2="74.1" y2="165.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/><line x1="57.9" y1="169.0" x2="74.1" y2="169.0" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="66.0" y="188.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">new leader</text><g><g><rect x="258.5" y="124" width="31.0" height="50" rx="3.2" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="264.1" y="130.0" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><rect x="264.1" y="139.5" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><circle cx="274.0" cy="153.0" r="3.0" fill="#2563eb"/><line x1="265.9" y1="161.0" x2="282.1" y2="161.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="265.9" y1="165.0" x2="282.1" y2="165.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="265.9" y1="169.0" x2="282.1" y2="169.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="274.0" y="188.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">follower</text></svg>'

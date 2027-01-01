@@ -1,0 +1,39 @@
+cards:
+- topic: Perceived performance
+  word:
+    id: request-waterfall
+    term: request waterfall
+    def: Requests that run one after another because each needs the previous result, adding up the delays.
+    scenario: The page loads the user, then their team, then the team's projects. Three round trips in a row make it take 1.5 seconds.
+    long: Each request waits for the one before it to finish, so the waits stack up; start them in parallel or combine them where you can.
+    prompt: '"Fix the request waterfall on the dashboard: fetch user, team, and projects in parallel."'
+    catch: Asking for everything at once only works when no request needs an answer from another one.
+    related:
+    - critical-rendering-path
+    - preloading
+    art:
+      kind: timeline
+      L: 5
+      tracks:
+      - label: 1. user
+        windows:
+        - from: 0
+          to: 1.4
+          tone: muted
+      - label: 2. team
+        windows:
+        - from: 1.5
+          to: 2.9
+          tone: muted
+      - label: 3. projects
+        windows:
+        - from: 3.0
+          to: 4.4
+          tone: red
+          label: done at 4.4
+      - label: parallel
+        windows:
+        - from: 0
+          to: 1.4
+          label: all 3 at once
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v4d3441{transform-box:fill-box;transform-origin:center;animation:v4d3441 6.9s linear infinite}@keyframes v4d3441{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">1. user</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><rect x="96.0" y="15" width="63.8" height="26" rx="5" fill="#dedad5" stroke="#57534e" stroke-width="1.2"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">2. team</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="164.4" y="59" width="63.8" height="26" rx="5" fill="#dedad5" stroke="#57534e" stroke-width="1.2"/><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">3. projects</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><rect x="232.8" y="103" width="63.8" height="26" rx="5" fill="#fde2e2" stroke="#dc2626" stroke-width="1.2"/><text x="264.7" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#b91c1c" text-anchor="middle">done at 4.4</text><text x="12.0" y="164.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">parallel</text><line x1="96" y1="160" x2="324" y2="160" stroke="#c4beb8" stroke-width="2"/><rect x="96.0" y="147" width="63.8" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="127.9" y="144.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">all 3 at once</text><line class="v4d3441" x1="96" y1="10" x2="96" y2="188" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'

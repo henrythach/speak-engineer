@@ -1,0 +1,67 @@
+cards:
+- topic: Frontend architecture
+  word:
+    id: stacking-context
+    term: stacking context
+    def: A layer group in CSS; z-index only orders elements within the same group, so a child can never rise above its parent's group.
+    scenario: A dropdown has z-index 9999 but still appears under the next section, because its parent created its own stacking context with z-index 1.
+    long: The dropdown is trapped inside its parent's layer, so raising its z-index won't help; the parent's layer is what's being ordered.
+    prompt: '"The tooltip is clipped by a stacking context; render it in a portal at the body level."'
+    catch: A harmless style, such as slight transparency, can create one without you noticing.
+    related:
+    - css-specificity
+    - modal-dialog
+    art:
+      kind: scene
+      h: 180
+      L: 3
+      els:
+      - p: box
+        x: 20
+        y: 14
+        w: 180
+        h: 70
+        fill: white
+        stroke: ink
+      - p: text
+        x: 30
+        y: 32
+        label: parent  z-index 1
+        tone: ink
+        size: 10
+      - p: box
+        x: 60
+        y: 46
+        w: 130
+        h: 96
+        fill: accent
+        stroke: accent
+      - p: text
+        x: 70
+        y: 64
+        label: menu  z 9999
+        tone: ink
+        size: 10
+      - p: box
+        x: 110
+        y: 96
+        w: 210
+        h: 60
+        fill: muted
+        stroke: ink
+        anim:
+          preset: pulse
+      - p: text
+        x: 220
+        y: 126
+        label: next section  z 2
+        tone: ink
+        size: 10
+      - p: text
+        x: 170
+        y: 174
+        label: '9999 loses: it only counts inside its parent'
+        tone: red
+        anchor: middle
+        size: 10
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg"><style>.v6d82d1{transform-box:fill-box;transform-origin:center;animation:v6d82d1 6s ease-in-out infinite}@keyframes v6d82d1{0.00%{opacity:1}50.00%{opacity:0.65}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="180" rx="10" fill="#f5f1ea"/><rect x="20" y="14" width="180" height="70" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="30.0" y="32.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1c1917" text-anchor="start">parent  z-index 1</text><rect x="60" y="46" width="130" height="96" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="70.0" y="64.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1c1917" text-anchor="start">menu  z 9999</text><g class="v6d82d1"><rect x="110" y="96" width="210" height="60" rx="8" fill="#dedad5" stroke="#1c1917" stroke-width="1.8"/></g><text x="220.0" y="126.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1c1917" text-anchor="start">next section  z 2</text><text x="170.0" y="174.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#b91c1c" text-anchor="middle">9999 loses: it only counts inside its parent</text></svg>'

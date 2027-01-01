@@ -1,0 +1,86 @@
+cards:
+- topic: Security
+  word:
+    id: sql-injection
+    term: SQL injection
+    def: An attack where user input is pasted into a SQL query and changes what the query does.
+    scenario: Typing "x' OR '1'='1" into the login name field makes the query match every user, because the code built the SQL by gluing strings together.
+    long: Someone types special characters into a field and, because we build the query with string concatenation, their text becomes part of our SQL command.
+    prompt: '"Fix the SQL injection in search: use parameterized queries, never string concatenation."'
+    contrast: <b>Fix:</b> parameterized queries (prepared statements) send the SQL and the values separately, so input is always data, never code.
+    aka:
+    - SQLi
+    related:
+    - input-validation
+    - output-encoding
+    art:
+      kind: scene
+      h: 190
+      L: 4
+      els:
+      - p: field
+        x: 20
+        y: 14
+        w: 200
+        h: 28
+        label: 'name: x'' OR ''1''=''1'
+        size: 11
+      - p: cursor
+        x: 200
+        y: 22
+      - p: box
+        x: 20
+        y: 56
+        w: 300
+        h: 50
+        fill: white
+        stroke: line
+      - p: text
+        x: 30
+        y: 76
+        label: SELECT * FROM users
+        tone: ink
+        size: 11
+      - p: text
+        x: 30
+        y: 94
+        label: WHERE name = 'x'
+        tone: ink
+        size: 11
+      - p: text
+        x: 128
+        y: 94
+        label: OR '1'='1'
+        tone: red
+        size: 11
+        weight: 800
+        anim:
+          preset: pulse
+      - p: row
+        x: 20
+        y: 118
+        w: 140
+        h: 20
+        fill: red
+        step: 1
+      - p: row
+        x: 20
+        y: 140
+        w: 140
+        h: 20
+        fill: red
+        step: 2
+      - p: row
+        x: 20
+        y: 162
+        w: 140
+        h: 20
+        fill: red
+        step: 3
+      - p: text
+        x: 176
+        y: 146
+        label: every row returned
+        tone: red
+        size: 11
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 190" xmlns="http://www.w3.org/2000/svg"><style>.v336671{transform-box:fill-box;transform-origin:center;animation:v336671 8.8s ease-in-out infinite}@keyframes v336671{0.00%{opacity:1}50.00%{opacity:0.85}100.00%{opacity:1}}.v336672{transform-box:fill-box;transform-origin:center;animation:v336672 8.8s linear infinite}@keyframes v336672{0.00%{opacity:0.4}6.00%{opacity:0.4}16.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.v336673{transform-box:fill-box;transform-origin:center;animation:v336673 8.8s linear infinite}@keyframes v336673{0.00%{opacity:0.4}26.00%{opacity:0.4}36.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}.v336674{transform-box:fill-box;transform-origin:center;animation:v336674 8.8s linear infinite}@keyframes v336674{0.00%{opacity:0.4}46.00%{opacity:0.4}56.00%{opacity:1}91.00%{opacity:1}100.00%{opacity:0.4}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="190" rx="10" fill="#f5f1ea"/><rect x="20" y="14" width="200" height="28" rx="5" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="28.0" y="32.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">name: x&#x27; OR &#x27;1&#x27;=&#x27;1</text><path d="M200 22 L200 38 L204.5 34 L208 41 L210.5 40 L207 33 L212 33 Z" fill="#1c1917" stroke="#fff" stroke-width="1"/><rect x="20" y="56" width="300" height="50" rx="8" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="30.0" y="76.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">SELECT * FROM users</text><text x="30.0" y="94.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">WHERE name = &#x27;x&#x27;</text><text class="v336671" x="128.0" y="94.0" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#b91c1c" text-anchor="start">OR &#x27;1&#x27;=&#x27;1&#x27;</text><g class="v336672"><g><rect x="20" y="118" width="140" height="20" rx="6" fill="#fde2e2"/><circle cx="34" cy="128.0" r="7.0" fill="#dedad5"/><rect x="50" y="121.0" width="70.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="50" y="130.0" width="44.800000000000004" height="5" rx="2.5" fill="#dedad5"/></g></g><g class="v336673"><g><rect x="20" y="140" width="140" height="20" rx="6" fill="#fde2e2"/><circle cx="34" cy="150.0" r="7.0" fill="#dedad5"/><rect x="50" y="143.0" width="70.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="50" y="152.0" width="44.800000000000004" height="5" rx="2.5" fill="#dedad5"/></g></g><g class="v336674"><g><rect x="20" y="162" width="140" height="20" rx="6" fill="#fde2e2"/><circle cx="34" cy="172.0" r="7.0" fill="#dedad5"/><rect x="50" y="165.0" width="70.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="50" y="174.0" width="44.800000000000004" height="5" rx="2.5" fill="#dedad5"/></g></g><text x="176.0" y="146.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">every row returned</text></svg>'

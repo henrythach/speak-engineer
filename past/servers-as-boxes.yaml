@@ -1,0 +1,62 @@
+cards:
+- topic: Resilience & failure handling
+  word:
+    id: idempotency-key
+    term: idempotency key
+    def: A unique id sent with a request so that if it's retried, the server recognises it and doesn't do the work twice.
+    scenario: The pay button's request times out and the app retries. The server sees the same key and returns the first result instead of charging again.
+    long: Attach a unique id to each operation so a repeat of the same request is detected and treated as the same, not a new one.
+    prompt: '"Require an Idempotency-Key header on POST /payments and return the stored response on repeats."'
+    related:
+    - retry
+    - compensating-action
+    art:
+      kind: flow
+      h: 160
+      L: 2
+      nodes:
+      - id: c
+        label: client
+        x: 10
+        y: 56
+        w: 76
+        tone: accent
+        h: 40
+      - id: s
+        label: server
+        x: 134
+        y: 56
+        w: 76
+        h: 40
+      - id: p
+        label: charged once
+        x: 250
+        y: 56
+        w: 84
+        tone: accent
+        h: 40
+      edges:
+      - from: c
+        to: s
+        dots: 2
+        step:
+        - 1
+        - 3
+      - from: s
+        to: p
+        dots: 1
+        step: 2
+      notes:
+      - x: 110
+        y: 40
+        text: key=abc, sent twice
+        anchor: middle
+        tone: accent
+        weight: 700
+      - x: 172
+        y: 130
+        text: same key, same result
+        anchor: middle
+        tone: ink
+        weight: 700
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg"><style>.vcc62f1{transform-box:fill-box;transform-origin:center;animation:vcc62f1 3.9000000000000004s linear infinite}@keyframes vcc62f1{0.00%{transform:translate(0,0);opacity:0}0.05%{transform:translate(0,0);opacity:0}1.00%{transform:translate(0,0);opacity:1}21.08%{transform:translate(40.0px,0.0px);opacity:1}23.08%{transform:translate(40.0px,0.0px);opacity:0}46.20%{transform:translate(0,0);opacity:0}47.15%{transform:translate(0,0);opacity:1}67.23%{transform:translate(40.0px,0.0px);opacity:1}69.23%{transform:translate(40.0px,0.0px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}.vcc62f2{transform-box:fill-box;transform-origin:center;animation:vcc62f2 3.9000000000000004s linear infinite}@keyframes vcc62f2{0.00%{transform:translate(0,0);opacity:0}23.13%{transform:translate(0,0);opacity:0}24.08%{transform:translate(0,0);opacity:1}44.15%{transform:translate(32.0px,0.0px);opacity:1}46.15%{transform:translate(32.0px,0.0px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="160" rx="10" fill="#f5f1ea"/><line x1="90.0" y1="76.0" x2="130.0" y2="76.0" stroke="#1c1917" stroke-width="2"/><path d="M123.9 79.5 L130.0 76.0 L123.9 72.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vcc62f1" cx="90.0" cy="76.0" r="4.5" fill="#2563eb"/><line x1="214.0" y1="76.0" x2="246.0" y2="76.0" stroke="#1c1917" stroke-width="2"/><path d="M239.9 79.5 L246.0 76.0 L239.9 72.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vcc62f2" cx="214.0" cy="76.0" r="4.5" fill="#2563eb"/><rect x="10" y="56" width="76" height="40" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="48.0" y="80.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">client</text><rect x="134" y="56" width="76" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="172.0" y="80.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">server</text><rect x="250" y="56" width="84" height="40" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="292.0" y="80.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">charged once</text><text x="110.0" y="40.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">key=abc, sent twice</text><text x="172.0" y="130.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1c1917" text-anchor="middle">same key, same result</text></svg>'

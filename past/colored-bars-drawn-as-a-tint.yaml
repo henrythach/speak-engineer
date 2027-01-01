@@ -1,0 +1,110 @@
+cards:
+- topic: Perceived performance
+  word:
+    id: pagination
+    term: pagination
+    def: Splitting a long list into pages that load one at a time.
+    scenario: Search returns 2,000 results, shown 20 at a time with "Next" and page numbers at the bottom.
+    long: Show results in fixed-size chunks with controls to move between them, rather than loading everything at once.
+    prompt: '"Paginate the orders API: 50 per page, cursor-based."'
+    contrast: <b>vs infinite scroll:</b> pagination gives clear stopping points and stable positions. Infinite scroll loads more automatically as you reach the bottom.
+    details:
+    - <b>How the list is sorted.</b> Without a fixed order, items can move between pages.
+    - <b>Whether to show the total,</b> which can be slow to count on a big list.
+    catch: With numbered pages, an item can show up twice or get skipped when the list changes while someone reads it.
+    related:
+    - infinite-scroll
+    - virtualization
+    art:
+      kind: scene
+      h: 172
+      L: 3
+      els:
+      - p: text
+        x: 20
+        y: 20
+        label: results 1 to 20
+        tone: muted
+        size: 10
+      - p: bars
+        x: 20
+        y: 30
+        w: 118
+        h: 90
+        n: 6
+        fill: bar
+      - p: chip
+        x: 20
+        y: 136
+        w: 28
+        h: 24
+        fill: accent
+        stroke: accent
+        label: '1'
+        size: 11
+      - p: chip
+        x: 52
+        y: 136
+        w: 28
+        h: 24
+        fill: white
+        stroke: line
+        label: '2'
+        size: 11
+      - p: chip
+        x: 88
+        y: 136
+        w: 50
+        h: 24
+        fill: white
+        stroke: ink
+        label: Next
+        size: 11
+      - p: arrow
+        x: 148
+        y: 148
+        x2: 196
+        y2: 148
+        tone: accent
+        dot: true
+      - p: text
+        x: 206
+        y: 20
+        label: results 21 to 40
+        tone: accent
+        size: 10
+      - p: bars
+        x: 206
+        y: 30
+        w: 118
+        h: 90
+        n: 6
+        fill: accent
+      - p: chip
+        x: 206
+        y: 136
+        w: 28
+        h: 24
+        fill: white
+        stroke: line
+        label: '1'
+        size: 11
+      - p: chip
+        x: 238
+        y: 136
+        w: 28
+        h: 24
+        fill: accent
+        stroke: accent
+        label: '2'
+        size: 11
+      - p: chip
+        x: 274
+        y: 136
+        w: 50
+        h: 24
+        fill: white
+        stroke: line
+        label: Next
+        size: 11
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 172" xmlns="http://www.w3.org/2000/svg"><style>.vfe7cd1{transform-origin:0 0;transform:translate(212.0px,148.0px) rotate(0.0deg);animation:vfe7cd1 5s linear infinite}@keyframes vfe7cd1{0.00%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:0}9.93%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:0}15.33%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:1}22.44%{transform:translate(148.0px,148.0px) rotate(0.0deg);opacity:1}43.78%{transform:translate(196.0px,148.0px) rotate(0.0deg);opacity:1}50.89%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:1}50.89%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:1}56.29%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:0}100.00%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="172" rx="10" fill="#f5f1ea"/><text x="20.0" y="20.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#57534e" text-anchor="start">results 1 to 20</text><g><rect x="20" y="30.0" width="118.0" height="10.0" rx="2.5" fill="#7b899d"/><rect x="20" y="45.0" width="96.76" height="10.0" rx="2.5" fill="#7b899d"/><rect x="20" y="60.0" width="75.52" height="10.0" rx="2.5" fill="#7b899d"/><rect x="20" y="75.0" width="118.0" height="10.0" rx="2.5" fill="#7b899d"/><rect x="20" y="90.0" width="96.76" height="10.0" rx="2.5" fill="#7b899d"/><rect x="20" y="105.0" width="75.52" height="10.0" rx="2.5" fill="#7b899d"/></g><rect x="20" y="136" width="28" height="24" rx="12.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="34.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">1</text><rect x="52" y="136" width="28" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="66.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">2</text><rect x="88" y="136" width="50" height="24" rx="12.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="113.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">Next</text><g><line x1="148" y1="148" x2="196" y2="148" stroke="#2563eb" stroke-width="2"/><path d="M189.9 151.5 L196.0 148.0 L189.9 144.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><clipPath id="vfe7cd2"><path clip-rule="evenodd" d="M-40 -40H380V600H-40ZM88 136h50v24h-50ZM206 136h28v24h-28Z"/></clipPath><g clip-path="url(#vfe7cd2)"><circle data-mark="" class="vfe7cd1" cx="0" cy="0" r="4" fill="#2563eb"/></g><text x="206.0" y="20.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1d4ed8" text-anchor="start">results 21 to 40</text><g><rect x="206" y="30.0" width="118.0" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="45.0" width="96.76" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="60.0" width="75.52" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="75.0" width="118.0" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="90.0" width="96.76" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="105.0" width="75.52" height="10.0" rx="2.5" fill="#dbe6fd"/></g><rect x="206" y="136" width="28" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="220.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">1</text><rect x="238" y="136" width="28" height="24" rx="12.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="252.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">2</text><rect x="274" y="136" width="50" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="299.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">Next</text></svg>'

@@ -1,0 +1,130 @@
+cards:
+- topic: Build, deploy & ops
+  word:
+    id: mean-time-to-recovery
+    term: MTTR (mean time to recovery)
+    def: The average time from when something breaks to when service is restored.
+    scenario: Outages used to last 2 hours on average. After better alerts, runbooks, and one-click rollback, they last 15 minutes.
+    long: On average, how long users suffer once something breaks, from detection through fix.
+    prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
+    contrast: <b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win.
+    catch: One very long outage pulls the average up, so look at the separate ones too.
+    aka:
+    - mean time to restore
+    related:
+    - runbook
+    - on-call
+    - burn-rate-alert
+    art:
+      kind: timeline
+      L: 5
+      rowh: 50
+      tracks:
+      - label: incident
+        windows:
+        - from: 0.5
+          to: 1.6
+          tone: red
+          label: MTTD
+        - from: 1.6
+          to: 4.3
+          label: fixing
+        dots:
+        - 0.5
+        kind: cross
+      - label: ''
+        dots:
+        - 1.6
+        - 4.3
+        kind: check
+        labels:
+        - t: 0.5
+          text: breaks
+        - t: 1.6
+          text: detected
+        - t: 4.3
+          text: recovered
+      axis: 'MTTR: breaks to recovered'
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 136" xmlns="http://www.w3.org/2000/svg"><style>.v965b51{animation:v965b51 6.9s linear infinite}@keyframes v965b51{0.00%{opacity:0.15}11.59%{opacity:0.15}15.07%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b52{animation:v965b52 6.9s linear infinite}@keyframes v965b52{0.00%{opacity:0.15}27.54%{opacity:0.15}31.01%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b53{animation:v965b53 6.9s linear infinite}@keyframes v965b53{0.00%{opacity:0.15}66.67%{opacity:0.15}70.14%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b54{transform-box:fill-box;transform-origin:center;animation:v965b54 6.9s linear infinite}@keyframes v965b54{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}.ans-gap{display:none}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="136" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">incident</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><rect x="118.8" y="15" width="50.2" height="26" rx="5" fill="#fde2e2" stroke="#dc2626" stroke-width="1.2"/><text x="143.9" y="12.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#b91c1c" text-anchor="middle">MTTD</text><rect x="169.0" y="15" width="123.1" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="230.5" y="12.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">fixing</text><g data-mark="" class="v965b51"><circle cx="118.8" cy="28" r="9" fill="#dc2626"/><path d="M114.8 24 L122.8 32 M122.8 24 L114.8 32" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="12.0" y="82.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start"></text><line x1="96" y1="78" x2="324" y2="78" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v965b52"><circle cx="169.0" cy="78" r="9" fill="#1c1917"/><path d="M165.0 78 L168.0 82 L173.5 74" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v965b53"><circle cx="292.1" cy="78" r="9" fill="#1c1917"/><path d="M288.1 78 L291.1 82 L296.6 74" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="118.8" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">breaks</text><text x="169.0" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">detected</text><text x="292.1" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">recovered</text><text class="ans" x="96.0" y="132.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="start">MTTR: breaks to recovered</text><text class="ans-gap" x="96.0" y="132.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="start">____: breaks to recovered</text><line class="v965b54" x1="96" y1="10" x2="96" y2="128" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 136" xmlns="http://www.w3.org/2000/svg"><style>.v965b51{animation:v965b51 6.9s linear infinite}@keyframes v965b51{0.00%{opacity:0.15}11.59%{opacity:0.15}15.07%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b52{animation:v965b52 6.9s linear infinite}@keyframes v965b52{0.00%{opacity:0.15}27.54%{opacity:0.15}31.01%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b53{animation:v965b53 6.9s linear infinite}@keyframes v965b53{0.00%{opacity:0.15}66.67%{opacity:0.15}70.14%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v965b54{transform-box:fill-box;transform-origin:center;animation:v965b54 6.9s linear infinite}@keyframes v965b54{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="136" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">incident</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><rect x="118.8" y="15" width="50.2" height="26" rx="5" fill="#fde2e2" stroke="#dc2626" stroke-width="1.2"/><text x="143.9" y="12.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#b91c1c" text-anchor="middle">MTTD</text><rect x="169.0" y="15" width="123.1" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="230.5" y="12.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">fixing</text><g data-mark="" class="v965b51"><circle cx="118.8" cy="28" r="9" fill="#dc2626"/><path d="M114.8 24 L122.8 32 M122.8 24 L114.8 32" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="12.0" y="82.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start"></text><line x1="96" y1="78" x2="324" y2="78" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v965b52"><circle cx="169.0" cy="78" r="9" fill="#1c1917"/><path d="M165.0 78 L168.0 82 L173.5 74" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v965b53"><circle cx="292.1" cy="78" r="9" fill="#1c1917"/><path d="M288.1 78 L291.1 82 L296.6 74" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="118.8" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">breaks</text><text x="169.0" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">detected</text><text x="292.1" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">recovered</text><text x="96.0" y="132.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="start">MTTR: breaks to recovered</text><line class="v965b54" x1="96" y1="10" x2="96" y2="128" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'
+- topic: Cloud networking
+  word:
+    id: apex-domain
+    term: apex domain vs subdomain
+    def: The apex (or root) is the bare domain, like example.com. A subdomain adds a name in front, like www.example.com or api.example.com.
+    scenario: The www address points to the new host in a minute. The bare address won't, because DNS doesn't allow an alias on the bare name.
+    long: Make the plain address without www work too. It needs a different kind of DNS (Domain Name System) record from the names in front of it.
+    prompt: '"Set up DNS for the new site: serve it from www, redirect the apex domain to it, and keep the mail records on the apex working."'
+    contrast: <b>vs top-level domain (TLD):</b> the TLD is only the last part, such as .com or .org. The apex is the name you registered under it.
+    catch: The bare name can't point to another name everywhere, so check what your provider allows.
+    aka:
+    - root domain
+    - naked domain
+    related:
+    - a-record-vs-cname
+    - dns-lookup
+    - dns-propagation
+    art:
+      kind: scene
+      hide:
+      - apex
+      - subdomain
+      h: 170
+      L: 4
+      els:
+      - p: box
+        x: 30
+        y: 58
+        w: 70
+        h: 44
+        fill: white
+        stroke: muted
+        label: www.
+        size: 17
+      - p: box
+        x: 106
+        y: 58
+        w: 130
+        h: 44
+        fill: accent
+        stroke: accent
+        label: example
+        size: 17
+        anim:
+          preset: pulse
+      - p: box
+        x: 242
+        y: 58
+        w: 68
+        h: 44
+        fill: white
+        stroke: muted
+        label: .com
+        size: 17
+      - p: text
+        x: 65
+        y: 46
+        label: subdomain
+        tone: muted
+        size: 11
+        anchor: middle
+      - p: text
+        x: 276
+        y: 46
+        label: TLD
+        tone: muted
+        size: 11
+        anchor: middle
+      - p: path
+        d: M106 112 L106 120 L310 120 L310 112
+        tone: accent
+      - p: text
+        x: 208
+        y: 138
+        label: 'apex: the bare name you register'
+        tone: accent
+        size: 11
+        anchor: middle
+        weight: 700
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.v20c501{transform-box:fill-box;transform-origin:center;animation:v20c501 6s ease-in-out infinite}@keyframes v20c501{0.00%{opacity:1}50.00%{opacity:0.85}100.00%{opacity:1}}.ans-gap{display:none}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><rect x="30" y="58" width="70" height="44" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.8"/><text x="65.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">www.</text><g class="v20c501"><rect x="106" y="58" width="130" height="44" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="171.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">example</text></g><rect x="242" y="58" width="68" height="44" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.8"/><text x="276.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">.com</text><text class="ans" x="65.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">subdomain</text><text class="ans-gap" x="65.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">_________</text><text x="276.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">TLD</text><path d="M106 112 L106 120 L310 120 L310 112" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text class="ans" x="208.0" y="138.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">apex: the bare name you register</text><text class="ans-gap" x="208.0" y="138.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">____: the bare name you register</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.v20c501{transform-box:fill-box;transform-origin:center;animation:v20c501 6s ease-in-out infinite}@keyframes v20c501{0.00%{opacity:1}50.00%{opacity:0.85}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><rect x="30" y="58" width="70" height="44" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.8"/><text x="65.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">www.</text><g class="v20c501"><rect x="106" y="58" width="130" height="44" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="171.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">example</text></g><rect x="242" y="58" width="68" height="44" rx="8" fill="#ffffff" stroke="#57534e" stroke-width="1.8"/><text x="276.0" y="86.2" font-family="Inter, sans-serif" font-size="17" font-weight="600" fill="#1c1917" text-anchor="middle">.com</text><text x="65.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">subdomain</text><text x="276.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">TLD</text><path d="M106 112 L106 120 L310 120 L310 112" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="208.0" y="138.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">apex: the bare name you register</text></svg>'

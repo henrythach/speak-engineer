@@ -1,0 +1,189 @@
+cards:
+- topic: Databases & queries
+  word:
+    id: acid
+    term: ACID
+    def: The four promises of a database transaction - Atomicity, Consistency, Isolation, Durability.
+    scenario: You are choosing a datastore for payments and need to know that a half-finished transfer can never be saved and a confirmed one survives a power outage.
+    long: I need the database to apply each change completely or not at all, keep the rules valid, stop concurrent changes from tripping over each other, and never lose what it said was saved.
+    prompt: '"We need ACID guarantees for the ledger, so keep it in the relational database, not the cache."'
+    catch: Databases mean different things by the I. Many don't give you the strictest version unless you ask.
+    source: Coined by Theo Härder and Andreas Reuter (1983), building on Jim Gray's transaction work.
+    related:
+    - transaction
+    - isolation-level
+    - serializability
+    art:
+      kind: scene
+      h: 130
+      L: 3.2
+      els:
+      - p: chip
+        x: 14
+        y: 30
+        w: 70
+        h: 40
+        label: A
+        size: 20
+        fill: accent
+        stroke: accent
+        anim:
+          preset: pop
+          L: 3.2
+      - p: chip
+        x: 96
+        y: 30
+        w: 70
+        h: 40
+        label: C
+        size: 20
+        fill: accent
+        stroke: accent
+        anim:
+          preset: pop
+          L: 3.2
+          delay: 0.3
+      - p: chip
+        x: 178
+        y: 30
+        w: 70
+        h: 40
+        label: I
+        size: 20
+        fill: accent
+        stroke: accent
+        anim:
+          preset: pop
+          L: 3.2
+          delay: 0.6
+      - p: chip
+        x: 260
+        y: 30
+        w: 70
+        h: 40
+        label: D
+        size: 20
+        fill: accent
+        stroke: accent
+        anim:
+          preset: pop
+          L: 3.2
+          delay: 0.9
+      - p: text
+        x: 49
+        y: 90
+        label: all or
+        anchor: middle
+      - p: text
+        x: 49
+        y: 104
+        label: nothing
+        anchor: middle
+      - p: text
+        x: 131
+        y: 90
+        label: rules
+        anchor: middle
+      - p: text
+        x: 131
+        y: 104
+        label: still hold
+        anchor: middle
+      - p: text
+        x: 213
+        y: 90
+        label: no stepping
+        anchor: middle
+      - p: text
+        x: 213
+        y: 104
+        label: on others
+        anchor: middle
+      - p: text
+        x: 295
+        y: 90
+        label: survives
+        anchor: middle
+      - p: text
+        x: 295
+        y: 104
+        label: a crash
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 130" xmlns="http://www.w3.org/2000/svg"><style>.vf92331{transform-box:fill-box;transform-origin:center;animation:vf92331 3.2s ease-out infinite}@keyframes vf92331{0.00%{transform:scale(.6);opacity:.3}10.00%{transform:scale(1.15);opacity:1}20.00%{transform:scale(1)}100.00%{transform:scale(1)}}.vf92332{transform-box:fill-box;transform-origin:center;animation:vf92332 3.2s ease-out infinite;animation-delay:0.3s;animation-fill-mode:backwards}@keyframes vf92332{0.00%{transform:scale(.6);opacity:.3}10.00%{transform:scale(1.15);opacity:1}20.00%{transform:scale(1)}100.00%{transform:scale(1)}}.vf92333{transform-box:fill-box;transform-origin:center;animation:vf92333 3.2s ease-out infinite;animation-delay:0.6s;animation-fill-mode:backwards}@keyframes vf92333{0.00%{transform:scale(.6);opacity:.3}10.00%{transform:scale(1.15);opacity:1}20.00%{transform:scale(1)}100.00%{transform:scale(1)}}.vf92334{transform-box:fill-box;transform-origin:center;animation:vf92334 3.2s ease-out infinite;animation-delay:0.9s;animation-fill-mode:backwards}@keyframes vf92334{0.00%{transform:scale(.6);opacity:.3}10.00%{transform:scale(1.15);opacity:1}20.00%{transform:scale(1)}100.00%{transform:scale(1)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="130" rx="10" fill="#f5f1ea"/><g class="vf92331"><rect x="14" y="30" width="70" height="40" rx="20.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="49.0" y="57.3" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">A</text></g><g class="vf92332"><rect x="96" y="30" width="70" height="40" rx="20.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="131.0" y="57.3" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">C</text></g><g class="vf92333"><rect x="178" y="30" width="70" height="40" rx="20.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="213.0" y="57.3" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">I</text></g><g class="vf92334"><rect x="260" y="30" width="70" height="40" rx="20.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="295.0" y="57.3" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">D</text></g><text x="49.0" y="90.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">all or</text><text x="49.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">nothing</text><text x="131.0" y="90.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">rules</text><text x="131.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">still hold</text><text x="213.0" y="90.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">no stepping</text><text x="213.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">on others</text><text x="295.0" y="90.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">survives</text><text x="295.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">a crash</text></svg>'
+- topic: Logic & precise language
+  word:
+    id: commutative
+    term: commutative
+    def: An operation where the order of the two inputs doesn't change the result, like a + b = b + a.
+    scenario: Two replicas apply the same two updates in different orders and still end up with identical data, because each update only adds to a set.
+    long: It doesn't matter which one you apply first; swapping the order gives the same answer, so we don't need to coordinate the order.
+    prompt: '"Make the merge commutative so replicas can apply updates in any order and still agree."'
+    contrast: <b>vs associative:</b> commutative is about swapping the order (a+b = b+a). Associative is about regrouping (a+b)+c = a+(b+c).
+    related:
+    - associative
+    - crdt
+    - idempotence
+    alt: A and B swap places and the result stays the same
+    art:
+      kind: scene
+      h: 150
+      L: 3
+      els:
+      - p: chip
+        x: 40
+        y: 40
+        w: 60
+        h: 34
+        label: A
+        size: 14
+        fill: accent
+        stroke: accent
+        anim:
+          preset: move
+          dx: 100
+          hold: 30
+      - p: text
+        x: 120
+        y: 63
+        label: +
+        tone: ink
+        anchor: middle
+        size: 18
+        weight: 800
+      - p: chip
+        x: 140
+        y: 40
+        w: 60
+        h: 34
+        label: B
+        size: 14
+        anim:
+          preset: move
+          dx: -100
+          hold: 30
+      - p: text
+        x: 225
+        y: 63
+        label: '='
+        tone: ink
+        anchor: middle
+        size: 18
+        weight: 800
+      - p: box
+        x: 250
+        y: 36
+        w: 70
+        h: 42
+        fill: white
+        stroke: green
+        label: same
+        size: 13
+      - p: text
+        x: 170
+        y: 120
+        label: swap the order and nothing changes
+        tone: ink
+        anchor: middle
+        size: 11
+  full: '<svg class="art" role="img" aria-label="A and B swap places and the result stays the same" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg"><style>.vbe7591{transform-box:fill-box;transform-origin:center;animation:vbe7591 3s ease-in-out infinite}@keyframes vbe7591{0.00%{transform:translate(0,0)}70.00%{transform:translate(100px,0px)}100.00%{transform:translate(100px,0px)}}.vbe7592{transform-box:fill-box;transform-origin:center;animation:vbe7592 3s ease-in-out infinite}@keyframes vbe7592{0.00%{transform:translate(0,0)}70.00%{transform:translate(-100px,0px)}100.00%{transform:translate(-100px,0px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="150" rx="10" fill="#f5f1ea"/><g class="vbe7591"><rect x="40" y="40" width="60" height="34" rx="17.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="70.0" y="62.1" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">A</text></g><text x="120.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">+</text><g class="vbe7592"><rect x="140" y="40" width="60" height="34" rx="17.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="170.0" y="62.1" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">B</text></g><text x="225.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">=</text><rect x="250" y="36" width="70" height="42" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/><text x="285.0" y="61.7" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917" text-anchor="middle">same</text><text x="170.0" y="120.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">swap the order and nothing changes</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg"><style>.vbe7591{transform-box:fill-box;transform-origin:center;animation:vbe7591 3s ease-in-out infinite}@keyframes vbe7591{0.00%{transform:translate(0,0)}70.00%{transform:translate(100px,0px)}100.00%{transform:translate(100px,0px)}}.vbe7592{transform-box:fill-box;transform-origin:center;animation:vbe7592 3s ease-in-out infinite}@keyframes vbe7592{0.00%{transform:translate(0,0)}70.00%{transform:translate(-100px,0px)}100.00%{transform:translate(-100px,0px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="150" rx="10" fill="#f5f1ea"/><g class="vbe7591"><rect x="40" y="40" width="60" height="34" rx="17.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="70.0" y="62.1" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">A</text></g><text x="120.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">+</text><g class="vbe7592"><rect x="140" y="40" width="60" height="34" rx="17.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="170.0" y="62.1" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">B</text></g><text x="225.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">=</text><rect x="250" y="36" width="70" height="42" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/><text x="285.0" y="61.7" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917" text-anchor="middle">same</text><text x="170.0" y="120.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">swap the order and nothing changes</text></svg>'
