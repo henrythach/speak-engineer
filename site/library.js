@@ -54,11 +54,16 @@
   const due = new Set(); let pumping = 0, moved = -1e3;  // moved: when the list last scrolled
   const pump = () => {
     pumping = 0; const all = [...due], now = all.length > 4 && performance.now() - moved < 120 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
-    now.forEach(i => { due.delete(i); fill(i); }); if (due.size) pumping = requestAnimationFrame(pump);
+    now.forEach(i => {
+      due.delete(i); const c = byId[i.dataset.id].c, ready = () => given[i.dataset.id] || got[c]; if (ready()) return fill(i);
+      /* When the pictures of a topic arrive, those waiting for them take their turn too. */
+      const again = () => { if (!i.near) return; if (!ready()) return fill(i); $(".pic", i).classList.add("came"); due.add(i); if (!pumping) pumping = requestAnimationFrame(pump); };
+      loadArt(c).then(again, again);
+    }); if (due.size) pumping = requestAnimationFrame(pump);
   };
-  const empty = i => { due.delete(i); const p = $(".pic", i); if (p.firstChild) p.replaceChildren(); };
+  const empty = i => { i.near = false; due.delete(i); const p = $(".pic", i); if (p.firstChild) p.replaceChildren(); };
   const io = new IntersectionObserver(es => {
-    es.forEach(({ target: i, isIntersecting: y }) => { if (y && view !== "words") due.add(i); else empty(i); });
+    es.forEach(({ target: i, isIntersecting: y }) => { i.near = y && view !== "words"; if (i.near) due.add(i); else empty(i); });
     if (due.size && !pumping) pump();
   }, { rootMargin: "400px" });
 
