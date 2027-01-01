@@ -1,5 +1,7 @@
-//! "What's new": what changed in every version. For a released one that was worked out once and is kept in history/ (lib/freeze.py);
-//! the version in VERSION is compared with the last released one here, as lib/changelog.py does.
+//! "What's new": what changed in every version. For a released one that was worked out once and is kept in history/ (`speak freeze`);
+//! the version in VERSION is compared with the last released one here, word by word. So nobody lists new words or redrawn pictures by hand.
+//! A picture counts as redrawn when its recipe (`art:`) changed. A serial comma that came or went is no change, and in a version with `timing: true`,
+//! another speed or movement is none either: before and after look the same side by side.
 use crate::art;
 use crate::val::{Val, parse_json, parse_yaml};
 use crate::words::{Topic, read, version};
@@ -49,14 +51,14 @@ pub fn ids(g: &Groups) -> impl Iterator<Item = &String> {
     g.iter().flat_map(|t| &t.1)
 }
 
-fn unpack(root: &Path, name: &str) -> Option<Val> {
+pub fn unpack(root: &Path, name: &str) -> Option<Val> {
     let file = std::fs::File::open(root.join("history").join(name)).ok()?;
     let mut s = String::new();
     GzDecoder::new(file).read_to_string(&mut s).unwrap_or_else(|e| panic!("history/{name}: {e}"));
     Some(parse_json(&s))
 }
 
-fn kept(v: Val) -> Facts {
+pub fn kept(v: Val) -> Facts {
     let mut f = Facts::default();
     fn texts<const N: usize>(v: Val) -> Vec<[String; N]> {
         let one = |l: &Val| std::array::from_fn(|i| l.list()[i].s().into());
@@ -154,7 +156,7 @@ fn still(v: &Val) -> Val {
 }
 
 /// Whether two recipes give the very same picture. An old one may ask for something that is no longer drawn: then they do not.
-fn same_picture(a: &Val, b: &Val) -> bool {
+pub fn same_picture(a: &Val, b: &Val) -> bool {
     std::panic::catch_unwind(|| art::render("x", a, "", None) == art::render("x", b, "", None)).unwrap_or(false)
 }
 
@@ -165,9 +167,9 @@ struct Word<'a> {
 }
 
 /// What changed between the last released version and the files as they are now.
-fn compare(root: &Path, name: &str, before: &str, topics: &[Topic], timing: Option<bool>) -> Facts {
-    let old = unpack(root, "latest.json.gz").expect("history/latest.json.gz is missing. Run: python lib/freeze.py");
-    assert!(old.at("version").s() == before, "history/latest.json.gz is version {}, and {name} comes after {before}. Run: git fetch --tags && python lib/freeze.py", old.at("version"));
+pub fn compare(root: &Path, name: &str, before: &str, topics: &[Topic], timing: Option<bool>) -> Facts {
+    let old = unpack(root, "latest.json.gz").expect("history/latest.json.gz is missing. Run: speak freeze");
+    assert!(old.at("version").s() == before, "history/latest.json.gz is version {}, and {name} comes after {before}. Run: git fetch --tags && speak freeze", old.at("version"));
     let a: Vec<(Word, &str)> = old.at("words").map().iter().map(|(id, w)| (Word { id, topic: w.at("topic").s(), v: w.at("word") }, w.at("svg").s())).collect();
     let was: HashMap<&str, &(Word, &str)> = a.iter().map(|w| (w.0.id, w)).collect();
     let b: Vec<Word> = topics.iter().flat_map(|t| t.words.iter().map(|v| Word { id: v.at("id").s(), topic: &t.name, v })).collect();
@@ -247,7 +249,7 @@ pub fn load(root: &Path, topics: &[Topic]) -> Vec<Entry> {
         e.facts = match unpack(root, &format!("v{name}.json.gz")) {
             Some(v) => kept(v),
             None => {
-                assert!(k == 0, "history/v{name}.json.gz is missing. Run: git fetch --tags && python lib/freeze.py");
+                assert!(k == 0, "history/v{name}.json.gz is missing. Run: git fetch --tags && speak freeze");
                 compare(root, name, &listed[1], topics, e.said.get("timing").map(Val::truthy))
             }
         };
@@ -259,4 +261,93 @@ pub fn load(root: &Path, topics: &[Topic]) -> Vec<Entry> {
         }
     });
     out
+}
+
+/// A line per version and website change.
+pub fn show(root: &Path) {
+    for e in load(root, &crate::words::topics(root)) {
+        let title = e.said.at("title");
+        let Some(v) = &e.version else {
+            println!("{}  website:  {title}", day(e.said.at("site").s()));
+            continue;
+        };
+        let f = &e.facts;
+        let n = |g: &Groups| ids(g).count();
+        let all = [
+            (n(&f.new_topics), "in new topics"),
+            (n(&f.added), "new"),
+            (n(&f.redrawn), "redrawn"),
+            (f.text.len(), "texts changed"),
+            (f.renamed.len(), "renamed"),
+            (f.moved.len(), "moved"),
+            (f.retired.len(), "retired"),
+        ];
+        println!("{}  v{v}:  {title}{}", day(&f.date), all.iter().filter(|a| a.0 > 0).map(|a| format!("  {} {}", a.0, a.1)).collect::<String>());
+    }
+}
+
+fn pack(v: &Val) -> Vec<u8> {
+    let mut z = flate2::GzBuilder::new().mtime(0).write(vec![], flate2::Compression::best()); // no time inside: the same facts give the same file
+    std::io::Write::write_all(&mut z, v.json().as_bytes()).unwrap();
+    z.finish().unwrap()
+}
+
+/// Writes what changed in the newest released version to history/, and every word of it to latest.json.gz, because the next version is compared with that.
+/// A released version never changes, so no build has to work it out again. Run it after a release, and commit the new files.
+pub fn freeze(root: &Path) -> String {
+    let name = version(root);
+    let tag = format!("v{name}");
+    let git = |args: &[&str]| crate::check::git(root, args);
+    assert!(git(&["tag"]).lines().any(|t| t == tag), "version {name} is not released yet, or its tag is not here: git fetch --tags");
+    let was = std::env::temp_dir().join(format!("speak-freeze-{}", std::process::id()));
+    std::fs::create_dir_all(&was).unwrap();
+    for f in git(&["ls-tree", "-r", "--name-only", &tag, "--", "words", "templates", "media"]).lines() {
+        let data = std::process::Command::new("git").arg("-C").arg(root).args(["show", &format!("{tag}:{f}")]).output().unwrap().stdout;
+        crate::words::save(was.join(f), &data);
+    }
+    let topics = crate::words::topics(&was);
+    let date = git(&["log", "-1", "--format=%cI", &tag])[..10].to_string();
+    let t = |s: &str| Val::Str(s.into());
+    let map = |m: Vec<(&str, Val)>| Val::Map(m.into_iter().map(|(k, v)| (k.to_string(), v)).collect());
+    let file = format!("v{name}.json.gz");
+    if !root.join("history").join(&file).exists() {
+        let all = entries(root);
+        let listed: Vec<&Entry> = all.iter().filter(|e| e.version.is_some()).collect();
+        let f = compare(root, &name, listed[1].version.as_deref().unwrap(), &topics, listed[0].said.get("timing").map(Val::truthy));
+        let groups = |g: &Groups| Val::List(g.iter().map(|(n, i)| Val::List(vec![t(n), Val::List(i.iter().map(|i| t(i)).collect())])).collect());
+        fn rows<const N: usize>(all: &[[String; N]]) -> Val {
+            Val::List(all.iter().map(|r| Val::List(r.iter().map(|s| Val::Str(s.clone())).collect())).collect())
+        }
+        let mut named: HashSet<&str> = ids(&f.new_topics).chain(ids(&f.added)).chain(ids(&f.redrawn)).map(String::as_str).collect();
+        named.extend(listed[0].said.at("corrections").map().iter().map(|c| c.0.as_str()));
+        named.extend(f.text.iter().map(|r| r[0].as_str()).chain(f.renamed.iter().map(|r| r[0].as_str())).chain(f.moved.iter().map(|r| r[0].as_str())));
+        named.extend(f.retired.iter().filter_map(|r| crate::words::RETIRED.iter().find(|x| x.0 == r[0])?.1));
+        let order: Vec<&str> = topics.iter().flat_map(|t| &t.words).map(|w| w.at("id").s()).filter(|i| named.contains(i)).collect();
+        let words = order.iter().map(|i| (*i, &f.words[*i])).map(|(i, w)| (i, map(vec![("term", t(&w.term)), ("def", t(&w.def)), ("topic", t(&w.topic))]))).collect();
+        let svgs = |all: &HashMap<String, String>| map(order.iter().filter_map(|i| Some((*i, t(all.get(*i)?)))).collect());
+        let kept = map(vec![
+            ("date", t(&date)),
+            ("new_topics", groups(&f.new_topics)),
+            ("added", groups(&f.added)),
+            ("redrawn", groups(&f.redrawn)),
+            ("text", rows(&f.text)),
+            ("renamed", rows(&f.renamed)),
+            ("moved", rows(&f.moved)),
+            ("retired", rows(&f.retired)),
+            ("words", map(words)),
+            ("now", svgs(&f.now)),
+            ("before", svgs(&f.before)),
+        ]);
+        crate::words::save(root.join("history").join(&file), &pack(&kept));
+    }
+    let words = topics.iter().flat_map(|topic| topic.words.iter().map(move |w| (topic, w)));
+    let words = words.map(|(topic, w)| {
+        let (id, term) = (w.at("id").s(), w.at("term").s());
+        (id, map(vec![("topic", t(&topic.name)), ("svg", Val::Str(art::render(&format!("{id}@{name}"), w.at("art"), w.text("alt", term), None))), ("word", w.clone())]))
+    });
+    let print = crate::deck::print_of(&was, &crate::deck::notes(&was, &topics));
+    let latest = map(vec![("version", t(&name)), ("deck", t(&print)), ("words", map(words.collect()))]);
+    crate::words::save(root.join("history/latest.json.gz"), &pack(&latest));
+    std::fs::remove_dir_all(&was).unwrap();
+    format!("history/{file} and history/latest.json.gz: commit both.")
 }

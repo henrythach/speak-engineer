@@ -45,7 +45,7 @@ fn tones(t: &str) -> &str {
         t => t,
     }
 }
-fn tone(t: &str) -> &str {
+pub fn tone(t: &str) -> &str {
     if t.is_empty() { INK } else { tones(t) }
 }
 fn fill(t: &str) -> &str {
@@ -77,12 +77,12 @@ fn word<'a>(v: &'a Val, k: &str, default: &'a str) -> &'a str {
 }
 
 const DOT_SPEED: f64 = 45.0;
-const MOVE_SPEED: f64 = 60.0;
-const FADE_SPEED: f64 = 1.0;
-const SCALE_SPEED: f64 = 0.6;
-const TURN_SPEED: f64 = 60.0;
-const SHORTEST_LOOP: f64 = 6.0;
-const SPIN: f64 = 5.0;
+pub const MOVE_SPEED: f64 = 60.0;
+pub const FADE_SPEED: f64 = 1.0;
+pub const SCALE_SPEED: f64 = 0.6;
+pub const TURN_SPEED: f64 = 60.0;
+pub const SHORTEST_LOOP: f64 = 6.0;
+pub const SPIN: f64 = 5.0;
 const FAINT: f64 = 0.4;
 const RM: &str = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}";
 
@@ -742,7 +742,7 @@ fn numbers(s: &str) -> Vec<f64> {
 }
 
 /// Points along a path of absolute M L Q C S commands.
-fn sample_path(d: &str) -> Vec<Pt> {
+pub fn sample_path(d: &str) -> Vec<Pt> {
     const N: i32 = 24;
     let (mut pts, mut cur, mut ctrl): (Vec<Pt>, Pt, Option<Pt>) = (vec![], (0.0, 0.0), None);
     let letters: Vec<(usize, char)> = d.char_indices().filter(|(_, c)| c.is_ascii_alphabetic()).collect();
@@ -1062,6 +1062,12 @@ fn edge_order(edges: &[Edge]) -> HashMap<usize, Vec<i64>> {
     live.iter().map(|&i| (i, vec![w.level(i)])).collect()
 }
 
+/// The same for the arrows of a recipe, by their place in the list.
+pub fn order_of(edges: &[Val]) -> HashMap<usize, i64> {
+    let all: Vec<Edge> = edges.iter().map(|v| Edge { v, from: v.at("from").s().into(), to: v.at("to").s().into(), ends: Default::default() }).collect();
+    edge_order(&all).into_iter().map(|(i, s)| (i, s[0])).collect()
+}
+
 /// Seconds a dot spends inside a box between coming in at `p` and leaving at `q`.
 fn through(p: Pt, q: Pt, v: f64) -> f64 {
     dist(p, q).max(36.0) / v
@@ -1093,7 +1099,7 @@ fn carried(c: &str, x: f64, y: f64, word: &str, col: &str) -> String {
 fn is_device(s: &str) -> bool {
     matches!(s, "server" | "laptop" | "mobile" | "tablet" | "browser")
 }
-fn tower(x: Num, w: Num, h: Num) -> (Num, Num) {
+pub fn tower(x: Num, w: Num, h: Num) -> (Num, Num) {
     let tw = w.min(h * 0.62);
     (x + (w - tw) / 2, tw)
 }
@@ -1493,7 +1499,7 @@ fn flow(r: &Val, cx: &mut Ctx) -> (Num, String) {
 // ---------------------------------------------------------------- motion
 const ONION: f64 = 0.16;
 const MOTION_SPEED: f64 = 70.0;
-const MOTION_PEAK: f64 = 220.0;
+pub const MOTION_PEAK: f64 = 220.0;
 
 /// How far along (0 to 1) a CSS timing function is after the part `t` of its time.
 fn eased(timing: &str, t: f64) -> f64 {
@@ -1681,7 +1687,7 @@ fn split_strokes(d: &str) -> Vec<String> {
     d.split('M').skip(1).map(|p| format!("M{p}").trim().to_string()).collect()
 }
 /// The path of each stroke of an arrow, a line or a path.
-fn strokes(el: &Val) -> Vec<String> {
+pub fn strokes(el: &Val) -> Vec<String> {
     match el.some("d") {
         Some(d) => split_strokes(d.s()),
         None => vec![format!("M{} {} L{} {}", el.at("x"), el.at("y"), el.at("x2"), el.at("y2"))],

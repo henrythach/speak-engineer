@@ -1,11 +1,10 @@
 //! Values as the YAML files hold them, and numbers that behave and print as in Python: 8 stays "8", 8.0 is "8.0", and a division always gives a fraction.
 //! The pictures print most numbers as they come out of a sum, so this is what makes them the same to the last digit.
+use std::cell::{Cell, RefCell};
 use std::cmp::Ordering;
 use std::collections::BTreeSet;
 use std::fmt;
 use std::ops::{Add, Div, Mul, Neg, Sub};
-use std::sync::Mutex;
-use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 
 #[derive(Clone, Copy, Debug)]
 pub enum Num {
@@ -197,23 +196,25 @@ pub enum Val {
 
 pub static NULL: Val = Val::Null;
 
-/// For check_recipe.py, which finds keys in a recipe that nothing reads. Every part of a watched recipe has a number under this key, which its copies keep.
-const PART: &str = "\u{1}part";
-static WATCHED: AtomicBool = AtomicBool::new(false);
-static READ: Mutex<BTreeSet<(i64, String)>> = Mutex::new(BTreeSet::new());
+/// For `speak check recipe`, which finds keys in a recipe that nothing reads. Every part of a watched recipe has a number under this key, which its copies keep.
+pub const PART: &str = "\u{1}part";
+thread_local! {
+    static WATCHED: Cell<bool> = const { Cell::new(false) };
+    static READ: RefCell<BTreeSet<(i64, String)>> = const { RefCell::new(BTreeSet::new()) };
+}
 
 fn note_read(m: &[(String, Val)], k: &str) {
     if let Some((_, Val::Num(n))) = m.iter().find(|(q, _)| q == PART) {
-        READ.lock().unwrap().insert((n.int(), k.into()));
+        READ.with_borrow_mut(|r| r.insert((n.int(), k.into())));
     }
 }
 /// What `f` gives, and which keys of which part it read.
 pub fn watch<T>(f: impl FnOnce() -> T) -> (T, BTreeSet<(i64, String)>) {
-    READ.lock().unwrap().clear();
-    WATCHED.store(true, Relaxed);
+    READ.take();
+    WATCHED.set(true);
     let out = f();
-    WATCHED.store(false, Relaxed);
-    (out, std::mem::take(&mut READ.lock().unwrap()))
+    WATCHED.set(false);
+    (out, READ.take())
 }
 /// What a bare yes, no, on or off turns into as a key. It is no text, so it never matches one.
 const TRUE_KEY: &str = "\u{1}True";
@@ -224,7 +225,7 @@ impl Val {
         match self {
             Val::Map(m) => {
                 let found = m.iter().find(|(q, _)| q == k).map(|(_, v)| v);
-                if WATCHED.load(Relaxed) && found.is_some() {
+                if WATCHED.get() && found.is_some() {
                     note_read(m, k);
                 }
                 found

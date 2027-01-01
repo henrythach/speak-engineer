@@ -7,6 +7,7 @@
 //! `speak answer` draws single pictures for the checks, see answer.rs.
 mod answer;
 mod art;
+mod check;
 mod deck;
 mod history;
 mod icons;
@@ -36,6 +37,19 @@ fn main() {
     }
     let mut args = std::env::args().skip(1);
     let what = args.next().unwrap_or_else(|| usage("Build what?"));
+    if what == "check" {
+        let (mut which, mut only, mut rest, mut raw) = (vec![], std::collections::HashSet::new(), false, false);
+        for a in args {
+            match a.as_str() {
+                "--only" => rest = true,
+                "--raw" => raw = true,
+                a if a.starts_with('-') => usage(&format!("What is {a}?")),
+                a if rest => drop(only.insert(a.into())),
+                a => which.push(a.into()),
+            }
+        }
+        std::process::exit(!check::run(&root, &which, only, raw) as i32);
+    }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
     while let Some(a) = args.next() {
         let to = match (what.as_str(), a.as_str()) {
@@ -63,6 +77,10 @@ fn main() {
     }
     let said = match what.as_str() {
         "answer" => return answer::all(),
+        "names" => return check::names::show(&root),
+        "changelog" => return history::show(&root),
+        "freeze" => history::freeze(&root),
+        "reviews" => return check::review::list(&root),
         "site" => site::build(
             &root,
             &site::Options { version: version.unwrap_or_else(|| words::version(&root)), apkg: apkg.unwrap_or_default(), out: out.map_or_else(|| root.join("site/_site"), PathBuf::from) },

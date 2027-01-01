@@ -12,10 +12,10 @@ use std::path::Path;
 use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const MODEL_ID: i64 = 1734567101;
-const DECK_ID: i64 = 1734567102;
+pub const MODEL_ID: i64 = 1734567101;
+pub const DECK_ID: i64 = 1734567102;
 const GUID_NS: &str = "speak-engineer";
-const FIELDS: [&str; 16] =
+pub const FIELDS: [&str; 16] =
     ["ID", "Term", "Category", "Level", "Definition", "Scenario", "LongWay", "Prompt", "Contrast", "Related", "Illustration", "IllustrationBack", "Source", "Spare1", "Spare2", "MyNotes"];
 
 /// The name by which Anki knows a note, as genanki.guid_for makes it: the first 8 bytes of a SHA-256, written with 91 characters.
@@ -246,8 +246,8 @@ fn zip(files: &[(&str, &[u8])]) -> Vec<u8> {
     out
 }
 
-pub fn build(root: &Path, out: &Path) -> String {
-    let topics = words::topics(root);
+/// Every note of the deck: its GUID, its tags, and its 16 fields. Stops at a card that is not right.
+pub fn notes(root: &Path, topics: &[Topic]) -> Vec<(String, String, [String; 16])> {
     let mut terms: HashMap<&str, &str> = HashMap::new();
     for w in topics.iter().flat_map(|t| &t.words) {
         assert!(terms.insert(w.at("id").s(), w.at("term").s()).is_none(), "duplicate id {}", w.at("id").s());
@@ -255,7 +255,31 @@ pub fn build(root: &Path, out: &Path) -> String {
     let css = read(root, "templates/style.css");
     let dark: HashSet<String> = Regex::new(r#"svg\.art \[(fill|stroke)="(#[0-9a-f]+)" i\]"#).unwrap().captures_iter(&css).map(|m| format!("{} {}", &m[1], &m[2])).collect();
     let all: Vec<(&Topic, &Val)> = topics.iter().flat_map(|t| t.words.iter().map(move |w| (t, w))).collect();
-    let notes: Vec<(String, String, [String; 16])> = all.par_iter().map(|(t, w)| (guid(w.at("id").s()), format!(" vocab::{} ", slug(&t.name)), fields(t, w, &terms, &dark))).collect();
+    all.par_iter().map(|(t, w)| (guid(w.at("id").s()), format!(" vocab::{} ", slug(&t.name)), fields(t, w, &terms, &dark))).collect()
+}
+/// A fingerprint of everything that a learner gets, for `speak check updates`.
+pub fn print_of(root: &Path, notes: &[(String, String, [String; 16])]) -> String {
+    use sha2::Digest;
+    let mut all = sha2::Sha256::new();
+    notes.iter().for_each(|(guid, tags, f)| all.update(format!("{guid}\x1e{tags}\x1e{}\x1d", f.join("\x1f"))));
+    all.update(include_str!("anki.json"));
+    for folder in ["templates", "media"] {
+        for f in words::names(&root.join(folder), "").iter().filter(|f| *f != "compare.html") {
+            all.update(f);
+            all.update(fs::read(root.join(folder).join(f)).unwrap());
+        }
+    }
+    crate::text::hex(&all.finalize())
+}
+/// The names of the card templates.
+pub fn templates() -> Vec<String> {
+    parse_json(include_str!("anki.json")).at("model").at("tmpls").list().iter().map(|t| t.at("name").s().into()).collect()
+}
+
+pub fn build(root: &Path, out: &Path) -> String {
+    let topics = words::topics(root);
+    let notes = notes(root, &topics);
+    let css = read(root, "templates/style.css");
 
     let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
     let seconds = now.as_secs() as i64;
