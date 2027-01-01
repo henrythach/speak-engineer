@@ -254,7 +254,10 @@
     if (!byKey) { i.classList.add("quiet"); i.addEventListener("blur", () => i.classList.remove("quiet"), { once: true }); }
     i.focus({ preventScroll: true });
   };
-  const close = () => { still(); if (dlg.open) { dlg.close(); if (document.activeElement === body) backToCard(); } dlg.replaceChildren(); };
+  const close = () => {
+    const was = dlg.open; still(); if (was) dlg.close(); dlg.replaceChildren();
+    if (was && (document.activeElement === body || document.activeElement === dlg)) backToCard();  // asked last: an older Chrome leaves the focus inside the closed word until that is gone
+  };
   /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to. */
   const step = () => { restoring(); const n = byId[target()] ? history.state?.n : 0; return n === undefined ? {} : { n: n + 1 }; };
   /* ---------- the search in the address: words/?q=slow ---------- */
