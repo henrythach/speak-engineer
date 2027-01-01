@@ -492,6 +492,18 @@
   put_back: {file: site/check.py, find: 'page.wait_for_function("window.watched")', replace: 'page.wait_for_function("window.watched", polling=100)'}
   check: check_repo.py
   says: ["waiting|polling"]
+- id: keyboard-comes-back
+  what: On an iPhone, closing a word put the cursor back in the search box you had used before, and the keyboard came up over the list. The About sheet did the same
+  put_back:
+    - {file: site/library.js, find: "dlg.close(); box.blur(); dlg.showModal();", replace: "dlg.close(); dlg.showModal();"}
+    - {file: site/first.js, find: "box.blur(); if (!about.open)", replace: "if (!about.open)"}
+  check: site/check.py --browsers chromium --only "Closed, without the keyboard"
+  says: ["a random word, closed with the X: the search box has the cursor again", "desktop, Chrome: About: the search box has the cursor again"]
+- id: bar-above-the-keyboard
+  what: On an iPhone, the bar at the bottom floated above the keyboard while the cursor was in the search box
+  put_back: {file: site/library.css, find: ".lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}", replace: ""}
+  check: site/check.py --browsers chromium --only "Library, typing a search"
+  says: ["stays above the keyboard while you type"]
 - id: closed-twice
   what: Closing a word twice in a row led out of the library
   put_back: {file: site/library.js, find: "if (going || !dlg", replace: "if (!dlg"}

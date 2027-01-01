@@ -153,4 +153,6 @@ The workflow is built to answer in under two minutes:
 
 When a fault got through, add the rule or the screen that sees it, and an entry in `past_mistakes.yaml` that puts the fault back. `check_past.py` then proves on every pull request that it is still caught.
 
+**Before a dialog opens over the library, the cursor leaves the search box** (`box.blur()`). A dialog that closes gives the focus back to what had it, and in the search box that brings up the keyboard of a phone. Chrome hides this fault, because there a tap on a link already leaves the box, so the screen “Closed, without the keyboard” clicks by script.
+
 A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.

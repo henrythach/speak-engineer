@@ -98,7 +98,9 @@ html:has(.lib){overflow-y:scroll}
 [data-view=both] .it b{padding-top:2px;font-size:17px;line-height:1.2}[data-view=both] .it span{font-size:14px;line-height:1.4}
 [data-view=both] .it[aria-current]{background:var(--tint)}
 /* The card the arrow keys move from. */
-[data-view] .it:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:7px}[data-view=pictures] .it:focus-visible{outline-offset:4px}[data-view=pictures] .it[aria-current]:focus-visible .pic{outline:none}
+[data-view] .it:focus-visible:not(.quiet){outline:3px solid var(--accent);outline-offset:-3px;border-radius:7px}[data-view=pictures] .it:focus-visible{outline-offset:4px}[data-view=pictures] .it[aria-current]:focus-visible .pic{outline:none}
+/* The card you come back to after a tap has the focus, but needs no ring (backToCard in library.js). */
+[data-view] .it.quiet{outline:none}
 
 /* pictures: a wall, in rows so the order still reads left to right */
 [data-view=pictures] .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:18px 14px}
@@ -216,6 +218,8 @@ html:has(.lib){overflow-y:scroll}
   .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #l-top{right:calc(14px + var(--r));bottom:calc(75px + env(safe-area-inset-bottom))}
 }
+/* While you type a search, an iPhone lifts what is fixed at the bottom above its keyboard. So there it is out of the way until the cursor leaves the box. */
+@media (max-width:860px) and (pointer:coarse){.lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}}
 @media (max-width:1239px){#l-tools .logo span{display:none}}
 /* Keys are for a keyboard: not on a phone or tablet. */
 @media (max-width:1100px),(hover:none){.lucky kbd,.find kbd{display:none}}
