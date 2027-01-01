@@ -1,4 +1,5 @@
 //! A web server for a folder, which answers as GitHub Pages does.
+use crate::live::Live;
 use std::io::{BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
@@ -14,6 +15,13 @@ pub struct How {
     /// When false, it hangs up without an answer.
     pub online: bool,
     pub asked: Vec<String>,
+    /// With it, every page follows the files that are saved (live.rs).
+    pub live: Option<Arc<Live>>,
+}
+impl How {
+    pub fn of(folder: &Path) -> How {
+        How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![], live: None }
+    }
 }
 
 fn kind(path: &Path) -> &'static str {
@@ -60,16 +68,21 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
                 same = v.trim().into();
             }
         }
-        let (folder, under, keep) = {
+        let (folder, under, keep, live) = {
             let mut h = how.lock().unwrap();
             if !h.online {
                 return Ok(());
             }
             let url = first.split(' ').nth(1).unwrap_or("/").to_string();
             h.asked.push(url);
-            (h.folder.clone(), h.under, h.keep)
+            (h.folder.clone(), h.under, h.keep, h.live.clone())
         };
         let url = first.split(' ').nth(1).unwrap_or("/");
+        if url == "/__live"
+            && let Some(live) = &live
+        {
+            return live.talk(&mut to);
+        }
         let inside = url.strip_prefix('/').unwrap_or(url);
         let path = file(&folder, inside.strip_prefix(under).unwrap_or(inside));
         if path.is_dir() {
@@ -83,6 +96,7 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
                 ("404 Not Found", page.into_bytes(), "text/html; charset=utf-8")
             }
         };
+        let body = if live.is_some() && kind.starts_with("text/html") { Live::page(body) } else { body };
         let tag = format!("\"{}\"", crate::text::fingerprint(&body));
         let head = format!("ETag: {tag}\r\nCache-Control: max-age={keep}\r\n");
         if same == tag {
@@ -98,16 +112,8 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
 pub fn serve(how: How) -> (String, Arc<Mutex<How>>) {
     at(how, 0).unwrap_or_else(|e| panic!("no address is free: {e}"))
 }
-/// Shows a folder at http://localhost until you press Ctrl+C.
-pub fn here(folder: &Path, port: u16) {
-    let (address, _) = at(How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![] }, port).unwrap_or_else(|e| panic!("port {port}: {e}"));
-    println!("{address} (Ctrl+C stops it)");
-    loop {
-        std::thread::park();
-    }
-}
 /// At a port of your choice, or at any free one (0).
-fn at(how: How, port: u16) -> std::io::Result<(String, Arc<Mutex<How>>)> {
+pub fn at(how: How, port: u16) -> std::io::Result<(String, Arc<Mutex<How>>)> {
     let all = TcpListener::bind(("127.0.0.1", port))?;
     let address = format!("http://127.0.0.1:{}/{}", all.local_addr().unwrap().port(), how.under);
     let how = Arc::new(Mutex::new(how));
@@ -121,5 +127,5 @@ fn at(how: How, port: u16) -> std::io::Result<(String, Arc<Mutex<How>>)> {
     Ok((address, how))
 }
 pub fn folder(folder: &Path) -> String {
-    serve(How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![] }).0
+    serve(How::of(folder)).0
 }

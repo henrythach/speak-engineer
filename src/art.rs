@@ -88,6 +88,29 @@ pub const RM: &str = "@media (prefers-reduced-motion: reduce){*{animation:none !
 
 type Pt = (f64, f64);
 
+/// Every system has its own sine, and they differ in the last digit: on a Mac, a few pictures came out a hair different, and the deck looked changed.
+/// These are the same everywhere.
+trait Same {
+    fn sine(self) -> f64;
+    fn cosine(self) -> f64;
+    fn angle(self, x: f64) -> f64;
+    fn power(self, n: f64) -> f64;
+}
+impl Same for f64 {
+    fn sine(self) -> f64 {
+        libm::sin(self)
+    }
+    fn cosine(self) -> f64 {
+        libm::cos(self)
+    }
+    fn angle(self, x: f64) -> f64 {
+        libm::atan2(self, x)
+    }
+    fn power(self, n: f64) -> f64 {
+        libm::pow(self, n)
+    }
+}
+
 /// Python's math.hypot, which is a little more exact than the one of the C library.
 pub fn hypot(a: f64, b: f64) -> f64 {
     let (x, y) = if a.abs() > b.abs() { (a.abs(), b.abs()) } else { (b.abs(), a.abs()) };
@@ -550,9 +573,9 @@ impl Ctx {
             let s = u * total;
             let b = if o.base != 0.0 { o.base } else { 2.0 };
             let ((ax, ay), (bx, by)) = (point(s - b), point(s + b));
-            let ang = (by - ay).atan2(bx - ax);
+            let ang = (by - ay).angle(bx - ax);
             let (x, y) = if o.base != 0.0 { ((ax + bx) / 2.0, (ay + by) / 2.0) } else { point(s) };
-            let (x, y) = (x + o.offset * o.side * ang.sin(), y - o.offset * o.side * ang.cos());
+            let (x, y) = (x + o.offset * o.side * ang.sine(), y - o.offset * o.side * ang.cosine());
             format!("transform:translate({x:.1}px,{y:.1}px) rotate({:.1}deg)", if o.base != 0.0 { deg(ang) } else { 0.0 })
         };
         let ((t0, t1), (u0, u1)) = (o.at, o.span);
@@ -850,7 +873,7 @@ fn icon(name: &str, (x, y, k): (Num, Num, Num), col: &str) -> String {
 fn bubble_path(x: Num, y: Num, w: Num, h: Num) -> String {
     let n = 9;
     let (cx, cy, rx, ry) = ((x + w / 2).f(), (y + h / 2).f(), (w / 2 * 0.84).f(), (h / 2 * 0.82).f());
-    let p: Vec<Pt> = (0..n).map(|k| 2.0 * PI * (k as f64 + 0.5) / n as f64 + PI / 2.0).map(|a| (cx + rx * a.cos(), cy + ry * a.sin())).collect();
+    let p: Vec<Pt> = (0..n).map(|k| 2.0 * PI * (k as f64 + 0.5) / n as f64 + PI / 2.0).map(|a| (cx + rx * a.cosine(), cy + ry * a.sine())).collect();
     let mut d = format!("M{:.1} {:.1}", p[0].0, p[0].1);
     for (k, a) in p.iter().enumerate() {
         let b = p[(k + 1) % n];
@@ -931,10 +954,10 @@ fn arrow_head(x2: f64, y2: f64, ang: f64, color: &str, size: f64) -> String {
     let (a1, a2) = (ang + rad(150.0), ang - rad(150.0));
     format!(
         r#"<path d="M{:.1} {:.1} L{x2:.1} {y2:.1} L{:.1} {:.1}" fill="none" stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>"#,
-        x2 + size * a1.cos(),
-        y2 + size * a1.sin(),
-        x2 + size * a2.cos(),
-        y2 + size * a2.sin()
+        x2 + size * a1.cosine(),
+        y2 + size * a1.sine(),
+        x2 + size * a2.cosine(),
+        y2 + size * a2.sine()
     )
 }
 fn class(c: &str) -> String {
@@ -1292,8 +1315,8 @@ fn flow(r: &Val, cx: &mut Ctx) -> (Num, String) {
         let first = s.len();
         let col = tone(word(e, "tone", "ink"));
         let dash = if e.yes("dashed") { r#" stroke-dasharray="5 4""# } else { "" };
-        let ang = (y2 - y1).atan2(x2 - x1);
-        let (cos, sin) = (ang.cos(), ang.sin());
+        let ang = (y2 - y1).angle(x2 - x1);
+        let (cos, sin) = (ang.cosine(), ang.sine());
         let (x2g, y2g, x1g, y1g) = (x2 - 4.0 * cos, y2 - 4.0 * sin, x1 + 4.0 * cos, y1 + 4.0 * sin);
         let (mx, my) = ((x1g + x2g) / 2.0, (y1g + y2g) / 2.0);
         write!(s, r#"<line x1="{x1g:.1}" y1="{y1g:.1}" x2="{x2g:.1}" y2="{y2g:.1}" stroke="{col}" stroke-width="2"{dash}/>"#).unwrap();
@@ -1521,7 +1544,7 @@ fn eased(timing: &str, t: f64) -> f64 {
         }
     };
     let (mut lo, mut hi, mut u) = (0.0, 1.0, 0.0f64);
-    let at = |u: f64, a: f64, b: f64| 3.0 * (1.0 - u).powi(2) * u * a + 3.0 * (1.0 - u) * u * u * b + u.powf(3.0);
+    let at = |u: f64, a: f64, b: f64| 3.0 * (1.0 - u).powi(2) * u * a + 3.0 * (1.0 - u) * u * u * b + u.power(3.0);
     for _ in 0..30 {
         u = (lo + hi) / 2.0;
         if at(u, x1, x2) < t { lo = u } else { hi = u }
@@ -2058,7 +2081,7 @@ fn element(el: &Val, cx: &mut Ctx, l: f64) -> String {
         "line" => format!(r#"<line{ca} x1="{x}" y1="{y}" x2="{}" y2="{}" stroke="{col}" stroke-width="{}"{dash} stroke-linecap="round"/>"#, el.at("x2"), el.at("y2"), el.num("sw", 2)),
         "arrow" => {
             let (x2, y2) = (el.at("x2").n(), el.at("y2").n());
-            let ang = (y2 - y).f().atan2((x2 - x).f());
+            let ang = (y2 - y).f().angle((x2 - x).f());
             format!(r#"<g{ca}><line x1="{x}" y1="{y}" x2="{x2}" y2="{y2}" stroke="{col}" stroke-width="2"{dash}/>{}</g>"#, arrow_head(x2.f(), y2.f(), ang, col, 7.0))
         }
         "path" => {
@@ -2071,7 +2094,7 @@ fn element(el: &Val, cx: &mut Ctx, l: f64) -> String {
                     let (bx, by) = sp[n - 1];
                     let near = n > 1 && dist(sp[n - 2], sp[n - 1]) >= 8.0;
                     let (ax, ay) = if near { sp[n - 2] } else { sp[n - n.min(4)] };
-                    o += &arrow_head(bx, by, (by - ay).atan2(bx - ax), col, el.num("head_size", 8).f());
+                    o += &arrow_head(bx, by, (by - ay).angle(bx - ax), col, el.num("head_size", 8).f());
                 }
             }
             if cls.is_empty() { o } else { format!("<g{ca}>{o}</g>") }
@@ -2117,7 +2140,7 @@ fn element(el: &Val, cx: &mut Ctx, l: f64) -> String {
         }
         "loop" => {
             let (r, a0, sw) = (el.num("r", 30), el.num("start", -60).f(), el.num("sweep", 290).f());
-            let pt = |a: f64| (x.f() + r.f() * rad(a).cos(), y.f() + r.f() * rad(a).sin());
+            let pt = |a: f64| (x.f() + r.f() * rad(a).cosine(), y.f() + r.f() * rad(a).sine());
             let ((ax, ay), (bx, by)) = (pt(a0), pt(a0 + sw));
             let size = el.num("head_size", 9).f();
             let ang = rad(a0 + sw + 90.0) - size / (2.0 * r.f());
@@ -2172,7 +2195,7 @@ fn element(el: &Val, cx: &mut Ctx, l: f64) -> String {
                 Some(Val::Str(s)) if s == "sit" => format!(" M{} L{} L{} L{} L{}", xy(-8.0, 42.0), xy(-8.0, 29.0), xy(0.0, 26.0), xy(8.0, 29.0), xy(8.0, 42.0)),
                 _ => format!(" M{} L{} M{} L{}", xy(0.0, 26.0), xy(-7.0, 38.0), xy(0.0, 26.0), xy(7.0, 38.0)),
             };
-            let sw = n(el.get("sw").map_or_else(|| 1.3f64.max(2.0 * k.powf(0.5)), Val::f));
+            let sw = n(el.get("sw").map_or_else(|| 1.3f64.max(2.0 * k.power(0.5)), Val::f));
             let mut hands = [(x - 9.0 * k, y + 20.0 * k), (x + 9.0 * k, y + 20.0 * k)];
             if let Some(r) = el.some("reach") {
                 let r = (r.list()[0].f(), r.list()[1].f());
@@ -2474,8 +2497,8 @@ fn frames(r: &Val, cx: &mut Ctx) -> (Num, String) {
         write!(s, r#"<rect x="{x}" y="{y0}" width="{bw}" height="{h}" rx="5" fill="{bg}" stroke="{st}" stroke-width="1.8"/>"#).unwrap();
         let (cx_, cy_) = (Num::from(x) + Num::from(bw) / 2, y0 + h - 12);
         let rr = rad(a - 90.0);
-        let ln = 26f64.min((bw as f64 / 2.0 - 4.0) / rr.cos().abs().max(0.01));
-        write!(s, r#"<line x1="{cx_}" y1="{cy_}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>"#, cx_.f() + ln * rr.cos(), cy_ as f64 + ln * rr.sin()).unwrap();
+        let ln = 26f64.min((bw as f64 / 2.0 - 4.0) / rr.cosine().abs().max(0.01));
+        write!(s, r#"<line x1="{cx_}" y1="{cy_}" x2="{:.1}" y2="{:.1}" stroke="{col}" stroke-width="3" stroke-linecap="round"/>"#, cx_.f() + ln * rr.cosine(), cy_ as f64 + ln * rr.sine()).unwrap();
         s += &text(cx_, y0 + h + 14, &(i + 1).to_string(), &font(9, MUTED, 600, "middle"));
     }
     if let (Some(a), Some(b)) = (frozen.first(), frozen.last()) {

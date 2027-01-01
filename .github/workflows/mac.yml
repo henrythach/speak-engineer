@@ -1,0 +1,36 @@
+name: Check the program on a Mac
+
+# The owner runs it there. Only when the program changes, and apart from the other checks: GitHub has few Macs, and once had none free for 15 minutes.
+on:
+  pull_request:
+    paths: ["src/**", "Cargo.*", ".github/workflows/mac.yml", ".github/actions/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mac:
+    name: live reload and the pictures, on a Mac
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: webkit
+
+      - uses: ./.github/actions/speak
+
+      - name: Save a file, and see it on the page
+        run: target/release/speak live webkit
+
+      # It also compares the whole deck with the released one, so a Mac has to draw the very same pictures.
+      - name: Check the cards and the pictures
+        if: ${{ !cancelled() }}
+        run: target/release/speak check

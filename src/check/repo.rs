@@ -12,13 +12,13 @@ use crate::rx;
 /// "What's new" only moves the menu.
 const SHARED: [&str; 4] = ["hold", "it", "pic", "nav"];
 /// What has to run on every pull request.
-const RUNS: [&str; 5] = ["check", "check pictures", "past", "screens", "app"];
+const RUNS: [&str; 6] = ["check", "check pictures", "past", "screens", "app", "live"];
 
 fn wired(d: &Deck, put: &mut dyn FnMut(String)) {
     let folder = d.root.join(".github/workflows");
     let flows: Vec<String> = crate::words::names(&folder, ".yml").iter().map(|f| d.read(&format!(".github/workflows/{f}")).unwrap()).filter(|t| t.contains("pull_request:")).collect();
     for what in RUNS {
-        let run = re(&format!(r"(?m)\bspeak {what}(?: [-$][^\n]*)?$"));
+        let run = re(&format!(r"(?m)\bspeak {what}(?: (?:[-$]|chromium|webkit)[^\n]*)?$"));
         match flows.iter().find(|t| has(&run, t)) {
             None => put(format!("`speak {what}` does not run on pull requests")),
             Some(t) if has(rx!(r"(?m)^  pull_request:\s*\n\s+paths"), t) => put(format!("`speak {what}` runs only when some files change, so a change to another one is not tested")),
