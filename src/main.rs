@@ -7,6 +7,7 @@
 //! `speak answer` draws single pictures for the checks, see answer.rs.
 mod answer;
 mod art;
+mod browser;
 mod check;
 mod deck;
 mod history;

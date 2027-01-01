@@ -1064,7 +1064,7 @@ fn edge_order(edges: &[Edge]) -> HashMap<usize, Vec<i64>> {
 
 /// The same for the arrows of a recipe, by their place in the list.
 pub fn order_of(edges: &[Val]) -> HashMap<usize, i64> {
-    let all: Vec<Edge> = edges.iter().map(|v| Edge { v, from: v.at("from").s().into(), to: v.at("to").s().into(), ends: Default::default() }).collect();
+    let all: Vec<Edge> = edges.iter().map(|v| Edge { v, from: v.at("from").to_string(), to: v.at("to").to_string(), ends: Default::default() }).collect();
     edge_order(&all).into_iter().map(|(i, s)| (i, s[0])).collect()
 }
 

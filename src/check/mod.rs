@@ -9,9 +9,11 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
+pub mod arrive;
 pub mod drawing;
 pub mod motion;
 pub mod names;
+pub mod pictures;
 pub mod recipe;
 pub mod review;
 pub mod texts;
@@ -173,28 +175,45 @@ const QUICK: &[Check] = &[("text", texts::check, Some(texts::find)), ("names", n
     ("updates", updates::check, None), ("review", review::check, None),
 ];
 
+/// The ones that need Chrome. `speak check pictures` runs them all.
+const PICTURES: &[Check] = &[
+    ("contrast", pictures::contrast::check, Some(pictures::contrast::raw)),
+    ("hidden", pictures::hidden::check, Some(pictures::hidden::find)),
+    ("fit", pictures::fit::check, Some(pictures::fit::find)),
+    ("timing", pictures::timing::check, Some(pictures::timing::find)),
+];
+
 /// Runs the checks that are asked for. False when one of them found something.
 pub fn run(root: &Path, which: &[String], only: HashSet<String>, raw: bool) -> bool {
     use rayon::prelude::*;
+    let mut some: Vec<&Check> = vec![];
     for w in which {
-        assert!(QUICK.iter().any(|q| q.0 == w), "there is no check {w}. There are: {}", QUICK.iter().map(|q| q.0).collect::<Vec<_>>().join(", "));
+        match w.as_str() {
+            "pictures" => some.extend(PICTURES),
+            w => some.push(QUICK.iter().chain(PICTURES).find(|q| q.0 == w).unwrap_or_else(|| {
+                panic!("there is no check {w}. There are: {}, and pictures for the last {}", QUICK.iter().chain(PICTURES).map(|q| q.0).collect::<Vec<_>>().join(", "), PICTURES.len())
+            })),
+        }
+    }
+    if which.is_empty() {
+        some.extend(QUICK);
     }
     let deck = Deck::new(root, only);
-    let some: Vec<_> = QUICK.iter().filter(|q| which.is_empty() || which.iter().any(|w| w == q.0)).collect();
     if raw {
         for f in some.iter().filter_map(|q| q.2).flat_map(|f| f(&deck)) {
             println!("{}\t{}\t{}", f.at, f.rule, f.what.replace('\n', " "));
         }
         return true;
     }
-    let said: Vec<(&str, Said, u128)> = some
-        .par_iter()
-        .map(|(name, f, _)| {
-            let t = std::time::Instant::now();
-            let s = f(&deck);
-            (*name, s, t.elapsed().as_millis())
-        })
-        .collect();
+    let one = |(name, f, _): &&Check| {
+        let t = std::time::Instant::now();
+        let s = f(&deck);
+        (*name, s, t.elapsed().as_millis())
+    };
+    // a check that uses Chrome keeps every processor core busy by itself
+    let (slow, quick): (Vec<&Check>, Vec<&Check>) = some.iter().partition(|c| PICTURES.iter().any(|p| p.0 == c.0));
+    let mut said: Vec<(&str, Said, u128)> = quick.par_iter().map(one).collect();
+    said.extend(slow.iter().map(one));
     for (name, s, ms) in &said {
         for w in &s.wrong {
             println!("{w}");
