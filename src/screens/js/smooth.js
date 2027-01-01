@@ -24,8 +24,10 @@ async v => {
   }
   const w = getComputedStyle($("#l-list .it"));
   if (w.getPropertyValue("--side") || w.getPropertyValue("--pane")) out.push("the widths of the panels reach every word, so each step of dragging a panel works out the look of all of them again");
+  scrollTo(0, 3000);  // far from the end of the list: once it stands still, all that is left may come at once
   let most = 0, now = 0; const o = new MutationObserver(ms => { now += ms.filter(m => m.target.matches?.(".pic") && m.addedNodes.length).length; }); o.observe($("#l-list"), { childList: true, subtree: true });
-  for (let n = 0; n < 40; n++) { scrollBy(0, 700); await frame(); if (n > 3) most = Math.max(most, now); now = 0; }  // the first step is a jump, and a jump may draw all at once
+  /* The last steps act as a slow computer, where a frame takes longer than the pause that means you stopped scrolling. */
+  for (let n = 0; n < 40; n++) { scrollBy(0, 700); if (n > 25) for (const end = performance.now() + 130; performance.now() < end;); await frame(); if (n > 3) most = Math.max(most, now); now = 0; }  // the first step is a jump, and a jump may draw all at once
   o.disconnect(); if (most > 8) out.push(`${most} pictures are drawn in one frame of a fast scroll`);
   return out.join("; ");
 }
