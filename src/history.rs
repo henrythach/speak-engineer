@@ -155,9 +155,28 @@ fn still(v: &Val) -> Val {
     }
 }
 
-/// Whether two recipes give the very same picture. An old one may ask for something that is no longer drawn: then they do not.
+/// A recipe without what only the question side shows, and without what it hides there.
+fn answer_side(v: &Val) -> Val {
+    match v {
+        Val::Map(m) => Val::Map(m.iter().filter(|(k, v)| k != "hide" && !(k == "side" && v.s() == "answer")).map(|(k, v)| (k.clone(), answer_side(v))).collect()),
+        Val::List(l) => Val::List(l.iter().filter(|e| !(matches!(e, Val::Map(_)) && e.is("side", "question"))).map(answer_side).collect()),
+        v => v.clone(),
+    }
+}
+
+/// Whether two recipes give the very same picture on the answer side. An old one may ask for something that is no longer drawn: then they do not.
 pub fn same_picture(a: &Val, b: &Val) -> bool {
-    std::panic::catch_unwind(|| art::render("x", a, "", None) == art::render("x", b, "", None)).unwrap_or(false)
+    std::panic::catch_unwind(|| art::render("x", &answer_side(a), "", None) == art::render("x", &answer_side(b), "", None)).unwrap_or(false)
+}
+
+/// Whether the question sides of two versions of a word show the same: the picture, its description, and the scenario.
+pub fn same_question(a: &Val, b: &Val) -> bool {
+    std::panic::catch_unwind(|| question_side("x", a) == question_side("x", b)).unwrap_or(false)
+}
+/// The picture of a word with both sides in it, and the scenario with its blanks.
+pub fn question_side(key: &str, w: &Val) -> (String, String) {
+    let (term, recipe) = (w.at("term").s(), w.at("art"));
+    (art::render(key, recipe, w.text("alt", ""), Some(term)), art::scenario_on_question(term, recipe, w.text("scenario", "")))
 }
 
 struct Word<'a> {

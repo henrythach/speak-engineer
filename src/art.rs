@@ -201,6 +201,18 @@ impl Form {
     }
 }
 
+/// What the question side of a card leaves blank: its word, each side of "X vs Y", and what its recipe lists under `hide`.
+pub fn hide_on_question(term: &str, recipe: &Val) -> Option<Hide> {
+    let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).chain(sides(term)).collect();
+    hide_pattern(term, &extra)
+}
+/// The scenario as the question side shows it. What the picture hides is hidden here too, or the sentence above it would give it away.
+pub fn scenario_on_question(term: &str, recipe: &Val, scenario: &str) -> String {
+    // a letter that stands for a word in the picture, as in the STAR method, is the article in “a hard incident”
+    let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).filter(|h| h.len() > 1).collect();
+    hide_pattern(term, &extra).map_or(scenario.into(), |p| blank_with(scenario, &p))
+}
+
 /// Each side of "X vs Y" is half of the answer.
 pub fn sides(term: &str) -> Vec<String> {
     let mut bare = String::new();
@@ -2560,10 +2572,7 @@ fn render_inner(r: &Val, cx: &mut Ctx) -> (Num, String) {
 
 /// A complete <svg> for one recipe. With `term`, the word can be blanked out by the card's CSS.
 pub fn render(key: &str, recipe: &Val, label: &str, term: Option<&str>) -> String {
-    let hide = term.filter(|_| !recipe.yes("show_term")).and_then(|t| {
-        let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).chain(sides(t)).collect();
-        hide_pattern(t, &extra)
-    });
+    let hide = term.filter(|_| !recipe.yes("show_term")).and_then(|t| hide_on_question(t, recipe));
     HIDE.set(hide);
     let mut cx = Ctx {
         p: format!("v{}", &crate::text::md5(key)[..5]),
