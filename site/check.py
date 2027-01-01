@@ -17,6 +17,9 @@ import argparse, atexit, base64, concurrent.futures, functools, glob, html, http
 from PIL import Image, ImageChops, ImageDraw
 from playwright.sync_api import Error, sync_playwright
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+from note import as_html  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -295,9 +298,26 @@ def topic(page, size):
             yield f"{k} is not marked in the topic list after the jump"
 
 
+def any_note(page):
+    """Puts a long note in place of the one of the owner, who may write anything there, at any time, without running these checks first."""
+    page.evaluate("document.querySelectorAll('.note').forEach(n => n.innerHTML = '<p>👋 Hello! I made this as an Anki deck first, after I read <a href=\"https://example.com\">a post</a> about words.</p>'.repeat(8))")
+
+
+def own_note(page, name):
+    """Each place shows its own text: the personal note of the owner is for the library only."""
+    here = page.evaluate("[...document.querySelectorAll('.note')].map(n => n.textContent.replace(/\\s+/g, ' ').trim())")
+    if here != [" ".join(html.unescape(re.sub(r"<[^>]+>", "", as_html(name))).split())]:
+        yield f"this page does not show its own note (notes/{name}.md), and only that one"
+
+
+def front_note(page, size):
+    yield from own_note(page, "front-page-and-deck")
+
+
 def quiet(page, size):
-    """The library does not advertise the deck. The search box shows its key on a computer only, and only while the key works."""
-    if page.evaluate("[...document.querySelectorAll('body *:not(#l-list *, #l-pane *, #l-word *)')].some(e => [...e.childNodes].some(n => n.nodeType === 3 && /anki/i.test(n.data)) && !e.matches('script, style') || /anki/i.test(e.ariaLabel) || e.matches('a[href$=\"#get\"]'))"):  # a word may name it, the page around the words does not
+    """The library does not advertise the deck, but the note of the owner may name it. The search box shows its key on a computer only, and only while the key works."""
+    any_note(page)
+    if page.evaluate("[...document.querySelectorAll('body *:not(.note, .note *, #l-list *, #l-pane *, #l-word *)')].some(e => [...e.childNodes].some(n => n.nodeType === 3 && /anki/i.test(n.data)) && !e.matches('script, style') || /anki/i.test(e.ariaLabel) || e.matches('a[href$=\"#get\"]'))"):  # a word may name it, the page around the words does not
         yield "the library page mentions the Anki deck"
     key, box = page.locator(".find kbd"), page.locator("#l-q")
     if key.is_visible() != (size == "Desktop"):
@@ -388,8 +408,13 @@ def about(page, size):
         yield "the X does not close the about sheet"
     page.click(button)
     settle(page)
-    if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
-        yield "a link in the about sheet is off the screen, also after scrolling to it"  # a long note makes the sheet scroll
+    yield from own_note(page, "library")
+    for note in "the note", "a long note":  # a long one makes the sheet scroll
+        if note != "the note":
+            any_note(page)
+        off = page.evaluate("Math.max(...[...document.querySelectorAll('#l-about a')].map(a => { a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(); return Math.max(-r.top, r.bottom - innerHeight); }))")
+        if off > 1:  # browsers round where they scroll to, by less than a pixel
+            yield f"with {note}, a link in the about sheet is {off:.1f}px off the screen, also after scrolling to it"
     page.keyboard.press("r")
     settle(page)
     if not page.evaluate(is_open) or "/words/" != page.evaluate("location.pathname"):
@@ -398,9 +423,6 @@ def about(page, size):
     lost = [w for w in ("words for engineers", "What's new", "GitHub", "Suggest a word", "Henry Thach") if w not in text]
     if lost:
         yield f"About no longer has {lost}"
-    note = page.locator("#l-about .note")
-    if not note.count() or not note.inner_text().strip():
-        yield "About does not show the note of the owner (note.md)"
     if size != "Phone" and page.evaluate("document.querySelector('#l-about').getBoundingClientRect().bottom > document.querySelector('.who').getBoundingClientRect().top"):
         yield "About covers the row it opens from"
 
@@ -1129,6 +1151,7 @@ SCREENS = {
     "Not found": ("words/debouncing/", not_found, {"missing": True}),
     "Not found, dark": ("words/debouncing/", not_found, {"missing": True, "dark": True}),
     "Front page": ("", None, {"full": True}),
+    "Front page, note": ("", front_note, {"only": "Phone"}),
     "Front page, left alone": ("", left_alone, {"skip": "Tablet"}),
     "Front page, small laptop": ("", small_laptop, {"only": "Desktop"}),
     "Front page, dark": ("", None, {"dark": True}),
