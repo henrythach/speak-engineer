@@ -452,6 +452,11 @@ impl Page {
         unbase64(self.on_page("screenshot", how).at("binary").s())
     }
 
+    /// The same, where the page has no background.
+    pub fn shot_clear(&self) -> Vec<u8> {
+        unbase64(self.on_page("screenshot", obj! {"type": "png", "omitBackground": true}).at("binary").s())
+    }
+
     /// Lets `f` answer the requests whose address fits `pattern`. The newest one goes first.
     pub fn route(&self, pattern: &str, f: impl Fn(Route) + Send + Sync + 'static) {
         self.routes.lock().unwrap().insert(0, (pattern.into(), regex::Regex::new(pattern).unwrap(), Arc::new(f)));

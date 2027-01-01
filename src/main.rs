@@ -12,9 +12,13 @@ mod check;
 mod deck;
 mod history;
 mod icons;
+mod logo;
 mod past;
+mod previews;
 mod publish;
+mod release;
 mod screens;
+mod sheet;
 mod site;
 mod text;
 mod val;
@@ -99,6 +103,16 @@ fn main() {
         }
         std::process::exit(!past::run(&root, &a) as i32);
     }
+    if what == "preview" {
+        let some: Vec<String> = args.collect();
+        let [file, rest @ ..] = &some[..] else { usage("Which file? words/06-accessibility.yaml, for example.") };
+        let mode = rest.first().map_or("light", String::as_str);
+        if !sheet::MODES.contains(&mode) {
+            usage(&format!("There is no mode {mode}. Use one of {}.", sheet::MODES.join(", ")));
+        }
+        let ms = rest.get(1).map_or(1500.0, |t| t.parse().unwrap_or_else(|_| usage(&format!("{t} is not a number of milliseconds."))));
+        return println!("{}", sheet::draw(&root, file, mode, ms).display());
+    }
     if what == "app" {
         let some: Vec<String> = args.collect();
         let all = ["webkit".to_string(), "chromium".to_string()];
@@ -108,6 +122,7 @@ fn main() {
         std::process::exit(!screens::app::run(&root, if some.is_empty() { &all } else { &some }) as i32);
     }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
+    let mut some = vec![];
     while let Some(a) = args.next() {
         let to = match (what.as_str(), a.as_str()) {
             ("site", "--version") => &mut version,
@@ -118,6 +133,10 @@ fn main() {
             ("place", "--box") => &mut frame,
             ("place", v) if at.len() < 2 && v.parse::<f64>().is_ok() => {
                 at.push(v.parse::<f64>().unwrap());
+                continue;
+            }
+            ("previews", v) if !v.starts_with('-') => {
+                some.push(a);
                 continue;
             }
             ("keep", v) if cache.is_none() && !v.starts_with('-') => {
@@ -147,10 +166,9 @@ fn main() {
             let out = out.map_or_else(|| root.join(format!("dist/speak-engineer-v{version}.apkg")), PathBuf::from);
             deck::build(&root, &out)
         }
-        "previews" => {
-            let cache = cache.unwrap_or_else(|| usage("Which --cache?"));
-            return print!("{}", publish::previews(&root, cache.as_ref(), &out.map_or_else(|| root.join("site/_site/previews"), PathBuf::from)));
-        }
+        "previews" => previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref)),
+        "icons" => logo::icons(&root),
+        "notes" => release::run(&root),
         "keep" => publish::keep(&root, &out.map_or_else(|| root.join("site/_site"), PathBuf::from), cache.unwrap_or_else(|| usage("Which folder keeps them?")).as_ref()),
         "place" => {
             let numbers = |s: Option<String>, n: usize| {

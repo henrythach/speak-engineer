@@ -126,7 +126,7 @@ fn copy(root: &Path, m: &Val, to: &Path) -> PathBuf {
         let file = c.at("file").s();
         let text = read(&to, file);
         let text = match (c.get("find"), c.get("add")) {
-            (Some(find), _) => text.replacen(find.s(), c.at("replace").s(), if c.yes("all") { usize::MAX } else { 1 }),
+            (Some(find), _) => text.replacen(find.s(), &c.at("replace").s().repeat(c.num("times", 1).int() as usize), if c.yes("all") { usize::MAX } else { 1 }),
             (_, Some(add)) => text + add.s(),
             _ => panic!("{file}: give find and replace, or add"),
         };
@@ -180,6 +180,16 @@ fn said(root: &Path, m: &Val, browser: Option<&Browser>, tmp: &Path) -> Result<S
             crate::history::load(&own, &topics(&own));
             String::new()
         }
+        "notes" if !rest.is_empty() => {
+            let all = crate::history::load(&own, &topics(&own));
+            crate::release::compared(all.iter().find(|e| e.version.as_deref() == Some(rest)).unwrap(), browser.unwrap());
+            String::new()
+        }
+        "notes" => {
+            let t = topics(&own);
+            crate::release::text(&crate::history::load(&own, &t), &t);
+            String::new()
+        }
         "speak" => {
             // the program itself has to refuse this command
             let done = std::process::Command::new(std::env::current_exe().unwrap()).args(rest.split(' ')).current_dir(&own).output().unwrap();
@@ -218,11 +228,11 @@ fn faults(root: &Path, every: &[Val]) -> Vec<String> {
         if saved != m.yes("before") {
             out.push(format!("{id}: `before` says which version the example in past/{id}.yaml is from. Give both, or neither"));
         }
-        if m.yes("check") && (m.strs("says").is_empty() || [saved, m.has("put_back") || m.has("built")].iter().filter(|x| **x).count() != 1 && !m.at("check").s().starts_with("speak")) {
+        if m.yes("check") && (m.strs("says").is_empty() || ["speak ", "notes "].iter().all(|c| !m.at("check").s().starts_with(c)) && [saved, m.has("put_back") || m.has("built")].iter().filter(|x| **x).count() != 1) {
             out.push(format!("{id}: give `says`, and an example, `put_back`, or `built`"));
         }
         for c in list(m.at("put_back")) {
-            if let Some(f) = c.get("find").filter(|f| !std::fs::read_to_string(root.join(c.at("file").s())).unwrap_or_default().contains(f.s())) {
+            if let Some(f) = c.get("find").filter(|f| !m.yes("version") && !std::fs::read_to_string(root.join(c.at("file").s())).unwrap_or_default().contains(f.s())) {
                 out.push(format!("{id}: {} no longer has “{}”. Put the mistake back in another way", c.at("file"), check::start(f.s(), 60)));
             }
         }
@@ -242,7 +252,7 @@ pub fn run(root: &Path, a: &Asked) -> bool {
     }
     let wrong = faults(root, &every);
     wrong.iter().for_each(|w| println!("{w}"));
-    let web = |m: &Val| ["screens", "app"].iter().any(|c| m.at("check").s().starts_with(c));
+    let web = |m: &Val| ["screens", "app", "notes "].iter().any(|c| m.at("check").s().starts_with(c));
     let some: Vec<&Val> = every.iter().filter(|m| m.yes("check") && (a.only.is_empty() || a.only.iter().any(|i| m.is("id", i))) && !(a.quick && web(m))).collect();
     let tmp = std::env::temp_dir().join(format!("speak-past-{}", std::process::id()));
     let quiet = std::panic::take_hook();

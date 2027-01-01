@@ -553,13 +553,13 @@
 # ---------------------------------------------------------------- releases and the repository
 - id: notes-too-long
   what: Release 1.9.1 was not published, because its notes were longer than GitHub allows
-  put_back: {file: release_notes.py, find: "if len(text) >= 125_000 and not brief:", replace: "if False:"}
-  check: release_notes.py 1.9.1
+  version: next
+  put_back: {file: changelog.yaml, find: "A summary.", replace: "A long summary. ", times: 9000}
+  check: notes
   says: ["125,000"]
 - id: before-looks-like-after
   what: The "What's new" page showed a before and after that looked the same
-  put_back: []
-  check: release_notes.py 1.6
+  check: notes 1.6
   says: ["nearly the same for xy-problem"]
 - id: preview-ignored-its-mode
   what: The preview took a wrong mode without a word, so nobody looked at dark mode
@@ -568,7 +568,12 @@
 - id: slower-counts-as-redrawn
   what: The "What's new" page was going to call 198 pictures redrawn, and most of them only got slower
   version: next
-  put_back: {file: words/13-security.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+  put_back:
+    - {file: words/09-resilience.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+    - {file: words/10-correctness-concurrency.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+    - {file: words/12-distributed-systems.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+    - {file: words/13-security.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
+    - {file: words/16-apis-networking.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
   check: changelog
   says: ["pictures only move differently"]
 - id: version-not-raised

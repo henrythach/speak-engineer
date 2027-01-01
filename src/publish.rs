@@ -1,9 +1,6 @@
-//! What the deploy needs beside the website itself: the link previews that are still good, and the files of recent versions.
-use crate::art;
+//! What the deploy needs beside the website itself: the files of recent versions.
 use crate::site::{self, Options};
 use crate::words::{self, save};
-use rayon::prelude::*;
-use sha2::Digest;
 use std::collections::HashSet;
 use std::fs;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -12,35 +9,6 @@ use std::process::Command;
 
 fn files(folder: &Path) -> HashSet<String> {
     fs::read_dir(folder).map(|all| all.map(|f| f.unwrap().file_name().into_string().unwrap()).collect()).unwrap_or_default()
-}
-
-/// Copies every link preview that is in `cache` already to `out`, and takes old ones away there. Returns a line for each word that still has to be
-/// drawn: its id, and the name that its picture gets in `cache`. That name changes when anything the picture is made from does.
-pub fn previews(root: &Path, cache: &Path, out: &Path) -> String {
-    let mut same = sha2::Sha256::new();
-    for f in ["site/make_previews.py", "site/logo.py", "site/check-requirements.txt", "media/_inter.woff2", "media/_bricolage.woff2"] {
-        same.update(fs::read(root.join(f)).unwrap_or_else(|e| panic!("{f}: {e}")));
-    }
-    let topics = words::topics(root);
-    let all: Vec<_> = topics.iter().flat_map(|t| &t.words).collect();
-    let names: Vec<(&str, String)> = all
-        .par_iter()
-        .map(|w| {
-            let (id, term, mut h) = (w.at("id").s(), w.at("term").s(), same.clone());
-            h.update(term);
-            h.update(art::render(id, w.at("art"), w.text("alt", term), None));
-            (id, h.finalize().iter().take(10).map(|b| format!("{b:02x}")).collect::<String>() + ".png")
-        })
-        .collect();
-    fs::create_dir_all(cache).unwrap();
-    fs::create_dir_all(out).unwrap();
-    let kept = files(cache);
-    names.par_iter().filter(|n| kept.contains(&n.1)).for_each(|(id, name)| {
-        fs::copy(cache.join(name), out.join(format!("{id}.png"))).unwrap();
-    });
-    let used: HashSet<&String> = names.iter().map(|n| &n.1).collect();
-    kept.iter().filter(|f| !used.contains(f)).for_each(|f| fs::remove_file(cache.join(f)).unwrap());
-    names.iter().filter(|n| !kept.contains(&n.1)).map(|(id, name)| format!("{id} {name}\n")).collect()
 }
 
 /// The files with a fingerprint in their name, such as library.3f9a1c2b4d.js.

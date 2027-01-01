@@ -9,12 +9,12 @@ use std::collections::{BTreeSet, HashMap};
 use std::f64::consts::PI;
 use std::fmt::Write;
 
-const INK: &str = "#1c1917";
+pub const INK: &str = "#1c1917";
 const MUTED: &str = "#57534e";
 const LINE: &str = "#c4beb8";
 const TRACK: &str = "#dedad5";
-const BG: &str = "#f5f1ea";
-const ACCENT: &str = "#2563eb";
+pub const BG: &str = "#f5f1ea";
+pub const ACCENT: &str = "#2563eb";
 const ACCENT_DARK: &str = "#1d4ed8";
 const TINT: &str = "#dbe6fd";
 const RED: &str = "#dc2626";
@@ -84,7 +84,7 @@ pub const TURN_SPEED: f64 = 60.0;
 pub const SHORTEST_LOOP: f64 = 6.0;
 pub const SPIN: f64 = 5.0;
 const FAINT: f64 = 0.4;
-const RM: &str = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}";
+pub const RM: &str = "@media (prefers-reduced-motion: reduce){*{animation:none !important}}";
 
 type Pt = (f64, f64);
 
