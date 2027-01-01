@@ -51,9 +51,10 @@
   });
   /* Only pictures near the screen exist, so a phone never animates a thousand at once. While the list scrolls, they come a few per frame,
      the ones on screen first: a whole screen of new pictures in one frame is a stutter, and those you fly past are never drawn. */
-  const due = new Set(); let pumping = 0, moved = -1e3;  // moved: when the list last scrolled
+  const due = new Set(); let pumping = 0, moved = -1e3, wasAt = scrollY;  // moved: when the list last scrolled
   const pump = () => {
-    pumping = 0; const all = [...due], now = all.length > 4 && performance.now() - moved < 120 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
+    pumping = 0; if (scrollY !== wasAt) { wasAt = scrollY; moved = performance.now(); }  // on a slow computer the last scroll event can be long ago
+    const all = [...due], now = all.length > 4 && performance.now() - moved < 120 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
     now.forEach(i => {
       due.delete(i); const c = byId[i.dataset.id].c, ready = () => given[i.dataset.id] || got[c]; if (ready()) return fill(i);
       /* When the pictures of a topic arrive, those waiting for them take their turn too. */
@@ -729,9 +730,12 @@
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     ["wheel", "touchstart", "pointerdown"].forEach(n => side.addEventListener(n, land, { passive: true }));  // touch the index and the mark is there at once
     /* With only words on screen, resting on one plays its picture beside the list. Passing over words on the way to another shows none of them, and a press or a key calls off the wait. */
-    let h; list.addEventListener("pointerover", e => { clearTimeout(h); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); if (i) h = setTimeout(() => show(byId[i.dataset.id]), 300); });
-    ["pointerdown", "keydown"].forEach(n => addEventListener(n, () => clearTimeout(h), { passive: true, capture: true }));
-    list.addEventListener("pointerleave", () => { clearTimeout(h); if (view === "words") show(current); });
+    let h; const calledOff = () => { clearTimeout(h); h = 0; };
+    list.addEventListener("pointerover", e => { calledOff(); const i = !keyed && e.pointerType === "mouse" && view === "words" && e.target.closest(".it"); 
+      /* After a busy moment the time can be up before the browser has said that the pointer moved on. So it gets one more frame to say so. */
+      if (i) h = setTimeout(() => { const mine = h; requestAnimationFrame(() => { if (h === mine) h = setTimeout(() => show(byId[i.dataset.id])); }); }, 300); });
+    ["pointerdown", "keydown"].forEach(n => addEventListener(n, calledOff, { passive: true, capture: true }));
+    list.addEventListener("pointerleave", () => { calledOff(); if (view === "words") show(current); });
     dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) left(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
