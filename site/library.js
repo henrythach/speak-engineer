@@ -122,12 +122,13 @@
     }
   };
   const settle = () => {
-    const me = ++run, found = new Map();
+    const me = ++run, found = new Map(); let some = 4;  // how many at a time: as many as fit in about 5 ms, because each round makes the browser lay out the list once
     const next = () => {
       if (me !== run) return;
-      const end = performance.now() + 5, left = groups.filter(g => g.rough && !found.has(g));
+      const start = performance.now(), left = groups.filter(g => g.rough && !found.has(g));
       if (left.length) list.style.minHeight = `${boxOf(list).height}px`;  // so that the page never gets shorter in between, which would scroll it
-      while (left.length && performance.now() < end) { const g = left.shift(); g.classList.remove("off"); found.set(g, boxOf(g).height); g.classList.add("off"); }
+      const gs = left.splice(0, some); gs.forEach(g => g.classList.remove("off")); gs.forEach(g => found.set(g, boxOf(g).height)); gs.forEach(g => g.classList.add("off"));
+      some = performance.now() - start < 5 ? some * 2 : Math.max(2, some >> 1);
       list.style.minHeight = ""; if (left.length) return idle(next);
       if (found.size) steady(() => { const now = stamp(); found.forEach((h, g) => { if (g.rough) real(g, h, now); }); });
     };

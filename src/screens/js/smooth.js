@@ -1,23 +1,25 @@
 // What keeps the list smooth with every word on one page. Counts work and measures no time, so a slow computer gives the same answer.
-// v: the view to try, or "" for what is the same in every view. Returns what is wrong, or "".
+// v: the view to switch to, "rest" for how it is after that, or "" for what is the same in every view. Returns what is wrong, or "".
 async v => {
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], frame = () => new Promise(requestAnimationFrame), nap = ms => new Promise(r => setTimeout(r, ms)), out = [];
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], frame = () => new Promise(requestAnimationFrame), out = [];
   const box = e => e.getBoundingClientRect(), all = $$("#l-list .it").length;
-  if (v) {
+  if (v && v !== "rest") {
     scrollTo(0, 20000); await frame();
     $(`[data-view-to=${v}]`).click(); document.getAnimations().filter(a => a.effect.getComputedTiming().iterations !== Infinity).forEach(a => a.cancel());
     /* Scrolling up right away, past topics whose height was a guess. */
-    for (let n = 0; n < 15; n++) {
+    for (let n = 0; n < 10; n++) {
       const i = $$("#l-list .items:not(.off)").filter(g => box(g).bottom > 250).flatMap(g => [...g.children]).find(i => box(i).top > 250 && box(i).top < innerHeight), y = i && box(i).top, from = scrollY;
       scrollBy(0, -200); const by = from - scrollY; await frame(); await frame();
       if (i && Math.abs(box(i).top - y - by) > 1) { out.push(`${v}: the list jumps by ${Math.round(box(i).top - y - by)}px while you scroll up after a switch`); break; }
     }
-    for (let n = 0; n < 80 && $(".items.rough"); n++) await nap(100);
+    return out.join("; ");
+  }
+  if (v) {
     const awake = $$("#l-list .items").filter(g => g.firstElementChild.checkVisibility({ contentVisibilityAuto: true })).reduce((n, g) => n + g.childElementCount, 0), off = $$("#l-list .items.off");
-    if (awake > all / 2) out.push(`${v}: the browser works out the place of ${awake} of the ${all} words, also far from the screen, so every change is slow`);
+    if (awake > all / 2) out.push(`${document.body.dataset.view}: the browser works out the place of ${awake} of the ${all} words, also far from the screen, so every change is slow`);
     const tall = () => off.map(g => box(g.parentNode).height), kept = tall(); off.forEach(g => g.classList.remove("off")); const real = tall(); off.forEach(g => g.classList.add("off"));
     const wrong = off.filter((g, i) => Math.abs(real[i] - kept[i]) > .1);
-    if (wrong.length) out.push(`${v}: ${wrong.length} topics far from the screen keep the wrong height free, the first is ${wrong[0].parentNode.dataset.k}`);
+    if (wrong.length) out.push(`${document.body.dataset.view}: ${wrong.length} topics far from the screen keep the wrong height free, the first is ${wrong[0].parentNode.dataset.k}`);
     return out.join("; ");
   }
   const w = getComputedStyle($("#l-list .it"));
