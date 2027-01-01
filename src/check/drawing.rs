@@ -16,7 +16,7 @@ use std::collections::BTreeSet;
 const NOT_SAID: &str = "
     captions alt-text idor structured-logging oltp-vs-olap linter pull-quote re-identification worked-example few-shot-prompting zero-shot-prompting temperature model-drift
     random-seed stemming cattle-not-pets hash-map hash-collision truthy-and-falsy robustness-principle
-    preempting-objections dot-voting brainwriting round-robin go-and-see spike route-guard pair-programming crux
+    preempting-objections dot-voting brainwriting round-robin go-and-see route-guard pair-programming crux
     bystander-effect intent-vs-impact interview-debrief feedback-sandwich catastrophizing rumination
     loaded-question gish-gallop xy-problem
 ";

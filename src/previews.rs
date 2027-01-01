@@ -35,7 +35,7 @@ pub const AT: &[(&str, f64)] = &[
     // removal is the lesson: the part is gone and its outline is left
     ("blue-green-deployment", 0.75), ("bus-factor", 0.8), ("cattle-not-pets", 0.8), ("compaction", 0.8), ("container-orchestration", 0.8), ("crypto-shredding", 0.8), ("force-push", 0.7),
     ("git-reset", 0.8), ("hedging", 0.8), ("immutable-infrastructure", 0.8), ("orphaned-record", 0.8), ("price-elasticity", 0.8), ("remove-dead-code", 0.8),
-    ("soft-delete", 0.8), ("throwaway-prototype", 0.8), ("tree-shaking", 0.8), ("undo-window", 0.5), ("write-skew", 0.8),
+    ("soft-delete", 0.8), ("throwaway-prototype", 0.7), ("tree-shaking", 0.8), ("undo-window", 0.5), ("write-skew", 0.8),
     // what is sent is the lesson: halfway its arrow
     ("consensus", 0.9), ("service-worker", 0.08), ("crdt", 0.22), ("build-artifact", 0.5), ("lakehouse", 0.2),
     // things that move: where they are furthest apart
