@@ -270,6 +270,10 @@ pub struct Rect {
 }
 
 impl Page {
+    /// For how many ms a command may take.
+    pub fn wait(&mut self, ms: i64) {
+        self.wait = ms;
+    }
     fn frame(&self, what: &str, params: Val) -> Val {
         driver().ask(&self.frame, what, params, self.wait)
     }

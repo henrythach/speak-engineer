@@ -13,6 +13,7 @@ mod deck;
 mod history;
 mod icons;
 mod publish;
+mod screens;
 mod site;
 mod text;
 mod val;
@@ -50,6 +51,41 @@ fn main() {
             }
         }
         std::process::exit(!check::run(&root, &which, only, raw) as i32);
+    }
+    if what == "screens" {
+        let mut a = screens::Asked { against: String::new(), browsers: vec![], only: vec![], shard: None, merge: None, out: root.join("site/_check"), site: None };
+        let mut list = "";
+        while let Some(x) = args.next() {
+            let mut value = || args.next().unwrap_or_else(|| usage(&format!("{x} needs a value.")));
+            match x.as_str() {
+                "--against" => a.against = value(),
+                "--merge" => a.merge = Some(value().into()),
+                "--out" => a.out = value().into(),
+                "--site" => a.site = Some(value().into()),
+                "--shard" => {
+                    let v = value();
+                    let (k, n) = v.split_once('/').and_then(|(k, n)| Some((k.parse().ok()?, n.parse().ok()?))).unwrap_or_else(|| usage("--shard is a part, such as 2/7."));
+                    a.shard = Some((k, n));
+                }
+                "--only" => list = "only",
+                "--browsers" => list = "browsers",
+                _ if list == "only" && !x.starts_with("--") => a.only.push(x),
+                "chromium" | "webkit" | "firefox" if list == "browsers" => a.browsers.push(x),
+                _ => usage(&format!("What is {x}?")),
+            }
+        }
+        if a.browsers.is_empty() {
+            a.browsers = ["firefox", "webkit", "chromium"].map(String::from).into();
+        }
+        std::process::exit(!screens::run(&root, &a) as i32);
+    }
+    if what == "app" {
+        let some: Vec<String> = args.collect();
+        let all = ["webkit".to_string(), "chromium".to_string()];
+        if let Some(x) = some.iter().find(|x| !all.contains(x)) {
+            usage(&format!("What is {x}?"));
+        }
+        std::process::exit(!screens::app::run(&root, if some.is_empty() { &all } else { &some }) as i32);
     }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
     while let Some(a) = args.next() {
