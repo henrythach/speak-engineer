@@ -314,8 +314,11 @@ fn far_down(at: &At) -> Said {
 
 /// With every word on one page, the browser only works on those around the screen, and what you look at stays where it is.
 fn smooth(at: &At) -> Said {
-    let (wrong, mut out) = (at.page.eval(js!("smooth")), vec![]);
-    say!(out, wrong.truthy(), "{wrong}");
+    let mut out = vec![];
+    for view in ["pictures", "words", "both", ""] {
+        let wrong = at.page.with(js!("smooth"), view);
+        say!(out, wrong.truthy(), "{wrong}");
+    }
     out
 }
 
