@@ -331,7 +331,8 @@ def beside(page, size, sel, opener):
     if not page.evaluate(is_open):
         yield f"a click inside {sel}, on its edge, closes it"
         return
-    page.mouse.move(box[0] + 40, (box[1] + box[3]) / 2)
+    title = page.locator(f"{sel} h2").first.bounding_box()  # text, and not a link: dragging a link is a different thing, and Safari then skips the next click
+    page.mouse.move(title["x"] + 5, title["y"] + title["height"] / 2)
     page.mouse.down()
     page.mouse.move(*free[0])
     page.mouse.up()
