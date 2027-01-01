@@ -52,7 +52,7 @@ def build(tmp, name, change=False):
     src = os.path.join(tmp, "src-" + name)
     for d in ("words", "lib", "templates", "media", "site"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(src, d), ignore=shutil.ignore_patterns("_*site", "_check", "__pycache__"))
-    for f in ("VERSION", "changelog.yaml"):
+    for f in ("VERSION", "changelog.yaml", "note.md"):
         shutil.copy(os.path.join(ROOT, f), src)
     if change:
         path = os.path.join(src, "site", "words", "index.html")
