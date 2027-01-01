@@ -205,6 +205,7 @@ fn main() {
             let out = out.map_or_else(|| root.join(format!("dist/speak-engineer-v{version}.apkg")), PathBuf::from);
             deck::build(&root, &out)
         }
+        "previews" if count => return println!("{}", previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref), count)), // a workflow reads this number
         "previews" => previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref), count),
         "compare" => compare::build(&root),
         #[cfg(feature = "fonts")]

@@ -30,7 +30,9 @@ runs:
         version="$(tr -d '[:space:]' < VERSION)"
         target/release/speak site --version "$version" --apkg "speak-engineer-v$version.apkg"
         target/release/speak keep kept/versions
-        echo "draw=$(target/release/speak previews --cache kept/previews --out site/_site/previews --count)" >> "$GITHUB_OUTPUT"
+        draw="$(target/release/speak previews --cache kept/previews --out site/_site/previews --count)"
+        if ! [[ "$draw" =~ ^[0-9]+$ ]]; then echo "::error::“$draw” is not a number, so every publish would wait for a browser"; exit 1; fi
+        echo "draw=$draw" >> "$GITHUB_OUTPUT"
 
     # Most pushes change no picture, and then nobody has to wait for a browser.
     - uses: ./.github/actions/browser
