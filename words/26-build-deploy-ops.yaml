@@ -306,6 +306,39 @@ words:
       - {p: check, x: 314, y: 134, r: 9}
       - {p: text, x: 150, y: 176, label: "same stack everywhere", tone: accent, size: 10.5, anchor: middle, weight: 600}
 
+- id: preview-environment
+  term: preview environment
+  def: A temporary running copy of the app, usually for one pull request, so people can try the change before it is merged.
+  scenario: A reviewer reads 300 changed lines and still can't tell how the new checkout feels. A bot posts a link on the pull request. They open it on a phone, try to pay, and find that the button is off the screen.
+  long: Put this branch online at its own address, apart from the real site, so anyone with the link can click through it, and remove it when we are done.
+  prompt: '"Set up a preview environment for every pull request. Post its link as a comment, give it its own database with made-up data, and delete it when the pull request closes."'
+  contrast: "<b>vs staging:</b> staging is one place that stays and that everyone shares. Each pull request gets a preview environment of its own, and it goes away."
+  details: ["<b>Who can open it:</b> anyone with the link, or only people who sign in. A public link shows unfinished work to anyone who finds it."]
+  catch: "Each open pull request adds another copy to pay for, so let the ones that nobody uses shut down by themselves."
+  aka: ["preview deployment", "review app"]
+  related: [pull-request, feature-branch, environment-parity, seed-data]
+  alt: "Three pull requests. Two are open, and each has its own small copy of the app: one with a blue button, one with a search field. The third is merged, and only a dashed outline of its copy is left."
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: chip, x: 16, y: 10, w: 84, h: 24, label: "PR 41", size: 11}
+      - {p: chip, x: 128, y: 10, w: 84, h: 24, label: "PR 42", size: 11}
+      - {p: chip, x: 240, y: 10, w: 84, h: 24, label: "PR 40", size: 11, stroke: muted}
+      - {p: arrow, x: 58, y: 38, x2: 58, y2: 62}
+      - {p: arrow, x: 170, y: 38, x2: 170, y2: 62}
+      - {p: window, x: 8, y: 66, w: 100, h: 74}
+      - {p: bars, x: 18, y: 92, w: 60, n: 2}
+      - {p: button, x: 18, y: 114, w: 52, h: 18, label: "Pay", size: 10}
+      - {p: window, x: 120, y: 66, w: 100, h: 74}
+      - {p: field, x: 130, y: 90, w: 80, h: 18, label: "Search", size: 10, stroke: accent}
+      - {p: bars, x: 130, y: 118, w: 60, n: 2}
+      - {p: box, x: 232, y: 66, w: 100, h: 74, fill: none, stroke: muted, dashed: true}
+      - {p: text, x: 282, y: 106, label: "taken down", tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 58, y: 160, label: "new button", tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 170, y: 160, label: "new search", tone: accent, size: 11, weight: 600, anchor: middle}
+      - {p: text, x: 282, y: 160, label: "merged", tone: ink, size: 11, weight: 600, anchor: middle}
+
 - id: infrastructure-as-code
   term: infrastructure as code (IaC)
   def: Describing servers, networks, and other infrastructure in version-controlled files that a tool applies, instead of setting them up by hand.

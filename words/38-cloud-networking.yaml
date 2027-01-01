@@ -201,12 +201,12 @@ words:
 
 - id: private-endpoint
   term: private endpoint
-  def: A private address inside your own network for a service that lives outside it, so the traffic never crosses the public internet.
-  scenario: Your servers save files to the provider's storage service. The files used to go out through the internet and back in. Now storage has an address right inside your network.
-  long: Give that outside service an address inside our own network, so we can use it without ever going over the internet.
+  def: A private address inside your own network for a service that lives outside it, so your machines can use it without any way out to the internet.
+  scenario: Your servers save files to the provider's storage service. It only had a public address, so the servers needed a way out to the internet. Now storage has an address right inside your network, and that way out is closed.
+  long: Give that outside service an address inside our own network, so our servers can use it and need no way out to the internet.
   prompt: '"Reach object storage through a private endpoint, then block the workers'' internet access and check that uploads still work."'
-  contrast: "<b>vs NAT:</b> NAT lets private machines go out to anywhere on the internet. A private endpoint opens a path to one service only."
-  catch: "Each service needs its own, and many cost money by the hour, so check the price before you add ten."
+  contrast: "<b>vs NAT:</b> NAT lets private machines go out to anywhere on the internet. A private endpoint opens a path only to the service you chose, or to a set of them."
+  catch: "You often need one for each service, and many cost money by the hour, so check the price before you add ten."
   related: [virtual-private-cloud, ingress-vs-egress, nat]
   art:
     kind: scene

@@ -26,7 +26,7 @@
   growth    a list of numbers that shoots up, instead of a chart
   agree     a picture that disagrees with itself or its card: a total that is not where the last step ended, a time without its unit
             ("done at 4.4"), k = 3 next to an example that says 5 times, or a constant such as ONE_DAY_SEC that the text calls something else
-  answer    the word itself, on the question side of its card
+  answer    the word itself, on the question side of its card, also in the description that a screen reader reads out
 
 What is right for a reason is in check_recipe_ok.yaml: {rule: [words]}. A word that is no longer found there has to go, so that the list stays short.
 Speech, servers, and votes are in check_drawing.py. Text that runs out of its box is in check_fit.py.
@@ -352,8 +352,9 @@ def answers(word):
     if word["art"].get("show_term"):
         return
     term = re.sub(r"\(.*?\)", "", word["term"]).strip()
-    svg = art.render(word["id"], word["art"], "", word["term"])
-    shown = [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
+    svg = art.render(word["id"], word["art"], word.get("alt", ""), word["term"])
+    shown = [html.unescape(m) for m in re.findall(r'aria-label="([^"]*)"', svg)]  # the description that a screen reader reads out
+    shown += [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
     # stems, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too
     stem = [short if len(short := re.sub(r"(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
     text = " | ".join([*shown, build.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
@@ -366,8 +367,8 @@ def halves(word):
     """A part of the title that is as good as the answer, on the question side: one side of “X vs Y”, or a few words in a row from a long title."""
     if word["art"].get("show_term"):
         return
-    svg = art.render(word["id"], word["art"], "", word["term"])
-    shown = [" ".join(re.findall(r"[a-z0-9]+", html.unescape(t).lower())) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
+    svg = art.render(word["id"], word["art"], word.get("alt", ""), word["term"])
+    shown = [" ".join(re.findall(r"[a-z0-9]+", html.unescape(t).lower())) for c, t in [*re.findall(r'<text([^>]*)>([^<]*)</text>', svg), *re.findall(r'(aria)-label="([^"]*)"', svg)] if not re.search(r'class="[^"]*\bans\b', c)]
     title = re.sub(r"\(.*?\)", "", word["term"]).lower()
     sides = [" ".join(re.findall(r"[a-z0-9]+", t)) for t in art.sides(title)]
     small = {"vs", "the", "a", "an", "of", "to", "and", "in", "on", "for", "with", "by", "or", "then"}
