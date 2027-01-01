@@ -78,6 +78,11 @@ jobs:
           name: speak-engineer-${{ steps.version.outputs.version }}
           path: dist/*.apkg
 
+      # The owner writes note.md by hand.
+      - name: Stop when the owner's note is not written yet
+        if: steps.version.outputs.release == 'true'
+        run: python lib/note.py
+
       - name: Publish the GitHub Release
         if: steps.version.outputs.release == 'true'
         env:

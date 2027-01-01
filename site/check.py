@@ -314,6 +314,9 @@ def quiet(page, size):
     settle(page)
 
 
+ABOUT = ":is(.info, .who):visible"  # the button that opens About: in the toolbar on a phone, under the topics on a wide screen
+
+
 def beside(page, size, sel, opener):
     """A click beside an open panel closes it and does nothing else. A click on its own edge, or a drag that starts inside, leaves it open."""
     is_open = f"document.querySelector('{sel}').matches('[open]')"
@@ -351,7 +354,7 @@ def beside(page, size, sel, opener):
 
 
 def beside_about(page, size):
-    yield from beside(page, size, "#l-about", ".info:visible")
+    yield from beside(page, size, "#l-about", ABOUT)
 
 
 def beside_word(page, size):
@@ -365,10 +368,10 @@ def beside_change(page, size):
 
 
 def about(page, size):
-    """About opens from the info button in the toolbar, closes with Escape and with its X, shows every link, and says that AI made the cards."""
-    button = ".info:visible"
+    """About opens from its button, closes with Escape and with its X, and shows every link and the note of the owner."""
+    button = ABOUT
     if not page.locator(button).count():
-        yield "nothing on this screen opens About, so nobody reads there that AI made the cards"
+        yield "nothing on this screen opens About, so nobody reads the note there"
         return
     is_open = "document.querySelector('#l-about').matches('[open]')"
     page.click(button)
@@ -385,19 +388,21 @@ def about(page, size):
         yield "the X does not close the about sheet"
     page.click(button)
     settle(page)
-    if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
-        yield "a link in the about sheet is off the screen"
+    if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
+        yield "a link in the about sheet is off the screen, also after scrolling to it"  # a long note makes the sheet scroll
     page.keyboard.press("r")
     settle(page)
     if not page.evaluate(is_open) or "/words/" != page.evaluate("location.pathname"):
         yield "R opens a random word behind the about sheet"
-    text = page.locator("#l-about").inner_text()
-    lost = [w for w in ("words for engineers", "What's new", "GitHub", "Suggest a word", "Made by") if w not in text]
+    text = page.locator("#l-about").inner_text() + "".join(page.locator("#l-side:visible footer").all_inner_texts())
+    lost = [w for w in ("words for engineers", "What's new", "GitHub", "Suggest a word", "Henry Thach") if w not in text]
     if lost:
         yield f"About no longer has {lost}"
     note = page.locator("#l-about .note")
-    if not note.count() or "AI" not in note.inner_text() or not note.locator("a").count():
-        yield "About does not say that AI made the cards, or has no link to report a mistake"
+    if not note.count() or not note.inner_text().strip():
+        yield "About does not show the note of the owner (note.md)"
+    if size != "Phone" and page.evaluate("document.querySelector('#l-about').getBoundingClientRect().bottom > document.querySelector('.who').getBoundingClientRect().top"):
+        yield "About covers the row it opens from"
 
 
 def bars(page, size):
@@ -416,8 +421,8 @@ def names(page, size):
       const r = b.getBoundingClientRect(), x = r.left + parseFloat(s.left), y = r.top + parseFloat(s.top), w = parseFloat(s.width), h = parseFloat(s.height), dx = s.translate === "none" ? 0 : -w / 2;
       return { text: s.content.replace(/^"|"$/g, ""), in: x + dx >= 0 && x + dx + w <= document.documentElement.clientWidth && y >= 0 && y + h <= innerHeight }; }"""
     buttons = page.locator("#l-tools [data-tip]")
-    if buttons.count() != 7:
-        yield f"{buttons.count()} buttons in the bar have a name to show, not 7"
+    if buttons.count() != 6:
+        yield f"{buttons.count()} buttons in the bar have a name to show, not 6"
     for b in buttons.all():
         label = b.get_attribute("aria-label")
         b.hover()

@@ -44,6 +44,10 @@ jobs:
           key: deploy-${{ github.run_id }}
           restore-keys: deploy-
 
+      # The owner writes note.md by hand.
+      - name: Stop when the owner's note is not written yet
+        run: python lib/note.py
+
       - name: Build the site
         run: |
           version="$(tr -d '[:space:]' < VERSION)"

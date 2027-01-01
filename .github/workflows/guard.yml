@@ -65,6 +65,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: python check_repo.py
 
+  # Red until the owner has written note.md by hand. The release and the website wait for it too.
+  note:
+    name: the owner's note is written
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: python3 lib/note.py
+
   past:
     name: past mistakes ${{ matrix.part }}
     strategy:

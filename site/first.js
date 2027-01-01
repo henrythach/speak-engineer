@@ -73,7 +73,7 @@ const first = (() => {
   };
 
   /* About. The browser opens it by itself where it knows commandfor. */
-  const about = $("#l-about"); $(".info").addEventListener("click", () => { if (!about.open) about.showModal(); }); closeBeside(about, () => about.close());
+  const about = $("#l-about"); $$(".info, .who").forEach(b => b.addEventListener("click", () => { if (!about.open) about.showModal(); })); closeBeside(about, () => about.close());
 
   /* What you press before library.js is ready happens as soon as it is. */
   let early = null;
