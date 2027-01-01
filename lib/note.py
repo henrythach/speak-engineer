@@ -4,8 +4,8 @@
 
 The About panel of the library, the download on the front page, and the description of the Anki deck show it.
 An empty line starts a new paragraph, **this** is bold, and [this](https://example.com) is a link.
+HTML works too, so write &lt; for a literal <. The website opens the links in a new tab.
 """
-import html
 import os
 import re
 import sys
@@ -21,8 +21,7 @@ def raw():
 
 def owner_note():
     """The note as HTML."""
-    text = html.escape(raw(), quote=False)
-    text = re.sub(r'\[([^\]]+)\]\((https?://[^)\s"]+)\)', r'<a href="\2" rel="noopener">\1</a>', text)
+    text = re.sub(r'\[([^\]]+)\]\((https?://[^)\s"]+)\)', r'<a href="\2" rel="noopener">\1</a>', raw())
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text)
     return "\n".join("<p>" + " ".join(p.split()) + "</p>" for p in re.split(r"\n\s*\n", text))
 

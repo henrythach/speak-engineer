@@ -456,7 +456,7 @@ def main():
             "__FIRST_WORD__": entry(top, by_id, cats[0]["name"], ""), "__FIRST_ID__": top["id"], "__LOGO__": logo, "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
             "__FIT__": ", viewport-fit=cover" if name == "words/index.html" else "",  # the library keeps clear of the notch and the home bar itself
-            "__NOTE__": owner_note(),
+            "__NOTE__": owner_note().replace("<a ", '<a target="_blank" '),
             "__VERSION__": a.version,
             "__N_WORDS__": f"{len(words):,}",
             "__DOWNLOAD__": f"download/{a.apkg}" if a.apkg else f"{REPO_URL}/releases/latest",
