@@ -98,7 +98,9 @@ html:has(.lib){overflow-y:scroll}
 [data-view=both] .it b{padding-top:2px;font-size:17px;line-height:1.2}[data-view=both] .it span{font-size:14px;line-height:1.4}
 [data-view=both] .it[aria-current]{background:var(--tint)}
 /* The card the arrow keys move from. */
-[data-view] .it:focus-visible{outline:3px solid var(--accent);outline-offset:-3px;border-radius:7px}[data-view=pictures] .it:focus-visible{outline-offset:4px}[data-view=pictures] .it[aria-current]:focus-visible .pic{outline:none}
+[data-view] .it:focus-visible:not(.quiet){outline:3px solid var(--accent);outline-offset:-3px;border-radius:7px}[data-view=pictures] .it:focus-visible{outline-offset:4px}[data-view=pictures] .it[aria-current]:focus-visible .pic{outline:none}
+/* The card you come back to after a tap has the focus, but needs no ring (backToCard in library.js). */
+[data-view] .it.quiet{outline:none}
 
 /* pictures: a wall, in rows so the order still reads left to right */
 [data-view=pictures] .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(216px,1fr));gap:18px 14px}

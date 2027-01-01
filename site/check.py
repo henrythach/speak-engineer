@@ -766,6 +766,49 @@ def closed_elsewhere(page, size):
         yield f"closing a linked word leads to {page.url}"
 
 
+def no_keyboard(page, size):
+    """Nothing that closes puts the cursor back in the search box: that brings up the keyboard of a phone. With keys you are at the word's card, and you see it."""
+    # An iPhone leaves the cursor in the box when you tap a link or a button. A click by script does the same in every browser.
+    tap = lambda sel: page.evaluate("sel => [...document.querySelectorAll(sel)].find(e => e.checkVisibility()).click()", sel)
+    def type_in(text):
+        page.evaluate("scrollTo(0, 0)")
+        page.click("#l-q")
+        page.fill("#l-q", text)
+        page.wait_for_function("t => document.body.classList.contains('searching') === !!t", arg=text)
+        settle(page)
+        page.evaluate("() => { window.typing = 0; document.querySelector('#l-q').addEventListener('focus', () => typing++); }")
+    def look(what, sel):
+        page.wait_for_function("sel => !document.querySelector(sel).open", arg=sel)
+        page.wait_for_timeout(400)
+        if page.evaluate("typing || document.activeElement.id === 'l-q'"):
+            yield f"{what}: the search box has the cursor again, so the keyboard of a phone comes up"
+    if size != "Desktop":  # there a word opens beside the list
+        ways = {"the X": lambda: page.click("#l-word [data-x]"), "Back": page.go_back, "Escape": lambda: page.keyboard.press("Escape")}
+        if size == "Tablet":
+            ways["a click beside it"] = lambda: page.mouse.click(20, 400)
+        for how, close in ways.items():
+            for what, text, sel in ("a word you found", "cache", "#l-list .it"), ("a random word", "", "#l-tools [data-lucky]"):
+                type_in(text)
+                tap(sel)
+                settle(page)
+                if what == "a random word":
+                    page.click("#l-word [data-lucky]")
+                    settle(page)
+                was = page.evaluate("location.pathname.split('/')[2]")
+                close()
+                yield from look(f"{what}, closed with {how}", "#l-word")
+                at, ring = page.evaluate("[document.activeElement.dataset.id, getComputedStyle(document.activeElement).outlineStyle !== 'none']")
+                if at != was:
+                    yield f"{what}, closed with {how}: the focus is not on the card of {was}"
+                elif ring != (how == "Escape") and how != "Back":
+                    yield f"{what}, closed with {how}: the card has {'a' if ring else 'no'} ring around it"
+    type_in("")
+    tap(".info, .who")
+    settle(page)
+    page.keyboard.press("Escape")
+    yield from look("About", "#l-about")
+
+
 def closed_link(page, size):
     """A word opened by its own link has no list to go back to. Closing it still shows the list, at the word's card, and does not lead off the site."""
     page.click("[data-x]")
@@ -1107,6 +1150,7 @@ SCREENS = {
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A closed word, somewhere else in the list": ("words/", closed_elsewhere, {"skip": "Desktop"}),
+    "Closed, without the keyboard": ("words/", no_keyboard, {}),
     "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
     "A search and back": ("words/", back_to_results, {}),

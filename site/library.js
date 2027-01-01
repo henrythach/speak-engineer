@@ -238,14 +238,23 @@
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     if (!ready) dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">${die(up)}</button>${link(1, "Next", "→")}</nav>` : "") + "</div>";
-    still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); dlg.showModal(); } dlg.scrollTop = 0;
+    still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); box.blur(); dlg.showModal(); } dlg.scrollTop = 0;
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
   /* Going through words replaces the address, so Back returns to the list and not through every word. */
   const turn = (k, slid) => { if (!near[k]) return; if (R) { R.i += k; if (R.home && !R.i) R = null; } history.replaceState(history.state, "", url(near[k].id)); route(slid); };
   const still = () => { dlg.classList.remove("out", "pulled"); dlg.style.transform = ""; dlg.style.removeProperty("--shade"); };
-  const close = () => { still(); if (dlg.open) dlg.close(); dlg.replaceChildren(); };
+  /* A dialog that closes gives the focus back to what had it before. That must never be the search box, where it brings up the keyboard of a phone,
+     so open() leaves the box first (an iPhone does not when you tap a link). With nothing to go back to, the focus goes to the card of the word you saw,
+     with a ring around it only if you closed the word with a key. */
+  let byKey = false;
+  const backToCard = () => {
+    const i = items.find(i => i.dataset.id === current?.id); if (!i) return;
+    if (!byKey) { i.classList.add("quiet"); i.addEventListener("blur", () => i.classList.remove("quiet"), { once: true }); }
+    i.focus({ preventScroll: true });
+  };
+  const close = () => { still(); if (dlg.open) { dlg.close(); if (document.activeElement === body) backToCard(); } dlg.replaceChildren(); };
   /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to. */
   const step = () => { restoring(); const n = byId[target()] ? history.state?.n : 0; return n === undefined ? {} : { n: n + 1 }; };
   /* ---------- the search in the address: words/?q=slow ---------- */
@@ -597,6 +606,7 @@
       if (matchMedia("(pointer:coarse)").matches) box.blur();
       if (shown[0]) go(url(shown[0].id));
     });
+    ["pointerdown", "keydown"].forEach(n => addEventListener(n, e => { byKey = n === "keydown" && e.target !== box; }, { passive: true, capture: true }));  // typing a search is not closing with a key
     ["wheel", "touchstart", "pointerdown", "keydown"].forEach(n => addEventListener(n, halt, { passive: true, capture: true }));
     ["wheel", "touchstart", "pointerdown"].forEach(n => side.addEventListener(n, land, { passive: true }));  // touch the index and the mark is there at once
     /* With only words on screen, resting on one plays its picture beside the list. Passing over words on the way to another shows none of them, and a press or a key calls off the wait. */
