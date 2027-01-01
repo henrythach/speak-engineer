@@ -17,6 +17,10 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `names.yaml` | The name bank: every made-up person has a name from here. `lib/us_first_names.txt` is the Census list that `check_names.py` knows a name by. |
 | `reviews.yaml` | Who looked at the new and changed cards of the coming version, and what they saw. `check_review.py` asks for it. |
 | `check_text_ok.yaml`, `check_recipe_ok.yaml` | What breaks a rule for a good reason. An entry that is no longer needed fails too. |
+| `src/`, `Cargo.toml` | The same website and deck, built by one Rust program in a fraction of the time. **Not live yet**: Python builds what goes out until the owner approves the switch. Until then, change `lib/art.py`, `build.py`, or `site/make_site.py` and make the same change in `src/`. |
+| `compare_builds.py` | Builds the website and the deck both ways and fails when anything differs. `.github/workflows/rust.yml` runs it on pull requests. |
+| `history/`, `lib/freeze.py` | What changed in every released version, so the Rust build does not work it out from git each time. Run `python lib/freeze.py` after a release and commit the new files. Never edit them by hand. |
+| `site/fonts/`, `site/cut_fonts.py` | The fonts with only the characters the site uses, for the Rust build. It stops and names a character that is missing: run `python site/cut_fonts.py` then. |
 | `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
 | `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
@@ -92,6 +96,7 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `check_review.py` | A new or changed card has no review of the card as it is now, or the review says that something looked odd or unclear. `--list` shows the questions. |
 | `compare.py --check` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
 | `check_compare.py` | The before-and-after page does not work on a desktop or a phone: the menu does not count or follow, the slider is on at the start or does not cut the pictures, a comment is lost, or an empty box counts as a yes where one is needed. |
+| `compare_builds.py` | The Rust build and the Python build differ in any file of the website, or in anything in the deck but the time it was made. |
 | `check_repo.py` | A check does not run on pull requests, this file names something that does not exist, a style sheet reuses a name of another one, or a tool accepts a setting it does not know. |
 | `check_past.py` | A mistake from `past_mistakes.yaml` is no longer caught. |
 | `site/check.py`, `site/check_app.py` | A screen breaks a layout rule, or the home screen app shows an old version. |
@@ -105,6 +110,8 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 git fetch --tags --unshallow                          # once, in a shallow clone: the site and the release notes need every version's tag
 pip install -r requirements.txt
 python build.py 1.0                                   # -> dist/speak-engineer-v1.0.apkg
+cargo build --release && target/release/speak site     # the same website in Rust -> site/_site/; `speak deck 1.0` makes the deck
+python compare_builds.py                              # proves that Rust and Python make the same, about half a minute
 python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
 python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
 for c in art hidden motion timing drawing text names recipe fit updates review compare repo; do python check_$c.py; done   # about a minute
