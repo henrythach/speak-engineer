@@ -111,7 +111,7 @@ words:
   details: ["<b>When to give up,</b> and what happens then."]
   catch: "If everyone started at the same moment, they still come back at the same moment. Add some randomness."
   related: [retry, jitter, retry-budget]
-  source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularised the idea.
+  source: Ethernet's collision handling (Metcalfe and Boggs, 1976) popularized the idea.
   art:
     kind: timeline
     L: 6
@@ -225,7 +225,7 @@ words:
   prompt: '"Wrap the shipping API in a circuit breaker: open after 5 failures in 10 s, half-open after 30 s."'
   details: ["<b>What people get while it is open:</b> a saved answer, a message, or nothing."]
   related: [fail-fast, fallback, retry-storm]
-  source: Popularised by Michael Nygard, Release It! (2007).
+  source: Popularized by Michael Nygard, Release It! (2007).
   art:
     kind: flow
     order: true
@@ -248,7 +248,7 @@ words:
   prompt: '"Bulkhead the report exports: give them their own worker pool of 4 so they can''t starve the API."'
   catch: "Space kept for one job stands idle when that job is quiet."
   related: [blast-radius, cascading-failure, load-shedding]
-  source: Named after the watertight walls in a ship's hull; popularised by Michael Nygard, Release It! (2007).
+  source: Named after the watertight walls in a ship's hull; popularized by Michael Nygard, Release It! (2007).
   alt: "A ship cut open from the side. One of its four compartments is flooded, and the walls keep the other three dry."
   art:
     kind: scene
@@ -531,7 +531,7 @@ words:
   def: A small, regular test (often an endpoint) that tells a load balancer or monitor whether a service is working.
   scenario: Every 10 seconds the load balancer calls /health on each server; one that fails three times stops getting traffic.
   long: Give the service a simple way to answer "are you OK?" and have something ask it regularly and act on the answer.
-  prompt: '"Add a /health endpoint that checks the DB connection and returns 503 if it''s down."'
+  prompt: '"Add a /health endpoint that says whether this server can do its own work, and alert on the database separately, so a database problem doesn''t take every server out."'
   catch: "When a shared dependency breaks, every copy reports that it is unhealthy, and the load balancer can take them all away at once."
   related: [liveness-probe, readiness-probe, failover]
   art:
@@ -794,3 +794,146 @@ words:
       - {from: s, to: w1}
       - {from: s, to: w2, dots: 1, label: restart, lx: 26, ly: 0}
       - {from: s, to: w3}
+
+- id: hedged-request
+  term: hedged request
+  def: When an answer takes longer than usual, send the same request to a second server as well, and use whichever answer comes first.
+  scenario: Most lookups take 10 ms, but now and then a server stalls for a full second. After 30 ms without an answer, the app asks another copy too, and has the result 10 ms later.
+  long: If the first copy hasn't answered by the time that almost all requests are done, ask another copy the same thing, take the first reply, and drop the other one.
+  prompt: '"Hedge the profile reads: if there is no reply after our 95th percentile, ask a second replica and cancel the slower one."'
+  details: ["<b>How long to wait first.</b> The 95th percentile (the time that 95 of 100 requests stay under) adds about 5% more traffic.", "<b>A cap on the extra requests,</b> so that a slow day does not double the load."]
+  catch: "Only for requests that are safe to do twice. When all servers are slow because they are too busy, hedging makes it worse."
+  aka: [request hedging]
+  source: 'Jeffrey Dean and Luiz André Barroso, "The Tail at Scale", 2013'
+  related: [tail-latency, retry-storm, idempotence, retry-budget]
+  alt: A timeline. Copy 1 is asked first and stalls. A little later copy 2 is asked too and answers quickly, and the user gets that answer while copy 1 is still busy.
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: copy 1, windows: [{from: 0.4, to: 5.7, label: stuck, tone: red}]}
+      - {label: copy 2, windows: [{from: 2.2, to: 3.6, label: answers, tone: green}]}
+      - {label: user, kind: check, tone: green, dots: [3.6], labels: [{t: 3.6, text: takes the first answer}]}
+
+- id: metastable-failure
+  term: metastable failure
+  def: 'An outage that keeps itself going after the thing that caused it is gone, because a feedback loop, such as retries, keeps the system overloaded.'
+  scenario: A two-minute traffic spike makes requests time out, and every client tries again. The spike ends, but the retries alone are now enough to keep the servers overloaded for hours.
+  long: The original problem is over, but we stay down, because all the retries and cold caches it left behind keep us overloaded until we cut the load ourselves.
+  prompt: '"This looks like a metastable failure. The spike is over, so don''t only add servers: turn off retries and shed load until the queue is empty, then let traffic back in slowly."'
+  details: ["<b>What feeds the loop:</b> retries, an empty cache, or a queue full of requests that nobody is waiting for anymore."]
+  catch: 'It doesn''t heal by itself. It takes a strong push, such as cutting most of the load. A restart can clear the queues, but if all the clients are still waiting to retry, it can tip over again.'
+  source: 'Nathan Bronson et al., "Metastable Failures in Distributed Systems", 2021'
+  related: [retry-storm, load-shedding, cascading-failure, thundering-herd, retry-budget]
+  alt: Two lines over time. Traffic jumps up and comes back to normal. The number of requests answered in time drops at the same moment, and stays down after the traffic is back to normal.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: text, x: 14, y: 30, label: traffic, tone: ink, size: 11, weight: 700}
+      - {p: path, d: "M14 62 L112 62 L122 26 L172 26 L182 62 L326 62", tone: ink, sw: 2.5}
+      - {p: text, x: 256, y: 52, label: back to normal, tone: ink, size: 10.5, anchor: middle}
+      - {p: line, x: 112, y: 16, x2: 112, y2: 160, tone: line, dashed: true}
+      - {p: line, x: 182, y: 16, x2: 182, y2: 160, tone: line, dashed: true}
+      - {p: text, x: 14, y: 94, label: answered in time, tone: ink, size: 11, weight: 700}
+      - {p: path, d: "M14 108 L112 108", tone: green, sw: 3}
+      - {p: path, d: "M112 108 L132 148 L326 148", tone: red, sw: 3}
+      - {p: text, x: 256, y: 138, label: still down, tone: red, size: 11, weight: 700, anchor: middle}
+
+- id: static-stability
+  term: static stability
+  def: A system keeps working through a failure without having to do anything new, because everything it needs is already in place.
+  scenario: You need six servers at the busiest time, spread over three data centers. You always run nine, so when one data center goes dark the other six keep going, and nothing has to be started.
+  long: Don't count on being able to start new machines in the middle of an outage. Have enough running beforehand, so losing one location changes nothing.
+  prompt: '"Make the checkout statically stable: it must survive losing one zone without scaling up or calling the cloud provider."'
+  details: ["<b>Which loss it has to survive:</b> one server, one zone, or a whole region."]
+  catch: "You pay for spare machines that do nothing extra on a normal day."
+  source: 'Becky Weiss and Mike Furr, "Static stability using Availability Zones", Amazon Builders'' Library'
+  related: [availability-zone, redundancy, autoscaling, control-plane-vs-data-plane, failover]
+  alt: Three data centers with three servers each. One data center is crossed out. The six servers in the other two were running already, and six are needed.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: box, x: 10, y: 28, w: 100, h: 86, stroke: green}
+      - {p: box, x: 120, y: 28, w: 100, h: 86, stroke: green}
+      - {p: box, x: 230, y: 28, w: 100, h: 86, dashed: true, stroke: muted}
+      - {p: text, x: 60, y: 20, label: data center 1, tone: ink, anchor: middle}
+      - {p: text, x: 170, y: 20, label: data center 2, tone: ink, anchor: middle}
+      - {p: text, x: 280, y: 20, label: data center 3, tone: red, anchor: middle}
+      - {p: server, x: 19, y: 52, w: 24, h: 38}
+      - {p: server, x: 48, y: 52, w: 24, h: 38}
+      - {p: server, x: 77, y: 52, w: 24, h: 38}
+      - {p: server, x: 129, y: 52, w: 24, h: 38}
+      - {p: server, x: 158, y: 52, w: 24, h: 38}
+      - {p: server, x: 187, y: 52, w: 24, h: 38}
+      - {p: server, x: 239, y: 52, w: 24, h: 38, tone: muted, dashed: true}
+      - {p: server, x: 268, y: 52, w: 24, h: 38, tone: muted, dashed: true}
+      - {p: server, x: 297, y: 52, w: 24, h: 38, tone: muted, dashed: true}
+      - {p: cross, x: 280, y: 71, r: 12}
+      - {p: text, x: 115, y: 138, label: 6 were running already, tone: green, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 115, y: 158, label: 6 are needed, tone: ink, size: 11, anchor: middle}
+
+- id: shuffle-sharding
+  term: shuffle sharding
+  def: Give each customer its own random mix of a few servers, so that a customer who takes their servers down leaves almost everybody else with at least one that works.
+  scenario: Eight servers, and every customer uses two of them. One customer sends requests that crash both of theirs. With 28 possible pairs, hardly anybody has the same two, so nearly everyone else keeps going on their other one.
+  long: Don't let all customers share all servers, and don't cut the servers into fixed groups either. Deal each customer a few of them at random, like a hand of cards, so two customers rarely get the same hand.
+  prompt: '"Use shuffle sharding for the queue workers: two of the eight per tenant, picked at random but always the same two for one tenant."'
+  details: ["<b>How many servers each customer gets.</b>", "<b>What the client does when one fails:</b> it has to try its other one."]
+  catch: "It only works when clients try another of their servers, and when the servers left have room for the extra load."
+  source: 'Colm MacCárthaigh, "Workload isolation using shuffle-sharding", Amazon Builders'' Library'
+  related: [blast-radius, bulkhead, noisy-neighbor, cell-based-architecture, sharding]
+  alt: Eight servers in a row. Customer A uses the second and the fifth, and both are down. Customer B uses the fifth and the seventh, and the seventh still works.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: person, x: 90, y: 22, s: 0.8, tone: red}
+      - {p: text, x: 106, y: 34, label: Customer A, tone: red, weight: 700}
+      - {p: person, x: 236, y: 22, s: 0.8, tone: green}
+      - {p: text, x: 252, y: 34, label: Customer B, tone: green, weight: 700}
+      - {p: line, x: 86, y: 58, x2: 68, y2: 98, tone: red}
+      - {p: line, x: 98, y: 58, x2: 182, y2: 98, tone: red}
+      - {p: line, x: 230, y: 58, x2: 194, y2: 98, tone: muted, dashed: true}
+      - {p: arrow, x: 244, y: 58, x2: 268, y2: 98, tone: green}
+      - {p: server, x: 14, y: 104, w: 28, h: 46}
+      - {p: server, x: 54, y: 104, w: 28, h: 46, tone: red}
+      - {p: server, x: 94, y: 104, w: 28, h: 46}
+      - {p: server, x: 134, y: 104, w: 28, h: 46}
+      - {p: server, x: 174, y: 104, w: 28, h: 46, tone: red}
+      - {p: server, x: 214, y: 104, w: 28, h: 46}
+      - {p: server, x: 254, y: 104, w: 28, h: 46, tone: green}
+      - {p: server, x: 294, y: 104, w: 28, h: 46}
+      - {p: cross, x: 68, y: 162, r: 8}
+      - {p: cross, x: 188, y: 162, r: 8}
+      - {p: check, x: 268, y: 162, r: 8, tone: green}
+
+- id: request-coalescing
+  term: request coalescing
+  def: When several requests ask for the same thing at the same time, do the work once and give everyone that one answer.
+  scenario: A popular page drops out of the cache, and 500 visitors ask for it in the same second. One request goes to the database, the other 499 wait for it, and all 500 get its result.
+  long: If somebody is already fetching this exact thing, don't fetch it again. Wait for their result and share it.
+  prompt: '"Coalesce the cache misses: only one query per key at a time, and everyone else waits for its result."'
+  details: ["<b>What counts as the same request.</b> If the answer depends on the user, the user has to be part of the key.", "<b>How long the others wait</b> before they give up or try it themselves."]
+  catch: "If that one request is slow or fails, everybody who waits for it is slow or fails too."
+  aka: [request collapsing, single-flight]
+  related: [thundering-herd, cache-hit-and-miss, batching, cdn, memoization]
+  alt: Three users ask the app for the same page at the same time. Only one query goes on to the database.
+  art:
+    kind: flow
+    h: 176
+    nodes:
+      - {id: a, label: "", shape: person, x: 14, y: 6, w: 34, h: 46}
+      - {id: b, label: "", shape: person, x: 14, y: 62, w: 34, h: 46}
+      - {id: c, label: "", shape: person, x: 14, y: 118, w: 34, h: 46}
+      - {id: app, label: "app: same\npage again", x: 122, y: 62, w: 90, h: 46}
+      - {id: db, label: database, shape: db, x: 262, y: 58, w: 70, h: 54, tone: accent}
+    edges:
+      - {from: a, to: app}
+      - {from: b, to: app}
+      - {from: c, to: app}
+      - {from: app, to: db, tone: accent}
+    notes:
+      - {x: 237, y: 48, text: one query, anchor: middle, tone: accent, weight: 700}
+      - {x: 62, y: 172, text: three requests, weight: 600}

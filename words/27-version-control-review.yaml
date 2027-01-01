@@ -115,8 +115,9 @@ words:
   term: branch
   def: A separate line of commits that splits off so work can happen without touching the main line.
   scenario: You start a new line of history from today's main, try an idea there for two days, and main stays untouched the whole time.
-  long: Make a separate copy of the history line to work on, so my changes don't affect the main code until we decide to bring them in.
+  long: Start my own line of commits from here, so my changes don't affect the main code until we decide to bring them in.
   prompt: '"Do this on a new branch off main, not directly on main."'
+  catch: "It is only a name that points to a commit, not a copy of the files. So making one is instant, and deleting one can leave commits that nothing points to."
   related: [feature-branch, merge-commit, trunk-based-development]
   art:
     kind: scene
@@ -499,9 +500,9 @@ words:
 
 - id: git-tag
   term: tag
-  def: A permanent name attached to one commit, usually marking a release version.
+  def: 'A fixed name for one commit, usually marking a release version.'
   scenario: The commit that shipped as version 2.3.0 gets a fixed label, so anyone can check out exactly what shipped, months later.
-  long: Put a fixed name on this exact commit, like the release number, so we can always find what went out.
+  long: Put a fixed name on this exact commit, like the release number, so we can find out later what went out.
   prompt: '"Tag the release commit v2.3.0 and push the tag."'
   contrast: "<b>vs branch:</b> a branch name moves forward with every new commit. A tag stays on its one commit forever."
   catch: "You can move one, but others won't notice, so don't."

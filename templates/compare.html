@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>@@name@@, before and after</title>
+<html lang="en"><head><meta charset="utf-8"><title>@@name@@, before and after</title><meta name="claude:search" content="Before-and-after review page for @@name@@ of the Speak Engineer deck. It lists the changed and new cards by category, numbered, with a comment box for each one.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 @@css@@
-*{box-sizing:border-box}html{scroll-padding-top:16px}
+*{box-sizing:border-box}html{scroll-padding:16px 0 90px}
 body{margin:0;padding:0;background:var(--pg);color:var(--tx);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;--pg:#fffaf3;--tx:#1c1917;--mu:#57534e;--ln:#e3dccf;--ac:#1d4ed8;--tint:#eef3fe}
 body.nightMode{--pg:#0d1428;--tx:#e9eefb;--mu:#9aa6c4;--ln:#25304d;--ac:#a9c2ff;--tint:#16203f}
-main{max-width:1000px;margin:auto;padding:32px 16px 110px}
+main{max-width:1000px;min-width:0;margin:auto;padding:32px 16px 110px}
 h1,h2,h3{font-family:"Bricolage Grotesque",Inter,sans-serif;font-weight:800;line-height:1.1;text-wrap:balance}
 h1{font-size:clamp(30px,6vw,44px);margin:0 0 12px}h2{font-size:28px;margin:56px 0 8px}h3{font-size:22px;margin:0 0 6px}
 i.n{font-style:normal;color:var(--ac);margin-right:10px}h3 em{font:600 13px Inter,sans-serif;color:var(--ac)}
@@ -18,32 +18,209 @@ figure{margin:0;min-width:0}figcaption{font-size:14px;color:var(--mu);margin-bot
 .card.card{padding:0;margin:0;background:none;min-height:0;max-width:none}.card svg{display:block;width:100%;height:auto}
 .words{margin-top:12px;font-size:15px}.words b.k{display:block;font-size:13px;color:var(--mu)}.words p{margin-bottom:8px}
 figure img{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:10px}body:not(.nightMode) img.dark,body.nightMode img.light{display:none}
-.sw{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--pg);border:1px solid var(--mu);box-shadow:0 2px 10px rgb(0 0 0/.25)}
-.sw button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:none;color:var(--tx);cursor:pointer}
-.sw button[aria-pressed=true]{background:#1d4ed8;color:#fff}.sw button:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
-@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}}
-</style></head><body><main>
+.texts{margin-top:12px}.texts .words{margin:0}.texts figcaption{display:none}.same{color:var(--mu);font-weight:400}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer}:is(button,a,textarea,.grip):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+/* the comment box */
+.remark{margin-top:16px;max-width:68ch}.remark label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.remark textarea{display:block;width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--mu);border-radius:10px;background:var(--pg);resize:vertical;field-sizing:content}
+.remark textarea::placeholder{color:var(--mu);opacity:1}.remark.has textarea{border:2px solid var(--ac);padding:9px 11px}.remark small{display:block;min-height:20px;font-size:13px;color:var(--mu)}
+.verdict{margin:16px 0 0;padding:14px 16px;max-width:68ch;border-radius:12px;background:var(--tint)}.verdict p{margin:0 0 10px;font-weight:600}
+.verdict button,.plain{min-height:44px;padding:0 20px;margin-right:8px;border:1px solid var(--mu);border-radius:999px;background:var(--pg);font-weight:600}.verdict button[aria-pressed=true]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+#done ul{margin:0 0 16px;padding-left:20px}#done li{padding:6px 0;max-width:72ch;overflow-wrap:anywhere}#copied{color:var(--mu)}
+/* the menu: beside the page when there is room, behind a button when there is not */
+.menu{font-size:15px;line-height:1.35}.menu .at{margin:0 0 6px;font-weight:700}.bar{height:6px;border-radius:3px;background:var(--ln);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--ac)}
+.menu a{display:flex;gap:10px;justify-content:space-between;padding:9px 10px;border-radius:8px;color:var(--tx);text-decoration:none;border-left:3px solid transparent}
+@media(hover:hover){.menu a:hover{background:var(--tint)}}.menu a[aria-current]{background:var(--tint);border-left-color:var(--ac);color:var(--ac);font-weight:700}
+.menu a>b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--mu)}.menu a[aria-current]>b{color:inherit}.menu em{display:block;font:600 13px Inter,sans-serif;color:var(--ac)}.menu em:empty{display:none}
+.menu .x{display:none}.where{position:sticky;top:0;z-index:1;margin-bottom:8px;padding:24px 0 8px;background:var(--pg)}
+@media(min-width:1100px){
+.page{display:grid;grid-template-columns:290px minmax(0,1fr)}.menu{position:sticky;top:0;height:100vh;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 32px 20px;border-right:1px solid var(--ln)}
+main{padding-inline:32px}#open{display:none}}
+@media(max-width:1099px){
+.menu{display:none;position:fixed;inset:auto 0 0;z-index:11;max-height:80vh;overflow-y:auto;overscroll-behavior:contain;padding:0 14px calc(18px + env(safe-area-inset-bottom));background:var(--pg);border-top:1px solid var(--mu);border-radius:18px 18px 0 0;box-shadow:0 -4px 24px rgb(0 0 0/.3)}
+.menu a{padding-block:12px}.open .menu{display:block}.open .shade{position:fixed;inset:0;z-index:10;background:rgb(0 0 0/.4)}
+.menu .x{display:block;position:absolute;right:0;top:10px;min-height:44px;padding:0 14px;border:0;background:none;color:var(--ac);font-weight:600}}
+/* what floats: the menu button on the left, how the page looks on the right */
+.sw,#open{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9;border-radius:999px;background:var(--pg);border:1px solid var(--mu);box-shadow:0 2px 10px rgb(0 0 0/.25);font-size:15px;font-weight:600}
+.sw{right:max(16px,env(safe-area-inset-right));display:flex;gap:4px;padding:4px}#open{left:max(16px,env(safe-area-inset-left));min-height:54px;padding:0 16px;white-space:nowrap}
+.sw button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none}.sw button[aria-pressed=true]{background:#1d4ed8;color:#fff}.sw span{width:1px;margin:8px 2px;background:var(--mu)}
+/* the slider: both pictures in one place, each cut off at the line */
+.grip{display:none}
+.slide .pics.differ{--x:50%;position:relative;grid-template-columns:minmax(0,1fr);max-width:640px;gap:0;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+.slide .differ figure{grid-area:1/1}.slide .differ .now{text-align:right}
+.slide .differ .was .pic{clip-path:inset(0 calc(100% - var(--x)) 0 0)}.slide .differ .is .pic{clip-path:inset(0 0 0 var(--x))}
+.slide .differ .grip{display:block;position:absolute;top:27px;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--ac);border-radius:2px}
+.grip::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;border:3px solid var(--ac);background:var(--pg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b82f0' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/26px no-repeat}
+.slide .texts figcaption{display:block}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.texts figcaption{display:block}.sw button{padding:0 11px}#open{padding:0 13px}body:has(textarea:focus) :is(.sw,#open){display:none}}
+@media(max-width:374px){.sw button{padding:0 7px}.sw,#open{font-size:14px}}
+</style></head><body><div class="page">
+<nav class="menu" id="menu" aria-label="Categories"><div class="where"><button type="button" class="x">Close</button><p class="at"></p><div class="bar"><i></i></div></div>@@menu@@</nav>
+<main>
 <h1>@@title@@</h1>
 <p>Staged for @@name@@. Nothing here is live yet.</p>
-<div class="first"><h2>Look at these first</h2><ul>@@first@@</ul>
-<p>The rest is optional. Reply only with the numbers that feel off. No reply on a number means that it is fine.</p></div>
-<p>@@menu@@</p>
+<div class="first" id="first"><h2>Look at these first</h2><ul>@@first@@</ul>
+<p>The rest is optional. Write a comment only where something feels off: an empty box means that it is fine. Nothing goes live from this page.</p></div>
 @@groups@@
-</main>
-<div class="sw" role="group" aria-label="Color mode"><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button></div>
+<h2 id="done">Your comments</h2>
+<p id="sum"></p><ul id="list"></ul>
+<p><button type="button" class="plain" id="copy">Copy all comments</button><span id="copied" role="status"></span></p>
+</main></div>
+<div class="shade"></div>
+<button type="button" id="open" aria-controls="menu" aria-expanded="false" aria-label="Categories"></button>
+<div class="sw" role="group" aria-label="How the page looks"><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button><span></span><button type="button" id="slide" aria-pressed="false">Slider</button></div>
 <script>
-// starts in the mode of the device, and after that the choice of the reader wins, also after a reload
-const q = matchMedia("(prefers-color-scheme:dark)"), root = document.documentElement, buttons = [...document.querySelectorAll(".sw button")];
-let own = null;
-try { own = localStorage.getItem("cards-mode") } catch (e) {}
+const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const keep = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch (e) { return null } };
+const body = document.body, root = document.documentElement, many = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+// Light or dark: starts in the mode of the device, and after that the choice of the reader wins, also after a reload
+const q = matchMedia("(prefers-color-scheme:dark)"), modes = $$(".sw [data-m]");
+let own = keep("cards-mode");
 const show = () => {
   const dark = own ? own === "dark" : root.dataset.theme ? root.dataset.theme === "dark" : q.matches;
-  document.body.classList.toggle("nightMode", dark);
+  body.classList.toggle("nightMode", dark);
   root.style.colorScheme = dark ? "dark" : "light";
-  buttons.forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "dark") === dark));
+  modes.forEach(b => b.setAttribute("aria-pressed", (b.dataset.m === "dark") === dark));
 };
-buttons.forEach(b => b.addEventListener("click", () => { own = b.dataset.m; try { localStorage.setItem("cards-mode", own) } catch (e) {} show() }));
+modes.forEach(b => b.addEventListener("click", () => { own = b.dataset.m; keep("cards-mode", own); show(); }));
 show();
 q.addEventListener("change", show);
 new MutationObserver(show).observe(root, {attributeFilter: ["data-theme"]});
+
+// Slider: off until the reader turns it on. The card that you look at stays where it is, although the page gets shorter or longer
+const cards = $$("section[data-id]");
+$("#slide").addEventListener("click", e => {
+  const here = cards.find(c => c.getBoundingClientRect().bottom > 60), was = here.getBoundingClientRect().top;
+  e.currentTarget.setAttribute("aria-pressed", body.classList.toggle("slide"));
+  if (scrollY) scrollBy({top: here.getBoundingClientRect().top - was, behavior: "instant"});
+  spy();
+});
+$$(".pics.differ").forEach(box => {
+  const grip = $(".grip", box);
+  const to = x => { x = Math.round(Math.min(100, Math.max(0, x))); box.style.setProperty("--x", x + "%"); grip.setAttribute("aria-valuenow", x); };
+  const at = e => { const b = box.getBoundingClientRect(); to((e.clientX - b.left) / b.width * 100); };
+  let down = false;
+  box.addEventListener("pointerdown", e => { if (!body.classList.contains("slide") || e.button) return; down = true; box.setPointerCapture(e.pointerId); if (e.pointerType === "mouse") at(e); });
+  box.addEventListener("pointermove", e => down && at(e));
+  box.addEventListener("pointerup", e => { if (down) at(e); down = false; });
+  box.addEventListener("pointercancel", () => down = false);  // the finger scrolls the page
+  grip.addEventListener("keydown", e => {
+    const now = +grip.getAttribute("aria-valuenow"), x = {ArrowLeft: now - 5, ArrowDown: now - 5, ArrowRight: now + 5, ArrowUp: now + 5, Home: 0, End: 100}[e.key];
+    if (x !== undefined) { e.preventDefault(); to(x); }
+  });
+});
+
+// The menu follows the page
+const links = $$(".menu a"), spots = links.map(a => $(a.getAttribute("href"))), menu = $("#menu"), open = $("#open");
+function spy() {
+  const above = el => el.getBoundingClientRect().top <= innerHeight * .3, end = scrollY + innerHeight >= root.scrollHeight - 4;
+  const i = end ? spots.length - 1 : Math.max(0, spots.findLastIndex(above)), n = end ? cards.length : cards.findLastIndex(above) + 1, a = links[i];
+  if (!a.hasAttribute("aria-current")) {
+    links.forEach(b => b === a ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+    if (a.offsetTop < menu.scrollTop + 60 || a.offsetTop + a.offsetHeight > menu.scrollTop + menu.clientHeight - 60) menu.scrollTop = a.offsetTop - menu.clientHeight / 2;
+  }
+  $(".at").textContent = n ? `Card ${n} of ${cards.length}, ${cards.length - n} left` : `${cards.length} cards`;
+  $(".bar i").style.width = n / cards.length * 100 + "%";
+  open.textContent = `☰ ${n} of ${cards.length}`;
+}
+let soon = 0;
+const later = () => soon ||= requestAnimationFrame(() => { soon = 0; spy(); });
+addEventListener("scroll", later, {passive: true}); addEventListener("resize", later);
+const toggle = on => {
+  body.classList.toggle("open", on); open.setAttribute("aria-expanded", on);
+  if (on) { const a = $("a[aria-current]", menu); menu.scrollTop = a.offsetTop - menu.clientHeight / 2; a.focus({preventScroll: true}); }
+};
+open.addEventListener("click", () => toggle(true));
+$(".shade").addEventListener("click", () => toggle(false));
+$(".menu .x").addEventListener("click", () => { toggle(false); open.focus(); });
+links.forEach(a => a.addEventListener("click", () => toggle(false)));
+addEventListener("keydown", e => { if (e.key === "Escape" && body.classList.contains("open")) { toggle(false); open.focus(); } });
+
+// Comments: saved with the page, so that Claude can read them, and in this browser in case that fails
+const KEY = "review-@@version@@", notes = new Map();
+let stored = {}, table = null, ready = false, trouble = "";
+try { stored = JSON.parse(keep(KEY)) || {} } catch (e) {}
+const empty = n => !n.comment.trim() && !n.answer;
+const backup = () => keep(KEY, JSON.stringify(Object.fromEntries([...notes].filter(([, n]) => n.dirty || !empty(n)).map(([id, n]) => [id, {comment: n.comment, answer: n.answer, dirty: n.dirty}]))));
+const put = n => { if (n.box.value !== n.comment) n.box.value = n.comment; draw(n); };
+function draw(n) {
+  $(".remark", n.card).classList.toggle("has", !!n.comment.trim());
+  $$(".verdict button", n.card).forEach(b => b.setAttribute("aria-pressed", b.value === n.answer));
+}
+function total() {
+  const said = [...notes.values()].filter(n => n.comment.trim()), asked = [...notes.values()].filter(n => $(".verdict", n.card)), todo = asked.filter(n => !n.answer), list = $("#list");
+  links.forEach((a, i) => {
+    if (!a.dataset.cards) return;
+    const mine = a.dataset.cards.split(" "), c = said.filter(n => mine.includes(n.id)).length, t = todo.filter(n => mine.includes(n.id)).length;
+    $("em", a).textContent = [c && many(c, "comment"), t && `${t} needs your yes or no`].filter(Boolean).join(", ");
+  });
+  list.replaceChildren(...[...notes.values()].filter(n => n.comment.trim() || $(".verdict", n.card)).map(n => {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + n.card.id; a.textContent = `${n.number} ${n.name}`;
+    li.append(a, ": " + [$(".verdict", n.card) && ({yes: "Yes.", no: "No."}[n.answer] || "needs your yes or no."), n.comment.trim()].filter(Boolean).join(" "));
+    return li;
+  }));
+  $("#sum").textContent = `${said.length ? many(said.length, "comment") : "No comments yet"}. Every other card counts as fine${todo.length ? `, except ${todo.map(n => n.number).join(", ")}, which needs your yes or no` : ""}. `
+    + (trouble || (table ? "Tell Claude in the project chat when you are done. Your comments are saved here, and Claude can read them." : "Your comments are kept in this browser only. Copy them, and paste them in the project chat."));
+}
+const state = (n, text) => $("small", n.card).textContent = text;
+async function save(n) {
+  backup(); total();
+  if (!table || !ready) return state(n, empty(n) ? "" : "Kept in this browser");
+  if (n.busy || !n.dirty) return;
+  n.busy = true;
+  const sent = n.edit;
+  state(n, "Saving…");
+  try {
+    if (empty(n)) await table.doc(n.id).delete();
+    else await table.doc(n.id).set({number: n.number, card: n.name, comment: n.comment, answer: n.answer});
+    if (n.edit === sent) n.dirty = false;
+    n.tries = 0; state(n, empty(n) ? "" : "Saved");
+  } catch (e) {
+    n.tries = (n.tries || 0) + 1;
+    state(n, "Not saved yet. It is kept in this browser.");
+    if (n.tries < 4) setTimeout(() => save(n), 2000 * 2 ** n.tries);
+    else { trouble = "Some comments could not be saved. Copy them, and paste them in the project chat."; }
+  }
+  n.busy = false; backup(); total();
+  if (n.dirty && !n.tries) save(n);
+}
+cards.forEach(card => {
+  const id = card.dataset.id, old = stored[id] || {}, n = {id, card, number: +card.id.slice(1), name: card.dataset.name, box: $("textarea", card), comment: old.comment || "", answer: old.answer || "", dirty: !!old.dirty, edit: 0};
+  const change = wait => { n.edit++; n.dirty = true; n.tries = 0; draw(n); backup(); clearTimeout(n.timer); n.timer = setTimeout(() => save(n), wait); };
+  notes.set(id, n);
+  n.box.addEventListener("input", () => { n.comment = n.box.value; change(600); });
+  n.box.addEventListener("blur", () => { if (n.dirty) { clearTimeout(n.timer); save(n); } });
+  $$(".verdict button", card).forEach(b => b.addEventListener("click", () => { n.answer = n.answer === b.value ? "" : b.value; change(0); if (n.answer === "no") n.box.focus(); }));
+  put(n);
+});
+total(); spy();
+(async () => {
+  const db = window.claude && await window.claude.use("db").catch(() => null);
+  if (!db) return;
+  table = db.collection("releases/@@version@@/comments");
+  total();
+  table.onSnapshot(snap => {
+    const sure = !snap.metadata.fromCache, there = new Map(snap.docs.map(d => [d.id, d.data()])), first = sure && !ready;
+    notes.forEach(n => {
+      const d = there.get(n.id);
+      if (n.dirty) {  // written before the saved comments arrived: keep both
+        if (first && d && d.comment && !n.comment.includes(d.comment)) { n.comment = `${d.comment}\n${n.comment}`.trim(); n.answer ||= d.answer || ""; put(n); }
+      } else if ((d || sure) && document.activeElement !== n.box) { n.comment = d ? String(d.comment || "") : ""; n.answer = d ? String(d.answer || "") : ""; put(n); state(n, d ? "Saved" : ""); }
+    });
+    if (sure) ready = true;
+    if (first) notes.forEach(n => n.dirty && save(n));
+    backup(); total();
+  }, () => { table = null; total(); });
+})();
+$("#copy").addEventListener("click", async () => {
+  const text = "Review of @@name@@\n" + ($$("#list li").map(li => li.textContent).join("\n") || "No comments: everything is fine.");
+  let done = false;
+  try { await navigator.clipboard.writeText(text); done = true; } catch (e) {
+    const t = document.createElement("textarea"); t.value = text; body.append(t); t.select();
+    try { done = document.execCommand("copy") } catch (e) {} t.remove();
+  }
+  $("#copied").textContent = done ? "Copied" : "This browser does not allow it. Select the list above and copy it.";
+});
 </script></body></html>

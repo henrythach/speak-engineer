@@ -8,7 +8,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", "VERSION", ".github/workflows/pages.yml", ".github/actions/**"]
+    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", "note.md", "VERSION", ".github/workflows/pages.yml", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:
@@ -43,6 +43,10 @@ jobs:
           path: kept
           key: deploy-${{ github.run_id }}
           restore-keys: deploy-
+
+      # note.md needs the text that the owner wrote or approved.
+      - name: Stop when the owner's note is not written yet
+        run: python lib/note.py
 
       - name: Build the site
         run: |

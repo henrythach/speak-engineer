@@ -69,7 +69,7 @@ words:
       - {p: box, x: 20, y: 66, w: 130, h: 30, label: "#2  customer 7", size: 10.5}
       - {p: box, x: 20, y: 102, w: 130, h: 30, label: "#3  customer 7", size: 10.5}
       - {p: text, x: 210, y: 52, label: customers, tone: muted}
-      - {p: box, x: 210, y: 60, w: 112, h: 36, fill: accent, stroke: accent, label: "7  Ada Lee", size: 12}
+      - {p: box, x: 210, y: 60, w: 112, h: 36, fill: accent, stroke: accent, label: "7  Ana Lee", size: 12}
       - {p: arrow, x: 152, y: 45, x2: 206, y2: 72, tone: accent, dot: true}
       - {p: arrow, x: 152, y: 81, x2: 206, y2: 78, tone: accent, dot: true}
       - {p: arrow, x: 152, y: 117, x2: 206, y2: 86, tone: accent, dot: true}
@@ -89,9 +89,9 @@ words:
     L: 3
     els:
       - {p: text, x: 20, y: 22, label: "orders (name copied in)", tone: muted}
-      - {p: box, x: 20, y: 30, w: 200, h: 30, label: "#1  7  Ada Lee", size: 11}
-      - {p: box, x: 20, y: 66, w: 200, h: 30, label: "#2  7  Ada Lee", size: 11}
-      - {p: box, x: 20, y: 102, w: 200, h: 30, fill: red, stroke: red, label: "#3  7  Ada Smith", size: 11, anim: {preset: pulse}}
+      - {p: box, x: 20, y: 30, w: 200, h: 30, label: "#1  7  Ana Lee", size: 11}
+      - {p: box, x: 20, y: 66, w: 200, h: 30, label: "#2  7  Ana Lee", size: 11}
+      - {p: box, x: 20, y: 102, w: 200, h: 30, fill: red, stroke: red, label: "#3  7  Ana Smith", size: 11, anim: {preset: pulse}}
       - {p: text, x: 232, y: 50, label: fast reads, tone: accent}
       - {p: check, x: 302, y: 46, r: 9}
       - {p: text, x: 232, y: 122, label: copy drifted, tone: red}
@@ -169,12 +169,12 @@ words:
 
 - id: write-through-cache
   term: write-through cache
-  def: Every write goes to the cache and the database at the same time, so they never disagree.
+  def: Every write goes to the cache and the database in the same step, before it counts as saved.
   scenario: When a user saves their profile, the app writes it to the database and updates the cached copy in the same step before saying "saved".
-  long: When we save something, write it to the database and to the cache together, right away, so the cache is never behind.
+  long: When we save something, write it to the database and to the cache together, right away, so the next read finds the new value in the cache.
   prompt: '"Make the session cache write-through: update the cache and the database in the same save."'
   contrast: "<b>vs write-back:</b> write-through writes to the database immediately (safe, slower writes). Write-back writes to the cache first and flushes to the database later (fast, but unsaved data can be lost)."
-  catch: "Every save waits for two places, and fills the cache with things nobody may read."
+  catch: "Every save waits for two places. And when one of the two writes fails, they disagree until you repair it."
   related: [write-back-cache, cache-invalidation]
   art:
     kind: timeline
@@ -568,8 +568,8 @@ words:
     h: 130
     L: 2.4
     els:
-      - {p: box, x: 20, y: 40, w: 150, h: 40, fill: accent, stroke: accent, label: "ada@example.com", size: 11, anim: {preset: pulse}}
-      - {p: box, x: 170, y: 40, w: 150, h: 40, fill: white, stroke: line, label: Ada Lee, size: 11}
+      - {p: box, x: 20, y: 40, w: 150, h: 40, fill: accent, stroke: accent, label: "ana@example.com", size: 11, anim: {preset: pulse}}
+      - {p: box, x: 170, y: 40, w: 150, h: 40, fill: white, stroke: line, label: Ana Lee, size: 11}
       - {p: text, x: 95, y: 30, label: "key (real-world)", tone: accent, anchor: middle}
       - {p: text, x: 95, y: 104, label: changes when the email does, tone: muted, anchor: middle}
 
@@ -588,8 +588,8 @@ words:
     L: 2.4
     els:
       - {p: box, x: 20, y: 40, w: 70, h: 40, fill: accent, stroke: accent, label: "1042", size: 12, anim: {preset: pulse}}
-      - {p: box, x: 90, y: 40, w: 140, h: 40, fill: white, stroke: line, label: "ada@example.com", size: 11}
-      - {p: box, x: 230, y: 40, w: 90, h: 40, fill: white, stroke: line, label: Ada Lee, size: 11}
+      - {p: box, x: 90, y: 40, w: 140, h: 40, fill: white, stroke: line, label: "ana@example.com", size: 11}
+      - {p: box, x: 230, y: 40, w: 90, h: 40, fill: white, stroke: line, label: Ana Lee, size: 11}
       - {p: text, x: 55, y: 30, label: generated id, tone: accent, anchor: middle}
       - {p: text, x: 20, y: 104, label: never changes, tone: muted}
 
@@ -863,7 +863,7 @@ words:
 - id: unicode-and-utf-8
   term: Unicode and UTF-8
   def: Unicode gives every character in the world's writing systems a number; UTF-8 is the most common way to turn those numbers into bytes, using one to four bytes each. UTF-8 is short for Unicode Transformation Format, 8-bit.
-  scenario: The name "Zoé" is stored correctly, but one service shows "ZoÃ©". The bytes for é are fine; that service read them with the wrong rules.
+  scenario: The name "José" is stored correctly, but one service shows "JosÃ©". The bytes for é are fine; that service read them with the wrong rules.
   long: There's one big list that numbers every character, and a separate rule for writing those numbers as bytes; both sides have to use the same rule or the text turns to garbage.
   prompt: '"Accented names come out garbled. Check that the file is read as UTF-8 at every step, and count characters, not bytes, for the length limit."'
   contrast: "Unicode is the list of characters and their numbers. UTF-8, UTF-16, and UTF-32 are different ways to store those numbers as bytes."
@@ -951,3 +951,128 @@ words:
       - {p: text, x: 284, y: 136, label: "= 0", tone: red, size: 15, weight: 700}
       - {p: text, x: 20, y: 168, label: "no 9th place, so this 1 is lost", tone: red, size: 11}
       - {p: text, x: 20, y: 185, label: "256 should follow 255, but the counter reads 0", size: 10.5}
+
+- id: cache-aside
+  term: cache-aside
+  def: The app looks in the cache first. If the value isn't there, the app reads it from the database and puts it in the cache for next time.
+  scenario: The first visitor of a product page waits for the database. The app then keeps the result in the cache, and the next thousand visitors get it from there.
+  long: Check the cache ourselves. When it's not there, get it from the database, store a copy in the cache with an end time, and return it.
+  prompt: '"Use cache-aside for the product pages, let entries expire after five minutes, and delete the entry when a product changes."'
+  details: ["<b>What happens on a write:</b> delete the entry, or let it expire by itself."]
+  catch: 'People can see the old value for a moment after a change, and until the entry expires when nobody deletes it.'
+  source: 'Microsoft Azure Architecture Center, "Cache-Aside pattern"'
+  related: [write-through-cache, cache-hit-and-miss, cache-invalidation, time-to-live, request-coalescing]
+  alt: The app asks the cache and gets nothing back. It then asks the database, gets the value, and puts it in the cache.
+  art:
+    kind: flow
+    h: 190
+    nodes:
+      - {id: app, label: app, x: 12, y: 70, w: 74, h: 46}
+      - {id: c, label: cache, x: 236, y: 10, w: 92, h: 44, tone: accent}
+      - {id: db, label: database, shape: db, x: 240, y: 118, w: 84, h: 58}
+    edges:
+      - {from: app, to: c, step: [1, -2, 5], tone: accent}
+      - {from: app, to: db, step: [3, -4]}
+    notes:
+      - {x: 142, y: 36, text: "1. got it?", anchor: middle, tone: accent, weight: 700}
+      - {x: 178, y: 84, text: 3. keep a copy, anchor: start, tone: accent, weight: 700}
+      - {x: 134, y: 146, text: 2. if not, anchor: middle, tone: ink, weight: 700}
+
+- id: lakehouse
+  term: lakehouse
+  def: Keep all data as cheap files, as in a data lake, and add a layer on top that makes them behave like the tables of a data warehouse.
+  scenario: The raw events sit in cheap file storage, and a copy sits in an expensive warehouse for the reports. The two never quite agree. With one set of files that both the reports and the machine learning team can query as tables, the copy can go.
+  long: Don't copy everything from the cheap file storage into the warehouse. Add a table format to the files themselves, with transactions and a schema, and query them there.
+  prompt: '"Could we move the warehouse tables to a lakehouse, with Iceberg tables on our own storage, so we stop paying for two copies?"'
+  details: ["<b>Which table format,</b> because every tool that you use has to be able to read it."]
+  catch: "Somebody has to look after the files: merge the small ones, and throw away old versions."
+  aka: ['data lakehouse']
+  source: 'Michael Armbrust et al., "Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics", 2021'
+  related: [data-lake, data-warehouse, columnar-storage, etl]
+  alt: A house on the shore of a lake, with pine trees and a dock. In the water are files. In the house are tables with a schema and transactions, and both reports and machine learning use them.
+  art:
+    kind: scene
+    h: 216
+    els:
+      - {p: path, d: "M10 142 Q50 134 92 134 L240 134 Q266 136 276 162 L10 162 Z", tone: green, fill: green, sw: 2, side: answer}
+      - {p: path, d: "M10 152 Q20 146 30 152 Q40 158 50 152 Q60 146 70 152 Q80 158 90 152 Q100 146 110 152 Q120 158 130 152 Q140 146 150 152 Q160 158 170 152 Q180 146 190 152 Q200 158 210 152 Q220 146 230 152 Q240 158 250 152 Q260 146 270 152 Q280 158 290 152 Q300 146 310 152 Q320 158 330 152 L330 200 Q330 208 322 208 L18 208 Q10 208 10 200 Z", tone: accent, fill: accent, sw: 2.2, side: answer}
+      - {p: path, d: "M24 142 L24 132", tone: ink, sw: 2.2, side: answer}
+      - {p: path, d: "M11 133 L24 100 L37 133 Z", tone: green, fill: green, sw: 2, side: answer}
+      - {p: path, d: "M56 138 L56 128", tone: ink, sw: 2.2, side: answer}
+      - {p: path, d: "M43 129 L56 96 L69 129 Z", tone: green, fill: green, sw: 2, side: answer}
+      - {p: path, d: "M202 58 L202 32 L216 32 L216 68 Z", fill: white, tone: ink, sw: 2.2, side: answer}
+      - {p: path, d: "M108 72 L232 72 L232 134 L108 134 Z", fill: white, tone: ink, sw: 2.2, side: answer}
+      - {p: path, d: "M94 74 L170 22 L246 74 Z", fill: white, tone: ink, sw: 2.2, side: answer}
+      - {p: ring, x: 170, y: 54, r: 7, tone: ink, side: answer}
+      - {p: box, x: 104, y: 44, w: 132, h: 90, dashed: true, stroke: ink, side: question}
+      - {p: text, x: 170, y: 38, label: "?", tone: accent, size: 14, weight: 700, anchor: middle, side: question}
+      - {p: text, x: 170, y: 92, label: tables, tone: accent, size: 13, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 109, label: schema, tone: ink, size: 10.5, anchor: middle}
+      - {p: text, x: 170, y: 124, label: transactions, tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: "M252 139 L322 139 M288 139 L288 164 M314 139 L314 164", tone: ink, sw: 2.4, side: answer}
+      - {p: doc, x: 32, y: 166, w: 28, h: 34}
+      - {p: doc, x: 78, y: 166, w: 28, h: 34}
+      - {p: doc, x: 124, y: 166, w: 28, h: 34}
+      - {p: doc, x: 170, y: 166, w: 28, h: 34}
+      - {p: text, x: 212, y: 188, label: cheap files, tone: ink, size: 11}
+      - {p: text, x: 50, y: 66, label: reports, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 20, y: 82, x2: 100, y2: 82, dot: true}
+      - {p: text, x: 290, y: 52, label: machine, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 290, y: 66, label: learning, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 322, y: 82, x2: 240, y2: 82, dot: true}
+
+- id: watermark-streaming
+  term: watermark (in stream processing)
+  def: A marker in a stream of events that says "everything up to this time has probably arrived", so the system knows when it can finish a total.
+  scenario: 'You count orders per five minutes, but phones without a signal send theirs late. When the first order stamped 12:06 comes in, the system assumes that everything up to 12:05 has arrived, and publishes that total. An order from 12:04 that comes in after that is late.'
+  long: Events don't arrive in order, so we have to decide how long we wait for stragglers before we call a period complete.
+  prompt: '"Let the watermark trail the newest event by one minute, and send events that come later than that to a separate table."'
+  details: ["<b>How far it trails behind.</b> Longer catches more late events, and every result comes later.", "<b>What happens to events that are later still:</b> drop them, correct the total, or set them aside."]
+  catch: "It's a guess. No setting catches every late event and is also quick."
+  source: 'Apache Flink documentation, "Timely Stream Processing"'
+  related: [event-stream, sliding-window, message-ordering, clock-skew]
+  alt: Events arrive in the order 12:01, 12:04, 12:02, 12:06. The last one moves the marker to 12:05, so the total up to 12:05 closes with three events. An event from 12:03 that comes after that is too late.
+  art:
+    kind: scene
+    h: 166
+    els:
+      - {p: text, x: 12, y: 22, label: "events, in the order they arrive", tone: muted, size: 10.5}
+      - {p: box, x: 12, y: 40, w: 46, h: 30, label: "12:01", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 64, y: 40, w: 46, h: 30, label: "12:04", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 116, y: 40, w: 46, h: 30, label: "12:02", size: 10.5, fill: green, stroke: green}
+      - {p: box, x: 168, y: 40, w: 46, h: 30, label: "12:06", size: 10.5}
+      - {p: line, x: 232, y: 30, x2: 232, y2: 106, tone: accent, sw: 3}
+      - {p: text, x: 232, y: 124, label: "all up to 12:05", tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 232, y: 138, label: is probably here, tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: box, x: 252, y: 40, w: 46, h: 30, label: "12:03", size: 10.5, fill: red, stroke: red}
+      - {p: text, x: 275, y: 90, label: too late, tone: red, size: 10.5, weight: 700, anchor: middle}
+      - {p: path, d: "M12 80 L12 86 L162 86 L162 80", tone: green}
+      - {p: text, x: 87, y: 104, label: "total up to 12:05 = 3", tone: green, size: 10.5, weight: 700, anchor: middle}
+
+- id: data-contract
+  term: data contract
+  def: A written agreement between the team that produces data and the teams that use it, about the fields, what they mean, and how fresh they are.
+  scenario: The orders team renames a column on Friday, and on Monday three dashboards are empty. With an agreement that their build checks, the rename would have failed before it went live.
+  long: Write down which fields you promise us, what each one means, and how often they are updated, and check it automatically, so you can't change it by accident.
+  prompt: '"Write a data contract for the orders events, and fail the build when a change breaks it."'
+  details: ["<b>The owner,</b> and who has to be told before a change.", "<b>What happens on a breach:</b> stop the data, or let it through with a warning."]
+  catch: "A document that nothing checks is soon out of date."
+  related: [schema-evolution, backward-compatibility, openapi-spec, etl, breaking-change]
+  alt: A page between the orders team and the reports team. It lists three promises, that the order ID is always there, that the amount is in cents, and that it is updated every hour.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: person, x: 34, y: 52, s: 1}
+      - {p: text, x: 34, y: 108, label: orders team, tone: ink, size: 10.5, anchor: middle}
+      - {p: person, x: 304, y: 52, s: 1}
+      - {p: text, x: 302, y: 108, label: reports team, tone: ink, size: 10.5, anchor: middle}
+      - {p: path, d: "M92 12 L236 12 L250 26 L250 146 L92 146 Z", fill: white, tone: accent, sw: 2.2}
+      - {p: text, x: 106, y: 36, label: we promise, tone: accent, size: 12, weight: 700}
+      - {p: check, x: 112, y: 60, r: 7, tone: accent}
+      - {p: text, x: 126, y: 64, label: order ID always there, tone: ink, size: 10.5}
+      - {p: check, x: 112, y: 88, r: 7, tone: accent}
+      - {p: text, x: 126, y: 92, label: amount in cents, tone: ink, size: 10.5}
+      - {p: check, x: 112, y: 116, r: 7, tone: accent}
+      - {p: text, x: 126, y: 120, label: updated every hour, tone: ink, size: 10.5}
+      - {p: text, x: 171, y: 166, label: checked automatically, tone: muted, size: 10.5, anchor: middle}

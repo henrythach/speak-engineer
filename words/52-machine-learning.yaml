@@ -698,11 +698,11 @@ words:
 
 - id: temperature
   term: temperature
-  def: A sampling setting that controls how random the model's word choices are; low is focused and repeatable, high is varied.
+  def: A sampling setting that controls how random the model's word choices are; low is focused and more repeatable, high is varied.
   scenario: At low temperature the same prompt gives nearly the same fix every run. Turned up, you get three different names for the same function.
   long: The knob that decides whether the model always picks its most likely next word or takes more chances, trading consistency for variety.
   prompt: '"Use temperature 0 for the code-fix step and 0.8 for brainstorming names."'
-  catch: "Low isn't the same as right. It just gives the same mistake every time."
+  catch: "Low isn't the same as right. And even 0 doesn't promise the same answer every time."
   related: [token, determinism]
   art:
     kind: split
@@ -849,3 +849,262 @@ words:
       - {p: speech, x: 92, y: 66, w: 168, h: 34, tail: [274, 83], fill: accent, tone: accent, label: "Absolutely, great catch!", size: 12}
       - {p: box, x: 278, y: 64, w: 50, h: 38, fill: ink, label: model, size: 11.5}
       - {p: text, x: 176, y: 130, label: "(the bug is really on line 40)", tone: red, size: 11, weight: 700, anchor: middle}
+
+- id: transformer
+  term: transformer
+  def: The kind of neural network behind today's language models, and behind many models for images and sound. It reads all the words of a text together, compares them with each other, layer after layer, and then predicts the next one.
+  scenario: Older models read a sentence one word after the other, and had half forgotten the start by the end. This design looks at the whole text in one step, so it learns long connections, and it trains well on many chips at once.
+  long: The network design that almost all chat models use, which weighs every word against the others instead of reading them one by one.
+  prompt: '"Explain where the time goes when our transformer answers a long prompt: reading the prompt, or writing the answer?"'
+  catch: "Reading twice as much text can take up to four times the work, which is one reason why long prompts are slow and expensive."
+  source: 'Ashish Vaswani et al., "Attention Is All You Need", 2017'
+  related: [attention-mechanism, token, context-window, model-weights, embedding]
+  alt: The words "the cat sat on the" go through many layers. In each layer, the words are compared and then processed. At the top, the most likely next words are mat, 62%, and sofa, 21%.
+  art:
+    kind: scene
+    h: 208
+    els:
+      - {p: box, x: 10, y: 170, w: 38, h: 26, label: the}
+      - {p: box, x: 54, y: 170, w: 38, h: 26, label: cat}
+      - {p: box, x: 98, y: 170, w: 38, h: 26, label: sat}
+      - {p: box, x: 142, y: 170, w: 38, h: 26, label: "on"}
+      - {p: box, x: 186, y: 170, w: 38, h: 26, label: the}
+      - {p: arrow, x: 117, y: 166, x2: 117, y2: 146, dot: true}
+      - {p: box, x: 24, y: 40, w: 200, h: 88, stroke: line}
+      - {p: box, x: 17, y: 47, w: 200, h: 88, stroke: muted}
+      - {p: box, x: 10, y: 54, w: 200, h: 88}
+      - {p: box, x: 22, y: 102, w: 176, h: 30, label: compare all the words, fill: accent, stroke: accent}
+      - {p: box, x: 22, y: 64, w: 176, h: 30, label: work on each word}
+      - {p: text, x: 236, y: 92, label: many layers, tone: muted, size: 11}
+      - {p: text, x: 236, y: 106, label: like this one, tone: muted, size: 11}
+      - {p: arrow, x: 117, y: 36, x2: 117, y2: 14, tone: accent}
+      - {p: text, x: 132, y: 24, label: "next: mat 62%, sofa 21%", tone: accent, size: 11.5, weight: 700}
+
+- id: attention-mechanism
+  term: attention
+  def: 'The step in a language model where each word looks at the words before it, and takes the most from the ones that matter for its meaning. When a text looks at itself like this, it is called self-attention.'
+  scenario: 'In "She took the cake out of the oven and ate it", the model has to know what "it" is. In this step, "it" takes most from "cake" and only a little from "oven".'
+  long: 'For every word, decide how much each earlier word matters for it, and mix them in by that weight.'
+  prompt: '"This model is slow on long inputs. Does it use full attention, or a cheaper kind that only looks at nearby words?"'
+  catch: "The weights show where the model looked, not why it answered as it did, so don't use them as an explanation."
+  source: 'Ashish Vaswani et al., "Attention Is All You Need", 2017'
+  related: [transformer, kv-cache, context-window, lost-in-the-middle, embedding]
+  alt: 'The sentence "She took the cake out of the oven and ate it." A thick line goes from the word it to the word cake, and a thin line from it to oven.'
+  art:
+    kind: scene
+    h: 158
+    els:
+      - {p: text, x: 42.9, y: 128, label: She took the, tone: ink, size: 12}
+      - {p: text, x: 118.6, y: 128, label: cake, tone: accent, size: 12}
+      - {p: text, x: 149.4, y: 128, label: out of the, tone: ink, size: 12}
+      - {p: text, x: 208.1, y: 128, label: oven, tone: ink, size: 12}
+      - {p: text, x: 239.9, y: 128, label: and ate, tone: ink, size: 12}
+      - {p: text, x: 285.9, y: 128, label: it., tone: accent, size: 12}
+      - {p: path, d: "M289 112 Q211 -36 132 110", tone: accent, sw: 5}
+      - {p: path, d: "M284 114 Q254 72 223 114", tone: ink, sw: 1.5}
+      - {p: line, x: 284, y: 136, x2: 295, y2: 136, tone: accent, sw: 2.5}
+      - {p: text, x: 210, y: 24, label: takes a lot from this word, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 234, y: 86, label: only a little, tone: ink, size: 10.5, anchor: middle}
+
+- id: kv-cache
+  term: KV cache (key-value cache)
+  def: A language model keeps what it calculated for all earlier words, so for each new word it only has to work on that one.
+  scenario: The model has read a 10,000-word document and is writing the answer. Without this, it would work through the whole document again for every single word that it writes.
+  long: Save the results for the text so far in fast memory, and only calculate the new word each time.
+  prompt: '"We run out of graphics memory with 20 users at once. Estimate how much of it is the KV cache, and how that grows with the length of the prompt."'
+  details: ["<b>How long the texts are, and how many run at once,</b> because both make it bigger."]
+  catch: "It's fast because it takes memory, a lot of it. With long texts or many users, it can need more than the model itself."
+  source: 'Woosuk Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention", 2023'
+  related: [attention-mechanism, prompt-caching, memoization, inference, context-window]
+  alt: Four words with a stored result under each, and one new word. Only the new word is being calculated.
+  art:
+    kind: scene
+    h: 172
+    els:
+      - {p: box, x: 12, y: 34, w: 52, h: 32, label: The}
+      - {p: box, x: 70, y: 34, w: 52, h: 32, label: cat}
+      - {p: box, x: 128, y: 34, w: 52, h: 32, label: sat}
+      - {p: box, x: 186, y: 34, w: 52, h: 32, label: "on"}
+      - {p: box, x: 264, y: 34, w: 60, h: 32, label: a, fill: accent, stroke: accent}
+      - {p: text, x: 125, y: 22, label: earlier words, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 294, y: 22, label: new word, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: line, x: 38, y: 68, x2: 38, y2: 88, tone: muted}
+      - {p: line, x: 96, y: 68, x2: 96, y2: 88, tone: muted}
+      - {p: line, x: 154, y: 68, x2: 154, y2: 88, tone: muted}
+      - {p: line, x: 212, y: 68, x2: 212, y2: 88, tone: muted}
+      - {p: box, x: 12, y: 90, w: 222, h: 44, stroke: green, fill: green}
+      - {p: check, x: 38, y: 112, r: 9, tone: green}
+      - {p: check, x: 96, y: 112, r: 9, tone: green}
+      - {p: check, x: 154, y: 112, r: 9, tone: green}
+      - {p: check, x: 212, y: 112, r: 9, tone: green}
+      - {p: arrow, x: 294, y: 68, x2: 294, y2: 92, tone: accent}
+      - {p: arrow, x: 240, y: 113, x2: 260, y2: 113, tone: green}
+      - {p: box, x: 264, y: 98, w: 68, h: 30, label: calculate, size: 11, stroke: accent}
+      - {p: text, x: 125, y: 156, label: "results kept, not calculated again", tone: green, size: 11, weight: 700, anchor: middle}
+
+- id: lora
+  term: LoRA (low-rank adaptation)
+  def: 'Teach a big model something new by leaving the model as it is, and training only a small add-on (an adapter) next to it.'
+  scenario: Training all 70 GB of a model for each of your 30 customers costs a fortune. With this, there is one shared model and 30 add-ons of 200 MB, which you swap in as needed.
+  long: 'Freeze the whole model, put small tables of extra numbers beside its big ones, and train only those on our examples.'
+  prompt: '"Fine-tune with LoRA instead of training all the weights, and keep one adapter per customer on top of the shared base model."'
+  details: ["<b>How big the add-on is</b> (its rank). A bigger one can learn more, and costs more memory."]
+  catch: "An add-on only fits the exact model it was trained on. With a new model, you train it again."
+  source: 'Edward Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models", 2021'
+  related: [fine-tuning, model-weights, model-quantization, distillation, open-weight-model]
+  alt: A large block with a lock on it is the model, which does not change. Beside it is a small block, the add-on, and only that is trained.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 14, y: 32, w: 176, h: 120}
+      - {p: path, d: "M32 54 L172 54 M32 76 L172 76 M32 98 L172 98 M32 120 L172 120", tone: line, sw: 4}
+      - {p: box, x: 78, y: 66, w: 48, h: 48, fill: white, stroke: line}
+      - {p: lock, x: 102, y: 86, tone: ink}
+      - {p: text, x: 102, y: 22, label: "the model, 70 GB", tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 102, y: 172, label: stays as it is, tone: muted, size: 11, anchor: middle}
+      - {p: text, x: 212, y: 98, label: +, tone: ink, size: 22, weight: 700, anchor: middle}
+      - {p: box, x: 254, y: 74, w: 36, h: 36, fill: accent, stroke: accent}
+      - {p: path, d: "M262 86 L282 86 M262 98 L282 98", tone: accent, sw: 4}
+      - {p: text, x: 272, y: 48, label: "add-on, 200 MB", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 272, y: 134, label: only this is trained, tone: accent, size: 11, anchor: middle}
+
+- id: rlhf
+  term: RLHF (reinforcement learning from human feedback)
+  def: 'Training a model on what people prefer. People choose the better of two answers, a second model learns to score answers the way they would, and the first model practices until it scores high.'
+  scenario: A new model can finish any sentence, but answers questions badly. People compare thousands of pairs of answers. After training on those choices, it answers politely and to the point.
+  long: 'Show people two answers, let them pick the better one, use thousands of those picks to train a scorer, and then train the model to get high scores from it.'
+  prompt: '"We have 5,000 pairs of answers where users picked the better one. Is that enough for RLHF, or should we first use them as an eval set?"'
+  catch: "People like to be agreed with, so a model that learns from their choices can learn to flatter them."
+  source: 'Long Ouyang et al., "Training language models to follow instructions with human feedback", 2022'
+  related: [reinforcement-learning, sycophancy, reward-hacking, fine-tuning, llm-as-judge]
+  alt: 'A model gives answer A and answer B. A person picks B. A scorer learns from that choice, and its scores train the model.'
+  art:
+    kind: scene
+    h: 212
+    els:
+      - {p: box, x: 10, y: 48, w: 74, h: 48, label: model, fill: accent, stroke: accent}
+      - {p: arrow, x: 90, y: 62, x2: 130, y2: 38, step: 1}
+      - {p: arrow, x: 90, y: 82, x2: 130, y2: 104, step: 1}
+      - {p: box, x: 138, y: 12, w: 86, h: 42, label: answer A}
+      - {p: box, x: 138, y: 86, w: 86, h: 42, label: answer B, fill: green, stroke: green}
+      - {p: person, x: 296, y: 56, s: 1.1, reach: [276, 88]}
+      - {p: arrow, x: 272, y: 90, x2: 232, y2: 104, tone: green, step: 2}
+      - {p: text, x: 296, y: 116, label: this is better, tone: green, size: 11, weight: 700, anchor: middle}
+      - {p: arrow, x: 181, y: 132, x2: 181, y2: 156, tone: green, step: 2}
+      - {p: box, x: 138, y: 160, w: 86, h: 38, label: scorer, stroke: accent}
+      - {p: text, x: 232, y: 176, label: learns what, tone: ink, size: 10.5}
+      - {p: text, x: 232, y: 190, label: people pick, tone: ink, size: 10.5}
+      - {p: path, d: "M132 179 L47 179 L47 104", tone: accent, head: true, step: 3}
+      - {p: text, x: 90, y: 196, label: score, tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: mixture-of-experts
+  term: mixture of experts (MoE)
+  def: 'A model that is built from many smaller parts, and uses only a few of them for each word, so it can know more than a small model and still work about as fast as one.'
+  scenario: A model has 47 billion numbers in all, but uses only 13 billion of them for each word. It answers about as fast as a 13-billion model, and does better.
+  long: Instead of running the whole network for every word, let a small router choose a few parts to use this time.
+  prompt: '"This is a mixture-of-experts model, so plan the memory for all the weights, but the speed for the active ones only."'
+  catch: 'All parts have to be in memory, also the ones that aren''t used right now. And the experts aren''t experts in a subject such as law or medicine.'
+  source: 'Albert Jiang et al., "Mixtral of Experts", 2024'
+  related: [transformer, model-weights, inference, load-balancer]
+  alt: A word goes to a router. The router sends it to two of the eight parts, and the other six do nothing.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 134, y: 8, w: 72, h: 28, label: "word: sofa", size: 10.5}
+      - {p: arrow, x: 170, y: 38, x2: 170, y2: 54, dot: true}
+      - {p: box, x: 128, y: 58, w: 84, h: 30, label: router}
+      - {p: arrow, x: 140, y: 92, x2: 74, y2: 122, tone: accent, dot: true}
+      - {p: arrow, x: 200, y: 92, x2: 266, y2: 122, tone: accent, dot: true}
+      - {p: box, x: 10, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: box, x: 51, y: 126, w: 34, h: 34, fill: accent, stroke: accent}
+      - {p: box, x: 92, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: box, x: 133, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: box, x: 174, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: box, x: 215, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: box, x: 256, y: 126, w: 34, h: 34, fill: accent, stroke: accent}
+      - {p: box, x: 297, y: 126, w: 34, h: 34, dashed: true, stroke: muted}
+      - {p: text, x: 170, y: 180, label: "2 of the 8 parts work on this word", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: speculative-decoding
+  term: speculative decoding
+  def: 'A small, fast model guesses the next few words. The big model checks them all in one step, and keeps them up to the first wrong one.'
+  scenario: The big model takes 40 ms for each step. The small one guesses four words, the big one agrees with three and corrects the fourth. That's four words in about one big step instead of four.
+  long: 'Let a cheap model write ahead, and let the expensive one only correct it. The answer is as good as from the expensive one alone, because it checks every word.'
+  prompt: '"Try speculative decoding with the small model as the draft, and report how many of the guesses are accepted."'
+  details: ["<b>How many words it guesses ahead.</b> Too many, and most of them are thrown away."]
+  catch: "If the small model guesses badly, or the server is already busy, it can be slower than without."
+  source: 'Yaniv Leviathan et al., "Fast Inference from Transformers via Speculative Decoding", 2022'
+  related: [inference, latency, optimistic-ui, token]
+  alt: The small model guesses "sat on the sofa". The big model checks all four at once, accepts "sat on the", and replaces "sofa" with "mat".
+  art:
+    kind: scene
+    h: 180
+    els:
+      - {p: text, x: 12, y: 24, label: "small model guesses four words", tone: ink, size: 11, weight: 700}
+      - {p: box, x: 12, y: 34, w: 72, h: 34, label: sat}
+      - {p: box, x: 92, y: 34, w: 72, h: 34, label: "on"}
+      - {p: box, x: 172, y: 34, w: 72, h: 34, label: the}
+      - {p: box, x: 252, y: 34, w: 72, h: 34, label: sofa}
+      - {p: arrow, x: 48, y: 74, x2: 48, y2: 104, tone: accent}
+      - {p: arrow, x: 128, y: 74, x2: 128, y2: 104, tone: accent}
+      - {p: arrow, x: 208, y: 74, x2: 208, y2: 104, tone: accent}
+      - {p: arrow, x: 288, y: 74, x2: 288, y2: 104, tone: accent}
+      - {p: box, x: 12, y: 110, w: 72, h: 34, fill: green, stroke: green}
+      - {p: check, x: 48, y: 127, r: 9, tone: green}
+      - {p: box, x: 92, y: 110, w: 72, h: 34, fill: green, stroke: green}
+      - {p: check, x: 128, y: 127, r: 9, tone: green}
+      - {p: box, x: 172, y: 110, w: 72, h: 34, fill: green, stroke: green}
+      - {p: check, x: 208, y: 127, r: 9, tone: green}
+      - {p: box, x: 252, y: 110, w: 72, h: 34, fill: red, stroke: red}
+      - {p: cross, x: 270, y: 127, r: 9}
+      - {p: text, x: 302, y: 131, label: mat, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 12, y: 166, label: "big model checks all four at once", tone: accent, size: 11, weight: 700}
+
+- id: reranking
+  term: reranking
+  def: First find many possible results quickly, and then let a slower, more careful model put only those in the right order.
+  scenario: The search finds 50 pages about "reset", but the one with the answer is in 7th place, and the agent reads only the first three. A second step reads the 50 against the question, and the right page moves to the top.
+  long: Do a quick, rough search first, then have something smarter read the short list and sort it by how well each one answers the question.
+  prompt: '"Add a reranking step: fetch 50 passages, rerank them against the question, and give the model the best five."'
+  details: ["<b>How many you fetch first, and how many you keep.</b>", "<b>How much extra time is fine,</b> because every search now waits for it."]
+  catch: "It can only reorder what the first search found. A page that isn't on the list can't win."
+  related: [retrieval-augmented-generation, relevance-ranking, semantic-search, precision-vs-recall]
+  alt: Two lists of four pages. In the first list, the page with the answer is last. A careful model reads all four, and in the second list that page is first.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: text, x: 60, y: 22, label: quick search, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 280, y: 22, label: read with care, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: box, x: 10, y: 32, w: 100, h: 30, label: "1. reset a clock", size: 10.5}
+      - {p: box, x: 10, y: 68, w: 100, h: 30, label: "2. reset shoes", size: 10.5}
+      - {p: box, x: 10, y: 104, w: 100, h: 30, label: "3. reset a team", size: 10.5}
+      - {p: box, x: 10, y: 140, w: 100, h: 30, label: "4. reset password", size: 10, fill: green, stroke: green}
+      - {p: box, x: 230, y: 32, w: 100, h: 30, label: "1. reset password", size: 10, fill: green, stroke: green}
+      - {p: box, x: 230, y: 68, w: 100, h: 30, label: "2. reset a clock", size: 10.5}
+      - {p: box, x: 230, y: 104, w: 100, h: 30, label: "3. reset a team", size: 10.5}
+      - {p: box, x: 230, y: 140, w: 100, h: 30, label: "4. reset shoes", size: 10.5}
+      - {p: line, x: 114, y: 47, x2: 226, y2: 83, tone: line}
+      - {p: line, x: 114, y: 83, x2: 226, y2: 155, tone: line}
+      - {p: line, x: 114, y: 119, x2: 226, y2: 119, tone: line}
+      - {p: arrow, x: 114, y: 155, x2: 224, y2: 49, tone: green, dot: true}
+
+- id: time-to-first-token
+  term: time to first token (TTFT)
+  def: How long it takes, after you send a question to a language model, until the first piece of the answer appears.
+  scenario: Two assistants both need eight seconds for the whole answer. One starts writing after half a second, and the other shows nothing for six. Everybody calls the second one slow.
+  long: Measure the wait before anything shows up, apart from how fast the rest comes, because that wait is what people feel.
+  prompt: '"Get the time to first token under one second for 95% of requests. The speed after that is fine."'
+  details: ["<b>The speed after it starts</b> (tokens per second) is a second number. Ask for both."]
+  catch: 'It grows with the length of the prompt, because the model reads everything before it writes, and with the line of requests on a busy server. And when a model thinks first, say whether that counts.'
+  related: [perceived-latency, streaming-response, prompt-caching, time-to-first-byte, token]
+  alt: A timeline. The question is sent. After a wait, the first word of the answer appears, and then the other words follow quickly.
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: question, dots: [0.4]}
+      - {label: wait, windows: [{from: 0.4, to: 3.0, label: this is what you measure}]}
+      - {label: answer, tone: accent, dots: [3.0, 3.4, 3.8, 4.2, 4.6, 5.0, 5.4]}

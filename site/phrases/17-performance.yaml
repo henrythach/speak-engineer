@@ -32,3 +32,5 @@ performance-budget: page may not be bigger than this; limit for size and load ti
 layout-thrashing: read and write the page in turns; browser measures again and again; forced reflow in a loop | reflow dom loop measure read write slow
 compression: make files smaller; gzip; zip it before sending | gzip zip smaller squeeze brotli size shrink
 zero-copy: send a file without moving it through memory; fewer copies; straight from disk to network | direct kernel memory disk network kafka sendfile
+system-call: program asks the operating system; read a file through the kernel; why are many small reads slow | kernel syscall strace file read os user space
+coordinated-omission: load test hides the slow requests; test report looks too good; tester waits while the server is stuck | benchmark misleading percentile latency load tool wrong measurement

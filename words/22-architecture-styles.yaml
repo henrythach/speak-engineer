@@ -447,12 +447,11 @@ words:
 
 - id: serverless
   term: serverless
-  def: A way of running code where the platform starts instances per request or event, scales them automatically down to zero, and bills only for use.
+  def: A way of running code where the platform starts instances when there is work, scales them automatically, often down to zero, and bills only for use. Function as a service (FaaS) is the best-known kind.
   scenario: A thumbnail function runs only when someone uploads a photo. Overnight nothing runs and nothing is billed; on launch day hundreds of copies start by themselves.
-  long: Write just the function and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
+  long: Hand over just the code and let the provider run, scale, and stop it for us on demand, with no servers for us to manage or pay for while idle.
   prompt: '"Make the PDF export a serverless function; it runs a few times a day, so an always-on server is wasteful. Watch the cold start."'
   catch: "Cheap when quiet, but with steady traffic it can cost more than a server."
-  aka: ["function as a service", "FaaS"]
   related: [cold-start, autoscaling, stateless-service]
   art:
     kind: scene
@@ -565,10 +564,11 @@ words:
 
 - id: service-mesh
   term: service mesh
-  def: An infrastructure layer of sidecar proxies, centrally configured, that handles all service-to-service traffic, security, and telemetry.
+  def: An infrastructure layer of proxies, managed from one place, that handles the traffic, security, and telemetry between services, so the services don't have to.
   scenario: Forty services need mutual TLS (encryption where both sides prove who they are), retries, and per-call metrics. A proxy beside each service carries every call, and one control plane sets the rules for all of them.
-  long: Put a proxy next to every service and route all calls between services through those proxies, managed from one place, so encryption, retries, and metrics come for free.
+  long: Route all calls between services through proxies that we manage from one place, so every service gets encryption, retries, and metrics without changing its code.
   prompt: '"Set the 2 s timeout and 2 retries in the service mesh config, not in each service''s HTTP client."'
+  details: ["<b>Where the proxies run:</b> a sidecar beside each service, or shared ones on each machine (sidecarless)."]
   catch: "With only a handful of services, running it is more work than what it saves."
   related: [sidecar, distributed-tracing, retry]
   art:
@@ -765,6 +765,7 @@ words:
   scenario: Checkout calls the loyalty service synchronously to add points. Whenever loyalty is down for a minute, customers can't pay, though points could have been added later.
   long: This part only works when that other part is running right now too, because it waits on it directly instead of leaving it a message.
   prompt: '"Remove the temporal coupling: publish a PointsEarned event and let loyalty catch up, so checkout no longer fails when loyalty is down."'
+  details: ["<b>Which kind you mean.</b> People also say it about calls that must happen in a fixed order, such as open before read."]
   catch: "Loosening it means the other side is a bit behind for a while, so agree that this is fine."
   related: [message-broker, distributed-monolith, cascading-failure]
   art:
@@ -837,7 +838,7 @@ words:
   term: cell-based architecture
   def: Running many independent, complete copies of the stack (cells), each serving a slice of customers, so a failure stays inside one cell.
   scenario: Customers are split across eight identical copies of the whole system, each with its own app servers and database. A bad deploy to one copy affects one eighth of customers, not everyone.
-  long: Instead of one big shared system, stamp out several full, separate copies and route each customer to one of them, so trouble in one copy can't spread.
+  long: Instead of one big shared system, stamp out several full, separate copies and route each customer to one of them, so trouble in one copy stays in that copy.
   prompt: '"Design this as cell-based architecture: a thin router maps each tenant to a cell, and deploys roll out one cell at a time."'
   catch: "Anything that needs all customers at once, such as a total, gets harder."
   related: [blast-radius, bulkhead, multi-tenancy]
@@ -977,3 +978,31 @@ words:
       - {from: b, to: c, tone: muted}
       - {from: d, to: c, tone: muted}
       - {from: e, to: c, tone: accent, dots: 1}
+
+- id: webassembly
+  term: WebAssembly (Wasm)
+  def: A small, fast format that code in many languages can be turned into, so the same program runs in a browser or on a server, closed off from the rest of the machine.
+  scenario: Your photo filter is written in C++ and used in the desktop app. You compile it once more, to the shared format, and now the same filter runs in the browser, without rewriting it in JavaScript.
+  long: Turn the C++ or Rust code into a format that every browser can run at close to normal speed, instead of rewriting it.
+  prompt: '"Compile the image resizer to WebAssembly and run it in a web worker, so uploads get smaller before they leave the browser."'
+  details: ["<b>How much data goes back and forth.</b> Each trip between JavaScript and the module costs time."]
+  catch: "It can't touch the page by itself, and the download can get large. For ordinary page code, JavaScript is simpler."
+  source: "webassembly.org"
+  related: [sandboxing, plugin-architecture, edge-computing, serverless]
+  alt: Code in C++, Rust, and Go is turned into one format, and that runs in a browser and on a server.
+  art:
+    kind: flow
+    h: 176
+    nodes:
+      - {id: a, label: C++, x: 10, y: 8, w: 66, h: 34}
+      - {id: b, label: Rust, x: 10, y: 66, w: 66, h: 34}
+      - {id: c, label: Go, x: 10, y: 124, w: 66, h: 34}
+      - {id: w, label: ".wasm file", x: 128, y: 58, w: 86, h: 50, tone: accent}
+      - {id: br, label: browser, shape: browser, x: 266, y: 12, w: 60, h: 46}
+      - {id: s, label: server, shape: server, x: 266, y: 98, w: 60, h: 52}
+    edges:
+      - {from: a, to: w}
+      - {from: b, to: w}
+      - {from: c, to: w}
+      - {from: w, to: br, tone: accent}
+      - {from: w, to: s, tone: accent}

@@ -41,7 +41,8 @@
   dlg.addEventListener("click", e => {
     const to = e.target.dataset.to;
     if (to) { const k = $$("[data-to]", dlg).indexOf(e.target); open(dlg.section, to).then(() => $$("[data-to]", dlg)[k]?.focus({ preventScroll: true })); }
-    else if (e.target === dlg || e.target.closest("[data-x]")) dlg.close();
+    else if (e.target.closest("[data-x]")) dlg.close();
   });
+  closeBeside(dlg, () => dlg.close());
   dlg.addEventListener("close", () => { turn++; dlg.replaceChildren(); });
 }

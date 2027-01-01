@@ -7,7 +7,7 @@ Three pages, one for addresses that don't exist (`404.html`), and one more for e
 
 - **What's new** (`changes/index.html`): every version with its new words, and its redrawn pictures before and after. `changes/#v1-7` goes to a version.
 
-The library is laid out like an app: one bar with search, no header and no footer. On a phone the toggles and Surprise me are in a second bar at the bottom. The logo leads to the front page. The library does not mention the Anki deck. GitHub and the word count are under the topics, or behind the info button on a phone (`#l-about`). The X in the search box clears it, puts the list back where it was and keeps the cursor there.
+The library is laid out like an app: one bar with search, no header and no footer. On a phone the toggles and Surprise me are in a second bar at the bottom. The logo leads to the front page. The library does not mention the Anki deck. The links and the note of the owner (`note.md`) are in one panel (`#l-about`). On a phone the info button opens it, and on a wide screen the row under the topics, with the word count and the name. A click beside any panel only closes it: give a new one `closeBeside()` from `partials.html`. The X in the search box clears it, puts the list back where it was and keeps the cursor there.
 
 | File | What it is |
 | --- | --- |

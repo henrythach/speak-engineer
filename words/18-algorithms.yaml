@@ -164,7 +164,7 @@ words:
 - id: hash-collision
   term: hash collision
   def: Two different keys hash to the same slot, so the structure has to store both there and tell them apart.
-  scenario: '"alice" and "zed" both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
+  scenario: '"alice" and "tom" both land in slot 3. The slot keeps a short list of both, and a lookup checks each key in that list.'
   long: Two keys ended up with the same hash, so they share a slot; we need a way to keep both and check which one we actually want.
   prompt: '"Check how the custom hash handles collisions; I suspect lots of keys land in the same bucket."'
   catch: "Someone who knows how it works can cause them on purpose to slow you down."
@@ -176,7 +176,7 @@ words:
     L: 2.6
     nodes:
       - {id: "a", label: "\"alice\"", x: 4, y: 30, w: 58, h: 32, shape: "pill"}
-      - {id: "z", label: "\"zed\"", x: 4, y: 110, w: 58, h: 32, shape: "pill"}
+      - {id: "z", label: "\"tom\"", x: 4, y: 110, w: 58, h: 32, shape: "pill"}
       - {id: "h", label: "hash()", x: 84, y: 70, w: 58, h: 34, tone: "ink"}
       - {id: "b0", label: "[0]", x: 168, y: 8, w: 36, h: 26, size: 10}
       - {id: "b1", label: "[1]", x: 168, y: 42, w: 36, h: 26, size: 10}
@@ -184,7 +184,7 @@ words:
       - {id: "b3", label: "[3]", x: 168, y: 110, w: 36, h: 26, size: 10, tone: "red", anim: {preset: "pulse"}}
       - {id: "b4", label: "[4]", x: 168, y: 144, w: 36, h: 26, size: 10}
       - {id: "c1", label: "alice", x: 227, y: 110, w: 44, h: 26, size: 10, tone: "accent", stroke: "accent"}
-      - {id: "c2", label: "zed", x: 294, y: 110, w: 42, h: 26, size: 10, tone: "accent", stroke: "accent"}
+      - {id: "c2", label: "tom", x: 294, y: 110, w: 42, h: 26, size: 10, tone: "accent", stroke: "accent"}
     edges:
       - {from: "a", to: "h", dots: 1}
       - {from: "z", to: "h", dots: 1}
@@ -1082,13 +1082,13 @@ words:
       - {p: text, x: 33, y: 39, label: "by name", size: 9.5, tone: muted, anchor: middle}
       - {p: text, x: 133, y: 39, label: "by score", size: 9.5, tone: muted, anchor: middle}
       - {p: box, x: 8, y: 48, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
-      - {p: box, x: 8, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 8, y: 104, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 8, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
-      - {p: box, x: 108, y: 48, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 108, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 8, y: 76, w: 50, h: 23, label: "Ben 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 8, y: 104, w: 50, h: 23, label: "Chris 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 8, y: 132, w: 50, h: 23, label: "Dan 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 108, y: 48, w: 50, h: 23, label: "Chris 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 108, y: 76, w: 50, h: 23, label: "Ben 2", size: 11, fill: white, stroke: line, text_tone: muted}
       - {p: box, x: 108, y: 104, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
-      - {p: box, x: 108, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 108, y: 132, w: 50, h: 23, label: "Dan 3", size: 11, fill: white, stroke: accent}
       - {p: line, x: 62, y: 59.5, x2: 104, y2: 115.5, tone: accent}
       - {p: dot, x: 62, y: 59.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, 49.3, 1], [88, 37, 49.3, 1], [94, 37, 49.3, 0], [100, 0, 0, 0]]}}
       - {p: line, x: 62, y: 143.5, x2: 104, y2: 143.5, tone: accent, dashed: true}
@@ -1100,18 +1100,18 @@ words:
       - {p: text, x: 207, y: 39, label: "by name", size: 9.5, tone: muted, anchor: middle}
       - {p: text, x: 307, y: 39, label: "by score", size: 9.5, tone: muted, anchor: middle}
       - {p: box, x: 182, y: 48, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
-      - {p: box, x: 182, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 182, y: 104, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 182, y: 132, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
-      - {p: box, x: 282, y: 48, w: 50, h: 23, label: "Cy 1", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 282, y: 76, w: 50, h: 23, label: "Bo 2", size: 11, fill: white, stroke: line, text_tone: muted}
-      - {p: box, x: 282, y: 104, w: 50, h: 23, label: "Di 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 182, y: 76, w: 50, h: 23, label: "Ben 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 182, y: 104, w: 50, h: 23, label: "Chris 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 182, y: 132, w: 50, h: 23, label: "Dan 3", size: 11, fill: white, stroke: accent}
+      - {p: box, x: 282, y: 48, w: 50, h: 23, label: "Chris 1", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 282, y: 76, w: 50, h: 23, label: "Ben 2", size: 11, fill: white, stroke: line, text_tone: muted}
+      - {p: box, x: 282, y: 104, w: 50, h: 23, label: "Dan 3", size: 11, fill: white, stroke: accent}
       - {p: box, x: 282, y: 132, w: 50, h: 23, label: "Ann 3", size: 11, fill: accent, stroke: accent}
       - {p: line, x: 236, y: 59.5, x2: 278, y2: 143.5, tone: accent}
       - {p: dot, x: 236, y: 59.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, 74.0, 1], [88, 37, 74.0, 1], [94, 37, 74.0, 0], [100, 0, 0, 0]]}}
       - {p: line, x: 236, y: 143.5, x2: 278, y2: 115.5, tone: accent, dashed: true}
       - {p: dot, x: 236, y: 143.5, r: 5, tone: accent, anim: {preset: keys, frames: [[0, 0, 0, 0], [6, 0, 0, 0], [10, 0, 0, 1], [45, 37, -24.7, 1], [88, 37, -24.7, 1], [94, 37, -24.7, 0], [100, 0, 0, 0]]}}
-      - {p: text, x: 257, y: 178, label: "tie: Di jumped ahead", size: 11, tone: red, weight: 700, anchor: middle}
+      - {p: text, x: 257, y: 178, label: "tie: Dan jumped ahead", size: 11, tone: red, weight: 700, anchor: middle}
 
 - id: in-place-algorithm
   term: in-place algorithm

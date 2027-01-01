@@ -4,7 +4,7 @@ words:
 - id: transaction
   term: transaction
   def: A group of database changes that succeed together or not at all.
-  scenario: Moving money means taking 50 from Ana and giving 50 to Bo. If the server dies between the two steps, neither change may stick.
+  scenario: Moving money means taking 50 from Ana and giving 50 to Ben. If the server dies between the two steps, neither change may stick.
   long: Wrap these writes so they either all happen or none of them happen, and nobody ever sees the halfway state.
   prompt: '"Do the debit, the credit, and the ledger insert in one transaction."'
   contrast: "<b>vs batch:</b> a batch just sends many statements together to save round trips. A transaction promises all-or-nothing; a batch can half-succeed."
@@ -20,7 +20,7 @@ words:
       - {p: text, x: 30, y: 22, label: BEGIN, tone: accent, weight: 700}
       - {p: text, x: 310, y: 22, label: COMMIT, tone: accent, weight: 700, anchor: end}
       - {p: chip, x: 34, y: 56, w: 80, h: 28, label: debit Ana, step: 1}
-      - {p: chip, x: 130, y: 56, w: 80, h: 28, label: credit Bo, step: 2}
+      - {p: chip, x: 130, y: 56, w: 80, h: 28, label: credit Ben, step: 2}
       - {p: chip, x: 226, y: 56, w: 80, h: 28, label: write log, step: 3}
       - {p: check, x: 150, y: 136, tone: green, step: 4}
       - {p: text, x: 168, y: 140, label: all or nothing, tone: ink, step: 4}
@@ -92,6 +92,7 @@ words:
   scenario: A report reads the same table twice within one transaction and gets different totals because other writes landed in between. You can ask the database for a stricter mode.
   long: How strictly should the database keep simultaneous transactions from seeing each other's changes, trading safety against speed.
   prompt: '"Run the transfer at the serializable isolation level and retry on serialization failures."'
+  details: ["<b>What the name means in your database.</b> In PostgreSQL, repeatable read is snapshot isolation. Elsewhere the same name can promise something else."]
   catch: "Stricter is safer, but more work is refused and has to be tried again."
   source: Defined in the ANSI SQL-92 standard; critiqued by Berenson et al., "A Critique of ANSI SQL Isolation Levels" (1995).
   related: [dirty-read, snapshot-isolation, serializability]
@@ -209,7 +210,7 @@ words:
   prompt: '"Run the export under snapshot isolation so it gets a consistent view without blocking writes."'
   source: Multi-version concurrency control (MVCC) is how most databases implement it; named in Berenson et al. (1995).
   contrast: "<b>vs serializable:</b> snapshot isolation stops dirty and non-repeatable reads but still allows write skew. Serializable also forbids that."
-  catch: "You may be deciding on a picture that is already out of date."
+  catch: "Two transactions can each decide on a picture that is already out of date, and break a rule together (write skew). Serializable prevents that."
   related: [isolation-level, write-skew, snapshot]
   art:
     kind: flow
@@ -344,7 +345,7 @@ words:
   term: covering index
   def: An index that contains every column a query needs, so the database answers from the index without touching the table.
   scenario: A list page only shows order id, status, and date. Putting all three in the index lets the query skip the big table entirely.
-  long: Include the extra columns this query reads in the index itself, so it never has to go back to the main table to fetch them.
+  long: Include the extra columns this query reads in the index itself, so it seldom has to go back to the main table to fetch them.
   prompt: '"Make it a covering index by including status and total so the list query is index-only."'
   catch: "Add one more column to the query, and the advantage is gone."
   related: [database-index, composite-index, query-plan]
@@ -551,7 +552,7 @@ words:
     els:
       - {p: text, x: 40, y: 18, label: email (unique), tone: ink, weight: 700}
       - {p: field, x: 40, y: 26, w: 200, h: 26, label: "ana@mail.com"}
-      - {p: field, x: 40, y: 58, w: 200, h: 26, label: "bo@mail.com"}
+      - {p: field, x: 40, y: 58, w: 200, h: 26, label: "ben@mail.com"}
       - {p: field, x: 40, y: 100, w: 200, h: 26, label: "ana@mail.com", stroke: red, fill: red, anim: {preset: shake}}
       - {p: cross, x: 266, y: 113}
       - {p: text, x: 140, y: 148, label: duplicate rejected, anchor: middle, tone: red, weight: 700}
@@ -792,7 +793,7 @@ words:
       - {p: line, x: 66, y: 81, x2: 104, y2: 101, tone: accent}
       - {p: line, x: 66, y: 141, x2: 104, y2: 141, tone: accent}
       - {p: box, x: 12, y: 67, w: 54, h: 28, fill: accent, stroke: accent, label: Ana}
-      - {p: box, x: 12, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: Bo}
+      - {p: box, x: 12, y: 127, w: 54, h: 28, fill: accent, stroke: accent, label: Ben}
       - {p: box, x: 104, y: 47, w: 54, h: 28, fill: white, label: "#1"}
       - {p: box, x: 104, y: 87, w: 54, h: 28, fill: white, label: "#2"}
       - {p: box, x: 104, y: 127, w: 54, h: 28, fill: white, label: "#3"}
@@ -900,7 +901,7 @@ words:
     - {p: path, d: M306 14 L306 36 L328 36, tone: accent}
     - {p: text, x: 240, y: 40, label: book, tone: ink, size: 11, anchor: start, weight: 800}
     - {p: text, x: 240, y: 60, label: 'price: 18', tone: ink, size: 11, anchor: start, weight: 600}
-    - {p: text, x: 240, y: 80, label: 'author: Lee', tone: ink, size: 11, anchor: start, weight: 600}
+    - {p: text, x: 240, y: 80, label: 'author: Lisa', tone: ink, size: 11, anchor: start, weight: 600}
     - {p: text, x: 240, y: 100, label: 'pages: 210', tone: ink, size: 11, anchor: start, weight: 600}
     - {p: text, x: 170, y: 176, label: 'each one is whole, and has its own fields', tone: accent, size: 11.5, anchor: middle, weight: 700}
 
@@ -1012,8 +1013,8 @@ words:
       - {p: text, x: 275, y: 20, label: ready to try out, tone: ink, size: 11, anchor: middle}
       - {p: window, x: 220, y: 30, w: 110, h: 118, label: customers}
       - {p: box, x: 228, y: 54, w: 94, h: 24, fill: accent, stroke: accent, label: "Ana, 3 orders", size: 10}
-      - {p: box, x: 228, y: 84, w: 94, h: 24, fill: accent, stroke: accent, label: "Bo, 1 order", size: 10}
-      - {p: box, x: 228, y: 114, w: 94, h: 24, fill: accent, stroke: accent, label: "Cy, no orders", size: 10}
+      - {p: box, x: 228, y: 84, w: 94, h: 24, fill: accent, stroke: accent, label: "Ben, 1 order", size: 10}
+      - {p: box, x: 228, y: 114, w: 94, h: 24, fill: accent, stroke: accent, label: "Chris, no orders", size: 10}
       - {p: text, x: 170, y: 178, label: the same starting records for everyone, tone: ink, size: 11, anchor: middle}
 
 - id: oltp-vs-olap
@@ -1022,6 +1023,7 @@ words:
   scenario: Checkout reads and updates one order in milliseconds. The finance report adds up every order of the last three years, and it slows checkout down when both use the same database.
   long: Keep the everyday work on single records apart from the heavy reports that read millions of rows, because each needs a database built for its own kind of question.
   prompt: '"This dashboard runs OLAP queries on our OLTP database. Move them to the warehouse, or to a read replica for now."'
+  details: ["<b>How the data is stored.</b> By row is best for single records. Most databases for reports store it by column, so adding up one column can skip the rest."]
   catch: "A separate copy for reports is often a little behind, so its numbers may not match the live ones."
   choose: '<b>OLTP</b> for the app itself, where people read and change single records. <b>OLAP</b> for reports over millions of records. Many teams run both and copy data from the first to the second.'
   related: [data-warehouse, read-replica, transaction, full-table-scan]
@@ -1042,16 +1044,16 @@ words:
       - {p: text, x: 76, y: 48, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 48, label: "12", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 73, label: "#2", size: 10.5, anchor: middle}
-      - {p: text, x: 76, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 73, label: Ben, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 73, label: "30", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 98, label: "#3", size: 10.5, tone: ink, anchor: middle}
-      - {p: text, x: 76, y: 98, label: Cy, size: 10.5, tone: ink, anchor: middle}
+      - {p: text, x: 76, y: 98, label: Chris, size: 10.5, tone: ink, anchor: middle}
       - {p: text, x: 134, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 34, y: 123, label: "#4", size: 10.5, anchor: middle}
       - {p: text, x: 76, y: 123, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 123, label: "25", size: 10.5, anchor: end}
       - {p: text, x: 34, y: 148, label: "#5", size: 10.5, anchor: middle}
-      - {p: text, x: 76, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 76, y: 148, label: Dan, size: 10.5, anchor: middle}
       - {p: text, x: 134, y: 148, label: "15", size: 10.5, anchor: end}
       - {p: text, x: 82, y: 180, label: '"Change order #3"', tone: ink, size: 11, anchor: middle}
       - {p: text, x: 82, y: 196, label: "one row, many times a second", size: 9.5, anchor: middle}
@@ -1065,16 +1067,16 @@ words:
       - {p: text, x: 252, y: 48, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 48, label: "12", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 73, label: "#2", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 73, label: Bo, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 73, label: Ben, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 73, label: "30", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 98, label: "#3", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 98, label: Cy, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 98, label: Chris, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 98, label: "8", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 123, label: "#4", size: 10.5, anchor: middle}
       - {p: text, x: 252, y: 123, label: Ana, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 123, label: "25", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 210, y: 148, label: "#5", size: 10.5, anchor: middle}
-      - {p: text, x: 252, y: 148, label: Di, size: 10.5, anchor: middle}
+      - {p: text, x: 252, y: 148, label: Dan, size: 10.5, anchor: middle}
       - {p: text, x: 310, y: 148, label: "15", size: 10.5, tone: ink, anchor: end}
       - {p: text, x: 258, y: 180, label: '"Total sales?" 90', tone: ink, size: 11, anchor: middle}
       - {p: text, x: 258, y: 196, label: "every row, now and then", size: 9.5, anchor: middle}
@@ -1289,7 +1291,7 @@ words:
 - id: entity-resolution
   term: entity resolution
   def: Figuring out which records are about the same real person, company, or thing, even when they are written differently.
-  scenario: Sales has "Ana Silva", billing has "A. Silva" and support has "SILVA, ANA". Shared emails and phone numbers show they are one customer. A fourth "Ana Silva" has another email, another phone number, and another birth date, so that is someone else.
+  scenario: Sales has "Ana Garcia", billing has "A. Garcia" and support has "GARCIA, ANA". Shared emails and phone numbers show they are one customer. A fourth "Ana Garcia" has another email, another phone number, and another birth date, so that is someone else.
   long: Go through all the lists and decide which entries are really the same customer, using clues like email and phone, so we can treat them as one.
   prompt: '"Before we merge the two customer tables, do entity resolution on email and phone. Link the definite matches, and give me the uncertain ones to check by hand."'
   contrast: <b>vs removing duplicates by key:</b> that works when both rows share an exact ID. This is for when no shared ID exists. It is also called record linkage.
@@ -1306,19 +1308,19 @@ words:
     - {p: text, x: 82, y: 18, label: four records, tone: muted, size: 10.5, anchor: middle}
     - {p: text, x: 281, y: 18, label: two people, tone: muted, size: 10.5, anchor: middle}
     - {p: box, x: 10, y: 26, w: 166, h: 34, fill: accent, stroke: accent}
-    - {p: text, x: 20, y: 40, label: Ana Silva, tone: ink, size: 11, weight: 700}
+    - {p: text, x: 20, y: 40, label: Ana Garcia, tone: ink, size: 11, weight: 700}
     - {p: text, x: 20, y: 53, label: ana@example.com, tone: muted, size: 10}
     - {p: path, d: M180 43 C215 43 215 73 246 73, tone: accent, head: true}
     - {p: box, x: 10, y: 68, w: 166, h: 34, fill: accent, stroke: accent}
-    - {p: text, x: 20, y: 82, label: A. Silva, tone: ink, size: 11, weight: 700}
+    - {p: text, x: 20, y: 82, label: A. Garcia, tone: ink, size: 11, weight: 700}
     - {p: text, x: 20, y: 95, label: 'ana@example.com, 555-0142', tone: muted, size: 10}
     - {p: path, d: M180 85 C215 85 215 73 246 73, tone: accent, head: true}
     - {p: box, x: 10, y: 110, w: 166, h: 34, fill: accent, stroke: accent}
-    - {p: text, x: 20, y: 124, label: 'SILVA, ANA', tone: ink, size: 11, weight: 700}
+    - {p: text, x: 20, y: 124, label: 'GARCIA, ANA', tone: ink, size: 11, weight: 700}
     - {p: text, x: 20, y: 137, label: 555-0142, tone: muted, size: 10}
     - {p: path, d: M180 127 C215 127 215 73 246 73, tone: accent, head: true}
     - {p: box, x: 10, y: 152, w: 166, h: 34, fill: white, stroke: muted}
-    - {p: text, x: 20, y: 166, label: Ana Silva, tone: ink, size: 11, weight: 700}
+    - {p: text, x: 20, y: 166, label: Ana Garcia, tone: ink, size: 11, weight: 700}
     - {p: text, x: 20, y: 179, label: "555-0199, other birth date", tone: muted, size: 10}
     - {p: path, d: M180 169 C215 169 215 169 246 169, tone: muted, head: true}
     - {p: person, x: 281, y: 54, s: 1, tone: accent}
@@ -1357,3 +1359,128 @@ words:
       - {p: check, x: 324, y: 92, r: 9, tone: green}
       - {p: text, x: 254, y: 156, label: "different words,", tone: accent, size: 11, anchor: middle}
       - {p: text, x: 254, y: 171, label: same problem, tone: accent, size: 11, anchor: middle}
+
+- id: write-ahead-log
+  term: write-ahead log (WAL)
+  def: Before a database changes its tables, it first writes down what it is going to change. After a crash, it reads that list and finishes the job.
+  scenario: The power fails one second after a customer paid. The table on disk was not updated yet, but the payment is in the list, so the database repeats it when it starts again. Nothing is lost.
+  long: First add the change to the end of a file and make sure that it is safely on disk. Then say "saved", and update the real tables later.
+  prompt: '"Keep the write-ahead log on its own fast disk, and archive it next to the nightly backup, so we can restore to any minute."'
+  details: ["<b>When to say \"saved\":</b> after the log is safely on disk, or a moment earlier, which is faster but can lose the last few changes."]
+  catch: "If something that reads the log falls behind, the database keeps the old part for it, and that can fill the disk."
+  source: 'PostgreSQL documentation, "Write-Ahead Logging (WAL)"'
+  related: [append-only-log, acid, change-data-capture, leader-follower-replication, recovery-point-vs-recovery-time]
+  alt: Step 1, the app adds a change to the end of a list. Step 2, the database copies it into its tables.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: box, x: 10, y: 62, w: 62, h: 42, label: app}
+      - {p: arrow, x: 80, y: 83, x2: 110, y2: 83, dot: true}
+      - {p: text, x: 160, y: 22, label: 1. write it down, tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: box, x: 118, y: 32, w: 84, h: 26, label: "Ana + $5", size: 10.5}
+      - {p: box, x: 118, y: 62, w: 84, h: 26, label: "Ben − $2", size: 10.5}
+      - {p: box, x: 118, y: 92, w: 84, h: 26, label: "Chris + $9", size: 10.5, fill: accent, stroke: accent}
+      - {p: arrow, x: 210, y: 83, x2: 242, y2: 83, dot: true}
+      - {p: text, x: 284, y: 22, label: 2. then the tables, tone: ink, size: 10.5, weight: 700, anchor: middle}
+      - {p: db, x: 250, y: 50, w: 78, h: 66, label: tables}
+      - {p: text, x: 170, y: 150, label: "power cut between 1 and 2? repeat it from the list", tone: muted, size: 10.5, anchor: middle}
+
+- id: b-tree-vs-lsm-tree
+  term: B-tree vs LSM tree
+  def: "Two ways for a database to keep data in order on disk. A B-tree finds the right page and changes it there. An LSM tree collects changes in memory, writes them out as new sorted files, and merges those later. LSM is short for log-structured merge."
+  scenario: You store 200,000 sensor readings a second, and the database can't keep up, because every one of them changes a page somewhere on the disk. A database that only adds new files has a much better chance.
+  long: Do we change each record in its place, which makes reading quick and predictable, or do we keep adding new files and tidy up in the background, which makes writing quick?
+  prompt: '"We write far more than we read. Would a store with an LSM tree fit better than our B-tree database, and what would it cost us in reads?"'
+  details: ["<b>How many reads there are for each write.</b>", "<b>Whether you look up one key or a range.</b>"]
+  catch: "The merging in the background is work too. When it falls behind, reads get slower and the disk fills up."
+  choose: "<b>B-tree</b> when you read a lot and want steady response times. <b>LSM tree</b> when you write much more than you read."
+  source: 'Martin Kleppmann, "Designing Data-Intensive Applications", 2017'
+  related: [database-index, append-only-log, write-ahead-log, compaction]
+  alt: Left, a tree where one page at the bottom is changed in its place. Right, new changes gather in memory, and go to disk as one more sorted file beside the older ones.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: text, x: 82, y: 18, label: B-tree, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 18, label: LSM tree, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 186, tone: line}
+      - {p: box, x: 52, y: 34, w: 60, h: 26, label: "30 | 60", size: 10}
+      - {p: line, x: 62, y: 60, x2: 32, y2: 96}
+      - {p: line, x: 82, y: 60, x2: 82, y2: 96}
+      - {p: line, x: 102, y: 60, x2: 132, y2: 96}
+      - {p: box, x: 10, y: 98, w: 44, h: 28, label: "10, 20", size: 10}
+      - {p: box, x: 60, y: 98, w: 44, h: 28, label: "30, 41", size: 10, fill: accent, stroke: accent}
+      - {p: box, x: 110, y: 98, w: 44, h: 28, label: "60, 70", size: 10}
+      - {p: text, x: 82, y: 152, label: changed in its place, tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: box, x: 210, y: 34, w: 96, h: 26, label: "in memory: 30, 41", size: 10}
+      - {p: arrow, x: 258, y: 62, x2: 258, y2: 82, tone: accent}
+      - {p: box, x: 200, y: 86, w: 116, h: 22, label: "30, 41", size: 10, fill: accent, stroke: accent}
+      - {p: box, x: 200, y: 112, w: 116, h: 22, label: "20, 70", size: 10}
+      - {p: box, x: 200, y: 138, w: 116, h: 22, label: "10, 60", size: 10}
+      - {p: text, x: 258, y: 182, label: "added as a new file, merged later", tone: accent, size: 9.5, weight: 700, anchor: middle}
+
+- id: mvcc
+  term: MVCC (multiversion concurrency control)
+  def: A database keeps the old version of a row when it changes, so people who are reading and people who are writing don't have to wait for each other.
+  scenario: A long report is running when somebody changes a price. The report keeps seeing the old price until it is done, and new visitors see the new one right away. Neither waits.
+  long: Instead of locking the row while someone reads it, keep both the old and the new version for a while, and show each reader the one that was current when their query or transaction started.
+  prompt: '"Our database uses MVCC, so readers don''t block writers. Then what is this report waiting for?"'
+  details: ["<b>Two writers of the same row</b> still wait for each other, or one of them has to try again."]
+  catch: "The old versions take up room, and somebody has to clean them up. One transaction that stays open for hours can stop that for the whole database."
+  source: 'PostgreSQL documentation, "Concurrency Control: Introduction"'
+  related: [snapshot-isolation, table-bloat, long-running-transaction, row-level-lock, copy-on-write]
+  alt: A database keeps both the old price of $10 and the new price of $12. A reader who started before the change sees $10, and a reader who started after it sees $12.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: person, x: 34, y: 26, s: 0.9}
+      - {p: text, x: 12, y: 76, label: started before, tone: muted, size: 10}
+      - {p: arrow, x: 54, y: 40, x2: 190, y2: 40, dot: true}
+      - {p: person, x: 34, y: 110, s: 0.9, tone: accent}
+      - {p: text, x: 12, y: 160, label: started after, tone: accent, size: 10}
+      - {p: arrow, x: 54, y: 124, x2: 190, y2: 124, tone: accent, dot: true}
+      - {p: box, x: 198, y: 18, w: 118, h: 44, label: "price: $10", size: 12}
+      - {p: box, x: 198, y: 102, w: 118, h: 44, label: "price: $12", size: 12, fill: accent, stroke: accent}
+      - {p: arrow, x: 257, y: 66, x2: 257, y2: 96, tone: ink}
+      - {p: text, x: 248, y: 85, label: changed, tone: ink, size: 10.5, anchor: end}
+      - {p: text, x: 257, y: 166, label: both are kept, tone: ink, size: 11, weight: 700, anchor: middle}
+
+- id: columnar-storage
+  term: columnar storage
+  def: Keep all values of one column together on disk, instead of all values of one row, so a question about one column doesn't have to read the others.
+  scenario: 'You ask for the average price over a billion orders. The table has 80 fields per order, but the database reads only the prices, and is done in seconds.'
+  long: Store the table column by column, not row by row, because our reports add up two or three columns over millions of rows.
+  prompt: '"Store the event history in a columnar format such as Parquet, sorted by date, so the dashboards read only the columns they need."'
+  details: ['<b>What to sort by.</b> When the data is sorted, a query can skip whole blocks that don''t match.']
+  catch: "Fetching or changing one whole row is slow, because its values are all over the place. Keep the live app on a row store."
+  aka: [column-oriented storage, column store]
+  related: [oltp-vs-olap, data-warehouse, compression, lakehouse, vectorization]
+  alt: The same nine values stored in two ways. Row by row, the three prices are spread out. Column by column, the three prices sit next to each other.
+  art:
+    kind: scene
+    hide: ["column"]
+    h: 164
+    els:
+      - {p: text, x: 12, y: 24, label: row by row, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 12, y: 34, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 47, y: 34, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 82, y: 34, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: box, x: 119, y: 34, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 154, y: 34, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 189, y: 34, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: box, x: 226, y: 34, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 261, y: 34, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 296, y: 34, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: text, x: 12, y: 96, label: column by column, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 12, y: 106, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 47, y: 106, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 82, y: 106, w: 33, h: 28, label: name, size: 9}
+      - {p: box, x: 119, y: 106, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 154, y: 106, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 189, y: 106, w: 33, h: 28, label: date, size: 9}
+      - {p: box, x: 226, y: 106, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: box, x: 261, y: 106, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: box, x: 296, y: 106, w: 33, h: 28, label: price, size: 9, fill: accent, stroke: accent}
+      - {p: text, x: 278, y: 154, label: all prices in one place, tone: accent, size: 10.5, weight: 700, anchor: middle}

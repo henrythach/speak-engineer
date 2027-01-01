@@ -302,7 +302,7 @@ words:
   scenario: Every few minutes, requests stall for 300 ms at once, exactly when the runtime cleans up memory.
   long: The language runtime freezes the program for a moment to clean up memory, and nothing gets served during that time.
   prompt: '"Cut allocations in the request handler; the GC pauses are showing up in p99."'
-  catch: "More memory means fewer of them, but each can take longer."
+  catch: "More memory means fewer of them, but each can take longer. Newer collectors do most of the work while your code runs, so try one before you rewrite anything."
   aka: ["GC pause", "stop-the-world pause"]
   related: [object-pooling, memory-leak, tail-latency]
   art:
@@ -390,7 +390,7 @@ words:
   def: Two threads slowing each other down because their separate variables sit on the same CPU cache line.
   scenario: Two threads each update their own counter, yet adding the second thread makes it slower. The counters are 8 bytes apart in memory.
   long: These two variables are independent, but they're so close in memory that the cores keep fighting over the same cache block; pad them apart.
-  prompt: '"Pad the per-thread counters to 64 bytes to avoid false sharing."'
+  prompt: '"Give each per-thread counter its own cache line to avoid false sharing: 64 bytes on most chips, 128 on some."'
   catch: "You can't see it in the code. It only shows when you measure."
   related: [cache-locality, lock-contention]
   art:
@@ -733,3 +733,51 @@ words:
           - {id: n, label: network, x: 210, y: 20, w: 120, h: 56, size: 22}
         edges:
           - {from: d, to: n, dots: 2}
+
+- id: system-call
+  term: system call
+  def: A request from a program to the operating system, to do something that the program may not do itself, such as reading a file or sending data over the network.
+  scenario: A tool reads a big file one byte at a time and takes minutes. Each of those reads has to ask the operating system. Reading 64 KB at a time asks 65,536 times less often.
+  long: The program can't touch the disk itself, so it stops, asks the operating system to do it, and goes on when it gets the answer.
+  prompt: '"Count the system calls with strace. I think that we write each log line separately and should buffer them."'
+  details: ["<b>How often it happens,</b> not only how long one takes. A small cost a million times is a big one."]
+  catch: 'Saving up writes means fewer calls, but what is still in memory is lost in a crash.'
+  aka: [syscall]
+  related: [batching, zero-copy, ebpf, sandboxing, containers-vs-virtual-machines]
+  alt: A program above a line asks the operating system below the line to read a file. The operating system gets it from the disk and hands it back up.
+  art:
+    kind: scene
+    h: 188
+    els:
+      - {p: box, x: 20, y: 14, w: 130, h: 42, label: your program}
+      - {p: line, x: 12, y: 88, x2: 328, y2: 88, tone: muted, dashed: true}
+      - {p: box, x: 20, y: 122, w: 130, h: 46, label: operating system, fill: accent, stroke: accent}
+      - {p: db, x: 248, y: 118, w: 70, h: 54, label: disk}
+      - {p: arrow, x: 62, y: 62, x2: 62, y2: 114, tone: accent, dot: true}
+      - {p: arrow, x: 112, y: 114, x2: 112, y2: 62, tone: accent, dot: true}
+      - {p: text, x: 126, y: 106, label: the data, tone: ink, size: 10.5}
+      - {p: text, x: 54, y: 106, label: read, tone: ink, size: 10.5, anchor: end}
+      - {p: arrow, x: 158, y: 145, x2: 240, y2: 145}
+      - {p: text, x: 328, y: 80, label: "a program can't cross this line itself", tone: muted, size: 10, anchor: end}
+
+- id: coordinated-omission
+  term: coordinated omission
+  def: A measuring mistake where the load test waits for each slow answer before it sends the next request, so the requests that would have been slow are never sent and never counted.
+  scenario: The server froze for ten seconds, but the test report says that 99% of requests took under 5 ms. The tester was waiting too, so it counted one slow request, where real users would have made thousands.
+  long: The test stopped sending while the server was stuck. Real users don't stop, so the report leaves out exactly the bad moments.
+  prompt: '"Check our load test for coordinated omission: send at a fixed rate, and measure from when each request should have started."'
+  details: ['<b>The rate to send at,</b> taken from real traffic, and enough connections to keep it up while the server is stuck.']
+  story:
+    kind: origin
+    text: "Gil Tene of Azul Systems, a maker of Java software, gave the mistake this name. In 2013 he explained it on a mailing list: leaving out results at random does little harm. It goes wrong when what is left out is coordinated with what you measure, such as the slow moments."
+    source: "Gil Tene, Mechanical Sympathy mailing list, 2013"
+    url: https://groups.google.com/g/mechanical-sympathy/c/icNZJejUHfE/m/BfDekfBEs_sJ
+  related: [load-test, tail-latency, percentile, benchmark, survivorship-bias]
+  alt: 'A timeline. The server is frozen for a while. Users send six requests in that time. The load test sends one, waits for the answer, and never sends the other five, so they are missing from the report.'
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: server, windows: [{from: 1.2, to: 4.1, label: frozen, tone: red}]}
+      - {label: real users, tone: accent, dots: [0.4, 0.9, 1.4, 1.9, 2.4, 2.9, 3.4, 3.9, 4.4, 4.9, 5.4]}
+      - {label: load test, dots: [0.4, 0.9, 1.4, 4.4, 4.9, 5.4], labels: [{t: 2.7, text: nothing sent}]}

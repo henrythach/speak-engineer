@@ -58,8 +58,8 @@ def unpack(ref, folder, *paths):
 
 
 def guards(folder):
-    """The files that make up the checks, in this folder."""
-    return [os.path.relpath(f, folder) for p in ("check_*.py", "check_*_ok.yaml", "build.py", "release_notes.py", "lib/sections.py", "lib/story.py", "lib/world.py", "lib/changelog.py", "site/check.py", "site/check_app.py") for f in glob.glob(os.path.join(folder, p))]
+    """The files that make up the checks, in this folder. All of lib/ but art.py, which is what they check."""
+    return [os.path.relpath(f, folder) for p in ("check_*.py", "check_*_ok.yaml", "names.yaml", "note.md", "lib/us_first_names.txt", "build.py", "release_notes.py", "lib/*.py", "site/check.py", "site/check_app.py") for f in glob.glob(os.path.join(folder, p)) if not f.endswith(("lib/art.py", "lib/art_now.py", "lib/art_then.py"))]
 
 
 def scene_of(m, folder, checks):

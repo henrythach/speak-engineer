@@ -9,7 +9,7 @@ words:
   prompt: '"Set up CI so every push to main and every PR runs lint, type check, and the test suite."'
   catch: "It is only as good as the tests. A green build says little if they cover little."
   related: [build-pipeline, continuous-delivery-vs-deployment]
-  source: Grady Booch (1991); popularised by Extreme Programming and Martin Fowler's 2000 article.
+  source: Grady Booch (1991); popularized by Extreme Programming and Martin Fowler's 2000 article.
   art:
     kind: flow
     order: true
@@ -808,11 +808,11 @@ words:
   term: blameless postmortem
   def: A written review after an incident that looks for causes in systems and processes, not people to blame.
   scenario: After the outage, the write-up says "the deploy script allowed prod without a review", not "Sam pushed a bad config", and lists fixes with owners.
-  long: Write up what happened and why our systems let it happen, assuming everyone acted reasonably with what they knew, and decide what to change so it can't happen again.
+  long: Write up what happened and why our systems let it happen, assuming everyone acted reasonably with what they knew, and decide what to change so it is less likely to happen again.
   prompt: '"Draft a blameless postmortem for yesterday''s outage: timeline, contributing factors, what went well, and action items with owners."'
   catch: "It works best when the leaders join in too, and when someone really does the follow-up."
   related: [incident, severity-levels]
-  source: Popularised by John Allspaw, "Blameless PostMortems and a Just Culture" (2012).
+  source: Popularized by John Allspaw, "Blameless PostMortems and a Just Culture" (2012).
   art:
     kind: scene
     h: 170
@@ -882,7 +882,7 @@ words:
   catch: "Databases are still partly pets, because their data can't just be replaced."
   aka: ["pets vs. cattle"]
   related: [immutable-infrastructure, container-orchestration, configuration-drift]
-  source: Bill Baker (around 2012), popularised by Randy Bias.
+  source: Bill Baker (around 2012), popularized by Randy Bias.
   art:
     kind: split
     title_tones: [red, accent]
@@ -1221,14 +1221,14 @@ words:
   term: MTTR (mean time to recovery)
   def: The average time from when something breaks to when service is restored.
   scenario: Outages used to last 2 hours on average. After better alerts, runbooks, and one-click rollback, they last 15 minutes.
-  long: On average, how long users suffer once something breaks, from detection through fix.
+  long: On average, how long users suffer once something breaks, until it works again.
   prompt: '"Reduce MTTR on deploy incidents by adding a one-step rollback."'
   contrast: "<b>vs MTTD:</b> mean time to detect is break to noticing; MTTR runs to recovery. Fast detection is often most of the win."
   catch: "One very long outage pulls the average up, so look at the separate ones too."
   aka: ["mean time to restore"]
   related: [mean-time-to-detect, runbook, on-call, burn-rate-alert]
   alt: 'Three outages of 20, 36, and 16 minutes, each from the moment it breaks until it works again. The average is 24 minutes.'
-  details: ["<b>When the clock starts:</b> when it breaks, or when somebody notices. Teams count both ways."]
+  details: ['<b>When the clock starts:</b> when it breaks, or when somebody notices. Teams count both ways.', '<b>What the R stands for.</b> People also read it as repair, resolve, or respond, and each measures a different stretch of time.']
   art:
     kind: scene
     h: 176
@@ -1252,3 +1252,98 @@ words:
       - {p: text, x: 190, y: 20, label: "works again", tone: green, size: 11, weight: 700, anchor: middle}
       - {p: line, x: 10, y: 136, x2: 330, y2: 136, tone: line, sw: 1.5}
       - {p: text, x: 10, y: 160, label: "average: 24 min until it works again", tone: accent, size: 13, weight: 700}
+
+- id: gitops
+  term: GitOps
+  def: The Git repository says what should be running, and a program keeps making the live system match it.
+  scenario: To go from three servers to five, you open a pull request that changes one number. After the merge, the cluster sees it and adds two servers. To undo it, you revert the commit.
+  long: Nobody changes production by hand. We change a file in Git, get it reviewed, and a tool in the cluster picks it up and applies it.
+  prompt: '"Set up GitOps for the staging cluster: it should pull its configuration from the main branch, and report anything that was changed by hand."'
+  details: ["<b>What to do with changes by hand:</b> undo them at once, or only warn."]
+  catch: "Passwords can't be in the repository as they are, so they need a place of their own."
+  source: "OpenGitOps, GitOps Principles v1.0.0"
+  related: [infrastructure-as-code, reconciliation-loop, configuration-drift, declarative-vs-imperative, deploy-rollback]
+  alt: A person merges a change into Git. A program in the cluster pulls it and makes the servers match.
+  art:
+    kind: flow
+    order: true
+    h: 168
+    nodes:
+      - {id: p, label: "", shape: person, x: 8, y: 60, w: 34, h: 46}
+      - {id: g, label: "Git\nservers: 5", x: 74, y: 56, w: 88, h: 54, tone: accent}
+      - {id: a, label: "sync\nprogram", x: 200, y: 56, w: 74, h: 54}
+      - {id: s1, label: "", shape: server, x: 304, y: 10, w: 26, h: 26}
+      - {id: s2, label: "", shape: server, x: 304, y: 40, w: 26, h: 26}
+      - {id: s3, label: "", shape: server, x: 304, y: 70, w: 26, h: 26}
+      - {id: s4, label: "", shape: server, x: 304, y: 100, w: 26, h: 26}
+      - {id: s5, label: "", shape: server, x: 304, y: 130, w: 26, h: 26}
+    edges:
+      - {from: p, to: g}
+      - {from: g, to: a, tone: accent}
+      - {from: a, to: s3}
+    notes:
+      - {x: 60, y: 134, text: merge a change, anchor: middle, weight: 600}
+      - {x: 237, y: 134, text: makes it match, anchor: middle, tone: accent, weight: 700}
+
+- id: progressive-delivery
+  term: progressive delivery
+  def: Release a change to a few users first, and to more only while the numbers stay good.
+  scenario: The new checkout goes to 1% of users. Errors stay flat for an hour, so it goes to 10%, then to half, then to everyone. If errors rise at any step, it goes back by itself.
+  long: Don't switch everyone over at once. Widen the audience step by step, look at the error rate and sales at each step, and stop or go back when something looks wrong.
+  prompt: '"Use progressive delivery for the new search: 1%, 10%, 50%, and 100%, an hour each, and go back automatically if errors double."'
+  details: ["<b>What you measure at each step,</b> and which number means stop.", "<b>Who goes first:</b> your own team, one region, or a random few."]
+  catch: "With few users, the first steps tell you little. At 1% of a thousand visitors you would only notice a disaster."
+  source: 'James Governor, "Towards Progressive Delivery", RedMonk, 2018'
+  related: [canary-release, feature-flag, blast-radius, deploy-vs-release, a-b-test]
+  alt: Four bars that show how many users have the new version, 1%, 10%, 50%, and 100%. Between them are check marks for the numbers that were still good.
+  art:
+    kind: scene
+    h: 184
+    els:
+      - {p: line, x: 14, y: 146, x2: 326, y2: 146, tone: line}
+      - {p: box, x: 22, y: 144, w: 48, h: 2, fill: accent, stroke: accent}
+      - {p: box, x: 104, y: 134, w: 48, h: 12, fill: accent, stroke: accent}
+      - {p: box, x: 186, y: 86, w: 48, h: 60, fill: accent, stroke: accent}
+      - {p: box, x: 268, y: 26, w: 48, h: 120, fill: accent, stroke: accent}
+      - {p: text, x: 46, y: 136, label: 1%, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 128, y: 126, label: 10%, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 210, y: 78, label: 50%, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 292, y: 18, label: 100%, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: check, x: 87, y: 146, r: 9, tone: green}
+      - {p: check, x: 169, y: 146, r: 9, tone: green}
+      - {p: check, x: 251, y: 146, r: 9, tone: green}
+      - {p: text, x: 170, y: 174, label: "still good? then more users", tone: green, size: 11, weight: 700, anchor: middle}
+
+- id: dora-metrics
+  term: DORA metrics
+  def: Five numbers that show how well a team delivers software. Three are about speed (how often you deploy, how long a change takes, how fast you recover), and two about how often a deploy goes wrong. DORA is short for DevOps Research and Assessment.
+  scenario: 'Your team feels that releases got worse, but nobody can say how. The numbers can. You still deploy every day, but one deploy in five now breaks something, up from one in twenty, and it takes three hours to recover instead of 20 minutes. Now you know what to work on.'
+  long: Measure how often we ship, how long a commit takes to get to users, how many deploys break something, how many are repairs, and how fast we recover.
+  prompt: '"Collect the DORA metrics for our service from Git and the deploy log, and show the trend over six months instead of a score."'
+  details: ["<b>What counts as a failed deploy.</b> Agree on that first, or the numbers can't be compared."]
+  catch: "They work best for a team that compares itself with its own past. As a target, or to rank teams, people start to work for the number."
+  source: "DORA, Software delivery performance metrics"
+  related: [lead-time-vs-cycle-time, mean-time-to-recovery, goodharts-law, continuous-delivery-vs-deployment, deploy-rollback]
+  alt: A week with five deploys on a line. One of them fails, and the next one is the repair. Below, one arrow shows how long a change took to go live, and another how long the recovery took.
+  art:
+    kind: scene
+    h: 190
+    els:
+      - {p: line, x: 14, y: 66, x2: 326, y2: 66, tone: line}
+      - {p: check, x: 82, y: 66, r: 10, tone: green}
+      - {p: check, x: 136, y: 66, r: 10, tone: green}
+      - {p: cross, x: 190, y: 66, r: 10}
+      - {p: check, x: 244, y: 66, r: 10, tone: amber}
+      - {p: check, x: 298, y: 66, r: 10, tone: green}
+      - {p: text, x: 190, y: 24, label: 5 deploys this week, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: path, d: "M72 42 L72 36 L308 36 L308 42", tone: ink}
+      - {p: dot, x: 26, y: 66, r: 6, tone: ink}
+      - {p: text, x: 26, y: 50, label: commit, tone: ink, size: 10, anchor: middle}
+      - {p: path, d: "M26 84 L26 92 L82 92 L82 84", tone: accent}
+      - {p: text, x: 14, y: 110, label: time to go live, tone: accent, size: 11, weight: 700}
+      - {p: path, d: "M190 84 L190 92 L244 92 L244 84", tone: accent}
+      - {p: text, x: 217, y: 110, label: time to recover, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: cross, x: 90, y: 142, r: 8}
+      - {p: text, x: 106, y: 146, label: 1 in 5 failed, tone: ink, size: 11}
+      - {p: check, x: 90, y: 168, r: 8, tone: amber}
+      - {p: text, x: 106, y: 172, label: 1 in 5 was a repair, tone: ink, size: 11}

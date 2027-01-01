@@ -1,0 +1,92 @@
+# The name bank: every made-up person on a card, on the site, or in the README has a name from here. check_names.py asks for it.
+#
+# An everyday name passes three tests:
+#   1. Extremely common in the US: one of the 300 most common first names (or the 100 most common last names) of everybody counted in the
+#      2020 Census, people born abroad included, or the usual short form of one of the 100 most common.
+#   2. It can only be a name. Not also a word (Mark, Will, Grace, Rose, Jack, Frank, Miller), a month (April), a place (Austin, Virginia),
+#      a programming language or tool (Ada, Julia, Ruby, Jasmine), or a joke (Karen).
+  #      And not a well-known city (Gary) or something that sounds like a word at work (Jason, JSON)
+#   3. Read once, it is clear how to say it. Not Sean.
+# The number is the rank in that Census: www2.census.gov/topics/genealogy/2020surnames, Names2020_FirstNames_Sex.xlsx, and the same for last names.
+#
+# Real people (Lamport, Conway) are not in here: they stand under `not_made_up`, with everything else that has a capital.
+
+everyday:
+  # for a tight spot in a picture, or when nothing else matters
+  short: {Ana: 161, Amy: 65, Ann: 178, Adam: 87, Alex: 127, Anna: 82, Dana: 264, Emma: 86, Eric: 41, Jane: 140, Joe: 194, John: 2, Juan: 60, Kim: 224, Kyle: 105, Lisa: 36, Luis: 91, Maria: 8, Mary: 7, Mia: 254, Mike: 246, Paul: 31, Ryan: 34, Sara: 120}
+  medium: {Aaron: 89, Alice: 249, Amanda: 50, Andrew: 22, Brian: 25, Carlos: 95, Chris: 134, Daniel: 9, David: 4, Emily: 44, Hannah: 117, James: 3, Jessica: 28, Jose: 16, Kevin: 24, Laura: 53, Lauren: 103, Megan: 114, Michael: 1, Miguel: 173, Nathan: 93, Nicole: 78, Olivia: 102, Peter: 99, Rachel: 90, Rebecca: 61, Robert: 5, Sarah: 35, Steve: 206, Susan: 26, Tyler: 79, Vanessa: 237}
+  long: {Alexander: 74, Benjamin: 69, Christopher: 13, Elizabeth: 18, Jacqueline: 151, Jonathan: 47, Katherine: 96, Samantha: 81, Stephanie: 57, Timothy: 38}
+  short_for: {Ben: Benjamin, Bob: Robert, Dan: Daniel, Dave: David, Jen: Jennifer, Kate: Katherine, Matt: Matthew, Sam: Samuel, Tim: Timothy, Tom: Thomas}
+  last: {Smith: 1, Johnson: 2, Williams: 3, Jones: 5, Garcia: 6, Rodriguez: 8, Davis: 9, Martinez: 10, Hernandez: 11, Lopez: 12, Gonzalez: 13, Wilson: 14, Anderson: 15, Lee: 19, Nguyen: 29, Patel: 63, Murphy: 65, Kim: 71}
+  # A, B, C, D, E, for when people stand in a row
+  lineup: [Ana, Ben, Chris, Dan, Emma]
+
+  # never two of a set on one card: they are easy to mix up
+  alike: [[Ana, Anna, Ann], [Dan, Dana, Daniel], [Sara, Sarah], [Mia, Maria, Mary], [Kate, Katherine]]
+
+# A name that proves a point. Only on a card where that point is the lesson, listed under `cards`
+special:
+  - {group: How it is written, name: Mary-Kate Smith-Jones, shows: "Hyphens in the first and the last name. A form that only takes letters refuses it.", cards: [worked-example]}
+  - {group: How it is written, name: O'Brien, shows: "The apostrophe ends the text too early in code that pastes names together.", cards: [character-escaping, prepared-statement]}
+  - {group: How it is written, name: McDonald, shows: "A capital in the middle. Fixing the capitals by machine makes it Mcdonald."}
+  - {group: How it is written, name: Maria de la Cruz, shows: "Spaces and lowercase inside a last name. Splitting at the space goes wrong, and so does sorting.", cards: [worked-example]}
+  - {group: How it is written, name: John Smith Jr., shows: "Something after the last name, so the last word is not the last name."}
+  - {group: How it is written, name: Mary Ann Johnson, shows: "A space in the first name. The second word is not the last name."}
+  - {group: How it is written, name: Ana Garcia Lopez, shows: "Two family names. Taking only the last word loses one of them."}
+  - {group: Length, name: Al, shows: "Two letters. A rule of at least three refuses it, and in many fonts it looks like AI."}
+  - {group: Length, name: Christopher Montgomery-Rodriguez, shows: "32 characters. It breaks a narrow column, a badge, or a button."}
+  - {group: Length, name: Budi, shows: "One name, and no last name, as is common in Indonesia. A required last name field shuts Budi out."}
+  - {group: Other languages, name: José García, shows: "Accents. Search has to find José when somebody types Jose, and the wrong encoding shows JosÃ©.", cards: [unicode-and-utf-8]}
+  - {group: Other languages, name: Łukasz, shows: "A letter that is not an L with an accent, so removing accents often leaves it as it is."}
+  - {group: Other languages, name: Weiß, shows: "In capitals it usually gets longer: WEISS."}
+  - {group: Other languages, name: 李伟, shows: "Li Wei: the family name comes first, there is no space, and the whole name is two characters."}
+  - {group: Other languages, name: محمد, shows: "Muhammad, written from right to left. Next to English text the order can get mixed up."}
+  - {group: Other languages, name: Nguyễn Văn An, shows: "Two marks on one letter. A line that is too low cuts them off."}
+  - {group: The same or not, name: John Smith and John Smith, shows: "Two people, one name. A name can't tell customers apart."}
+  - {group: The same or not, name: Liz Garcia and Elizabeth Garcia, shows: "One person, two names. Matching on the exact name misses it."}
+  - {group: The same or not, name: Sara and Sarah, shows: "They often sound the same. Somebody who hears the name types the wrong one."}
+  - {group: The same or not, name: "Amy Smith, later Amy Jones", shows: "A name changes, so it can't be the key, and neither can an email address made from it."}
+  - {group: The same or not, name: "José and Jose\u0301", shows: "They look the same, but one é is a single character, and the other is an e with an accent after it. Code says they differ."}
+  - {group: The same or not, name: Anna and Аnna, shows: "They look the same, but the second one starts with a Cyrillic letter. That is how a fake account passes for a real one."}
+  - {group: Mistaken for something else, name: Amy Null, shows: "Null is a real last name, and code can take it for “no value”."}
+  - {group: Mistaken for something else, name: "Will, Mark, and Grace", shows: "Names that are also words. Search, voice control, and AI have to guess from the sentence."}
+  - {group: Mistaken for something else, name: April May, shows: "Both words are months. Code that sees only one of them takes it for a date."}
+  - {group: Mistaken for something else, name: Hancock, shows: "An ordinary last name that a filter for rude words blocks."}
+  - {group: Fixed roles, name: "Alice, Bob, Eve, and Mallory", shows: "In security, Alice and Bob want to talk, Eve listens in, and Mallory changes the messages."}
+  - {group: Fixed roles, name: Jane Doe, shows: "Everybody sees that it is a placeholder. Good for a form or a template, never for a real story."}
+  - {group: Fixed roles, name: "Riley, Casey, or Jessie", shows: "It doesn't tell you the gender: about as many women as men have it. For when nobody should assume."}
+
+# Words with a capital that check_names.py takes for a name, because somebody in the US has it as a first name, and that are something else here
+not_made_up:
+  people, companies, and what is named after them: [Berkeley, Claude, De, Henry, Hyrum, Thach]
+  places and languages: [America, Asia, Australia, Brazil, English, France, French, German, Germany, India, London, North, South, York]
+  days and months: [Mon, Tue, Thu, Sunday, Monday, Tuesday, Wednesday, Friday, Jan, Mar, Jun, Jul, January, March, April, May, June, July, August, October, November, December]
+  buttons, code, products, and names of things: [Add, Birch, Bird, Cache, Call, Cedar, Day, Duck, Excel, Go, Key, Like, Login, Money, Page, Pay, Run, Safari, Share, Tab, Then, Time, Trail, Vue, Wi, Won]
+  small words in pictures: [cat, junior, mat, ok]
+  words at the start of a sentence: [Kern, Kitten, Mystery, Slim, Sunset, Tin]
+
+# The same, for a word that could just as well be a made-up person: only on these cards
+not_made_up_on:
+  Brooks: [brookss-law]
+  Carlo: [monte-carlo-simulation]
+  Conway: [conways-law, inverse-conway-maneuver]
+  Jakob: [jakobs-law]
+  Lima: [relational-database]
+  Little: [littles-law]
+  Mo: [segmented-control]
+  Monte: [monte-carlo-simulation]
+  Morgan: [de-morgans-laws]
+  Paris: [shallow-vs-deep-copy]
+  Rich: [aria-roles-and-states, first-rule-of-aria]
+  Roman: [flash-of-unstyled-content]
+  Rome: [shallow-vs-deep-copy]
+  Sa: [segmented-control]
+  Simpson: [simpsons-paradox]
+  Su: [segmented-control]
+  Tu: [segmented-control]
+  Virginia: [anycast]
+  ed: [stemming]
+  grace: [coyote-time]
+  pepper: [pepper]
+  rain: [fundamental-attribution-error]
+  fox: [ground-truth]

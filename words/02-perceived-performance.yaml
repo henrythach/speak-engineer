@@ -73,7 +73,7 @@ words:
       - {p: dot, x: 212, y: 125, r: 9, tone: accent}
       - {p: text, x: 228, y: 43, label: "Ana, 2 min", tone: ink, size: 10}
       - {p: text, x: 228, y: 83, label: "Ben, 5 min", tone: ink, size: 10}
-      - {p: text, x: 228, y: 123, label: "Chi, 1 h", tone: ink, size: 10}
+      - {p: text, x: 228, y: 123, label: "Chris, 1 h", tone: ink, size: 10}
       - {p: box, x: 228, y: 50, w: 58, h: 5, fill: "#2563eb", stroke: none}
       - {p: box, x: 228, y: 90, w: 46, h: 5, fill: "#2563eb", stroke: none}
       - {p: box, x: 228, y: 130, w: 54, h: 5, fill: "#2563eb", stroke: none}
@@ -484,7 +484,7 @@ words:
 
 - id: frame-budget
   term: frame budget
-  def: The time available to prepare each frame; about 16.7 ms at 60 frames per second.
+  def: The time available to prepare each frame; about 16.7 ms at 60 frames per second, and 8.3 ms at 120.
   scenario: Your scroll handler takes 25 ms. The screen can't draw a new frame in time, so that frame is skipped.
   long: To stay smooth, all the work for one frame has to fit inside about 16 ms; anything longer means dropped frames.
   prompt: '"Keep the drag handler well inside the 16 ms frame budget."'
@@ -571,20 +571,21 @@ words:
 
 - id: interaction-to-next-paint
   term: interaction to next paint (INP)
-  def: How long it takes, after a click or key press, until the screen visibly updates.
-  scenario: You click "Add to cart" and the button doesn't change for 600 ms because a script is busy. That delay is what INP measures.
-  long: The time between any user input and the next time the screen redraws in response; it captures how laggy the page feels to interact with.
+  def: The longest wait in a visit to a page between a click, tap, or key press and the next time the screen updates. On a busy page, a few outliers are left out.
+  scenario: Most buttons on the page react in 100 ms. "Add to cart" takes 600 ms, because a script is busy. The score for this visit is 600 ms.
+  long: Of everything I clicked or typed on this page, how long did the slowest one take before I saw something change?
   prompt: '"INP is 450 ms on the filters; find what''s blocking the next paint."'
   catch: "Your own laptop hides it. The slow cases happen on cheap phones."
   source: web.dev Core Web Vitals
   related: [long-task, input-latency, immediate-feedback]
+  alt: "Three clicks in one visit. The screen updates soon after the first and the last. After the second it takes far longer, and that wait is the INP."
   art:
     kind: timeline
-    L: 4
+    L: 7
     tracks:
-      - {label: click, dots: [0.4]}
-      - {label: busy, windows: [{from: 0.4, to: 2.4, label: INP, tone: red}]}
-      - {label: screen updates, kind: check, tone: accent, dots: [2.4]}
+      - {label: clicks, dots: [0.4, 2.0, 5.6]}
+      - {label: wait, windows: [{from: 0.4, to: 0.9, tone: muted}, {from: 2.0, to: 4.6, label: longest = INP, tone: red}, {from: 5.6, to: 6.1, tone: muted}]}
+      - {label: screen updates, kind: check, tone: accent, dots: [0.9, 4.6, 6.1]}
 
 - id: cumulative-layout-shift
   term: cumulative layout shift (CLS)

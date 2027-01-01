@@ -7,7 +7,7 @@ words:
   scenario: Instead of endpoints like /getOrder and /deleteOrderNow, there's one URL, /orders/42, and you GET, PUT, or DELETE it.
   long: Design the API around nouns at URLs, use GET to read, POST to create, PUT or PATCH to change, and DELETE to remove, and let status codes say what happened.
   prompt: '"Make this a REST API: resources at /orders and /orders/{id}, standard verbs, proper status codes."'
-  catch: "Some things are actions, not things, such as \"send again\", and those never fit neatly."
+  catch: "Some things are actions, not things, such as \"send again\", and those never fit neatly. And most APIs called REST skip a part of the original idea: links in the reply that say what you can do next."
   related: [safe-method, status-code-classes, rpc]
   source: Roy Fielding's PhD dissertation (2000).
   art:
@@ -55,7 +55,7 @@ words:
   scenario: A form with a missing field gets a 500 and the on-call engineer is paged at 3 a.m. for a typo the user made.
   long: Answer with the right family of status code, so the caller knows whether to fix their request or to retry later, and so alerts fire only for our own failures.
   prompt: '"Return 400 with field errors for bad input; only real server failures should be 5xx."'
-  catch: "Some systems answer 200 with an error inside, so don't trust the number alone."
+  catch: "429 (too many requests) is a 4xx, and you do try that one again later. And some systems answer 200 with an error inside."
   related: [rest, retry-after-header, actionable-alert]
   source: RFC 9110, HTTP Semantics.
   art:
@@ -458,7 +458,7 @@ words:
 - id: round-trip-time
   term: round-trip time (RTT)
   def: How long it takes a message to go to the other side and a reply to come back.
-  scenario: Each call to the server takes 80 ms regardless of size, and the page makes six of them one after another.
+  scenario: Each call to the server takes 80 ms, however small the reply is, and the page makes six of them one after another.
   long: The fixed travel time there and back for one exchange; it's set by distance and network hops, so the fix is fewer exchanges, not smaller ones.
   prompt: '"This screen needs 6 sequential round trips; batch them into one request."'
   contrast: "<b>vs bandwidth:</b> RTT is how long one trip takes. Bandwidth is how much fits through per second. More bandwidth doesn't shorten a round trip."
@@ -559,6 +559,7 @@ words:
   scenario: One huge image response is going down the connection, and three tiny API replies that were ready long ago wait behind it.
   long: Things are processed strictly in order through one channel, so a single slow one stalls the quick ones queued after it even though they could have finished.
   prompt: '"Big uploads are causing head-of-line blocking; move them to their own queue."'
+  catch: "It can move to another level. HTTP/2 mixes many replies on one connection, but one lost packet there still holds up all of them. HTTP/3 avoids that."
   aka: ["HOL blocking"]
   related: [backpressure, bulkhead, keep-alive]
   art:
@@ -882,3 +883,42 @@ words:
       - {p: text, x: 268, y: 114, label: "total: 12", tone: accent, size: 11.5, weight: 700}
       - {p: text, x: 268, y: 134, label: "total: 25", tone: accent, size: 11.5, weight: 700}
       - {p: text, x: 170, y: 184, label: "only the fields you name, in the same shape", tone: ink, size: 11, anchor: middle}
+
+- id: http-3
+  term: HTTP/3
+  def: The newest version of HTTP. It runs over QUIC, a newer way to send data that connects faster than the older TCP (Transmission Control Protocol), and where one lost packet only holds up the file it belongs to.
+  scenario: On a train, one lost packet makes every image on the page stop. After the server switches to the new version, only the image that lost a piece has to wait. The others keep loading.
+  long: Use the version of HTTP that doesn't send everything through one strict line, so a lost piece of one file doesn't hold up all the others.
+  prompt: '"Turn on HTTP/3 at the content delivery network, keep HTTP/2 as the fallback, and compare page loads for phones on slow networks."'
+  details: ['<b>What happens when it''s blocked.</b> It uses UDP (User Datagram Protocol), and some company networks don''t let that through. The browser then has to fall back to HTTP/2.']
+  catch: "The gain is largest on phones and bad networks. On a good cable you may notice nothing."
+  source: "RFC 9114, HTTP/3, 2022"
+  related: [head-of-line-blocking, tcp-handshake, round-trip-time, cdn]
+  alt: Two sets of three files, A, B, and C. With HTTP/2, a packet of B is lost and all three wait behind it. With HTTP/3, a packet of B is lost and only B waits.
+  art:
+    kind: scene
+    h: 180
+    els:
+      - {p: text, x: 82, y: 20, label: HTTP/2, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 20, label: HTTP/3, tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 170, y: 10, x2: 170, y2: 170, tone: line}
+      - {p: text, x: 10, y: 54, label: A, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 10, y: 92, label: B, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 10, y: 130, label: C, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 28, y: 36, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 88, y: 36, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 28, y: 74, w: 54, h: 28, label: lost, fill: red, stroke: red}
+      - {p: box, x: 88, y: 74, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 28, y: 112, w: 54, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 88, y: 112, w: 68, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: text, x: 186, y: 54, label: A, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 186, y: 92, label: B, tone: ink, size: 12, weight: 700}
+      - {p: text, x: 186, y: 130, label: C, tone: ink, size: 12, weight: 700}
+      - {p: box, x: 204, y: 36, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 264, y: 36, w: 64, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 204, y: 74, w: 54, h: 28, label: lost, fill: red, stroke: red}
+      - {p: box, x: 264, y: 74, w: 64, h: 28, label: waits, dashed: true, stroke: muted}
+      - {p: box, x: 204, y: 112, w: 54, h: 28, label: here, fill: green, stroke: green}
+      - {p: box, x: 264, y: 112, w: 64, h: 28, label: here, fill: green, stroke: green}
+      - {p: text, x: 82, y: 164, label: everything waits, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 258, y: 164, label: only B waits, tone: green, size: 11, weight: 700, anchor: middle}

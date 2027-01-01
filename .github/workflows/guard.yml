@@ -37,6 +37,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python check_text.py
 
+      - name: Check that made-up people have a name from the bank
+        if: ${{ !cancelled() }}
+        run: python check_names.py
+
       - name: Check how the pictures are put together
         if: ${{ !cancelled() }}
         run: python check_recipe.py
@@ -60,6 +64,16 @@ jobs:
       - name: Check that the instructions fit the files
         if: ${{ !cancelled() }}
         run: python check_repo.py
+
+  # Red until note.md has the text that the owner wrote or approved. The release and the website wait for it too.
+  note:
+    name: the owner's note is written
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: python3 lib/note.py
 
   past:
     name: past mistakes ${{ matrix.part }}

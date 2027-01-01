@@ -144,7 +144,7 @@ words:
         els:
           - {p: button, x: 14, y: 20, w: 140, h: 54, label: Save Kim, size: 22}
           - {p: arrow, x: 166, y: 47, x2: 196, y2: 47, tone: muted}
-          - {p: box, x: 206, y: 20, w: 120, h: 54, fill: red, stroke: red, label: Jo, size: 24}
+          - {p: box, x: 206, y: 20, w: 120, h: 54, fill: red, stroke: red, label: Joe, size: 24}
           - {p: text, x: 170, y: 130, label: reload shows old, tone: red, size: 24, anchor: middle, weight: 700}
       - kind: scene
         title: read-your-writes
@@ -207,42 +207,50 @@ words:
 
 - id: consensus
   term: consensus
-  def: Getting a group of machines to agree on one value, even if some of them crash or messages are delayed.
-  scenario: Five servers must decide which one holds the lock. Two of them proposed A, three proposed B, one is slow, and they still must all end up agreeing.
+  def: Getting a group of machines to settle on the same answer, even if some of them crash or messages are delayed. It can be any answer that one of them proposed. It doesn't have to be the most popular one.
+  scenario: "Five servers must agree on who gets the lock: client A or client B. Two propose A, and three propose B. A's proposal gets through first, so they all settle on A. B would have been just as good. What must never happen is that some servers say A while others say B, because then both clients think they have the lock."
   long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
   prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
-  catch: "Every decision takes a few messages back and forth, and more than half have to be up."
+  catch: "Every decision takes a few messages back and forth, and more than half have to be up to accept it."
   related: [leader-election, quorum, byzantine-fault]
   source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
-  alt: "Five servers send their proposal to the center at the same moment: two send A, and three send B. All five agree on B."
+  alt: "Two rows with the same five servers. First, two of them say A and three say B. A's proposal gets through first, and then all five say A. All five saying B would be just as good."
   art:
     kind: scene
-    h: 222
+    h: 242
     els:
-      - {p: arrow, x: 78.0, y: 150.0, x2: 132.0, y2: 150.0, tone: ink, dot: true, carry: "A"}
-      - {p: arrow, x: 100.6, y: 89.6, x2: 141.3, y2: 125.1, tone: accent, dot: true, carry: "B"}
-      - {p: arrow, x: 170.0, y: 58.0, x2: 170.0, y2: 112.0, tone: accent, dot: true, carry: "B"}
-      - {p: arrow, x: 239.4, y: 89.6, x2: 198.7, y2: 125.1, tone: ink, dot: true, carry: "A"}
-      - {p: arrow, x: 262.0, y: 150.0, x2: 208.0, y2: 150.0, tone: accent, dot: true, carry: "B"}
-      - {p: server, x: 23, y: 127, w: 30, h: 46, tone: ink}
-      - {p: text, x: 38, y: 188, label: "A", tone: ink, size: 14, weight: 700, anchor: middle}
-      - {p: server, x: 65, y: 39, w: 30, h: 46, tone: accent}
-      - {p: text, x: 58, y: 67, label: "B", tone: accent, size: 14, weight: 700, anchor: end}
-      - {p: server, x: 155, y: 8, w: 30, h: 46, tone: accent}
-      - {p: text, x: 192, y: 36, label: "B", tone: accent, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 245, y: 39, w: 30, h: 46, tone: ink}
-      - {p: text, x: 282, y: 67, label: "A", tone: ink, size: 14, weight: 700, anchor: start}
-      - {p: server, x: 287, y: 127, w: 30, h: 46, tone: accent}
-      - {p: text, x: 302, y: 188, label: "B", tone: accent, size: 14, weight: 700, anchor: middle}
-      - {p: chip, x: 138, y: 118, w: 64, h: 64, fill: accent, stroke: accent, label: "B", size: 26}
-      - {p: text, x: 170, y: 210, label: "3 of 5 propose B, so all five agree on B", tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 18, label: "first, they propose different answers", tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: server, x: 37, y: 30, w: 26, h: 40, tone: accent}
+      - {p: text, x: 50, y: 88, label: "A", tone: accent, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 97, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 110, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 157, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 170, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 217, y: 30, w: 26, h: 40, tone: accent}
+      - {p: text, x: 230, y: 88, label: "A", tone: accent, size: 15, weight: 700, anchor: middle}
+      - {p: server, x: 277, y: 30, w: 26, h: 40, tone: ink}
+      - {p: text, x: 290, y: 88, label: "B", tone: ink, size: 15, weight: 700, anchor: middle}
+      - {p: arrow, x: 170, y: 98, x2: 170, y2: 122}
+      - {p: text, x: 182, y: 114, label: A gets through first, tone: muted, size: 10.5}
+      - {p: server, x: 37, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 50, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 97, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 110, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 157, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 170, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 217, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 230, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: server, x: 277, y: 132, w: 26, h: 40, tone: accent, step: 1}
+      - {p: text, x: 290, y: 190, label: "A", tone: accent, size: 15, weight: 700, anchor: middle, step: 1}
+      - {p: text, x: 170, y: 214, label: "then all five say A", tone: accent, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 231, label: "(all five saying B would be just as good)", tone: ink, size: 10.5, anchor: middle}
 
 - id: leader-election
   term: leader election
   def: The process by which a group of nodes picks one of them to be in charge, and picks a new one when it fails.
   scenario: The node that coordinates writes stops responding. After a few seconds the remaining nodes vote, and one of them takes over.
-  long: Have the nodes automatically choose a single node to coordinate, and choose another when that one dies, so there's never zero or two in charge.
-  prompt: '"Use leader election so only one worker runs the nightly job."'
+  long: Have the nodes choose one of them to coordinate, and choose another when that one dies, so nobody has to step in by hand.
+  prompt: '"Use leader election so that one worker runs the nightly job, and make the job safe to run twice."'
   catch: "The old leader may not know it lost, and just goes on working for a while."
   related: [consensus, split-brain, heartbeat]
   art:
@@ -265,6 +273,7 @@ words:
   scenario: A write goes to 5 replicas. It's confirmed as soon as 3 say "stored", so two slow or dead replicas don't block it.
   long: Only treat a read or write as done once more than half the copies have acknowledged it, so any two majorities overlap.
   prompt: '"Require a write quorum of 2 out of 3 replicas before acknowledging."'
+  details: ["<b>How many copies a write needs, and how many a read.</b> Together they have to be more than all the copies, or a read can miss the newest write."]
   catch: "Four machines survive no more failures than three, so use an odd number."
   related: [consensus, split-brain, strong-consistency]
   art:
@@ -290,7 +299,7 @@ words:
   def: A failure where two parts of a cluster each believe they're in charge and accept conflicting writes.
   scenario: A partition cuts a database pair in two. Each side thinks the other died, promotes itself to primary, and they both take orders for the same last item.
   long: Both halves think they're the leader and keep working independently, so the data diverges and has to be reconciled by hand.
-  prompt: '"Add a quorum check so a partition can''t cause split brain between the two primaries."'
+  prompt: '"Add a third voter to this pair, and accept writes only on the side with two of the three votes, so a partition can''t cause split brain."'
   catch: "Putting the two histories back together afterward is often work for people."
   related: [network-partition, fencing-token, quorum]
   art:
@@ -432,7 +441,7 @@ words:
 - id: consistent-hashing
   term: consistent hashing
   def: A way to map keys to servers on a ring so that adding or removing a server moves only a small share of the keys.
-  scenario: With plain "hash mod 4", adding a fifth cache server reshuffles almost every key. You want adding one server to move only about a fifth of them.
+  scenario: With plain "hash mod 4", adding a fifth cache server moves about 80% of the keys. You want it to move only about 20%.
   long: Place servers and keys on a circle and give each key to the next server clockwise, so a new server only takes keys from its neighbor.
   prompt: '"Use consistent hashing for the cache cluster so scaling out doesn''t invalidate everything."'
   catch: "With few servers the load can be uneven, so each one usually gets many places on the ring."
@@ -872,3 +881,80 @@ words:
       - {p: box, x: 273, y: 147, w: 52, h: 17, fill: accent, stroke: accent, size: 10, label: "eggs"}
       - {p: box, x: 273, y: 168, w: 52, h: 17, fill: green, stroke: green, size: 10, label: "bread"}
       - {p: text, x: 170, y: 217, label: "the edits combine by themselves, the same on both", tone: ink, anchor: middle}
+
+- id: lease
+  term: lease
+  def: A right to use something that ends by itself after a set time, unless the holder renews it.
+  scenario: Only one worker may send the invoices. It holds the job for 30 seconds and renews every 10. When it crashes, nobody has to clean up. Its time runs out, and another worker takes over.
+  long: Lock it, but with an end time. The holder has to keep saying "I still need it", and if it goes silent, the lock ends by itself.
+  prompt: '"Use a 30-second lease instead of a lock for the invoice job, renew it every 10 seconds, and make sure that no invoice can go out twice."'
+  details: ["<b>How long it lasts.</b> A short one means a quick takeover. A long one copes better with a slow network."]
+  catch: "A holder that was frozen for a while can think it still has the lease. Give each lease a rising number, and let the storage refuse older ones."
+  source: 'Cary Gray and David Cheriton, "Leases: An Efficient Fault-Tolerant Mechanism for Distributed File Cache Consistency", 1989'
+  related: [fencing-token, leader-election, mutex, heartbeat, time-to-live]
+  alt: A timeline. Worker 1 holds the job and renews twice, then crashes. Its time runs out a little later, and from that moment worker 2 holds the job.
+  art:
+    kind: timeline
+    L: 6
+    tracks:
+      - {label: worker 1, windows: [{from: 0.4, to: 3.9, label: has the job}]}
+      - {label: renews, tone: accent, dots: [1.1, 1.8]}
+      - {label: crashes, kind: cross, dots: [2.3]}
+      - {label: worker 2, windows: [{from: 3.9, to: 5.7, label: has the job, tone: green}]}
+    axis: "each renewal is good for a fixed time, then it runs out"
+
+- id: control-plane-vs-data-plane
+  term: control plane vs data plane
+  def: The data plane does the work for each request. The control plane decides how that work should be done, and tells the data plane.
+  scenario: The part of your cloud provider that starts new servers is down. The servers that already run keep answering customers, because that is a different part.
+  long: One half moves the actual traffic. The other half keeps the settings and tells the first half what to do. They can fail separately.
+  prompt: '"Keep the data plane running when the control plane is down: the proxies should go on with the last routes they were given."'
+  details: ["<b>What still has to work when the control plane is down.</b> Often that is everything except making changes."]
+  catch: "Don't let a recovery plan depend on the control plane. It has more moving parts, so it is more likely to be down when you need it."
+  related: [static-stability, service-mesh, container-orchestration, blast-radius]
+  alt: 'Above, a box that sets the rules and sends them down to a router. Below, a request goes from a user through that router to a server, without passing through the box above.'
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: text, x: 12, y: 30, label: control plane, tone: accent, size: 12, weight: 700}
+      - {p: box, x: 116, y: 10, w: 108, h: 34, label: "sets the rules", fill: accent, stroke: accent}
+      - {p: arrow, x: 150, y: 48, x2: 150, y2: 82, tone: accent, dashed: true}
+      - {p: arrow, x: 190, y: 48, x2: 190, y2: 82, tone: accent, dashed: true}
+      - {p: line, x: 12, y: 66, x2: 126, y2: 66, tone: line, dashed: true}
+      - {p: line, x: 214, y: 66, x2: 328, y2: 66, tone: line, dashed: true}
+      - {p: text, x: 12, y: 88, label: data plane, tone: ink, size: 12, weight: 700}
+      - {p: person, x: 32, y: 114, s: 0.9}
+      - {p: arrow, x: 52, y: 128, x2: 114, y2: 128, dot: true}
+      - {p: box, x: 122, y: 90, w: 96, h: 76, label: router}
+      - {p: arrow, x: 226, y: 128, x2: 282, y2: 128, dot: true}
+      - {p: server, x: 290, y: 104, w: 34, h: 50}
+      - {p: text, x: 170, y: 186, label: every request passes here, tone: muted, size: 10.5, anchor: middle}
+
+- id: reconciliation-loop
+  term: reconciliation loop
+  def: A program that keeps comparing how things are with how they should be, and fixes the difference, over and over.
+  scenario: You wrote down that three copies of the app should run. One crashes at night. Within seconds the cluster sees two instead of three, and starts a new one. Nobody had to give an order.
+  long: Don't tell it the steps. Tell it the result you want, and let it keep checking and repairing until reality matches, also when something breaks later.
+  prompt: '"Build it as a reconciliation loop: read the desired state, compare it with what is running, and correct the difference. Every run must be safe to repeat."'
+  details: ["<b>Who wins when a person changes something by hand.</b> The loop will change it back."]
+  catch: "Two loops that want different things will undo each other's work forever."
+  aka: ['reconcile loop']
+  source: 'Kubernetes documentation, "Controllers"'
+  related: [declarative-vs-imperative, container-orchestration, gitops, idempotence, configuration-drift]
+  alt: On the left, a note that says 3 copies wanted. On the right, two servers and an empty place for a third. Between them a circular arrow that says compare and fix.
+  art:
+    kind: scene
+    h: 168
+    els:
+      - {p: text, x: 56, y: 26, label: wanted, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: box, x: 16, y: 40, w: 80, h: 84, label: 3 copies, size: 13}
+      - {p: loop, x: 162, y: 82, r: 34, start: -60, sweep: 300, tone: accent}
+      - {p: text, x: 162, y: 80, label: compare, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 162, y: 94, label: and fix, tone: accent, size: 11, weight: 700, anchor: middle}
+      - {p: text, x: 274, y: 26, label: running, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: server, x: 222, y: 54, w: 32, h: 52}
+      - {p: server, x: 258, y: 54, w: 32, h: 52}
+      - {p: server, x: 294, y: 54, w: 32, h: 52, tone: red, dashed: true}
+      - {p: text, x: 310, y: 126, label: missing, tone: red, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 162, y: 156, label: "again and again, all day", tone: muted, size: 10.5, anchor: middle}

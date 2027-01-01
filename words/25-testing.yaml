@@ -359,7 +359,7 @@ words:
 - id: property-based-testing
   term: property-based testing
   def: Testing by stating a rule that must hold for all inputs and letting a tool try hundreds of generated inputs to break it.
-  scenario: Instead of checking three hand-picked lists, you say "sorting any list gives an ordered list of the same length" and the tool tries 500 random lists. It finds one that fails and shrinks it to [1, 0, 0].
+  scenario: Instead of checking three hand-picked lists, you say "sorting any list gives the same items, in order" and the tool tries 500 random lists. One fails, because duplicates get lost, and the tool shrinks it to [0, 0].
   long: Describe a general truth about the function, have the computer generate lots of random inputs, and report the smallest input that breaks the truth.
   prompt: '"Add a property-based test that decode(encode(x)) == x for any string."'
   catch: "It takes some practice to think of rules instead of examples."
@@ -372,7 +372,7 @@ words:
     nodes:
       - {id: g, label: "random\ninputs", x: 6, y: 46, w: 86, h: 50, shape: pill, tone: accent, stroke: accent}
       - {id: f, label: sort(), x: 128, y: 51, w: 76}
-      - {id: p, label: "ordered and\nsame length", x: 238, y: 42, w: 96, h: 58, tone: green, stroke: green}
+      - {id: p, label: "ordered and\nsame items", x: 238, y: 42, w: 96, h: 58, tone: green, stroke: green}
     edges:
       - {from: g, to: f, dots: 4}
       - {from: f, to: p, dots: 4}
@@ -386,7 +386,7 @@ words:
   long: Automatically generate lots of garbage and half-valid inputs and run the code on them, watching for anything that crashes or hangs.
   prompt: '"Set up a fuzz target for the config parser and run it for an hour."'
   contrast: "<b>vs property-based testing:</b> fuzzing mainly hunts for crashes and hangs on weird input. Property-based testing checks that a stated rule holds on generated input."
-  catch: "It finds crashes, not wrong answers."
+  catch: "By itself it finds crashes, not wrong answers. For those, add a check that the result makes sense."
   aka: ["fuzz testing"]
   source: Barton Miller, University of Wisconsin (1988)
   related: [property-based-testing, input-validation, edge-case]

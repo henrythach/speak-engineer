@@ -91,8 +91,8 @@
   judgment: Tone is a matter of reading. The owner approves each of these lines
   review: text
 - id: wrong-facts
-  what: 19 of the first words from other fields had a wrong or shaky fact
-  judgment: Only someone who checks the sources can tell. An independent reviewer does that for every new card
+  what: 19 of the first words from other fields had a wrong or shaky fact. Later an expert found more. Consensus let the majority win, and serverless, INP, and factory method showed one kind or one case as the whole
+  judgment: Only someone who checks the sources can tell. An independent reviewer does that for every new card, and the questions name these faults
   review: text
 - id: two-words-on-one-card
   what: Two words that people use apart shared one card
@@ -215,6 +215,16 @@
   before: v1.10
   check: check_drawing.py
   says: ["^consensus: .*carry"]
+- id: signature-is-a-scribble
+  what: The signatures on OpenID Connect and provenance were waves that did not look like handwriting
+  before: 118b09a9fee50c1da140fc71ebba5cc6ddd8c6e2
+  check: check_drawing.py
+  says: ["^openid-connect: .*signature", "^provenance: .*signature"]
+- id: reviewer-was-puzzled
+  what: A reviewer wrote that the consensus picture “looks odd at first”, and it went to the owner anyway, who did not understand it
+  put_back: {file: reviews.yaml, add: "\nzz-puzzled:\n  picture: That the smaller group wins looks odd at first.\n"}
+  check: check_review.py
+  says: ["^zz-puzzled: a reviewer was puzzled"]
 - id: diagrams-that-move
   what: Dots moved through the diagrams, which people read standing still
   put_back: {file: words/54-diagrams.yaml, find: "p: arrow, ", replace: "p: arrow, dot: true, "}
@@ -241,7 +251,7 @@
   check: check_recipe.py
   says: ["^commutative, letters", "^acid, letters"]
 - id: hard-to-recognize
-  what: A red bull that nobody recognized, and 37 other drawings like it
+  what: A red bull that nobody recognized, and 37 other drawings like it. Later, a house on a wavy line for a lake house
   judgment: Recognizing a drawing takes someone who looks at it without having read the card
   review: picture
 - id: wrong-thing-shown
@@ -578,9 +588,19 @@
   review: picture
 - id: deck-on-library-page
   what: The library page kept advertising the Anki deck
-  put_back: {file: site/words/index.html, find: "<a href=\"../changes/\">What's new</a>", replace: "<a href=\"../#get\">Anki deck</a><a href=\"../changes/\">What's new</a>"}
+  put_back: {file: site/words/index.html, find: "<b>What's new</b>", replace: "<b>Anki deck</b>"}
   check: site/check.py --browsers chromium --only "Library, quiet"
   says: ["mentions the Anki deck"]
+- id: click-through-a-panel
+  what: A click beside the open About panel closed it, and also pressed the word or the button behind it
+  put_back: {file: site/first.js, find: "if (!about.open) about.showModal();", replace: "if (!about.open) about.show();"}
+  check: site/check.py --browsers chromium --only "Library, beside about"
+  says: ["does not close it|also presses what lies behind it"]
+- id: panel-closes-from-inside
+  what: An open word closed when you selected text in it and let go beside it, and on the What's new page also when you clicked on its own edge
+  put_back: {file: site/partials.html, find: "if (down && out(e)) close();", replace: "if (out(e)) close();"}
+  check: site/check.py --browsers chromium --only "Library, beside a word"
+  says: ["letting go beside it closes it"]
 - id: short-name-not-first
   what: A search for SPA showed spaghetti code first, and other short names, such as RAG and CI, did not find their word first either
   put_back: {file: site/search.js, find: "if (n.includes(`(${q})`)) { named = 1; s += 400; }", replace: ""}
@@ -652,7 +672,7 @@
   check: check_recipe.py
   says: ["^k-anonymity, agree: the picture says k = 3"]
 - id: example-breaks-its-own-rule
-  what: The example for active voice ended with a passive sentence, as the better one
+  what: The example for active voice ended with a passive sentence, as the better one. The example for closure showed another principle, proximity
   judgment: Whether an example does what its word says depends on the meaning of the word
   review: text
 - id: half-of-the-answer
@@ -660,3 +680,22 @@
   put_back: {file: lib/art.py, find: "*sides(term)]", replace: "]"}
   check: check_recipe.py
   says: ["^fail-open-vs-fail-closed, answer: .*part of the answer", "^encryption-at-rest-vs-in-transit, answer: .*at rest"]
+- id: uncommon-names
+  what: People in examples had names that are uncommon in the US, such as Cy, Chi, and Ines, picked to be short or to follow A, B, C
+  before: ff31018b058a09f3aa96396e3d2c5598e059a796
+  check: check_names.py
+  says: ["^write-ahead-log: Cy ", "^pepper: Chi ", "^pair-programming: Ines ", "^credential-stuffing: chi ", "^unique-constraint: bo@"]
+- id: british-spelling-in-a-source
+  what: The source lines of five cards said “popularised” and “metre”, because the spelling check left out sources
+  before: v1.13.1
+  check: build.py 0
+  says: ["[Pp]opularised|metre"]
+- id: promise-too-much
+  what: “So they never disagree” (write-through cache) and “so there's never zero or two in charge” (leader election). No cache and no election can promise that
+  before: v1.13.1
+  check: check_text.py
+  says: ["^write-through-cache, promise", "^leader-election, promise"]
+- id: advice-against-its-own-catch
+  what: The prompt of health check asked for the database check that its own catch warns about, and split-brain asked for a quorum of two servers
+  judgment: It takes understanding of both sentences to see that one breaks the other
+  review: text

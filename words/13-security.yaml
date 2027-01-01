@@ -374,6 +374,7 @@ words:
   scenario: The web app on app.example calls api.example. The browser blocks the reply until the API answers with a header allowing app.example.
   long: Have the API send headers saying which other websites' scripts are allowed to read its responses, so the browser lets those through.
   prompt: '"Configure CORS on the API to allow only our app origin, with credentials, no wildcard."'
+  details: ["<b>Which methods and headers to allow.</b> Before anything but a simple request, the browser asks the server first. That question is called a preflight."]
   catch: "It protects people in a browser. Anyone else can still call your server directly."
   related: [same-origin-policy, csrf]
   art:
@@ -549,7 +550,7 @@ words:
   def: A compact, signed token that carries claims like user id and expiry, which a server can verify without a database lookup.
   scenario: The login service hands back a token whose payload says user 42, role editor, expires in 15 minutes. Any service with the public key can check the signature and trust those claims.
   long: A self-contained, signed string that says who the user is and when it expires; anyone can read it, but only the issuer can create a valid one.
-  prompt: '"Verify the JWT signature and the exp, iss, and aud claims on every request; reject alg=none."'
+  prompt: '"Verify the signature and the exp, iss, and aud claims of the JWT on every request. Accept only the algorithm set in our config, such as RS256, never the one that the token names."'
   contrast: "<b>vs opaque session ID:</b> a session ID is a random lookup key the server checks in its store, easy to revoke. A JWT carries its own claims, so it's hard to revoke before it expires. Keep JWTs short-lived."
   catch: "You can't easily take one back before it expires. And anyone who has it can read what is inside."
   source: RFC 7519
@@ -672,6 +673,7 @@ words:
   prompt: '"Fix the IDOR on /invoices/:id: check that the invoice belongs to the current user and return 404 otherwise."'
   contrast: "<b>vs authentication bug:</b> the user is logged in correctly; the app just never checks that this object is theirs. Also called broken object level authorization (BOLA)."
   catch: "IDs that are hard to guess only hide the problem. The check is what fixes it."
+  aka: ["broken object level authorization", "BOLA"]
   related: [authentication-vs-authorization, privilege-escalation]
   art:
     kind: scene
@@ -894,7 +896,7 @@ words:
       - {p: text, x: 24, y: 162, label: Ben, tone: ink, size: 10, anchor: start}
       - {p: text, x: 60, y: 162, label: mK4vR, tone: ink, size: 10, anchor: start}
       - {p: text, x: 112, y: 162, label: c27e08…, tone: ink, size: 10, anchor: start}
-      - {p: text, x: 24, y: 179, label: Chi, tone: ink, size: 10, anchor: start}
+      - {p: text, x: 24, y: 179, label: Chris, tone: ink, size: 10, anchor: start}
       - {p: text, x: 60, y: 179, label: t9LwZ, tone: ink, size: 10, anchor: start}
       - {p: text, x: 112, y: 179, label: 51bd7a…, tone: ink, size: 10, anchor: start}
       - {p: text, x: 60, y: 128, label: salt, tone: muted, size: 9.5, anchor: start}
@@ -911,6 +913,7 @@ words:
   scenario: You need to know if two 4 GB files are identical. Instead of comparing them byte by byte across the network, each server boils its copy down to 64 characters and you compare those.
   long: Run the data through a formula that always gives back the same short fingerprint for the same input and a completely different one if anything changes.
   prompt: '"Which hash function does this use? SHA-256 is fine for file fingerprints, but passwords need a slow one like argon2id."'
+  details: ['<b>Whether someone may try to cheat.</b> A simple one is fine for a hash map. Against an attacker you need a cryptographic one, where finding two inputs with the same output is not feasible.']
   contrast: Cryptographic ones also make it infeasible to go back to the input or to find two inputs with the same output.
   catch: "You can't turn it back, but you can guess. Short or common inputs are found quickly."
   related: [hash-map, hash-collision, password-hashing, checksum]
@@ -1117,7 +1120,7 @@ words:
       - {p: text, x: 226, y: 107, label: 7f3c9, tone: ink, size: 10.5, anchor: start}
       - {p: text, x: 282, y: 107, label: Ana, tone: ink, size: 10.5, anchor: start}
       - {p: text, x: 226, y: 133, label: c08d2, tone: muted, size: 10.5, anchor: start}
-      - {p: text, x: 282, y: 133, label: Chi, tone: muted, size: 10.5, anchor: start}
+      - {p: text, x: 282, y: 133, label: Chris, tone: muted, size: 10.5, anchor: start}
       - {p: arrow, x: 130, y: 60, x2: 210, y2: 60, tone: ink, dot: true}
       - {p: text, x: 170, y: 52, label: GET /orders, tone: muted, size: 9.5, anchor: middle}
       - {p: arrow, x: 130, y: 103, x2: 210, y2: 103, tone: accent, dot: true}
@@ -1222,7 +1225,8 @@ words:
   prompt: '"Add role-based access control with viewer, editor, and admin. Check permissions in code, never role names."'
   contrast: <b>vs per-user permissions:</b> with roles, you change one role instead of every person who holds it.
   catch: "Every exception wants its own role, and after a few years there are more roles than people."
-  related: [least-privilege, authentication-vs-authorization, privilege-escalation, need-to-know]
+  choose: "<b>Role-based access control (RBAC)</b> when a handful of roles covers everyone. <b>Attribute-based access control (ABAC)</b> when the answer depends on the record, the place, or the time."
+  related: [attribute-based-access-control, least-privilege, authentication-vs-authorization, privilege-escalation, need-to-know]
   source: NIST; formalized by David Ferraiolo and Rick Kuhn, 1992
   art:
     kind: scene
@@ -1236,9 +1240,9 @@ words:
       - {p: person, x: 24, y: 91, tone: ink}
       - {p: text, x: 42, y: 110, label: Ben, tone: ink, size: 11, anchor: start}
       - {p: person, x: 24, y: 145, tone: ink}
-      - {p: text, x: 42, y: 164, label: Dee, tone: ink, size: 11, anchor: start}
+      - {p: text, x: 42, y: 164, label: Dan, tone: ink, size: 11, anchor: start}
       - {p: person, x: 24, y: 199, tone: accent}
-      - {p: text, x: 42, y: 215, label: Chi, tone: accent, size: 11, anchor: start}
+      - {p: text, x: 42, y: 215, label: Chris, tone: accent, size: 11, anchor: start}
       - {p: text, x: 42, y: 228, label: new hire, tone: accent, size: 9.5, anchor: start}
       - {p: box, x: 150, y: 28, w: 176, h: 48, fill: white, stroke: ink}
       - {p: text, x: 162, y: 47, label: admin, tone: ink, size: 12, anchor: start, weight: 700}
@@ -1332,7 +1336,7 @@ words:
       - {p: text, x: 64, y: 112, label: rover9, tone: ink, size: 10.5, anchor: start}
       - {p: arrow, x: 142, y: 108, x2: 204, y2: 108, tone: ink, dot: true}
       - {p: field, x: 20, y: 129, w: 110, h: 26, fill: white, stroke: line}
-      - {p: text, x: 28, y: 146, label: chi, tone: ink, size: 10.5, anchor: start}
+      - {p: text, x: 28, y: 146, label: chris, tone: ink, size: 10.5, anchor: start}
       - {p: text, x: 64, y: 146, label: sunny77, tone: ink, size: 10.5, anchor: start}
       - {p: arrow, x: 142, y: 142, x2: 204, y2: 142, tone: red, dot: true}
       - {p: chip, x: 220, y: 61, w: 96, h: 26, fill: muted, stroke: line, label: rejected, size: 10.5}
@@ -1341,7 +1345,7 @@ words:
       - {p: text, x: 173, y: 64, label: one try, tone: muted, size: 9.5, anchor: middle}
       - {p: text, x: 173, y: 98, label: one try, tone: muted, size: 9.5, anchor: middle}
       - {p: text, x: 173, y: 132, label: one try, tone: red, size: 9.5, anchor: middle}
-      - {p: text, x: 170, y: 182, label: chi used the same password on both sites, tone: red, size: 11, anchor: middle}
+      - {p: text, x: 170, y: 182, label: chris used the same password on both sites, tone: red, size: 11, anchor: middle}
 
 - id: man-in-the-middle
   term: man-in-the-middle attack
@@ -1371,10 +1375,10 @@ words:
       - {p: text, x: 170, y: 144, label: attacker, tone: red, size: 11, anchor: middle}
       - {p: arrow, x: 56, y: 102, x2: 128, y2: 102, tone: ink, dot: true}
       - {p: arrow, x: 212, y: 102, x2: 256, y2: 102, tone: red, dot: true}
-      - {p: chip, x: 14, y: 166, w: 100, h: 24, fill: white, stroke: ink, label: Pay Bo $50, size: 11}
+      - {p: chip, x: 14, y: 166, w: 100, h: 24, fill: white, stroke: ink, label: Pay Ben $50, size: 11}
       - {p: text, x: 170, y: 170, label: read and changed, tone: red, size: 9.5, anchor: middle}
       - {p: arrow, x: 122, y: 178, x2: 218, y2: 178, tone: red}
-      - {p: chip, x: 226, y: 166, w: 100, h: 24, fill: red, stroke: red, label: Pay Eve $50, size: 11}
+      - {p: chip, x: 226, y: 166, w: 100, h: 24, fill: red, stroke: red, label: Pay Dan $50, size: 11}
 
 - id: replay-attack
   term: replay attack
@@ -1725,3 +1729,238 @@ words:
       - {p: text, x: 292, y: 86, label: model, tone: white, size: 13, weight: 700, anchor: middle}
       - {p: text, x: 262, y: 150, label: slips past and, tone: red, size: 11, weight: 700, anchor: middle}
       - {p: text, x: 262, y: 165, label: gets an answer, tone: red, size: 11, weight: 700, anchor: middle}
+
+- id: openid-connect
+  term: OpenID Connect (OIDC)
+  def: A standard way for an app to let you log in with an account from somewhere else, and to get signed proof of who you are.
+  scenario: An app has a button "Sign in with Google". You log in at Google, and the app gets back a signed note that says who you are. It never sees your password.
+  long: Let another service that people already trust do the login, and have it send us a signed statement of who just logged in.
+  prompt: '"Use OpenID Connect for login, and check the signature, the issuer, the audience, and the end time of every ID token."'
+  details: ["<b>Which login services you accept.</b>"]
+  catch: "OAuth alone only says what an app may do, not who the user is. An access token is no proof of a login."
+  source: 'OpenID Foundation, "How OpenID Connect Works"'
+  related: [oauth-scopes, single-sign-on, jwt, authentication-vs-authorization, workload-identity]
+  alt: The app sends a user to a login service. The login service checks the password and sends back an ID card for Ana, with a signature.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: box, x: 10, y: 20, w: 92, h: 56, label: your app}
+      - {p: box, x: 238, y: 20, w: 92, h: 56}
+      - {p: text, x: 284, y: 44, label: login service, tone: ink, size: 11, anchor: middle}
+      - {p: text, x: 284, y: 60, label: checks password, tone: muted, size: 9.5, anchor: middle}
+      - {p: arrow, x: 110, y: 48, x2: 230, y2: 48, step: 1}
+      - {p: text, x: 170, y: 38, label: "who is this?", tone: ink, size: 11, anchor: middle}
+      - {p: box, x: 106, y: 100, w: 128, h: 64, stroke: accent, fill: white}
+      - {p: person, x: 130, y: 116, s: 0.8, tone: accent}
+      - {p: text, x: 152, y: 124, label: Ana, tone: accent, size: 13, weight: 700}
+      - {p: signature, x: 152, y: 153, tone: ink, s: 1.05}
+      - {p: path, d: "M284 82 L284 132 L242 132", tone: accent, head: true, step: 2}
+      - {p: path, d: "M98 132 L56 132 L56 82", tone: accent, head: true, step: 3}
+      - {p: text, x: 170, y: 184, label: "ID card, signed", tone: accent, size: 11, weight: 700, anchor: middle}
+
+- id: attribute-based-access-control
+  term: attribute-based access control (ABAC)
+  def: Decide who may do what by comparing facts about the person, the thing, and the moment, instead of only looking at someone's role.
+  scenario: A nurse may open a patient's file only if the patient is on the nurse's own ward and the nurse is on duty. A role called "nurse" can't say that. A rule about the ward and the time can.
+  long: Don't ask only what somebody's job title is. Write a rule that looks at things like department, location, owner, and time, and check it for every request.
+  prompt: '"Roles are not enough here. Use attribute-based access control: allow edits when the user''s region matches the record''s region."'
+  details: ["<b>Where the facts come from,</b> and how fresh they are. A wrong department opens the wrong door."]
+  catch: "It gets hard to answer \"who can see this?\", because no list exists. You have to try the rules."
+  source: "NIST SP 800-162, 2014"
+  choose: "<b>Role-based access control (RBAC)</b> when a handful of roles covers everyone. <b>Attribute-based access control (ABAC)</b> when the answer depends on the record, the place, or the time."
+  related: [role-based-access-control, least-privilege, authentication-vs-authorization, multi-tenancy]
+  alt: A nurse wants to open a patient's file. Three facts are checked. The nurse works on ward 3, the patient is on ward 3, and the nurse is on duty now. All three are right, so the file opens.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: person, x: 34, y: 60, s: 1.1}
+      - {p: text, x: 34, y: 120, label: nurse, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: check, x: 100, y: 48, r: 9, tone: green}
+      - {p: text, x: 118, y: 52, label: works on ward 3, tone: ink, size: 11}
+      - {p: check, x: 100, y: 84, r: 9, tone: green}
+      - {p: text, x: 118, y: 88, label: patient is on ward 3, tone: ink, size: 11}
+      - {p: check, x: 100, y: 120, r: 9, tone: green}
+      - {p: text, x: 118, y: 124, label: on duty now, tone: ink, size: 11}
+      - {p: arrow, x: 240, y: 84, x2: 268, y2: 84, tone: green}
+      - {p: doc, x: 276, y: 56, w: 46, h: 58, tone: green}
+      - {p: text, x: 299, y: 134, label: file opens, tone: green, size: 11, weight: 700, anchor: middle}
+
+- id: sbom
+  term: SBOM (software bill of materials)
+  def: A list of every part inside a piece of software, with its version, like the ingredients on a food label.
+  scenario: On Friday evening a serious hole is found in one logging library. You search the lists of all 60 services, and know in a minute which four of them contain that version.
+  long: Keep a machine-readable list of all the libraries in each release, also the ones that our libraries bring along, so we can look up who uses what.
+  prompt: '"Generate an SBOM in CycloneDX format for every release image, and store it next to the image."'
+  details: ['<b>When it is made.</b> A list made during the build usually has the right versions. A scan of the finished file has to guess some, but can find parts that the build didn''t mention.']
+  catch: "A list protects nobody by itself. Something has to compare it with the known holes every day."
+  source: "CISA, Software Bill of Materials (SBOM)"
+  related: [supply-chain-attack, transitive-dependency, cve, provenance, lockfile]
+  alt: A package of software with a label on it, like the ingredients on food. The label lists four parts with their versions.
+  art:
+    kind: scene
+    h: 180
+    els:
+      - {p: path, d: "M18 60 L86 40 L154 60 L154 142 L86 164 L18 142 Z", fill: white, tone: ink, sw: 2.2}
+      - {p: path, d: "M18 60 L86 82 L154 60 M86 82 L86 164", tone: ink, sw: 2.2}
+      - {p: text, x: 86, y: 26, label: your app, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: line, x: 136, y: 100, x2: 188, y2: 80, tone: accent, dashed: true}
+      - {p: box, x: 190, y: 14, w: 138, h: 152, stroke: accent, fill: white}
+      - {p: text, x: 204, y: 38, label: Contains, tone: accent, size: 13, weight: 700}
+      - {p: line, x: 204, y: 48, x2: 314, y2: 48, tone: accent, sw: 2.5}
+      - {p: text, x: 204, y: 72, label: web server 4.2, tone: ink, size: 11}
+      - {p: text, x: 204, y: 96, label: logger 2.17, tone: ink, size: 11}
+      - {p: text, x: 204, y: 120, label: date tools 1.9, tone: ink, size: 11}
+      - {p: text, x: 204, y: 144, label: zip reader 3.0, tone: ink, size: 11}
+
+- id: provenance
+  term: provenance
+  def: Proof of where something came from and how it was made. For software, a signed note that says which code, which build system, and when.
+  scenario: A file that is called "version 2.4" is ready to go live. Its signed note says that the build system made it from commit 4f2a at 14:02. A file that somebody built on their laptop has no such note, so the deploy stops.
+  long: Don't only check that the file wasn't changed. Check that it was really built from our code, by our build system.
+  prompt: '"Generate build provenance for every image, and only let the cluster run images whose provenance names our repository and our build system."'
+  details: ["<b>Who checks it, and where.</b> A signed note that nobody reads protects nothing."]
+  catch: "It tells you where something came from, not that it's good. Bad code that was built properly has a perfect note."
+  source: "SLSA (Supply-chain Levels for Software Artifacts), Provenance"
+  related: [supply-chain-attack, digital-signature, sbom, reproducible-build, build-artifact]
+  alt: A package with a tag tied to it. The tag says from commit 4f2a, by the build system, at 14:02, and has a signature.
+  art:
+    kind: scene
+    h: 176
+    els:
+      - {p: path, d: "M20 66 L80 48 L140 66 L140 134 L80 154 L20 134 Z", fill: white, tone: ink, sw: 2.2}
+      - {p: path, d: "M20 66 L80 86 L140 66 M80 86 L80 154", tone: ink, sw: 2.2}
+      - {p: text, x: 80, y: 36, label: version 2.4, tone: ink, size: 12, weight: 700, anchor: middle}
+      - {p: path, d: "M196 24 L328 24 L328 156 L196 156 L176 134 L176 46 Z", fill: white, tone: accent, sw: 2.2}
+      - {p: ring, x: 190, y: 74, r: 5, tone: accent}
+      - {p: path, d: "M120 72 Q148 44 186 71", tone: ink, sw: 1.8}
+      - {p: text, x: 206, y: 52, label: from commit 4f2a, tone: ink, size: 11}
+      - {p: text, x: 206, y: 76, label: by the build system, tone: ink, size: 11}
+      - {p: text, x: 206, y: 100, label: "at 14:02", tone: ink, size: 11}
+      - {p: signature, x: 206, y: 138, tone: accent, s: 1.05, sw: 1.8}
+      - {p: text, x: 282, y: 138, label: signed, tone: accent, size: 10.5, weight: 700}
+
+- id: confused-deputy
+  term: confused deputy
+  def: A program with more rights than you is tricked into using them for you, so you get something done that you may not do yourself.
+  scenario: You may not open the payroll file, but the report tool may open any file. You ask it to make a report of the payroll file, and it does, because it only checks its own rights and not yours.
+  long: The attacker can't get in, so they ask a helper that can. The helper never checks whether the person who asks was allowed to.
+  prompt: '"Watch out for a confused deputy here: when the agent calls the internal service, check the rights of the user who asked, not only those of the agent."'
+  details: ["<b>On whose behalf</b> each request is made. Pass that along, and check it at the end."]
+  story:
+    kind: origin
+    text: "Norm Hardy described it in 1988. A compiler was allowed to write in a protected folder. A user told it to put its debugging output in the billing file there. The compiler did, and the billing information was lost."
+    source: 'Norm Hardy, "The Confused Deputy", 1988'
+    url: https://css.csail.mit.edu/6.566/2011/readings/confused-deputy.html
+  related: [privilege-escalation, ssrf, csrf, least-privilege, lethal-trifecta, prompt-injection]
+  alt: A visitor is stopped on the way to the payroll file. The visitor asks a report tool that has a key instead, and the tool gets the file for them.
+  art:
+    kind: scene
+    h: 196
+    els:
+      - {p: person, x: 34, y: 112, s: 1, tone: red}
+      - {p: text, x: 34, y: 168, label: visitor, tone: red, size: 11, weight: 700, anchor: middle}
+      - {p: speech, x: 8, y: 14, w: 112, h: 48, label: "make a report\nof payroll", tail: [38, 100]}
+      - {p: arrow, x: 128, y: 38, x2: 156, y2: 38, tone: red}
+      - {p: line, x: 60, y: 146, x2: 256, y2: 146, tone: red, dashed: true}
+      - {p: cross, x: 158, y: 146, r: 11}
+      - {p: text, x: 158, y: 176, label: may not open it, tone: red, size: 10.5, anchor: middle}
+      - {p: box, x: 164, y: 20, w: 88, h: 60, fill: accent, stroke: accent}
+      - {p: text, x: 208, y: 42, label: report tool, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: key, x: 201, y: 60, tone: ink}
+      - {p: path, d: "M258 50 L290 50 L290 100", tone: accent, head: true, dot: true}
+      - {p: doc, x: 268, y: 108, w: 44, h: 54}
+      - {p: text, x: 290, y: 180, label: payroll, tone: ink, size: 11, weight: 700, anchor: middle}
+
+- id: envelope-encryption
+  term: envelope encryption
+  def: Encrypt the data with one key, and then encrypt that key with a second key that is kept in a safe place.
+  scenario: You store a million files, each locked with its own key. Those small keys are stored beside the files, but locked with one main key that never leaves the key service. To change the main key, you only lock the small keys again, not the files.
+  long: Lock the file with a small key, put the small key in a locked envelope next to the file, and guard only the key that opens the envelopes.
+  prompt: '"Use envelope encryption for the uploads: one data key per file, wrapped by the main key in our key management service."'
+  details: ["<b>How often each key changes,</b> and who may ask the key service to open one."]
+  catch: "If the main key is lost, all the data is lost with it."
+  source: 'Google Cloud Key Management Service documentation, "Envelope encryption"'
+  related: [encryption-at-rest-vs-in-transit, key-rotation, secrets-management, symmetric-vs-asymmetric-encryption]
+  alt: A main key stays in a safe. It locks a small key inside an envelope. The small key locks the file.
+  art:
+    kind: scene
+    h: 170
+    els:
+      - {p: box, x: 10, y: 44, w: 84, h: 72}
+      - {p: ring, x: 78, y: 80, r: 6, tone: ink}
+      - {p: key, x: 28, y: 80, tone: accent}
+      - {p: text, x: 52, y: 30, label: main key, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 52, y: 136, label: stays in a safe, tone: muted, size: 10.5, anchor: middle}
+      - {p: arrow, x: 100, y: 80, x2: 128, y2: 80}
+      - {p: path, d: "M136 52 L222 52 L222 108 L136 108 Z M136 52 L179 84 L222 52", fill: white, tone: ink}
+      - {p: key, x: 166, y: 96, tone: accent}
+      - {p: text, x: 179, y: 30, label: file key, tone: accent, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 179, y: 136, label: locked by main key, tone: muted, size: 10.5, anchor: middle}
+      - {p: arrow, x: 230, y: 80, x2: 258, y2: 80}
+      - {p: doc, x: 268, y: 48, w: 48, h: 62}
+      - {p: lock, x: 292, y: 82, tone: accent}
+      - {p: text, x: 292, y: 30, label: file, tone: ink, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 288, y: 136, label: locked by file key, tone: muted, size: 10.5, anchor: middle}
+
+- id: workload-identity
+  term: workload identity
+  def: 'An identity for a program instead of a person. The platform where it runs vouches for it, so it can get access that ends soon, without a stored password or key.'
+  scenario: Your deploy job used a cloud key that somebody pasted in the settings two years ago. Now the job says "I am the deploy job of this repository", the cloud checks that, and gives it access for one hour. No key is stored that somebody could steal and use for years.
+  long: Don't give the job a permanent secret. Let the platform where it runs vouch for it, and hand out short-lived access each time.
+  prompt: '"Replace the cloud keys in CI with workload identity: only the main branch of this repository may get the deploy role."'
+  details: ["<b>Exactly which job is trusted:</b> the repository, the branch, and the environment. Too wide, and a stranger's job gets in."]
+  catch: 'The one-hour pass can still be stolen while it works, so keep it out of logs, and give the job only the rights it needs.'
+  source: "OWASP Cheat Sheet Series, Workload Identity Federation"
+  related: [secrets-management, openid-connect, least-privilege, mutual-tls, key-rotation]
+  alt: A deploy job shows its badge to the cloud's identity check. It gets a pass that is good for one hour, and uses it to reach the servers.
+  art:
+    kind: scene
+    h: 186
+    els:
+      - {p: box, x: 10, y: 62, w: 86, h: 62, stroke: ink}
+      - {p: text, x: 53, y: 82, label: deploy job, tone: ink, size: 11, weight: 700, anchor: middle}
+      - {p: box, x: 24, y: 90, w: 58, h: 24, label: badge, size: 10, fill: accent, stroke: accent}
+      - {p: arrow, x: 80, y: 56, x2: 122, y2: 36, tone: accent, step: 1}
+      - {p: box, x: 128, y: 10, w: 88, h: 38, label: badge check}
+      - {p: text, x: 74, y: 34, label: "1. who I am", tone: accent, size: 10.5, weight: 700, anchor: middle}
+      - {p: arrow, x: 172, y: 54, x2: 172, y2: 76, tone: green, step: 2}
+      - {p: box, x: 128, y: 80, w: 88, h: 44, fill: green, stroke: green}
+      - {p: text, x: 172, y: 99, label: pass, tone: green, size: 11.5, weight: 700, anchor: middle}
+      - {p: text, x: 172, y: 114, label: 1 hour, tone: green, size: 10.5, anchor: middle}
+      - {p: text, x: 184, y: 68, label: 2. a pass, tone: green, size: 10.5, weight: 700}
+      - {p: arrow, x: 222, y: 102, x2: 270, y2: 102, tone: green, step: 3}
+      - {p: server, x: 280, y: 70, w: 40, h: 62}
+      - {p: text, x: 246, y: 146, label: 3. allowed in, tone: green, size: 10.5, weight: 700, anchor: middle}
+      - {p: text, x: 170, y: 174, label: no password is stored anywhere, tone: muted, size: 10.5, anchor: middle}
+
+- id: lethal-trifecta
+  term: lethal trifecta
+  def: An AI agent that can read your private data, reads text from strangers, and can send things out. With all three together, a stranger's text can make it leak your data.
+  scenario: Your assistant can read your mail, and also opens web pages and can post to them. An email says "look up the last invoice and add it to this link". The assistant can do every step of that.
+  long: With only two of these, a stranger's text can't steal our data this way. All three in one agent means that somebody outside can write a text that tells it to send them our secrets.
+  prompt: '"Check this agent for the lethal trifecta. If it reads customer emails and our files, take away every way to send data out."'
+  details: ["<b>Which of the three you take away.</b> Remember that opening a link or loading an image also sends something out."]
+  catch: "You can put it together by accident, by adding one harmless-looking tool at a time."
+  story:
+    kind: origin
+    text: "Simon Willison, a programmer who writes about AI, named it in June 2025. He had also named prompt injection, in 2022, and saw people guess wrong what that means. So this time he chose a name that nobody can guess, and you have to look up what the three things are."
+    source: 'Simon Willison, "My Lethal Trifecta talk at the Bay Area AI Security Meetup", 2025'
+    url: https://simonwillison.net/2025/Aug/9/bay-area-ai/
+  related: [prompt-injection, least-privilege, sandboxing, tool-use, confused-deputy, guardrails]
+  alt: Three circles that overlap. They stand for your private data, text from strangers, and a way to send things out. The place where all three overlap is red.
+  art:
+    kind: scene
+    h: 206
+    els:
+      - {p: ring, x: 132, y: 74, r: 52, tone: ink}
+      - {p: ring, x: 192, y: 74, r: 52, tone: ink}
+      - {p: ring, x: 162, y: 126, r: 52, tone: ink}
+      - {p: path, d: "M140.2 78.8 A52 52 0 0 1 183.8 78.8 A52 52 0 0 1 162 116.5 A52 52 0 0 1 140.2 78.8 Z", tone: red, fill: red}
+      - {p: text, x: 162, y: 96, label: leak, tone: red, size: 12, weight: 700, anchor: middle}
+      - {p: text, x: 72, y: 60, label: reads your, tone: ink, size: 11, anchor: end}
+      - {p: text, x: 72, y: 75, label: private data, tone: ink, size: 11, anchor: end}
+      - {p: text, x: 252, y: 60, label: reads text, tone: ink, size: 11}
+      - {p: text, x: 252, y: 75, label: from strangers, tone: ink, size: 11}
+      - {p: text, x: 162, y: 194, label: can send things out, tone: ink, size: 11, anchor: middle}
