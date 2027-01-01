@@ -23,6 +23,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `lib/world.py` | The coastlines and the projection behind `{p: map}`. |
 | `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
 | `lib/story.py` | The headings of the origin and "did you know" stories. |
+| `lib/note.py` | The note that AI made the cards, for the library, the front page, and the description of the Anki deck. |
 | `lib/sections.py` | The icon beside the label of each section ("Say it like", "The long way"), for the deck and the site. |
 | `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |

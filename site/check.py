@@ -38,7 +38,7 @@ MOST = 4  # one mistake can break a rule for everything on a screen, so list onl
 # Runs in the page and returns a list of what is wrong. The names in quotes are the few places allowed to break a rule.
 RULES = r"""() => {
   const wrong = [], W = document.documentElement.clientWidth, H = innerHeight;
-  const dlg = document.querySelector("dialog[open]"), root = dlg || document.querySelector("#l-about:popover-open") || document.body;
+  const dlg = document.querySelector("dialog[open]"), root = dlg || document.body;
   const name = e => { const t = (e.getAttribute("aria-label") || e.textContent).trim().replace(/\s+/g, " ").slice(0, 40); return `<${e.localName}${e.id ? "#" + e.id : e.classList.length ? "." + e.classList[0] : ""}>${t ? ` “${t}”` : ""}`; };
   const seen = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("[inert], [aria-hidden=true], .sr");
   const all = [root, ...root.querySelectorAll("*")].filter(e => !(e instanceof SVGElement));
@@ -314,13 +314,62 @@ def quiet(page, size):
     settle(page)
 
 
+def beside(page, size, sel, opener):
+    """A click beside an open panel closes it and does nothing else. A click on its own edge, or a drag that starts inside, leaves it open."""
+    is_open = f"document.querySelector('{sel}').matches('[open]')"
+    # where something waits behind the panel for a click that comes through
+    spots = page.evaluate("""() => { const l = []; for (let y = 5; y < innerHeight; y += 12) for (let x = 5; x < innerWidth; x += 12)
+      if (document.elementFromPoint(x, y)?.closest("a, button, summary, input")) l.push([x, y]); return l; }""")
+    page.click(opener)
+    page.wait_for_function(is_open)
+    settle(page)
+    box = page.evaluate("s => { const d = document.querySelector(s), r = (d.querySelector('.sheet') || d).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }", sel)
+    free = [(x, y) for x, y in spots if x < box[0] - 3 or x > box[2] + 3 or y < box[1] - 3 or y > box[3] + 3]
+    free = free or [(3, 200)]  # on a phone the word of "What's new" leaves only an edge
+    page.mouse.click(box[0] + 5, (box[1] + box[3]) / 2)
+    settle(page)
+    if not page.evaluate(is_open):
+        yield f"a click inside {sel}, on its edge, closes it"
+        return
+    page.mouse.move(box[0] + 40, (box[1] + box[3]) / 2)
+    page.mouse.down()
+    page.mouse.move(*free[0])
+    page.mouse.up()
+    settle(page)
+    if not page.evaluate(is_open):
+        yield f"selecting text in {sel} and letting go beside it closes it"
+        return
+    page.evaluate("s => addEventListener('click', e => { if (!e.target.closest(s)) window.through = e.target.localName; }, true)", sel)
+    at = page.url
+    (page.mouse.click if size == "Desktop" else page.touchscreen.tap)(*free[len(free) // 2])
+    settle(page)
+    if page.evaluate(is_open):
+        yield f"a click beside {sel} does not close it"
+    if page.evaluate("window.through") or page.url != at and "l-word" not in sel:
+        yield f"a click beside {sel} also presses what lies behind it"
+
+
+def beside_about(page, size):
+    yield from beside(page, size, "#l-about", ".info:visible")
+
+
+def beside_word(page, size):
+    """On a tablet the word covers only the right side."""
+    yield from beside(page, size, "#l-word", "#l-list .it >> nth=2")
+
+
+def beside_change(page, size):
+    page.locator("#v1-7 .rows, #v1-7 details").first.scroll_into_view_if_needed()
+    yield from beside(page, size, "#one", "[data-id]:visible >> nth=0")
+
+
 def about(page, size):
-    """About opens from the info button on a phone and from the line under the topics on a wide screen, closes with Escape and with its X, shows every link, and says that AI made the cards."""
-    button = "[popovertarget=l-about]:not(.shut):visible"
+    """About opens from the info button in the toolbar, closes with Escape and with its X, shows every link, and says that AI made the cards."""
+    button = ".info:visible"
     if not page.locator(button).count():
         yield "nothing on this screen opens About, so nobody reads there that AI made the cards"
         return
-    is_open = "document.querySelector('#l-about').matches(':popover-open')"
+    is_open = "document.querySelector('#l-about').matches('[open]')"
     page.click(button)
     settle(page)
     page.keyboard.press("Escape")
@@ -337,6 +386,14 @@ def about(page, size):
     settle(page)
     if page.evaluate("[...document.querySelectorAll('#l-about a')].some(a => { const r = a.getBoundingClientRect(); return r.top < 0 || r.bottom > innerHeight; })"):
         yield "a link in the about sheet is off the screen"
+    page.keyboard.press("r")
+    settle(page)
+    if not page.evaluate(is_open) or "/words/" != page.evaluate("location.pathname"):
+        yield "R opens a random word behind the about sheet"
+    text = page.locator("#l-about").inner_text()
+    lost = [w for w in ("words for engineers", "What's new", "GitHub", "Suggest a word", "Made by") if w not in text]
+    if lost:
+        yield f"About no longer has {lost}"
     note = page.locator("#l-about .note")
     if not note.count() or "AI" not in note.inner_text() or not note.locator("a").count():
         yield "About does not say that AI made the cards, or has no link to report a mistake"
@@ -358,8 +415,8 @@ def names(page, size):
       const r = b.getBoundingClientRect(), x = r.left + parseFloat(s.left), y = r.top + parseFloat(s.top), w = parseFloat(s.width), h = parseFloat(s.height), dx = s.translate === "none" ? 0 : -w / 2;
       return { text: s.content.replace(/^"|"$/g, ""), in: x + dx >= 0 && x + dx + w <= document.documentElement.clientWidth && y >= 0 && y + h <= innerHeight }; }"""
     buttons = page.locator("#l-tools [data-tip]")
-    if buttons.count() != 6:
-        yield f"{buttons.count()} buttons in the bar have a name to show, not 6"
+    if buttons.count() != 7:
+        yield f"{buttons.count()} buttons in the bar have a name to show, not 7"
     for b in buttons.all():
         label = b.get_attribute("aria-label")
         b.hover()
@@ -1034,6 +1091,8 @@ SCREENS = {
     "Library": ("words/", None, {}),
     "Library, quiet": ("words/", quiet, {}),
     "Library, about": ("words/", about, {}),
+    "Library, beside about": ("words/", beside_about, {}),
+    "Library, beside a word": ("words/", beside_word, {"only": "Tablet"}),
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
@@ -1058,6 +1117,7 @@ SCREENS = {
     "What's new": ("changes/", None, {}),
     "What's new, dark": ("changes/", None, {"dark": True}),
     "What's new, new words": ("changes/#v1-4", new_words, {}),
+    "What's new, beside a word": ("changes/", beside_change, {}),
     "What's new, a word": ("changes/", changes, {}),
     "What's new, a word, dark": ("changes/", changes, {"dark": True}),
     "Not found": ("words/debouncing/", not_found, {"missing": True}),

@@ -606,13 +606,14 @@
     dlg.addEventListener("animationend", e => { if (e.target === dlg && !e.pseudoElement) left(); });
     dlg.addEventListener("cancel", e => { e.preventDefault(); leave(); });
     dlg.addEventListener("click", e => {
-      if (e.target === dlg || e.target.closest("[data-x]")) return leave();
+      if (e.target.closest("[data-x]")) return leave();
       const a = e.target.closest("[data-turn]"); if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); turn(+a.dataset.turn); }
     });
+    closeBeside(dlg, leave);
     dlg.addEventListener("keydown", e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) turn(k); });
     swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
-    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); keyed = true; lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
+    addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !$("#l-about").open && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); keyed = true; lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
     let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); }); document.addEventListener("visibilitychange", restoring);

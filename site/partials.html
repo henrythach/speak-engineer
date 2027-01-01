@@ -40,6 +40,17 @@ __CSS__
 })();
 </script>
 <script>/* opened from the home screen, not in a browser tab */if(navigator.standalone||matchMedia("(display-mode:standalone)").matches){var s=document.createElement("script");s.src=new URL("__ROOT__app.js",location)/* in full: the library can change its address before app.js runs */;document.head.append(s)}</script>
+<script>
+/* A click beside an open dialog closes it, and does nothing else. Its own edge is not beside it, and neither is a drag that starts inside, such as selecting text. */
+function closeBeside(dlg, close) {
+  var down = false, out = function (e) {
+    var r = (dlg.querySelector(".sheet") || dlg).getBoundingClientRect();
+    return e.target === dlg && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+  dlg.addEventListener("pointerdown", function (e) { down = out(e); });
+  dlg.addEventListener("click", function (e) { if (down && out(e)) close(); });
+}
+</script>
 <!-- /head -->
 <!-- theme -->
 <button class="theme" type="button" aria-label="Switch light or dark mode" data-tip><span aria-hidden="true"></span></button>

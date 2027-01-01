@@ -13,6 +13,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "lib"))
 import art  # noqa: E402
 import changelog  # noqa: E402
+from note import AI_NOTE  # noqa: E402
 from sections import ICONS as SECTION_ICONS  # noqa: E402
 from story import HEADINGS  # noqa: E402
 from fontTools import subset  # noqa: E402
@@ -455,6 +456,7 @@ def main():
             "__FIRST_WORD__": entry(top, by_id, cats[0]["name"], ""), "__FIRST_ID__": top["id"], "__LOGO__": logo, "__THEME__": part["theme"], "__FOOT__": part["foot"],
             "__ROOT__": root,
             "__FIT__": ", viewport-fit=cover" if name == "words/index.html" else "",  # the library keeps clear of the notch and the home bar itself
+            "__AI_NOTE__": AI_NOTE,
             "__VERSION__": a.version,
             "__N_WORDS__": f"{len(words):,}",
             "__DOWNLOAD__": f"download/{a.apkg}" if a.apkg else f"{REPO_URL}/releases/latest",

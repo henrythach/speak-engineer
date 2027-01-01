@@ -6,6 +6,7 @@ the template names, or any word's `id` once released (see docs/plan).
 import glob, os, sys, yaml, genanki, re
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "lib"))
 import art
+from note import AI_NOTE
 from sections import ICONS
 from story import HEADINGS
 
@@ -154,7 +155,7 @@ def notes(cats, m):
 def main(version):
     cats = load_words()
     m = model()
-    deck = genanki.Deck(DECK_ID, "Speak Engineer")
+    deck = genanki.Deck(DECK_ID, "Speak Engineer", AI_NOTE)
     n = 0
     for w, note in notes(cats, m):
         deck.add_note(note)
