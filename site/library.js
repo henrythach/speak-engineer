@@ -164,7 +164,7 @@
       list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
       watch(list); store();
     }
-    index(); mark(); spy(); settle();
+    around(); index(); mark(); spy(); settle();
   };
   /* A thousand words drawn in one go freeze a phone for a moment. So the page arrives with the first topic already in it,
      and the others follow two at a time whenever the browser has nothing better to do. Beside an open word the topic in the page is one from
