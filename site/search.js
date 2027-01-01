@@ -62,18 +62,23 @@ const search = (words, q, max = 80) => {
   const idf = t => df[t] ? Math.log(1 + words.length / df[t]) : 0;
   const qs = new Map(); tokens(q).forEach(t => { qs.set(stem(t), 1); if (SAME[t]) qs.set(stem(SAME[t]), .8); });
   const said = fit(words, qs), typed = heard && whole.get(flat(q)), out = [];
+  const real = /^\S+$/.test(q) && tokens(q).some(t => df[stem(t)] || heard?.has(stem(t)));  // one word that the library uses, so it can be finished, not only the start of a title
+  let top = 0;
   for (const w of words) {
     const n = w.term.toLowerCase(); const p = said.get(w); let s = 0, hit = p ? p.hits.length : 0, named = 1;
     for (const [t, k] of qs) if (w.v[t]) { s += w.v[t] * idf(t) * k; if (!p?.hits.includes(t)) hit++; }
     if (p) s += BEST * p.best + LOOSE * p.loose;
     if (hit) s *= 1 + MORE * (hit - 1);
+    const text = s;
     if (n === q) s += 500; else if (n.startsWith(q)) s += 200; else if (q.length > 2 && n.includes(q)) s += 90; else named = 0;
     if (n.includes(`(${q})`)) { named = 1; s += 400; }  // the short name in its title, such as SPA, before a word that only starts with those letters
     if (w.aka?.some(a => a.toLowerCase() === q)) { s += 400; named = 1; }  // another name for it, typed in full
     const full = typed?.includes(w) ? 1 : 0;
     if (s > 0 || full) out.push([s, w, named, full]);
+    /* A title that only has it inside a longer word doesn't hide the words that really use it: "quic" is in "quick win", and HTTP/3 runs over QUIC. */
+    const inside = real && named && s < text + 400 && !` ${flat(n)} `.includes(` ${flat(q)} `);
+    top = Math.max(top, inside ? text : s);
   }
-  const top = Math.max(0, ...out.map(x => x[0]));
   out.sort((a, b) => b[2] - a[2] || b[3] - a[3] || b[0] - a[0]);  // a name that holds what you typed always comes first, then a phrase typed in full
   return out.filter(x => x[3] || x[0] > top * .18).slice(0, max).map(x => x[1]);
 };

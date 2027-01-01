@@ -726,3 +726,21 @@
   what: The prompt of health check asked for the database check that its own catch warns about, and split-brain asked for a quorum of two servers
   judgment: It takes understanding of both sentences to see that one breaks the other
   review: text
+- id: answer-in-the-description
+  what: The question side of 34 cards gave the answer to a screen reader, such as “A router sends each user to one of three shards” for sharding, because only the words in the picture were blanked, and not its description
+  put_back: {file: lib/art.py, find: '_hide.sub("blank", html.unescape(label)) if _hide else html.unescape(label)', replace: "html.unescape(label)"}
+  check: check_recipe.py
+  says: ["^sharding, answer: ", "^library-vs-framework, answer: .*part of the answer"]
+- id: title-hides-the-word-itself
+  what: A search for QUIC showed only “quick win”, and not HTTP/3, which runs over QUIC. A title with a longer word in it pushed the cards that use the word out of the results
+  put_back: {file: site/search.js, find: "inside ? text : s", replace: "s"}
+  check: site/check.py --browsers chromium --only "Library, a search by phrase"
+  says: ["find none of the cards that use them.*QUIC"]
+- id: internet-by-assumption
+  what: Private endpoint said that traffic to a storage service goes over the public internet without one. At Amazon it stays on their own network
+  judgment: Whether a cloud provider sends traffic over the internet is in its documentation, and not in the sentence
+  review: text
+- id: rule-that-leaves-out-a-common-case
+  what: The prompt of input mask asked for groups of four digits in a card number, and American Express has 4-6-5
+  judgment: It takes knowledge of the subject to miss the case that is not there
+  review: text

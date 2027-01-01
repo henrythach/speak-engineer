@@ -1540,8 +1540,9 @@ def render(key, recipe, label="", term=None):
     try:
         H, body = render_inner(recipe, cx)
         cx.calm()
+        said = _hide.sub("blank", html.unescape(label)) if _hide else html.unescape(label)  # a screen reader reads it out on the question side
     finally:
         _hide = None
     css = "".join(cx.css) + (".ans-gap{display:none}" if "ans-gap" in body else "") + RM
-    return (f'<svg class="art" role="img" aria-label="{esc(html.unescape(label))}" viewBox="0 0 {W} {H:.0f}" xmlns="http://www.w3.org/2000/svg">'
+    return (f'<svg class="art" role="img" aria-label="{esc(said)}" viewBox="0 0 {W} {H:.0f}" xmlns="http://www.w3.org/2000/svg">'
             f'<style>{css}</style><rect width="{W}" height="{H:.0f}" rx="10" fill="{BG}"/>{body}</svg>')
