@@ -591,6 +591,21 @@
   put_back: {file: site/words/index.html, find: "<b>What's new</b>", replace: "<b>Anki deck</b>"}
   check: site/check.py --browsers chromium --only "Library, quiet"
   says: ["mentions the Anki deck"]
+- id: note-of-the-owner-fails-a-check
+  what: The owner wrote a note of their own, which names the Anki deck, and the check for advertising the deck failed on it
+  put_back: {file: site/check.py, find: ":not(.note, .note *, ", replace: ":not("}
+  check: site/check.py --browsers chromium --only "Library, quiet"
+  says: ["mentions the Anki deck"]
+- id: personal-note-on-the-front-page
+  what: The owner wrote a personal note for the library, and it also showed on the front page, because both read the same file
+  put_back: {file: site/make_site.py, find: '"library" if name == "words/index.html" else "front-page-and-deck"', replace: '"library"'}
+  check: site/check.py --browsers chromium --only "Front page, note"
+  says: ["does not show its own note"]
+- id: note-inside-the-flashcards
+  what: The note that the cards are made with AI stood in the part about flashcards, as if the words on the website were not made with AI
+  put_back: {file: site/index.html, find: "  </div>\n  <div class=\"note\">__NOTE__</div>", replace: "  <div class=\"note\">__NOTE__</div></div>"}
+  check: site/check.py --browsers chromium --only "Front page, note"
+  says: ["about the flashcards only"]
 - id: click-through-a-panel
   what: A click beside the open About panel closed it, and also pressed the word or the button behind it
   put_back: {file: site/first.js, find: "if (!about.open) about.showModal();", replace: "if (!about.open) about.show();"}
