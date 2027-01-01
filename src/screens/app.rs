@@ -154,7 +154,7 @@ pub fn look(root: &Path, engines: &[String], tmp: &Path, tell: &dyn Fn(String)) 
         let new = s.spawn(|| build(root, tmp, true));
         (build(root, tmp, false), new.join().unwrap())
     });
-    let (url, how) = serve(How { folder: old.clone(), under: "speak-engineer/", keep: 600, online: true, asked: vec![] });
+    let (url, how) = serve(How { under: "speak-engineer/", keep: 600, ..How::of(&old) });
     let mut good = true;
     for engine in engines {
         let browser = Browser::launch(engine, &[]);

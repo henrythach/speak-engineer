@@ -12,7 +12,7 @@ use crate::rx;
 /// "What's new" only moves the menu.
 const SHARED: [&str; 4] = ["hold", "it", "pic", "nav"];
 /// What has to run on every pull request.
-const RUNS: [&str; 5] = ["check", "check pictures", "past", "screens", "app"];
+const RUNS: [&str; 6] = ["check", "check pictures", "past", "screens", "app", "live"];
 
 fn wired(d: &Deck, put: &mut dyn FnMut(String)) {
     let folder = d.root.join(".github/workflows");

@@ -39,7 +39,7 @@ Up to v1.4 there was a third card, "Tell them apart". After importing a newer re
 ```bash
 cargo build --release         # once, and after a change in src/
 target/release/speak deck 0.1 # writes dist/speak-engineer-v0.1.apkg
-target/release/speak serve    # the website, at http://localhost:8000
+target/release/speak serve    # the website at http://localhost:8000. Save a file, and the page shows it by itself
 target/release/speak check    # every check that needs no browser
 target/release/speak preview words/01-interaction-feel.yaml dark   # contact sheet of illustrations (light or dark)
 ```

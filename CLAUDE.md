@@ -12,6 +12,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `src/words.rs` | What the deck and the site share: reading `words/` and `notes/`, the icon and the heading of each section ("Say it like", "Did you know?"), and `RETIRED`. |
 | `src/check/` | The checks of the cards, the pictures, and this repository: `speak check`. See "What checks what". `js/` has what they measure in Chrome. |
 | `src/screens/` | The checks of the website in real browsers: `speak screens` and `speak app`. `visits.rs` has every screen, and what has to be right there. |
+| `src/live.rs`, `src/js/live.js` | `speak serve`: the website on your own computer, which follows every file you save. `speak live` checks it. |
 | `src/browser.rs` | Talks to Playwright, which starts Chrome, WebKit, and Firefox. It names the version that the checks are made for. |
 | `templates/` | Card HTML (2 card types, and the notice on the retired third), `style.css`, and `compare.html`, the before-and-after page. |
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
@@ -107,6 +108,7 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `speak changelog` | A version has no entry, an entry names a card that did not change, or many pictures only move differently and the entry does not say so. |
 | `speak past` | A mistake from `past_mistakes.yaml` is no longer caught. |
 | `speak screens`, `speak app` | A screen breaks a layout rule, or the home screen app shows an old version. |
+| `speak live` | `speak serve` does not show a saved file by itself, loses your place, or hides a mistake. Also runs on a Mac. |
 | `speak notes` | The before and after under `show` look the same, or the notes are longer than GitHub takes. |
 
 `check.yml` runs them all.
@@ -119,7 +121,7 @@ npm install -g playwright@1.63.0 && npx playwright install   # once, for everyth
 target/release/speak                                  # lists every command
 target/release/speak deck 1.0                         # -> dist/speak-engineer-v1.0.apkg
 target/release/speak site                             # -> site/_site/
-target/release/speak serve                            # builds the site, and shows it at http://localhost:8000
+target/release/speak serve                            # the site at http://localhost:8000. Save a file, and the page shows it by itself, or says what is wrong
 target/release/speak check                            # texts, recipes, updates, reviews, and this file: two seconds
 target/release/speak check pictures                   # what Chrome sees: a minute and a half the first time, and then only what changed
 target/release/speak preview words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png
