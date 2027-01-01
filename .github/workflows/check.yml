@@ -2,10 +2,13 @@ name: Check everything
 
 # What has to be right before a change goes live. Every job keeps what it found out (in target/), and looks again only at what changed since:
 # a picture, a screen, or the check itself. It also runs on main, where nobody waits for it, so that the next pull request finds all that ready.
+# On main it starts when the website is out: GitHub gives us 20 computers at a time, and publishing once waited two minutes until one was free.
 # What is not there is worked out on the spot: slower, same answer.
 on:
   pull_request:
-  push:
+  workflow_run:
+    workflows: [Deploy site to GitHub Pages]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
