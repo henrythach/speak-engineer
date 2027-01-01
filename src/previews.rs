@@ -4,6 +4,8 @@
 //!     speak previews                            # every word
 //!     speak previews --cache <folder>           # every word, but draws only those that are not in the folder yet
 //!
+//! With `--count` it draws nothing, and says how many still have to be drawn: without any, a workflow does not have to install a browser.
+//!
 //! A preview is a still picture. It shows the illustration as people with reduced motion see it, unless parts that take turns would then lie on top of
 //! each other. In that case it shows the clearest moment of the animation (js/hold.js). Chats shrink it to about 360 px wide. That is why the drawing
 //! gets nearly all the room and the definition is left out: chats print it as text above or below the picture.
@@ -110,7 +112,7 @@ fn draw(root: &Path, some: &[&Word], out: &Path) -> Vec<String> {
     held
 }
 
-pub fn run(root: &Path, ids: &[String], out: &Path, cache: Option<&Path>) -> String {
+pub fn run(root: &Path, ids: &[String], out: &Path, cache: Option<&Path>, count: bool) -> String {
     let mut same = sha2::Sha256::new();
     for part in [include_str!("previews.rs"), include_str!("logo.rs"), HOLD, VERSION] {
         same.update(part);
@@ -148,6 +150,9 @@ pub fn run(root: &Path, ids: &[String], out: &Path, cache: Option<&Path>) -> Str
         kept.iter().filter(|f| ids.is_empty() && !used.contains_key(f.as_str())).for_each(|f| std::fs::remove_file(cache.join(f)).unwrap());
     }
     let todo: Vec<&Word> = every.iter().filter(|w| !kept.contains(&w.name)).collect();
+    if count {
+        return todo.len().to_string();
+    }
     let held = draw(root, &todo, out);
     if let Some(cache) = cache {
         todo.par_iter().for_each(|w| drop(std::fs::copy(out.join(format!("{}.png", w.id)), cache.join(&w.name)).unwrap())); // only what passed gets here

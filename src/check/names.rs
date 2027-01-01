@@ -1,6 +1,6 @@
 //! Checks that every made-up person has a name from the bank, names.yaml: common in the US, and nothing else than a name.
 //!
-//! A name is recognized by lib/us_first_names.txt, the 53,000 first names of the 2020 Census. So a name that is not in the bank fails, and never slips through
+//! A name is recognized by src/check/us_first_names.txt, the 53,000 first names of the 2020 Census. So a name that is not in the bank fails, and never slips through
 //! because nobody thought of it. Real people in stories and sources keep their own names. `speak names` shows the bank.
 use super::texts::{labels, pages, prose};
 use super::*;
@@ -116,7 +116,7 @@ pub fn show(root: &Path) {
 pub fn check(d: &Deck) -> Said {
     let bank = d.yaml("names.yaml");
     let every = bank.at("everyday");
-    let known = d.read("lib/us_first_names.txt").expect("lib/us_first_names.txt is not there");
+    let known = d.read("src/check/us_first_names.txt").expect("src/check/us_first_names.txt is not there");
     let mut rank = HashMap::new();
     for (i, n) in known.lines().filter(|l| !l.starts_with('#')).flat_map(str::split_whitespace).enumerate() {
         rank.entry(n.to_string()).or_insert(i as i64 + 1);

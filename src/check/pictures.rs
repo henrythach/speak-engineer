@@ -139,7 +139,7 @@ pub mod contrast {
     /// Words that are hard to read on purpose, because that is the lesson.
     const MEANT: &[(&str, &str)] = &[("contrast-ratio", "Helper text"), ("dark-pattern", "cancel anyway")];
     /// Parts that are hard to see for a good reason. In focal-point, a ring spreads and fades around a dot that stands out. In the other, the blur is the lesson.
-    const MEANT_PARTS: &[(&str, &str)] = &[("color", "focal-point progressive-image-loading")];
+    pub const MEANT_PARTS: &[(&str, &str)] = &[("color", "focal-point progressive-image-loading")];
 
     pub fn find(d: &Deck) -> Vec<(String, &'static str, String, f64, String)> {
         let html = |night: &str| format!(r#"<!doctype html><meta charset="utf-8"><style>{}#pic{{width:340px}}</style><body class="card{night}"><div id="pic">{FONTS}</div>"#, css(d));
@@ -246,7 +246,7 @@ pub mod fit {
     //!   mark     a check or a cross that sticks out of its own circle
     //! What is tight on purpose is in ALLOWED. Whether a label is well placed still needs a person to look: see `speak preview`.
     use super::*;
-    const ALLOWED: &[(&str, &str)] = &[
+    pub const ALLOWED: &[(&str, &str)] = &[
         // the part travels, and passes over something on its way; or the box is meant to be too small, or to run through its words
         ("box", "accordion card-sorting cooldown in-place-algorithm lateral-move move-function moving-the-goalposts overflow parking-lot polyfill scrollspy slack span throwaway-prototype"),
         // one word takes the place of another, or both are the same slot; in text-expansion the crowding is the lesson.
@@ -285,7 +285,7 @@ pub mod timing {
     //!   arrive   dots that leave one box, or go into one box, arrive at the same moment (arrive.rs)
     use super::*;
     /// Here the dot is the reader: it goes from item to item on purpose.
-    const ALLOWED: &[(&str, &str)] = &[("over", "cache-locality")];
+    pub const ALLOWED: &[(&str, &str)] = &[("over", "cache-locality")];
     const LATE: f64 = 0.3; // seconds that a mark may take to light up once the line is at its center
     pub fn find(d: &Deck) -> Vec<Found> {
         use rayon::prelude::*;

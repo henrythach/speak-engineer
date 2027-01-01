@@ -23,7 +23,7 @@ const NOT_SAID: &str = "
 const NOT_A_MACHINE: &str = "sequence-diagram diagrams-as-code"; // the Diagrams topic: real diagrams use boxes
 const NOT_VOTES: &str = "graph"; // the letters are the names of the boxes, not what they send
 const HANDWRITTEN: &str = "responsibility-vs-accountability"; // a real name in handwriting: Mo
-const ALLOWED: &[(&str, &str)] = &[("said", NOT_SAID), ("machine", NOT_A_MACHINE), ("votes", NOT_VOTES), ("scribble", HANDWRITTEN)];
+pub const ALLOWED: &[(&str, &str)] = &[("said", NOT_SAID), ("machine", NOT_A_MACHINE), ("votes", NOT_VOTES), ("scribble", HANDWRITTEN)];
 
 pub const BOXES: &[&str] = &["box", "chip", "button", "field", "pill", "circle"];
 const QUOTED: &str = r#"\A\s*["“][^"“”]*[A-Za-z]{2}|[.,!?…]["”]\s*$"#;
@@ -92,10 +92,6 @@ fn faults(id: &str, recipe: &Val) -> Vec<Found> {
 pub fn find(d: &Deck) -> Vec<Found> {
     once(d.cards().iter().flat_map(|c| faults(c.id, c.w.at("art"))).collect())
 }
-pub fn lists() -> Vec<(&'static str, &'static str)> {
-    ALLOWED.to_vec()
-}
-
 pub fn check(d: &Deck) -> Said {
     let fine = |f: &Found| ALLOWED.iter().any(|(rule, some)| *rule == f.rule && some.split_whitespace().any(|w| w == f.at));
     let wrong = grouped(&find(d).into_iter().filter(|f| !fine(f)).collect::<Vec<_>>(), 9);

@@ -16,6 +16,7 @@ pub mod names;
 pub mod page;
 pub mod pictures;
 pub mod recipe;
+pub mod repo;
 pub mod review;
 pub mod texts;
 pub mod updates;
@@ -174,13 +175,14 @@ pub fn grouped(all: &[Found], most: usize) -> Vec<String> {
 
 /// The name of a check, what it does, and everything that it finds, also what is right for a reason (`--raw`).
 type Check = (&'static str, fn(&Deck) -> Said, Option<fn(&Deck) -> Vec<Found>>);
-const QUICK: &[Check] = &[("text", texts::check, Some(texts::find)), ("names", names::check, None), ("recipe", recipe::check, Some(recipe::find)), ("drawing", drawing::check, Some(drawing::find)), ("motion", motion::check, Some(motion::find)),
+pub const QUICK: &[Check] = &[("text", texts::check, Some(texts::find)), ("names", names::check, None), ("recipe", recipe::check, Some(recipe::find)), ("drawing", drawing::check, Some(drawing::find)), ("motion", motion::check, Some(motion::find)),
     ("updates", updates::check, None), ("review", review::check, None),
     ("compare", crate::compare::check, None),
+    ("repo", repo::check, None),
 ];
 
 /// The ones that need Chrome. `speak check pictures` runs them all.
-const PICTURES: &[Check] = &[
+pub const PICTURES: &[Check] = &[
     ("contrast", pictures::contrast::check, Some(pictures::contrast::raw)),
     ("hidden", pictures::hidden::check, Some(pictures::hidden::find)),
     ("fit", pictures::fit::check, Some(pictures::fit::find)),

@@ -18,6 +18,14 @@ rusqlite = { version = "0.37", features = ["bundled", "serialize"] }
 saphyr-parser = "0.0.6"
 sha2 = "0.10"
 
+# Only for `speak fonts` and `speak banner`, which are needed once in a while: cargo run --release --features fonts -- fonts
+hb-subset = { version = "0.3", features = ["bundled"], optional = true }
+rustybuzz = { version = "0.20", optional = true }
+woofwoof = { version = "1", optional = true }
+
+[features]
+fonts = ["dep:hb-subset", "dep:rustybuzz", "dep:woofwoof"]
+
 [profile.release]
 opt-level = 3
 debug = false

@@ -1,16 +1,19 @@
-//! Builds the website and the Anki deck.
+//! Everything that Speak Engineer is made with: the website, the Anki deck, the pictures, and every check.
 //!
-//!     cargo run --release -- site                                  # -> site/_site/
-//!     cargo run --release -- site --version 2.1 --apkg speak-engineer-v2.1.apkg --out <folder>
-//!     cargo run --release -- deck 1.0                              # -> dist/speak-engineer-v1.0.apkg
+//!     cargo build --release     # once, and after a change in src/
+//!     target/release/speak      # lists the commands
 //!
-//! `speak answer` draws single pictures for the checks, see answer.rs.
+//! The file of each command says how it works.
 mod answer;
 mod art;
+#[cfg(feature = "fonts")]
+mod banner;
 mod browser;
 mod check;
 mod compare;
 mod deck;
+#[cfg(feature = "fonts")]
+mod fonts;
 mod history;
 mod icons;
 mod logo;
@@ -30,10 +33,36 @@ use std::path::PathBuf;
 #[global_allocator]
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+/// Every command, and what it does.
+pub const COMMANDS: &[(&str, &str)] = &[
+    ("site [--version 2.1] [--apkg <name in download/>] [--out <folder>]", "builds the website in site/_site/"),
+    ("deck <version> [--out <file>]", "builds the Anki deck in dist/"),
+    ("check [<check> ...] [pictures] [--only <word> ...] [--raw]", "checks the cards, the pictures, and this repository"),
+    ("screens [--against <ref>] [--browsers <browser> ...] [--only <screen> ...] [--shard 2/7] [--merge <folder>] [--site <folder>] [--out <folder>]", "checks the layout of the website in real browsers"),
+    ("app [webkit] [chromium]", "checks the home screen app, also without a connection"),
+    ("past [--quick] [--show] [--only <mistake> ...]", "puts every past mistake back, and sees that its check still catches it"),
+    ("past --save <mistake> <word> ...", "keeps some cards as the example of a mistake, before they are repaired"),
+    ("preview <file> [light|dark|question|dark-question] [ms]", "draws every picture of one topic on a sheet"),
+    ("reviews", "says which cards still need a review, and what to look at"),
+    ("compare", "makes the before-and-after page for the owner"),
+    ("notes", "writes the release notes and their picture"),
+    ("changelog", "lists what changed in every version"),
+    ("freeze", "keeps what changed in the version that was just released"),
+    ("names", "shows the name bank"),
+    ("note", "fails while a note of the owner is not written yet"),
+    ("place <longitude> <latitude> [--view west,south,east,north] [--box x,y,w]", "turns a place on earth into a spot on the map"),
+    ("previews [<word> ...] [--cache <folder>] [--count] [--out <folder>]", "draws the link previews"),
+    ("icons", "draws the icons from the logo"),
+    ("fonts", "cuts the fonts of the website down to the characters that it uses"),
+    ("banner", "draws the banner of the README"),
+    ("keep <folder> [--out <folder>]", "puts the files of recent versions beside the website"),
+];
+
 fn usage(why: &str) -> ! {
-    eprintln!(
-        "{why}\n\n  speak site [--version 2.1] [--apkg <file name in download/>] [--out <folder>]\n  speak deck <version> [--out <file>]\n  speak previews --cache <folder> [--out <folder>]\n  speak keep <folder>\n  speak note\n  speak place <longitude> <latitude> [--view west,south,east,north] [--box x,y,w]"
-    );
+    eprintln!("{why}\n");
+    for (how, what) in COMMANDS {
+        eprintln!("  speak {how}\n      {what}");
+    }
     std::process::exit(2);
 }
 
@@ -123,7 +152,7 @@ fn main() {
         std::process::exit(!screens::app::run(&root, if some.is_empty() { &all } else { &some }) as i32);
     }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
-    let mut some = vec![];
+    let (mut some, mut count) = (vec![], false);
     while let Some(a) = args.next() {
         let to = match (what.as_str(), a.as_str()) {
             ("site", "--version") => &mut version,
@@ -134,6 +163,10 @@ fn main() {
             ("place", "--box") => &mut frame,
             ("place", v) if at.len() < 2 && v.parse::<f64>().is_ok() => {
                 at.push(v.parse::<f64>().unwrap());
+                continue;
+            }
+            ("previews", "--count") => {
+                count = true;
                 continue;
             }
             ("previews", v) if !v.starts_with('-') => {
@@ -167,8 +200,14 @@ fn main() {
             let out = out.map_or_else(|| root.join(format!("dist/speak-engineer-v{version}.apkg")), PathBuf::from);
             deck::build(&root, &out)
         }
-        "previews" => previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref)),
+        "previews" => previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref), count),
         "compare" => compare::build(&root),
+        #[cfg(feature = "fonts")]
+        "fonts" => fonts::cut(&root),
+        #[cfg(feature = "fonts")]
+        "banner" => banner::run(&root),
+        #[cfg(not(feature = "fonts"))]
+        "fonts" | "banner" => usage("This one needs more to compile: cargo run --release --features fonts -- fonts"),
         "icons" => logo::icons(&root),
         "notes" => release::run(&root),
         "keep" => publish::keep(&root, &out.map_or_else(|| root.join("site/_site"), PathBuf::from), cache.unwrap_or_else(|| usage("Which folder keeps them?")).as_ref()),
