@@ -23,7 +23,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `lib/world.py` | The coastlines and the projection behind `{p: map}`. |
 | `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
 | `lib/story.py` | The headings of the origin and "did you know" stories. |
-| `note.md`, `lib/note.py` | The owner's own note on how the cards are made. The library, the front page, and the description of the Anki deck show it. **Only the owner writes `note.md`**: never fill it in, reword it, or correct it. While it says `__PLACEHOLDER__`, nothing goes live. |
+| `note.md`, `lib/note.py` | The owner's own note on how the cards are made. The library, the front page, and the description of the Anki deck show it. **Every word in `note.md` is the owner's**: change it only to a text that the owner approved word for word, and never reword or correct what the owner wrote there. While it says `__PLACEHOLDER__`, nothing goes live. The owner can edit it on `main` at any time: the website follows, and the deck's description with the next release. |
 | `lib/sections.py` | The icon beside the label of each section ("Say it like", "The long way"), for the deck and the site. |
 | `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |

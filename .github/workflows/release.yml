@@ -78,7 +78,7 @@ jobs:
           name: speak-engineer-${{ steps.version.outputs.version }}
           path: dist/*.apkg
 
-      # The owner writes note.md by hand.
+      # note.md needs the text that the owner wrote or approved.
       - name: Stop when the owner's note is not written yet
         if: steps.version.outputs.release == 'true'
         run: python lib/note.py

@@ -1,4 +1,4 @@
-"""The owner's own note on how the cards are made. The owner writes it by hand in note.md, and nobody else does.
+"""The owner's own note on how the cards are made. The words in note.md are the owner's: written by hand, or approved word for word.
 
     python lib/note.py     # fails while the note is not written yet: nothing goes live before it is
 
@@ -29,5 +29,5 @@ def owner_note():
 
 if __name__ == "__main__":
     if not raw() or PLACEHOLDER in raw():
-        sys.exit(f"note.md still says {PLACEHOLDER}. The owner writes this note by hand, and nothing goes live before that.")
+        sys.exit(f"note.md still says {PLACEHOLDER}. Put in the text that the owner wrote or approved. Nothing goes live before that.")
     print("The note is written.")
