@@ -551,6 +551,16 @@ fn one_word(d: &Deck, c: &Card, used: &HashMap<String, usize>, put: &mut impl Fn
             put(format!("“{w}” is a telling word of the title, and {at} shows it on the question side: {}. List it under `hide`", start(t, 70)));
         }
     }
+    // “indirect” still says “direct”
+    let hidden: Vec<String> = alnum(&without_brackets(c.term)).into_iter().filter(|w| !SMALL.contains(&w.as_str())).collect();
+    for w in hidden.iter().filter(|w| w.len() > 4) {
+        let Some(p) = art::hide_pattern(w, &[]) else { continue };
+        let is_hidden = c.w.at("art").at("hide").list().iter().any(|h| art::blank_with(&h.to_string(), &p) != h.to_string());
+        let longer = |t: &str| alnum(t).into_iter().find(|x| x.len() > w.len() && x.contains(w.as_str()));
+        if let Some((at, x)) = is_hidden.then(|| seen().find_map(|(at, t)| longer(t).map(|x| (at, x)))).flatten() {
+            put(format!("“{w}” is hidden on the question side, but {at} still says it there, in “{x}”. List that under `hide` too"));
+        }
+    }
 }
 
 /// What a dot that travels along a colored line looks like.

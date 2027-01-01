@@ -215,13 +215,13 @@ pub fn compare(root: &Path, name: &str, before: &str, topics: &[Topic], timing: 
         .par_iter()
         .filter(|(o, w)| {
             let (x, y) = (o.v.at("art"), w.v.at("art"));
-            !x.same(y) && (if timing == Some(true) { differ(&still(x), &still(y)) } else { differ(x, y) }) && !same_picture(x, y)
+            !x.same(y) && (if timing == Some(true) { differ(&still(&answer_side(x)), &still(&answer_side(y))) } else { differ(x, y) }) && !same_picture(x, y)
         })
         .map(|p| p.1)
         .collect();
     std::panic::set_hook(quiet);
     if timing.is_none() {
-        let slower: Vec<&str> = redrawn.iter().filter(|w| !differ(&still(was[w.id].0.v.at("art")), &still(w.v.at("art")))).map(|w| w.id).collect();
+        let slower: Vec<&str> = redrawn.iter().filter(|w| !differ(&still(&answer_side(was[w.id].0.v.at("art"))), &still(&answer_side(w.v.at("art"))))).map(|w| w.id).collect();
         assert!(
             slower.len() < 20,
             "changelog.yaml, {name}: {} pictures only move differently, such as {}. Add timing: true, or readers look for a difference that is not there",

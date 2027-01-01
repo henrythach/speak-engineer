@@ -395,7 +395,7 @@ words:
 - id: replace-nested-conditional-with-guard-clauses
   term: replace nested conditional with guard clauses
   def: Handle the special and error cases first with early returns, so the main logic sits flat at the bottom instead of deep inside ifs.
-  scenario: The real work is four ifs deep, after checks for no user, unpaid account, and banned user. You flip each check to return early, and the work moves to the left margin.
+  scenario: The real work is three ifs deep, after checks for no user, unpaid account, and banned user. You flip each check to return early, and the work moves to the left margin.
   long: Get the bail-out cases out of the way at the top with early returns, so the normal path isn't buried inside layers of if-else.
   prompt: '"Replace the nested ifs in pay() with guard clauses that return early for each invalid case."'
   related: [decompose-conditional, consolidate-conditional, introduce-assertion]
@@ -436,7 +436,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: One loop with two mixed jobs becomes two loops with one job each
   art:
-    hide: [loop]
+    hide: [loop, split]
     kind: code
     panels:
       - title: one loop, two jobs
@@ -694,7 +694,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Raw input flows into a parse stage, out as a clean record, then into a compute stage
   art:
-    hide: [phase]
+    hide: [phase, split]
     kind: flow
     order: true
     h: 140
@@ -753,7 +753,7 @@ words:
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
   art:
-    hide: ["error code", "exception"]
+    hide: ["error code", "exception", SaveError]
     kind: code
     panels:
       - title: error codes

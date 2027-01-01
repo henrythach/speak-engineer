@@ -257,7 +257,7 @@ fn swap(s: &str, hide: &Hide, put: impl Fn(&mut String, &[(&str, &str)])) -> Str
     }
     let low = s.to_ascii_lowercase();
     let word = |k: usize| &low[runs[k].0..runs[k].1];
-    let joined = |k: usize| s[runs[k].1..runs[k + 1].0].chars().all(|c| c.is_whitespace() || c == '/' || c == '-');
+    let joined = |k: usize| s[runs[k].1..runs[k + 1].0].chars().all(|c| c.is_whitespace() || matches!(c, '/' | '-' | '_'));
     let (mut out, mut done, mut k) = (String::with_capacity(s.len()), 0, 0);
     while k < runs.len() {
         let here = |f: &&Form| {
@@ -275,6 +275,14 @@ fn swap(s: &str, hide: &Hide, put: impl Fn(&mut String, &[(&str, &str)])) -> Str
         k += n;
     }
     out + &s[done..]
+}
+/// “An elevator” becomes “a blank”: “an” is wrong there, and says that the word starts with a vowel.
+fn say_blank(out: &mut String, _: &[(&str, &str)]) {
+    if ["an ", "An "].iter().any(|an| out.strip_suffix(an).is_some_and(|before| !before.ends_with(char::is_alphanumeric))) {
+        out.truncate(out.len() - 2);
+        out.push(' ');
+    }
+    *out += "blank";
 }
 fn blank(s: &str) -> String {
     HIDE.with_borrow(|p| p.as_ref().map_or_else(|| s.to_string(), |p| blank_with(s, p)))
@@ -2590,7 +2598,7 @@ pub fn render(key: &str, recipe: &Val, label: &str, term: Option<&str>) -> Strin
     cx.calm();
     let hide = HIDE.take();
     let label = unescape(label);
-    let said = hide.map_or(label.clone(), |h| swap(&label, &h, |out, _| *out += "blank")); // a screen reader reads it out on the question side
+    let said = hide.map_or(label.clone(), |h| swap(&label, &h, say_blank)); // a screen reader reads it out on the question side
     let gap = if body.contains("ans-gap") { ".ans-gap{display:none}" } else { "" };
     format!(
         r#"<svg class="art" role="img" aria-label="{}" viewBox="0 0 {W} {h:.0}" xmlns="http://www.w3.org/2000/svg"><style>{}{gap}{RM}</style><rect width="{W}" height="{h:.0}" rx="10" fill="{BG}"/>{body}</svg>"#,
