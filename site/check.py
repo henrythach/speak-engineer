@@ -311,7 +311,10 @@ def own_note(page, name):
 
 
 def front_note(page, size):
+    """The short note is about all the words, so it stands apart from the flashcards, under a hairline of its own."""
     yield from own_note(page, "front-page-and-deck")
+    if page.locator("#get .note").count() or page.evaluate("getComputedStyle(document.querySelector('.note')).borderTopWidth") == "0px":
+        yield "the note reads as if it were about the flashcards only"
 
 
 def quiet(page, size):
@@ -1151,7 +1154,7 @@ SCREENS = {
     "Not found": ("words/debouncing/", not_found, {"missing": True}),
     "Not found, dark": ("words/debouncing/", not_found, {"missing": True, "dark": True}),
     "Front page": ("", None, {"full": True}),
-    "Front page, note": ("", front_note, {"only": "Phone"}),
+    "Front page, note": ("", front_note, {}),
     "Front page, left alone": ("", left_alone, {"skip": "Tablet"}),
     "Front page, small laptop": ("", small_laptop, {"only": "Desktop"}),
     "Front page, dark": ("", None, {"dark": True}),
