@@ -116,7 +116,7 @@ GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that 
 ```bash
 cargo build --release                         # once, and after a change in src/
 target/release/speak site                     # -> site/_site/ (download button links to Releases)
-target/release/speak serve                    # the same, and shows it at http://localhost:8000
+target/release/speak serve                    # shows it at http://localhost:8000, and follows every file that you save
 ```
 
 ## Home screen app

@@ -15,6 +15,7 @@ mod deck;
 mod fonts;
 mod history;
 mod icons;
+mod live;
 mod logo;
 mod past;
 mod previews;
@@ -51,7 +52,8 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("note", "fails while a note of the owner is not written yet"),
     ("place <longitude> <latitude> [--view west,south,east,north] [--box x,y,w]", "turns a place on earth into a spot on the map"),
     ("previews [<word> ...] [--cache <folder>] [--count] [--out <folder>]", "draws the link previews"),
-    ("serve [port]", "builds the website and shows it at http://localhost:8000"),
+    ("serve [port]", "shows the website at http://localhost:8000, and follows every file that you save"),
+    ("live [webkit] [chromium]", "checks that `speak serve` does so"),
     ("icons", "draws the icons from the logo"),
     ("fonts", "cuts the fonts of the website down to the characters that it uses"),
     ("banner", "draws the banner of the README"),
@@ -147,17 +149,16 @@ fn main() {
     }
     if what == "serve" {
         let port = args.next().map_or(8000, |p| p.parse().unwrap_or_else(|_| usage(&format!("{p} is not a number."))));
-        let out = root.join("site/_site");
-        println!("{}", site::build(&root, &site::Options { version: words::version(&root), apkg: String::new(), out: out.clone() }));
-        return screens::serve::here(&out, port);
+        return live::serve(&root, port);
     }
-    if what == "app" {
+    if what == "app" || what == "live" {
         let some: Vec<String> = args.collect();
         let all = ["webkit".to_string(), "chromium".to_string()];
         if let Some(x) = some.iter().find(|x| !all.contains(x)) {
             usage(&format!("What is {x}?"));
         }
-        std::process::exit(!screens::app::run(&root, if some.is_empty() { &all } else { &some }) as i32);
+        let look = if what == "app" { screens::app::run } else { live::check };
+        std::process::exit(!look(&root, if some.is_empty() { &all } else { &some }) as i32);
     }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
     let (mut some, mut count) = (vec![], false);

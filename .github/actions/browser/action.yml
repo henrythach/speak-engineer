@@ -14,6 +14,7 @@ runs:
         # waited four minutes for them. The other browsers need libraries that have to fit the computer.
         echo "version=$ImageOS${{ inputs.browser != 'chromium' && '-$ImageVersion' || '' }}" >> "$GITHUB_OUTPUT"
         echo "playwright=$(sed -n 's/^pub const VERSION: &str = "\(.*\)";/\1/p' src/browser.rs)" >> "$GITHUB_OUTPUT"
+        echo "PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright" >> "$GITHUB_ENV"  # on a Mac too
         echo "NODE_PATH=$HOME/.cache/playwright/node_modules" >> "$GITHUB_ENV"
 
     - id: kept
@@ -33,6 +34,7 @@ runs:
         npm install --prefix ~/.cache/playwright --no-audit --no-fund --silent "playwright@${{ steps.image.outputs.playwright }}"
         playwright() { node ~/.cache/playwright/node_modules/playwright/cli.js "$@"; }
         playwright install ${{ inputs.browser == 'chromium' && '--only-shell' || '' }} ${{ inputs.browser }}
+        if [[ "$RUNNER_OS" != Linux ]]; then exit 0; fi  # a Mac has all that they need
         dpkg-query -f '${Package}:${Architecture}\n' -W | sort > /tmp/packages
         touch /tmp/start
         playwright install-deps ${{ inputs.browser }} > /tmp/install.log || { cat /tmp/install.log; exit 1; }
@@ -44,7 +46,7 @@ runs:
         sudo chown "$USER" ~/.cache/browser-parts.tgz
         ls -la ~/.cache/browser-parts.tgz
 
-    - if: steps.kept.outputs.cache-hit == 'true'
+    - if: steps.kept.outputs.cache-hit == 'true' && runner.os == 'Linux'
       shell: bash
       run: |
         sudo tar -C / -xzf ~/.cache/browser-parts.tgz
