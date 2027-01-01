@@ -52,9 +52,10 @@
   /* Only pictures near the screen exist, so a phone never animates a thousand at once. While the list scrolls, they come a few per frame,
      the ones on screen first: a whole screen of new pictures in one frame is a stutter, and those you fly past are never drawn. */
   const due = new Set(); let pumping = 0, moved = -1e3, wasAt = scrollY;  // moved: when the list last scrolled
+  const moving = () => { if (scrollY !== wasAt) { wasAt = scrollY; moved = performance.now(); } return performance.now() - moved < 120; };  // on a slow computer the last scroll event can be long ago
   const pump = () => {
-    pumping = 0; if (scrollY !== wasAt) { wasAt = scrollY; moved = performance.now(); }  // on a slow computer the last scroll event can be long ago
-    const all = [...due], now = all.length > 4 && performance.now() - moved < 120 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
+    pumping = 0;
+    const all = [...due], now = moving() && all.length > 4 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
     now.forEach(i => {
       due.delete(i); const c = byId[i.dataset.id].c, ready = () => given[i.dataset.id] || got[c]; if (ready()) return fill(i);
       /* When the pictures of a topic arrive, those waiting for them take their turn too. */
@@ -65,7 +66,7 @@
   const empty = i => { i.near = false; due.delete(i); const p = $(".pic", i); if (p.firstChild) p.replaceChildren(); };
   const io = new IntersectionObserver(es => {
     es.forEach(({ target: i, isIntersecting: y }) => { i.near = y && view !== "words"; if (i.near) due.add(i); else empty(i); });
-    if (due.size && !pumping) pump();
+    if (due.size && !pumping) if (moving()) pumping = requestAnimationFrame(pump); else pump();  // one round per frame
   }, { rootMargin: "400px" });
 
   /* ---------- only the topics around the screen are worked out ----------

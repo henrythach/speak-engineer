@@ -516,7 +516,7 @@
   says: ["the widths of the panels reach every word"]
 - id: pictures-all-at-once
   what: In a fast scroll, up to a whole screen of pictures was drawn in one frame, also those you were already past
-  put_back: {file: site/library.js, find: "all.length > 4 && performance.now() - moved < 120", replace: "false"}
+  put_back: {file: site/library.js, find: "now = moving() && all.length > 4 ?", replace: "now = false ?"}
   check: screens Library, smooth
   says: ["pictures are drawn in one frame"]
 - id: guessed-height-jumps
