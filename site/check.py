@@ -316,6 +316,9 @@ def far_down(page, size):
         yield "back to top did not go all the way to the top"
     page.evaluate(down)
     page.wait_for_timeout(400)
+    own = page.evaluate("document.querySelectorAll('#l-list .pic style').length")
+    if own:
+        yield f"{own} pictures that came into view brought their own <style>: Safari then works out the look of the whole page again for each one, and scrolling stutters"
 
 
 def topic(page, size):
@@ -518,16 +521,20 @@ RISES = """b => { document.querySelector(b).click(); const l = document.getAnima
   return l.length ? `${l.length} words move by themselves in the Words view: Safari puts them in other columns` : ""; }"""
 
 
-def switches(page, size):
+def switches(y):
+    """From the top, and from far down: two screens, because this takes long."""
+    return lambda page, size: switches_from(page, y)
+
+
+def switches_from(page, y):
     """Every switch of the view or the order puts the words in their final place at once. In Safari the columns of the Words view once divided again when the words had faded in."""
-    for y in (0, 3000):
-        for b in ("view-to=words", "view-to=pictures", "view-to=words", "view-to=both", "view-to=words", "sort=az", "sort=topic", "view-to=both"):
-            if b == "view-to=words":
-                page.evaluate("y => scrollTo(0, y)", y)
-                page.wait_for_timeout(100)
-            wrong = page.evaluate(SWITCH, f"[data-{b}]")
-            if wrong:
-                yield f"[data-{b}] from {y}px down: {wrong}"
+    for b in ("view-to=words", "view-to=pictures", "view-to=words", "view-to=both", "view-to=words", "sort=az", "sort=topic", "view-to=both"):
+        if b == "view-to=words":
+            page.evaluate("y => scrollTo(0, y)", y)
+            page.wait_for_timeout(100)
+        wrong = page.evaluate(SWITCH, f"[data-{b}]")
+        if wrong:
+            yield f"[data-{b}] from {y}px down: {wrong}"
     # A browser that scrolls along by itself picks a word to hold on to, and loses it when the words fade in. That happens on some runs only, so ask for the cause.
     if page.evaluate("CSS.supports('overflow-anchor', 'none') && getComputedStyle(document.querySelector('#l-list')).overflowAnchor !== 'none'"):
         yield "the browser may scroll the list by itself, on top of the page keeping your word in place"
@@ -798,7 +805,12 @@ def closed_elsewhere(page, size):
         yield f"closing a linked word leads to {page.url}"
 
 
-def no_keyboard(page, size):
+def no_keyboard(hows):
+    """Two screens, because this takes long: one for the X and Back, and one for the other ways."""
+    return lambda page, size: closes_without_keyboard(page, size, hows)
+
+
+def closes_without_keyboard(page, size, hows):
     """Nothing that closes puts the cursor back in the search box: that brings up the keyboard of a phone. With keys you are at the word's card, and you see it."""
     # An iPhone leaves the cursor in the box when you tap a link or a button. A click by script does the same in every browser.
     tap = lambda sel: page.evaluate("sel => [...document.querySelectorAll(sel)].find(e => e.checkVisibility()).click()", sel)
@@ -819,6 +831,8 @@ def no_keyboard(page, size):
         if size == "Tablet":
             ways["a click beside it"] = lambda: page.mouse.click(20, 400)
         for how, close in ways.items():
+            if how not in hows:
+                continue
             for what, text, sel in ("a word you found", "cache", "#l-list .it"), ("a random word", "", "#l-tools [data-lucky]"):
                 type_in(text)
                 tap(sel)
@@ -834,6 +848,8 @@ def no_keyboard(page, size):
                     yield f"{what}, closed with {how}: the focus is not on the card of {was}"
                 elif ring != (how == "Escape") and how != "Back":
                     yield f"{what}, closed with {how}: the card has {'a' if ring else 'no'} ring around it"
+    if "the X" not in hows:
+        return
     type_in("")
     tap(".info, .who")
     settle(page)
@@ -1182,7 +1198,8 @@ SCREENS = {
     "The next word": ("words/debounce/", next_word, {"skip": "Desktop"}),
     "A closed word": ("words/", closed, {"skip": "Desktop"}),
     "A closed word, somewhere else in the list": ("words/", closed_elsewhere, {"skip": "Desktop"}),
-    "Closed, without the keyboard": ("words/", no_keyboard, {}),
+    "Closed, without the keyboard": ("words/", no_keyboard(("the X", "Back")), {}),
+    "Closed with a key or beside it, without the keyboard": ("words/", no_keyboard(("Escape", "a click beside it")), {"skip": "Desktop"}),  # there a word opens beside the list
     "A closed word, from its link": ("words/debounce/", closed_link, {"skip": "Desktop"}),
     "A closed word, from a topic": ("words/#topic-security", closed_in_topic, {"skip": "Desktop"}),
     "A search and back": ("words/", back_to_results, {}),
@@ -1216,7 +1233,8 @@ SCREENS = {
     "Library, topic jump": ("words/", topic, {"skip": "Phone"}),
     "Library, pictures": ("words/", view("pictures"), {}),
     "Library, words": ("words/", view("words"), {}),
-    "Library, switching": ("words/", switches, {}),
+    "Library, switching": ("words/", switches(0), {}),
+    "Library, switching far down": ("words/", switches(3000), {}),
     "Library, names of the icons": ("words/", names, {"only": "Desktop"}),
     "Library, names of the icons, dark": ("words/", names, {"only": "Desktop", "dark": True}),
     "Library, pointing at words": ("words/", pointing, {"only": "Desktop"}),

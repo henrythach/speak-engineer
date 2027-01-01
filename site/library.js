@@ -22,16 +22,24 @@
 
   /* ---------- illustrations ---------- */
   const cache = {}, got = {};
-  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(m => got[c] = m).catch(e => { delete cache[c]; throw e; });
+  /* Every picture has its movement in a <style>. When one of those comes or goes, Safari works out the look of the whole page again, a third of a second
+     for each row you scroll past. So the styles of a topic go into the page together, once, and its pictures come without. */
+  const styled = m => {
+    const css = [], still = "@media (prefers-reduced-motion: reduce)";
+    for (const id in m) m[id] = m[id].replace(/<style>([^]*?)<\/style>/, (_, s) => { css.push(s.split(still)[0]); return ""; });
+    const own = document.createElement("style"); own.textContent = `${css.join("")}${still}{*{animation:none!important}}`; document.head.append(own);
+    return m;
+  };
+  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(m => got[c] = styled(m)).catch(e => { delete cache[c]; throw e; });
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
   /* The pictures that came with the page. */
-  const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; });
+  const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; }); styled(given);
   const inSight = els => els.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   /* On the page of a word, the pictures of its topic are on their way already (src/site.rs). Those beside the word need not wait for all the words. */
   const ahead = first.own && !first.phone && $("link[rel=preload][as=fetch]");
   if (ahead) fetch(ahead.href).then(r => r.json()).then(m => {
     if (words.length) return;
-    Object.assign(given, m); if (view === "words") return;
+    Object.assign(given, styled(m)); if (view === "words") return;
     inSight($$("#l-list .pic")).forEach(e => { e.classList.add("came"); e.innerHTML = m[e.dataset.art]; });
   }).catch(() => { });
   const fill = root => $$("[data-art]", root).forEach(el => {

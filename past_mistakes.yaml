@@ -499,6 +499,11 @@
     - {file: site/first.js, find: "box.blur(); if (!about.open)", replace: "if (!about.open)"}
   check: site/check.py --browsers chromium --only "Closed, without the keyboard"
   says: ["a random word, closed with the X: the search box has the cursor again", "desktop, Chrome: About: the search box has the cursor again"]
+- id: scrolling-stutters-in-safari
+  what: In Safari, every picture that scrolled into view made the browser work out the look of the whole library again, so scrolling and the arrow keys stuttered
+  put_back: {file: site/library.js, find: 'css.push(s.split(still)[0]); return "";', replace: "return _;"}
+  check: site/check.py --browsers chromium --only "Library, far down"
+  says: ["brought their own <style>"]
 - id: bar-above-the-keyboard
   what: On an iPhone, the bar at the bottom floated above the keyboard while the cursor was in the search box
   put_back: {file: site/library.css, find: ".lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}", replace: ""}

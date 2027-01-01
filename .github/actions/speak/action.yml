@@ -1,5 +1,5 @@
 name: The program in src/
-description: Puts target/release/speak in place, which builds the website and the deck and draws the pictures. It is compiled only when its code changed, which takes about a minute.
+description: Puts target/release/speak in place, which builds the website and the deck and draws the pictures. It is compiled only when its code changed, which takes about 15 seconds, and a minute when a library it uses changed too.
 runs:
   using: composite
   steps:
@@ -9,6 +9,28 @@ runs:
         path: target/release/speak
         key: speak-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'src/**') }}
 
+    # The libraries it uses take most of that minute, and hardly ever change.
+    - id: libraries
+      if: steps.kept.outputs.cache-hit != 'true'
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          target/release/.fingerprint
+          target/release/build
+          target/release/deps
+        key: speak-libraries-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml') }}
+
     - if: steps.kept.outputs.cache-hit != 'true'
       shell: bash
       run: cargo build --release
+
+    - if: steps.kept.outputs.cache-hit != 'true' && steps.libraries.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          ~/.cargo/registry
+          target/release/.fingerprint
+          target/release/build
+          target/release/deps
+        key: ${{ steps.libraries.outputs.cache-primary-key }}

@@ -65,22 +65,41 @@ jobs:
           site="$(git ls-tree "$AGAINST" -- site words lib src history templates/style.css media changelog.yaml VERSION | sha256sum | cut -c1-16)"
           how="$(cat site/check.py site/check-requirements.txt <(fc-list | sort; uname -m) | sha256sum | cut -c1-16)"
           part="${{ matrix.part }}"
-          echo "key=old-pictures-${{ matrix.browser }}-${part/\//of}-$site-$how" >> "$GITHUB_OUTPUT"
+          name="${{ matrix.browser }}-${part/\//of}"
+          echo "key=old-pictures-$name-$site-$how" >> "$GITHUB_OUTPUT"
+          target/release/speak site --out "$RUNNER_TEMP/site"
+          new="$(cd "$RUNNER_TEMP/site" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)"
+          echo "passed=passed-$name-$new-$site-$how-$ImageVersion" >> "$GITHUB_OUTPUT"
+
+      # When this very site passed before, looked at in the same way and with the same browser, its results are still right.
+      - id: passed
+        uses: actions/cache/restore@v4
+        with:
+          path: site/_check
+          key: ${{ steps.old.outputs.passed }}
 
       - id: kept
+        if: steps.passed.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         with:
           path: old-pictures
           key: ${{ steps.old.outputs.key }}
 
       - name: Check the layout
+        if: steps.passed.outputs.cache-hit != 'true'
         run: python site/check.py --browsers ${{ matrix.browser }} --shard ${{ matrix.part }} --against "$AGAINST" --keep old-pictures
 
       - uses: actions/cache/save@v4
-        if: ${{ !cancelled() && steps.kept.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.passed.outputs.cache-hit != 'true' && steps.kept.outputs.cache-hit != 'true' }}
         with:
           path: old-pictures
           key: ${{ steps.old.outputs.key }}
+
+      - uses: actions/cache/save@v4
+        if: steps.passed.outputs.cache-hit != 'true'
+        with:
+          path: site/_check
+          key: ${{ steps.old.outputs.passed }}
 
       - name: Hand in the results
         uses: actions/upload-artifact@v4
