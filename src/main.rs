@@ -39,7 +39,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("check [<check> ...] [pictures] [--only <word> ...] [--raw]", "checks the cards, the pictures, and this repository"),
     ("screens [--against <ref>] [--browsers <browser> ...] [--only <screen> ...] [--shard 2/7] [--merge <folder>] [--site <folder>] [--out <folder>]", "checks the layout of the website in real browsers"),
     ("app [webkit] [chromium]", "checks the home screen app, also without a connection"),
-    ("past [--quick] [--show] [--only <mistake> ...]", "puts every past mistake back, and sees that its check still catches it"),
+    ("past [--quick] [--show] [--shard 2/3] [--only <mistake> ...]", "puts every past mistake back, and sees that its check still catches it"),
     ("past --save <mistake> <word> ...", "keeps some cards as the example of a mistake, before they are repaired"),
     ("preview <file> [light|dark|question|dark-question] [ms]", "draws every picture of one topic on a sheet"),
     ("reviews", "says which cards still need a review, and what to look at"),
@@ -58,6 +58,10 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("keep <folder> [--out <folder>]", "puts the files of recent versions beside the website"),
 ];
 
+/// "2/7" is the second of seven parts.
+fn part(said: Option<String>) -> (usize, usize) {
+    said.and_then(|v| v.split_once('/').and_then(|(k, n)| Some((k.parse().ok()?, n.parse().ok()?)))).unwrap_or_else(|| usage("--shard is a part, such as 2/7."))
+}
 fn usage(why: &str) -> ! {
     eprintln!("{why}\n");
     for (how, what) in COMMANDS {
@@ -97,11 +101,7 @@ fn main() {
                 "--merge" => a.merge = Some(value().into()),
                 "--out" => a.out = value().into(),
                 "--site" => a.site = Some(value().into()),
-                "--shard" => {
-                    let v = value();
-                    let (k, n) = v.split_once('/').and_then(|(k, n)| Some((k.parse().ok()?, n.parse().ok()?))).unwrap_or_else(|| usage("--shard is a part, such as 2/7."));
-                    a.shard = Some((k, n));
-                }
+                "--shard" => a.shard = Some(part(Some(value()))),
                 "--only" => list = "only",
                 "--browsers" => list = "browsers",
                 _ if list == "only" && !x.starts_with("--") => a.only.push(x),
@@ -115,15 +115,17 @@ fn main() {
         std::process::exit(!screens::run(&root, &a) as i32);
     }
     if what == "past" {
-        let (mut a, mut rest) = (past::Asked { only: vec![], quick: false, show: false }, false);
+        let (mut a, mut rest) = (past::Asked { only: vec![], quick: false, show: false, shard: None }, false);
         let args: Vec<String> = args.collect();
         if let [save, id, words @ ..] = &args[..]
             && save == "--save"
         {
             return println!("{}", past::save_example(&root, id, words));
         }
-        for x in args {
+        let mut args = args.into_iter();
+        while let Some(x) = args.next() {
             match x.as_str() {
+                "--shard" => a.shard = Some(part(args.next())),
                 "--only" => rest = true,
                 "--quick" => a.quick = true,
                 "--show" => a.show = true,

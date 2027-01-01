@@ -3,6 +3,7 @@
 //!     speak past                        # every mistake in past_mistakes.yaml
 //!     speak past --only drift-apart     # some of them
 //!     speak past --quick                # without the ones that open the website in Chrome
+//!     speak past --shard 2/3            # a third of them, for one of three computers
 //!     speak past --show                 # also what the checks said
 //!
 //! Each mistake in past_mistakes.yaml is one kind of thing that went wrong. Most have an example in past/: the card as it was, with the picture as it was
@@ -29,6 +30,7 @@ pub struct Asked {
     pub only: Vec<String>,
     pub quick: bool,
     pub show: bool,
+    pub shard: Option<(usize, usize)>,
 }
 
 fn list(v: &Val) -> Vec<&Val> {
@@ -242,6 +244,10 @@ fn faults(root: &Path, every: &[Val]) -> Vec<String> {
             out.push(format!("past/{f} belongs to no mistake"));
         }
     }
+    let can = every.iter().filter(|m| m.yes("check") || m.yes("design")).count() as f64 / every.len() as f64;
+    if can < LEAST {
+        out.push(format!("only {:.0}% of all kinds have a check, at least {:.0}% is the goal: find what a script can see about the new ones", 100.0 * can, 100.0 * LEAST));
+    }
     out
 }
 
@@ -254,6 +260,9 @@ pub fn run(root: &Path, a: &Asked) -> bool {
     wrong.iter().for_each(|w| println!("{w}"));
     let web = |m: &Val| ["screens", "app", "notes "].iter().any(|c| m.at("check").s().starts_with(c));
     let some: Vec<&Val> = every.iter().filter(|m| m.yes("check") && (a.only.is_empty() || a.only.iter().any(|i| m.is("id", i))) && !(a.quick && web(m))).collect();
+    let (part, parts) = a.shard.unwrap_or((1, 1));
+    assert!((1..=parts).contains(&part), "there is no part {part} of {parts}");
+    let some: Vec<&Val> = some.into_iter().skip(part - 1).step_by(parts).collect();
     let tmp = std::env::temp_dir().join(format!("speak-past-{}", std::process::id()));
     let quiet = std::panic::take_hook();
     std::panic::set_hook(Box::new(|_| {})); // a check that stops is what we want to see here
@@ -295,8 +304,8 @@ pub fn run(root: &Path, a: &Asked) -> bool {
             said.trim().lines().take(6).for_each(|l| println!("        {}", check::start(l, 300)));
         }
     }
-    let mut good = n == some.len() && wrong.is_empty();
-    if !a.only.is_empty() || a.quick {
+    let good = n == some.len() && wrong.is_empty();
+    if !a.only.is_empty() || a.quick || a.shard.is_some() {
         println!("{n} of {} caught", some.len());
         return good;
     }
@@ -305,12 +314,7 @@ pub fn run(root: &Path, a: &Asked) -> bool {
         println!("{kind}  {}: {}. {}", m.at("id"), m.at("what"), m.at(why));
     }
     let count = |k: &str| every.iter().filter(|m| m.yes(k)).count();
-    let can = (count("check") + count("design")) as f64 / every.len() as f64;
     println!("{n} of {} kinds of past mistakes are caught by a check, and {} can no longer be made: {:.0}% together", every.len(), count("design"), 100.0 * (n + count("design")) as f64 / every.len() as f64);
     println!("{} more need eyes, and speak reviews asks for them on every new or changed card. {} have only a rule", count("review"), count("judgment") - count("review"));
-    if can < LEAST {
-        println!("only {:.0}% of all kinds have a check, at least {:.0}% is the goal: find what a script can see about the new ones", 100.0 * can, 100.0 * LEAST);
-        good = false;
-    }
     good
 }

@@ -78,7 +78,11 @@ jobs:
           key: pictures-${{ github.run_id }}-${{ github.run_attempt }}
 
   past:
-    name: past mistakes
+    name: past mistakes ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -91,7 +95,7 @@ jobs:
       - uses: ./.github/actions/speak
 
       - name: Put the mistakes back, and see each one caught
-        run: target/release/speak past
+        run: target/release/speak past --shard ${{ matrix.part }}
 
   # Every screen of the site at phone, tablet, and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
   layout:
