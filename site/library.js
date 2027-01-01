@@ -553,6 +553,11 @@
 
   const listen = () => {
     cardKeys(); box.addEventListener("focus", loadPhrases);
+    /* Android's Back puts the keyboard away but leaves the cursor in the box. Then the cursor goes too, and the bar at the bottom comes back (library.css). */
+    let keyboard = false; window.visualViewport?.addEventListener("resize", () => {
+      const had = keyboard; keyboard = innerHeight - visualViewport.height * visualViewport.scale > 150;
+      if (had && !keyboard && matchMedia("(pointer:coarse)").matches) box.blur();
+    });
     /* Links to words and topics stay on this page. With a key held down they open a new tab, as anywhere. */
     document.addEventListener("click", e => {
       const a = e.target.closest("a[href]"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

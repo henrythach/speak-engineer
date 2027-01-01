@@ -130,6 +130,33 @@ def cleared(page, size):
         yield f"the X did not clear the search: {state}"
 
 
+def typing(page, size):
+    """While you type a search, the bar at the bottom is out of the way: an iPhone lifts it above the keyboard. It is back as soon as the keyboard is gone."""
+    shown = lambda: [page.locator(s).is_visible() for s in (".acts", ".acts [data-lucky]", "#l-top")]
+    page.evaluate("scrollTo(0, 6000)")
+    page.wait_for_timeout(400)
+    if shown() != [True] * 3:
+        yield "the bar or the way back to the top is missing before you search"
+    page.click("#l-q")
+    page.wait_for_timeout(400)
+    if any(shown()):
+        yield "the bar or the way back to the top stays above the keyboard while you type"
+    page.locator("#l-q").blur()
+    page.wait_for_timeout(400)
+    if shown() != [True] * 3:
+        yield "the bar does not come back after you type"
+    # Android's Back puts the keyboard away and leaves the cursor in the box. No keyboard here, so say that what you can see gets smaller and larger.
+    page.click("#l-q")
+    for height in "innerHeight - 300", "innerHeight":
+        page.evaluate(f"() => {{ Object.defineProperty(visualViewport, 'height', {{ value: {height}, configurable: true }}); visualViewport.dispatchEvent(new Event('resize')); }}")
+    page.wait_for_timeout(400)
+    if not shown()[0]:
+        yield "the bar does not come back when Android puts the keyboard away"
+    page.click("#l-q")
+    page.fill("#l-q", "cache")
+    page.wait_for_function("document.body.classList.contains('searching')")
+
+
 def one_result(page, size):
     """On a desktop the only result opens beside the list while you type. Elsewhere it waits for Enter, the Go key on a phone."""
     page.locator("#l-q").press_sequentially("hunk", delay=40)
@@ -1171,6 +1198,7 @@ SCREENS = {
     "Library, both bars": ("words/", bars, {}),
     "Library, scrolled": ("words/", scrolled, {}),
     "Library, searching": ("words/", search, {}),
+    "Library, typing a search": ("words/", typing, {"only": "Phone"}),
     "Library, search cleared": ("words/", cleared, {}),
     "Library, one result": ("words/", one_result, {}),
     "Library, a misspelled search": ("words/", misspelled, {}),

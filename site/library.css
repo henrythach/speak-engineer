@@ -218,6 +218,8 @@ html:has(.lib){overflow-y:scroll}
   .lucky span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   #l-top{right:calc(14px + var(--r));bottom:calc(75px + env(safe-area-inset-bottom))}
 }
+/* While you type a search, an iPhone lifts what is fixed at the bottom above its keyboard. So there it is out of the way until the cursor leaves the box. */
+@media (max-width:860px) and (pointer:coarse){.lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}}
 @media (max-width:1239px){#l-tools .logo span{display:none}}
 /* Keys are for a keyboard: not on a phone or tablet. */
 @media (max-width:1100px),(hover:none){.lucky kbd,.find kbd{display:none}}
