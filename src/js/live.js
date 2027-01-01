@@ -3,14 +3,15 @@
   const root = document.documentElement, KEY = "speak-live";
   let mine = document.querySelector("meta[name=build]")?.content, box, touched = false;
 
-  /* Back where you were after a reload. The library has only its first topic at first, so wait until its list is complete. */
+  /* Back where you were after a reload. The library has only its first topic at first, so wait until its list is complete,
+     and until no height in it is a guess (.rough). */
   const parts = () => [document.scrollingElement, document.querySelector("#l-pane"), document.querySelector("dialog[open]")];
   const at = JSON.parse(sessionStorage.getItem(KEY) || "null"); sessionStorage.removeItem(KEY);
   if (at && at.page === location.href) {
     ["pointerdown", "touchstart", "keydown", "wheel"].forEach(n => addEventListener(n, () => { touched = true; }, { passive: true, capture: true, once: true }));
     const until = Date.now() + 5000, back = () => {
       if (touched) return;
-      if ((document.readyState !== "complete" || document.querySelector("#l-list[aria-busy]")) && Date.now() < until) { setTimeout(back, 50); return; }
+      if ((document.readyState !== "complete" || document.querySelector("#l-list[aria-busy], #l-list .items.rough")) && Date.now() < until) { setTimeout(back, 50); return; }
       parts().forEach((p, k) => p?.scrollTo({ top: at.top[k], behavior: "instant" }));
     };
     back();
