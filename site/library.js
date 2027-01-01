@@ -34,6 +34,7 @@
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
   /* The pictures that came with the page. */
   const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; }); styled(given);
+  const boxOf = e => e.getBoundingClientRect();
   const inSight = els => els.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   /* On the page of a word, the pictures of its topic are on their way already (src/site.rs). Those beside the word need not wait for all the words. */
   const ahead = first.own && !first.phone && $("link[rel=preload][as=fetch]");
@@ -48,14 +49,87 @@
     const svg = given[id] || got[byId[id].c]?.[id]; if (svg) { el.innerHTML = svg; return; }
     loadArt(byId[id].c).then(m => { if (!el.firstChild) { el.classList.add("came"); el.innerHTML = m[id]; } }).catch(() => { if (!el.firstChild) el.textContent = "The picture did not load. Try reloading the page."; });
   });
-  /* Only pictures near the screen exist, so a phone never animates a thousand at once. */
-  const io = new IntersectionObserver(es => es.forEach(e => {
-    e.target.near = e.isIntersecting;
-    if (e.isIntersecting && view !== "words") fill(e.target); else $(".pic", e.target).replaceChildren();
-  }), { rootMargin: "400px" });
+  /* Only pictures near the screen exist, so a phone never animates a thousand at once. While the list scrolls, they come a few per frame,
+     the ones on screen first: a whole screen of new pictures in one frame is a stutter, and those you fly past are never drawn. */
+  const due = new Set(); let pumping = 0, moved = -1e3;  // moved: when the list last scrolled
+  const pump = () => {
+    pumping = 0; const all = [...due], now = all.length > 4 && performance.now() - moved < 120 ? [...new Set([...inSight(all), ...all])].slice(0, 4) : all;
+    now.forEach(i => { due.delete(i); fill(i); }); if (due.size) pumping = requestAnimationFrame(pump);
+  };
+  const empty = i => { due.delete(i); const p = $(".pic", i); if (p.firstChild) p.replaceChildren(); };
+  const io = new IntersectionObserver(es => {
+    es.forEach(({ target: i, isIntersecting: y }) => { if (y && view !== "words") due.add(i); else empty(i); });
+    if (due.size && !pumping) pump();
+  }, { rootMargin: "400px" });
+
+  /* ---------- only the topics around the screen are worked out ----------
+     With every word on one page, each change made the browser work out the place of all of them again: every step of dragging a panel, every view, and,
+     for moving pictures, every frame. So a topic far from the screen sleeps (.off in library.css): the browser skips what is in it and only keeps its height free.
+     Searching in the page with the browser, and a screen reader, still find everything.
+     The height it keeps is the one it had, or, for a topic that was never on screen at this width, a guess (rough). settle() replaces the guesses by real
+     heights while the browser is idle. Whenever a height above the screen changes, steady() keeps what you look at exactly where it is. */
+  /* Ask for the place of the section, not of the .items in it: for anything that sleeps, Safari first works out what it skipped. */
+  const AROUND = 1200, heights = {};  // AROUND: how far from the screen a topic wakes up. heights: the real ones, for when you come back to a view
+  let groups = [], per = 60, pad = 0, run = 0;  // groups: the .items of every topic. per: height per word, for a guess
+  const asleep = g => g.classList.contains("off");
+  /* A browser shows a sleeping topic by itself a little before it is on screen. With a guess for a height that would make the list jump, so until it is real, only wake() shows it. */
+  const rough = (g, y) => { g.rough = y; g.classList.toggle("rough", y); };
+  const stamp = () => `${view} ${sort} ${list.clientWidth} ${devicePixelRatio}`;
+  const learn = () => { const g = groups.find(g => !asleep(g) && g.childElementCount > 3) || groups.find(g => !asleep(g)); if (g) per = boxOf(g).height / g.childElementCount; };
+  const edges = {};  // the padding of a topic, asked once: asking between two changes makes the browser work everything out in between
+  const edge = (g, now) => { if (now in edges) return edges[now]; const c = getComputedStyle(g); return edges[now] = parseFloat(c.paddingTop) + parseFloat(c.paddingBottom); };
+  const keep = (g, h, now = stamp()) => {
+    const px = Math.max(0, h - edge(g, now)); g.stamp = now; rough(g, false);
+    g.style.containIntrinsicBlockSize = `${px}px`; g.classList.add("off");
+  };
+  const wake = g => { if (!asleep(g)) return; g.classList.remove("off"); rough(g, false); [...g.children].forEach(i => io.observe(i)); };
+  const sleep = (g, h, now) => { if (asleep(g)) return; keep(g, h, now); [...g.children].forEach(i => { io.unobserve(i); empty(i); }); };
+  /* Gives every sleeping topic that has no height for this view and width one. */
+  const regroup = () => {
+    const now = stamp(), old = groups.filter(g => asleep(g) && g.stamp !== now); if (!old.length) return;
+    learn(); old.forEach(g => { const h = !q && heights[`${now} ${g.parentNode.dataset.k}`]; keep(g, h || per * g.childElementCount, now); rough(g, !h); });
+  };
+  const real = (g, h, now) => { keep(g, h, now); if (!q) heights[`${now} ${g.parentNode.dataset.k}`] = h; };
+  /* All real heights in one go. */
+  const exact = () => {
+    const now = stamp(), some = groups.filter(g => g.rough); some.forEach(g => g.classList.remove("off"));
+    const hs = some.map(g => boxOf(g).height); some.forEach((g, i) => real(g, hs[i], now));
+  };
+  /* The first card in sight, without asking for the place of every card before it. */
+  const firstCard = ok => { const top = under(); for (const g of groups) if (boxOf(g.parentNode).bottom > top) for (const i of g.children) if (ok(boxOf(i))) return i; };
+  /* Does something that can change heights above the screen, and nothing on the screen moves. A page scrolls by whole pixels; the padding takes the rest. */
+  const steady = change => {
+    const top = under(), a = scrollY > 0 && firstCard(r => r.bottom > top), y = a && boxOf(a).top; change(); if (!a) return;
+    const d = boxOf(a).top - y; if (Math.abs(d) < .01) return;
+    const up = pad - d, by = Math.floor(up); pad = up - by; list.style.paddingTop = pad ? `${pad}px` : ""; scrollBy(0, -by);
+  };
+  const so = new IntersectionObserver(es => {
+    const now = stamp(), change = () => es.forEach(({ target: g, isIntersecting: y, boundingClientRect: r }) => { if (!g.isConnected) return; if (y) wake(g); else sleep(g, r.height, now); });
+    if (es.some(e => e.isIntersecting && e.target.rough)) steady(change); else change();
+  }, { rootMargin: `${AROUND}px 0px` });
+  /* Wakes what is on screen right now, after a jump or a new view. hold() puts the page back in place when that changed a height. */
+  const around = hold => {
+    for (let n = 0; n < 5; n++) {
+      const some = groups.filter(g => { if (!asleep(g)) return false; const r = boxOf(g.parentNode); return r.bottom > -100 && r.top < innerHeight + 100; });
+      if (!some.length) return;
+      some.forEach(wake); hold?.();
+    }
+  };
+  const settle = () => {
+    const me = ++run, found = new Map();
+    const next = () => {
+      if (me !== run) return;
+      const end = performance.now() + 5, left = groups.filter(g => g.rough && !found.has(g));
+      if (left.length) list.style.minHeight = `${boxOf(list).height}px`;  // so that the page never gets shorter in between, which would scroll it
+      while (left.length && performance.now() < end) { const g = left.shift(); g.classList.remove("off"); found.set(g, boxOf(g).height); g.classList.add("off"); }
+      list.style.minHeight = ""; if (left.length) return idle(next);
+      if (found.size) steady(() => { const now = stamp(); found.forEach((h, g) => { if (g.rough) real(g, h, now); }); });
+    };
+    idle(next);
+  };
 
   /* ---------- the list ---------- */
-  const inTopic = c => words.filter(w => w.c === c);
+  const perTopic = {}, inTopic = c => perTopic[c] ||= words.filter(w => w.c === c);
   const same = s => s.toLowerCase().replace(/[\s-]+/g, " ");
   const letter = w => /[a-z]/i.test(w.term[0]) ? w.term[0].toUpperCase() : "#";
   const item = w => `<a class="it" href="${url(w.id)}" data-id="${w.id}">${art(w)}<b>${esc(w.term)}</b><span>${w.def}</span></a>`;
@@ -64,18 +138,33 @@
     if (meant) return [{ key: "found", name: `Matches for “${meant}”`, note: `You typed “${q}”`, list: search(words, meant) }];
     if (q) { const found = search(words, q); return [{ key: "found", name: found.length ? `${found.length === 80 ? "Top 80" : found.length} for “${q}”` : `Nothing for “${q}” yet`, list: found }]; }
     if (sort === "topic") return topics.map(t => ({ key: t.slug, name: t.name, list: inTopic(t.slug) }));
-    const by = {};
-    [...words].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })).forEach(w => (by[letter(w)] ||= []).push(w));
+    const by = {}, order = new Intl.Collator("en", { sensitivity: "base" });
+    [...words].sort((a, b) => order.compare(a.term, b.term)).forEach(w => (by[letter(w)] ||= []).push(w));
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
   };
   /* src/site.rs (first_topic) writes the same HTML for the topic in the page. Change both together. */
   const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${s.note ? `<span>${esc(s.note)}</span>` : q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
-  const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
+  /* shown: these topics are on screen already. Others start asleep. */
+  const watch = (root, awake) => {
+    const gs = $$(".items", root); learn(); groups.push(...gs); items.push(...gs.flatMap(g => [...g.children]));
+    gs.forEach(g => { if (awake) [...g.children].forEach(i => io.observe(i)); else { g.classList.add("off"); g.stamp = ""; } }); regroup(); gs.forEach(g => so.observe(g));
+  };
+  /* The whole list, once drawn, is kept for when a search is over or the other order is chosen again. */
+  const whole = {};
+  const store = () => { if (!q) whole[sort] ||= { nodes: [...list.children], shown, groups, items }; };
   const draw = () => {
-    const ss = sections(); shown = ss.flatMap(s => s.list); later = []; finish(); io.disconnect(); items = []; arrived();
-    list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
+    learn(); later = []; list.removeAttribute("aria-busy"); io.disconnect(); so.disconnect(); due.clear(); run++; arrived(); groups = []; items = [];
     body.classList.toggle("searching", !!q);
-    watch(list); index(); mark(); spy();
+    const had = !q && whole[sort];
+    if (had) {
+      ({ shown, groups, items } = had); list.replaceChildren(...had.nodes); regroup();
+      groups.forEach(g => { so.observe(g); if (!asleep(g)) [...g.children].forEach(i => io.observe(i)); });
+    } else {
+      const ss = sections(); shown = ss.flatMap(s => s.list);
+      list.innerHTML = ss.map(section).join("") + (shown.length ? "" : `<p class="none">Try one plain word, such as “slow”, “retry”, or “review”.</p>`);
+      watch(list); store();
+    }
+    index(); mark(); spy(); settle();
   };
   /* A thousand words drawn in one go freeze a phone for a moment. So the page arrives with the first topic already in it,
      and the others follow two at a time whenever the browser has nothing better to do. Beside an open word the topic in the page is one from
@@ -84,24 +173,26 @@
      while the page is still growing often use about a tenth of the main thread for as long as they play, and next to nothing when
      they start 300 ms after it is done. */
   let later = [];
-  const add = ss => ss.forEach(s => { list.insertAdjacentHTML("beforeend", section(s)); watch(list.lastElementChild); });
+  const add = (ss, awake) => ss.forEach(s => { list.insertAdjacentHTML("beforeend", section(s)); watch(list.lastElementChild, awake); });
   /* Draws what is still missing right now, for anything that needs the whole list. */
-  const finish = () => { add(later.splice(0)); list.removeAttribute("aria-busy"); };
+  const finish = () => { if (!list.hasAttribute("aria-busy")) return; add(later.splice(0)); list.removeAttribute("aria-busy"); store(); settle(); };
   /* What the address asked for is here: the gray bars of first.js go. */
   const arrived = () => body.classList.remove("waiting", "unknown");
   const start = done => {
     if (q) { draw(); return idle(done); }
-    const beside = first.own && target() === first.own && !first.phone, card = () => $(`[data-id="${first.own}"]`, list), y = beside && card().getBoundingClientRect().top;
+    const beside = first.own && target() === first.own && !first.phone, card = () => $(`[data-id="${first.own}"]`, list), y = beside && boxOf(card()).top;
     later = sections(); shown = later.flatMap(s => s.list);
     if (beside) {
+      per = boxOf($(".items", list)).height / $(".items", list).childElementCount;
       list.innerHTML = later.splice(0).map(section).join(""); watch(list); finish();
-      const off = card().getBoundingClientRect().top - y, to = scrollY + Math.ceil(off), pad = getComputedStyle(list), short = to + innerHeight - document.documentElement.scrollHeight;
-      list.style.paddingTop = Math.ceil(off) - off + "px";  // a page scrolls by whole pixels, and letters show the rest
-      if (short > -2) list.style.paddingBottom = parseFloat(pad.paddingBottom) + short + 2 + "px";  // at the very end of the page, which browsers round in different ways, there can be a pixel too little to scroll
+      exact(); wake(card().parentNode); around();  // nothing above the card may change its height later: the page has only just appeared
+      const off = card().getBoundingClientRect().top - y, to = scrollY + Math.ceil(off), css = getComputedStyle(list), short = to + innerHeight - document.documentElement.scrollHeight;
+      pad = Math.ceil(off) - off; list.style.paddingTop = pad + "px";  // a page scrolls by whole pixels, and letters show the rest
+      if (short > -2) list.style.paddingBottom = parseFloat(css.paddingBottom) + short + 2 + "px";  // at the very end of the page, which browsers round in different ways, there can be a pixel too little to scroll
       scrollTo(0, to);  // last: when something above changes its height after it, Safari scrolls along by a whole pixel
-      if (view !== "words") inSight(items).forEach(i => fill(i));
+      if (view !== "words") inSight(items.filter(i => !asleep(i.parentNode))).forEach(i => fill(i));
     } else {
-      const one = later.shift(); if ($("section", list)?.dataset.k === one.key && !body.classList.contains("waiting")) watch(list); else { list.replaceChildren(); add([one]); }
+      const one = later.shift(); if ($("section", list)?.dataset.k === one.key && !body.classList.contains("waiting")) watch(list, true); else { list.replaceChildren(); add([one], true); }
     }
     arrived(); index(); mark(); spy();
     const next = () => { add(later.splice(0, 2)); mark(); if (later.length) idle(next); else { finish(); done(); } };
@@ -118,11 +209,12 @@
     $$("[data-sort]").forEach(b => b.setAttribute("aria-pressed", b.dataset.sort === sort)); pill();
   };
   /* The section you are in, or will be in when the page has scrolled d further. */
-  const here = (d = 0) => $$("section", list).filter(s => s.getBoundingClientRect().top - d < tools.getBoundingClientRect().bottom + (narrow.matches ? 24 : 60)).pop() || $("section", list);
+  const here = (d = 0) => { const low = boxOf(tools).bottom + (narrow.matches ? 24 : 60) + d; return $$("#l-list > section").filter(s => boxOf(s).top < low).pop() || $("section", list); };
   /* Marks the section you are in, in the side index and the phone menu. With T, the mark travels there in that many milliseconds. */
   const spy = (to, T) => {
     if (gliding && !to) return;
     const at = to || (q ? null : here()), was = $("#l-index > [aria-current]");
+    if (at && !to && was?.dataset.k === at.dataset.k && $("#l-jump").value === at.dataset.k) return;  // nothing new: this runs on every frame of a scroll
     if (at) $("#l-jump").value = at.dataset.k;
     $$("#l-index > button").forEach(b => {
       const on = !!at && b.dataset.k === at.dataset.k; if (on === b.hasAttribute("aria-current")) return;
@@ -183,8 +275,8 @@
   /* Remembers the word you are looking at and its place on screen. What it returns says how far to scroll to get it back there, even in another view. */
   const place = () => {
     if (!scrollY) return () => -scrollY;
-    const a = items.find(i => i.getBoundingClientRect().bottom > under() + 10), id = a?.dataset.id, y = a?.getBoundingClientRect().top;
-    return () => { const i = items.find(i => i.dataset.id === id); return i ? room(i.getBoundingClientRect().top - y) : 0; };
+    const a = firstCard((top => r => r.bottom > top)(under() + 10)), id = a?.dataset.id, y = a && boxOf(a).top;
+    return () => { const i = a?.isConnected ? a : items.find(i => i.dataset.id === id); if (!i) return 0; wake(i.parentNode); return room(boxOf(i).top - y); };
   };
   /* Changing the view, or the width of a panel, keeps that word in place: call anchor() before, and what it returns after. */
   const anchor = () => { const gap = place(); return () => scrollBy(0, gap()); };
@@ -192,8 +284,8 @@
     stopRising(); const hold = anchor();  // measured while every word stands still
     view = body.dataset.view = v; try { localStorage.setItem("se-view", v); } catch { }
     $$("[data-view-to]").forEach(b => b.setAttribute("aria-pressed", b.dataset.viewTo === v)); pill();
-    hold();
-    items.forEach(i => { io.unobserve(i); io.observe(i); }); spy();
+    regroup(); hold(); around(hold);
+    groups.forEach(g => { if (!asleep(g)) [...g.children].forEach(i => { io.unobserve(i); io.observe(i); }); so.unobserve(g); so.observe(g); }); spy(); settle();
   };
 
   /* ---------- the toggles move ---------- */
@@ -211,8 +303,8 @@
   const ripple = () => {
     stopRising(); if (calm.matches) return;
     const top = tools.getBoundingClientRect().bottom, left = list.offsetLeft, easing = "cubic-bezier(.2,.8,.3,1)", flows = view === "words";
-    const onScreen = els => els.map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < innerHeight);
-    const seen = onScreen(items), blocks = flows ? onScreen($$(".items", list)) : [];
+    around(); const onScreen = els => els.map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.bottom > top && r.top < innerHeight);
+    const seen = onScreen(items.filter(i => !asleep(i.parentNode))), blocks = flows ? onScreen($$(".items", list)) : [];
     const [from, to] = flows ? [{}, {}] : [{ transform: "translateY(12px) scale(.96)" }, { transform: "none" }];
     rising = seen.map(([i, r]) => i.animate([{ opacity: 0, ...from }, { opacity: 1, ...to }],
       { duration: 260, delay: Math.max(0, Math.min(200, (r.left - left) * .06 + (r.top - top) * .16)), easing, fill: "backwards" }));
@@ -229,7 +321,10 @@
     <div class="say">${sec("Say it like")}<p>${w.prompt}</p><button type="button" data-copy="${w.id}">Copy</button></div>${w.details ? `<div>${sec("Details to give")}<ul>${w.details.map(d => `<li>${d}</li>`).join("")}</ul></div>` : ""}${w.catch ? `<div>${sec("The catch")}<p>${w.catch}</p></div>` : ""}
     <div>${sec("The long way, without the word")}<p>${w.long}</p></div>${w.choose ? `<div>${sec("When to use which")}<p>${w.choose}</p></div>` : ""}
     ${w.rel.length ? `<div class="rel">${w.rel.map(([name, ids]) => `<h3>${name}</h3><p>${ids.map(i => `<a href="${url(i)}">${esc(byId[i].term)}</a>`).join("")}</p>`).join("")}</div>` : ""}${w.story ? story(w.story) : ""}</article>`;
-  const mark = () => items.forEach(i => i.toggleAttribute("aria-current", wide.matches && i.dataset.id === current?.id));
+  const mark = () => {
+    const i = wide.matches && current && items.find(i => i.dataset.id === current.id);
+    $$(".it[aria-current]", list).forEach(e => { if (e !== i) e.removeAttribute("aria-current"); }); if (i) i.setAttribute("aria-current", "");
+  };
   const show = w => { if (!wide.matches || pane.dataset.id === w.id) return; pane.dataset.id = w.id; pane.innerHTML = entry(w); fill(pane); pane.scrollTop = 0; };
   /* near holds the words either side of the open one: near[-1] is the previous, near[1] the next. */
   let near = {};
@@ -246,7 +341,7 @@
     near = R ? R.near() : l.length > 1 ? { "-1": at(-1), 1: at(1) } : {};
     if (!ready) dlg.innerHTML = `<div class="sheet"><div class="bar"><span>${R ? "Random word" : `${i + 1} of ${l.length}`}</span><button type="button" data-x aria-label="Close">×</button></div><div class="track">${entry(w)}</div>`
       + (R ? `<nav class="turn again${near[-1] ? "" : " only"}" aria-label="Previous and next word">${near[-1] ? link(-1, "Previous", "←") : ""}<button type="button" data-lucky>${die(up)}<span>Another word</span></button></nav>` : near[1] ? `<nav class="turn" aria-label="Previous and next word">${link(-1, "Previous", "←")}<button type="button" data-lucky aria-label="Surprise me">${die(up)}</button>${link(1, "Next", "→")}</nav>` : "") + "</div>";
-    still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); box.blur(); dlg.showModal(); } dlg.scrollTop = 0;
+    still(); fill(dlg); if (!dlg.matches(":modal")) { dlg.close(); box.blur(); dlg.showModal(); } dlg.scrollTop = 0; body.classList.add("covered");
     Object.values(near).forEach(n => loadArt(n.c).catch(() => { }));
     const h = $(".term", dlg); h.tabIndex = -1; (kept && $(`[data-turn="${kept}"]`, dlg) || h).focus({ preventScroll: true });
   };
@@ -263,7 +358,7 @@
     i.focus({ preventScroll: true });
   };
   const close = () => {
-    const was = dlg.open; still(); if (was) dlg.close(); dlg.replaceChildren();
+    const was = dlg.open; still(); body.classList.remove("covered"); if (was) dlg.close(); dlg.replaceChildren();
     if (was && (document.activeElement === body || document.activeElement === dlg)) backToCard();  // asked last: an older Chrome leaves the focus inside the closed word until that is gone
   };
   /* history.state.n says how many steps back the list is from an open word. It is missing when a word was opened by its own link: then there is no list to go back to. */
@@ -280,7 +375,7 @@
     if (!had) before = scrollY;
     draw();
     /* Rounded up: any less and the toolbar comes unstuck from the top, which shows as a jump. */
-    scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before);
+    scrollTo(0, q ? Math.min(scrollY, Math.ceil(list.getBoundingClientRect().top + scrollY - tools.offsetHeight)) : before); around();
     return true;
   };
   /* A word fades, or slides on down after a pull, before the list is back (.out in library.css). The Back button skips this: phones slide the page themselves. */
@@ -304,6 +399,7 @@
   const reveal = (w, slide) => {
     const find = () => items.find(i => i.dataset.id === w.id); if (!find()) finish();
     const i = find(); if (!i) return;  // a search that doesn't have this word
+    if (asleep(i.parentNode)) steady(() => wake(i.parentNode));
     const gap = toCard(i); if (!gap) return;
     if (slide) slideTo(gap, 400, true); else scrollBy(0, gap());
   };
@@ -471,9 +567,9 @@
     const save = () => { try { localStorage.setItem("se-panels", JSON.stringify(want)); } catch { } };
     $$(".grip").forEach(g => {
       const k = g.dataset.panel, { min, max, start, dir } = PANELS[k]; let s = null, f = 0;
-      const step = () => { f = 0; if (!s || (s.x === s.from && !s.moved)) return; s.moved = true; want[k] = within(k, s.width + dir * (s.x - s.from)); fit(); s.hold(); };
-      const stop = () => { if (!s) return; cancelAnimationFrame(f); step(); if (s.moved) save(); s = null; g.classList.remove("on"); body.classList.remove("resizing"); spy(); };
-      const set = w => { const hold = anchor(); want[k] = within(k, w); fit(); hold(); save(); spy(); };
+      const step = () => { f = 0; if (!s || (s.x === s.from && !s.moved)) return; s.moved = true; want[k] = within(k, s.width + dir * (s.x - s.from)); fit(); s.hold(); around(s.hold); };
+      const stop = () => { if (!s) return; cancelAnimationFrame(f); step(); if (s.moved) save(); s = null; g.classList.remove("on"); body.classList.remove("resizing"); spy(); again(); };
+      const set = w => { const hold = anchor(); want[k] = within(k, w); fit(); hold(); around(hold); save(); spy(); again(); };
       g.addEventListener("pointerdown", e => {
         if (e.button || !e.isPrimary) return;
         g.setPointerCapture(e.pointerId); s = { from: e.clientX, x: e.clientX, width: now[k], hold: anchor() };
@@ -488,7 +584,9 @@
         e.preventDefault(); set(w);
       });
     });
-    addEventListener("resize", fit);
+    /* After the last step the topics that sleep get their height for the new width. */
+    let t; const again = () => { clearTimeout(t); t = setTimeout(() => { if (groups.every(g => !asleep(g) || g.stamp === stamp())) return; steady(regroup); settle(); }, 200); };
+    addEventListener("resize", () => { fit(); again(); });
   };
 
   /* This page and not the browser decides where the list is after Back and Forward: it slides to the word, or is already there underneath it (reveal).
@@ -532,7 +630,7 @@
   let keyed = false;  // the list scrolls under a mouse that lies still: that is not pointing
   let aim = null;  // the column you started in, kept while you go up and down past shorter rows
   const beside = (i, key) => {
-    const at = items.indexOf(i), boxOf = e => e.getBoundingClientRect(), r = boxOf(i), flows = view === "words";
+    const at = items.indexOf(i), r = boxOf(i), flows = view === "words", g = groups.indexOf(i.parentNode);
     if (key === "ArrowLeft" || key === "ArrowRight") {
       aim = null; const d = key === "ArrowLeft" ? -1 : 1;
       if (!flows) return items[at + d];
@@ -542,7 +640,7 @@
       return to.filter(([, b]) => Math.abs(b.left - r.left) < x + 9).sort((a, b) => Math.abs(a[1].top - r.top) - Math.abs(b[1].top - r.top))[0]?.[0];
     }
     const down = key === "ArrowDown", far = b => down ? b.top - r.bottom : r.top - b.bottom; aim ??= r.left;
-    let to = items.map(e => [e, boxOf(e)]).filter(([, b]) => far(b) > -2);
+    let to = groups.slice(Math.max(0, g - 1), g + 2).flatMap(g => [...g.children]).map(e => [e, boxOf(e)]).filter(([, b]) => far(b) > -2);
     if (flows) { const same = to.filter(([e, b]) => Math.abs(b.left - r.left) < 9 && e.parentNode === i.parentNode); if (same.length) to = same; }
     const first = Math.min(...to.map(([, b]) => far(b)));
     return to.filter(([, b]) => far(b) < first + 12).sort((a, b) => Math.abs(a[1].left - aim) - Math.abs(b[1].left - aim))[0]?.[0];
@@ -613,7 +711,7 @@
       if (e.key === "ArrowDown" && wide.matches && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
         e.preventDefault(); find(); finish();
         const open = !q && items.find(i => i.dataset.id === current?.id), r = open && open.getBoundingClientRect();
-        const to = r && r.top >= under() && r.bottom <= innerHeight ? open : q ? items[0] : items.find(i => i.getBoundingClientRect().top >= under());
+        const to = r && r.top >= under() && r.bottom <= innerHeight ? open : q ? items[0] : firstCard(r => r.top >= under());
         if (to) pickCard(to); return;
       }
       if (e.key !== "Enter") return;
@@ -640,7 +738,7 @@
     swiping(); resizing();
     addEventListener("keydown", e => { if (e.key === "/" && !dlg.open && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); box.focus(); } });
     addEventListener("keydown", e => { if (e.key.toLowerCase() === "r" && !$("#l-about").open && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); keyed = true; lucky(); if (wide.matches) items.find(i => i.dataset.id === current.id)?.focus({ preventScroll: true }); } });
-    let f; addEventListener("scroll", () => { f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
+    let f; addEventListener("scroll", () => { moved = performance.now(); f ||= requestAnimationFrame(() => { f = 0; spy(); body.classList.toggle("far", scrollY > innerHeight * 2); }); }, { passive: true });
     wide.addEventListener("change", () => { close(); show(current); mark(); });
     addEventListener("pagehide", () => { history.scrollRestoration = "auto"; }); addEventListener("pageshow", e => { if (e.persisted) restoring(); }); document.addEventListener("visibilitychange", restoring);
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both

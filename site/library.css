@@ -51,7 +51,9 @@ html:has(.lib){overflow-y:scroll}
 .seg{isolation:isolate}.seg button{position:relative;transition:color .18s}.seg i{position:absolute;inset:0;z-index:0;border-radius:9px;background:var(--ink)}
 .seg svg{position:relative;z-index:1;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-/* library.js sets --side and --pane when a panel is resized, and keeps them within its limits. */
+/* library.js sets --side and --pane when a panel is resized, and keeps them within its limits. They are set on the three elements that use them, and
+   go no further: on the whole page, each step of a drag made the browser work out the look of every word again. */
+@property --side{syntax:"*";inherits:false}@property --pane{syntax:"*";inherits:false}
 .cols{display:grid;grid-template-columns:var(--side,226px) minmax(0,1fr) var(--pane,400px)}
 #l-side,#l-pane{position:sticky;top:61px;align-self:start;height:calc(100vh - 61px);height:calc(100dvh - 61px)}
 #l-index,#l-pane{overflow:auto;scrollbar-width:thin}
@@ -85,6 +87,10 @@ html:has(.lib){overflow-y:scroll}
 /* library.js keeps your word in place. A browser that also scrolls along by itself (Chrome, and the test version of Safari's engine) once jumped 480 px after a switch */
 #l-list{overflow-anchor:none;grid-row:1;grid-column:2;min-height:calc(100vh - 60px);padding:0 20px 48px}
 #l-list>section{padding:0}
+/* A topic far from the screen: the browser skips what is in it, and library.js gives it the height to keep free (AROUND). */
+.items.off{content-visibility:auto}.items.off.rough{content-visibility:hidden}
+/* On a phone the open word covers the whole list. The pictures under it wait, so that all the power goes to what you see and swipe. */
+@media (max-width:600px){.covered #l-list .pic svg *{animation-play-state:paused}}
 /* While the list is still filling, pictures show their finished state. See start() in library.js. */
 .settling .pic svg *{animation:none!important}
 .none{padding:32px 4px;color:var(--muted)}

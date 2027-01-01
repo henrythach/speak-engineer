@@ -312,6 +312,13 @@ fn far_down(at: &At) -> Said {
     out
 }
 
+/// With every word on one page, the browser only works on those around the screen, and what you look at stays where it is.
+fn smooth(at: &At) -> Said {
+    let (wrong, mut out) = (at.page.eval(js!("smooth")), vec![]);
+    say!(out, wrong.truthy(), "{wrong}");
+    out
+}
+
 /// A click on a topic slides to its heading and lands right under the toolbar.
 fn topic(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
@@ -1259,6 +1266,7 @@ pub const SCREENS: &[Screen] = &[
     s("Library, Escape", "words/", escape, KEYS),
     s("Library, arrows through the topics", "words/", long_way, KEYS),
     s("Library, far down", "words/", far_down, cost(ALL, 7)),
+    s("Library, smooth", "words/", smooth, cost(ALL, 14)),
     s("Library, topic jump", "words/", topic, cost(Opt { skip: PHONE, ..ALL }, 9)),
     s("Library, pictures", "words/", pictures, ALL),
     s("Library, words", "words/", only_words, ALL),

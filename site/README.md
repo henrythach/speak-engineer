@@ -92,6 +92,9 @@ Both pages score 100 in Lighthouse on phone and desktop. What keeps them there:
 
 - **The first screen needs the page and its two fonts**, and nothing else. See above.
 - **No long pauses.** The other topics, the search index and the wall are built in small steps while the browser is idle. Anything that needs the whole list first, such as a jump to a topic, calls `finish()`.
+- **Only the topics around the screen are worked out.** The others sleep: the browser skips them and keeps their height free (`AROUND` in `library.js`). A new way to scroll or to change the list has to keep what you look at in place: use `steady()`, `anchor()`, or `around()`. Ask for the place of a word only when its topic is awake, because asking wakes it, and never loop over the places of all words.
+- **A change stays small.** A variable on `<html>` or `<body>` that changes while you drag or scroll makes the browser work out the look of every word again. Set it on the element that uses it, as `first.js` does with the widths of the panels.
+- **Pictures come a few per frame in a fast scroll**, the ones on screen first. `speak screens` guards these three (“Library, smooth”).
 - **Pictures wait to move** until the list is complete. The comment above `start` in `library.js` says why.
 
 Measure with `npx lighthouse <address> --view`, and add `--preset=desktop` for a desktop. Serve the site compressed, as GitHub Pages does, or the score comes out too low.
