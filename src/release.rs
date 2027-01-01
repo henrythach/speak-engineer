@@ -136,6 +136,20 @@ pub fn text(all: &[Entry], topics: &[Topic]) -> String {
 
 const STOP: &str = "at => document.fonts.ready.then(() => document.getAnimations().forEach(a => { a.pause(); a.currentTime = at; }))";
 
+/// The same for the picture of a release, but a drawing that fills in step by step stops where most of it is drawn, not with half of its steps faint.
+const FULLEST: &str = r#"async at => {
+  await document.fonts.ready;
+  for (const svg of document.querySelectorAll("svg")) {
+    const moving = svg.getAnimations({ subtree: true }), parts = [...svg.querySelectorAll("text, rect, circle, ellipse, path, line, polygon")];
+    const stop = t => moving.forEach(a => { a.pause(); a.currentTime = t; });
+    const drawn = t => { stop(t); return parts.reduce((sum, e) => { let o = 1; for (; e !== svg; e = e.parentNode) o *= getComputedStyle(e).opacity; return sum + o; }, 0); };
+    const loop = Math.max(0, ...moving.map(a => a.effect.getTiming().duration));
+    let best = at, most = drawn(at) + .5;
+    for (let m = 1; m < 24; m++) { const t = loop * m / 24, d = drawn(t); if (d > most) [best, most] = [t, d]; }
+    stop(best);
+  }
+}"#;
+
 /// The brightness of every dot, as an eye sees it, and how wide and high the picture is.
 fn grays(p: &RgbImage) -> (Vec<u8>, usize, usize) {
     (p.pixels().map(|c| ((c[0] as u32 * 19595 + c[1] as u32 * 38470 + c[2] as u32 * 7471 + 0x8000) >> 16) as u8).collect(), p.width() as usize, p.height() as usize)
@@ -216,7 +230,7 @@ pub fn run(root: &Path) -> String {
         let motion = if shown(e).is_empty() { "reduce" } else { "no-preference" };
         let page = browser.page(obj! {"viewport": obj! {"width": 1000, "height": 300}, "deviceScaleFactor": 2, "reducedMotion": motion});
         page.html(&html);
-        page.with(STOP, MOMENT);
+        page.with(FULLEST, MOMENT);
         let shot = page.shot(true, "");
         compared(e, &browser);
         browser.close();
