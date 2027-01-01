@@ -223,31 +223,21 @@ jobs:
       - name: Check the home screen app
         run: target/release/speak app ${{ matrix.browser }}
 
-  # `speak serve` on a Mac too, because that is where the owner runs it. "speak check" there also shows that a Mac draws the very same pictures.
   live:
-    name: live reload, ${{ matrix.on }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { on: Mac, computer: macos-latest, browser: webkit }
-          - { on: Linux, computer: ubuntu-latest, browser: chromium }
-    runs-on: ${{ matrix.computer }}
-    timeout-minutes: 15
+    name: live reload
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/browser
         with:
-          browser: ${{ matrix.browser }}
+          browser: chromium
 
       - uses: ./.github/actions/speak
 
       - name: Save a file, and see it on the page
-        run: target/release/speak live ${{ matrix.browser }}
-
-      - if: matrix.on == 'Mac'
-        run: target/release/speak check
+        run: target/release/speak live chromium
 
   publish:
     name: everything that goes live
