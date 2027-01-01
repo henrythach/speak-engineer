@@ -13,6 +13,7 @@ pub mod arrive;
 pub mod drawing;
 pub mod motion;
 pub mod names;
+pub mod page;
 pub mod pictures;
 pub mod recipe;
 pub mod review;
@@ -175,6 +176,7 @@ pub fn grouped(all: &[Found], most: usize) -> Vec<String> {
 type Check = (&'static str, fn(&Deck) -> Said, Option<fn(&Deck) -> Vec<Found>>);
 const QUICK: &[Check] = &[("text", texts::check, Some(texts::find)), ("names", names::check, None), ("recipe", recipe::check, Some(recipe::find)), ("drawing", drawing::check, Some(drawing::find)), ("motion", motion::check, Some(motion::find)),
     ("updates", updates::check, None), ("review", review::check, None),
+    ("compare", crate::compare::check, None),
 ];
 
 /// The ones that need Chrome. `speak check pictures` runs them all.
@@ -183,6 +185,7 @@ const PICTURES: &[Check] = &[
     ("hidden", pictures::hidden::check, Some(pictures::hidden::find)),
     ("fit", pictures::fit::check, Some(pictures::fit::find)),
     ("timing", pictures::timing::check, Some(pictures::timing::find)),
+    ("page", page::check, None),
 ];
 
 /// What one check says about a deck.

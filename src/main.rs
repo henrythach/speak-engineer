@@ -9,6 +9,7 @@ mod answer;
 mod art;
 mod browser;
 mod check;
+mod compare;
 mod deck;
 mod history;
 mod icons;
@@ -167,6 +168,7 @@ fn main() {
             deck::build(&root, &out)
         }
         "previews" => previews::run(&root, &some, &out.map_or_else(|| root.join("site/_previews"), PathBuf::from), cache.as_deref().map(AsRef::as_ref)),
+        "compare" => compare::build(&root),
         "icons" => logo::icons(&root),
         "notes" => release::run(&root),
         "keep" => publish::keep(&root, &out.map_or_else(|| root.join("site/_site"), PathBuf::from), cache.unwrap_or_else(|| usage("Which folder keeps them?")).as_ref()),
