@@ -30,6 +30,8 @@ jobs:
         with:
           browser: chromium
 
+      - uses: ./.github/actions/speak
+
       - name: Read VERSION and check for an existing release
         id: version
         env:
@@ -51,7 +53,7 @@ jobs:
           fi
 
       - name: Build the .apkg
-        run: python build.py "${{ steps.version.outputs.version }}"
+        run: target/release/speak deck "${{ steps.version.outputs.version }}"
 
       # Fails when changelog.yaml has no entry for this version.
       - name: Work out what changed
@@ -81,7 +83,7 @@ jobs:
       # Both files in notes/ need the text that the owner wrote or approved.
       - name: Stop when the owner's note is not written yet
         if: steps.version.outputs.release == 'true'
-        run: python lib/note.py
+        run: target/release/speak note
 
       - name: Publish the GitHub Release
         if: steps.version.outputs.release == 'true'

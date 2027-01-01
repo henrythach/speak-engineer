@@ -49,6 +49,17 @@ pub fn version(root: &Path) -> String {
 
 pub const PLACEHOLDER: &str = "__PLACEHOLDER__";
 
+/// Stops while one of the two notes of the owner is not written yet: nothing goes live before it is.
+pub fn written(root: &Path) {
+    for name in ["library", "front-page-and-deck"] {
+        let text = read(root, &format!("notes/{name}.md"));
+        assert!(
+            !text.trim().is_empty() && !text.contains(PLACEHOLDER),
+            "notes/{name}.md is empty or still says {PLACEHOLDER}. Put in the text that the owner wrote or approved. Nothing goes live before that."
+        );
+    }
+}
+
 /// A note of the owner (lib/note.py says how it is written).
 pub fn note(root: &Path, name: &str) -> String {
     let raw = read(root, &format!("notes/{name}.md"));
@@ -59,7 +70,7 @@ pub fn note(root: &Path, name: &str) -> String {
 }
 
 const LONG: &str = r#"<circle cx="6" cy="19" r="2.5"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="2.5"/>"#;
-/// The icon beside the label of each section of a word, drawn on a 24 x 24 grid (lib/sections.py).
+/// The icon beside the label of each section of a word, drawn on a 24 x 24 grid.
 pub const SECTIONS: &[(&str, &str)] = &[
     ("Say it like", r#"<path d="M4 5h16v11h-8l-5 4v-4H4z"/>"#),
     ("The long way", LONG),

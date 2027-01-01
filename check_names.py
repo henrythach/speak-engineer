@@ -14,8 +14,8 @@ import unicodedata
 
 import yaml
 
-import build
-from check_text import labels, pages, plain, prose
+from check_text import labels, pages, plain, prose  # also puts lib/ on the path
+from speak import load_words
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 TOP_FIRST, TOP_SHORT, TOP_LAST = 300, 100, 100
@@ -80,7 +80,7 @@ def main():
         return
     if sys.argv[1:]:
         sys.exit(f"unknown: {' '.join(sys.argv[1:])}")
-    cards = [w for c in build.load_words() for w in c["words"]]
+    cards = [w for c in load_words() for w in c["words"]]
     texts = [(w["id"], False, t) for w in cards for k, t in prose(w) if k != "story"] + [(w["id"], False, w["term"]) for w in cards] + [(w["id"], True, t) for w in cards for t in labels(w["art"])]
     usual = collections.Counter(x for _, in_picture, t in texts if not in_picture for x in re.findall(r"(?<![\w’'@.])[a-z]+(?![@\w])", plain(t)))
     ok = {n: () for g in ("short", "medium", "long", "short_for", "last") for n in bank["everyday"][g]}

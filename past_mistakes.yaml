@@ -15,12 +15,12 @@
 - id: raw-html
   what: Angle brackets in a text broke the card
   put_back: {file: words/19-logic-language.yaml, find: "age &gt; 30", replace: "age <thirty>"}
-  check: build.py 0
+  check: speak deck 0
   says: ["has raw HTML"]
 - id: stray-backslash
   what: The DRI card showed backslashes before its quotes
   put_back: {file: words/35-working-with-people.yaml, find: "''the team''", replace: "\\\"the team\\\""}
-  check: build.py 0
+  check: speak deck 0
   says: ["shows a backslash"]
 - id: double-escaped
   what: A screen reader read out "&gt;" instead of ">"
@@ -40,7 +40,7 @@
 - id: british-spelling
   what: British spelling, such as grey and behaviour
   put_back: {file: words/21-design-patterns.yaml, find: "behavior", replace: "behaviour"}
-  check: build.py 0
+  check: speak deck 0
   says: ["has British wording"]
 - id: british-phrases
   what: British words and phrases that a spelling check does not know, such as "work out" and "carry on"
@@ -107,12 +107,12 @@
 - id: value-cut-at-comma
   what: YAML cut an animation setting at its comma, and the ball in "lerp" never moved
   put_back: {file: words/01-interaction-feel.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
-  check: build.py 0
+  check: speak deck 0
   says: ["cut at a comma"]
 - id: yes-turned-into-true
   what: The labels "yes" and "no" showed as True and False
   put_back: {file: words/19-logic-language.yaml, find: "label: '\"\"'", replace: "label: yes"}
-  check: build.py 0
+  check: speak deck 0
   says: ["yes/no/on/off without quotes"]
 - id: seesaw-drifts-apart
   what: The parts of a seesaw each turned around their own middle
@@ -160,7 +160,7 @@
   review: picture
 - id: outline-open
   what: A cloud was made of loose circles and a line, and its outline was open
-  judgment: To a script it is a set of shapes like any other. Look at every new shape in lib/art.py
+  judgment: To a script it is a set of shapes like any other. Look at every new shape in src/art.rs
   review: picture
 - id: goes-through-the-air
   what: Wheels rolled in a straight line through the air instead of down the ramp
@@ -314,13 +314,13 @@
   says: ["^row-level-lock, crooked: a lock and a check", "^row-level-lock, crooked: .* middle of its row", "^need-to-know, crooked", "^critical-section, crooked: .* the words", "^passkey, crooked: .* the middle of “private key”"]
 - id: colored-bars-drawn-as-a-tint
   what: Lines with a color were drawn in its tint, which nobody sees, in every picture that used them
-  put_back: {file: lib/art.py, find: 'return TONES[t] if t in ("accent", "red", "green", "amber", "bar") else fill(t or default)', replace: "return fill(t or default)"}
+  put_back: {file: src/art.rs, find: 'if matches!(t, "accent" | "red" | "green" | "amber" | "bar") { tones(t) } else', replace: 'if t == "bar" { tones(t) } else'}
   check: check_art.py pagination
   says: ["^pagination, color"]
 - id: no-dark-color
   what: A color without a dark version stayed light on a dark card
   put_back: {file: words/04-visual-design.yaml, find: "fill: accent", replace: "fill: '#f7ead0'"}
-  check: build.py 0
+  check: speak deck 0
   says: ["has no dark mode entry"]
 - id: mark-out-of-its-circle
   what: Small check marks stuck out of their circle
@@ -379,7 +379,7 @@
   says: ["^line +zero-downtime-deployment: "]
 - id: lights-up-at-the-edge
   what: Marks on a timeline lit up when the line touched their left edge, instead of when it was at their center
-  put_back: {file: lib/art.py, find: "(on, .15), (on + GLOW, 1), (max(on + GLOW, loop - REST), 1)", replace: "(max(0, on - GLOW), .15), (on, 1), (loop - REST, 1)"}
+  put_back: {file: src/art.rs, find: '(on, "0.15"), (on + GLOW, "1"), ((on + GLOW).max(full - REST), "1")', replace: '((on - GLOW).max(0.0), "0.15"), (on, "1"), (full - REST, "1")'}
   check: check_timing.py throttle debounce
   says: ["^line +debounce: .* too early", "^line +throttle: .* too early"]
 
@@ -406,7 +406,7 @@
   says: ["the page moves by itself"]
 - id: old-files-after-an-update
   what: Browsers kept showing old files after an update
-  put_back: {file: site/make_site.py, find: 'self.names[name] = f"{stem}.{hashlib.sha256(data).hexdigest()[:10]}{ext}"', replace: "self.names[name] = name"}
+  put_back: {file: src/site.rs, find: "let as_ = hashed(name, &data);", replace: "let as_ = name.to_string();"}
   check: site/check.py --browsers chromium --only "Library, drawn in parts"
   says: ["no fingerprint"]
 - id: page-freezes
@@ -610,7 +610,7 @@
   says: ["mentions the Anki deck"]
 - id: personal-note-on-the-front-page
   what: The owner wrote a personal note for the library, and it also showed on the front page, because both read the same file
-  put_back: {file: site/make_site.py, find: '"library" if name == "words/index.html" else "front-page-and-deck"', replace: '"library"'}
+  put_back: {file: src/site.rs, find: 'if library { "library" } else { "front-page-and-deck" }', replace: '"library"'}
   check: site/check.py --browsers chromium --only "Front page, note"
   says: ["does not show its own note"]
 - id: note-inside-the-flashcards
@@ -704,7 +704,7 @@
   review: text
 - id: half-of-the-answer
   what: The question side of 39 cards showed a part of the answer in its picture, such as “fail open” and “fail closed”, because only the whole title was blanked
-  put_back: {file: lib/art.py, find: "*sides(term)]", replace: "]"}
+  put_back: {file: src/art.rs, find: ".chain(sides(t))", replace: ""}
   check: check_recipe.py
   says: ["^fail-open-vs-fail-closed, answer: .*part of the answer", "^encryption-at-rest-vs-in-transit, answer: .*at rest"]
 - id: uncommon-names
@@ -715,7 +715,7 @@
 - id: british-spelling-in-a-source
   what: The source lines of five cards said “popularised” and “metre”, because the spelling check left out sources
   before: v1.13.1
-  check: build.py 0
+  check: speak deck 0
   says: ["[Pp]opularised|metre"]
 - id: promise-too-much
   what: “So they never disagree” (write-through cache) and “so there's never zero or two in charge” (leader election). No cache and no election can promise that
@@ -728,7 +728,7 @@
   review: text
 - id: answer-in-the-description
   what: The question side of 34 cards gave the answer to a screen reader, such as “A router sends each user to one of three shards” for sharding, because only the words in the picture were blanked, and not its description
-  put_back: {file: lib/art.py, find: '_hide.sub("blank", html.unescape(label)) if _hide else html.unescape(label)', replace: "html.unescape(label)"}
+  put_back: {file: src/art.rs, find: '|h| swap(&label, &h, |out, _| *out += "blank")', replace: '|_| label.clone()'}
   check: check_recipe.py
   says: ["^sharding, answer: ", "^library-vs-framework, answer: .*part of the answer"]
 - id: title-hides-the-word-itself

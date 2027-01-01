@@ -22,13 +22,19 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 
 import yaml
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(ROOT, "lib"))
+from speak import program  # noqa: E402
+
 LEAST = .8
+COMPILE = threading.Lock()
+PROGRAM = program()
 JOBS = max(2, (os.cpu_count() or 2) // 2)  # most checks use several processor cores themselves
-# lib/art.py as it was, with what the checks need and it did not have yet taken from the one of today
+# Up to version 1.15, lib/art.py drew the pictures. This is that one as it was, with what the checks need and it did not have taken from the one of today
 SHIM = '''import inspect
 import art_now, art_then
 globals().update({k: v for k, v in vars(art_now).items() if not k.startswith("__")})
@@ -39,6 +45,39 @@ def fewer(f):
 render = fewer(art_then.render)
 if hasattr(art_then, "hide_pattern"):
     hide_pattern = fewer(art_then.hide_pattern)
+    def hide_word(s, term):
+        pattern = hide_pattern(term)
+        return art_then.blank(s, pattern) if pattern else s
+class Watched(dict):
+    """A part of a recipe that remembers which of its keys were asked for, as src/art.rs does now."""
+    def __init__(self, d):
+        super().__init__({k: watched(v) for k, v in d.items() if k != PART})
+        self.part, self.read = d[PART], set()
+        ALL.append(self)
+    def __getitem__(self, k):
+        self.read.add(k)
+        return super().__getitem__(k)
+    def get(self, k, default=None):
+        self.read.add(k)
+        return super().get(k, default)
+    def __contains__(self, k):
+        self.read.add(k)
+        return super().__contains__(k)
+    def items(self):
+        self.read |= set(self)
+        return super().items()
+    def __iter__(self):  # without this, {**part} copies the keys without asking for them
+        return super().__iter__()
+    def __or__(self, other):
+        self.read |= set(self)
+        return super().__or__(other)
+ALL = []
+def watched(o):
+    return Watched(o) if isinstance(o, dict) else [watched(x) for x in o] if isinstance(o, list) else o
+def draw(key, recipe, label="", term=None):
+    ALL.clear()
+    svg = render(key, watched(recipe), label, term)
+    return svg, [[w.part, k] for w in ALL for k in w.read]
 '''
 
 
@@ -59,7 +98,7 @@ def unpack(ref, folder, *paths):
 
 def guards(folder):
     """The files that make up the checks, in this folder. All of lib/ but art.py, which is what they check."""
-    return [os.path.relpath(f, folder) for p in ("check_*.py", "check_*_ok.yaml", "names.yaml", "notes/*.md", "lib/us_first_names.txt", "build.py", "release_notes.py", "lib/*.py", "site/check.py", "site/check_app.py") for f in glob.glob(os.path.join(folder, p)) if not f.endswith(("lib/art.py", "lib/art_now.py", "lib/art_then.py"))]
+    return [os.path.relpath(f, folder) for p in ("check_*.py", "check_*_ok.yaml", "names.yaml", "notes/*.md", "lib/us_first_names.txt", "release_notes.py", "lib/*.py", "site/check.py", "site/check_app.py") for f in glob.glob(os.path.join(folder, p)) if not f.endswith(("lib/art.py", "lib/art_now.py", "lib/art_then.py"))]
 
 
 def scene_of(m, folder, checks):
@@ -76,7 +115,7 @@ def scene_of(m, folder, checks):
                 os.makedirs(os.path.dirname(os.path.join(folder, f)), exist_ok=True)
                 shutil.copy(os.path.join(checks, f), os.path.join(folder, f))
     else:
-        shutil.copytree(ROOT, folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "dist", "_site", "_check", "_previews", "__pycache__"))
+        shutil.copytree(ROOT, folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "target", "dist", "_site", "_check", "_previews", "__pycache__"))
         if checks != ROOT:
             for f in guards(folder):
                 os.remove(os.path.join(folder, f))
@@ -100,6 +139,11 @@ def scene_of(m, folder, checks):
             assert change["find"] in text, f"{m['id']}: {change['file']} no longer has “{change['find'][:60]}”. Put the mistake back in another way"
             with open(path, "w", encoding="utf-8") as f:
                 f.write(text.replace(change["find"], change["replace"], 1))
+        if any(c["file"].startswith("src/") for c in as_list(m["put_back"])):  # the program with the mistake in it
+            with COMPILE:
+                made = os.path.join(ROOT, "target", "past")
+                subprocess.run(["cargo", "build", "--quiet", "--manifest-path", os.path.join(folder, "Cargo.toml"), "--target-dir", made], check=True)
+                shutil.copy(os.path.join(made, "debug", "speak"), os.path.join(folder, "speak"))
         site = os.path.join(folder, "site", "check.py")
         if m["check"].startswith("site/check.py"):
             log = os.path.join(folder, "changelog.yaml")  # older versions are not needed here, and take most of the time to build
@@ -119,9 +163,12 @@ def scene_of(m, folder, checks):
 
 
 def run(command, folder):
-    if not os.path.exists(os.path.join(folder, command.split()[0])):
+    own = os.path.join(folder, "speak")
+    speak, words = own if os.path.exists(own) else PROGRAM, shlex.split(command)
+    if words[0] != "speak" and not os.path.exists(os.path.join(folder, words[0])):
         return "(this check did not exist)"
-    done = subprocess.run([sys.executable, *shlex.split(command)], cwd=folder, capture_output=True, text=True, timeout=600, env={**os.environ, "SPEAK_ENGINEER_REPO": ROOT, "PYTHONDONTWRITEBYTECODE": "1"})
+    start = [speak] if words[0] == "speak" else [sys.executable, words[0]]
+    done = subprocess.run([*start, *words[1:]], cwd=folder, capture_output=True, text=True, timeout=600, env={**os.environ, "SPEAK": speak, "SPEAK_ENGINEER_REPO": ROOT, "PYTHONDONTWRITEBYTECODE": "1"})
     return done.stdout + done.stderr + ("" if done.returncode else "\n(passed)")
 
 

@@ -4,7 +4,7 @@
     python check_text.py deep-link   # only these words
 
   ending    a sentence that stops halfway, the sign that YAML cut it at an unquoted # or comma
-  british   words, phrases, and examples that are not American (`build.py` refuses British spellings)
+  british   words, phrases, and examples that are not American (`speak deck` refuses British spellings)
   comma     a list of three or more without the comma before "and" or "or"
   short     an abbreviation that its card never spells out, also when only the picture has it
   money     an amount without its dollar sign
@@ -28,8 +28,9 @@ import sys
 
 import yaml
 
-import build
-from build import art
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import art  # noqa: E402
+from speak import load_words  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -159,7 +160,7 @@ def faults(w):
         yield from words_of(t)
     for t in [*(t for _, t in prose(w)), *labels(w["art"])]:
         yield from (("belittles", m[0]) for m in re.finditer(r"\b(?:wip|oops)\b", t))
-    # the finished picture and the finished text, because lib/art.py escapes too
+    # the finished picture and the finished text, because src/art.rs escapes too
     shown = art.render(w["id"], w["art"], w.get("alt", ""), w["term"]) + " ".join(str(t) for _, t in prose(w))
     yield from (("escaped", m[0]) for m in re.finditer(r"&amp;(?:amp|lt|gt|quot|#\d+);\w*", shown))
     yield from (("short", a) for a in short_forms(w))
@@ -202,7 +203,7 @@ def accepted():
 
 
 def main(only=()):
-    every = [w for c in build.load_words() for w in c["words"]]
+    every = [w for c in load_words() for w in c["words"]]
     cards = [w for w in every if not only or w["id"] in only]
     found = [(w["id"], rule, what) for w in cards for rule, what in faults(w)] + ([] if only else [(name, rule, what) for name, text in pages() for rule, what in page_faults(text)])
     fine, used, bad = accepted(), set(), {}

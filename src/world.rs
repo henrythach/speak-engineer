@@ -1,4 +1,7 @@
-//! The coastlines behind `{p: map}`. The outlines themselves are in lib/world.py, for as long as both builds exist.
+//! The coastlines behind `{p: map}`. coastlines.txt has one outline per line, as "longitude,latitude" points.
+//! They come from Natural Earth (public domain, naturalearthdata.com), the 1:110m land outlines in the npm package world-atlas 2, made simpler: small islands and
+//! Antarctica are left out, and points closer than 0.3 degrees to the line between their neighbors too. The far east of Russia goes past 180 degrees, so no country is
+//! cut in two.
 use crate::art::dist;
 use crate::val::Num;
 use std::sync::LazyLock;
@@ -7,13 +10,18 @@ pub const WORLD: [f64; 4] = [-169.0, -56.0, 191.0, 84.0]; // west, south, east, 
 const STRETCH: f64 = 1.25;
 
 static LAND: LazyLock<Vec<Vec<(f64, f64)>>> = LazyLock::new(|| {
-    let all = include_str!("../lib/world.py").split("LAND = \"\"\"").nth(1).unwrap().split("\"\"\"").next().unwrap();
     let point = |c: &str| c.split_once(',').map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).unwrap();
-    all.trim().lines().map(|l| l.split_whitespace().map(point).collect()).collect()
+    include_str!("coastlines.txt").lines().map(|l| l.split_whitespace().map(point).collect()).collect()
 });
 
 pub fn height(view: &[f64; 4], w: Num) -> Num {
     w * (view[3] - view[1]) * STRETCH / (view[2] - view[0])
+}
+
+/// Where a place on earth is in the picture.
+pub fn place((lon, lat): (f64, f64), view: &[f64; 4], x: f64, y: f64, w: f64) -> (f64, f64) {
+    let k = w / (view[2] - view[0]);
+    (x + (lon - view[0]) * k, y + (view[3] - lat) * k * STRETCH)
 }
 
 /// The same line without the corners that are less than `e` off it.
@@ -47,8 +55,7 @@ pub fn outline(view: &[f64; 4], x: f64, y: f64, w: f64) -> String {
     let mut out: Vec<String> = vec![];
     let h = height(view, Num::F(w)).f();
     for line in LAND.iter() {
-        let k = w / (view[2] - view[0]);
-        let p: Vec<(f64, f64)> = line.iter().map(|&(lon, lat)| (x + (lon - view[0]) * k, y + (view[3] - lat) * k * STRETCH)).collect();
+        let p: Vec<(f64, f64)> = line.iter().map(|&p| place(p, view, x, y, w)).collect();
         let most = |f: fn(&(f64, f64)) -> f64| p.iter().map(f).fold(f64::NEG_INFINITY, f64::max);
         if most(|q| q.0) < x || -most(|q| -q.0) > x + w || most(|q| q.1) < y || -most(|q| -q.1) > y + h {
             continue;

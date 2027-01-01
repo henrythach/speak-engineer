@@ -1,7 +1,7 @@
 /* Lets the installed app open without a connection. Only app.js starts it, so a visitor in a normal browser tab never gets it.
    It can't bring back an old page: pages always come from the internet, and the saved copy is used only when that fails.
    The other files carry a fingerprint of their content in their name, so a saved one is never out of date.
-   make_site.py fills in the names. Every build is saved whole, next to the one in use, and takes over once it is complete.
+   src/site.rs fills in the names. Every build is saved whole, next to the one in use, and takes over once it is complete.
    Never just delete this file: installed apps would keep the last one. To stop, publish one that deletes the "se-" caches and unregisters itself. */
 "use strict";
 const CACHE = "se-__BUILD__", PAGES = __PAGES__, FILES = __FILES__;

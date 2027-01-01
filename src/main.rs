@@ -4,11 +4,13 @@
 //!     cargo run --release -- site --version 2.1 --apkg speak-engineer-v2.1.apkg --out <folder>
 //!     cargo run --release -- deck 1.0                              # -> dist/speak-engineer-v1.0.apkg
 //!
-//! The Python build (site/make_site.py and build.py) is still the one that goes live. compare_builds.py proves that both make the same.
+//! `speak answer` draws single pictures for the checks, see answer.rs.
+mod answer;
 mod art;
 mod deck;
 mod history;
 mod icons;
+mod publish;
 mod site;
 mod text;
 mod val;
@@ -20,7 +22,9 @@ use std::path::PathBuf;
 static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 fn usage(why: &str) -> ! {
-    eprintln!("{why}\n\n  speak site [--version 2.1] [--apkg <file name in download/>] [--out <folder>]\n  speak deck <version> [--out <file>]");
+    eprintln!(
+        "{why}\n\n  speak site [--version 2.1] [--apkg <file name in download/>] [--out <folder>]\n  speak deck <version> [--out <file>]\n  speak previews --cache <folder> [--out <folder>]\n  speak keep <folder>\n  speak note\n  speak place <longitude> <latitude> [--view west,south,east,north] [--box x,y,w]"
+    );
     std::process::exit(2);
 }
 
@@ -32,12 +36,23 @@ fn main() {
     }
     let mut args = std::env::args().skip(1);
     let what = args.next().unwrap_or_else(|| usage("Build what?"));
-    let (mut version, mut apkg, mut out) = (None, None, None);
+    let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
     while let Some(a) = args.next() {
         let to = match (what.as_str(), a.as_str()) {
             ("site", "--version") => &mut version,
             ("site", "--apkg") => &mut apkg,
-            ("site" | "deck", "--out") => &mut out,
+            ("site" | "deck" | "previews" | "keep", "--out") => &mut out,
+            ("previews", "--cache") => &mut cache,
+            ("place", "--view") => &mut view,
+            ("place", "--box") => &mut frame,
+            ("place", v) if at.len() < 2 && v.parse::<f64>().is_ok() => {
+                at.push(v.parse::<f64>().unwrap());
+                continue;
+            }
+            ("keep", v) if cache.is_none() && !v.starts_with('-') => {
+                cache = Some(a);
+                continue;
+            }
             ("deck", v) if version.is_none() && !v.starts_with('-') => {
                 version = Some(a);
                 continue;
@@ -47,6 +62,7 @@ fn main() {
         *to = Some(args.next().unwrap_or_else(|| usage(&format!("{a} needs a value."))));
     }
     let said = match what.as_str() {
+        "answer" => return answer::all(),
         "site" => site::build(
             &root,
             &site::Options { version: version.unwrap_or_else(|| words::version(&root)), apkg: apkg.unwrap_or_default(), out: out.map_or_else(|| root.join("site/_site"), PathBuf::from) },
@@ -55,6 +71,29 @@ fn main() {
             let version = version.unwrap_or_else(|| usage("Which version?"));
             let out = out.map_or_else(|| root.join(format!("dist/speak-engineer-v{version}.apkg")), PathBuf::from);
             deck::build(&root, &out)
+        }
+        "previews" => {
+            let cache = cache.unwrap_or_else(|| usage("Which --cache?"));
+            return print!("{}", publish::previews(&root, cache.as_ref(), &out.map_or_else(|| root.join("site/_site/previews"), PathBuf::from)));
+        }
+        "keep" => publish::keep(&root, &out.map_or_else(|| root.join("site/_site"), PathBuf::from), cache.unwrap_or_else(|| usage("Which folder keeps them?")).as_ref()),
+        "place" => {
+            let numbers = |s: Option<String>, n: usize| {
+                let all: Option<Vec<f64>> = s.map(|s| s.split(',').map(|v| v.parse().unwrap_or_else(|_| usage(&format!("{v} is not a number.")))).collect());
+                all.inspect(|v| {
+                    if v.len() != n {
+                        usage(&format!("That needs {n} numbers, with a comma between them."))
+                    }
+                })
+            };
+            let (view, frame) = (numbers(view, 4).map_or(world::WORLD, |v| [v[0], v[1], v[2], v[3]]), numbers(frame, 3).unwrap_or(vec![0.0, 0.0, 340.0]));
+            let &[lon, lat] = &at[..] else { usage("Which place? Give its longitude and latitude.") };
+            let (x, y) = world::place((lon, lat), &view, frame[0], frame[1], frame[2]);
+            return println!("{x:.1} {y:.1}");
+        }
+        "note" => {
+            words::written(&root);
+            "Both notes are written.".into()
         }
         _ => usage(&format!("What is {what}?")),
     };

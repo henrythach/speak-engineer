@@ -6,11 +6,13 @@
 Serves the site the way GitHub Pages does (browsers may keep every file for 10 minutes), publishes a new version
 half way, and cuts the connection. The browser is told that it was opened from the home screen.
 """
-import argparse, concurrent.futures, hashlib, http.server, os, shutil, subprocess, sys, tempfile, threading
+import argparse, concurrent.futures, hashlib, http.server, os, shutil, sys, tempfile, threading
 
 from playwright.sync_api import Error, sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "lib"))
+import speak  # noqa: E402
 SITE = {"folder": "", "online": True, "asked": []}
 
 
@@ -50,7 +52,7 @@ class Pages(http.server.SimpleHTTPRequestHandler):
 def build(tmp, name, change=False):
     """The site as it is, or as a later version where one meaning on the first screen is different."""
     src = os.path.join(tmp, "src-" + name)
-    for d in ("words", "lib", "templates", "media", "notes", "site"):
+    for d in ("words", "templates", "media", "notes", "site", "history"):
         shutil.copytree(os.path.join(ROOT, d), os.path.join(src, d), ignore=shutil.ignore_patterns("_*site", "_check", "__pycache__"))
     for f in ("VERSION", "changelog.yaml"):
         shutil.copy(os.path.join(ROOT, f), src)
@@ -61,7 +63,7 @@ def build(tmp, name, change=False):
         path = os.path.join(src, "site", "library.js")
         open(path, "a").write("\ndocument.documentElement.dataset.newScript = 1;\n")
     out = os.path.join(tmp, name)
-    subprocess.run([sys.executable, os.path.join(src, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL, env={"SPEAK_ENGINEER_REPO": ROOT, **os.environ})
+    speak.build("site", "--out", out, root=src)
     return out
 
 

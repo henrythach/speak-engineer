@@ -8,7 +8,7 @@ name: Check site layout
 # so that the next pull request finds all that ready. If something is not there, it is made on the spot: slower, same answer.
 on:
   pull_request:
-    paths: &paths ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", "notes/**", ".github/workflows/site-check.yml", ".github/actions/**"]
+    paths: &paths ["site/**", "words/**", "lib/**", "src/**", "Cargo.*", "history/**", "templates/style.css", "media/**", "changelog.yaml", "notes/**", ".github/workflows/site-check.yml", ".github/actions/**"]
   push:
     branches: [main]
     paths: *paths
@@ -57,10 +57,12 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
 
+      - uses: ./.github/actions/speak
+
       # The pictures of the old site can be used again when they come from the same site, taken in the same way with the same fonts.
       - id: old
         run: |
-          site="$(git ls-tree "$AGAINST" -- site words lib templates/style.css media changelog.yaml VERSION | sha256sum | cut -c1-16)"
+          site="$(git ls-tree "$AGAINST" -- site words lib src history templates/style.css media changelog.yaml VERSION | sha256sum | cut -c1-16)"
           how="$(cat site/check.py site/check-requirements.txt <(fc-list | sort; uname -m) | sha256sum | cut -c1-16)"
           part="${{ matrix.part }}"
           echo "key=old-pictures-${{ matrix.browser }}-${part/\//of}-$site-$how" >> "$GITHUB_OUTPUT"
@@ -100,6 +102,8 @@ jobs:
       - uses: ./.github/actions/browser
         with:
           browser: chromium
+
+      - uses: ./.github/actions/speak
 
       - name: Wait for the results
         env:
@@ -151,25 +155,27 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
 
+      - uses: ./.github/actions/speak
+
       - name: Check the home screen app
         run: python site/check_app.py --browsers ${{ matrix.browser }}
 
-  previews:
-    name: link previews
+  publish:
+    name: everything that goes live
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
-      - uses: ./.github/actions/browser
         with:
-          browser: chromium
+          fetch-depth: 0
 
-      - uses: actions/cache@v4
+      # All that pages.yml does before it publishes. It also fails when a word does not fit its link-preview picture.
+      - uses: ./.github/actions/site
         with:
-          path: previews
-          key: previews-${{ github.run_id }}
-          restore-keys: previews-
+          token: ${{ github.token }}
+          name: website
 
-      - name: Every word fits its link-preview picture
-        run: python site/make_previews.py --cache previews
+      - uses: actions/cache/save@v4
+        with:
+          path: kept
+          key: publish-${{ github.run_id }}-${{ github.run_attempt }}

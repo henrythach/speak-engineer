@@ -1,6 +1,6 @@
 /* What's new. The page is complete without this: every word is a link to the library.
    Here a tap opens the word in place instead, new ones with their picture and redrawn ones with before and now.
-   make_site.py names the file with the pictures of a version on its section (data-art). */
+   src/site.rs names the file with the pictures of a version on its section (data-art). */
 "use strict";
 {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

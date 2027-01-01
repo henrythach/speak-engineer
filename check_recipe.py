@@ -3,7 +3,7 @@
     python check_recipe.py             # every word, a few seconds
     python check_recipe.py trade-off   # only these words
 
-  ignored   a key or a name in the recipe that lib/art.py never reads: a typing mistake, so something is missing from the picture
+  ignored   a key or a name in the recipe that src/art.rs never reads: a typing mistake, so something is missing from the picture
   zero      a shape that grows from nothing, so half of the time the picture shows the wrong size
   arrow     an arrow between two boxes that stand too close, so nothing of it shows; or an arrowhead that aims wrong
   color     a dot in another color than its red, green, or amber line, or a label that names a color that is not in the picture
@@ -40,9 +40,11 @@ import sys
 
 import yaml
 
-import build
-from build import art
 from check_drawing import BOXES, flat, scenes
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import art  # noqa: E402
+from speak import load_words, slug  # noqa: E402
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 Loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -76,47 +78,19 @@ def familiar(label):
     return next((icon for icon, words in FAMILIAR.items() for t in (whole, first) if re.fullmatch(BEFORE + f"(?:{words})", t, re.I)), None)
 
 
-class Watched(dict):
-    """A part of a recipe that remembers which of its keys were asked for."""
-
-    def __init__(self, d):
-        super().__init__({k: watched(v) for k, v in d.items()})
-        self.read = set()
-
-    def __getitem__(self, k):
-        self.read.add(k)
-        return super().__getitem__(k)
-
-    def get(self, k, default=None):
-        self.read.add(k)
-        return super().get(k, default)
-
-    def __contains__(self, k):
-        self.read.add(k)
-        return super().__contains__(k)
-
-    def items(self):
-        self.read |= set(self)
-        return super().items()
-
-    def __iter__(self):  # without this, {**part} copies the keys without asking for them
-        return super().__iter__()
-
-    def __or__(self, other):  # a copy, with some keys changed: who reads that copy can't be seen
-        self.read |= set(self)
-        return super().__or__(other)
-
-
-def watched(o):
-    return Watched(o) if isinstance(o, dict) else [watched(x) for x in o] if isinstance(o, list) else o
+def numbered(o, numbers):
+    """A copy of a recipe in which every part has a number, so that the program can say which keys of which part it read."""
+    if isinstance(o, dict):
+        return {art.PART: next(numbers), **{k: numbered(v, numbers) for k, v in o.items()}}
+    return [numbered(x, numbers) for x in o] if isinstance(o, list) else o
 
 
 def parts(o, name=""):
     """(what it is, the part itself) of everything in a recipe, such as ("box", {...}) and ("box anim", {...})."""
-    if isinstance(o, Watched):
-        name = dict.get(o, "p") or dict.get(o, "preset") or dict.get(o, "kind") or name
+    if isinstance(o, dict):
+        name = o.get("p") or o.get("preset") or o.get("kind") or name
         yield name, o
-        for k, v in dict.items(o):
+        for k, v in o.items():
             yield from parts(v, k)
     elif isinstance(o, list):
         for x in o:
@@ -249,7 +223,7 @@ def scene_faults(r, word, category):
             yield "overlap", f"two spans on “{t['label']}” cover each other: give each its own line"
     # place
     for e, t in words_in(r):
-        if build.slug(category) not in SOFTWARE and e.get("p") in ("box", "chip", "button") and not e.get("icon") and PLACE.match(t.strip()):
+        if slug(category) not in SOFTWARE and e.get("p") in ("box", "chip", "button") and not e.get("icon") and PLACE.match(t.strip()):
             yield "place", f"“{t}” is a box: draw the building"
     # code
     for t in said:
@@ -289,7 +263,7 @@ def scene_faults(r, word, category):
     # boxes
     drawn = [e for e in els if e["p"] not in ("text", "arrow", "line", "group") and not e.get("side")] + nodes
     plain = [e for e in drawn if e.get("p", e.get("shape", "box")) in (*BOXES, "box", "circle", "none")]
-    if len(plain) >= 2 and len(plain) == len(drawn) and all(e.get("label") for e in plain) and build.slug(category) not in SOFTWARE and r["kind"] in ("scene", "flow"):
+    if len(plain) >= 2 and len(plain) == len(drawn) and all(e.get("label") for e in plain) and slug(category) not in SOFTWARE and r["kind"] in ("scene", "flow"):
         yield "boxes", "only boxes with words in them: draw the thing itself"
     # still
     if category == "Diagrams" and (any(e.get("dot") or e.get("anim") for e in els) or any(e.get("dots") for e in edges) or r.get("order")):
@@ -357,7 +331,7 @@ def answers(word):
     shown += [html.unescape(t) for c, t in re.findall(r'<text([^>]*)>([^<]*)</text>', svg) if not re.search(r'class="[^"]*\bans\b', c)]
     # stems, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too
     stem = [short if len(short := re.sub(r"(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$", "", x)) > 2 else x for x in re.findall(r"[a-z0-9]+", term.lower()) if x not in ("vs", "the", "a", "an", "of", "to", "and", "in", "on", "for")]
-    text = " | ".join([*shown, build.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
+    text = " | ".join([*shown, art.hide_word(html.unescape(re.sub("<[^>]+>", "", word["scenario"])), word["term"])]).lower()
     if len("".join(stem)) > 2 and re.search(r"[\s/-]+".join(rf"\b{re.escape(s)}\w{{0,4}}" for s in stem), text):
         where = next((t for t in shown if stem[0] in t.lower()), "the scenario")
         yield "answer", f"“{term}” can be read on the question side: {where}"
@@ -381,7 +355,7 @@ def halves(word):
             yield "answer", f"“{t}” is part of the answer, and can be read on the question side"
 
 
-KNOWN = {}  # {what it is: the keys that lib/art.py reads from it, in some picture}
+KNOWN = {}  # {what it is: the keys that src/art.rs reads from it, in some picture}
 
 
 def learn(cats):
@@ -389,15 +363,19 @@ def learn(cats):
     out = []
     for c in cats:
         for w in c["words"]:
-            recipe = watched(w["art"])
-            out.append((w, c["category"], art.render(w["id"], recipe, "", w["term"]), recipe))
+            recipe = numbered(w["art"], itertools.count())
+            svg, read = art.draw(w["id"], recipe, "", w["term"])
+            out.append((w, c["category"], svg, recipe))
+            keys = {}
+            for part, k in read:
+                keys.setdefault(part, set()).add(k)
             for name, o in parts(recipe):
-                KNOWN.setdefault(name, set()).update(o.read)
+                KNOWN.setdefault(name, {art.PART}).update(keys.get(o[art.PART], ()))
     return out
 
 
 def faults(word, category, svg, recipe):
-    lost = [f"{name} has `{k}: {str(dict.__getitem__(o, k))[:30]}`" for name, o in parts(recipe) for k in o if k not in KNOWN[name]]
+    lost = [f"{name} has `{k}: {str(o[k])[:30]}`" for name, o in parts(recipe) for k in o if k not in KNOWN[name]]
     if lost:
         yield "ignored", "; ".join(dict.fromkeys(lost))
     for m in re.finditer(r"@keyframes (\w+)\{((?:[^{}]*\{[^{}]*\})*)\}", svg):
@@ -424,7 +402,7 @@ def main(only=()):
     path = os.path.join(ROOT, "check_recipe_ok.yaml")
     fine = {rule: set(some) for rule, some in (yaml.load(open(path, encoding="utf-8"), Loader) or {}).items()} if os.path.exists(path) else {}
     n, bad, used = 0, 0, set()
-    for w, *rest in learn(build.load_words()):
+    for w, *rest in learn(load_words()):
         if only and w["id"] not in only:
             continue
         n += 1

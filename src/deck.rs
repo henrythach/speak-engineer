@@ -1,4 +1,4 @@
-//! Builds the Anki deck, as build.py does, with the same checks on every word. The ids here are permanent: see "Update-safety rules" in CLAUDE.md.
+//! Builds the Anki deck, with checks on every word. The ids here are permanent: see "Update-safety rules" in CLAUDE.md.
 use crate::text::slug;
 use crate::val::{Num, Val, parse_json};
 use crate::words::{self, SECTIONS, Topic, read, section_icon, story_heading};

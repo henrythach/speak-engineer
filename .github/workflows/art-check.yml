@@ -3,7 +3,7 @@ name: Check illustrations
 # Measures every word in every illustration, on light and on dark cards. Fails when one is too faint to read, when a picture hides a part, when something moves too fast, when moving parts do not fit together, or when speech or a server is drawn as a box. Also tries the before-and-after page.
 on:
   pull_request:
-    paths: ["words/**", "lib/**", "templates/style.css", "check_art.py", "check_hidden.py", "check_motion.py", "check_timing.py", "check_drawing.py", "check_compare.py", "compare.py", "compare.yaml", "templates/compare.html", ".github/workflows/art-check.yml", ".github/actions/**"]
+    paths: ["words/**", "lib/**", "src/**", "Cargo.*", "templates/style.css", "check_art.py", "check_hidden.py", "check_motion.py", "check_timing.py", "check_drawing.py", "check_compare.py", "compare.py", "compare.yaml", "templates/compare.html", ".github/workflows/art-check.yml", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,8 @@ jobs:
       - uses: ./.github/actions/browser
         with:
           browser: chromium
+
+      - uses: ./.github/actions/speak
 
       - name: Check the contrast
         run: python check_art.py

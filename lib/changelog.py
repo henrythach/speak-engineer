@@ -10,7 +10,7 @@ before and after look the same side by side. A change to lib/art.py can move a l
 of pictures; when readers should know, say it in the summary.
 Used by site/make_site.py (the "What's new" page) and release_notes.py (the GitHub release).
 """
-import concurrent.futures, datetime, glob, hashlib, importlib.util, io, json, os, re, subprocess, tarfile, tempfile
+import concurrent.futures, datetime, glob, hashlib, importlib.util, io, json, os, re, subprocess, sys, tarfile, tempfile
 
 import yaml
 
@@ -84,10 +84,14 @@ def words_in(folder):
 
 
 def drawing(folder, name):
-    """The lib/art.py of one version, so that old pictures are drawn as they were."""
+    """The lib/art.py of one version, so that old pictures are drawn as they were. Up to 1.15 that is all of it, and since then it asks the program in src/."""
     spec = importlib.util.spec_from_file_location(f"art_{re.sub(r'[^0-9]', '_', name)}", os.path.join(folder, "lib", "art.py"))
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.path.insert(0, os.path.join(folder, "lib"))  # it may need world.py of that version
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.pop(0)
     return module
 
 

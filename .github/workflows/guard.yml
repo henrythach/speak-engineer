@@ -27,6 +27,8 @@ jobs:
         with:
           browser: chromium
 
+      - uses: ./.github/actions/speak
+
       - name: No script has a name that does not exist, or does not parse
         run: |
           pip install -q ruff==0.16.9
@@ -91,6 +93,8 @@ jobs:
       - uses: ./.github/actions/browser
         with:
           browser: chromium
+
+      - uses: ./.github/actions/speak
 
       - name: Put the mistakes back, and see each one caught
         run: python check_past.py --part ${{ matrix.part }}

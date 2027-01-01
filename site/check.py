@@ -18,6 +18,7 @@ from PIL import Image, ImageChops, ImageDraw
 from playwright.sync_api import Error, sync_playwright
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+import speak  # noqa: E402
 from note import as_html  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1355,7 +1356,7 @@ def serve(folder):
 
 
 def build(root, out):
-    subprocess.run([sys.executable, os.path.join(root, "site", "make_site.py"), "--out", out], check=True, stdout=subprocess.DEVNULL)
+    speak.site(root, out)
     return serve(out)
 
 

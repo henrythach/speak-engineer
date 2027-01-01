@@ -17,8 +17,9 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-import build
-from build import ROOT, art
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import art  # noqa: E402
+from speak import ROOT, load_words  # noqa: E402
 
 ALLOWED = {
     # the part travels, and passes over something on its way; or the box is meant to be too small, or to run through its words
@@ -107,7 +108,7 @@ def measure(pics):
 
 
 def main(only=()):
-    pics = [(w["id"], art.render(w["id"], w["art"], "", w["term"])) for c in build.load_words() for w in c["words"] if not only or w["id"] in only]
+    pics = [(w["id"], art.render(w["id"], w["art"], "", w["term"])) for c in load_words() for w in c["words"] if not only or w["id"] in only]
     with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
         found = [x for part in pool.map(measure, [pics[k::JOBS] for k in range(JOBS)]) for x in part]
     bad = {}

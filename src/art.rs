@@ -1,5 +1,5 @@
-//! Turns the `art:` recipe of a word into one animated SVG. It draws exactly what lib/art.py draws, to the last digit: the names and the order are the
-//! same, and the reasons behind each part are written down there. `compare_builds.py` fails when a picture differs.
+//! Turns the `art:` recipe of a word into one animated SVG. Up to version 1.15, lib/art.py did this. The names and the
+//! order are still the same, and where a reason is not written here, it may be there: `git show v1.15:lib/art.py`.
 use crate::icons::ICONS;
 use crate::text::{esc, unescape};
 use crate::val::{Num, Val, g, modulo, round, sum};
@@ -179,7 +179,7 @@ impl Form {
 }
 
 /// Each side of "X vs Y" is half of the answer.
-fn sides(term: &str) -> Vec<String> {
+pub fn sides(term: &str) -> Vec<String> {
     let mut bare = String::new();
     let mut rest = term;
     while let Some(a) = rest.find('(') {
@@ -2527,6 +2527,16 @@ fn render_inner(r: &Val, cx: &mut Ctx) -> (Num, String) {
         write!(s, r#"<line x1="{m:.1}" y1="4" x2="{m:.1}" y2="{:.1}" stroke="{LINE}" stroke-width="1.5"/>"#, h * sc + 18.0, m = W as f64 / 2.0).unwrap();
     }
     ((h * sc + 22.0).into(), s)
+}
+
+/// The colors and limits that the checks measure the pictures with.
+pub fn limits() -> Val {
+    let tones = ["red", "green", "amber", "accent"].map(|t| (t.to_string(), Val::from(tone(t))));
+    map![
+        "W" => Num::from(W), "BG" => BG, "INK" => INK, "ACCENT" => ACCENT, "RM" => RM, "TONES" => Val::Map(tones.into()),
+        "MOVE_SPEED" => Num::from(MOVE_SPEED), "FADE_SPEED" => Num::from(FADE_SPEED), "SCALE_SPEED" => Num::from(SCALE_SPEED), "TURN_SPEED" => Num::from(TURN_SPEED),
+        "SHORTEST_LOOP" => Num::from(SHORTEST_LOOP), "SPIN" => Num::from(SPIN), "MOTION_PEAK" => Num::from(MOTION_PEAK),
+    ]
 }
 
 /// A complete <svg> for one recipe. With `term`, the word can be blanked out by the card's CSS.

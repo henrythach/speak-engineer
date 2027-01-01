@@ -13,10 +13,11 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(ROOT, "site"))
-from make_site import REPO_URL, SITE_URL  # noqa: E402  (also puts lib/ on the path)
+sys.path.insert(0, os.path.join(ROOT, "lib"))
 import changelog  # noqa: E402
 
+REPO_URL = "https://github.com/henrythach/speak-engineer"
+SITE_URL = "https://henrythach.com/speak-engineer/"
 DIFFER = .25  # how much of a picture has to change, as a share of what is drawn in it, before a reader sees it at a glance
 MOMENT = 2600  # where before and after are stopped, in ms: old pictures often had something missing half way
 

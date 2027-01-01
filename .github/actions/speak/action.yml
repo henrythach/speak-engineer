@@ -1,0 +1,14 @@
+name: The program in src/
+description: Puts target/release/speak in place, which builds the website and the deck and draws the pictures. It is compiled only when its code changed, which takes about a minute.
+runs:
+  using: composite
+  steps:
+    - id: kept
+      uses: actions/cache@v4
+      with:
+        path: target/release/speak
+        key: speak-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'src/**') }}
+
+    - if: steps.kept.outputs.cache-hit != 'true'
+      shell: bash
+      run: cargo build --release

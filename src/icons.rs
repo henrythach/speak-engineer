@@ -1,4 +1,4 @@
-//! The drawings behind `icon:`, each on a grid of 24 by 24. From lib/art.py.
+//! The drawings behind `icon:`, each on a grid of 24 by 24.
 pub const ICONS: &[(&str, &str)] = &[
     ("bag", "M5 8 L19 8 L20.5 21.5 L3.5 21.5 Z M8.5 11.5 L8.5 6 A3.5 3.5 0 0 1 15.5 6 L15.5 11.5"),
     ("bed", "M2 5 L2 20 M2 16.5 L22 16.5 M22 20 L22 13 A3 3 0 0 0 19 10 L11 10 L11 16.5 M4.3 11.5 A2.2 2.2 0 1 1 8.7 11.5 A2.2 2.2 0 1 1 4.3 11.5 Z"),

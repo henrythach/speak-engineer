@@ -1,5 +1,5 @@
-//! Builds the website into site/_site/: a front page, the library, a page per word, and "What's new". It makes the same files as site/make_site.py,
-//! where the reasons are written down; `compare_builds.py` fails when one differs.
+//! Builds the website into site/_site/: a front page, the library, a page per word, and "What's new". Up to version 1.15,
+//! site/make_site.py did this. Where a reason is not written here, it may be there: `git show v1.15:site/make_site.py`.
 use crate::history::{self, Entry, day, ids};
 use crate::text::{esc, fingerprint, slug, unescape};
 use crate::val::{Val, parse_json, parse_yaml, quote, quoted};

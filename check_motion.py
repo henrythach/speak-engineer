@@ -4,9 +4,9 @@
     python check_motion.py adapter-pattern  # only these words
 
 Reads the finished animation of each picture (not the recipe) and fails when something moves, fades, grows, or turns faster than
-the limits in `lib/art.py`, when a loop repeats too soon, when something jumps back at the end of its loop, or when a step comes after 100% of it (browsers skip those,
+the limits in `src/art.rs`, when a loop repeats too soon, when something jumps back at the end of its loop, or when a step comes after 100% of it (browsers skip those,
 so the load in `batching` never left its box). That dots take their time
-inside a box is not measured here: `art.py` does that for every picture. It also slows down what is too fast by itself, so a failure here usually means a new kind of animation that
+inside a box is not measured here: `art.rs` does that for every picture. It also slows down what is too fast by itself, so a failure here usually means a new kind of animation that
 does not go through `Ctx.loop`. Where the speed itself is the lesson, set `real_speed: true` in the recipe and list the word below.
 """
 import glob

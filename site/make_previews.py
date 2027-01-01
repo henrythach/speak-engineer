@@ -10,15 +10,16 @@ would then lie on top of each other. In that case it shows the clearest moment o
 Chats shrink it to about 360 px wide. That is why the drawing gets nearly all the room and the definition
 is left out: chats print it as text above or below the picture.
 """
-import argparse, base64, concurrent.futures, hashlib, html, importlib.metadata, inspect, os, re, shutil, sys
+import argparse, base64, concurrent.futures, html, os, re, shutil, subprocess, sys
 
 from playwright.sync_api import sync_playwright
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import make_site  # noqa: E402  (also puts lib/ on the path)
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import art  # noqa: E402
 import logo  # noqa: E402
+from speak import ROOT, load_words, program  # noqa: E402
 
 W, H = 1200, 630
 JOBS = min(4, os.cpu_count() or 1)
@@ -95,7 +96,8 @@ HOLD = r"""set => {
 
 
 def font(name):
-    return base64.b64encode(make_site.read(make_site.ROOT, "media", name)).decode()
+    with open(os.path.join(ROOT, "media", name), "rb") as f:
+        return base64.b64encode(f.read()).decode()
 
 
 def css():
@@ -122,18 +124,6 @@ def body(word):
             f'{f"<p>{html.escape(extra)}</p>" if extra else ""}</div><svg class="logo" viewBox="0 0 64 64">{logo.mark("#1d4ed8")}</svg></div>')
 
 
-def fingerprints(words):
-    """A name for every picture that changes when anything it is drawn from does: {word id: name}."""
-    same = [css(), HOLD, inspect.getsource(draw), importlib.metadata.version("playwright")]  # playwright stands for the browser it brings
-    start = hashlib.sha256("\0".join(same).encode())
-    out = {}
-    for w in words:
-        h = start.copy()
-        h.update(f"{body(w)}\0{AT.get(w['id'])}".encode())
-        out[w["id"]] = h.hexdigest()[:20]
-    return out
-
-
 def draw(job):
     words, out = job
     held = {}
@@ -157,29 +147,23 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "_previews"))
     ap.add_argument("--cache", default="", help="folder that keeps the pictures between runs")
     a = ap.parse_args()
-    words = {w["id"]: w for w in make_site.load()[1]}
+    words = {w["id"]: {"id": w["id"], "term": w["term"], "svg": art.render(w["id"], w["art"], w.get("alt", w["term"]))} for c in load_words() for w in c["words"]}
     unknown = set(a.ids) - set(words)
     assert not unknown, f"not in the deck: {sorted(unknown)}"
     assert set(AT) <= set(words), f"in AT but not in the deck: {sorted(set(AT) - set(words))}"
     os.makedirs(a.out, exist_ok=True)
     todo = [words[i] for i in a.ids or words]
-    held, every = {}, todo
-    if a.cache:
-        os.makedirs(a.cache, exist_ok=True)
-        name = fingerprints(todo)
-        kept = set(os.listdir(a.cache))
-        todo = [w for w in every if f"{name[w['id']]}.png" not in kept]
-        for w in every:
-            if f"{name[w['id']]}.png" in kept:
-                shutil.copy(os.path.join(a.cache, f"{name[w['id']]}.png"), os.path.join(a.out, f"{w['id']}.png"))
+    held, every, name = {}, todo, {}
+    if a.cache:  # the program knows which pictures are still good, and copies those to a.out
+        said = subprocess.run([program(), "previews", "--cache", a.cache, "--out", a.out], check=True, stdout=subprocess.PIPE, text=True, env={**os.environ, "SPEAK_ENGINEER": ROOT}).stdout
+        name = dict(line.split() for line in said.splitlines())
+        todo = [w for w in every if w["id"] in name]
     with concurrent.futures.ProcessPoolExecutor(JOBS) as pool:
         for h in pool.map(draw, [(todo[k::JOBS], a.out) for k in range(JOBS) if todo[k::JOBS]]):
             held |= h
     if a.cache:  # only pictures that passed get here
         for w in todo:
-            shutil.copy(os.path.join(a.out, f"{w['id']}.png"), os.path.join(a.cache, f"{name[w['id']]}.png"))
-        for old in kept - {f"{n}.png" for n in name.values()}:
-            os.remove(os.path.join(a.cache, old))
+            shutil.copy(os.path.join(a.out, f"{w['id']}.png"), os.path.join(a.cache, name[w["id"]]))
     moved = sorted(f"{i} ({t / 1000:.1f} s)" for i, t in held.items() if t is not None)
     print(f"{a.out}: {len(every)} previews, {len(todo)} of them drawn now, {len(moved)} of those stopped at a clearer moment: {', '.join(moved)}")
 
