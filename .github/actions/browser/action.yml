@@ -10,7 +10,9 @@ runs:
     - id: image
       shell: bash
       run: |
-        echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+        # GitHub renews its computers every week. What Chromium needs is only fonts, and those stay good: publishing the website once
+        # waited four minutes for them. The other browsers need libraries that have to fit the computer.
+        echo "version=$ImageOS${{ inputs.browser != 'chromium' && '-$ImageVersion' || '' }}" >> "$GITHUB_OUTPUT"
         echo "playwright=$(sed -n 's/^pub const VERSION: &str = "\(.*\)";/\1/p' src/browser.rs)" >> "$GITHUB_OUTPUT"
         echo "NODE_PATH=$HOME/.cache/playwright/node_modules" >> "$GITHUB_ENV"
 
