@@ -1,0 +1,78 @@
+cards:
+- topic: Resilience & failure handling
+  word:
+    id: deadline-propagation
+    term: deadline propagation
+    def: Passing the remaining time budget along with a request, so every downstream call knows when to stop.
+    scenario: The user gave the request 1 second. Service A spends 300 ms, then tells B it has 700 ms left; B tells C it has 400 ms.
+    long: Send along how much time is left so services further down don't keep working on something the caller has already given up on.
+    prompt: '"Propagate the deadline through the context so downstream calls stop when the user''s request times out."'
+    contrast: <b>vs timeout:</b> a timeout is one hop's own limit. Deadline propagation shares one end time across the whole chain of calls.
+    related:
+    - timeout
+    - cascading-failure
+    art:
+      kind: flow
+      order: true
+      h: 140
+      L: 2.4
+      nodes:
+      - id: u
+        label: user
+        x: 6
+        y: 40
+        w: 60
+        tone: accent
+        h: 40
+      - id: a
+        label: A
+        x: 96
+        y: 40
+        w: 60
+        h: 40
+      - id: b
+        label: B
+        x: 186
+        y: 40
+        w: 60
+        h: 40
+      - id: c
+        label: C
+        x: 276
+        y: 40
+        w: 60
+        h: 40
+      edges:
+      - from: u
+        to: a
+        dots: 1
+      - from: a
+        to: b
+        dots: 1
+      - from: b
+        to: c
+        dots: 1
+      notes:
+      - x: 81
+        y: 108
+        text: 1000 ms
+        anchor: middle
+        tone: accent
+        weight: 700
+      - x: 171
+        y: 108
+        text: 700 ms left
+        anchor: middle
+        tone: accent
+        weight: 700
+      - x: 261
+        y: 108
+        text: 400 ms left
+        anchor: middle
+        tone: accent
+        weight: 700
+      - x: 170
+        y: 130
+        text: every hop knows when to stop
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 140" xmlns="http://www.w3.org/2000/svg"><style>.v059bb1{transform-box:fill-box;transform-origin:center;animation:v059bb1 3.9000000000000004s linear infinite}@keyframes v059bb1{0.00%{transform:translate(0,0);opacity:0}0.05%{transform:translate(0,0);opacity:0}1.00%{transform:translate(0,0);opacity:1}21.08%{transform:translate(22.0px,0.0px);opacity:1}23.08%{transform:translate(22.0px,0.0px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}.v059bb2{transform-box:fill-box;transform-origin:center;animation:v059bb2 3.9000000000000004s linear infinite}@keyframes v059bb2{0.00%{transform:translate(0,0);opacity:0}23.13%{transform:translate(0,0);opacity:0}24.08%{transform:translate(0,0);opacity:1}44.15%{transform:translate(22.0px,0.0px);opacity:1}46.15%{transform:translate(22.0px,0.0px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}.v059bb3{transform-box:fill-box;transform-origin:center;animation:v059bb3 3.9000000000000004s linear infinite}@keyframes v059bb3{0.00%{transform:translate(0,0);opacity:0}46.20%{transform:translate(0,0);opacity:0}47.15%{transform:translate(0,0);opacity:1}67.23%{transform:translate(22.0px,0.0px);opacity:1}69.23%{transform:translate(22.0px,0.0px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="140" rx="10" fill="#f5f1ea"/><line x1="70.0" y1="60.0" x2="92.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M85.9 63.5 L92.0 60.0 L85.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v059bb1" cx="70.0" cy="60.0" r="4.5" fill="#2563eb"/><line x1="160.0" y1="60.0" x2="182.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M175.9 63.5 L182.0 60.0 L175.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v059bb2" cx="160.0" cy="60.0" r="4.5" fill="#2563eb"/><line x1="250.0" y1="60.0" x2="272.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M265.9 63.5 L272.0 60.0 L265.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v059bb3" cx="250.0" cy="60.0" r="4.5" fill="#2563eb"/><rect x="6" y="40" width="60" height="40" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="36.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">user</text><rect x="96" y="40" width="60" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="126.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">A</text><rect x="186" y="40" width="60" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="216.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">B</text><rect x="276" y="40" width="60" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="306.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">C</text><text x="81.0" y="108.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">1000 ms</text><text x="171.0" y="108.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">700 ms left</text><text x="261.0" y="108.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="middle">400 ms left</text><text x="170.0" y="130.0" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#57534e" text-anchor="middle">every hop knows when to stop</text></svg>'

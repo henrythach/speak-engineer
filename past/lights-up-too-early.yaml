@@ -1,0 +1,48 @@
+cards:
+- topic: Build, deploy & ops
+  word:
+    id: zero-downtime-deployment
+    term: zero-downtime deployment
+    def: Shipping a new version without any moment where users get errors or can't reach the service.
+    scenario: Version 2 starts and passes its checks while version 1 still serves. Traffic moves over, version 1 drains and stops. No request fails along the way.
+    long: Deploy so that the site never goes down or drops a request while the new version replaces the old one.
+    prompt: '"Make deploys zero-downtime: start new instances first, wait for readiness, then drain the old ones; schema changes must be backward compatible."'
+    catch: For an internal tool, five minutes down at night may be much cheaper.
+    related:
+    - rolling-deployment
+    - blue-green-deployment
+    - graceful-shutdown
+    art:
+      kind: timeline
+      L: 6
+      rowh: 44
+      tracks:
+      - label: v1 running
+        windows:
+        - from: 0.2
+          to: 3.4
+          label: v1
+          tone: muted
+      - label: v2 running
+        windows:
+        - from: 2.4
+          to: 5.8
+          label: v2
+      - label: requests ok
+        tone: green
+        dots:
+        - 0.3
+        - 0.7
+        - 1.1
+        - 1.5
+        - 1.9
+        - 2.3
+        - 2.7
+        - 3.1
+        - 3.5
+        - 3.9
+        - 4.3
+        - 4.7
+        - 5.1
+        - 5.5
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg"><style>.v184a31{animation:v184a31 7.695s linear infinite}@keyframes v184a31{0.00%{opacity:.15}1.95%{opacity:.15}4.71%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a32{animation:v184a32 7.695s linear infinite}@keyframes v184a32{0.00%{opacity:.15}5.36%{opacity:.15}9.91%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a33{animation:v184a33 7.695s linear infinite}@keyframes v184a33{0.00%{opacity:.15}10.43%{opacity:.15}15.11%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a34{animation:v184a34 7.695s linear infinite}@keyframes v184a34{0.00%{opacity:.15}15.63%{opacity:.15}20.31%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a35{animation:v184a35 7.695s linear infinite}@keyframes v184a35{0.00%{opacity:.15}20.83%{opacity:.15}25.50%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a36{animation:v184a36 7.695s linear infinite}@keyframes v184a36{0.00%{opacity:.15}26.02%{opacity:.15}30.70%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a37{animation:v184a37 7.695s linear infinite}@keyframes v184a37{0.00%{opacity:.15}31.22%{opacity:.15}35.90%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a38{animation:v184a38 7.695s linear infinite}@keyframes v184a38{0.00%{opacity:.15}36.42%{opacity:.15}41.10%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a39{animation:v184a39 7.695s linear infinite}@keyframes v184a39{0.00%{opacity:.15}41.62%{opacity:.15}46.30%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a310{animation:v184a310 7.695s linear infinite}@keyframes v184a310{0.00%{opacity:.15}46.82%{opacity:.15}51.49%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a311{animation:v184a311 7.695s linear infinite}@keyframes v184a311{0.00%{opacity:.15}52.01%{opacity:.15}56.69%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a312{animation:v184a312 7.695s linear infinite}@keyframes v184a312{0.00%{opacity:.15}57.21%{opacity:.15}61.89%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a313{animation:v184a313 7.695s linear infinite}@keyframes v184a313{0.00%{opacity:.15}62.41%{opacity:.15}67.09%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a314{animation:v184a314 7.695s linear infinite}@keyframes v184a314{0.00%{opacity:.15}67.61%{opacity:.15}72.29%{opacity:1}76.45%{opacity:1}100.00%{opacity:.15}}.v184a315{transform-box:fill-box;transform-origin:center;animation:v184a315 7.695s linear infinite}@keyframes v184a315{0.00%{transform:translateX(0);opacity:1}100.00%{transform:translateX(228px);opacity:1}110.40%{transform:translateX(228px);opacity:.3}110.41%{transform:translateX(0);opacity:.3}120.79%{transform:translateX(0);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="152" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">v1 running</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><rect x="103.6" y="15" width="121.6" height="26" rx="5" fill="#dedad5" stroke="#57534e" stroke-width="1.2"/><text x="164.4" y="12.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">v1</text><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">v2 running</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="187.2" y="59" width="129.2" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="251.8" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">v2</text><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">requests ok</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><circle data-mark="" class="v184a31" cx="107.4" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a32" cx="122.6" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a33" cx="137.8" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a34" cx="153.0" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a35" cx="168.2" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a36" cx="183.4" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a37" cx="198.6" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a38" cx="213.8" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a39" cx="229.0" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a310" cx="244.2" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a311" cx="259.4" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a312" cx="274.6" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a313" cx="289.8" cy="116" r="6" fill="#15803d"/><circle data-mark="" class="v184a314" cx="305.0" cy="116" r="6" fill="#15803d"/><line class="v184a315" x1="96" y1="10" x2="96" y2="144" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'

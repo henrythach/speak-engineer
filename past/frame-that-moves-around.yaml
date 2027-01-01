@@ -1,0 +1,127 @@
+cards:
+- topic: Data & state
+  word:
+    id: event-sourcing
+    term: event sourcing
+    def: Storing every change as an event and computing the current state by replaying them.
+    scenario: An account doesn't store "balance 40". It stores "deposited 50", "withdrew 20", "deposited 10", and the balance is worked out from that list.
+    long: Instead of saving just the latest value, save each thing that happened as a record in order, and calculate the current value from that history.
+    prompt: '"Use event sourcing for the account: store deposits and withdrawals as events and derive the balance."'
+    contrast: <b>vs an audit log:</b> an audit log is a side record next to the real state. In event sourcing the events ARE the real state; the current values are derived from them.
+    related:
+    - append-only-log
+    - projection
+    - snapshot
+    source: Popularized by Martin Fowler, "Event Sourcing" (2005)
+    art:
+      kind: scene
+      h: 164
+      L: 6
+      els:
+      - p: box
+        x: 10
+        y: 33
+        w: 64
+        h: 80
+        fill: none
+        stroke: accent
+        sw: 2.5
+        anim:
+          preset: keys
+          frames:
+          - - 0
+            - 0
+            - 0
+          - - 22
+            - 0
+            - 0
+          - - 30
+            - 68
+            - 0
+          - - 52
+            - 68
+            - 0
+          - - 60
+            - 136
+            - 0
+          - - 92
+            - 136
+            - 0
+          - - 100
+            - 0
+            - 0
+      - p: text
+        x: 14
+        y: 24
+        label: 'stored: every change'
+        tone: ink
+        weight: 700
+      - p: chip
+        x: 15
+        y: 40
+        w: 54
+        h: 30
+        label: '+50'
+      - p: chip
+        x: 83
+        y: 40
+        w: 54
+        h: 30
+        label: '-20'
+      - p: chip
+        x: 151
+        y: 40
+        w: 54
+        h: 30
+        label: '+10'
+      - p: text
+        x: 42
+        y: 100
+        label: '50'
+        tone: accent
+        size: 14
+        weight: 700
+        anchor: middle
+      - p: text
+        x: 110
+        y: 100
+        label: '30'
+        tone: accent
+        size: 14
+        weight: 700
+        anchor: middle
+      - p: text
+        x: 178
+        y: 100
+        label: '40'
+        tone: accent
+        size: 14
+        weight: 700
+        anchor: middle
+      - p: text
+        x: 14
+        y: 140
+        label: 'replayed: add them up in order'
+        tone: accent
+      - p: arrow
+        x: 216
+        y: 95
+        x2: 238
+        y2: 95
+        tone: accent
+      - p: box
+        x: 244
+        y: 74
+        w: 84
+        h: 42
+        fill: accent
+        stroke: accent
+        label: balance 40
+        size: 12
+      - p: text
+        x: 286
+        y: 140
+        label: worked out
+        tone: accent
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 164" xmlns="http://www.w3.org/2000/svg"><style>.v4d2711{transform-box:fill-box;transform-origin:center;animation:v4d2711 6s ease-in-out infinite}@keyframes v4d2711{0.00%{transform:translate(0px,0px) scale(1,1);opacity:1}22.00%{transform:translate(0px,0px) scale(1,1);opacity:1}30.00%{transform:translate(68px,0px) scale(1,1);opacity:1}52.00%{transform:translate(68px,0px) scale(1,1);opacity:1}60.00%{transform:translate(136px,0px) scale(1,1);opacity:1}92.00%{transform:translate(136px,0px) scale(1,1);opacity:1}100.00%{transform:translate(0px,0px) scale(1,1);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="164" rx="10" fill="#f5f1ea"/><g class="v4d2711"><rect x="10" y="33" width="64" height="80" rx="8" fill="none" stroke="#2563eb" stroke-width="1.8"/></g><text x="14.0" y="24.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1c1917" text-anchor="start">stored: every change</text><rect x="15" y="40" width="54" height="30" rx="15.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="42.0" y="59.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">+50</text><rect x="83" y="40" width="54" height="30" rx="15.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="110.0" y="59.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">-20</text><rect x="151" y="40" width="54" height="30" rx="15.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="178.0" y="59.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">+10</text><text x="42.0" y="100.0" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">50</text><text x="110.0" y="100.0" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">30</text><text x="178.0" y="100.0" font-family="Inter, sans-serif" font-size="14" font-weight="700" fill="#1d4ed8" text-anchor="middle">40</text><text x="14.0" y="140.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">replayed: add them up in order</text><g><line x1="216" y1="95" x2="238" y2="95" stroke="#2563eb" stroke-width="2"/><path d="M231.9 98.5 L238.0 95.0 L231.9 91.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><rect x="244" y="74" width="84" height="42" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="286.0" y="99.4" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">balance 40</text><text x="286.0" y="140.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">worked out</text></svg>'

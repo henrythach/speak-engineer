@@ -1,0 +1,57 @@
+cards:
+- topic: Perceived performance
+  word:
+    id: critical-rendering-path
+    term: critical rendering path
+    def: The steps and files the browser must get through before it can draw the first pixels.
+    scenario: The page can't show anything until the HTML, the main CSS file and a blocking script are all downloaded and processed.
+    long: The minimum chain of downloads and work that has to finish before anything appears; shorten it to get the first paint sooner.
+    prompt: '"Shorten the critical rendering path: inline critical CSS and defer non-essential scripts."'
+    related:
+    - request-waterfall
+    - preloading
+    - first-contentful-paint
+    art:
+      kind: flow
+      h: 120
+      L: 2.4
+      nodes:
+      - id: h
+        label: HTML
+        x: 14
+        y: 40
+        w: 80
+        h: 40
+      - id: c
+        label: CSS
+        x: 100
+        y: 40
+        w: 80
+        h: 40
+      - id: j
+        label: 'blocking
+
+          JS'
+        x: 186
+        y: 40
+        tone: red
+        w: 80
+        h: 40
+      - id: p
+        label: paint
+        x: 272
+        y: 40
+        w: 56
+        tone: accent
+        h: 40
+      edges:
+      - from: h
+        to: c
+        dots: 1
+      - from: c
+        to: j
+        dots: 1
+      - from: j
+        to: p
+        dots: 1
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 120" xmlns="http://www.w3.org/2000/svg"><style>.v475641{transform-box:fill-box;transform-origin:center;animation:v475641 2.4s linear infinite;animation-delay:0.00s}@keyframes v475641{0.00%{transform:translate(0,0);opacity:1}80.00%{transform:translate(-2.0px,0.0px);opacity:1}100.00%{transform:translate(-2.0px,0.0px);opacity:0}}.v475642{transform-box:fill-box;transform-origin:center;animation:v475642 2.4s linear infinite;animation-delay:0.00s}@keyframes v475642{0.00%{transform:translate(0,0);opacity:1}80.00%{transform:translate(-2.0px,0.0px);opacity:1}100.00%{transform:translate(-2.0px,0.0px);opacity:0}}.v475643{transform-box:fill-box;transform-origin:center;animation:v475643 2.4s linear infinite;animation-delay:0.00s}@keyframes v475643{0.00%{transform:translate(0,0);opacity:1}80.00%{transform:translate(-2.0px,0.0px);opacity:1}100.00%{transform:translate(-2.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="120" rx="10" fill="#f5f1ea"/><line x1="98.0" y1="60.0" x2="96.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M89.9 63.5 L96.0 60.0 L89.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v475641" cx="98.0" cy="60.0" r="4.5" fill="#2563eb"/><line x1="184.0" y1="60.0" x2="182.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M175.9 63.5 L182.0 60.0 L175.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v475642" cx="184.0" cy="60.0" r="4.5" fill="#2563eb"/><line x1="270.0" y1="60.0" x2="268.0" y2="60.0" stroke="#1c1917" stroke-width="2"/><path d="M261.9 63.5 L268.0 60.0 L261.9 56.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v475643" cx="270.0" cy="60.0" r="4.5" fill="#2563eb"/><rect x="14" y="40" width="80" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="54.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">HTML</text><rect x="100" y="40" width="80" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="140.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">CSS</text><rect x="186" y="40" width="80" height="40" rx="8" fill="#fde2e2" stroke="#dc2626" stroke-width="2"/><text x="226.0" y="57.5" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">blocking</text><text x="226.0" y="70.5" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">JS</text><rect x="272" y="40" width="56" height="40" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="300.0" y="64.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">paint</text></svg>'

@@ -1,0 +1,371 @@
+cards:
+- topic: Perceived performance
+  word:
+    id: pagination
+    term: pagination
+    def: Splitting a long list into pages that load one at a time.
+    scenario: Search returns 2,000 results, shown 20 at a time with "Next" and page numbers at the bottom.
+    long: Show results in fixed-size chunks with controls to move between them, rather than loading everything at once.
+    prompt: '"Paginate the orders API: 50 per page, cursor-based."'
+    contrast: <b>vs infinite scroll:</b> pagination gives clear stopping points and stable positions. Infinite scroll loads more automatically as you reach the bottom.
+    details:
+    - <b>How the list is sorted.</b> Without a fixed order, items can move between pages.
+    - <b>Whether to show the total,</b> which can be slow to count on a big list.
+    catch: With numbered pages, an item can show up twice or get skipped when the list changes while someone reads it.
+    related:
+    - infinite-scroll
+    - virtualization
+    art:
+      kind: scene
+      h: 172
+      L: 3
+      els:
+      - p: text
+        x: 20
+        y: 20
+        label: results 1 to 20
+        tone: muted
+        size: 10
+      - p: bars
+        x: 20
+        y: 30
+        w: 118
+        h: 90
+        n: 6
+      - p: chip
+        x: 20
+        y: 136
+        w: 28
+        h: 24
+        fill: accent
+        stroke: accent
+        label: '1'
+        size: 11
+      - p: chip
+        x: 52
+        y: 136
+        w: 28
+        h: 24
+        fill: white
+        stroke: line
+        label: '2'
+        size: 11
+      - p: chip
+        x: 88
+        y: 136
+        w: 50
+        h: 24
+        fill: white
+        stroke: ink
+        label: Next
+        size: 11
+      - p: arrow
+        x: 148
+        y: 148
+        x2: 196
+        y2: 148
+        tone: accent
+        dot: true
+      - p: text
+        x: 206
+        y: 20
+        label: results 21 to 40
+        tone: accent
+        size: 10
+      - p: bars
+        x: 206
+        y: 30
+        w: 118
+        h: 90
+        n: 6
+        fill: accent
+      - p: chip
+        x: 206
+        y: 136
+        w: 28
+        h: 24
+        fill: white
+        stroke: line
+        label: '1'
+        size: 11
+      - p: chip
+        x: 238
+        y: 136
+        w: 28
+        h: 24
+        fill: accent
+        stroke: accent
+        label: '2'
+        size: 11
+      - p: chip
+        x: 274
+        y: 136
+        w: 50
+        h: 24
+        fill: white
+        stroke: line
+        label: Next
+        size: 11
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 172" xmlns="http://www.w3.org/2000/svg"><style>.vfe7cd1{transform-origin:0 0;transform:translate(212.0px,148.0px) rotate(0.0deg);animation:vfe7cd1 5s linear infinite}@keyframes vfe7cd1{0.00%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:0}9.93%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:0}15.33%{transform:translate(132.0px,148.0px) rotate(0.0deg);opacity:1}22.44%{transform:translate(148.0px,148.0px) rotate(0.0deg);opacity:1}43.78%{transform:translate(196.0px,148.0px) rotate(0.0deg);opacity:1}50.89%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:1}50.89%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:1}56.29%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:0}100.00%{transform:translate(212.0px,148.0px) rotate(0.0deg);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="172" rx="10" fill="#f5f1ea"/><text x="20.0" y="20.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#57534e" text-anchor="start">results 1 to 20</text><g><rect x="20" y="30.0" width="118.0" height="10.0" rx="2.5" fill="#dedad5"/><rect x="20" y="45.0" width="96.76" height="10.0" rx="2.5" fill="#dedad5"/><rect x="20" y="60.0" width="75.52" height="10.0" rx="2.5" fill="#dedad5"/><rect x="20" y="75.0" width="118.0" height="10.0" rx="2.5" fill="#dedad5"/><rect x="20" y="90.0" width="96.76" height="10.0" rx="2.5" fill="#dedad5"/><rect x="20" y="105.0" width="75.52" height="10.0" rx="2.5" fill="#dedad5"/></g><rect x="20" y="136" width="28" height="24" rx="12.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="34.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">1</text><rect x="52" y="136" width="28" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="66.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">2</text><rect x="88" y="136" width="50" height="24" rx="12.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="113.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">Next</text><g><line x1="148" y1="148" x2="196" y2="148" stroke="#2563eb" stroke-width="2"/><path d="M189.9 151.5 L196.0 148.0 L189.9 144.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><clipPath id="vfe7cd2"><path clip-rule="evenodd" d="M-40 -40H380V600H-40ZM88 136h50v24h-50ZM206 136h28v24h-28Z"/></clipPath><g clip-path="url(#vfe7cd2)"><circle data-mark="" class="vfe7cd1" cx="0" cy="0" r="4" fill="#2563eb"/></g><text x="206.0" y="20.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1d4ed8" text-anchor="start">results 21 to 40</text><g><rect x="206" y="30.0" width="118.0" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="45.0" width="96.76" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="60.0" width="75.52" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="75.0" width="118.0" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="90.0" width="96.76" height="10.0" rx="2.5" fill="#dbe6fd"/><rect x="206" y="105.0" width="75.52" height="10.0" rx="2.5" fill="#dbe6fd"/></g><rect x="206" y="136" width="28" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="220.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">1</text><rect x="238" y="136" width="28" height="24" rx="12.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="252.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">2</text><rect x="274" y="136" width="50" height="24" rx="12.0" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><text x="299.0" y="152.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">Next</text></svg>'
+- topic: Visual design
+  word:
+    id: whitespace
+    term: whitespace (negative space)
+    def: Empty space around and between elements, used on purpose to group and give room.
+    scenario: The same form feels cramped and confusing with 4 px gaps, and calm and readable with 24 px between sections.
+    long: Leave enough empty space around things so the layout can breathe and related items read as groups.
+    prompt: '"Add more whitespace between the form sections; it feels cramped."'
+    catch: People have to scroll more, and those who use a screen all day may prefer it tighter.
+    related:
+    - proximity
+    - spacing-scale
+    - information-density
+    art:
+      kind: scene
+      h: 170
+      L: 3
+      els:
+      - p: box
+        x: 100
+        y: 20
+        w: 140
+        h: 130
+        fill: white
+        stroke: line
+      - p: bars
+        x: 116
+        y: 34
+        w: 108
+        h: 30
+        n: 2
+        anim:
+          preset: move
+          dx: 0
+          dy: -4
+          hold: 40
+      - p: bars
+        x: 116
+        y: 66
+        w: 108
+        h: 30
+        n: 2
+      - p: bars
+        x: 116
+        y: 98
+        w: 108
+        h: 30
+        n: 2
+        anim:
+          preset: move
+          dx: 0
+          dy: 8
+          hold: 40
+      - p: text
+        x: 252
+        y: 70
+        label: room to
+        tone: accent
+      - p: text
+        x: 252
+        y: 84
+        label: breathe
+        tone: accent
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.v67b861{transform-box:fill-box;transform-origin:center;animation:v67b861 6s ease-in-out infinite}@keyframes v67b861{0.00%{transform:translate(0,0)}36.00%{transform:translate(0px,-4px)}76.00%{transform:translate(0px,-4px)}100.00%{transform:translate(0,0)}}.v67b862{transform-box:fill-box;transform-origin:center;animation:v67b862 6s ease-in-out infinite}@keyframes v67b862{0.00%{transform:translate(0,0)}36.00%{transform:translate(0px,8px)}76.00%{transform:translate(0px,8px)}100.00%{transform:translate(0,0)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><rect x="100" y="20" width="140" height="130" rx="8" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><g class="v67b861"><rect x="116" y="34.0" width="108.0" height="10.0" rx="2.5" fill="#dedad5"/><rect x="116" y="49.0" width="88.56" height="10.0" rx="2.5" fill="#dedad5"/></g><g><rect x="116" y="66.0" width="108.0" height="10.0" rx="2.5" fill="#dedad5"/><rect x="116" y="81.0" width="88.56" height="10.0" rx="2.5" fill="#dedad5"/></g><g class="v67b862"><rect x="116" y="98.0" width="108.0" height="10.0" rx="2.5" fill="#dedad5"/><rect x="116" y="113.0" width="88.56" height="10.0" rx="2.5" fill="#dedad5"/></g><text x="252.0" y="70.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">room to</text><text x="252.0" y="84.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">breathe</text></svg>'
+- topic: Databases & queries
+  word:
+    id: row-level-lock
+    term: row-level lock
+    def: A lock on just the rows being changed, so other rows in the same table stay free for others.
+    scenario: Updating one customer's balance shouldn't freeze the whole accounts table. Other customers' payments should go through while that one row is busy.
+    long: Lock only the specific record I'm changing, not the whole table, so work on other records can keep going.
+    prompt: '"Use SELECT ... FOR UPDATE to take a row-level lock on just this account."'
+    contrast: <b>vs table lock:</b> a table lock blocks everyone working on that table. A row-level lock only blocks people who want the same rows.
+    catch: In some databases, such as MySQL, a change without the right index locks every row it has to look at.
+    related:
+    - pessimistic-locking
+    - lock-contention
+    - deadlock
+    art:
+      kind: scene
+      h: 170
+      L: 2.4
+      els:
+      - p: row
+        x: 40
+        y: 16
+        w: 220
+        h: 26
+        fill: white
+      - p: row
+        x: 40
+        y: 48
+        w: 220
+        h: 26
+        fill: accent
+      - p: row
+        x: 40
+        y: 80
+        w: 220
+        h: 26
+        fill: white
+      - p: row
+        x: 40
+        y: 112
+        w: 220
+        h: 26
+        fill: white
+      - p: lock
+        x: 280
+        y: 54
+        tone: accent
+      - p: check
+        x: 285
+        y: 29
+        r: 8
+        tone: green
+      - p: check
+        x: 285
+        y: 93
+        r: 8
+        tone: green
+      - p: check
+        x: 285
+        y: 125
+        r: 8
+        tone: green
+      - p: text
+        x: 170
+        y: 160
+        label: one row locked; the rest stay free
+        anchor: middle
+        tone: ink
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><g><rect x="40" y="16" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="29.0" r="9" fill="#dedad5"/><rect x="70" y="22.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="31.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="48" width="220" height="26" rx="6" fill="#dbe6fd"/><circle cx="54" cy="61.0" r="9" fill="#dedad5"/><rect x="70" y="54.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="63.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="80" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="93.0" r="9" fill="#dedad5"/><rect x="70" y="86.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="95.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="112" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="125.0" r="9" fill="#dedad5"/><rect x="70" y="118.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="127.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="271" y="54" width="18" height="14" rx="3" fill="#2563eb"/><path d="M275 54 L275 49 A5 5 0 0 1 285 49 L285 54" fill="none" stroke="#2563eb" stroke-width="2.2"/></g><g><circle cx="285" cy="29" r="8" fill="#15803d"/><path d="M280.5 29 L284 33.5 L290 24.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><g><circle cx="285" cy="93" r="8" fill="#15803d"/><path d="M280.5 93 L284 97.5 L290 88.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><g><circle cx="285" cy="125" r="8" fill="#15803d"/><path d="M280.5 125 L284 129.5 L290 120.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><text x="170.0" y="160.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">one row locked; the rest stay free</text></svg>'
+- topic: Color & type
+  word:
+    id: line-length
+    term: line length (measure)
+    def: How many characters fit on one line of text; about 45 to 75 reads most comfortably.
+    scenario: On a wide monitor, an article spanning 180 characters per line is tiring to read. Capping it at about 70 makes it easy.
+    long: Don't let lines of text get too long or too short; keep paragraphs to a comfortable width.
+    prompt: '"Cap the article body at 68ch for a comfortable line length."'
+    catch: On a wide screen it leaves empty sides, and someone will want to fill them.
+    related:
+    - line-height
+    - letter-spacing
+    art:
+      kind: split
+      title_tones:
+      - red
+      - accent
+      panels:
+      - kind: scene
+        title: 180 characters
+        h: 170
+        els:
+        - p: bars
+          x: 10
+          y: 30
+          w: 320
+          h: 110
+          n: 6
+      - kind: scene
+        title: about 70
+        h: 170
+        els:
+        - p: bars
+          x: 80
+          y: 20
+          w: 180
+          h: 140
+          n: 9
+          fill: accent
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 104" xmlns="http://www.w3.org/2000/svg"><style>@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="104" rx="10" fill="#f5f1ea"/><g transform="translate(0.0 18) scale(0.482)"><g><rect x="10" y="30.0" width="320.0" height="13.333333333333332" rx="2.5" fill="#dedad5"/><rect x="10" y="48.33333333333333" width="262.40000000000003" height="13.333333333333332" rx="2.5" fill="#dedad5"/><rect x="10" y="66.66666666666666" width="204.8" height="13.333333333333332" rx="2.5" fill="#dedad5"/><rect x="10" y="85.0" width="320.0" height="13.333333333333332" rx="2.5" fill="#dedad5"/><rect x="10" y="103.33333333333333" width="262.40000000000003" height="13.333333333333332" rx="2.5" fill="#dedad5"/><rect x="10" y="121.66666666666666" width="204.8" height="13.333333333333332" rx="2.5" fill="#dedad5"/></g></g><text x="4.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#b91c1c" text-anchor="start">180 characters</text><g transform="translate(176.0 18) scale(0.482)"><g><rect x="80" y="20.0" width="180.0" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="35.55555555555556" width="147.60000000000002" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="51.111111111111114" width="115.2" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="66.66666666666666" width="180.0" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="82.22222222222223" width="147.60000000000002" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="97.77777777777777" width="115.2" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="113.33333333333333" width="180.0" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="128.88888888888889" width="147.60000000000002" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/><rect x="80" y="144.44444444444446" width="115.2" height="10.555555555555555" rx="2.5" fill="#dbe6fd"/></g></g><text x="180.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="start">about 70</text><line x1="170.0" y1="4" x2="170.0" y2="100.0" stroke="#c4beb8" stroke-width="1.5"/></svg>'
+- topic: Color & type
+  word:
+    id: line-height
+    term: line height (leading)
+    def: The vertical distance between lines of text.
+    scenario: Body text at 1.0 line height looks cramped and lines blur together; at 1.5 it's comfortable to read.
+    long: How much vertical space each line of text gets; give body text enough so lines don't crowd each other.
+    prompt: '"Set body line height to 1.5 and headings to 1.2."'
+    contrast: <b>vs letter spacing:</b> line height is space between lines. Letter spacing is space between characters.
+    catch: Long lines need more of it, short ones less.
+    story:
+      kind: origin
+      text: The word from print is "leading", which rhymes with "wedding". In the days of metal type, printers made more room between lines by putting in thin strips of lead by hand.
+      source: PrintWiki, Line Spacing
+      url: https://printwiki.org/Line_Spacing
+    related:
+    - letter-spacing
+    - vertical-rhythm
+    - line-length
+    art:
+      kind: scene
+      h: 170
+      L: 3
+      els:
+      - p: bars
+        x: 60
+        y: 30
+        w: 220
+        h: 40
+        n: 4
+        anim:
+          preset: move
+          dx: 0
+          dy: 0
+          hold: 0
+      - p: box
+        x: 60
+        y: 90
+        w: 220
+        h: 7
+        fill: accent
+        stroke: none
+      - p: box
+        x: 60
+        y: 90
+        w: 200
+        h: 7
+        fill: accent
+        stroke: none
+        anim:
+          preset: move
+          dx: 0
+          dy: 18
+          hold: 40
+      - p: box
+        x: 60
+        y: 90
+        w: 180
+        h: 7
+        fill: accent
+        stroke: none
+        anim:
+          preset: move
+          dx: 0
+          dy: 36
+          hold: 40
+      - p: box
+        x: 60
+        y: 90
+        w: 210
+        h: 7
+        fill: accent
+        stroke: none
+        anim:
+          preset: move
+          dx: 0
+          dy: 54
+          hold: 40
+      - p: text
+        x: 290
+        y: 46
+        label: '1.0'
+        tone: red
+      - p: text
+        x: 290
+        y: 124
+        label: '1.5'
+        tone: accent
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.vedb601{transform-box:fill-box;transform-origin:center;animation:vedb601 6s ease-in-out infinite}@keyframes vedb601{0.00%{transform:translate(0,0)}44.00%{transform:translate(0px,0px)}44.00%{transform:translate(0px,0px)}100.00%{transform:translate(0,0)}}.vedb602{transform-box:fill-box;transform-origin:center;animation:vedb602 6s ease-in-out infinite}@keyframes vedb602{0.00%{transform:translate(0,0)}26.40%{transform:translate(0px,18px)}55.73%{transform:translate(0px,18px)}100.00%{transform:translate(0,0)}}.vedb603{transform-box:fill-box;transform-origin:center;animation:vedb603 6s ease-in-out infinite}@keyframes vedb603{0.00%{transform:translate(0,0);opacity:1}44.00%{transform:translate(0px,36px)}73.33%{transform:translate(0px,36px);opacity:1}86.67%{transform:translate(0px,36px);opacity:.3}86.68%{transform:translate(0,0);opacity:.3}100.00%{transform:translate(0,0);opacity:1}}.vedb604{transform-box:fill-box;transform-origin:center;animation:vedb604 6s ease-in-out infinite}@keyframes vedb604{0.00%{transform:translate(0,0);opacity:1}44.00%{transform:translate(0px,54px)}73.33%{transform:translate(0px,54px);opacity:1}86.67%{transform:translate(0px,54px);opacity:.3}86.68%{transform:translate(0,0);opacity:.3}100.00%{transform:translate(0,0);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><g class="vedb601"><rect x="60" y="30.0" width="220.0" height="5.0" rx="2.5" fill="#dedad5"/><rect x="60" y="40.0" width="180.4" height="5.0" rx="2.5" fill="#dedad5"/><rect x="60" y="50.0" width="140.8" height="5.0" rx="2.5" fill="#dedad5"/><rect x="60" y="60.0" width="220.0" height="5.0" rx="2.5" fill="#dedad5"/></g><rect x="60" y="90" width="220" height="7" rx="3.5" fill="#dbe6fd" stroke="none" stroke-width="1.8"/><g class="vedb602"><rect x="60" y="90" width="200" height="7" rx="3.5" fill="#dbe6fd" stroke="none" stroke-width="1.8"/></g><g class="vedb603"><rect x="60" y="90" width="180" height="7" rx="3.5" fill="#dbe6fd" stroke="none" stroke-width="1.8"/></g><g class="vedb604"><rect x="60" y="90" width="210" height="7" rx="3.5" fill="#dbe6fd" stroke="none" stroke-width="1.8"/></g><text x="290.0" y="46.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#b91c1c" text-anchor="start">1.0</text><text x="290.0" y="124.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="start">1.5</text></svg>'

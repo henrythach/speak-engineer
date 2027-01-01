@@ -1,6 +1,6 @@
 /* The word library. Every word is drawn once; Words / Both / Pictures only changes how much of each you see.
    Links: words/<word id>/ opens a word, words/#topic-<slug> goes to a topic. Older links, words/#<word id>, still work.
-   Every word has a page of its own (word_page in make_site.py), so a shared link has a preview and search engines can list it.
+   Every word has a page of its own (word_page in src/site.rs), so a shared link has a preview and search engines can list it.
    It is this same library with the word already open. From there on the address changes without loading another page.
    words.json holds the text, art/<topic>.json the illustrations, loaded only for topics on screen.
    The first screen is already there when this runs, and stays as it is: the page holds one topic, the side panels and the open word, and first.js,
@@ -22,16 +22,24 @@
 
   /* ---------- illustrations ---------- */
   const cache = {}, got = {};
-  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(m => got[c] = m).catch(e => { delete cache[c]; throw e; });
+  /* Every picture has its movement in a <style>. When one of those comes or goes, Safari works out the look of the whole page again, a third of a second
+     for each row you scroll past. So the styles of a topic go into the page together, once, and its pictures come without. */
+  const styled = m => {
+    const css = [], still = "@media (prefers-reduced-motion: reduce)";
+    for (const id in m) m[id] = m[id].replace(/<style>([^]*?)<\/style>/, (_, s) => { css.push(s.split(still)[0]); return ""; });
+    const own = document.createElement("style"); own.textContent = `${css.join("")}${still}{*{animation:none!important}}`; document.head.append(own);
+    return m;
+  };
+  const loadArt = c => cache[c] ||= fetch(ROOT + topicBy[c].art).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(m => got[c] = styled(m)).catch(e => { delete cache[c]; throw e; });
   const art = w => `<div class="pic" data-art="${w.id}" style="aspect-ratio:${w.ar}"></div>`;
   /* The pictures that came with the page. */
-  const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; });
+  const given = {}; $$(".pic[data-art]").forEach(e => { if (e.firstElementChild) given[e.dataset.art] = e.innerHTML; }); styled(given);
   const inSight = els => els.filter(e => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
-  /* On the page of a word, the pictures of its topic are on their way already (make_site.py). Those beside the word need not wait for all the words. */
+  /* On the page of a word, the pictures of its topic are on their way already (src/site.rs). Those beside the word need not wait for all the words. */
   const ahead = first.own && !first.phone && $("link[rel=preload][as=fetch]");
   if (ahead) fetch(ahead.href).then(r => r.json()).then(m => {
     if (words.length) return;
-    Object.assign(given, m); if (view === "words") return;
+    Object.assign(given, styled(m)); if (view === "words") return;
     inSight($$("#l-list .pic")).forEach(e => { e.classList.add("came"); e.innerHTML = m[e.dataset.art]; });
   }).catch(() => { });
   const fill = root => $$("[data-art]", root).forEach(el => {
@@ -60,7 +68,7 @@
     [...words].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" })).forEach(w => (by[letter(w)] ||= []).push(w));
     return Object.keys(by).map(k => ({ key: k, name: k, list: by[k] }));
   };
-  /* make_site.py (first_topic) writes the same HTML for the topic in the page. Change both together. */
+  /* src/site.rs (first_topic) writes the same HTML for the topic in the page. Change both together. */
   const section = s => `<section data-k="${esc(s.key)}"><div class="hd"><h2>${esc(s.name)}</h2>${s.note ? `<span>${esc(s.note)}</span>` : q ? "" : `<span>${s.list.length}</span>`}</div><div class="items">${s.list.map(item).join("")}</div></section>`;
   const watch = root => $$(".it", root).forEach(i => { items.push(i); io.observe(i); });
   const draw = () => {
@@ -212,8 +220,8 @@
   };
 
   /* ---------- one word: beside the list when there is room, over it when there isn't ---------- */
-  /* make_site.py (entry, word_page) writes the same HTML for the page of one word. Change both together. */
-  const ICONS = __ICONS__, sec = label => `<h3 class="sec">${ICONS[label]}${label}</h3>`;  // make_site.py fills in lib/sections.py
+  /* src/site.rs (entry, word_page) writes the same HTML for the page of one word. Change both together. */
+  const ICONS = __ICONS__, sec = label => `<h3 class="sec">${ICONS[label]}${label}</h3>`;  // site.rs fills in SECTIONS of src/words.rs
   const story = ([name, text, source, link]) => `<div class="story">${sec(name)}<p>${text}</p><p class="src">Source: <a href="${link}">${source}</a></p></div>`;
   const entry = w => `<article class="entry">
     <p class="in-topic"><a href="${BASE}#topic-${w.c}">${esc(topicBy[w.c].name)}</a></p>

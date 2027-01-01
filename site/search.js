@@ -1,6 +1,6 @@
 /* Ranked keyword matching over every field of a word. */
 "use strict";
-/* The deck's fields only hold <b>, <i> and these three escapes (build.py refuses other tags). */
+/* The deck's fields only hold <b>, <i> and these three escapes (the build refuses other tags). */
 const plain = s => s.replace(/<[^>]*>/g, "").replace(/&(lt|gt|amp);/g, (_, n) => ({ lt: "<", gt: ">", amp: "&" }[n]));
 /* Runs f when the browser has nothing better to do. Safari has no requestIdleCallback. */
 const idle = f => window.requestIdleCallback ? requestIdleCallback(f, { timeout: 300 }) : setTimeout(f, 16);

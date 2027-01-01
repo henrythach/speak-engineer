@@ -1,0 +1,199 @@
+cards:
+- topic: Resilience & failure handling
+  word:
+    id: fail-open-vs-fail-closed
+    term: fail open vs fail closed
+    def: Deciding, when a check itself breaks, whether to let everything through (open) or block everything (closed).
+    scenario: The permission service is unreachable. Should the door let everyone in so the app keeps working, or lock everyone out so nothing leaks?
+    long: If the thing that decides yes or no is down, do we default to yes and stay available, or default to no and stay safe?
+    prompt: '"If the rate limiter''s store is unreachable, fail open; if the auth service is unreachable, fail closed."'
+    choose: <b>Open</b> when stopping people does more harm than letting a few through, such as a rate limiter. <b>Closed</b> when letting the wrong one through does more harm, such as a permission check.
+    contrast: '<b>Fail open</b> (fail-safe for availability) lets traffic through when the check is down. <b>Fail closed</b> (fail-secure) blocks it. Pick per check: auth usually fails closed.'
+    details:
+    - <b>What costs more:</b> letting a wrong one in, or keeping everyone out.
+    related:
+    - graceful-degradation
+    - fallback
+    art:
+      kind: split
+      title_tones:
+      - muted
+      - accent
+      panels:
+      - kind: flow
+        order: true
+        title: fail open
+        h: 170
+        L: 2
+        nodes:
+        - id: rq
+          label: request
+          x: 6
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+        - id: ck
+          label: 'check
+
+            down'
+          x: 125
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+          tone: red
+          dashed: true
+        - id: ap
+          label: app
+          x: 244
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+          tone: accent
+        edges:
+        - from: rq
+          to: ck
+          dots: 1
+        - from: ck
+          to: ap
+          dots: 1
+        notes:
+        - x: 170
+          y: 155
+          text: let through
+          size: 22
+          anchor: middle
+          tone: ink
+      - kind: flow
+        order: true
+        title: fail closed
+        h: 170
+        L: 2
+        nodes:
+        - id: rq
+          label: request
+          x: 6
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+        - id: ck
+          label: 'check
+
+            down'
+          x: 125
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+          tone: red
+          dashed: true
+        - id: ap
+          label: app
+          x: 244
+          y: 55
+          w: 90
+          h: 60
+          size: 20
+        edges:
+        - from: rq
+          to: ck
+          dots: 1
+        - from: ck
+          to: ap
+          blocked: true
+        notes:
+        - x: 170
+          y: 155
+          text: blocked
+          size: 22
+          anchor: middle
+          tone: red
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 104" xmlns="http://www.w3.org/2000/svg"><style>.vddb731{transform-box:fill-box;transform-origin:center;animation:vddb731 6s linear infinite}@keyframes vddb731{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.16%{transform:translate(0.0px,0.0px);opacity:0}11.34%{transform:translate(23.3px,0.0px);opacity:1}14.68%{transform:translate(42.0px,0.0px);opacity:1}14.69%{transform:translate(42.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.vddb732{transform-box:fill-box;transform-origin:center;animation:vddb732 6s linear infinite}@keyframes vddb732{0.00%{transform:translate(0.0px,0.0px);opacity:0}28.42%{transform:translate(0.0px,0.0px);opacity:0}32.60%{transform:translate(23.3px,0.0px);opacity:1}35.93%{transform:translate(42.0px,0.0px);opacity:1}35.94%{transform:translate(42.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.vddb733{transform-box:fill-box;transform-origin:center;animation:vddb733 6s linear infinite}@keyframes vddb733{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.16%{transform:translate(0.0px,0.0px);opacity:0}11.34%{transform:translate(23.3px,0.0px);opacity:1}14.68%{transform:translate(42.0px,0.0px);opacity:1}14.69%{transform:translate(42.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="104" rx="10" fill="#f5f1ea"/><g transform="translate(0.0 18) scale(0.482)"><line x1="100.0" y1="85.0" x2="121.0" y2="85.0" stroke="#1c1917" stroke-width="2"/><path d="M114.9 88.5 L121.0 85.0 L114.9 81.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vddb731" cx="89.5" cy="85.0" r="4.5" fill="#2563eb"/><line x1="219.0" y1="85.0" x2="240.0" y2="85.0" stroke="#1c1917" stroke-width="2"/><path d="M233.9 88.5 L240.0 85.0 L233.9 81.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vddb732" cx="208.5" cy="85.0" r="4.5" fill="#2563eb"/><rect x="6" y="55" width="90" height="60" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="51.0" y="89.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">request</text><rect x="125" y="55" width="90" height="60" rx="8" fill="#fde2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/><text x="170.0" y="78.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">check</text><text x="170.0" y="100.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">down</text><rect x="244" y="55" width="90" height="60" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="289.0" y="89.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">app</text><text x="170.0" y="155.0" font-family="Inter, sans-serif" font-size="22" font-weight="500" fill="#1c1917" text-anchor="middle">let through</text></g><text x="4.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#57534e" text-anchor="start">fail open</text><g transform="translate(176.0 18) scale(0.482)"><line x1="100.0" y1="85.0" x2="121.0" y2="85.0" stroke="#1c1917" stroke-width="2"/><path d="M114.9 88.5 L121.0 85.0 L114.9 81.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="vddb733" cx="89.5" cy="85.0" r="4.5" fill="#2563eb"/><line x1="219.0" y1="85.0" x2="240.0" y2="85.0" stroke="#1c1917" stroke-width="2"/><path d="M223.5 79.0 L235.5 91.0 M235.5 79.0 L223.5 91.0" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><rect x="6" y="55" width="90" height="60" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="51.0" y="89.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">request</text><rect x="125" y="55" width="90" height="60" rx="8" fill="#fde2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 4"/><text x="170.0" y="78.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">check</text><text x="170.0" y="100.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">down</text><rect x="244" y="55" width="90" height="60" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="289.0" y="89.0" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">app</text><text x="170.0" y="155.0" font-family="Inter, sans-serif" font-size="22" font-weight="500" fill="#b91c1c" text-anchor="middle">blocked</text></g><text x="180.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="start">fail closed</text><line x1="170.0" y1="4" x2="170.0" y2="100.0" stroke="#c4beb8" stroke-width="1.5"/></svg>'
+- topic: Security
+  word:
+    id: encryption-at-rest-vs-in-transit
+    term: encryption at rest vs in transit
+    def: Encryption in transit protects data while it moves over a network; encryption at rest protects it where it is stored.
+    scenario: Traffic to the API uses TLS (Transport Layer Security), but the database backups sit unencrypted in storage. Anyone who gets a copy of a backup file reads everything.
+    long: Protect data both while it's being sent between machines and while it's sitting on disk, in databases, backups, and logs.
+    prompt: '"Confirm encryption at rest for the database and backups, and enforce TLS for every connection in transit."'
+    contrast: <b>In transit</b> (TLS) stops eavesdroppers on the wire. <b>At rest</b> (disk, database, backup encryption) protects stolen disks and copied files. You need both.
+    catch: Neither one helps when the app itself is broken into, because the app can read everything.
+    related:
+    - tls
+    - secrets-management
+    - password-hashing
+    art:
+      kind: split
+      title_tones:
+      - accent
+      - accent
+      panels:
+      - kind: scene
+        title: in transit
+        h: 170
+        L: 2.4
+        els:
+        - p: box
+          x: 10
+          y: 60
+          w: 80
+          h: 56
+          fill: white
+          stroke: ink
+          label: app
+          size: 20
+        - p: server
+          x: 260
+          y: 50
+          w: 70
+          h: 76
+          tone: ink
+        - p: line
+          x: 92
+          y: 88
+          x2: 256
+          y2: 88
+          tone: line
+          sw: 3
+        - p: lock
+          x: 110
+          y: 76
+          tone: accent
+          anim:
+            preset: move
+            dx: 120
+            hold: 10
+        - p: text
+          x: 170
+          y: 158
+          label: on the wire
+          tone: accent
+          size: 22
+          anchor: middle
+      - kind: scene
+        title: at rest
+        h: 170
+        L: 2.4
+        els:
+        - p: server
+          x: 120
+          y: 44
+          w: 100
+          h: 88
+          tone: ink
+        - p: lock
+          x: 170
+          y: 18
+          tone: accent
+        - p: text
+          x: 170
+          y: 158
+          label: on disk and backups
+          tone: accent
+          size: 22
+          anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 104" xmlns="http://www.w3.org/2000/svg"><style>.v7b79d1{transform-box:fill-box;transform-origin:center;animation:v7b79d1 6s ease-in-out infinite}@keyframes v7b79d1{0.00%{transform:translate(0,0);opacity:1}66.00%{transform:translate(120px,0px)}73.33%{transform:translate(120px,0px);opacity:1}86.67%{transform:translate(120px,0px);opacity:.3}86.68%{transform:translate(0,0);opacity:.3}100.00%{transform:translate(0,0);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="104" rx="10" fill="#f5f1ea"/><g transform="translate(0.0 18) scale(0.482)"><rect x="10" y="60" width="80" height="56" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="50.0" y="95.3" font-family="Inter, sans-serif" font-size="20" font-weight="600" fill="#1c1917" text-anchor="middle">app</text><g><rect x="271.4" y="50" width="47.1" height="76" rx="4.9" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="279.9" y="59.1" width="30.2" height="9.9" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="2.4"/><rect x="279.9" y="73.6" width="30.2" height="9.9" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="2.4"/><circle cx="295.0" cy="94.1" r="4.6" fill="#2563eb"/><line x1="282.7" y1="106.2" x2="307.3" y2="106.2" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/><line x1="282.7" y1="112.3" x2="307.3" y2="112.3" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/><line x1="282.7" y1="118.4" x2="307.3" y2="118.4" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/></g><line x1="92" y1="88" x2="256" y2="88" stroke="#c4beb8" stroke-width="3" stroke-linecap="round"/><g class="v7b79d1"><rect x="101" y="76" width="18" height="14" rx="3" fill="#2563eb"/><path d="M105 76 L105 71 A5 5 0 0 1 115 71 L115 76" fill="none" stroke="#2563eb" stroke-width="2.2"/></g><text x="170.0" y="158.0" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#1d4ed8" text-anchor="middle">on the wire</text></g><text x="4.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="start">in transit</text><g transform="translate(176.0 18) scale(0.482)"><g><rect x="142.7" y="44" width="54.6" height="88" rx="5.7" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="152.5" y="54.6" width="34.9" height="11.4" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="2.4"/><rect x="152.5" y="71.3" width="34.9" height="11.4" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="2.4"/><circle cx="170.0" cy="95.0" r="5.3" fill="#2563eb"/><line x1="155.8" y1="109.1" x2="184.2" y2="109.1" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/><line x1="155.8" y1="116.2" x2="184.2" y2="116.2" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/><line x1="155.8" y1="123.2" x2="184.2" y2="123.2" stroke="#1c1917" stroke-width="2.4" stroke-linecap="round"/></g><g><rect x="161" y="18" width="18" height="14" rx="3" fill="#2563eb"/><path d="M165 18 L165 13 A5 5 0 0 1 175 13 L175 18" fill="none" stroke="#2563eb" stroke-width="2.2"/></g><text x="170.0" y="158.0" font-family="Inter, sans-serif" font-size="22" font-weight="600" fill="#1d4ed8" text-anchor="middle">on disk and backups</text></g><text x="180.0" y="12.0" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="start">at rest</text><line x1="170.0" y1="4" x2="170.0" y2="100.0" stroke="#c4beb8" stroke-width="1.5"/></svg>'

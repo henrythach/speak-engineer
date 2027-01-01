@@ -1,0 +1,64 @@
+cards:
+- topic: Build, deploy & ops
+  word:
+    id: environment-variable
+    term: environment variable
+    def: A named value the operating system hands to a process at startup, commonly used to pass configuration from outside the code.
+    scenario: The same build runs in staging and production. Only DATABASE_URL differs, set by each environment, so no code or file changes between them.
+    long: Don't hard-code the database address or settings; let whoever starts the program pass them in from the outside, so the same build works anywhere.
+    prompt: '"Read the port and database URL from environment variables, fail fast if they''re missing, and document them in .env.example."'
+    catch: They are only text, and they easily end up in error reports, so take care with secrets.
+    aka:
+    - env var
+    related:
+    - twelve-factor-app
+    - secrets-management
+    - build-artifact
+    art:
+      kind: flow
+      h: 196
+      L: 2.4
+      nodes:
+      - id: e1
+        label: DB_URL=staging-db
+        x: 6
+        y: 15
+        w: 130
+        h: 40
+        size: 10
+      - id: e2
+        label: DB_URL=prod-db
+        x: 6
+        y: 123
+        w: 130
+        h: 40
+        size: 10
+        tone: accent
+      - id: a1
+        shape: server
+        label: staging, same build
+        x: 236
+        y: 10
+        w: 50
+        h: 50
+      - id: a2
+        shape: server
+        label: prod, same build
+        x: 236
+        y: 118
+        w: 50
+        h: 50
+      edges:
+      - from: e1
+        to: a1
+        dots: 1
+      - from: e2
+        to: a2
+        dots: 1
+      notes:
+      - x: 110
+        y: 93
+        text: set from outside at startup
+        anchor: middle
+        tone: ink
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v1c48a1{transform-box:fill-box;transform-origin:center;animation:v1c48a1 3.5s linear infinite;animation-delay:-3.50s}@keyframes v1c48a1{0.00%{transform:translate(0.0px,0.0px);opacity:0}9.99%{transform:translate(0.0px,0.0px);opacity:0}17.15%{transform:translate(10.8px,0.0px);opacity:1}76.67%{transform:translate(101.2px,0.0px);opacity:1}83.82%{transform:translate(112.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v1c48a2{transform-box:fill-box;transform-origin:center;animation:v1c48a2 3.5s linear infinite;animation-delay:-3.50s}@keyframes v1c48a2{0.00%{transform:translate(0.0px,0.0px);opacity:0}9.99%{transform:translate(0.0px,0.0px);opacity:0}17.15%{transform:translate(10.8px,0.0px);opacity:1}76.67%{transform:translate(101.2px,0.0px);opacity:1}83.82%{transform:translate(112.0px,0.0px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><line x1="140.0" y1="35.0" x2="241.5" y2="35.0" stroke="#1c1917" stroke-width="2"/><path d="M235.4 38.5 L241.5 35.0 L235.4 31.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v1c48a1" cx="129.5" cy="35.0" r="4.5" fill="#2563eb"/><line x1="140.0" y1="143.0" x2="241.5" y2="143.0" stroke="#1c1917" stroke-width="2"/><path d="M235.4 146.5 L241.5 143.0 L235.4 139.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v1c48a2" cx="129.5" cy="143.0" r="4.5" fill="#2563eb"/><rect x="6" y="15" width="130" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="71.0" y="39.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1c1917" text-anchor="middle">DB_URL=staging-db</text><rect x="6" y="123" width="130" height="40" rx="8" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="71.0" y="147.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#1c1917" text-anchor="middle">DB_URL=prod-db</text><g><g><rect x="245.5" y="10" width="31.0" height="50" rx="3.2" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="251.1" y="16.0" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><rect x="251.1" y="25.5" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><circle cx="261.0" cy="39.0" r="3.0" fill="#2563eb"/><line x1="252.9" y1="47.0" x2="269.1" y2="47.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="252.9" y1="51.0" x2="269.1" y2="51.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="252.9" y1="55.0" x2="269.1" y2="55.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="261.0" y="74.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">staging, same build</text><g><g><rect x="245.5" y="118" width="31.0" height="50" rx="3.2" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><rect x="251.1" y="124.0" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><rect x="251.1" y="133.5" width="19.8" height="6.5" rx="1" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><circle cx="261.0" cy="147.0" r="3.0" fill="#2563eb"/><line x1="252.9" y1="155.0" x2="269.1" y2="155.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="252.9" y1="159.0" x2="269.1" y2="159.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/><line x1="252.9" y1="163.0" x2="269.1" y2="163.0" stroke="#1c1917" stroke-width="1.8" stroke-linecap="round"/></g></g><text x="261.0" y="182.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">prod, same build</text><text x="110.0" y="93.0" font-family="Inter, sans-serif" font-size="10" font-weight="500" fill="#1c1917" text-anchor="middle">set from outside at startup</text></svg>'

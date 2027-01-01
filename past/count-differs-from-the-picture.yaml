@@ -1,0 +1,104 @@
+cards:
+- topic: Privacy & compliance
+  word:
+    id: k-anonymity
+    term: k-anonymity
+    def: A dataset is k-anonymous when every person looks identical to at least k-1 others on the details that could identify them.
+    scenario: Instead of exact age and full ZIP code, rows show "30-39" and "021**", so every combination appears at least 5 times.
+    long: Blur or group the identifying columns until no row is unique; each person hides in a crowd of at least k look-alikes.
+    prompt: '"Generalize age to 10-year bands and truncate ZIP codes until the export is 5-anonymous."'
+    contrast: <b>vs differential privacy:</b> k-anonymity blurs the data itself and can still leak through rare values or linked datasets. Differential privacy adds calibrated noise to answers and gives a mathematical guarantee.
+    catch: If all people in the group have the same illness, you still know it about each of them.
+    related:
+    - re-identification
+    - differential-privacy
+    - anonymization-vs-pseudonymization
+    source: 'Latanya Sweeney, k-Anonymity: A Model for Protecting Privacy (2002)'
+    art:
+      kind: scene
+      h: 200
+      L: 3
+      els:
+      - p: box
+        x: 20
+        y: 12
+        w: 220
+        h: 84
+        fill: accent
+        stroke: accent
+        anim:
+          preset: pulse
+      - p: text
+        x: 34
+        y: 36
+        label: 30-39  ·  021**  ·  flu
+        size: 12
+        tone: ink
+      - p: text
+        x: 34
+        y: 58
+        label: 30-39  ·  021**  ·  cold
+        size: 12
+        tone: ink
+      - p: text
+        x: 34
+        y: 80
+        label: 30-39  ·  021**  ·  flu
+        size: 12
+        tone: ink
+      - p: box
+        x: 20
+        y: 104
+        w: 220
+        h: 84
+        fill: white
+        stroke: ink
+      - p: text
+        x: 34
+        y: 128
+        label: 40-49  ·  034**  ·  cold
+        size: 12
+        tone: ink
+      - p: text
+        x: 34
+        y: 150
+        label: 40-49  ·  034**  ·  asthma
+        size: 12
+        tone: ink
+      - p: text
+        x: 34
+        y: 172
+        label: 40-49  ·  034**  ·  flu
+        size: 12
+        tone: ink
+      - p: text
+        x: 290
+        y: 60
+        label: k = 3
+        size: 16
+        tone: accent
+        weight: 800
+        anchor: middle
+      - p: text
+        x: 290
+        y: 152
+        label: k = 3
+        size: 16
+        tone: ink
+        weight: 800
+        anchor: middle
+      - p: text
+        x: 290
+        y: 106
+        label: each hides in
+        size: 9.5
+        tone: muted
+        anchor: middle
+      - p: text
+        x: 290
+        y: 118
+        label: a crowd of 3
+        size: 9.5
+        tone: muted
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 200" xmlns="http://www.w3.org/2000/svg"><style>.v82fd51{transform-box:fill-box;transform-origin:center;animation:v82fd51 6s ease-in-out infinite}@keyframes v82fd51{0.00%{opacity:1}50.00%{opacity:0.65}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="200" rx="10" fill="#f5f1ea"/><g class="v82fd51"><rect x="20" y="12" width="220" height="84" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/></g><text x="34.0" y="36.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">30-39  ·  021**  ·  flu</text><text x="34.0" y="58.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">30-39  ·  021**  ·  cold</text><text x="34.0" y="80.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">30-39  ·  021**  ·  flu</text><rect x="20" y="104" width="220" height="84" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="34.0" y="128.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">40-49  ·  034**  ·  cold</text><text x="34.0" y="150.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">40-49  ·  034**  ·  asthma</text><text x="34.0" y="172.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="start">40-49  ·  034**  ·  flu</text><text x="290.0" y="60.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#1d4ed8" text-anchor="middle">k = 3</text><text x="290.0" y="152.0" font-family="Inter, sans-serif" font-size="16" font-weight="800" fill="#1c1917" text-anchor="middle">k = 3</text><text x="290.0" y="106.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#57534e" text-anchor="middle">each hides in</text><text x="290.0" y="118.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#57534e" text-anchor="middle">a crowd of 3</text></svg>'

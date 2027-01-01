@@ -1,0 +1,101 @@
+cards:
+- topic: Interaction & game feel
+  word:
+    id: debounce
+    term: debounce
+    def: Wait until events stop for a set time, then act once.
+    scenario: Every keystroke restarts a timer. The search only runs after you stop typing for 700 ms.
+    long: Don't run the search on every keystroke; wait until the user has stopped typing for a moment, then run it once.
+    prompt: '"Debounce the search input by 300 ms."'
+    contrast: <b>vs throttle:</b> debounce waits for quiet, then fires once. Throttle fires at most once per interval, even while events keep coming.
+    details:
+    - <b>When to act:</b> after the last keystroke, or right away on the first one.
+    related:
+    - throttle
+    - input-buffering
+    art:
+      kind: timeline
+      L: 6
+      tracks:
+      - label: keystrokes
+        dots:
+        - 0.4
+        - 0.75
+        - 1.0
+        - 1.3
+        - 3.0
+        - 3.25
+        - 3.5
+      - label: quiet timer
+        windows:
+        - from: 1.3
+          to: 2.0
+          label: 700 ms
+        - from: 3.5
+          to: 4.2
+          label: 700 ms
+      - label: search runs
+        kind: check
+        tone: accent
+        dots:
+        - 2.0
+        - 4.2
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg"><style>.vc7f961{animation:vc7f961 7.9s linear infinite}@keyframes vc7f961{0.00%{opacity:0.15}5.82%{opacity:0.15}8.86%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f962{animation:vc7f962 7.9s linear infinite}@keyframes vc7f962{0.00%{opacity:0.15}10.25%{opacity:0.15}13.29%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f963{animation:vc7f963 7.9s linear infinite}@keyframes vc7f963{0.00%{opacity:0.15}13.42%{opacity:0.15}16.46%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f964{animation:vc7f964 7.9s linear infinite}@keyframes vc7f964{0.00%{opacity:0.15}17.22%{opacity:0.15}20.25%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f965{animation:vc7f965 7.9s linear infinite}@keyframes vc7f965{0.00%{opacity:0.15}38.73%{opacity:0.15}41.77%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f966{animation:vc7f966 7.9s linear infinite}@keyframes vc7f966{0.00%{opacity:0.15}41.90%{opacity:0.15}44.94%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f967{animation:vc7f967 7.9s linear infinite}@keyframes vc7f967{0.00%{opacity:0.15}45.06%{opacity:0.15}48.10%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f968{animation:vc7f968 7.9s linear infinite}@keyframes vc7f968{0.00%{opacity:0.15}26.08%{opacity:0.15}29.11%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f969{animation:vc7f969 7.9s linear infinite}@keyframes vc7f969{0.00%{opacity:0.15}53.92%{opacity:0.15}56.96%{opacity:1}79.75%{opacity:1}89.87%{opacity:0.15}100.00%{opacity:0.15}}.vc7f9610{transform-box:fill-box;transform-origin:center;animation:vc7f9610 7.9s linear infinite}@keyframes vc7f9610{0.00%{transform:translateX(0px);opacity:1}3.80%{transform:translateX(0px);opacity:1}79.75%{transform:translateX(228px);opacity:1}89.87%{transform:translateX(228px);opacity:0.3}89.89%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="152" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">keystrokes</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><circle data-mark="" class="vc7f961" cx="111.2" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f962" cx="124.5" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f963" cx="134.0" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f964" cx="145.4" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f965" cx="210.0" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f966" cx="219.5" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="vc7f967" cx="229.0" cy="28" r="6" fill="#1c1917"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">quiet timer</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="145.4" y="59" width="26.6" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="158.7" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">700 ms</text><rect x="229.0" y="59" width="26.6" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="242.3" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">700 ms</text><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">search runs</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="vc7f968"><circle cx="172.0" cy="116" r="9" fill="#2563eb"/><path d="M168.0 116 L171.0 120 L176.5 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="vc7f969"><circle cx="255.6" cy="116" r="9" fill="#2563eb"/><path d="M251.6 116 L254.6 120 L260.1 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><line class="vc7f9610" x1="96" y1="10" x2="96" y2="144" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'
+- topic: Interaction & game feel
+  word:
+    id: throttle
+    term: throttle
+    def: Act at most once per time window, even while events keep coming.
+    scenario: While you scroll, the position check runs at most once every 100 ms, no matter how many scroll events fire.
+    long: While the user keeps scrolling, only run the check every so often instead of on every single scroll event.
+    prompt: '"Throttle the scroll handler to once every 100 ms."'
+    contrast: <b>vs debounce:</b> throttle keeps firing at a steady rate during a burst. Debounce waits until the burst ends.
+    details:
+    - <b>Whether the last event counts.</b> Without a final call at the end, the page can stop one step behind.
+    catch: Events in between are dropped, so it is wrong for anything where every single one matters, such as payments.
+    related:
+    - debounce
+    art:
+      kind: timeline
+      L: 5
+      tracks:
+      - label: scroll events
+        dots:
+        - 0.3
+        - 0.5
+        - 0.7
+        - 0.9
+        - 1.1
+        - 1.3
+        - 1.5
+        - 1.7
+        - 1.9
+        - 2.1
+        - 2.3
+        - 2.5
+        - 2.7
+        - 2.9
+        - 3.1
+        - 3.3
+        - 3.5
+        - 3.7
+      - label: allowed
+        windows:
+        - from: 0.3
+          to: 1.3
+          label: 1 per window
+        - from: 1.35
+          to: 2.3
+        - from: 2.35
+          to: 3.3
+        - from: 3.35
+          to: 4.3
+      - label: handler runs
+        kind: check
+        tone: accent
+        dots:
+        - 0.3
+        - 1.35
+        - 2.35
+        - 3.35
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 152" xmlns="http://www.w3.org/2000/svg"><style>.v1cb601{animation:v1cb601 6.9s linear infinite}@keyframes v1cb601{0.00%{opacity:0.15}5.22%{opacity:0.15}8.70%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb602{animation:v1cb602 6.9s linear infinite}@keyframes v1cb602{0.00%{opacity:0.15}8.12%{opacity:0.15}11.59%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb603{animation:v1cb603 6.9s linear infinite}@keyframes v1cb603{0.00%{opacity:0.15}11.01%{opacity:0.15}14.49%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb604{animation:v1cb604 6.9s linear infinite}@keyframes v1cb604{0.00%{opacity:0.15}13.91%{opacity:0.15}17.39%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb605{animation:v1cb605 6.9s linear infinite}@keyframes v1cb605{0.00%{opacity:0.15}16.81%{opacity:0.15}20.29%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb606{animation:v1cb606 6.9s linear infinite}@keyframes v1cb606{0.00%{opacity:0.15}19.71%{opacity:0.15}23.19%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb607{animation:v1cb607 6.9s linear infinite}@keyframes v1cb607{0.00%{opacity:0.15}22.61%{opacity:0.15}26.09%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb608{animation:v1cb608 6.9s linear infinite}@keyframes v1cb608{0.00%{opacity:0.15}25.51%{opacity:0.15}28.99%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb609{animation:v1cb609 6.9s linear infinite}@keyframes v1cb609{0.00%{opacity:0.15}28.41%{opacity:0.15}31.88%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6010{animation:v1cb6010 6.9s linear infinite}@keyframes v1cb6010{0.00%{opacity:0.15}31.30%{opacity:0.15}34.78%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6011{animation:v1cb6011 6.9s linear infinite}@keyframes v1cb6011{0.00%{opacity:0.15}34.20%{opacity:0.15}37.68%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6012{animation:v1cb6012 6.9s linear infinite}@keyframes v1cb6012{0.00%{opacity:0.15}37.10%{opacity:0.15}40.58%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6013{animation:v1cb6013 6.9s linear infinite}@keyframes v1cb6013{0.00%{opacity:0.15}40.00%{opacity:0.15}43.48%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6014{animation:v1cb6014 6.9s linear infinite}@keyframes v1cb6014{0.00%{opacity:0.15}42.90%{opacity:0.15}46.38%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6015{animation:v1cb6015 6.9s linear infinite}@keyframes v1cb6015{0.00%{opacity:0.15}45.80%{opacity:0.15}49.28%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6016{animation:v1cb6016 6.9s linear infinite}@keyframes v1cb6016{0.00%{opacity:0.15}48.70%{opacity:0.15}52.17%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6017{animation:v1cb6017 6.9s linear infinite}@keyframes v1cb6017{0.00%{opacity:0.15}51.59%{opacity:0.15}55.07%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6018{animation:v1cb6018 6.9s linear infinite}@keyframes v1cb6018{0.00%{opacity:0.15}54.49%{opacity:0.15}57.97%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6019{animation:v1cb6019 6.9s linear infinite}@keyframes v1cb6019{0.00%{opacity:0.15}5.22%{opacity:0.15}8.70%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6020{animation:v1cb6020 6.9s linear infinite}@keyframes v1cb6020{0.00%{opacity:0.15}20.43%{opacity:0.15}23.91%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6021{animation:v1cb6021 6.9s linear infinite}@keyframes v1cb6021{0.00%{opacity:0.15}34.93%{opacity:0.15}38.41%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6022{animation:v1cb6022 6.9s linear infinite}@keyframes v1cb6022{0.00%{opacity:0.15}49.42%{opacity:0.15}52.90%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v1cb6023{transform-box:fill-box;transform-origin:center;animation:v1cb6023 6.9s linear infinite}@keyframes v1cb6023{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="152" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">scroll events</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><circle data-mark="" class="v1cb601" cx="109.7" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb602" cx="118.8" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb603" cx="127.9" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb604" cx="137.0" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb605" cx="146.2" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb606" cx="155.3" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb607" cx="164.4" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb608" cx="173.5" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb609" cx="182.6" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6010" cx="191.8" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6011" cx="200.9" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6012" cx="210.0" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6013" cx="219.1" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6014" cx="228.2" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6015" cx="237.4" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6016" cx="246.5" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6017" cx="255.6" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v1cb6018" cx="264.7" cy="28" r="6" fill="#1c1917"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">allowed</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="109.7" y="59" width="45.6" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="132.5" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">1 per window</text><rect x="157.6" y="59" width="43.3" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><rect x="203.2" y="59" width="43.3" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><rect x="248.8" y="59" width="43.3" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">handler runs</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v1cb6019"><circle cx="109.7" cy="116" r="9" fill="#2563eb"/><path d="M105.7 116 L108.7 120 L114.2 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v1cb6020"><circle cx="157.6" cy="116" r="9" fill="#2563eb"/><path d="M153.6 116 L156.6 120 L162.1 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v1cb6021"><circle cx="203.2" cy="116" r="9" fill="#2563eb"/><path d="M199.2 116 L202.2 120 L207.7 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><g data-mark="" class="v1cb6022"><circle cx="248.8" cy="116" r="9" fill="#2563eb"/><path d="M244.8 116 L247.8 120 L253.3 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><line class="v1cb6023" x1="96" y1="10" x2="96" y2="144" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'

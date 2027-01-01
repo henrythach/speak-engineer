@@ -1,0 +1,53 @@
+cards:
+- topic: Frontend architecture
+  word:
+    id: feature-detection
+    term: feature detection
+    def: Checking at runtime whether the browser supports a feature before using it, instead of guessing from the browser's name.
+    scenario: If the device supports the native share sheet, the Share button opens it. If not, the same button copies the link instead.
+    long: Test whether the browser actually has this capability and choose the code path based on that, rather than checking which browser it is.
+    prompt: '"Use feature detection for the clipboard API and fall back to a text selection."'
+    contrast: <b>vs polyfill:</b> feature detection picks a different path when something is missing. A polyfill adds the missing feature so the same code works.
+    related:
+    - polyfill
+    - progressive-enhancement
+    art:
+      kind: flow
+      h: 170
+      pace: 1.4
+      nodes:
+      - id: q
+        label: share supported?
+        x: 10
+        y: 64
+        w: 130
+        shape: pill
+        tone: accent
+        h: 40
+      - id: y
+        label: native share
+        x: 220
+        y: 12
+        w: 110
+        h: 40
+      - id: n
+        label: copy link
+        x: 220
+        y: 116
+        w: 110
+        h: 40
+      edges:
+      - from: q
+        to: y
+        dots: 1
+        label: 'yes'
+        ly: -8
+        tone: green
+        step: 1
+      - from: q
+        to: n
+        dots: 1
+        label: 'no'
+        ly: 16
+        step: 2
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.v345c01{transform-box:fill-box;transform-origin:center;animation:v345c01 4.0s linear infinite}@keyframes v345c01{0.00%{transform:translate(0,0);opacity:0}0.05%{transform:translate(0,0);opacity:0}1.00%{transform:translate(0,0);opacity:1}33.00%{transform:translate(72.3px,-18.8px);opacity:1}35.00%{transform:translate(72.3px,-18.8px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}.v345c02{transform-box:fill-box;transform-origin:center;animation:v345c02 4.0s linear infinite}@keyframes v345c02{0.00%{transform:translate(0,0);opacity:0}35.05%{transform:translate(0,0);opacity:0}36.00%{transform:translate(0,0);opacity:1}68.00%{transform:translate(72.3px,18.8px);opacity:1}70.00%{transform:translate(72.3px,18.8px);opacity:0}100.00%{transform:translate(0,0);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><line x1="143.9" y1="66.1" x2="216.1" y2="47.3" stroke="#15803d" stroke-width="2"/><path d="M211.1 52.2 L216.1 47.3 L209.4 45.4" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="180.0" y="48.7" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">yes</text><circle class="v345c01" cx="143.9" cy="66.1" r="4.5" fill="#2563eb"/><line x1="143.9" y1="101.9" x2="216.1" y2="120.7" stroke="#1c1917" stroke-width="2"/><path d="M209.4 122.6 L216.1 120.7 L211.1 115.8" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><text x="180.0" y="127.3" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">no</text><circle class="v345c02" cx="143.9" cy="101.9" r="4.5" fill="#2563eb"/><rect x="10" y="64" width="130" height="40" rx="20.0" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="75.0" y="88.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">share supported?</text><rect x="220" y="12" width="110" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="275.0" y="36.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">native share</text><rect x="220" y="116" width="110" height="40" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="275.0" y="140.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">copy link</text></svg>'

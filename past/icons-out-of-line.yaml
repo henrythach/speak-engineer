@@ -1,0 +1,415 @@
+cards:
+- topic: Correctness & concurrency
+  word:
+    id: critical-section
+    term: critical section
+    def: A piece of code that only one thread may run at a time because it touches shared state.
+    scenario: The code that reads the balance, subtracts, and writes it back must never run in two threads at once. Everything else in the handler can.
+    long: These few lines that update the shared thing need to be protected so only one thread is inside them at any moment.
+    prompt: '"Keep the critical section small: only the read-modify-write of the balance should be under the lock."'
+    catch: 'Too small is a risk too: if you leave out one step, another thread can slip in between.'
+    related:
+    - mutex
+    - race-condition
+    - thread-safety
+    art:
+      kind: scene
+      h: 160
+      L: 2.4
+      els:
+      - p: text
+        x: 215
+        y: 30
+        label: critical section
+        tone: accent
+        anchor: middle
+        weight: 700
+      - p: box
+        x: 150
+        y: 40
+        w: 130
+        h: 70
+        fill: accent
+        stroke: accent
+        dashed: true
+      - p: dot
+        x: 168
+        y: 75
+        r: 10
+        tone: accent
+        anim:
+          preset: move
+          dx: 94
+      - p: dot
+        x: 40
+        y: 75
+        r: 9
+        tone: muted
+      - p: dot
+        x: 70
+        y: 75
+        r: 9
+        tone: muted
+      - p: dot
+        x: 100
+        y: 75
+        r: 9
+        tone: muted
+        anim:
+          preset: pulse
+      - p: text
+        x: 70
+        y: 104
+        label: waiting
+        anchor: middle
+      - p: lock
+        x: 150
+        y: 128
+      - p: text
+        x: 166
+        y: 140
+        label: one thread at a time
+        tone: ink
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg"><style>.vfac301{transform-box:fill-box;transform-origin:center;animation:vfac301 6s ease-in-out infinite}@keyframes vfac301{0.00%{transform:translate(0,0);opacity:1}62.33%{transform:translate(94px,0px)}73.33%{transform:translate(94px,0px);opacity:1}86.67%{transform:translate(94px,0px);opacity:.3}86.68%{transform:translate(0,0);opacity:.3}100.00%{transform:translate(0,0);opacity:1}}.vfac302{transform-box:fill-box;transform-origin:center;animation:vfac302 6s ease-in-out infinite}@keyframes vfac302{0.00%{opacity:1}36.67%{opacity:0.65}100.00%{opacity:1}}.ans-gap{display:none}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="160" rx="10" fill="#f5f1ea"/><text class="ans" x="215.0" y="30.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">critical section</text><text class="ans-gap" x="215.0" y="30.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">________ _______</text><rect x="150" y="40" width="130" height="70" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4"/><circle class="vfac301" cx="168" cy="75" r="10" fill="#2563eb"/><circle cx="40" cy="75" r="9" fill="#57534e"/><circle cx="70" cy="75" r="9" fill="#57534e"/><circle class="vfac302" cx="100" cy="75" r="9" fill="#57534e"/><text x="70.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">waiting</text><g><rect x="141" y="128" width="18" height="14" rx="3" fill="#1c1917"/><path d="M145 128 L145 123 A5 5 0 0 1 155 123 L155 128" fill="none" stroke="#1c1917" stroke-width="2.2"/></g><text x="166.0" y="140.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">one thread at a time</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg"><style>.vfac301{transform-box:fill-box;transform-origin:center;animation:vfac301 6s ease-in-out infinite}@keyframes vfac301{0.00%{transform:translate(0,0);opacity:1}62.33%{transform:translate(94px,0px)}73.33%{transform:translate(94px,0px);opacity:1}86.67%{transform:translate(94px,0px);opacity:.3}86.68%{transform:translate(0,0);opacity:.3}100.00%{transform:translate(0,0);opacity:1}}.vfac302{transform-box:fill-box;transform-origin:center;animation:vfac302 6s ease-in-out infinite}@keyframes vfac302{0.00%{opacity:1}36.67%{opacity:0.65}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="160" rx="10" fill="#f5f1ea"/><text x="215.0" y="30.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#1d4ed8" text-anchor="middle">critical section</text><rect x="150" y="40" width="130" height="70" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="5 4"/><circle class="vfac301" cx="168" cy="75" r="10" fill="#2563eb"/><circle cx="40" cy="75" r="9" fill="#57534e"/><circle cx="70" cy="75" r="9" fill="#57534e"/><circle class="vfac302" cx="100" cy="75" r="9" fill="#57534e"/><text x="70.0" y="104.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#57534e" text-anchor="middle">waiting</text><g><rect x="141" y="128" width="18" height="14" rx="3" fill="#1c1917"/><path d="M145 128 L145 123 A5 5 0 0 1 155 123 L155 128" fill="none" stroke="#1c1917" stroke-width="2.2"/></g><text x="166.0" y="140.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">one thread at a time</text></svg>'
+- topic: Security
+  word:
+    id: passkey
+    term: passkey
+    def: 'A sign-in that replaces the password with a key pair: your device or password manager keeps the private key, unlocked by your face, finger, or PIN, and the site stores only the public key.'
+    scenario: To sign in, you touch the fingerprint sensor and you're in. There was nothing to type, nothing to reuse on another site, and a look-alike site gets nothing because your phone only answers the real address.
+    long: Let people sign in by unlocking their phone. The device proves who they are with a secret key made for that one site, so there's no password to steal.
+    prompt: '"Add passkey sign-in with WebAuthn, and let people register a second one, so a lost phone doesn''t lock them out."'
+    contrast: <b>vs password:</b> a password is a secret you share with the site. A passkey's private key is never sent to the site.
+    catch: Moving between different kinds of phones and computers can still be a puzzle for people.
+    related:
+    - multi-factor-authentication
+    - symmetric-vs-asymmetric-encryption
+    - digital-signature
+    - credential-stuffing
+    source: OWASP Passkey Security Cheat Sheet
+    art:
+      kind: scene
+      h: 204
+      L: 4
+      els:
+      - p: phone
+        x: 20
+        y: 12
+        w: 96
+        h: 180
+      - p: text
+        x: 68
+        y: 44
+        label: Sign in to
+        tone: ink
+        size: 10.5
+        anchor: middle
+      - p: text
+        x: 68
+        y: 58
+        label: shop.example?
+        tone: ink
+        size: 10.5
+        anchor: middle
+      - p: path
+        d: M53 96 Q53 78 68 78 Q83 78 83 96
+        tone: accent
+        fill: none
+        sw: 2
+      - p: path
+        d: M58 104 L58 96 Q58 84 68 84 Q78 84 78 96 L78 102
+        tone: accent
+        fill: none
+        sw: 2
+      - p: path
+        d: M63 108 L63 97 Q63 90 68 90 Q73 90 73 97 L73 107
+        tone: accent
+        fill: none
+        sw: 2
+      - p: path
+        d: M68 97 L68 110
+        tone: accent
+        fill: none
+        sw: 2
+      - p: box
+        x: 32
+        y: 126
+        w: 72
+        h: 46
+        fill: accent
+        stroke: accent
+      - p: key
+        x: 58
+        y: 140
+        tone: accent
+      - p: text
+        x: 68
+        y: 163
+        label: private key
+        tone: ink
+        size: 9.5
+        anchor: middle
+      - p: box
+        x: 200
+        y: 24
+        w: 126
+        h: 72
+        fill: white
+        stroke: green
+      - p: text
+        x: 263
+        y: 42
+        label: shop.example
+        tone: ink
+        size: 11.5
+        anchor: middle
+      - p: key
+        x: 218
+        y: 62
+        tone: amber
+      - p: text
+        x: 244
+        y: 66
+        label: public key
+        tone: amber
+        size: 10
+        anchor: start
+      - p: check
+        x: 222
+        y: 82
+        r: 7
+        tone: green
+      - p: text
+        x: 236
+        y: 86
+        label: signed in
+        tone: green
+        size: 10
+        anchor: start
+      - p: arrow
+        x: 196
+        y: 48
+        x2: 122
+        y2: 48
+        tone: ink
+      - p: text
+        x: 158
+        y: 40
+        label: prove it
+        tone: muted
+        size: 9.5
+        anchor: middle
+      - p: arrow
+        x: 122
+        y: 72
+        x2: 196
+        y2: 72
+        tone: accent
+        dot: true
+      - p: text
+        x: 158
+        y: 88
+        label: signed reply
+        tone: accent
+        size: 9.5
+        anchor: middle
+      - p: box
+        x: 200
+        y: 122
+        w: 126
+        h: 58
+        fill: red
+        stroke: red
+        dashed: true
+      - p: text
+        x: 263
+        y: 142
+        label: sh0p.example
+        tone: red
+        size: 11.5
+        anchor: middle
+      - p: text
+        x: 263
+        y: 160
+        label: look-alike site
+        tone: ink
+        size: 9.5
+        anchor: middle
+      - p: arrow
+        x: 196
+        y: 150
+        x2: 148
+        y2: 150
+        tone: red
+      - p: cross
+        x: 136
+        y: 150
+        r: 9
+      - p: text
+        x: 158
+        y: 176
+        label: no answer
+        tone: red
+        size: 9.5
+        anchor: middle
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 204" xmlns="http://www.w3.org/2000/svg"><style>.v37ac21{transform-origin:0 0;transform:translate(206.0px,72.0px) rotate(0.0deg);animation:v37ac21 5s linear infinite}@keyframes v37ac21{0.00%{transform:translate(110.0px,72.0px) rotate(0.0deg);opacity:0}9.93%{transform:translate(110.0px,72.0px) rotate(0.0deg);opacity:0}15.33%{transform:translate(110.0px,72.0px) rotate(0.0deg);opacity:1}20.67%{transform:translate(122.0px,72.0px) rotate(0.0deg);opacity:1}53.56%{transform:translate(196.0px,72.0px) rotate(0.0deg);opacity:1}58.00%{transform:translate(206.0px,72.0px) rotate(0.0deg);opacity:1}58.00%{transform:translate(206.0px,72.0px) rotate(0.0deg);opacity:1}63.40%{transform:translate(206.0px,72.0px) rotate(0.0deg);opacity:0}100.00%{transform:translate(206.0px,72.0px) rotate(0.0deg);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="204" rx="10" fill="#f5f1ea"/><rect x="20" y="12" width="96" height="180" rx="16" fill="#fff" stroke="#1c1917" stroke-width="2.5"/><rect x="54.0" y="19" width="28" height="5" rx="2.5" fill="#1c1917"/><text x="68.0" y="44.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#1c1917" text-anchor="middle">Sign in to</text><text x="68.0" y="58.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#1c1917" text-anchor="middle">shop.example?</text><path d="M53 96 Q53 78 68 78 Q83 78 83 96" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 104 L58 96 Q58 84 68 84 Q78 84 78 96 L78 102" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M63 108 L63 97 Q63 90 68 90 Q73 90 73 97 L73 107" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 97 L68 110" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="32" y="126" width="72" height="46" rx="8" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><g><circle cx="58" cy="140" r="6" fill="none" stroke="#2563eb" stroke-width="2.2"/><path d="M64 140 L78 140 M74 140 L74 145 M78 140 L78 145" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round"/></g><text x="68.0" y="163.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#1c1917" text-anchor="middle">private key</text><rect x="200" y="24" width="126" height="72" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/><text x="263.0" y="42.0" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#1c1917" text-anchor="middle">shop.example</text><g><circle cx="218" cy="62" r="6" fill="none" stroke="#c2650a" stroke-width="2.2"/><path d="M224 62 L238 62 M234 62 L234 67 M238 62 L238 67" stroke="#c2650a" stroke-width="2.2" stroke-linecap="round"/></g><text x="244.0" y="66.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#92400e" text-anchor="start">public key</text><g><circle cx="222" cy="82" r="7" fill="#15803d"/><path d="M218.85 82 L221.3 85.15 L225.5 78.85" fill="none" stroke="#fff" stroke-width="1.68" stroke-linecap="round"/></g><text x="236.0" y="86.0" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#166534" text-anchor="start">signed in</text><g><line x1="196" y1="48" x2="122" y2="48" stroke="#1c1917" stroke-width="2"/><path d="M128.1 44.5 L122.0 48.0 L128.1 51.5" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><text x="158.0" y="40.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#57534e" text-anchor="middle">prove it</text><g><line x1="122" y1="72" x2="196" y2="72" stroke="#2563eb" stroke-width="2"/><path d="M189.9 75.5 L196.0 72.0 L189.9 68.5" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><clipPath id="v37ac22"><path clip-rule="evenodd" d="M-40 -40H380V600H-40ZM20 12h96v180h-96ZM200 24h126v72h-126Z"/></clipPath><g clip-path="url(#v37ac22)"><circle data-mark="" class="v37ac21" cx="0" cy="0" r="4" fill="#2563eb"/></g><text x="158.0" y="88.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#1d4ed8" text-anchor="middle">signed reply</text><rect x="200" y="122" width="126" height="58" rx="8" fill="#fde2e2" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5 4"/><text x="263.0" y="142.0" font-family="Inter, sans-serif" font-size="11.5" font-weight="600" fill="#b91c1c" text-anchor="middle">sh0p.example</text><text x="263.0" y="160.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#1c1917" text-anchor="middle">look-alike site</text><g><line x1="196" y1="150" x2="148" y2="150" stroke="#dc2626" stroke-width="2"/><path d="M154.1 146.5 L148.0 150.0 L154.1 153.5" fill="none" stroke="#dc2626" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g><g><circle cx="136" cy="150" r="9" fill="#dc2626"/><path d="M132 146 L140 154 M140 146 L132 154" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><text x="158.0" y="176.0" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#b91c1c" text-anchor="middle">no answer</text></svg>'
+- topic: Databases & queries
+  word:
+    id: row-level-lock
+    term: row-level lock
+    def: A lock on just the rows being changed, so other rows in the same table stay free for others.
+    scenario: Updating one customer's balance shouldn't freeze the whole accounts table. Other customers' payments should go through while that one row is busy.
+    long: Lock only the specific record I'm changing, not the whole table, so work on other records can keep going.
+    prompt: '"Use SELECT ... FOR UPDATE to take a row-level lock on just this account."'
+    contrast: <b>vs table lock:</b> a table lock blocks everyone working on that table. A row-level lock only blocks people who want the same rows.
+    catch: In some databases, such as MySQL, a change without the right index locks every row it has to look at.
+    related:
+    - pessimistic-locking
+    - lock-contention
+    - deadlock
+    art:
+      kind: scene
+      h: 170
+      L: 2.4
+      els:
+      - p: row
+        x: 40
+        y: 16
+        w: 220
+        h: 26
+        fill: white
+      - p: row
+        x: 40
+        y: 48
+        w: 220
+        h: 26
+        fill: accent
+      - p: row
+        x: 40
+        y: 80
+        w: 220
+        h: 26
+        fill: white
+      - p: row
+        x: 40
+        y: 112
+        w: 220
+        h: 26
+        fill: white
+      - p: lock
+        x: 280
+        y: 54
+        tone: accent
+      - p: check
+        x: 285
+        y: 29
+        r: 8
+        tone: green
+      - p: check
+        x: 285
+        y: 93
+        r: 8
+        tone: green
+      - p: check
+        x: 285
+        y: 125
+        r: 8
+        tone: green
+      - p: text
+        x: 170
+        y: 160
+        label: one row locked; the rest stay free
+        anchor: middle
+        tone: ink
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><g><rect x="40" y="16" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="29.0" r="9" fill="#dedad5"/><rect x="70" y="22.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="31.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="48" width="220" height="26" rx="6" fill="#dbe6fd"/><circle cx="54" cy="61.0" r="9" fill="#dedad5"/><rect x="70" y="54.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="63.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="80" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="93.0" r="9" fill="#dedad5"/><rect x="70" y="86.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="95.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="40" y="112" width="220" height="26" rx="6" fill="#ffffff"/><circle cx="54" cy="125.0" r="9" fill="#dedad5"/><rect x="70" y="118.0" width="110.0" height="5" rx="2.5" fill="#c4beb8"/><rect x="70" y="127.0" width="70.4" height="5" rx="2.5" fill="#dedad5"/></g><g><rect x="271" y="54" width="18" height="14" rx="3" fill="#2563eb"/><path d="M275 54 L275 49 A5 5 0 0 1 285 49 L285 54" fill="none" stroke="#2563eb" stroke-width="2.2"/></g><g><circle cx="285" cy="29" r="8" fill="#15803d"/><path d="M280.5 29 L284 33.5 L290 24.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><g><circle cx="285" cy="93" r="8" fill="#15803d"/><path d="M280.5 93 L284 97.5 L290 88.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><g><circle cx="285" cy="125" r="8" fill="#15803d"/><path d="M280.5 125 L284 129.5 L290 120.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><text x="170.0" y="160.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">one row locked; the rest stay free</text></svg>'
+- topic: Privacy & compliance
+  word:
+    id: need-to-know
+    term: need-to-know
+    def: People see a piece of information only if their current task actually requires it, even if they're trusted in general.
+    scenario: A support agent handling a shipping question can see the order and address, but not the customer's payment details or medical notes.
+    long: Even inside the company, only show each person the specific data their job right now needs, not everything they could technically be allowed to look at.
+    prompt: '"Apply need-to-know to the support view: show order and shipping fields only, hide payment and notes."'
+    contrast: <b>vs least privilege:</b> least privilege limits what actions an account or system can perform. Need-to-know limits which information a person is shown, case by case.
+    catch: Too strict, and people ask a colleague for a screenshot.
+    related:
+    - least-privilege
+    - data-masking
+    - separation-of-duties
+    art:
+      kind: scene
+      h: 180
+      L: 2.4
+      els:
+      - p: person
+        x: 36
+        y: 60
+        tone: accent
+      - p: text
+        x: 36
+        y: 122
+        label: support
+        size: 11
+        tone: accent
+        anchor: middle
+      - p: box
+        x: 90
+        y: 14
+        w: 236
+        h: 154
+        fill: white
+        stroke: line
+      - p: chip
+        x: 104
+        y: 26
+        w: 100
+        h: 28
+        fill: accent
+        stroke: accent
+        label: order
+        size: 11
+      - p: chip
+        x: 212
+        y: 26
+        w: 100
+        h: 28
+        fill: accent
+        stroke: accent
+        label: address
+        size: 11
+      - p: chip
+        x: 104
+        y: 72
+        w: 208
+        h: 28
+        fill: muted
+        stroke: line
+        label: payment ••••
+        size: 11
+      - p: chip
+        x: 104
+        y: 118
+        w: 208
+        h: 28
+        fill: muted
+        stroke: line
+        label: medical notes ••••
+        size: 11
+      - p: lock
+        x: 296
+        y: 79
+        tone: muted
+      - p: lock
+        x: 296
+        y: 125
+        tone: muted
+      - p: arrow
+        x: 56
+        y: 70
+        x2: 98
+        y2: 44
+        tone: accent
+        anim:
+          preset: pulse
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 180" xmlns="http://www.w3.org/2000/svg"><style>.v40b991{transform-box:fill-box;transform-origin:center;animation:v40b991 6s ease-in-out infinite}@keyframes v40b991{0.00%{opacity:1}50.00%{opacity:0.65}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="180" rx="10" fill="#f5f1ea"/><g><circle cx="36" cy="60" r="7" fill="none" stroke="#2563eb" stroke-width="2"/><path d="M36 67 L36 86 M36 73 L27 80 M36 73 L45 80 M36 86 L29 98 M36 86 L43 98" stroke="#2563eb" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="36.0" y="122.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1d4ed8" text-anchor="middle">support</text><rect x="90" y="14" width="236" height="154" rx="8" fill="#ffffff" stroke="#c4beb8" stroke-width="1.8"/><rect x="104" y="26" width="100" height="28" rx="14.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="154.0" y="44.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">order</text><rect x="212" y="26" width="100" height="28" rx="14.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="262.0" y="44.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">address</text><rect x="104" y="72" width="208" height="28" rx="14.0" fill="#dedad5" stroke="#c4beb8" stroke-width="1.8"/><text x="208.0" y="90.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">payment ••••</text><rect x="104" y="118" width="208" height="28" rx="14.0" fill="#dedad5" stroke="#c4beb8" stroke-width="1.8"/><text x="208.0" y="136.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">medical notes ••••</text><g><rect x="287" y="79" width="18" height="14" rx="3" fill="#57534e"/><path d="M291 79 L291 74 A5 5 0 0 1 301 74 L301 79" fill="none" stroke="#57534e" stroke-width="2.2"/></g><g><rect x="287" y="125" width="18" height="14" rx="3" fill="#57534e"/><path d="M291 125 L291 120 A5 5 0 0 1 301 120 L301 125" fill="none" stroke="#57534e" stroke-width="2.2"/></g><g class="v40b991"><line x1="56" y1="70" x2="98" y2="44" stroke="#2563eb" stroke-width="2"/><path d="M94.7 50.2 L98.0 44.0 L91.0 44.2" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>'

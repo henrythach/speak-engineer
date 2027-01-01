@@ -1,0 +1,78 @@
+cards:
+- topic: Logic & precise language
+  word:
+    id: commutative
+    term: commutative
+    def: An operation where the order of the two inputs doesn't change the result, like a + b = b + a.
+    scenario: Two replicas apply the same two updates in different orders and still end up with identical data, because each update only adds to a set.
+    long: It doesn't matter which one you apply first; swapping the order gives the same answer, so we don't need to coordinate the order.
+    prompt: '"Make the merge commutative so replicas can apply updates in any order and still agree."'
+    contrast: <b>vs associative:</b> commutative is about swapping the order (a+b = b+a). Associative is about regrouping (a+b)+c = a+(b+c).
+    related:
+    - associative
+    - crdt
+    - idempotence
+    alt: A and B swap places and the result stays the same
+    art:
+      kind: scene
+      h: 150
+      L: 3
+      els:
+      - p: chip
+        x: 40
+        y: 40
+        w: 60
+        h: 34
+        label: A
+        size: 14
+        fill: accent
+        stroke: accent
+        anim:
+          preset: move
+          dx: 100
+          hold: 30
+      - p: text
+        x: 120
+        y: 63
+        label: +
+        tone: ink
+        anchor: middle
+        size: 18
+        weight: 800
+      - p: chip
+        x: 140
+        y: 40
+        w: 60
+        h: 34
+        label: B
+        size: 14
+        anim:
+          preset: move
+          dx: -100
+          hold: 30
+      - p: text
+        x: 225
+        y: 63
+        label: '='
+        tone: ink
+        anchor: middle
+        size: 18
+        weight: 800
+      - p: box
+        x: 250
+        y: 36
+        w: 70
+        h: 42
+        fill: white
+        stroke: green
+        label: same
+        size: 13
+      - p: text
+        x: 170
+        y: 120
+        label: swap the order and nothing changes
+        tone: ink
+        anchor: middle
+        size: 11
+  full: '<svg class="art" role="img" aria-label="A and B swap places and the result stays the same" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg"><style>.vbe7591{transform-box:fill-box;transform-origin:center;animation:vbe7591 3s ease-in-out infinite}@keyframes vbe7591{0.00%{transform:translate(0,0)}70.00%{transform:translate(100px,0px)}100.00%{transform:translate(100px,0px)}}.vbe7592{transform-box:fill-box;transform-origin:center;animation:vbe7592 3s ease-in-out infinite}@keyframes vbe7592{0.00%{transform:translate(0,0)}70.00%{transform:translate(-100px,0px)}100.00%{transform:translate(-100px,0px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="150" rx="10" fill="#f5f1ea"/><g class="vbe7591"><rect x="40" y="40" width="60" height="34" rx="17.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="70.0" y="61.0" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">A</text></g><text x="120.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">+</text><g class="vbe7592"><rect x="140" y="40" width="60" height="34" rx="17.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="170.0" y="61.0" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">B</text></g><text x="225.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">=</text><rect x="250" y="36" width="70" height="42" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/><text x="285.0" y="61.0" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917" text-anchor="middle">same</text><text x="170.0" y="120.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">swap the order and nothing changes</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 150" xmlns="http://www.w3.org/2000/svg"><style>.vbe7591{transform-box:fill-box;transform-origin:center;animation:vbe7591 3s ease-in-out infinite}@keyframes vbe7591{0.00%{transform:translate(0,0)}70.00%{transform:translate(100px,0px)}100.00%{transform:translate(100px,0px)}}.vbe7592{transform-box:fill-box;transform-origin:center;animation:vbe7592 3s ease-in-out infinite}@keyframes vbe7592{0.00%{transform:translate(0,0)}70.00%{transform:translate(-100px,0px)}100.00%{transform:translate(-100px,0px)}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="150" rx="10" fill="#f5f1ea"/><g class="vbe7591"><rect x="40" y="40" width="60" height="34" rx="17.0" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.8"/><text x="70.0" y="61.0" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">A</text></g><text x="120.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">+</text><g class="vbe7592"><rect x="140" y="40" width="60" height="34" rx="17.0" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="170.0" y="61.0" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#1c1917" text-anchor="middle">B</text></g><text x="225.0" y="63.0" font-family="Inter, sans-serif" font-size="18" font-weight="800" fill="#1c1917" text-anchor="middle">=</text><rect x="250" y="36" width="70" height="42" rx="8" fill="#ffffff" stroke="#15803d" stroke-width="1.8"/><text x="285.0" y="61.0" font-family="Inter, sans-serif" font-size="13" font-weight="600" fill="#1c1917" text-anchor="middle">same</text><text x="170.0" y="120.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">swap the order and nothing changes</text></svg>'

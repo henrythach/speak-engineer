@@ -37,22 +37,24 @@ Up to v1.4 there was a third card, "Tell them apart". After importing a newer re
 ## Build it yourself
 
 ```bash
-pip install -r requirements.txt
-python build.py 0.1          # writes dist/speak-engineer-v0.1.apkg
-python preview.py words/01-interaction-feel.yaml dark   # contact sheet of illustrations (light or dark)
+cargo build --release         # once, and after a change in src/
+target/release/speak deck 0.1 # writes dist/speak-engineer-v0.1.apkg
+target/release/speak serve    # the website, at http://localhost:8000
+target/release/speak check    # every check that needs no browser
+target/release/speak preview words/01-interaction-feel.yaml dark   # contact sheet of illustrations (light or dark)
 ```
 
 - `words/*.yaml` – one file per category. Every word has a permanent `id`.
-- `lib/art.py` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
+- `src/art.rs` – the illustration library. Each word's `art:` is a short recipe (timeline, flow, motion, scene, chart, code, frames).
 - `templates/` – card HTML and CSS.
 - `changelog.yaml` – what is new in every version. The website and the release notes are made from it.
-- `readme/` – the banner above. `make_banner.py` redraws it.
+- `readme/` – the banner above. `src/banner.rs` draws it.
 - `site/` – the website. See [site/README.md](site/README.md).
 
 ## Update-safety rules
 
 1. Never change or reuse a word's `id`.
-2. Never change `MODEL_ID`, `DECK_ID`, the field list, or the card template names in `build.py`.
+2. Never change `MODEL_ID`, `DECK_ID`, the field list, or the card template names in `src/deck.rs`.
 3. Wording, illustration, and style fixes are always safe.
 
 ## Releasing

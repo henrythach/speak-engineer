@@ -11,8 +11,8 @@ The library is laid out like an app: one bar with search, no header and no foote
 
 | File | What it is |
 | --- | --- |
-| `make_site.py` | Builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `lib/art.py`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
-| `make_previews.py` | Draws the link-preview picture of every word. See "A page for each word" below. |
+| `../src/site.rs` | `speak site` builds `site/_site/` from `words/*.yaml`, drawing the illustrations with `art.rs`. It only reads deck files. Fills the `__PLACEHOLDERS__` in both pages. |
+| `../src/previews.rs` | `speak previews` draws the link-preview picture of every word. See "A page for each word" below. |
 | `links.yaml` | How two words are linked: easily confused, opposite, similar or part of. See "Linked words" below. |
 | `phrases/` | Other ways to say each word, which only search reads. See "Search phrases" below. |
 | `changes.css`, `changes.js` | What's new. See below. |
@@ -20,12 +20,12 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `first.js` | Makes the library's first screen right before it is painted. The build puts it inside the page. See "The first screen" below. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
-| `check.py` | Checks the layout at phone, tablet and desktop size and photographs every screen. See below. |
+| `../src/screens/` | `speak screens` checks the layout at phone, tablet and desktop size and photographs every screen. `speak app` checks the home screen app: offline, and never an old version. See below. |
 | `app.js`, `sw.js` | Only for people who added the site to their home screen: works offline and stays up to date. See "Home screen app" below. |
-| `logo.py` | The logo, drawn once. The icons and the link previews use it. |
-| `make_icons.py`, `favicon.svg`, `icons/` | The browser tab and home screen icons, and the script that draws them from `logo.py`. |
-| `check_app.py` | Checks the home screen app: offline, and never an old version. |
-| `keep_recent.sh` | Adds the files of the last few versions to the build, for pages still cached somewhere. The Pages workflow runs it. |
+| `../src/logo.rs` | The logo, drawn once. The icons and the link previews use it. |
+| `favicon.svg`, `icons/` | The browser tab and home screen icons. `speak icons` draws them from the logo. |
+| `../src/publish.rs` | `speak keep` adds the files of the last few versions to the build, for pages still cached somewhere. |
+| `../src/fonts.rs`, `fonts/` | The fonts with only the characters that the site uses. Run `cargo run --release --features fonts -- fonts` when the build says that a character is missing. |
 | `og.png` | Link-preview image (1200×630) of the front page and the library. Re-shoot it if the headline or the line under it changes. |
 
 The build also writes `words.json` (all text), `phrases.json` (search phrases), `art/<topic>.json` (illustrations, loaded only for topics on screen) and `wall.json` (the wall behind the headline).
@@ -35,12 +35,12 @@ The build also writes `words.json` (all text), `phrases.json` (search phrases), 
 `words/debounce/index.html` is the library with that word already open. Browsers never send what comes after a `#`, so only a page of its own can give a word its own preview in Slack, and its own result in a search engine.
 
 - **It is one app.** Going from word to word changes the address without loading a page. The address bar and the `canonical` link, which an iPhone's Share button uses, always hold the link of the open word.
-- **The word is in the page itself**, so it shows before any script and search engines can read it. `entry` and `word_page` in `make_site.py` and `entry` and `open` in `library.js` write the same HTML: change them together. `check.py` fails when they differ.
+- **The word is in the page itself**, so it shows before any script and search engines can read it. `entry` and `word_page` in `site.rs` and `entry` and `open` in `library.js` write the same HTML: change them together. `speak screens` fails when they differ.
 - **`sitemap.xml`** lists every page.
-- **The pictures** (`previews/debounce.png`) are drawn when the site is deployed, not by `make_site.py`. They show the illustration without motion. When that puts words on top of each other, the script picks a clearer moment by itself; `AT` in `make_previews.py` sets the moment by hand. After adding or changing words, draw theirs and look at them:
+- **The pictures** (`previews/debounce.png`) are drawn when the site is deployed, not by `site.rs`. They show the illustration without motion. When that puts words on top of each other, it picks a clearer moment by itself; `AT` in `previews.rs` sets the moment by hand. After adding or changing words, draw theirs and look at them:
 
 ```bash
-python site/make_previews.py debounce throttle   # -> site/_previews/, every word takes about half a minute, and with --cache <folder> only the changed ones are drawn
+target/release/speak previews debounce throttle   # -> site/_previews/, every word takes about 20 seconds, and with --cache <folder> only the changed ones are drawn
 ```
 
 Chats keep a preview for a while after they first see a link, so a changed picture shows up later there.
@@ -60,16 +60,16 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 
 - **Every word of a topic needs them**: 3 to 8 phrases with semicolons in between, then a `|` and 5 to 20 loose words, such as looks, feelings, places you see it, and neighboring ideas. The loose words matter most, because people type two or three words that only roughly fit. The build refuses a word or a topic without them, so a new word gets its phrases in the same change.
 - **Mix plain and technical words**, for people new to a topic and for working engineers. Keep them short and specific: people type two or three loose words. American English. Two words may share a phrase when it fits both.
-- **A name always wins.** Words whose title holds what was typed come before words that only match a phrase (`named` in `search.js`). `check.py` tests it.
+- **A name always wins.** Words whose title holds what was typed come before words that only match a phrase (`named` in `search.js`). `speak screens` tests it.
 - **Never write a phrase to pass a test search.** Test with searches written by someone who has not seen the phrases, or the result says nothing.
 - **They load last**, in a file of their own (`phrases.json`), after the page is ready, or at once when you go to the search box. Until then, and when loading fails, search works without them. The link of a search waits for them, so its results show once, in their final order.
 
 ## What's new
 
-`changes_page` in `make_site.py` writes the page from `changelog.yaml` (the words around it) and `lib/changelog.py` (the facts, from the git tags). There is nothing to keep up to date here.
+`change` in `site.rs` writes the page from `changelog.yaml` (the words around it) and `history.rs` (the facts). After a release, run `speak freeze`, which keeps them in `history/`, and commit what it writes.
 
-- **It needs the tags of all versions.** In a shallow clone, run `git fetch --tags --unshallow` first. The workflows check out the whole history.
-- **Old pictures are drawn by the `lib/art.py` of their own version**, so "before" is what people really saw.
+- **A released version is never worked out again.** Only the coming one is compared with the last, which `history/latest.json.gz` has in full. So no build needs git.
+- **Old pictures are kept as their own version drew them**, so "before" is what people really saw.
 - **The page works without a script.** Every word is a link to the library. `changes.js` opens it in place instead, and gets the pictures of that version (`changes/v1.7.json`) on the first tap.
 - **The installed app saves the page but not those files.** Without a connection, a word opens in the library.
 
@@ -77,14 +77,14 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 
 A page appears once, finished, and then nothing on it changes by itself. No font swap, no empty panel that fills up, nothing that moves.
 
-- **Everything on the first screen is in the page**: the CSS, one topic with its pictures, the list of topics, the open word, and the logo. `library.js` draws the same HTML again later, so change `topic_index`, `first_topic`, `entry` and `word_page` in `make_site.py` together with `index`, `section`, `entry` and `open` in `library.js`.
+- **Everything on the first screen is in the page**: the CSS, one topic with its pictures, the list of topics, the open word, and the logo. `library.js` draws the same HTML again later, so change `topic_index`, `first_topic`, `entry` and `word_page` in `site.rs` together with `index`, `section`, `entry` and `open` in `library.js`.
 - **The page waits for its two fonts.** `partials.html` hides it (`hold`) until both are there and the page calls `drawn()`, which it does where its first screen ends. After one second it appears anyway, with a system font, and keeps that font until the next page. A new page has to call `drawn()`.
-- **The fonts hold only the characters the site uses** (`font` in `make_site.py`), about two thirds of the size. The build fails when one is missing. A new OpenType feature in the CSS, as `font-variant-numeric` is, has to be added there too.
+- **The fonts hold only the characters the site uses** (`fonts.rs`), about two thirds of the size. The build fails when one is missing. A new OpenType feature in the CSS, as `font-variant-numeric` is, has to be added there too.
 - **Your own choices count from the start.** `first.js` is inside the library page. Before anything is painted it sets your view and panel widths, and puts the word of the address in its place.
 - **Gray bars only when there is no other way**: for the results of a search, a link to a topic, and an old link to a word, because only the word list has those. What you press or type before the list is there happens as soon as it is.
 - **Two things may come later, with a fade**: the wall behind the headline, because it would hold up the headline, and on the page of a word the small pictures in the list, because they would double the size of the site.
 
-`check.py` guards this (the screens that start with "First screen"): it compares the page before any script with the page when all is done, delays the fonts, and in Chrome fails on any layout shift.
+`speak screens` guards this (the screens that start with "First screen"): it compares the page before any script with the page when all is done, delays the fonts, and in Chrome fails on any layout shift.
 
 ## Speed
 
@@ -102,17 +102,18 @@ Lighthouse simulates a slow phone unless you pick a preset. For a new feature, r
 
 GitHub Pages lets browsers and its CDN keep every file for 10 minutes, and that can't be changed. So the build puts a fingerprint of the content in each file name (`words.json` becomes `words.b944dc22ca.json`): a changed file has a new name, and any fresh copy of the page picks it up at once.
 
-- Write plain names in the source (`library.js`, `words.json`). `make_site.py` swaps in the fingerprinted ones. A new file has to be added there.
+- Write plain names in the source (`library.js`, `words.json`). `site.rs` swaps in the fingerprinted ones. A new file has to be added there.
 - Don't use `words.json?v=2` instead. The CDN ignores everything after the `?` and can answer with the old file.
 - The HTML pages, `og.png`, `sitemap.xml`, `previews/`, `manifest.webmanifest` and `sw.js` keep their names, so they can still be up to 10 minutes old.
 
-`make_site.py` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, and the words inside each topic too, so a new topic or word needs no setup. The deck keeps the order of the files.
+`site.rs` lists the words shown on the front page (`SWAP`, `STRIP`) and in the faint wall behind the headline (`WALL`), and the build fails if one of them disappears. The library lists topics alphabetically, and the words inside each topic too, so a new topic or word needs no setup. The deck keeps the order of the files.
 
 `.github/workflows/pages.yml` builds and deploys on pushes to `main` that touch the site or deck content, or by hand. It puts the newest released `.apkg` into the site so visitors can download it directly. When a push releases a new deck, the same run waits for `release.yml` to publish it, so one push is one deploy.
 
 ```bash
-python site/make_site.py                      # -> site/_site/ (download button links to Releases)
-cd site/_site && python -m http.server 8000   # open http://localhost:8000
+cargo build --release                         # once, and after a change in src/
+target/release/speak site                     # -> site/_site/ (download button links to Releases)
+target/release/speak serve                    # the same, and shows it at http://localhost:8000
 ```
 
 ## Home screen app
@@ -124,35 +125,35 @@ The site can be added to a phone's home screen (iPhone: Share, then Add to Home 
 - **Saved as a whole.** Each build has its own copy of everything, about 1 MB to download, and replaces the last one only when it is complete.
 - **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.
 - **Don't delete `sw.js` to turn this off.** Installed apps would keep the last one. Publish one that deletes the `se-` caches and unregisters itself.
-- **Never change `id` in `manifest()`** in `make_site.py`. It is how phones know the app.
+- **Never change `id` in `manifest()`** in `site.rs`. It is how phones know the app.
 
 ```bash
-python site/check_app.py   # publishes a new version and cuts the connection, in Chrome and WebKit
+target/release/speak app   # publishes a new version and cuts the connection, in Chrome and WebKit
 ```
 
 ## Checking the layout
 
-`check.py` opens every screen at phone, tablet and desktop size, so you can judge all of them from whichever device you have.
+`speak screens` opens every screen at phone, tablet and desktop size, so you can judge all of them from whichever device you have.
 
 ```bash
-pip install -r requirements.txt -r site/check-requirements.txt && playwright install chromium webkit firefox
-python site/check.py --against origin/main                       # about a minute per browser
-python site/check.py --against origin/main --browsers chromium   # when WebKit is not installed
-python site/check.py --browsers chromium --only "A word"          # one screen
+npm install -g playwright@1.63.0 && npx playwright install       # once
+target/release/speak screens --against origin/main                       # about a minute per browser
+target/release/speak screens --against origin/main --browsers chromium   # when WebKit is not installed
+target/release/speak screens --browsers chromium --only "A word"          # one screen
 ```
 
 - **Rules** fail the check: something is tilted, runs off the screen, scrolls sideways or lies on top of a button, an open word does not fill the screen, the toolbar jumps during a search, a file is missing, or a script breaks.
 - **Pictures** never fail it. `site/_check/report.html` shows each screen that looks different, before and after, with a red box around the change. `report.png` is the same as one picture. If a screen is listed that you did not mean to change, that is the bug.
 
-`.github/workflows/site-check.yml` runs this on every pull request that touches the site or the deck, in Chrome and in WebKit, the engine inside Safari, and the screens about keys in Firefox too. The report is attached to the run, under `report`. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
+`.github/workflows/check.yml` runs this on every pull request, in Chrome and in WebKit, the engine inside Safari, and the screens about keys in Firefox too. The report is attached to the run, under `report`. It is not a real iPhone: Safari's own address bar, swipes from the screen edge and the keyboard are not covered.
 
-The workflow is built to answer in under two minutes:
+The workflow is built to answer quickly:
 
-- **Several computers each open a part of the screens** (`--shard 2/8`), and one more puts the results together (`--merge`). It fails when a screen was never opened. WebKit needs the most computers: it keeps the processor busy all the time. When the check gets slow, add a part in the workflow. The log shows the seconds of every screen, and `cost` in `check.py` is what divides them.
-- **What stays the same is kept between runs**: the browsers, the pictures of the site as it is on `main` (`--keep`), and the link previews. The workflow also runs on `main` after a merge, to have them ready. Anything missing is made on the spot, so a first run takes about a minute longer and gives the same answer.
+- **Several computers each open a part of the screens** (`--shard 2/8`), and one more puts the results together (`--merge`). It fails when a screen was never opened. WebKit needs the most computers: it keeps the processor busy all the time. When the check gets slow, add a part in the workflow. The log shows the seconds of every screen, and `cost` in `visits.rs` is what divides them.
+- **A screen is opened again only when something in it changed**: a file that it asks for, the check, or the browser. `target/screens/` keeps what it looked like, also on `main`. The workflow runs there after a merge, to have that ready. Anything missing is made on the spot, so a first run takes longer and gives the same answer. A screen with a fault is always opened again.
 
-When a fault got through, add the rule or the screen that sees it, and an entry in `past_mistakes.yaml` that puts the fault back. `check_past.py` then proves on every pull request that it is still caught.
+When a fault got through, add the rule or the screen that sees it, and an entry in `past_mistakes.yaml` that puts the fault back. `speak past` then proves on every pull request that it is still caught.
 
 **Before a dialog opens over the library, the cursor leaves the search box** (`box.blur()`). A dialog that closes gives the focus back to what had it, and in the search box that brings up the keyboard of a phone. Chrome hides this fault, because there a tap on a link already leaves the box, so the screen “Closed, without the keyboard” clicks by script.
 
-A new screen goes in `SCREENS`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `RULES`.
+A new screen goes in `SCREENS` in `visits.rs`. If an element is tilted or scrolls sideways on purpose, add it to the exceptions in `js/rules.js`.

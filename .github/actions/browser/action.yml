@@ -1,5 +1,5 @@
-name: Python and a browser
-description: Installs what the checks and the deploy need. Quick after the first time, because the browser is kept between runs.
+name: Playwright and a browser
+description: Installs what the checks and the deploy need, at the version that src/browser.rs names. Quick after the first time, because it is kept between runs.
 inputs:
   browser:
     description: chromium, webkit or firefox
@@ -7,34 +7,31 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v5
-      with:
-        python-version: "3.12"
-        cache: pip
-        cache-dependency-path: |
-          requirements.txt
-          site/check-requirements.txt
-
-    - shell: bash
-      run: pip install -q -r requirements.txt -r site/check-requirements.txt
-
     - id: image
       shell: bash
-      run: echo "version=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
+      run: |
+        # GitHub renews its computers every week. What Chromium needs is only fonts, and those stay good: publishing the website once
+        # waited four minutes for them. The other browsers need libraries that have to fit the computer.
+        echo "version=$ImageOS${{ inputs.browser != 'chromium' && '-$ImageVersion' || '' }}" >> "$GITHUB_OUTPUT"
+        echo "playwright=$(sed -n 's/^pub const VERSION: &str = "\(.*\)";/\1/p' src/browser.rs)" >> "$GITHUB_OUTPUT"
+        echo "NODE_PATH=$HOME/.cache/playwright/node_modules" >> "$GITHUB_ENV"
 
     - id: kept
       uses: actions/cache@v4
       with:
         path: |
+          ~/.cache/playwright
           ~/.cache/ms-playwright
           ~/.cache/browser-parts.tgz
-        key: browser-${{ inputs.browser }}-${{ steps.image.outputs.version }}-${{ runner.arch }}-${{ hashFiles('site/check-requirements.txt', '.github/actions/browser/action.yml') }}
+        key: browser-${{ inputs.browser }}-${{ steps.image.outputs.version }}-${{ runner.arch }}-${{ steps.image.outputs.playwright }}-${{ hashFiles('.github/actions/browser/action.yml') }}
 
     # WebKit needs about 190 packages. Chromium needs fonts, for signs such as ✓ and ▸ that Inter does not have. Installing them takes
     # 20 to 30 seconds, and once took ten minutes. So the files of those packages are kept, with what their installation makes, and put back the next time.
     - if: steps.kept.outputs.cache-hit != 'true'
       shell: bash
       run: |
+        npm install --prefix ~/.cache/playwright --no-audit --no-fund --silent "playwright@${{ steps.image.outputs.playwright }}"
+        playwright() { node ~/.cache/playwright/node_modules/playwright/cli.js "$@"; }
         playwright install ${{ inputs.browser == 'chromium' && '--only-shell' || '' }} ${{ inputs.browser }}
         dpkg-query -f '${Package}:${Architecture}\n' -W | sort > /tmp/packages
         touch /tmp/start

@@ -1,0 +1,104 @@
+cards:
+- topic: Logic & precise language
+  word:
+    id: three-valued-logic
+    term: three-valued logic (SQL NULL)
+    def: Logic with true, false and unknown, as in SQL, where any comparison with NULL is unknown and the row is silently dropped.
+    scenario: '"WHERE age &lt;&gt; 30" leaves out every row where age is NULL, and so does "WHERE age = 30". Those users vanish from both reports.'
+    long: NULL doesn't equal anything, not even NULL, so comparisons with it are neither true nor false and the rows just disappear from the results.
+    prompt: '"This filter drops NULL ages because of three-valued logic; use IS NULL or COALESCE to include them."'
+    related:
+    - null-vs-empty
+    - outer-join
+    - check-constraint
+    alt: 'WHERE age &gt; 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears'
+    art:
+      kind: scene
+      h: 170
+      L: 3
+      els:
+      - p: text
+        x: 20
+        y: 24
+        label: WHERE age > 30
+        tone: ink
+        size: 13
+        weight: 700
+      - p: box
+        x: 20
+        y: 38
+        w: 90
+        h: 30
+        fill: white
+        stroke: ink
+        label: '45'
+        size: 12
+      - p: box
+        x: 20
+        y: 78
+        w: 90
+        h: 30
+        fill: white
+        stroke: ink
+        label: '20'
+        size: 12
+      - p: box
+        x: 20
+        y: 118
+        w: 90
+        h: 30
+        fill: muted
+        stroke: muted
+        label: 'NULL'
+        size: 12
+        anim:
+          preset: fadeout
+          at: 0.5
+      - p: text
+        x: 130
+        y: 58
+        label: 'true'
+        tone: green
+        size: 12
+        weight: 700
+      - p: text
+        x: 130
+        y: 98
+        label: 'false'
+        tone: red
+        size: 12
+        weight: 700
+      - p: text
+        x: 130
+        y: 138
+        label: unknown
+        tone: muted
+        size: 12
+        weight: 700
+      - p: check
+        x: 220
+        y: 53
+        tone: green
+      - p: text
+        x: 236
+        y: 57
+        label: kept
+        tone: ink
+        size: 11
+      - p: text
+        x: 210
+        y: 98
+        label: dropped
+        tone: ink
+        size: 11
+      - p: text
+        x: 210
+        y: 138
+        label: silently dropped
+        tone: red
+        size: 11
+        weight: 700
+        anim:
+          preset: pulse
+  full: '<svg class="art" role="img" aria-label="WHERE age &amp;gt; 30: 45 is kept, 20 dropped, NULL becomes unknown and silently disappears" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.vba2c11{transform-box:fill-box;transform-origin:center;animation:vba2c11 3s linear infinite}@keyframes vba2c11{0.00%{opacity:1}50.00%{opacity:1}58.00%{opacity:0}95.00%{opacity:0}100.00%{opacity:1}}.vba2c12{transform-box:fill-box;transform-origin:center;animation:vba2c12 3s ease-in-out infinite}@keyframes vba2c12{0.00%{opacity:1}50.00%{opacity:.4}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><text x="20.0" y="24.0" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1c1917" text-anchor="start">WHERE age &gt; 30</text><rect x="20" y="38" width="90" height="30" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="65.0" y="57.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">45</text><rect x="20" y="78" width="90" height="30" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="65.0" y="97.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">20</text><g class="vba2c11"><rect x="20" y="118" width="90" height="30" rx="8" fill="#e7e5e4" stroke="#57534e" stroke-width="1.8"/><text x="65.0" y="137.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">NULL</text></g><text x="130.0" y="58.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#15803d" text-anchor="start">true</text><text x="130.0" y="98.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">false</text><text x="130.0" y="138.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#57534e" text-anchor="start">unknown</text><g><circle cx="220" cy="53" r="10" fill="#15803d"/><path d="M215.5 53 L219 57.5 L225 48.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><text x="236.0" y="57.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">kept</text><text x="210.0" y="98.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">dropped</text><text class="vba2c12" x="210.0" y="138.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="start">silently dropped</text></svg>'
+  plain: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 170" xmlns="http://www.w3.org/2000/svg"><style>.vba2c11{transform-box:fill-box;transform-origin:center;animation:vba2c11 3s linear infinite}@keyframes vba2c11{0.00%{opacity:1}50.00%{opacity:1}58.00%{opacity:0}95.00%{opacity:0}100.00%{opacity:1}}.vba2c12{transform-box:fill-box;transform-origin:center;animation:vba2c12 3s ease-in-out infinite}@keyframes vba2c12{0.00%{opacity:1}50.00%{opacity:.4}100.00%{opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="170" rx="10" fill="#f5f1ea"/><text x="20.0" y="24.0" font-family="Inter, sans-serif" font-size="13" font-weight="700" fill="#1c1917" text-anchor="start">WHERE age &gt; 30</text><rect x="20" y="38" width="90" height="30" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="65.0" y="57.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">45</text><rect x="20" y="78" width="90" height="30" rx="8" fill="#ffffff" stroke="#1c1917" stroke-width="1.8"/><text x="65.0" y="97.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">20</text><g class="vba2c11"><rect x="20" y="118" width="90" height="30" rx="8" fill="#e7e5e4" stroke="#57534e" stroke-width="1.8"/><text x="65.0" y="137.0" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1c1917" text-anchor="middle">NULL</text></g><text x="130.0" y="58.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#15803d" text-anchor="start">true</text><text x="130.0" y="98.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#dc2626" text-anchor="start">false</text><text x="130.0" y="138.0" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#57534e" text-anchor="start">unknown</text><g><circle cx="220" cy="53" r="10" fill="#15803d"/><path d="M215.5 53 L219 57.5 L225 48.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g><text x="236.0" y="57.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">kept</text><text x="210.0" y="98.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="start">dropped</text><text class="vba2c12" x="210.0" y="138.0" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#dc2626" text-anchor="start">silently dropped</text></svg>'

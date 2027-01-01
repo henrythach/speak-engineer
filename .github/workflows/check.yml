@@ -1,0 +1,241 @@
+name: Check everything
+
+# What has to be right before a change goes live. Every job keeps what it found out (in target/), and looks again only at what changed since:
+# a picture, a screen, or the check itself. It also runs on main, where nobody waits for it, so that the next pull request finds all that ready.
+# What is not there is worked out on the spot: slower, same answer.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read  # the report looks whether the other computers are done
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A pull request is checked out merged into main, so HEAD^1 is main without it. On main, the site is compared with what it was before.
+  AGAINST: HEAD^1
+
+jobs:
+  cards:
+    name: cards, updates, and rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/speak
+
+      - name: Check the texts, the names, the recipes, the reviews, and the instructions
+        run: target/release/speak check
+
+      - name: Check that every version has its entry in the changelog
+        if: ${{ !cancelled() }}
+        run: target/release/speak changelog
+
+  # Red until both files in notes/ have the text that the owner wrote or approved. The release and the website wait for it too.
+  note:
+    name: the owner's note is written
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/speak
+
+      - run: target/release/speak note
+
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/speak
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/measured
+          key: pictures-${{ github.run_id }}
+          restore-keys: pictures-
+
+      - name: Check contrast, movement, and whether everything fits
+        run: target/release/speak check pictures
+
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: target/measured
+          key: pictures-${{ github.run_id }}-${{ github.run_attempt }}
+
+  past:
+    name: past mistakes ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1/3, 2/3, 3/3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/speak
+
+      - name: Put the mistakes back, and see each one caught
+        run: target/release/speak past --shard ${{ matrix.part }}
+
+  # Every screen of the site at phone, tablet, and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
+  layout:
+    name: ${{ matrix.browser }} ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # WebKit needs far more computing than Chrome. Another part is one more line here, and a higher number after the slash.
+        include:
+          - { browser: webkit, part: 1/8 }
+          - { browser: webkit, part: 2/8 }
+          - { browser: webkit, part: 3/8 }
+          - { browser: webkit, part: 4/8 }
+          - { browser: webkit, part: 5/8 }
+          - { browser: webkit, part: 6/8 }
+          - { browser: webkit, part: 7/8 }
+          - { browser: webkit, part: 8/8 }
+          - { browser: chromium, part: 1/2 }
+          - { browser: chromium, part: 2/2 }
+          - { browser: firefox, part: 1/1 }  # only the screens about keys
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the site as it was before
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: ${{ matrix.browser }}
+
+      - uses: ./.github/actions/speak
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/screens
+          key: screens-${{ matrix.browser }}-${{ matrix.part }}-${{ github.run_id }}
+          restore-keys: screens-${{ matrix.browser }}-${{ matrix.part }}-
+
+      - name: Check the layout
+        run: target/release/speak screens --browsers ${{ matrix.browser }} --shard ${{ matrix.part }} --against "$AGAINST"
+
+      - name: Hand in the results
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          overwrite: true  # when the job is run again
+          name: part-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: site/_check/*.part
+          compression-level: 0
+          retention-days: 1
+
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: target/screens
+          key: screens-${{ matrix.browser }}-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  # Starts together with the others and gets ready while they work. With "needs: layout" it would start only after them, half a minute later.
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/speak
+
+      - name: Wait for the results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100"
+          for _ in $(seq 250); do
+            left="$(gh api "$jobs" --jq '[.jobs[] | select(.name | test("^(webkit|chromium|firefox) ")) | select(.status != "completed" and ([.steps[]? | select(.name == "Hand in the results" and .status == "completed")] | length) == 0)] | length')" || left="?"
+            if [[ "$left" == 0 ]]; then break; fi
+            sleep 3
+          done
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: part-*
+          path: parts
+
+      # Fails when a screen breaks a rule, and when one was never opened.
+      - name: Make the report
+        run: target/release/speak screens --merge parts
+
+      # Not zipped, so each opens in the browser, on a phone too.
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: site/_check/report.html
+          archive: false
+
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          path: site/_check/report.png
+          archive: false
+
+  app:
+    name: home screen app, ${{ matrix.browser }}
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [webkit, chromium]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: ${{ matrix.browser }}
+
+      - uses: ./.github/actions/speak
+
+      - name: Check the home screen app
+        run: target/release/speak app ${{ matrix.browser }}
+
+  publish:
+    name: everything that goes live
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # All that pages.yml does before it publishes. It also fails when a word does not fit its link-preview picture.
+      - uses: ./.github/actions/site
+        with:
+          token: ${{ github.token }}
+          name: website
+
+      - uses: actions/cache/save@v4
+        with:
+          path: kept
+          key: publish-${{ github.run_id }}-${{ github.run_attempt }}

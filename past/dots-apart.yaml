@@ -1,0 +1,80 @@
+cards:
+- topic: Distributed systems
+  word:
+    id: consensus
+    term: consensus
+    def: Getting a group of machines to agree on one value, even if some of them crash or messages are delayed.
+    scenario: Five servers must decide which one holds the lock. Two of them proposed A, three proposed B, one is slow, and they still must all end up agreeing.
+    long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
+    prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
+    catch: Every decision takes a few messages back and forth, and more than half have to be up.
+    related:
+    - leader-election
+    - quorum
+    - byzantine-fault
+    source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
+    art:
+      kind: flow
+      h: 196
+      L: 2.4
+      nodes:
+      - id: m
+        label: 'agreed: B'
+        x: 124
+        y: 86
+        w: 92
+        h: 40
+        shape: pill
+        tone: accent
+      - id: n1
+        label: A
+        x: 20
+        y: 8
+        w: 44
+        h: 44
+        shape: circle
+      - id: n2
+        label: B
+        x: 20
+        y: 144
+        w: 44
+        h: 44
+        shape: circle
+      - id: n3
+        label: B
+        x: 276
+        y: 8
+        w: 44
+        h: 44
+        shape: circle
+      - id: n4
+        label: A
+        x: 276
+        y: 144
+        w: 44
+        h: 44
+        shape: circle
+      - id: n5
+        label: B
+        x: 148
+        y: 4
+        w: 44
+        h: 44
+        shape: circle
+      edges:
+      - from: n1
+        to: m
+        dots: 1
+      - from: n2
+        to: m
+        dots: 1
+      - from: n3
+        to: m
+        dots: 1
+      - from: n4
+        to: m
+        dots: 1
+      - from: n5
+        to: m
+        dots: 1
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v078eb1{transform-box:fill-box;transform-origin:center;animation:v078eb1 3.5s linear infinite;animation-delay:-3.50s}@keyframes v078eb1{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.77%{transform:translate(0.0px,0.0px);opacity:0}14.92%{transform:translate(9.7px,5.7px);opacity:1}55.62%{transform:translate(64.8px,38.5px);opacity:1}62.77%{transform:translate(74.5px,44.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v078eb2{transform-box:fill-box;transform-origin:center;animation:v078eb2 3.5s linear infinite;animation-delay:-3.50s}@keyframes v078eb2{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.77%{transform:translate(0.0px,0.0px);opacity:0}14.92%{transform:translate(10.2px,-4.8px);opacity:1}46.63%{transform:translate(55.4px,-26.0px);opacity:1}53.79%{transform:translate(65.6px,-30.7px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v078eb3{transform-box:fill-box;transform-origin:center;animation:v078eb3 3.5s linear infinite;animation-delay:-3.50s}@keyframes v078eb3{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.77%{transform:translate(0.0px,0.0px);opacity:0}14.92%{transform:translate(-9.7px,5.7px);opacity:1}55.62%{transform:translate(-64.8px,38.5px);opacity:1}62.77%{transform:translate(-74.5px,44.2px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v078eb4{transform-box:fill-box;transform-origin:center;animation:v078eb4 3.5s linear infinite;animation-delay:-3.50s}@keyframes v078eb4{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.77%{transform:translate(0.0px,0.0px);opacity:0}14.92%{transform:translate(-10.2px,-4.8px);opacity:1}46.63%{transform:translate(-55.4px,-26.0px);opacity:1}53.79%{transform:translate(-65.6px,-30.7px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}.v078eb5{transform-box:fill-box;transform-origin:center;animation:v078eb5 3.5s linear infinite;animation-delay:-3.50s}@keyframes v078eb5{0.00%{transform:translate(0.0px,0.0px);opacity:0}7.77%{transform:translate(0.0px,0.0px);opacity:0}14.92%{transform:translate(0.0px,11.2px);opacity:1}26.35%{transform:translate(0.0px,29.2px);opacity:1}33.50%{transform:translate(0.0px,40.5px);opacity:0}100.00%{transform:translate(0.0px,0.0px);opacity:0}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><line x1="67.4" y1="45.1" x2="132.9" y2="84.0" stroke="#1c1917" stroke-width="2"/><path d="M125.9 83.9 L132.9 84.0 L129.5 77.9" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v078eb1" cx="67.4" cy="45.1" r="4.5" fill="#2563eb"/><line x1="67.6" y1="154.0" x2="123.7" y2="127.7" stroke="#1c1917" stroke-width="2"/><path d="M119.7 133.4 L123.7 127.7 L116.7 127.1" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v078eb2" cx="67.6" cy="154.0" r="4.5" fill="#2563eb"/><line x1="272.6" y1="45.1" x2="207.1" y2="84.0" stroke="#1c1917" stroke-width="2"/><path d="M210.5 77.9 L207.1 84.0 L214.1 83.9" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v078eb3" cx="272.6" cy="45.1" r="4.5" fill="#2563eb"/><line x1="272.4" y1="154.0" x2="216.3" y2="127.7" stroke="#1c1917" stroke-width="2"/><path d="M223.3 127.1 L216.3 127.7 L220.3 133.4" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v078eb4" cx="272.4" cy="154.0" r="4.5" fill="#2563eb"/><line x1="170.0" y1="52.0" x2="170.0" y2="82.0" stroke="#1c1917" stroke-width="2"/><path d="M166.5 75.9 L170.0 82.0 L173.5 75.9" fill="none" stroke="#1c1917" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle class="v078eb5" cx="170.0" cy="52.0" r="4.5" fill="#2563eb"/><rect x="124" y="86" width="92" height="40" rx="20.0" fill="#dbe6fd" stroke="#1c1917" stroke-width="2"/><text x="170.0" y="110.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">agreed: B</text><circle cx="42.0" cy="30.0" r="22.0" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="42.0" y="34.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">A</text><circle cx="42.0" cy="166.0" r="22.0" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="42.0" y="170.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">B</text><circle cx="298.0" cy="30.0" r="22.0" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="298.0" y="34.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">B</text><circle cx="298.0" cy="166.0" r="22.0" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="298.0" y="170.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">A</text><circle cx="170.0" cy="26.0" r="22.0" fill="#ffffff" stroke="#1c1917" stroke-width="2"/><text x="170.0" y="30.0" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1c1917" text-anchor="middle">B</text></svg>'

@@ -23,12 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0  # the tags of older versions say what changed
 
       - uses: ./.github/actions/browser  # draws the picture in the release notes
         with:
           browser: chromium
+
+      - uses: ./.github/actions/speak
 
       - name: Read VERSION and check for an existing release
         id: version
@@ -51,17 +51,17 @@ jobs:
           fi
 
       - name: Build the .apkg
-        run: python build.py "${{ steps.version.outputs.version }}"
+        run: target/release/speak deck "${{ steps.version.outputs.version }}"
 
       # Fails when changelog.yaml has no entry for this version.
       - name: Work out what changed
-        run: python lib/changelog.py
+        run: target/release/speak changelog
 
       # Also on a pull request, so the notes can be read before the release.
       - name: Write the release notes
         if: steps.version.outputs.new == 'true'
         run: |
-          python release_notes.py
+          target/release/speak notes
           cat "dist/notes-v${{ steps.version.outputs.version }}.md" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
@@ -81,7 +81,7 @@ jobs:
       # Both files in notes/ need the text that the owner wrote or approved.
       - name: Stop when the owner's note is not written yet
         if: steps.version.outputs.release == 'true'
-        run: python lib/note.py
+        run: target/release/speak note
 
       - name: Publish the GitHub Release
         if: steps.version.outputs.release == 'true'

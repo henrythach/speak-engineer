@@ -1,0 +1,89 @@
+cards:
+- topic: Interaction & game feel
+  word:
+    id: combo-window
+    term: combo window
+    def: The time allowed between inputs for them to chain into a combo.
+    scenario: Hit, then hit again within half a second, and you get the second move of the combo. Wait too long and it resets.
+    long: If the next press comes within a short time after the last one, continue the combo; if it comes too late, start over.
+    prompt: '"Open a 400 ms combo window after each hit."'
+    catch: Short windows reward practice, but shut out beginners and people with slower hands.
+    related:
+    - input-buffering
+    - cooldown
+    art:
+      kind: timeline
+      L: 5
+      tracks:
+      - label: presses
+        dots:
+        - 0.5
+        - 1.3
+        - 3.4
+      - label: window
+        windows:
+        - from: 0.5
+          to: 1.5
+          label: chain
+        - from: 1.3
+          to: 2.3
+          label: chain
+      - label: combo
+        kind: check
+        tone: accent
+        dots:
+        - 1.3
+      - label: resets
+        kind: cross
+        dots:
+        - 3.4
+        labels:
+        - t: 3.4
+          text: too late
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v0363b1{animation:v0363b1 6.9s linear infinite}@keyframes v0363b1{0.00%{opacity:0.15}11.59%{opacity:0.15}15.07%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v0363b2{animation:v0363b2 6.9s linear infinite}@keyframes v0363b2{0.00%{opacity:0.15}23.19%{opacity:0.15}26.67%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v0363b3{animation:v0363b3 6.9s linear infinite}@keyframes v0363b3{0.00%{opacity:0.15}53.62%{opacity:0.15}57.10%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v0363b4{animation:v0363b4 6.9s linear infinite}@keyframes v0363b4{0.00%{opacity:0.15}23.19%{opacity:0.15}26.67%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v0363b5{animation:v0363b5 6.9s linear infinite}@keyframes v0363b5{0.00%{opacity:0.15}53.62%{opacity:0.15}57.10%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v0363b6{transform-box:fill-box;transform-origin:center;animation:v0363b6 6.9s linear infinite}@keyframes v0363b6{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">presses</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><circle data-mark="" class="v0363b1" cx="118.8" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v0363b2" cx="155.3" cy="28" r="6" fill="#1c1917"/><circle data-mark="" class="v0363b3" cx="251.0" cy="28" r="6" fill="#1c1917"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">window</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="118.8" y="59" width="45.6" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="141.6" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">chain</text><rect x="155.3" y="59" width="45.6" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="178.1" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">chain</text><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">combo</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v0363b4"><circle cx="155.3" cy="116" r="9" fill="#2563eb"/><path d="M151.3 116 L154.3 120 L159.8 112" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="12.0" y="164.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">resets</text><line x1="96" y1="160" x2="324" y2="160" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v0363b5"><circle cx="251.0" cy="160" r="9" fill="#dc2626"/><path d="M247.0 156 L255.0 164 M255.0 156 L247.0 164" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><text x="251.0" y="182.0" font-family="Inter, sans-serif" font-size="9" font-weight="500" fill="#57534e" text-anchor="middle">too late</text><line class="v0363b6" x1="96" y1="10" x2="96" y2="188" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'
+- topic: Build, deploy & ops
+  word:
+    id: graceful-shutdown
+    term: graceful shutdown
+    def: On a stop signal, stop taking new work, finish what's in flight, release resources, then exit.
+    scenario: During a deploy the old process gets a stop signal. It stops accepting requests, lets the 12 in-flight ones finish, closes its database connections, and exits.
+    long: When the process is told to stop, don't just die; stop taking new requests, let the current ones complete, clean up, and then quit.
+    prompt: '"Handle SIGTERM (the terminate signal) gracefully: fail readiness, drain in-flight requests for up to 30 s, close the DB pool, then exit 0."'
+    catch: The power can still fail, so it has to survive a hard stop too.
+    related:
+    - zero-downtime-deployment
+    - readiness-probe
+    - rolling-deployment
+    art:
+      kind: timeline
+      L: 5
+      rowh: 44
+      tracks:
+      - label: stop signal
+        kind: tick
+        tone: red
+        dots:
+        - 1.2
+      - label: new requests
+        dots:
+        - 0.3
+        - 0.6
+        - 0.9
+        windows:
+        - from: 1.25
+          to: 4.8
+          label: sent elsewhere
+          tone: muted
+      - label: in-flight
+        windows:
+        - from: 0.5
+          to: 2.3
+          label: finish
+        - from: 0.9
+          to: 3.0
+      - label: exit
+        kind: check
+        tone: accent
+        dots:
+        - 3.4
+  full: '<svg class="art" role="img" aria-label="" viewBox="0 0 340 196" xmlns="http://www.w3.org/2000/svg"><style>.v3f62b1{animation:v3f62b1 6.9s linear infinite}@keyframes v3f62b1{0.00%{opacity:0.15}21.74%{opacity:0.15}25.22%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v3f62b2{animation:v3f62b2 6.9s linear infinite}@keyframes v3f62b2{0.00%{opacity:0.15}8.70%{opacity:0.15}12.17%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v3f62b3{animation:v3f62b3 6.9s linear infinite}@keyframes v3f62b3{0.00%{opacity:0.15}13.04%{opacity:0.15}16.52%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v3f62b4{animation:v3f62b4 6.9s linear infinite}@keyframes v3f62b4{0.00%{opacity:0.15}17.39%{opacity:0.15}20.87%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v3f62b5{animation:v3f62b5 6.9s linear infinite}@keyframes v3f62b5{0.00%{opacity:0.15}53.62%{opacity:0.15}57.10%{opacity:1}76.81%{opacity:1}88.41%{opacity:0.15}100.00%{opacity:0.15}}.v3f62b6{transform-box:fill-box;transform-origin:center;animation:v3f62b6 6.9s linear infinite}@keyframes v3f62b6{0.00%{transform:translateX(0px);opacity:1}4.35%{transform:translateX(0px);opacity:1}76.81%{transform:translateX(228px);opacity:1}88.41%{transform:translateX(228px);opacity:0.3}88.42%{transform:translateX(0px);opacity:0.3}100.00%{transform:translateX(0px);opacity:1}}@media (prefers-reduced-motion: reduce){*{animation:none !important}}</style><rect width="340" height="196" rx="10" fill="#f5f1ea"/><text x="12.0" y="32.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">stop signal</text><line x1="96" y1="28" x2="324" y2="28" stroke="#c4beb8" stroke-width="2"/><line data-mark="" class="v3f62b1" x1="150.7" y1="19" x2="150.7" y2="37" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><text x="12.0" y="76.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">new requests</text><line x1="96" y1="72" x2="324" y2="72" stroke="#c4beb8" stroke-width="2"/><rect x="153.0" y="59" width="161.9" height="26" rx="5" fill="#dedad5" stroke="#57534e" stroke-width="1.2"/><text x="233.9" y="56.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#57534e" text-anchor="middle">sent elsewhere</text><circle data-mark="" class="v3f62b2" cx="109.7" cy="72" r="6" fill="#1c1917"/><circle data-mark="" class="v3f62b3" cx="123.4" cy="72" r="6" fill="#1c1917"/><circle data-mark="" class="v3f62b4" cx="137.0" cy="72" r="6" fill="#1c1917"/><text x="12.0" y="120.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">in-flight</text><line x1="96" y1="116" x2="324" y2="116" stroke="#c4beb8" stroke-width="2"/><rect x="118.8" y="103" width="82.1" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="159.8" y="100.0" font-family="Inter, sans-serif" font-size="9" font-weight="600" fill="#1d4ed8" text-anchor="middle">finish</text><rect x="137.0" y="103" width="95.8" height="26" rx="5" fill="#dbe6fd" stroke="#2563eb" stroke-width="1.2"/><text x="12.0" y="164.0" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" fill="#57534e" text-anchor="start">exit</text><line x1="96" y1="160" x2="324" y2="160" stroke="#c4beb8" stroke-width="2"/><g data-mark="" class="v3f62b5"><circle cx="251.0" cy="160" r="9" fill="#2563eb"/><path d="M247.0 160 L250.0 164 L255.5 156" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g><line class="v3f62b6" x1="96" y1="10" x2="96" y2="188" stroke="#1c1917" stroke-width="1.5" stroke-opacity=".35"/></svg>'

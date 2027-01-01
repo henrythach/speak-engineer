@@ -1,0 +1,82 @@
+name: The finished website
+description: Builds everything that goes live, the link previews and the deck included, and uploads it. pages.yml publishes that, and check.yml tries it on every pull request.
+inputs:
+  token:
+    description: To download the deck from the release
+    required: true
+  name:
+    description: The name of the upload. Only github-pages can be published
+    default: github-pages
+  wait:
+    description: For how many seconds a release may still be on its way
+    default: "1"
+runs:
+  using: composite
+  steps:
+    - uses: ./.github/actions/speak
+
+    # The link previews and the last few versions of the site, so that only what changed is made again.
+    - uses: actions/cache/restore@v4
+      with:
+        path: kept
+        key: publish-${{ github.run_id }}
+        restore-keys: publish-
+
+    - name: Build the site
+      id: site
+      shell: bash
+      run: |
+        target/release/speak note  # both files in notes/ need the text that the owner wrote or approved
+        version="$(tr -d '[:space:]' < VERSION)"
+        target/release/speak site --version "$version" --apkg "speak-engineer-v$version.apkg"
+        target/release/speak keep kept/versions
+        draw="$(target/release/speak previews --cache kept/previews --out site/_site/previews --count)"
+        if ! [[ "$draw" =~ ^[0-9]+$ ]]; then echo "::error::“$draw” is not a number, so every publish would wait for a browser"; exit 1; fi
+        echo "draw=$draw" >> "$GITHUB_OUTPUT"
+
+    # Most pushes change no picture, and then nobody has to wait for a browser.
+    - uses: ./.github/actions/browser
+      if: steps.site.outputs.draw != '0'
+      with:
+        browser: chromium
+
+    - name: Draw the link previews that changed
+      if: steps.site.outputs.draw != '0'
+      shell: bash
+      run: target/release/speak previews --cache kept/previews --out site/_site/previews
+
+    - name: Download the deck
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      shell: bash
+      run: |
+        mkdir -p site/_site/download
+        get() { gh release download $1 --repo "$GITHUB_REPOSITORY" --pattern '*.apkg' --dir site/_site/download 2>/dev/null; }
+        version="$(tr -d '[:space:]' < VERSION)"
+        for _ in $(seq ${{ inputs.wait }}); do
+          if get "v$version"; then exit 0; fi
+          sleep 1  # release.yml is publishing it right now
+        done
+        echo "::warning::v$version is not released, so the site offers the newest deck that is. Run this workflow again after the release."
+        if get ""; then
+          deck="$(cd site/_site/download && ls *.apkg | head -1)"
+          released="${deck#speak-engineer-v}"
+          target/release/speak site --version "${released%.apkg}" --apkg "$deck"
+        else
+          target/release/speak site  # links to the Releases page
+        fi
+        target/release/speak previews --cache kept/previews --out site/_site/previews
+        target/release/speak keep kept/versions
+
+    # As actions/upload-pages-artifact does, but packed for speed instead of size: this is 170 MB of text.
+    - name: Pack the site
+      shell: bash
+      run: tar --dereference --hard-dereference --directory site/_site -cf "$RUNNER_TEMP/artifact.tar" .
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.name }}
+        path: ${{ runner.temp }}/artifact.tar
+        compression-level: 1
+        retention-days: 1
+        if-no-files-found: error

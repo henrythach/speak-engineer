@@ -8,7 +8,7 @@ name: Deploy site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "words/**", "lib/**", "templates/style.css", "media/**", "changelog.yaml", "notes/**", "VERSION", ".github/workflows/pages.yml", ".github/actions/**"]
+    paths: ["site/**", "words/**", "src/**", "Cargo.*", "history/**", "templates/style.css", "media/**", "changelog.yaml", "notes/**", "VERSION", ".github/workflows/pages.yml", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:
@@ -31,66 +31,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0  # keep_recent.sh needs the last few versions
+          fetch-depth: 0  # "speak keep" needs the last few versions
 
-      - uses: ./.github/actions/browser
+      - uses: ./.github/actions/site
         with:
-          browser: chromium
-
-      # The link previews and the last few versions of the site, so that only what changed is made again.
-      - uses: actions/cache/restore@v4
-        with:
-          path: kept
-          key: deploy-${{ github.run_id }}
-          restore-keys: deploy-
-
-      # Both files in notes/ need the text that the owner wrote or approved.
-      - name: Stop when the owner's note is not written yet
-        run: python lib/note.py
-
-      - name: Build the site
-        run: |
-          version="$(tr -d '[:space:]' < VERSION)"
-          python site/make_site.py --version "$version" --apkg "speak-engineer-v$version.apkg"
-
-      - name: Draw the link previews that changed
-        run: python site/make_previews.py --out site/_site/previews --cache kept/previews
-
-      - name: Keep the files of recent versions, for pages still cached somewhere
-        run: bash site/keep_recent.sh kept/versions
-
-      - name: Download the deck
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p site/_site/download
-          get() { gh release download $1 --repo "$GITHUB_REPOSITORY" --pattern '*.apkg' --dir site/_site/download 2>/dev/null; }
-          version="$(tr -d '[:space:]' < VERSION)"
-          for _ in $(seq 60); do
-            if get "v$version"; then exit 0; fi
-            sleep 3  # release.yml is publishing it right now
-          done
-          echo "::warning::v$version is not released, so the site offers the newest deck that is. Run this workflow again after the release."
-          if get ""; then
-            deck="$(cd site/_site/download && ls *.apkg | head -1)"
-            released="${deck#speak-engineer-v}"
-            python site/make_site.py --version "${released%.apkg}" --apkg "$deck"
-          else
-            python site/make_site.py  # links to the Releases page
-          fi
-          python site/make_previews.py --out site/_site/previews --cache kept/previews
-          bash site/keep_recent.sh kept/versions
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site/_site
+          token: ${{ github.token }}
+          wait: 180
 
       - id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          reporting_interval: 1000  # it asks every 5 seconds by itself, so a finished deploy waited for the next question
 
       - uses: actions/cache/save@v4
         with:
           path: kept
-          key: deploy-${{ github.run_id }}-${{ github.run_attempt }}
+          key: publish-${{ github.run_id }}-${{ github.run_attempt }}
