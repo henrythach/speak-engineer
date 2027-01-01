@@ -2535,16 +2535,6 @@ fn render_inner(r: &Val, cx: &mut Ctx) -> (Num, String) {
     ((h * sc + 22.0).into(), s)
 }
 
-/// The colors and limits that the checks measure the pictures with.
-pub fn limits() -> Val {
-    let tones = ["red", "green", "amber", "accent"].map(|t| (t.to_string(), Val::from(tone(t))));
-    map![
-        "W" => Num::from(W), "BG" => BG, "INK" => INK, "ACCENT" => ACCENT, "RM" => RM, "TONES" => Val::Map(tones.into()),
-        "MOVE_SPEED" => Num::from(MOVE_SPEED), "FADE_SPEED" => Num::from(FADE_SPEED), "SCALE_SPEED" => Num::from(SCALE_SPEED), "TURN_SPEED" => Num::from(TURN_SPEED),
-        "SHORTEST_LOOP" => Num::from(SHORTEST_LOOP), "SPIN" => Num::from(SPIN), "MOTION_PEAK" => Num::from(MOTION_PEAK),
-    ]
-}
-
 /// A complete <svg> for one recipe. With `term`, the word can be blanked out by the card's CSS.
 pub fn render(key: &str, recipe: &Val, label: &str, term: Option<&str>) -> String {
     let hide = term.filter(|_| !recipe.yes("show_term")).and_then(|t| {

@@ -384,6 +384,7 @@ fn open_all(root: &Path, a: &Asked, tmp: &Path) -> Vec<Looked> {
             (!a.against.is_empty()).then(|| {
                 let tree = tmp.join("tree");
                 crate::check::git(root, &["worktree", "add", "--quiet", "--detach", tree.to_str().unwrap(), &a.against]);
+                crate::publish::complete(root, &tree);
                 let site = attempt(|| build(&tree, &tmp.join("old")));
                 crate::check::git(root, &["worktree", "remove", "--force", tree.to_str().unwrap()]);
                 site.unwrap_or_else(|e| panic!("{e}"))

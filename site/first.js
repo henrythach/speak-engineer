@@ -1,7 +1,7 @@
 /* The first screen of the library. The build puts this into the page itself, at its end, and it runs before anything is painted.
    It makes the page look right away the way library.js will leave it: your view, your panel widths, the word or topic of the address in
    its place. What only the word list can tell, such as the results of a search, shows as gray bars until it is there (.waiting in library.css).
-   library.js takes over what is on screen without drawing it again. site/check.py ("first screen") fails when the two differ. */
+   library.js takes over what is on screen without drawing it again. `speak screens` ("First screen") fails when the two differ. */
 const first = (() => {
   "use strict";
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

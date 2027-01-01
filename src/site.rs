@@ -644,7 +644,7 @@ fn check_fonts(root: &Path, shown: &[&str]) {
     for (font, f) in all.map() {
         let (has, kept) = (f.at("has").s(), f.at("kept").s());
         let gone: String = has.chars().filter(|c| used.contains(c) && !kept.contains(*c)).collect();
-        assert!(gone.is_empty(), "the site's copy of the font {font} misses {gone}. Cut it again: python site/cut_fonts.py");
+        assert!(gone.is_empty(), "the site's copy of the font {font} misses {gone}. Cut it again: cargo run --release --features fonts -- fonts");
     }
 }
 
@@ -823,7 +823,7 @@ pub fn build(root: &Path, o: &Options) -> String {
         }
     }
 
-    // One page per word. The pictures that chats show with them come from make_previews.py.
+    // One page per word. The pictures that chats show with them come from previews.rs.
     let mold = Mold::new(&pages[1]);
     let around: HashMap<&str, (usize, String, (String, String))> =
         cats.par_iter().enumerate().map(|(k, c)| (c.slug.as_str(), (k, first_topic(c, &of(c), "../", false), topic_index(&cats, c)))).collect();

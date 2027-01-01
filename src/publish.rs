@@ -28,6 +28,15 @@ fn bring(from: &Path, to: &Path) -> usize {
     all.iter().filter(|f| !to.join(f).exists()).map(|f| save(to.join(f), &fs::read(from.join(f)).unwrap())).count()
 }
 
+/// Gives an older version of the project what it did not need yet when Python made the site: both are made from the same words and fonts.
+pub fn complete(root: &Path, old: &Path) {
+    for part in ["history", "site/fonts"] {
+        if !old.join(part).is_dir() {
+            files(&root.join(part)).iter().for_each(|f| save(old.join(part).join(f), &fs::read(root.join(part).join(f)).unwrap()));
+        }
+    }
+}
+
 /// Adds the files of the last few versions of the site to `out`, next to the current ones.
 ///
 /// File names change with their content, and a phone or the CDN can hold on to an older page for about ten minutes.
@@ -57,12 +66,7 @@ pub fn keep(root: &Path, out: &Path, kept: &Path) -> String {
         if !folder.is_dir() {
             let old: PathBuf = std::env::temp_dir().join(format!("speak-{}-{commit}", std::process::id()));
             git(&["worktree", "add", "--quiet", "--detach", old.to_str().unwrap(), commit]);
-            for part in ["history", "site/fonts"] {
-                if !old.join(part).is_dir() {
-                    // Python made the site then. It did not need these.
-                    files(&root.join(part)).iter().for_each(|f| save(old.join(part).join(f), &fs::read(root.join(part).join(f)).unwrap()));
-                }
-            }
+            complete(root, &old);
             let made = old.join("_out");
             let o = Options { version: words::version(&old), apkg: String::new(), out: made.clone() };
             match catch_unwind(AssertUnwindSafe(|| site::build(&old, &o))) {

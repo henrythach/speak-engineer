@@ -60,7 +60,8 @@ pub fn written(root: &Path) {
     }
 }
 
-/// A note of the owner (lib/note.py says how it is written).
+/// A note of the owner in notes/. An empty line starts a new paragraph, **this** is bold, and [this](https://example.com) is a link.
+/// HTML works too, so write &lt; for a literal <. The website opens the links in a new tab.
 pub fn note(root: &Path, name: &str) -> String {
     let raw = read(root, &format!("notes/{name}.md"));
     let re = |r: &str| Regex::new(r).unwrap();
@@ -93,7 +94,7 @@ pub fn story_heading(kind: &str) -> &'static str {
     }
 }
 
-/// Words that the owner took out of the deck, and the word that took the place of each (RETIRED in lib/changelog.py).
+/// Words that the owner took out of the deck, and the word that took the place of each.
 pub const RETIRED: &[(&str, Option<&str>)] = &[("make-the-change-easy", Some("preparatory-refactoring"))];
 
 /// Writes a file, and makes the folders it needs. An older copy is written over instead of emptied first: Linux then waits for the disk.

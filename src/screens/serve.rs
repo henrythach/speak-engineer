@@ -96,7 +96,19 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
 
 /// Serves until the program ends, and gives its address.
 pub fn serve(how: How) -> (String, Arc<Mutex<How>>) {
-    let all = TcpListener::bind("127.0.0.1:0").unwrap();
+    at(how, 0).unwrap_or_else(|e| panic!("no address is free: {e}"))
+}
+/// Shows a folder at http://localhost until you press Ctrl+C.
+pub fn here(folder: &Path, port: u16) {
+    let (address, _) = at(How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![] }, port).unwrap_or_else(|e| panic!("port {port}: {e}"));
+    println!("{address} (Ctrl+C stops it)");
+    loop {
+        std::thread::park();
+    }
+}
+/// At a port of your choice, or at any free one (0).
+fn at(how: How, port: u16) -> std::io::Result<(String, Arc<Mutex<How>>)> {
+    let all = TcpListener::bind(("127.0.0.1", port))?;
     let address = format!("http://127.0.0.1:{}/{}", all.local_addr().unwrap().port(), how.under);
     let how = Arc::new(Mutex::new(how));
     let shared = how.clone();
@@ -106,7 +118,7 @@ pub fn serve(how: How) -> (String, Arc<Mutex<How>>) {
             std::thread::spawn(move || talk(stream, &how)); // a browser that hangs up is fine
         }
     });
-    (address, how)
+    Ok((address, how))
 }
 pub fn folder(folder: &Path) -> String {
     serve(How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![] }).0

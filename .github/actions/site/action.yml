@@ -1,5 +1,5 @@
 name: The finished website
-description: Builds everything that goes live, the link previews and the deck included, and uploads it. pages.yml publishes that, and site-check.yml tries it on every pull request.
+description: Builds everything that goes live, the link previews and the deck included, and uploads it. pages.yml publishes that, and check.yml tries it on every pull request.
 inputs:
   token:
     description: To download the deck from the release
@@ -30,8 +30,7 @@ runs:
         version="$(tr -d '[:space:]' < VERSION)"
         target/release/speak site --version "$version" --apkg "speak-engineer-v$version.apkg"
         target/release/speak keep kept/versions
-        target/release/speak previews --cache kept/previews > "$RUNNER_TEMP/draw"  # the ones that still have to be drawn
-        echo "draw=$(wc -l < "$RUNNER_TEMP/draw")" >> "$GITHUB_OUTPUT"
+        echo "draw=$(target/release/speak previews --cache kept/previews --out site/_site/previews --count)" >> "$GITHUB_OUTPUT"
 
     # Most pushes change no picture, and then nobody has to wait for a browser.
     - uses: ./.github/actions/browser
@@ -42,7 +41,7 @@ runs:
     - name: Draw the link previews that changed
       if: steps.site.outputs.draw != '0'
       shell: bash
-      run: python site/make_previews.py --out site/_site/previews --cache kept/previews
+      run: target/release/speak previews --cache kept/previews --out site/_site/previews
 
     - name: Download the deck
       env:
@@ -64,7 +63,7 @@ runs:
         else
           target/release/speak site  # links to the Releases page
         fi
-        target/release/speak previews --cache kept/previews
+        target/release/speak previews --cache kept/previews --out site/_site/previews
         target/release/speak keep kept/versions
 
     # As actions/upload-pages-artifact does, but packed for speed instead of size: this is 170 MB of text.

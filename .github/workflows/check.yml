@@ -1,17 +1,12 @@
-name: Check site layout
+name: Check everything
 
-# Opens every screen of the site at phone, tablet and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
-# Fails on a broken layout rule. The report shows, before and after, every screen the pull request changes.
-#
-# Built to answer quickly: several computers each open a part of the screens, and what stays the same between runs is kept
-# (the browsers, the pictures of the site as it is on main, the link previews). It also runs on main, where nobody waits for it,
-# so that the next pull request finds all that ready. If something is not there, it is made on the spot: slower, same answer.
+# What has to be right before a change goes live. Every job keeps what it found out (in target/), and looks again only at what changed since:
+# a picture, a screen, or the check itself. It also runs on main, where nobody waits for it, so that the next pull request finds all that ready.
+# What is not there is worked out on the spot: slower, same answer.
 on:
   pull_request:
-    paths: &paths ["site/**", "words/**", "lib/**", "src/**", "Cargo.*", "history/**", "templates/style.css", "media/**", "changelog.yaml", "notes/**", ".github/workflows/site-check.yml", ".github/actions/**"]
   push:
     branches: [main]
-    paths: *paths
   workflow_dispatch:
 
 permissions:
@@ -19,14 +14,86 @@ permissions:
   actions: read  # the report looks whether the other computers are done
 
 concurrency:
-  group: site-check-${{ github.ref }}
+  group: check-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  # A pull request is checked out merged into main, so HEAD^1 is main without it. On main, the site is compared with itself.
-  AGAINST: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+  # A pull request is checked out merged into main, so HEAD^1 is main without it. On main, the site is compared with what it was before.
+  AGAINST: HEAD^1
 
 jobs:
+  cards:
+    name: cards, updates, and rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/speak
+
+      - name: Check the texts, the names, the recipes, the reviews, and the instructions
+        run: target/release/speak check
+
+      - name: Check that every version has its entry in the changelog
+        if: ${{ !cancelled() }}
+        run: target/release/speak changelog
+
+  # Red until both files in notes/ have the text that the owner wrote or approved. The release and the website wait for it too.
+  note:
+    name: the owner's note is written
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/speak
+
+      - run: target/release/speak note
+
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/speak
+
+      - uses: actions/cache/restore@v4
+        with:
+          path: target/measured
+          key: pictures-${{ github.run_id }}
+          restore-keys: pictures-
+
+      - name: Check contrast, movement, and whether everything fits
+        run: target/release/speak check pictures
+
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: target/measured
+          key: pictures-${{ github.run_id }}-${{ github.run_attempt }}
+
+  past:
+    name: past mistakes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/speak
+
+      - name: Put the mistakes back, and see each one caught
+        run: target/release/speak past
+
+  # Every screen of the site at phone, tablet, and desktop size, in Chrome and in WebKit (Safari's engine), and the keys in Firefox.
   layout:
     name: ${{ matrix.browser }} ${{ matrix.part }}
     strategy:
@@ -42,16 +109,15 @@ jobs:
           - { browser: webkit, part: 6/8 }
           - { browser: webkit, part: 7/8 }
           - { browser: webkit, part: 8/8 }
-          - { browser: chromium, part: 1/3 }
-          - { browser: chromium, part: 2/3 }
-          - { browser: chromium, part: 3/3 }
+          - { browser: chromium, part: 1/2 }
+          - { browser: chromium, part: 2/2 }
           - { browser: firefox, part: 1/1 }  # only the screens about keys
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # "What's new" needs the tags
+          fetch-depth: 2  # the site as it was before
 
       - uses: ./.github/actions/browser
         with:
@@ -59,47 +125,14 @@ jobs:
 
       - uses: ./.github/actions/speak
 
-      # The pictures of the old site can be used again when they come from the same site, taken in the same way with the same fonts.
-      - id: old
-        run: |
-          site="$(git ls-tree "$AGAINST" -- site words lib src history templates/style.css media changelog.yaml VERSION | sha256sum | cut -c1-16)"
-          how="$(cat site/check.py site/check-requirements.txt <(fc-list | sort; uname -m) | sha256sum | cut -c1-16)"
-          part="${{ matrix.part }}"
-          name="${{ matrix.browser }}-${part/\//of}"
-          echo "key=old-pictures-$name-$site-$how" >> "$GITHUB_OUTPUT"
-          target/release/speak site --out "$RUNNER_TEMP/site"
-          new="$(cd "$RUNNER_TEMP/site" && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum | cut -c1-16)"
-          echo "passed=passed-$name-$new-$site-$how-$ImageVersion" >> "$GITHUB_OUTPUT"
-
-      # When this very site passed before, looked at in the same way and with the same browser, its results are still right.
-      - id: passed
-        uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@v4
         with:
-          path: site/_check
-          key: ${{ steps.old.outputs.passed }}
-
-      - id: kept
-        if: steps.passed.outputs.cache-hit != 'true'
-        uses: actions/cache/restore@v4
-        with:
-          path: old-pictures
-          key: ${{ steps.old.outputs.key }}
+          path: target/screens
+          key: screens-${{ matrix.browser }}-${{ matrix.part }}-${{ github.run_id }}
+          restore-keys: screens-${{ matrix.browser }}-${{ matrix.part }}-
 
       - name: Check the layout
-        if: steps.passed.outputs.cache-hit != 'true'
-        run: python site/check.py --browsers ${{ matrix.browser }} --shard ${{ matrix.part }} --against "$AGAINST" --keep old-pictures
-
-      - uses: actions/cache/save@v4
-        if: ${{ !cancelled() && steps.passed.outputs.cache-hit != 'true' && steps.kept.outputs.cache-hit != 'true' }}
-        with:
-          path: old-pictures
-          key: ${{ steps.old.outputs.key }}
-
-      - uses: actions/cache/save@v4
-        if: steps.passed.outputs.cache-hit != 'true'
-        with:
-          path: site/_check
-          key: ${{ steps.old.outputs.passed }}
+        run: target/release/speak screens --browsers ${{ matrix.browser }} --shard ${{ matrix.part }} --against "$AGAINST"
 
       - name: Hand in the results
         uses: actions/upload-artifact@v4
@@ -110,6 +143,12 @@ jobs:
           path: site/_check/*.part
           compression-level: 0
           retention-days: 1
+
+      - uses: actions/cache/save@v4
+        if: ${{ !cancelled() }}
+        with:
+          path: target/screens
+          key: screens-${{ matrix.browser }}-${{ matrix.part }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   # Starts together with the others and gets ready while they work. With "needs: layout" it would start only after them, half a minute later.
   report:
@@ -129,10 +168,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           jobs="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100"
-          for _ in $(seq 150); do
+          for _ in $(seq 250); do
             left="$(gh api "$jobs" --jq '[.jobs[] | select(.name | test("^(webkit|chromium|firefox) ")) | select(.status != "completed" and ([.steps[]? | select(.name == "Hand in the results" and .status == "completed")] | length) == 0)] | length')" || left="?"
             if [[ "$left" == 0 ]]; then break; fi
-            sleep 5
+            sleep 3
           done
 
       - uses: actions/download-artifact@v4
@@ -142,7 +181,7 @@ jobs:
 
       # Fails when a screen breaks a rule, and when one was never opened.
       - name: Make the report
-        run: python site/check.py --merge parts
+        run: target/release/speak screens --merge parts
 
       # Not zipped, so each opens in the browser, on a phone too.
       - uses: actions/upload-artifact@v7
@@ -167,8 +206,6 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - uses: ./.github/actions/browser
         with:
@@ -177,7 +214,7 @@ jobs:
       - uses: ./.github/actions/speak
 
       - name: Check the home screen app
-        run: python site/check_app.py --browsers ${{ matrix.browser }}
+        run: target/release/speak app ${{ matrix.browser }}
 
   publish:
     name: everything that goes live

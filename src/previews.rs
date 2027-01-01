@@ -155,7 +155,9 @@ pub fn run(root: &Path, ids: &[String], out: &Path, cache: Option<&Path>, count:
     }
     let held = draw(root, &todo, out);
     if let Some(cache) = cache {
-        todo.par_iter().for_each(|w| drop(std::fs::copy(out.join(format!("{}.png", w.id)), cache.join(&w.name)).unwrap())); // only what passed gets here
+        todo.par_iter().for_each(|w| {
+            std::fs::copy(out.join(format!("{}.png", w.id)), cache.join(&w.name)).unwrap(); // only what passed gets here
+        });
     }
     format!("{}: {} previews, {} of them drawn now, {} of those stopped at a clearer moment: {}", out.display(), every.len(), todo.len(), held.len(), held.join(", "))
 }

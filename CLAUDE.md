@@ -7,42 +7,41 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | Path | What it is |
 | --- | --- |
 | `words/NN-category.yaml` | One file per category, built in filename order. The deck content. |
-| `src/`, `Cargo.toml` | One Rust program, `speak`: it builds the website and the deck, and draws every picture. `cargo build --release` after a change in it. |
+| `src/`, `Cargo.toml` | One Rust program, `speak`, does everything: it builds the website and the deck, draws every picture, and checks all of it. Everything here is written in Rust, except what runs in a browser. `cargo build --release` after a change in it, and `target/release/speak` lists the commands. The top of each file says how it works. |
 | `src/art.rs`, `src/icons.rs`, `src/world.rs` | Illustration library. Turns each word's `art:` recipe into one self-contained animated SVG. `icons.rs` has the icons, and `world.rs` the map behind `{p: map}`. |
 | `src/words.rs` | What the deck and the site share: reading `words/` and `notes/`, the icon and the heading of each section ("Say it like", "Did you know?"), and `RETIRED`. |
-| `lib/speak.py`, `lib/art.py` | Lets the checks, which are still written in Python, ask `speak` for a picture (`src/answer.rs`). |
+| `src/check/` | The checks of the cards, the pictures, and this repository: `speak check`. See "What checks what". `js/` has what they measure in Chrome. |
+| `src/screens/` | The checks of the website in real browsers: `speak screens` and `speak app`. `visits.rs` has every screen, and what has to be right there. |
+| `src/browser.rs` | Talks to Playwright, which starts Chrome, WebKit, and Firefox. It names the version that the checks are made for. |
 | `templates/` | Card HTML (2 card types, and the notice on the retired third), `style.css`, and `compare.html`, the before-and-after page. |
 | `media/` | Bundled fonts (`_inter.woff2`, `_bricolage.woff2`). |
 | `src/deck.rs` | `speak deck <version>` builds `dist/speak-engineer-v<version>.apkg`. |
-| `past_mistakes.yaml` | Every kind of mistake ever made here, with the version that had it and the check that catches it now. `check_past.py` puts each one back. |
-| `compare.py`, `compare.yaml` | The before-and-after page that the owner reviews. The YAML has the categories, the notes, what to look at first, and what needs a yes; `templates/compare.html` is the template. |
+| `past_mistakes.yaml`, `past/` | Every kind of mistake ever made here, and the check that catches it now. `past/` has the cards as they were, as examples. `speak past` replays each one. |
+| `src/compare.rs`, `compare.yaml` | The before-and-after page that the owner reviews: `speak compare`. The YAML has the categories, the notes, what to look at first, and what needs a yes; `templates/compare.html` is the template. |
 | `compare/` | Screenshots that `compare.yaml` shows. Empty it for a new version. |
-| `names.yaml` | The name bank: every made-up person has a name from here. `lib/us_first_names.txt` is the Census list that `check_names.py` knows a name by. |
-| `reviews.yaml` | Who looked at the new and changed cards of the coming version, and what they saw. `check_review.py` asks for it. |
+| `names.yaml` | The name bank: every made-up person has a name from here. `src/check/us_first_names.txt` is the Census list that the check knows a name by. |
+| `reviews.yaml` | Who looked at the new and changed cards of the coming version, and what they saw. `speak check review` asks for it. |
 | `check_text_ok.yaml`, `check_recipe_ok.yaml` | What breaks a rule for a good reason. An entry that is no longer needed fails too. |
-| `history/`, `lib/freeze.py` | What changed in every released version, so that a build does not work it out from git each time. Run `python lib/freeze.py` after a release and commit the new files. Never edit them by hand. |
-| `site/fonts/`, `site/cut_fonts.py` | The fonts with only the characters the site uses. The build stops and names a character that is missing: run `python site/cut_fonts.py` then. |
-| `preview.py` | Renders a contact sheet PNG of one category's illustrations, in light or dark mode, answer or question side. |
-| `readme/` | README banner, wide and phone versions. `make_banner.py` draws both SVGs from deck pictures; edit it, not the SVGs. |
+| `history/`, `src/history.rs` | What changed in every released version, and the newest one in full, so that nothing has to be worked out from git. Run `speak freeze` after a release and commit the new files. Never edit them by hand. |
+| `site/fonts/`, `src/fonts.rs` | The fonts with only the characters the site uses. The build stops and names a character that is missing: run `cargo run --release --features fonts -- fonts` then, which is `speak fonts`. |
+| `src/sheet.rs` | `speak preview` draws all pictures of one category on a sheet, in light or dark mode, answer or question side. |
+| `readme/` | README banner, wide and phone versions. `src/banner.rs` draws both SVGs from deck pictures (`cargo run --release --features fonts -- banner`, which is `speak banner`); edit it, not the SVGs. |
 | `changelog.yaml` | A title and a sentence or two for every version, and dated entries for website changes. The "What's new" page and the GitHub releases are both made from it. |
-| `lib/changelog.py` | Compares versions by their git tags and finds new words, redrawn pictures, changed text, and renamed, moved or retired words. |
-| `notes/`, `lib/note.py` | How the cards are made, in two texts. `notes/library.md` is the owner's personal note, and shows only in the About panel of the library. `notes/front-page-and-deck.md` is the short one, on the front page and in the description of the Anki deck. **Every word in both is the owner's**: change them only to a text that the owner approved word for word, and never reword or correct what the owner wrote. While one says `__PLACEHOLDER__`, nothing goes live. The owner can edit them on `main` at any time: the website follows, and the deck's description with the next release. So no check may fail on what a note says (`any_note` in `site/check.py`). |
-| `release_notes.py` | Writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
+| `notes/` | How the cards are made, in two texts. `notes/library.md` is the owner's personal note, and shows only in the About panel of the library. `notes/front-page-and-deck.md` is the short one, on the front page and in the description of the Anki deck. **Every word in both is the owner's**: change them only to a text that the owner approved word for word, and never reword or correct what the owner wrote. While one says `__PLACEHOLDER__`, nothing goes live. The owner can edit them on `main` at any time: the website follows, and the deck's description with the next release. So no check may fail on what a note says (`any_note` in `src/screens/visits.rs`). |
+| `src/release.rs` | `speak notes` writes the text and the before and after picture of a GitHub release. `release.yml` runs it. |
 | `VERSION` | Current deck version. Bumping it on `main` publishes a GitHub Release. |
 | `.github/workflows/release.yml` | Builds on every push; publishes a Release when `VERSION` is new. |
 | `site/` | Website (GitHub Pages): a front page and the browsable word library. `speak site` builds `site/_site/` from the deck; see `site/README.md`. |
 | `site/links.yaml` | How words are linked on the site (easily confused, opposite, similar, part of). Add the pairs of a new word here; the rest of its `related` shows under "Goes with". The deck does not use it. |
 | `site/phrases/` | What people type when they can't think of a word's name. Only search reads them. One file per topic, named like the one in `words/`: a new word there needs phrases and loose words, or the build fails. Rules in `site/README.md`. |
-| `site/make_previews.py` | Draws the link-preview picture of every word. The Pages workflow runs it. |
+| `src/previews.rs` | `speak previews` draws the link-preview picture of every word. The Pages workflow runs it. |
 | `site/first.js` | Makes the library's first screen right before anything is painted. Read "The first screen" in `site/README.md` before you change how a page starts. |
-| `site/logo.py` | The logo. After changing it, run `python site/make_icons.py` and commit the icons. |
-| `.github/workflows/guard.yml` | Runs the quick checks on every pull request, and puts every past mistake back. |
-| `site/check.py` | Layout check for the site at phone, tablet and desktop size, with before and after pictures. `.github/workflows/site-check.yml` runs it on pull requests. |
-| `site/check_app.py` | Checks the home screen app: works offline, never shows an old version. Run it after changing `site/app.js`, `site/sw.js` or how files are named. `site-check.yml` runs it too. |
+| `src/logo.rs` | The logo. After changing it, run `speak icons` and commit the icons. |
+| `.github/workflows/check.yml` | Runs every check on every pull request. Each job keeps what it found out, and looks again only at what changed. |
 | `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. One run per push: it waits for `release.yml` when the push has a new `VERSION`. |
 | `.github/actions/speak/` | Compiles `speak` for a workflow, and keeps it until its code changes. |
-| `.github/actions/site/` | Everything that goes live, built and uploaded. `pages.yml` publishes it, and `site-check.yml` tries it on every pull request. |
-| `.github/actions/browser/` | Installs Python and a browser for every workflow, and keeps the browser between runs. |
+| `.github/actions/site/` | Everything that goes live, built and uploaded. `pages.yml` publishes it, and `check.yml` tries it on every pull request. |
+| `.github/actions/browser/` | Installs Playwright and a browser for every workflow, and keeps them between runs. |
 
 ## Who decides what
 
@@ -51,20 +50,20 @@ A library of the words engineers need to think clearly and be understood, by AI 
 
 ## What the owner had to say more than once
 
-These come first, because each one was broken more than once. The check in brackets fails when you break it; "eyes" means that no script can see it, so you have to look.
+These come first, because each one was broken more than once. The check in brackets fails when you break it (`hidden` is `speak check hidden`); "eyes" means that no script can see it, so you have to look.
 
 1. **Feedback on one card is feedback on the whole deck.** Look for the same fault in every other card and fix those too, without being asked. (eyes; then write the check that finds them all)
-2. **Fix the bug and the reason it got through.** See "When something was wrong" below. (`check_past.py`)
+2. **Fix the bug and the reason it got through.** See "When something was wrong" below. (`speak past`)
 3. **Nothing goes live before the owner says so**, and everything that is ready goes out together, in one release. "Looks good" is praise. (eyes)
-4. **Draw the thing itself, not a box with its name in it.** (`check_recipe.py` finds pictures of only boxes; whether you recognize the drawing: eyes)
-5. **Calm.** Still is the default, and what moves, moves slowly and together. (`check_motion.py`, `check_timing.py`)
-6. **Nothing you need disappears or comes late.** (`check_hidden.py`)
-7. **A person is a stick figure, a device looks like a device, and what someone says is in a speech bubble.** (`check_recipe.py`, `check_drawing.py`)
-8. **Everything stays inside its box**, and arrows have room. (`check_fit.py`, `check_recipe.py`)
-9. **The question side never gives the answer away**, also not in another form of the word. (`check_recipe.py`; a drawing that gives it away: eyes)
-10. **American English, serial commas, and every abbreviation spelled out once.** (`check_text.py`, `speak deck`)
-11. **The title is the name most people use**, looked up, not remembered. (eyes, `check_review.py` asks where you found it)
-12. **The website never jumps, tilts, or changes by itself.** (`site/check.py`)
+4. **Draw the thing itself, not a box with its name in it.** (`recipe` finds pictures of only boxes; whether you recognize the drawing: eyes)
+5. **Calm.** Still is the default, and what moves, moves slowly and together. (`motion`, `timing`)
+6. **Nothing you need disappears or comes late.** (`hidden`)
+7. **A person is a stick figure, a device looks like a device, and what someone says is in a speech bubble.** (`recipe`, `drawing`)
+8. **Everything stays inside its box**, and arrows have room. (`fit`, `recipe`)
+9. **The question side never gives the answer away**, also not in another form of the word. (`recipe`; a drawing that gives it away: eyes)
+10. **American English, serial commas, and every abbreviation spelled out once.** (`text`, `speak deck`)
+11. **The title is the name most people use**, looked up, not remembered. (eyes, `review` asks where you found it)
+12. **The website never jumps, tilts, or changes by itself.** (`speak screens`)
 
 ## When something was wrong
 
@@ -72,57 +71,68 @@ For every bug you fix and every correction the owner makes, in this order:
 
 1. See the fault yourself: the same card or screen, frame by frame if it moves.
 2. Look for the same fault everywhere else.
-3. Write the check **before** the fix, and see it fail. It has to catch the *kind* of mistake, not the one card. Extend the script that is closest; a new script has to run in a workflow (`check_repo.py`).
+3. Write the check **before** the fix, and see it fail. It has to catch the *kind* of mistake, not the one card. Extend the check that is closest. For a card, keep it as an example first: `speak past --save <mistake> <word>`.
 4. Fix it, everywhere.
-5. Add it to `past_mistakes.yaml`, with the version that had it or the change that puts it back. If no script can see it, write down why (`judgment`), and which question of `check_review.py` makes somebody look (`review`). Then make the rule here clear.
+5. Add it to `past_mistakes.yaml`, with the version that had it or the change that puts it back. If no script can see it, write down why (`judgment`), and which question of `speak reviews` makes somebody look (`review`). Then make the rule here clear.
 
-Never make a check weaker to get it to pass. When a picture breaks a rule for a good reason, put the word in the `_ok.yaml` file or in the list of that script, with the reason.
+Never make a check weaker to get it to pass. When a picture breaks a rule for a good reason, put the word in the `_ok.yaml` file or in the list of that check, with the reason.
 
 ## What checks what
 
-| Script | Fails when |
+`speak check` runs the first table (two seconds), and `speak check pictures` the second one, in Chrome. Name some to run only those, and `--only debounce retry` looks at only these words. What was measured in a picture is kept in `target/`, and measured again only when the picture or the check changed.
+
+| Check | Fails when |
+| --- | --- |
+| `text` | A sentence stops halfway, a British phrase, a list without its serial comma, an amount without a dollar sign, an unexplained abbreviation, a stacking context that cuts something off (that is clipping), a dash as a pause, double-escaped text, an example with commits called “oops”, or a sales line about "fewer words". Also reads the README, the website, and `changelog.yaml`. |
+| `names` | A made-up person has a name that is not in the bank, a special name is on a card it is not meant for, a last name stands alone, or the bank breaks its own rules. |
+| `recipe` | A picture is only boxes, a person or a device is a box, an arrow has no room, parts of a seesaw move apart, a dot has another color than its line, an empty frame travels around, letters of an equation move, a blend is built from strips, a list of numbers should be a chart, a speech bubble points at nobody, `art.rs` ignores a key, a word such as search or payments is in a plain box without its icon, a small icon is a little off the line of its neighbors, a café or a store is a box, two spans of a timeline cover each other, a score such as 0-1-0 is not explained, the picture disagrees with its card (a total that does not add up, a time without a unit, a constant with another name), one thing is said in red and another in green, the handle of a magnifying glass does not point to five o'clock, or the answer shows on the question side. |
+| `drawing` | Words that someone says are not in a speech bubble, a server is a box, votes for A and B travel as the same dot, or a signature is a wave drawn by hand. |
+| `motion` | Something moves, fades, turns, or grows too fast, a loop repeats too soon, a part jumps back, or an animation has steps after 100%, which browsers skip. |
+| `updates` | An update could not be imported over an older one, a released word lost its id, two words have one name, or cards changed and `VERSION` did not. |
+| `review` | A new or changed card has no review of the card as it is now, or the review says that something looked odd or unclear. `speak reviews` shows the questions. |
+| `compare` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
+| `repo` | A check does not run on every pull request, this file names something that does not exist, a style sheet reuses a name of another one, something here is not written in Rust, or something that is built is committed. |
+
+| In Chrome | Fails when |
+| --- | --- |
+| `contrast` | A word is too faint, light or dark (4.5 : 1), or a part that teaches something is (3 : 1): a colored part, the bars that a colored label is about, or everything in the picture. |
+| `hidden` | A picture hides a part of itself for some of its loop. An exception that is no longer needed fails too. |
+| `fit` | Something runs off the picture, words cross the border of their box or stay behind when it moves, or a check mark sticks out of its circle. |
+| `timing` | A circle wobbles, a `timeline` mark lights up before the line is at its center, a dot runs over a box, or dots that should arrive together do not. |
+| `page` | The before-and-after page does not work on a desktop or a phone: the menu does not count or follow, the slider is on at the start or does not cut the pictures, a comment is lost, or an empty box counts as a yes where one is needed. |
+
+| Command | Fails when |
 | --- | --- |
 | `speak deck` | The YAML is broken: a value cut at a comma, `yes` turned into true, a stray backslash, raw HTML, British spelling, a color without a dark version, an unknown id. |
-| `check_text.py` | A sentence stops halfway, a British phrase, a list without its serial comma, an amount without a dollar sign, an unexplained abbreviation, a stacking context that cuts something off (that is clipping), a dash as a pause, double-escaped text, an example with commits called “oops”, or a sales line about "fewer words". Also reads the README, the website, and `changelog.yaml`. |
-| `check_names.py` | A made-up person has a name that is not in the bank, a special name is on a card it is not meant for, a last name stands alone, or the bank breaks its own rules. |
-| `check_recipe.py` | A picture is only boxes, a person or a device is a box, an arrow has no room, parts of a seesaw move apart, a dot has another color than its line, an empty frame travels around, letters of an equation move, a blend is built from strips, a list of numbers should be a chart, a speech bubble points at nobody, `art.rs` ignores a key, a word such as search or payments is in a plain box without its icon, a small icon is a little off the line of its neighbors, a café or a store is a box, two spans of a timeline cover each other, a score such as 0-1-0 is not explained, the picture disagrees with its card (a total that does not add up, a time without a unit, a constant with another name), one thing is said in red and another in green, the handle of a magnifying glass does not point to five o'clock, or the answer shows on the question side. |
-| `check_fit.py` | Something runs off the picture, words cross the border of their box or stay behind when it moves, or a check mark sticks out of its circle. |
-| `check_art.py` | A word is too faint, light or dark (4.5 : 1), or a part that teaches something is (3 : 1): a colored part, the bars that a colored label is about, or everything in the picture. |
-| `check_hidden.py` | A picture hides a part of itself for some of its loop. |
-| `check_motion.py` | Something moves, fades, turns, or grows too fast, a loop repeats too soon, a part jumps back, or an animation has steps after 100%, which browsers skip. |
-| `check_timing.py` | A circle wobbles, a `timeline` mark lights up before the line is at its center, a dot runs over a box, or dots that should arrive together do not. |
-| `check_drawing.py` | Words that someone says are not in a speech bubble, a server is a box, votes for A and B travel as the same dot, or a signature is a wave drawn by hand. |
-| `check_updates.py` | An update could not be imported over an older one, a released word lost its id, two words have one name, or cards changed and `VERSION` did not. |
-| `check_review.py` | A new or changed card has no review of the card as it is now, or the review says that something looked odd or unclear. `--list` shows the questions. |
-| `compare.py --check` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
-| `check_compare.py` | The before-and-after page does not work on a desktop or a phone: the menu does not count or follow, the slider is on at the start or does not cut the pictures, a comment is lost, or an empty box counts as a yes where one is needed. |
-| `check_repo.py` | A check does not run on pull requests, this file names something that does not exist, a style sheet reuses a name of another one, or a tool accepts a setting it does not know. |
-| `check_past.py` | A mistake from `past_mistakes.yaml` is no longer caught. |
-| `site/check.py`, `site/check_app.py` | A screen breaks a layout rule, or the home screen app shows an old version. |
-| `release_notes.py` | The before and after under `show` look the same, or the notes are longer than GitHub takes. |
+| `speak changelog` | A version has no entry, an entry names a card that did not change, or many pictures only move differently and the entry does not say so. |
+| `speak past` | A mistake from `past_mistakes.yaml` is no longer caught. |
+| `speak screens`, `speak app` | A screen breaks a layout rule, or the home screen app shows an old version. |
+| `speak notes` | The before and after under `show` look the same, or the notes are longer than GitHub takes. |
 
-`art-check.yml` runs the ones that watch pictures move, `guard.yml` the quick ones and `check_past.py`, and `site-check.yml` the website.
+`check.yml` runs them all.
 
 ## Commands
 
 ```bash
-git fetch --tags --unshallow                          # once, in a shallow clone: the release notes and some checks need every version's tag
-pip install -r requirements.txt
-cargo build --release                                 # once, and after a change in src/: about a minute the first time, then 10 seconds
+cargo build --release                                 # once, and after a change in src/: about a minute the first time, then half a minute
+npm install -g playwright@1.63.0 && npx playwright install   # once, for everything that needs a browser. CHROMIUM_PATH uses another Chrome
+target/release/speak                                  # lists every command
 target/release/speak deck 1.0                         # -> dist/speak-engineer-v1.0.apkg
 target/release/speak site                             # -> site/_site/
-python preview.py words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png (needs google-chrome)
-python preview.py words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
-for c in art hidden motion timing drawing text names recipe fit updates review compare repo; do python check_$c.py; done   # about a minute
-python compare.py                                     # -> dist/compare-v1.13.html, the before-and-after page for the owner
-python check_review.py --list                         # which cards still need a review, and the questions
-python check_past.py                                  # puts every past mistake back, about four minutes; --only <id> for one, --skip-browser for the quick ones
-python lib/changelog.py                               # what changed in every version; fails when an entry is missing
-python release_notes.py                               # -> dist/notes-v1.7.md and dist/changes-v1.7.png
-python site/check.py --against origin/main            # layout check of the site, see site/README.md
+target/release/speak serve                            # builds the site, and shows it at http://localhost:8000
+target/release/speak check                            # texts, recipes, updates, reviews, and this file: two seconds
+target/release/speak check pictures                   # what Chrome sees: a minute and a half the first time, and then only what changed
+target/release/speak preview words/06-accessibility.yaml light 1500           # answer side, 1.5 s in -> /tmp/prev_06-accessibility_light_1500.png
+target/release/speak preview words/06-accessibility.yaml dark-question 3000   # modes: light, dark, question, dark-question
+target/release/speak compare                          # -> dist/compare-v1.13.html, the before-and-after page for the owner
+target/release/speak reviews                          # which cards still need a review, and the questions
+target/release/speak past                             # puts every past mistake back, about a minute; --only <id> for one, --quick without the website
+target/release/speak changelog                        # what changed in every version; fails when an entry is missing
+target/release/speak notes                            # -> dist/notes-v1.7.md and dist/changes-v1.7.png
+target/release/speak screens --against origin/main    # layout check of the site, see site/README.md
 ```
 
-Before you ask the owner to look at a change to `site/`, run `site/check.py --against origin/main` (add `--browsers chromium` if WebKit and Firefox are not installed, and `--only "A word"` for one screen). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
+Before you ask the owner to look at a change to `site/`, run `speak screens --against origin/main` (add `--browsers chromium` if WebKit and Firefox are not installed, and `--only "A word"` for one screen). Look at every changed screen in `site/_check/report.png`, fix or explain any you did not mean to change, and give the owner that picture. They are on a phone or a desktop, rarely both, so the picture has to show both. When a layout bug gets through, add the rule or screen that would have caught it, and prove it by putting the bug back.
 
 ## Sign-off and releases
 
@@ -133,8 +143,8 @@ Before you ask the owner to look at a change to `site/`, run `site/check.py --ag
 - Show the owner the "What's new" page and the release notes with the rest. On a pull request with a new version, the notes are in the `release-notes` artifact.
 - Before asking for sign-off, try the change in a browser and show before and after pictures. Say what you did not test, such as real Safari or importing into Anki.
 - The owner often describes a bug by how it feels ("looks off", "flashing"). Reproduce it frame by frame first, then look for the same fault in every other card or screen and fix those too.
-- Before the owner sees new or rewritten cards, independent AI reviewers check them: agents that did not write them and have not seen the writer's reasons. They check that each title is the most common name (from sources, not from memory), that lines about people read as advice, and the wording, facts, and pictures. Fix what they find first, let them look again at what you fixed, and put their notes in `reviews.yaml` (`check_review.py` fails without). Then say what they checked and changed.
-- Bring the owner everything to review on one page, in one go: the before-and-after page. Every such page is made from the same template, never by hand. Write `compare.yaml`, and `python compare.py` builds it from `templates/compare.html`: before on the left, after on the right, categories that mean something to the owner, a number per card, and a light and dark switch that stays on the screen.
+- Before the owner sees new or rewritten cards, independent AI reviewers check them: agents that did not write them and have not seen the writer's reasons. They check that each title is the most common name (from sources, not from memory), that lines about people read as advice, and the wording, facts, and pictures. Fix what they find first, let them look again at what you fixed, and put their notes in `reviews.yaml` (`speak check review` fails without). Then say what they checked and changed.
+- Bring the owner everything to review on one page, in one go: the before-and-after page. Every such page is made from the same template, never by hand. Write `compare.yaml`, and `speak compare` builds it from `templates/compare.html`: before on the left, after on the right, categories that mean something to the owner, a number per card, and a light and dark switch that stays on the screen.
   - The page starts with "Look at these first": a short list of the cards that need the owner's judgment most, each with one line on why. Put there what you are least sure of, where a reviewer and the writer disagreed, and everything that a rule says they must approve.
   - The menu on the left has every category with its number of cards, follows the page, and says how many cards are left. On a phone and a tablet it is behind a button. It takes the place of a table of contents.
   - The floating switch has light, dark, and a slider that lays the old and the new picture on top of each other. The slider is off when the page opens: side by side stays the normal view. A card whose picture did not change says so, and has no slider.
@@ -152,7 +162,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
 2. Never change `MODEL_ID`, `DECK_ID`, `GUID_NS`, the 16-field list, field order, or the three template names in `src/deck.rs`. `Spare1` holds `story` and `Spare2` holds `details`, `catch`, and `choose`, with their labels; `aka` is the last line of `Definition`; no spare field is left. `Level` and `Contrast` are retired: keep them in the list, always empty. So is the template "3 Tell them apart": filling `Contrast` would bring its cards back (tested with Anki 26.11).
 3. `MyNotes` is the user's own field; the build always writes it empty. Importing an update over an older copy of a note wipes it, along with any tags the user added (tested with Anki 26.11), so never promise that it is kept.
 4. Wording, illustrations, CSS and template HTML changes are safe.
-5. A word that the owner takes out goes in `RETIRED` in `lib/changelog.py` and `src/words.rs`, with the word that takes its place, so its old address on the site leads there. Its name goes in `aka` of that word, and its phrases move along. Anki keeps the old cards until the learner deletes them.
+5. A word that the owner takes out goes in `RETIRED` in `src/words.rs`, with the word that takes its place, so its old address on the site leads there. Its name goes in `aka` of that word, and its phrases move along. Anki keeps the old cards until the learner deletes them.
 
 ## Word entry schema
 
@@ -217,20 +227,20 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
 - **A picture explains itself to somebody who has never heard the word.** No scores, codes, or abbreviations that the card does not explain (`css-specificity`, `mean-time-to-recovery`).
 - **A surprise needs a clearer picture, not a longer caption.** When a picture makes you stop, draw the before and the after under each other. In `consensus`, two servers beat three, and nothing showed why. Now one row disagrees, and the next row agrees.
 - **The picture shows what the word means, and nothing else.** A bad thing stands there alone, never beside the good answer in green: the reader can't tell which of the two is the word (`toxic-positivity`). Leave out the fix, the advice, and arrows that repeat a label: `buried-lede` is a memo with the news in the middle, without an arrow that says where it should go.
-- **Icons line up.** Locks, check marks, and other small icons in one column share a middle, and an icon beside a row or a line of words sits at the middle of its height. The `y` of a `check` or `cross` is its middle, but that of a `lock` is the top of its body: its middle is 1.5 lower. `check_recipe.py` finds what is a little off (`row-level-lock` had its lock 5 to the left of the check marks); an icon on the corner of a box is far enough off to be meant that way.
-- **A magnifying glass has its handle at about five o'clock**, down and to the right (`hasty-generalization`). `check_recipe.py` finds the others.
+- **Icons line up.** Locks, check marks, and other small icons in one column share a middle, and an icon beside a row or a line of words sits at the middle of its height. The `y` of a `check` or `cross` is its middle, but that of a `lock` is the top of its body: its middle is 1.5 lower. `speak check recipe` finds what is a little off (`row-level-lock` had its lock 5 to the left of the check marks); an icon on the corner of a box is far enough off to be meant that way.
+- **A magnifying glass has its handle at about five o'clock**, down and to the right (`hasty-generalization`). `speak check recipe` finds the others.
 - **One connection is one shape.** When the lesson is that messages go both ways over one connection, draw one line or one wide arrow with a head at both ends, never two arrows (`websocket`).
 - **Labels in a set are all inside or all outside.** If one does not fit in its shape, move all of them (`sixty-thirty-ten-rule`).
 - **A label sits at the line it is about**, closer to it than to any other line. In `attention-mechanism`, "only a little" floated outside both arcs, and the owner asked what it meant.
 - **The words in a picture match the drawing.** If a caption says "the blue button", there is a blue button (`captions`).
 - **A word about places in the world is drawn on a map** (`{p: map}`). When the lesson is that users, servers, or data are far apart or in different regions, put them on different continents (`cdn`, `dns-propagation`, `data-residency`). `target/release/speak place 4.9 52.4` turns a longitude and a latitude into a spot in the picture (add `--view west,south,east,north` when the map shows a part of it, and `--box x,y,w` when it does not fill the picture). In a `flow`, the map goes in `els` and is drawn under everything. No map when the distance is not the lesson: `time-zone-vs-utc-offset` is about a change during the year, `follow-the-sun` about the handoff, and `availability-zone` about buildings in one city.
 - **A person is always a stick figure** (`person`), never a dot, a circle, a bust or a chip that says "you". This holds for one person, a team, users in a table and faces in a meeting. Test: does it have to be a person, because a label or the meaning says so (user, attacker, team lead, customer)? Then draw one. If it could just as well be a thing, use a plain shape: a game character that is hit (`knockback`), a marker for where you are (`signposting`), a thread, an attack, a value on a scale (`mean-vs-median`). The same goes for a tally, where the number or the size is the lesson and nobody does anything: dots are easier to count (`framing`, `counterexample`, `network-effect`). `s` sets the size (`s: 0.5` for a crowd), `pose: sit` bends the knees, `pose: desk` leaves the legs out behind a desk, `reach: [x, y]` puts a hand on something (never add an extra arm). In a `flow`, use a node with `shape: person` (`w: 34, h: 46`; its label goes underneath, `count: 3` draws a group). Not people, so left as they are: teams in a chart, names in a data table, a profile picture inside a drawn app, and a picture whose lesson is the icon or photo itself (`outline-vs-filled-icons`, `duotone`).
-- **What someone says is in a speech bubble** (`speech`), never in a box, a chip, or a loose quote. Its tail ends just above or beside the head of the speaker, so draw the speaker too. No quotation marks inside: the bubble says it already. This also holds for a chat message, a review comment (the tail points at the line it is about), and a screen reader. Give the bubbles the color of the mood when that is the lesson (`compassion-fatigue`: green, amber, red). Not speech: text on a screen or in data, a question on a whiteboard, and a caption under half of a picture. A thought gets `thought`. `check_drawing.py` finds most misses, and holds the list of exceptions.
+- **What someone says is in a speech bubble** (`speech`), never in a box, a chip, or a loose quote. Its tail ends just above or beside the head of the speaker, so draw the speaker too. No quotation marks inside: the bubble says it already. This also holds for a chat message, a review comment (the tail points at the line it is about), and a screen reader. Give the bubbles the color of the mood when that is the lesson (`compassion-fatigue`: green, amber, red). Not speech: text on a screen or in data, a question on a whiteboard, and a caption under half of a picture. A thought gets `thought`. The `drawing` check finds most misses, and `src/check/drawing.rs` holds the list of exceptions.
 - **A number that grows is a chart.** When the lesson is how fast something grows, draw bars or a line in true proportion, with both axes named, instead of a list of numbers (`combinatorial-explosion`).
 - **Two things that are equal stand above each other, still.** Show both in full (a + b = same, b + a = same) and let the reader compare. Never move the parts of an equation (`commutative`, `associative`).
 - **When something sets it off, show that too** (`webhook`: first the customer pays).
 - **A change shows why you would want it.** Play the steps in order: how it was, what is added, the switch, and what is left. Let traffic follow the switch, and leave a dashed outline of what is no longer used (`blue-green-deployment`).
-- **A word that people know by an icon gets that icon.** The word stays, because an icon alone is a guess: `icon: card` on a node of a `flow`, or on a `box` in a `scene`, puts it above the word, or before it in a low box. The internet and a network are a cloud with the word in it (`shape: cloud`, or `p: cloud` with a `text` on it), and a database or storage is a `db`. `ICONS` in `art.rs` has the drawings, and `FAMILIAR` in `check_recipe.py` says which word gets which one, so that payments looks the same on every card. The script suggests, and you decide:
+- **A word that people know by an icon gets that icon.** The word stays, because an icon alone is a guess: `icon: card` on a node of a `flow`, or on a `box` in a `scene`, puts it above the word, or before it in a low box. The internet and a network are a cloud with the word in it (`shape: cloud`, or `p: cloud` with a `text` on it), and a database or storage is a `db`. `ICONS` in `art.rs` has the drawings, and `FAMILIAR` in `src/check/recipe.rs` says which word gets which one, so that payments looks the same on every card. The script suggests, and you decide:
   - *Yes:* the box is a service, a system, or a thing, and people name the icon without its word (`microservices`, `saga`).
   - *All or none.* Boxes that are equal all have an icon, or none do: one icon alone looks more important. When one of them has no familiar icon, leave them all plain (`observability`: logs, metrics, and traces).
   - *No:* the word is a class, a file, a field, a page, or a task (`law-of-demeter`), it means something else here (checkout in `build-pipeline` is a git checkout), the box is too small (`dry`), or the word is an idea without a picture of its own, such as a broker or a sidecar. Never invent an icon that people have to learn. The Diagrams topic keeps its boxes.
@@ -238,8 +248,8 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
 - **A device is drawn as itself**, not as a box with its name in it: `server` (a tower: at most 0.62 as wide as it is high, in the middle of its `w`), `laptop`, `mobile`, `tablet`, `browser`, and `db`. The same test as for a person: does it have to be that device, because a label or the meaning says so (server, node, leader, replica, staging, prod, client's laptop, phone)? If a program or a service could stand there instead, use a plain box: an app, a worker, a service, a load balancer, a proxy. Also a plain box: a crowd of the same device, where how many there are is the lesson (`thundering-herd`: six small laptops were too busy), the Diagrams topic, because real diagrams use boxes, and a server seen from the inside (`noisy-neighbor`). In a `flow`, use a node with one of these as its `shape` (about `w: 56, h: 44`; a phone `w: 27, h: 44`); its label goes underneath, or above with `label_at: top` when an arrow leaves from the bottom. A `flow` also takes `els`, scene elements drawn on top, such as a lock on a server. `dashed: true` on a server draws only its outline, for one that is gone or not there yet. `phone` and `window` are the large ones, with a screen design inside.
 - **Motion is calm, because people read beside it.** Anything that blinks, or moves so fast that you can't help noticing it, pulls the eye away from the text. The owner's words: "I don't like any animations going so quickly."
   - *Still is the default.* Something moves only when it moves, flows, or happens in order in real life. A definition, a list of parts, or a comparison stays still (`acid`).
-  - *Slow.* A dot crosses 45 units a second and other parts at most 60 (the picture is 340 wide). A fade takes at least a second, a spinner turns once in 5 seconds, and a loop lasts at least 6 seconds. `art.rs` slows down what is quicker, and `check_motion.py` fails on what it missed. When the speed itself is the lesson, set `real_speed: true` and list the word in `check_motion.py`. Words about movement itself (spring, stagger, easing) take `quick: true` instead, and are listed there too: they may go faster for a moment, and then rest.
-  - *One dot, one trip.* A dot that goes into a box takes as long inside as it would to cross it, and then comes out on the other side. It never vanishes and starts again somewhere else. `art.rs` does this in a `flow`, and in a `scene` when the arrows on both sides end near the box (within 24 units). Check it with `preview.py` at a few moments.
+  - *Slow.* A dot crosses 45 units a second and other parts at most 60 (the picture is 340 wide). A fade takes at least a second, a spinner turns once in 5 seconds, and a loop lasts at least 6 seconds. `art.rs` slows down what is quicker, and `speak check motion` fails on what it missed. When the speed itself is the lesson, set `real_speed: true` and list the word in `src/check/motion.rs`. Words about movement itself (spring, stagger, easing) take `quick: true` instead, and are listed there too: they may go faster for a moment, and then rest.
+  - *One dot, one trip.* A dot that goes into a box takes as long inside as it would to cross it, and then comes out on the other side. It never vanishes and starts again somewhere else. `art.rs` does this in a `flow`, and in a `scene` when the arrows on both sides end near the box (within 24 units). Check it with `speak preview` at a few moments.
   - *It goes behind the box.* A dot slides behind a box and comes out on the other side, never over it. Give the line `dot: true`; `art.rs` lets the dot go behind the box where the line ends. Don't draw a traveling dot by hand (`follow`, `move`, `keys`): it runs over the box (`begging-the-question`).
   - *Together.* Dots that go into one box, or leave one box, set off and arrive at the same moment. The longest line sets the pace, and the dots on shorter lines go slower. `art.rs` does this for a `flow` and for `dot: true`. The exception is a line that gets only a part of what comes in, such as a load balancer with three servers: there the dots take turns, because that is the lesson.
   - *Own line.* Two spans on a `timeline` that cover each other look like a mistake: give each its own track (`graceful-shutdown`).
@@ -248,14 +258,14 @@ Scene elements take `anim: {preset: ...}`: blink, pulse, shake, move, fadein, fa
   - *No popping.* `pop` is retired. A shake is small (`check-constraint`). Things that belong together appear together or step by step (`step`), never in a quick burst (`component`).
   - *No jump back.* A part that ends somewhere else fades out there and in again at the start. `art.rs` does this too; `seamless: true` turns it off for a pattern whose end looks like its start (`marquee`).
 - Match proportions to the numbers on the labels.
-- `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `python check_hidden.py` fails on a picture that hides a part; the few allowed ones are listed in that file.
+- `fadein`, `blink` and `flash` hide things, so keep them for rings, ripples and other markers. `speak check hidden` fails on a picture that hides a part; the few allowed ones are listed in `src/check/pictures.rs`.
 - Bars never grow from zero. `chart`, `rise` (vertical) and `extend` (horizontal) ease from pale to full, then hold. Keep `grow` / `fill` for real progress.
 
 Canvas is 340 wide. Animations are CSS keyframes inside the SVG and stop under `prefers-reduced-motion`.
 
 ## Checking pictures
 
-The scripts know the faults of the past. They can't tell whether a picture is recognizable, whether it shows the right thing, or whether its numbers are true. Look at every new or changed picture yourself with `preview.py`:
+The scripts know the faults of the past. They can't tell whether a picture is recognizable, whether it shows the right thing, or whether its numbers are true. Look at every new or changed picture yourself with `speak preview`:
 
 - **All four modes:** `light`, `dark`, `question` and `dark-question`. The question side must not give the answer away, in words or in the drawing.
 - **At least three moments**, such as 500, 1500 and 3000 ms. Most animation bugs (a part left behind, a dot off its path, something that never moves) do not show in a single frame.
@@ -267,7 +277,7 @@ The scripts know the faults of the past. They can't tell whether a picture is re
   - Labels do not decide the shape. If one does not fit, put it beside the drawing, as on the conversion funnel.
 - **Is the motion calm?** It loops for as long as the card is open. Nothing flashes, nothing shoots back and forth every few seconds (`knockback` moves once in 7 s, rests, and returns by a fade, not a slide), a fast loop gets a pause (`rest: 3` in a `motion` recipe adds 3 seconds of standing still, without slowing the movement), with `onion: 10` beside it: faint copies at equal steps in time, so the movement can be read while it rests (`onion: turns` for a shape that swings back; `onion: true` on a scene element, as in `knockback`), large areas such as an overlay stay still, and results do not jump in. If motion adds nothing to the lesson, leave the picture still.
 
-A new or changed picture is also the word's link preview, as a still. Draw it with `python site/make_previews.py <id>` and look at it. If it stops at a bad moment, set a better one in `AT` in that file.
+A new or changed picture is also the word's link preview, as a still. Draw it with `speak previews <id>` and look at it. If it stops at a bad moment, set a better one in `AT` in `src/previews.rs`.
 
 ## Site design rules
 
@@ -275,7 +285,7 @@ A new or changed picture is also the word's link preview, as a still. Draw it wi
 - Design and check light and dark, on phone and on desktop. A new screen gets a dark version in `SCREENS` too.
 - Work the way other sites and apps do (Jakob's law): Back undoes the last step, Escape clears the search, `/` goes to it. Before you design a control, look up what people expect from it, and tell the owner when an idea goes against that.
 - A new feature must not noticeably slow the site. Load what is extra last, in its own file, and measure before and after on a simulated slow phone (`site/README.md`, "Speed"). Give the owner both numbers.
-- The library page does not mention the Anki deck. On the front page it is small print at the bottom (`check.py`, "Library, quiet").
+- The library page does not mention the Anki deck. On the front page it is small print at the bottom (`speak screens`, "Library, quiet").
 - The promise is precision, not brevity: the exact word for what you picture. Don't sell fewer words or less typing, on the site, in the README, or on a card.
 - A page appears once, finished: the first thing you see never changes by itself while the rest loads. How that works, and the only exceptions, are in `site/README.md`, "The first screen".
 - Nothing jumps: content that changes (search results, a carousel) must not push the rest of the page around.
@@ -288,7 +298,7 @@ Inside a `'...'` value, write `"` as is and `'` as `''`. A backslash is not an e
 Quote any value containing `: `, `?`, `#`, or starting with a quote, inside both block fields and `{...}` flow maps. Validate with:
 
 ```bash
-python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*.yaml')]"
+target/release/speak check text
 ```
 
 ## Content and style rules
@@ -309,24 +319,24 @@ python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('words/*
 - `details` never repeats what the `prompt` sentence already says.
 - A `catch` may be opinionated. On a word about people, write it as advice on when the idea works ("It works best when ..."), not as criticism, and let the owner approve each one before it goes live.
 - **A word borrowed from somewhere else gets its origin as a `story`.** People wonder where above the fold (newspapers) or andon cord (Toyota) comes from. When you write or review such a card, look the origin up. No good source, no story: say so to the owner instead of guessing.
-- **Made-up people have a name from the bank, `names.yaml`** (`python check_names.py --bank`). An everyday name is one of the 300 most common first names in the 2020 Census, or short for one of the top 100, and can only be a name: not Mark, April, or Austin. People in a row are Ana, Ben, Chris, Dan, and Emma. A special name (José García, Mary-Kate Smith-Jones, Amy Null) is only for a card where the name is the lesson: add the card under `cards`. Real people in stories and sources keep their names. Before you add a name to the bank, look up its rank, and don't stretch the limit for one name.
+- **Made-up people have a name from the bank, `names.yaml`** (`speak names`). An everyday name is one of the 300 most common first names in the 2020 Census, or short for one of the top 100, and can only be a name: not Mark, April, or Austin. People in a row are Ana, Ben, Chris, Dan, and Emma. A special name (José García, Mary-Kate Smith-Jones, Amy Null) is only for a card where the name is the lesson: add the card under `cards`. Real people in stories and sources keep their names. Before you add a name to the bank, look up its rank, and don't stretch the limit for one name.
 - An example shows the ordinary use. Don't put a neutral word in a bad light: squash merge combines commits, it is not there to hide mistakes.
 - Be selective: leave out words that are too basic (bandwidth, ROI). Keep a term's established name (boy scout rule), and use neutral wording in the text around it.
 - Write American English everywhere a reader looks: cards, `alt` texts, words in pictures, the website, and `changelog.yaml`. That covers more than spelling (gray, behavior, canceled, license, practice):
   - Words: check a box (not tick), package (parcel), vacation (holiday), elevator (lift), line (a queue of people), store (shop), ZIP code (postcode), fall (autumn), schedule (timetable).
   - Phrases: right away (not straight away), the other way around (round), show up (turn up), keep going (carry on), figure out (work out), every other Friday (every second), all at once (in one go), agree on a plan (agree a plan), anymore as one word.
   - Examples: money has a dollar sign ($40,000); miles, feet, sales tax; a week starts on Sunday. Another country's format is fine when it is the lesson (`localization`).
-  - Leave quotes, names, and source titles as they are, and code as it is written (`animation-fill-mode: forwards`). `speak deck` refuses the most common British spellings, and `check_text.py` the phrases above. Neither knows examples, so read for those.
-- Put a comma before the last item of a list of three or more (the serial comma): "logs, metrics, and traces". This goes for every text a reader sees: cards, `alt` texts, words in pictures, the website, and `changelog.yaml`. Leave titles, quotes, and names as their source writes them, and leave out the comma before `&`. No comma between two things ("fast and calm"). `check_text.py` finds most misses, not all.
+  - Leave quotes, names, and source titles as they are, and code as it is written (`animation-fill-mode: forwards`). `speak deck` refuses the most common British spellings, and `speak check text` the phrases above. Neither knows examples, so read for those.
+- Put a comma before the last item of a list of three or more (the serial comma): "logs, metrics, and traces". This goes for every text a reader sees: cards, `alt` texts, words in pictures, the website, and `changelog.yaml`. Leave titles, quotes, and names as their source writes them, and leave out the comma before `&`. No comma between two things ("fast and calm"). `speak check text` finds most misses, not all.
 - Look: cream background, Cobalt accent `#2563eb` (dark `#1d4ed8`, tint `#dbe6fd`), Bricolage Grotesque 800 headings, Inter body. No monospace, comic or handwritten fonts.
 - Card design is "Open page": no frame on phones, a hairline card at 700 px and wider.
 - Dark mode is "Midnight Cobalt". It turns on with Anki's night mode (`.nightMode` / `.night_mode`) or the system dark theme. All colors in `style.css` are variables. Illustrations are recolored by attribute selectors at the bottom of `style.css`, so a new color in `art.rs` or a recipe needs a matching dark entry there (`speak deck` refuses one without).
 - **What the picture teaches stands out**: at least 3 : 1 against what is behind it, in light and in dark mode (4.5 : 1 for words). That is the thing the word is about, everything you have to compare with it, and anything a label names. In `line-height` that is both groups of lines, not only the blue one. The owner's words: the 1.5 was "hard to read".
   - A tint (`dbe6fd`) is a background for words, never the lesson by itself: it has about 1.2 : 1. Give a tinted box an outline in its color, or use the full color. `bars`, `row` and `avatar` do this for you (`solid` in `art.rs`).
   - Gray is for context, and may be pale. When gray lines are what you look at or compare, use `fill: bar` (or `tone: bar`), a gray that stands out.
-  - `check_art.py` finds colored parts, bars next to a colored label, and pictures without anything that stands out. It can't know that a gray part without such a label is the lesson: look for that yourself (`check_review.py` asks). A part that is faint because that is the lesson goes in `MEANT_PARTS`, with the reason.
+  - `speak check contrast` finds colored parts, bars next to a colored label, and pictures without anything that stands out. It can't know that a gray part without such a label is the lesson: look for that yourself (`speak check review` asks). A part that is faint because that is the lesson goes in `MEANT_PARTS`, with the reason.
 - Colors have jobs: red = wrong, green = right, amber = warning, accent = the thing to look at, grays = context. When the exact color is the lesson (a black video, a dark theme, a tint scale), set `keep: true` on the scene element or flow node: it then looks the same in both modes, so give it a stroke that shows on cream and on navy. Labels must not say "dark" or "pale" about a color that dark mode flips.
 - Never tell two things apart by red and green alone: use `cross` for the odd one out, or a label. Use the tones (`red`, `green`, `amber`, `accent`) for text; `art.rs` draws it a shade darker so small words reach 4.5 : 1.
 - In `{...}` maps, a plain value with a comma is silently cut at the comma (`speak deck` refuses these in `art:`), and a bare `on:` key becomes boolean true. Quote both. Quote labels such as "yes", "no", "on" and "off" too, or they turn into true/false (`speak deck` refuses these).
 - Prose fields are HTML inside Anki. Write `&lt;` `&gt;` `&amp;` for literal brackets; only `<b>` and `<i>` tags are allowed. `speak deck` refuses raw tags and unknown `related` ids.
-- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run every script in "What checks what", then go through "Checking pictures" above.
+- Before shipping a category: validate YAML, check every `related` id exists and no id repeats, run every check in "What checks what", then go through "Checking pictures" above.

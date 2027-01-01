@@ -86,7 +86,7 @@ struct Driver {
     /// What Playwright made: its first facts, by its name
     made: Mutex<HashMap<String, Val>>,
     hear: Mutex<HashMap<String, Listener>>,
-    child: Mutex<Child>,
+    _child: Child,
 }
 const SLOW: i64 = 30_000; // ms
 
@@ -176,7 +176,7 @@ fn driver() -> &'static Driver {
         let folder = String::from_utf8_lossy(&at.stdout).trim().to_string();
         let mut child = Command::new("node").arg(format!("{folder}/cli.js")).arg("run-driver").stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
         let (to, from) = (child.stdin.take().unwrap(), child.stdout.take().unwrap());
-        let d: &'static Driver = Box::leak(Box::new(Driver { to: Mutex::new(to), next: AtomicI64::new(1), wait: Default::default(), made: Default::default(), hear: Default::default(), child: Mutex::new(child) }));
+        let d: &'static Driver = Box::leak(Box::new(Driver { to: Mutex::new(to), next: AtomicI64::new(1), wait: Default::default(), made: Default::default(), hear: Default::default(), _child: child }));
         std::thread::spawn(move || d.listen(std::io::BufReader::with_capacity(1 << 16, from)));
         let started = d.ask("", "initialize", obj! {"sdkLanguage": "python"}, SLOW);
         let facts = d.facts(started.at("playwright").at("guid").s());
@@ -186,12 +186,6 @@ fn driver() -> &'static Driver {
 }
 /// The version of Playwright that the checks are made for. Another one brings other browsers, which draw letters a little differently.
 pub const VERSION: &str = "1.63.0";
-
-/// Ends the browsers that were started here.
-pub fn finish() {
-    let d = driver();
-    drop(d.child.lock().unwrap().kill());
-}
 
 /// The settings of a phone, a tablet, or a computer, by the name that Playwright has for it.
 pub fn device(name: &str) -> Val {

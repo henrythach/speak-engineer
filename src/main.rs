@@ -4,7 +4,6 @@
 //!     target/release/speak      # lists the commands
 //!
 //! The file of each command says how it works.
-mod answer;
 mod art;
 #[cfg(feature = "fonts")]
 mod banner;
@@ -52,6 +51,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("note", "fails while a note of the owner is not written yet"),
     ("place <longitude> <latitude> [--view west,south,east,north] [--box x,y,w]", "turns a place on earth into a spot on the map"),
     ("previews [<word> ...] [--cache <folder>] [--count] [--out <folder>]", "draws the link previews"),
+    ("serve [port]", "builds the website and shows it at http://localhost:8000"),
     ("icons", "draws the icons from the logo"),
     ("fonts", "cuts the fonts of the website down to the characters that it uses"),
     ("banner", "draws the banner of the README"),
@@ -143,6 +143,12 @@ fn main() {
         let ms = rest.get(1).map_or(1500.0, |t| t.parse().unwrap_or_else(|_| usage(&format!("{t} is not a number of milliseconds."))));
         return println!("{}", sheet::draw(&root, file, mode, ms).display());
     }
+    if what == "serve" {
+        let port = args.next().map_or(8000, |p| p.parse().unwrap_or_else(|_| usage(&format!("{p} is not a number."))));
+        let out = root.join("site/_site");
+        println!("{}", site::build(&root, &site::Options { version: words::version(&root), apkg: String::new(), out: out.clone() }));
+        return screens::serve::here(&out, port);
+    }
     if what == "app" {
         let some: Vec<String> = args.collect();
         let all = ["webkit".to_string(), "chromium".to_string()];
@@ -186,7 +192,6 @@ fn main() {
         *to = Some(args.next().unwrap_or_else(|| usage(&format!("{a} needs a value."))));
     }
     let said = match what.as_str() {
-        "answer" => return answer::all(),
         "names" => return check::names::show(&root),
         "changelog" => return history::show(&root),
         "freeze" => history::freeze(&root),
