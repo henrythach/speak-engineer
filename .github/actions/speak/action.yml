@@ -23,7 +23,11 @@ runs:
 
     - if: steps.kept.outputs.cache-hit != 'true'
       shell: bash
-      run: cargo build --release
+      # Another run can keep its libraries, and the program it made, a moment after this one checked out its files. Cargo goes by the time
+      # only, and would take that program, from other code, for ours. That checked a pull request with the program of main once.
+      run: |
+        touch src/main.rs
+        cargo build --release
 
     - if: steps.kept.outputs.cache-hit != 'true' && steps.libraries.outputs.cache-hit != 'true'
       uses: actions/cache/save@v4

@@ -312,6 +312,19 @@ fn far_down(at: &At) -> Said {
     out
 }
 
+/// With every word on one page, the browser only works on those around the screen, and what you look at stays where it is.
+fn smooth(at: &At) -> Said {
+    let mut out = vec![];
+    for view in ["pictures", "rest", "words", "rest", "both", "rest", ""] {
+        if view == "rest" {
+            at.page.until("!document.querySelector('.items.rough')");
+        }
+        let wrong = at.page.with(js!("smooth"), view);
+        say!(out, wrong.truthy(), "{wrong}");
+    }
+    out
+}
+
 /// A click on a topic slides to its heading and lands right under the toolbar.
 fn topic(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
@@ -1108,7 +1121,7 @@ fn pointing(at: &At) -> Said {
     p.click("[data-view-to=words]");
     at.settle();
     let open_now = "document.querySelector('#l-pane').dataset.id";
-    let spots = p.eval("() => [...document.querySelectorAll('#l-list .it')].map(i => [i.dataset.id, i.getBoundingClientRect()]).filter(([, r]) => r.top > 200 && r.bottom < innerHeight - 40).slice(0, 7).map(([id, r]) => [id, r.x + 20, r.y + r.height / 2])");
+    let spots = p.eval("() => [...document.querySelectorAll('#l-list .items:not(.off) .it')].map(i => [i.dataset.id, i.getBoundingClientRect()]).filter(([, r]) => r.top > 200 && r.bottom < innerHeight - 40).slice(0, 7).map(([id, r]) => [id, r.x + 20, r.y + r.height / 2])");
     let spots: Vec<(&str, f64, f64)> = spots.list().iter().map(|s| (s.list()[0].s(), s.list()[1].f(), s.list()[2].f())).collect();
     let start = p.text(open_now);
     p.eval(&format!("() => {{ window.shows = []; new MutationObserver(() => window.shows.push({open_now})).observe(document.querySelector('#l-pane'), {{ attributeFilter: ['data-id'] }}); }}"));
@@ -1259,6 +1272,7 @@ pub const SCREENS: &[Screen] = &[
     s("Library, Escape", "words/", escape, KEYS),
     s("Library, arrows through the topics", "words/", long_way, KEYS),
     s("Library, far down", "words/", far_down, cost(ALL, 7)),
+    s("Library, smooth", "words/", smooth, cost(ALL, 14)),
     s("Library, topic jump", "words/", topic, cost(Opt { skip: PHONE, ..ALL }, 9)),
     s("Library, pictures", "words/", pictures, ALL),
     s("Library, words", "words/", only_words, ALL),

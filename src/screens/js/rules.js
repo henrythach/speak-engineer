@@ -4,7 +4,9 @@
   const dlg = document.querySelector("dialog[open]"), root = dlg || document.body;
   const name = e => { const t = (e.getAttribute("aria-label") || e.textContent).trim().replace(/\s+/g, " ").slice(0, 40); return `<${e.localName}${e.id ? "#" + e.id : e.classList.length ? "." + e.classList[0] : ""}>${t ? ` “${t}”` : ""}`; };
   const seen = e => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest("[inert], [aria-hidden=true], .sr");
-  const all = [root, ...root.querySelectorAll("*")].filter(e => !(e instanceof SVGElement));
+  /* Safari works out what it skipped again for every question about a topic that sleeps far from the screen (AROUND in library.js): minutes for all words. Chrome looks at those. */
+  const far = new Set(navigator.vendor.startsWith("Apple") ? [...document.querySelectorAll(".items.off")].filter(g => { const r = g.parentNode.getBoundingClientRect(); return r.bottom < 0 || r.top > innerHeight; }) : []);
+  const all = [root, ...root.querySelectorAll("*")].filter(e => !(e instanceof SVGElement) && !far.has(e.closest(".items")));
 
   /* Nothing is tilted or skewed. */
   for (const e of all) {

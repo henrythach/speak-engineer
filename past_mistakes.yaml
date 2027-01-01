@@ -463,7 +463,7 @@
   says: ["before its fonts|changes while it loads"]
 - id: pointing-too-quick
   what: Moving the mouse across the list kept changing the picture beside it
-  put_back: {file: site/library.js, find: "show(byId[i.dataset.id]), 300)", replace: "show(byId[i.dataset.id]), 90)"}
+  put_back: {file: site/library.js, find: "}); }, 300); });", replace: "}); }, 90); });"}
   check: screens Library, pointing at words
   says: ["shows words on the way"]
 - id: mouse-that-lies-still
@@ -504,6 +504,26 @@
   put_back: {file: site/library.js, find: 'css.push(s.split(still)[0]); return "";', replace: "return _;"}
   check: screens Library, far down
   says: ["brought their own <style>"]
+- id: every-word-worked-out
+  what: With every word on one page, the browser worked out the place of all 1,707 again for each step of dragging a panel, each view, and each frame of a moving picture. All of it stuttered
+  put_back: {file: site/library.css, find: ".items.off{content-visibility:auto}.items.off.rough{content-visibility:hidden}", replace: ""}
+  check: screens Library, smooth
+  says: ["also far from the screen, so every change is slow"]
+- id: widths-reach-every-word
+  what: The widths of the side panels were set on the whole page, so each step of dragging one made the browser work out the look of every word again
+  put_back: {file: site/library.css, find: '@property --side{syntax:"*";inherits:false}@property --pane{syntax:"*";inherits:false}', replace: ""}
+  check: screens Library, smooth
+  says: ["the widths of the panels reach every word"]
+- id: pictures-all-at-once
+  what: In a fast scroll, up to a whole screen of pictures was drawn in one frame, also those you were already past
+  put_back: {file: site/library.js, find: "now = moving() && all.length > 4 ?", replace: "now = false ?"}
+  check: screens Library, smooth
+  says: ["pictures are drawn in one frame"]
+- id: guessed-height-jumps
+  what: While the smooth list was built, a topic above the screen got its real height in place of a guess, and everything you were looking at jumped. It never went live
+  put_back: {file: site/library.js, find: "steady(change); else change();", replace: "change(); else change();"}
+  check: screens Library, smooth
+  says: ["the list jumps by"]
 - id: bar-above-the-keyboard
   what: On an iPhone, the bar at the bottom floated above the keyboard while the cursor was in the search box
   put_back: {file: site/library.css, find: ".lib:has(#l-q:focus) :is(.acts,#l-top){visibility:hidden}", replace: ""}
@@ -576,6 +596,11 @@
     - {file: words/16-apis-networking.yaml, find: "  art:\n", replace: "  art:\n    real_speed: true\n", all: true}
   check: changelog
   says: ["pictures only move differently"]
+- id: checked-with-an-old-program
+  what: A pull request was checked with the program of main. Another run had compiled and kept it a moment after the files were checked out, so it looked up to date. It never went live
+  put_back: {file: .github/actions/speak/action.yml, find: "        touch src/main.rs\n", replace: ""}
+  check: repo
+  says: ["a kept program from other code"]
 - id: version-not-raised
   what: Cards changed and the version did not, so nobody would get them
   version: released

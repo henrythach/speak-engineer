@@ -17,14 +17,14 @@ const first = (() => {
   /* ---------- the width of the side panels ----------
      want is the width you chose; fit() shows as much of it as the window has room for, so a small window never loses your choice. */
   const LIST = 370, PANELS = { side: { min: 180, max: 360, start: 226, dir: 1 }, pane: { min: 340, max: 1000, start: 400, dir: -1 } };  // LIST: always left for the words
-  const want = {}, now = {};
+  const want = {}, now = {}, sized = [$(".cols"), $(".logo", tools), $("#l-top")];
   try { const v = JSON.parse(localStorage.getItem("se-panels")) || {}; for (const k in PANELS) if (Number.isFinite(v[k])) want[k] = v[k]; } catch { }
   const limit = k => Math.min(PANELS[k].max, root.clientWidth - LIST - (k === "pane" ? now.side : wide.matches ? PANELS.pane.min : 0));
   const within = (k, w) => Math.round(Math.max(PANELS[k].min, Math.min(w, limit(k))));
   const fit = () => {
     for (const k in PANELS) {  // the side panel first: the pane gets what it leaves
       now[k] = within(k, want[k] ?? PANELS[k].start);
-      root.style.setProperty("--" + k, now[k] + "px");
+      sized.forEach(e => e.style.setProperty("--" + k, now[k] + "px"));
       const g = $(`[data-panel=${k}]`), aria = { min: PANELS[k].min, max: Math.max(PANELS[k].min, limit(k)), now: now[k], text: now[k] + " pixels" };
       for (const n in aria) g.setAttribute("aria-value" + n, aria[n]);
     }

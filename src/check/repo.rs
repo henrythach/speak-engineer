@@ -1,6 +1,7 @@
 //! Checks the repository itself: do the checks run, do the instructions still fit the files, and do the style sheets stay out of each other's way?
 //!
 //!   wired     every check runs on every pull request, and CLAUDE.md says what it does
+//!   fresh     no workflow can run a program that was compiled from other code
 //!   files     every file that CLAUDE.md or site/README.md names exists, and every command and workflow is named in one of them
 //!   words     every word that an exception, a rule, or an example in CLAUDE.md names is still in the deck
 //!   css       no class or variable means one thing on the front page and another in the library
@@ -30,6 +31,14 @@ fn wired(d: &Deck, put: &mut dyn FnMut(String)) {
         if !guide.contains(&format!("| `{}` |", c.0)) {
             put(format!("CLAUDE.md does not say what the check {} does", c.0));
         }
+    }
+}
+
+/// Cargo takes a program that was compiled after the files were checked out for up to date, also when another run compiled it, from other code.
+fn fresh(d: &Deck, put: &mut dyn FnMut(String)) {
+    let action = d.read(".github/actions/speak/action.yml").unwrap();
+    if has(rx!(r"run: cargo build"), &action) || !has(rx!(r"touch src/main\.rs\s+cargo build --release"), &action) {
+        put("the speak action compiles without `touch src/main.rs` right before it, so a kept program from other code counts as up to date".into());
     }
 }
 
@@ -117,7 +126,7 @@ fn language(d: &Deck, put: &mut dyn FnMut(String)) {
 
 pub fn check(d: &Deck) -> Said {
     let mut wrong = vec![];
-    for (name, rule) in [("wired", wired as fn(&Deck, &mut dyn FnMut(String))), ("files", files), ("words", listed), ("css", css), ("language", language)] {
+    for (name, rule) in [("wired", wired as fn(&Deck, &mut dyn FnMut(String))), ("fresh", fresh), ("files", files), ("words", listed), ("css", css), ("language", language)] {
         rule(d, &mut |what| wrong.push(format!("{name}: {what}")));
     }
     let wrong = once(wrong);
