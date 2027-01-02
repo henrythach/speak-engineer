@@ -115,7 +115,11 @@ const SLEEP: &str = r#"minutes => { const real = Date.now, set = h => { Object.d
   delete document.hidden; }"#;
 
 fn ready(p: &Page) {
-    p.until(READY);
+    if let Err(why) = attempt(|| p.until(READY)) {
+        // what there is, so that somebody can work out what it waited for
+        let state = attempt(|| p.text("[location.href, document.readyState, navigator.serviceWorker.controller?.state || 'no service worker', document.querySelectorAll('#l-list .it').length + ' words', document.body.className, 'files: ' + performance.getEntriesByType('resource').map(r => r.name.split('/').pop() + ' ' + Math.round(r.startTime) + '-' + Math.round(r.responseEnd)).join(', ')].join('; ')"));
+        stop(format!("{why}, and the library is not ready: {}", state.unwrap_or_else(|e| e)));
+    }
 }
 /// Waits until the version on screen is saved. Only the one before it may still be there.
 fn saved(p: &Page) {
@@ -421,6 +425,41 @@ fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     says("choosing: one file that does not arrive is no success, also with an old copy there", failed && !p.is("offline.isOn()") && p.num(LEFT) == 0.0);
     p.close();
 
+    let p = open();
+    how.lock().unwrap().stuck = "/art/security.".into();
+    p.eval("() => { offline.limit = 1500; }");
+    let gave_up = p.is("offline.turnOn().then(() => false, () => true)");
+    how.lock().unwrap().stuck.clear();
+    says("choosing: on a connection that hangs, turning it on gives up after a while, and nothing is left", gave_up && !p.is("offline.isOn()") && gone(&p));
+
+    // The browser threw the copy away, and the next visit can't save it again.
+    p.eval("offline.turnOn().then(() => 0)");
+    p.eval("async () => { for (const k of await caches.keys()) await caches.delete(k); }");
+    how.lock().unwrap().trouble = "/phrases.".into();
+    p.eval("offline.keep()");
+    let honest = p.is("offline.isOn() && !offline.saving") && !p.is("offline.isSaved()");
+    how.lock().unwrap().trouble.clear();
+    p.eval("() => { dispatchEvent(new Event('online')); }");
+    says("choosing: what could not be saved is saved when the connection is back, and until then it says that it is not", honest && attempt(|| p.until("!offline.saving && offline.isSaved()")).is_ok() && p.is("offline.isSaved()"));
+    p.eval("offline.turnOff().then(() => 0)");
+    p.eval("() => localStorage.removeItem('se-offline')");
+    p.eval("async () => { await navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; }"); // as an app from before January 2027 left it
+    p.eval("offline.turnOn().then(() => 0)");
+    says("choosing: turning it off leaves the copy of an app alone that never said that it is one", !p.is("offline.turnOff()") && p.is("offline.isSaved()"));
+    // Nothing tells us that somebody removed the app. An app that was not opened for 60 days may lose its copy.
+    p.eval("() => caches.open('speak-engineer-app').then(c => c.put(new URL('../opened', location), new Response(Date.now() - 61 * 864e5)))");
+    says("choosing: a copy of an app that was removed long ago can be deleted", p.is("offline.turnOff()") && p.num(LEFT) == 0.0);
+    p.close();
+
+    let p = window(browser, DESKTOP);
+    how.lock().unwrap().trouble = "/offline.".into();
+    p.goto(&library);
+    ready(&p);
+    p.pause(500);
+    says("choosing: when offline.js does not arrive, the library works all the same", p.count("#l-list .it") > 1000);
+    how.lock().unwrap().trouble.clear();
+    p.close();
+
     // The connection hangs while it is saving, and the tab is closed.
     let p = open();
     how.lock().unwrap().stuck = "/art/security.".into();
@@ -568,6 +607,22 @@ fn upgraded(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
             says(&format!("from the version that is live now, {who}: and works offline"), is_new(&p));
             p.close();
         }
+        // An app that was last opened before this version never said that it is one.
+        let app = window(browser, DESKTOP);
+        app.first("Object.defineProperty(navigator, 'standalone', { value: true })");
+        publish(live);
+        app.goto(&library);
+        ready(&app);
+        app.pause(3000);
+        publish(&sites.new);
+        let p = app.beside();
+        p.goto(&library);
+        ready(&p);
+        p.eval("offline.turnOn().then(() => 0)");
+        says("from the version that is live now: turning it off in a tab leaves the copy of the app alone", !p.is("offline.turnOff()"));
+        how.lock().unwrap().online = false;
+        says("from the version that is live now: and the app still works offline", attempt(|| { app.reload(); ready(&app) }).is_ok() && app.count("#l-list .it") > 1000);
+        app.close();
     }
 }
 

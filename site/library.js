@@ -768,7 +768,7 @@
     if (early) { await early; await loadPhrases(); }
     await seen();
     first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
-    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases().then(() => idle(offline.keep));  /* last of all, and only for somebody who turned it on (offline.js) */ }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases().then(() => typeof offline === "undefined" || idle(offline.keep));  /* last of all, and only for somebody who turned it on (offline.js) */ }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
     if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
     first.ready();
   }).catch(e => { console.error(e); arrived(); body.classList.remove("settling"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });

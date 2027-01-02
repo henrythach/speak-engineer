@@ -5,7 +5,7 @@
 {
   const root = new URL("./", document.currentScript.src), AWAY = 60e3;
   if ("serviceWorker" in navigator) addEventListener("load", () => {
-    caches.open("speak-engineer-app").catch(() => { });  // tells sw.js that this is an app
+    caches.open("speak-engineer-app").then(c => c.put(new URL("opened", root), new Response(Date.now()))).catch(() => { });  // tells sw.js that this is an app, and offline.js when it was last opened
     navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" }).catch(() => { });
   });
 
