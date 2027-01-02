@@ -108,7 +108,7 @@
 # ---------------------------------------------------------------- pictures: how they are put together
 - id: value-cut-at-comma
   what: YAML cut an animation setting at its comma, and the ball in "lerp" never moved
-  put_back: {file: words/01-interaction-feel.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
+  put_back: {file: words/05-motion-animation.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
   check: deck
   says: ["cut at a comma"]
 - id: yes-turned-into-true
@@ -614,6 +614,11 @@
   put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
   check: updates
   says: ["Raise VERSION"]
+- id: renamed-topic-loses-its-link
+  what: A topic got another name, and a link to the old one showed the start of the list instead. This was found before it went live
+  put_back: {file: site/first.js, find: '"#topic-interaction-game-feel"', replace: '"#nothing"'}
+  check: updates
+  says: ["lead words/#topic-interaction-game-feel to the new one"]
 - id: fixed-after-the-review
   what: Cards were changed after their review, and the last changes went out without a second look
   put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
