@@ -734,7 +734,7 @@ fn to_topic(at: &At) -> Said {
     p.click(".in-topic a >> nth=0");
     at.settle();
     landed(p);
-    say!(out, p.text("location.pathname + location.hash") != "/words/#topic-interaction-game-feel" || p.count("dialog[open]") > 0, "the link to the topic leads to {}", p.url());
+    say!(out, p.text("location.pathname + location.hash") != "/words/#topic-interaction" || p.count("dialog[open]") > 0, "the link to the topic leads to {}", p.url());
     out
 }
 
