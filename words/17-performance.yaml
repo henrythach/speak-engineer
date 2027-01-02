@@ -306,11 +306,12 @@ words:
   aka: ["GC pause", "stop-the-world pause"]
   related: [object-pooling, memory-leak, tail-latency]
   art:
+    hide: [garbage, paused]
     kind: timeline
     L: 5
     tracks:
       - {label: requests, kind: check, tone: accent, dots: [0.3, 0.7, 1.1, 1.5, 3.3, 3.7, 4.1, 4.5]}
-      - {label: garbage coll., windows: [{from: 1.8, to: 3.0, label: everything paused, tone: red}]}
+      - {label: garbage, windows: [{from: 1.8, to: 3.0, label: everything paused, tone: red}]}
 
 - id: memory-leak
   term: memory leak
@@ -322,6 +323,7 @@ words:
   catch: "Restarting every night hides it, until the busy day when it doesn't last until night."
   related: [garbage-collection-pause, soak-test, effect-cleanup]
   art:
+    hide: [memory]
     kind: chart
     values: [10, 14, 18, 22, 27, 31, 36, 40, 45, 50]
     max: 58
@@ -341,6 +343,7 @@ words:
   catch: "Forget to clean one before you reuse it, and one person's data shows up for someone else."
   related: [connection-pool, garbage-collection-pause]
   art:
+    hide: [pool]
     kind: flow
     h: 160
     L: 2.4
@@ -589,6 +592,7 @@ words:
   catch: "The servers share the work, but often still wait for one database."
   related: [autoscaling, sharding, single-point-of-failure]
   art:
+    hide: [horizontal]
     kind: split
     title_tones: [muted, accent]
     panels:
@@ -637,6 +641,7 @@ words:
   details: ["<b>What happens when someone goes over:</b> stop the change, or only warn."]
   related: [frame-budget, largest-contentful-paint, benchmark]
   art:
+    hide: [budget]
     kind: chart
     values: [140, 150, 155, 165, 182]
     max: 200
@@ -656,6 +661,7 @@ words:
   catch: "With ten items it is invisible. With a thousand the page freezes."
   related: [jank, frame-budget, long-task]
   art:
+    hide: [thrashing]
     kind: code
     L: 2.4
     panels:

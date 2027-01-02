@@ -201,6 +201,18 @@ impl Form {
     }
 }
 
+/// What the question side of a card leaves blank: its word, each side of "X vs Y", and what its recipe lists under `hide`.
+pub fn hide_on_question(term: &str, recipe: &Val) -> Option<Hide> {
+    let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).chain(sides(term)).collect();
+    hide_pattern(term, &extra)
+}
+/// The scenario as the question side shows it. What the picture hides is hidden here too, or the sentence above it would give it away.
+pub fn scenario_on_question(term: &str, recipe: &Val, scenario: &str) -> String {
+    // a letter that stands for a word in the picture, as in the STAR method, is the article in “a hard incident”
+    let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).filter(|h| h.len() > 1).collect();
+    hide_pattern(term, &extra).map_or(scenario.into(), |p| blank_with(scenario, &p))
+}
+
 /// Each side of "X vs Y" is half of the answer.
 pub fn sides(term: &str) -> Vec<String> {
     let mut bare = String::new();
@@ -245,7 +257,7 @@ fn swap(s: &str, hide: &Hide, put: impl Fn(&mut String, &[(&str, &str)])) -> Str
     }
     let low = s.to_ascii_lowercase();
     let word = |k: usize| &low[runs[k].0..runs[k].1];
-    let joined = |k: usize| s[runs[k].1..runs[k + 1].0].chars().all(|c| c.is_whitespace() || c == '/' || c == '-');
+    let joined = |k: usize| s[runs[k].1..runs[k + 1].0].chars().all(|c| c.is_whitespace() || matches!(c, '/' | '-' | '_'));
     let (mut out, mut done, mut k) = (String::with_capacity(s.len()), 0, 0);
     while k < runs.len() {
         let here = |f: &&Form| {
@@ -263,6 +275,14 @@ fn swap(s: &str, hide: &Hide, put: impl Fn(&mut String, &[(&str, &str)])) -> Str
         k += n;
     }
     out + &s[done..]
+}
+/// “An elevator” becomes “a blank”: “an” is wrong there, and says that the word starts with a vowel.
+fn say_blank(out: &mut String, _: &[(&str, &str)]) {
+    if ["an ", "An "].iter().any(|an| out.strip_suffix(an).is_some_and(|before| !before.ends_with(char::is_alphanumeric))) {
+        out.truncate(out.len() - 2);
+        out.push(' ');
+    }
+    *out += "blank";
 }
 fn blank(s: &str) -> String {
     HIDE.with_borrow(|p| p.as_ref().map_or_else(|| s.to_string(), |p| blank_with(s, p)))
@@ -2560,10 +2580,7 @@ fn render_inner(r: &Val, cx: &mut Ctx) -> (Num, String) {
 
 /// A complete <svg> for one recipe. With `term`, the word can be blanked out by the card's CSS.
 pub fn render(key: &str, recipe: &Val, label: &str, term: Option<&str>) -> String {
-    let hide = term.filter(|_| !recipe.yes("show_term")).and_then(|t| {
-        let extra: Vec<String> = recipe.at("hide").list().iter().map(Val::to_string).chain(sides(t)).collect();
-        hide_pattern(t, &extra)
-    });
+    let hide = term.filter(|_| !recipe.yes("show_term")).and_then(|t| hide_on_question(t, recipe));
     HIDE.set(hide);
     let mut cx = Ctx {
         p: format!("v{}", &crate::text::md5(key)[..5]),
@@ -2581,7 +2598,7 @@ pub fn render(key: &str, recipe: &Val, label: &str, term: Option<&str>) -> Strin
     cx.calm();
     let hide = HIDE.take();
     let label = unescape(label);
-    let said = hide.map_or(label.clone(), |h| swap(&label, &h, |out, _| *out += "blank")); // a screen reader reads it out on the question side
+    let said = hide.map_or(label.clone(), |h| swap(&label, &h, say_blank)); // a screen reader reads it out on the question side
     let gap = if body.contains("ans-gap") { ".ans-gap{display:none}" } else { "" };
     format!(
         r#"<svg class="art" role="img" aria-label="{}" viewBox="0 0 {W} {h:.0}" xmlns="http://www.w3.org/2000/svg"><style>{}{gap}{RM}</style><rect width="{W}" height="{h:.0}" rx="10" fill="{BG}"/>{body}</svg>"#,

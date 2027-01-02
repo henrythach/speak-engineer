@@ -13,6 +13,7 @@ words:
   source: Kent Beck, in Martin Fowler, Refactoring (1999)
   alt: Code where one highlighted line blinks as a warning
   art:
+    hide: [smell]
     kind: code
     L: 2.4
     panels:
@@ -205,6 +206,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Bare string and number chips on the left, named Money, Email, and Phone types on the right
   art:
+    hide: [primitive]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -454,6 +456,7 @@ words:
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Penguin inherits fly() from Bird and throws when it is called
   art:
+    hide: [refuses]
     kind: flow
     h: 170
     L: 2
@@ -529,6 +532,7 @@ words:
   related: [intention-revealing-name, extract-function, code-smell]
   alt: Long comments propping up tangled code, next to clear code that needs none
   art:
+    hide: [comment]
     kind: code
     panels:
       - title: explained mess
@@ -557,6 +561,7 @@ words:
   related: [guard-clause, replace-nested-conditional-with-guard-clauses, cyclomatic-complexity]
   alt: Code lines indent further and further, then back, forming an arrow shape
   art:
+    hide: [arrow]
     kind: code
     panels:
       - title: arrow code
@@ -586,6 +591,7 @@ words:
   related: [long-function, arrow-code, guard-clause]
   alt: A small control-flow graph with two decisions, giving complexity 3
   art:
+    hide: [complexity]
     kind: flow
     h: 190
     L: 2.4
@@ -652,6 +658,7 @@ words:
   related: [singleton, immutability, side-effect]
   alt: Four modules all writing to one shared global value, which flickers
   art:
+    hide: [global]
     kind: flow
     h: 170
     L: 2
@@ -928,26 +935,41 @@ words:
     url: https://www.currentaffairs.org/news/the-worst-magazine-in-america
   related: [boy-scout-rule, technical-debt, software-rot]
   source: Andrew Hunt and David Thomas, The Pragmatic Programmer (1999)
-  alt: "A building with eight windows. One is smashed, and then more and more follow."
+  alt: "Eight windows in two rows. One is smashed, and then more and more follow."
   art:
+    hide: [window, crack, smashed]
     kind: scene
     h: 172
     L: 6
     els:
       - {p: group, side: answer, els: [{p: path, d: M24 14 L316 14 L316 140 L24 140 Z, tone: ink, fill: white}, {p: path, d: M16 14 L324 14, tone: ink, sw: 4}]}
-      - {p: path, d: M44 26 L92 26 L92 66 L44 66 Z, tone: ink, fill: accent}
-      - {p: path, d: M112 26 L160 26 L160 66 L112 66 Z, tone: ink, fill: accent}
-      - {p: path, d: M180 26 L228 26 L228 66 L180 66 Z, tone: ink, fill: accent}
-      - {p: path, d: M248 26 L296 26 L296 66 L248 66 Z, tone: ink, fill: accent}
-      - {p: path, d: M44 82 L92 82 L92 122 L44 122 Z, tone: ink, fill: accent}
-      - {p: path, d: M112 82 L160 82 L160 122 L112 122 Z, tone: ink, fill: accent}
-      - {p: path, d: M180 82 L228 82 L228 122 L180 122 Z, tone: ink, fill: accent}
-      - {p: path, d: M248 82 L296 82 L296 122 L248 122 Z, tone: ink, fill: accent}
+      - {p: path, d: M44 26 L92 26 L92 66 L44 66 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M112 26 L160 26 L160 66 L112 66 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M180 26 L228 26 L228 66 L180 66 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M248 26 L296 26 L296 66 L248 66 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M44 82 L92 82 L92 122 L44 122 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M112 82 L160 82 L160 122 L112 122 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M180 82 L228 82 L228 122 L180 122 Z, tone: ink, fill: accent, side: answer}
+      - {p: path, d: M248 82 L296 82 L296 122 L248 122 Z, tone: ink, fill: accent, side: answer}
       - {p: group, side: answer, els: [{p: path, d: M68 26 L68 66 M44 46 L92 46 M136 26 L136 66 M112 46 L160 46 M204 26 L204 66 M180 46 L228 46 M272 26 L272 66 M248 46 L296 46 M68 82 L68 122 M44 102 L92 102 M136 82 L136 122 M112 102 L160 102 M204 82 L204 122 M180 102 L228 102 M272 82 L272 122 M248 102 L296 102, tone: ink, sw: 1.5}, {p: path, d: M39 70 L97 70 M107 70 L165 70 M175 70 L233 70 M243 70 L301 70 M39 126 L97 126 M107 126 L165 126 M175 126 L233 126 M243 126 L301 126, tone: ink, sw: 3}]}
-      - {p: group, els: [{p: path, d: M 59 41 L 65 42 L 69 36 L 72 43 L 79 42 L 74 49 L 77 56 L 69 52 L 62 55 L 63 48 Z, tone: red, fill: white}, {p: path, d: M 59 41 L 48 32 M 72 43 L 82 29 M 79 42 L 90 38 M 77 56 L 86 64 M 62 55 L 56 64 M 63 48 L 47 51, tone: red, sw: 1.5}], step: 1}
-      - {p: group, els: [{p: path, d: M 127 41 L 133 42 L 137 36 L 140 43 L 147 42 L 142 49 L 145 56 L 137 52 L 130 55 L 131 48 Z, tone: red, fill: white}, {p: path, d: M 127 41 L 116 32 M 140 43 L 150 29 M 147 42 L 158 38 M 145 56 L 154 64 M 130 55 L 124 64 M 131 48 L 115 51, tone: red, sw: 1.5}], step: 2}
-      - {p: group, els: [{p: path, d: M 59 97 L 65 98 L 69 92 L 72 99 L 79 98 L 74 105 L 77 112 L 69 108 L 62 111 L 63 104 Z, tone: red, fill: white}, {p: path, d: M 59 97 L 48 88 M 72 99 L 82 85 M 79 98 L 90 94 M 77 112 L 86 120 M 62 111 L 56 120 M 63 104 L 47 107, tone: red, sw: 1.5}], step: 3}
-      - {p: group, els: [{p: path, d: M 263 97 L 269 98 L 273 92 L 276 99 L 283 98 L 278 105 L 281 112 L 273 108 L 266 111 L 267 104 Z, tone: red, fill: white}, {p: path, d: M 263 97 L 252 88 M 276 99 L 286 85 M 283 98 L 294 94 M 281 112 L 290 120 M 266 111 L 260 120 M 267 104 L 251 107, tone: red, sw: 1.5}], step: 4}
-      - {p: group, els: [{p: path, d: M 195 41 L 201 42 L 205 36 L 208 43 L 215 42 L 210 49 L 213 56 L 205 52 L 198 55 L 199 48 Z, tone: red, fill: white}, {p: path, d: M 195 41 L 184 32 M 208 43 L 218 29 M 215 42 L 226 38 M 213 56 L 222 64 M 198 55 L 192 64 M 199 48 L 183 51, tone: red, sw: 1.5}], step: 5}
-      - {p: group, els: [{p: path, d: M 127 97 L 133 98 L 137 92 L 140 99 L 147 98 L 142 105 L 145 112 L 137 108 L 130 111 L 131 104 Z, tone: red, fill: white}, {p: path, d: M 127 97 L 116 88 M 140 99 L 150 85 M 147 98 L 158 94 M 145 112 L 154 120 M 130 111 L 124 120 M 131 104 L 115 107, tone: red, sw: 1.5}], step: 6}
+      - {p: group, els: [{p: path, d: M 59 41 L 65 42 L 69 36 L 72 43 L 79 42 L 74 49 L 77 56 L 69 52 L 62 55 L 63 48 Z, tone: red, fill: white}, {p: path, d: M 59 41 L 48 32 M 72 43 L 82 29 M 79 42 L 90 38 M 77 56 L 86 64 M 62 55 L 56 64 M 63 48 L 47 51, tone: red, sw: 1.5}], step: 1, side: answer}
+      - {p: group, els: [{p: path, d: M 127 41 L 133 42 L 137 36 L 140 43 L 147 42 L 142 49 L 145 56 L 137 52 L 130 55 L 131 48 Z, tone: red, fill: white}, {p: path, d: M 127 41 L 116 32 M 140 43 L 150 29 M 147 42 L 158 38 M 145 56 L 154 64 M 130 55 L 124 64 M 131 48 L 115 51, tone: red, sw: 1.5}], step: 2, side: answer}
+      - {p: group, els: [{p: path, d: M 59 97 L 65 98 L 69 92 L 72 99 L 79 98 L 74 105 L 77 112 L 69 108 L 62 111 L 63 104 Z, tone: red, fill: white}, {p: path, d: M 59 97 L 48 88 M 72 99 L 82 85 M 79 98 L 90 94 M 77 112 L 86 120 M 62 111 L 56 120 M 63 104 L 47 107, tone: red, sw: 1.5}], step: 3, side: answer}
+      - {p: group, els: [{p: path, d: M 263 97 L 269 98 L 273 92 L 276 99 L 283 98 L 278 105 L 281 112 L 273 108 L 266 111 L 267 104 Z, tone: red, fill: white}, {p: path, d: M 263 97 L 252 88 M 276 99 L 286 85 M 283 98 L 294 94 M 281 112 L 290 120 M 266 111 L 260 120 M 267 104 L 251 107, tone: red, sw: 1.5}], step: 4, side: answer}
+      - {p: group, els: [{p: path, d: M 195 41 L 201 42 L 205 36 L 208 43 L 215 42 L 210 49 L 213 56 L 205 52 L 198 55 L 199 48 Z, tone: red, fill: white}, {p: path, d: M 195 41 L 184 32 M 208 43 L 218 29 M 215 42 L 226 38 M 213 56 L 222 64 M 198 55 L 192 64 M 199 48 L 183 51, tone: red, sw: 1.5}], step: 5, side: answer}
+      - {p: group, els: [{p: path, d: M 127 97 L 133 98 L 137 92 L 140 99 L 147 98 L 142 105 L 145 112 L 137 108 L 130 111 L 131 104 Z, tone: red, fill: white}, {p: path, d: M 127 97 L 116 88 M 140 99 L 150 85 M 147 98 L 158 94 M 145 112 L 154 120 M 130 111 L 124 120 M 131 104 L 115 107, tone: red, sw: 1.5}], step: 6, side: answer}
+      - {p: box, x: 44, y: 26, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 112, y: 26, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 180, y: 26, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 248, y: 26, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 44, y: 82, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 112, y: 82, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 180, y: 82, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: box, x: 248, y: 82, w: 48, h: 40, fill: white, stroke: muted, dashed: true, side: question}
+      - {p: cross, x: 68, y: 46, tone: red, step: 1, side: question}
+      - {p: cross, x: 136, y: 46, tone: red, step: 2, side: question}
+      - {p: cross, x: 68, y: 102, tone: red, step: 3, side: question}
+      - {p: cross, x: 272, y: 102, tone: red, step: 4, side: question}
+      - {p: cross, x: 204, y: 46, tone: red, step: 5, side: question}
+      - {p: cross, x: 136, y: 102, tone: red, step: 6, side: question}
       - {p: text, x: 170, y: 162, label: one crack invites the next, tone: red, size: 11, anchor: middle}

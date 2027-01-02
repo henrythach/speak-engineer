@@ -7,7 +7,7 @@
 //! The fingerprint there belongs to the card as the reviewer saw it. Change the card afterwards, and it needs another look.
 //! It can only see that a review was written down, not that it was a good one.
 use super::*;
-use crate::history::{same_picture, unpack};
+use crate::history::{same_picture, same_question, unpack};
 use crate::rx;
 use rayon::prelude::*;
 
@@ -20,7 +20,7 @@ const QUESTIONS: &[(&str, &str)] = &[
     ),
     (
         "picture",
-        "New or changed picture: what do you see, written down before you read the card? Then compare: does it show this word, all of it, also what sets it off, and nothing else? Is what it teaches true, also to an expert? Would somebody who has never heard the word understand it? Did anything look odd, also for a moment? Then say so, and ask for a clearer picture: a caption does not repair it. Does the part that teaches it stand out at a glance, also when it is gray? Do numbers and labels agree with each other and with the example? Do the parts line up? Does it look like the pictures around it? Look at light, dark, and the question side, at three moments, and at the link preview",
+        "New or changed picture: what do you see, written down before you read the card? Then compare: does it show this word, all of it, also what sets it off, and nothing else? Is what it teaches true, also to an expert? Would somebody who has never heard the word understand it? Did anything look odd, also for a moment? Then say so, and ask for a clearer picture: a caption does not repair it. Does the part that teaches it stand out at a glance, also when it is gray? Do numbers and labels agree with each other and with the example? Do the parts line up? Does it look like the pictures around it? On the question side, does a word or a drawing give the answer away, and is enough left to guess it? Look at light, dark, and the question side, at three moments, and at the link preview",
     ),
 ];
 pub fn asks(part: &str) -> bool {
@@ -64,7 +64,7 @@ pub fn changed(d: &Deck) -> Vec<(String, String, Vec<&'static str>)> {
             if !words(b).same(&words(c.w)) {
                 need.push("text");
             }
-            if ["art", "back_art"].iter().any(|k| !b.at(k).same(c.w.at(k)) && !(b.yes(k) && c.w.yes(k) && same_picture(b.at(k), c.w.at(k)))) {
+            if ["art", "back_art"].iter().any(|k| !b.at(k).same(c.w.at(k)) && !(b.yes(k) && c.w.yes(k) && same_picture(b.at(k), c.w.at(k)))) || before.is_some_and(|b| !b.at("art").same(c.w.at("art")) && !same_question(b, c.w)) {
                 need.push("picture");
             }
             (!need.is_empty()).then(|| (c.id.to_string(), fingerprint(c.w), need))

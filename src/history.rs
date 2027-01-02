@@ -155,9 +155,28 @@ fn still(v: &Val) -> Val {
     }
 }
 
-/// Whether two recipes give the very same picture. An old one may ask for something that is no longer drawn: then they do not.
+/// A recipe without what only the question side shows, and without what it hides there.
+fn answer_side(v: &Val) -> Val {
+    match v {
+        Val::Map(m) => Val::Map(m.iter().filter(|(k, v)| k != "hide" && !(k == "side" && v.s() == "answer")).map(|(k, v)| (k.clone(), answer_side(v))).collect()),
+        Val::List(l) => Val::List(l.iter().filter(|e| !(matches!(e, Val::Map(_)) && e.is("side", "question"))).map(answer_side).collect()),
+        v => v.clone(),
+    }
+}
+
+/// Whether two recipes give the very same picture on the answer side. An old one may ask for something that is no longer drawn: then they do not.
 pub fn same_picture(a: &Val, b: &Val) -> bool {
-    std::panic::catch_unwind(|| art::render("x", a, "", None) == art::render("x", b, "", None)).unwrap_or(false)
+    std::panic::catch_unwind(|| art::render("x", &answer_side(a), "", None) == art::render("x", &answer_side(b), "", None)).unwrap_or(false)
+}
+
+/// Whether the question sides of two versions of a word show the same: the picture, its description, and the scenario.
+pub fn same_question(a: &Val, b: &Val) -> bool {
+    std::panic::catch_unwind(|| question_side("x", a) == question_side("x", b)).unwrap_or(false)
+}
+/// The picture of a word with both sides in it, and the scenario with its blanks.
+pub fn question_side(key: &str, w: &Val) -> (String, String) {
+    let (term, recipe) = (w.at("term").s(), w.at("art"));
+    (art::render(key, recipe, w.text("alt", ""), Some(term)), art::scenario_on_question(term, recipe, w.text("scenario", "")))
 }
 
 struct Word<'a> {
@@ -196,13 +215,13 @@ pub fn compare(root: &Path, name: &str, before: &str, topics: &[Topic], timing: 
         .par_iter()
         .filter(|(o, w)| {
             let (x, y) = (o.v.at("art"), w.v.at("art"));
-            !x.same(y) && (if timing == Some(true) { differ(&still(x), &still(y)) } else { differ(x, y) }) && !same_picture(x, y)
+            !x.same(y) && (if timing == Some(true) { differ(&still(&answer_side(x)), &still(&answer_side(y))) } else { differ(x, y) }) && !same_picture(x, y)
         })
         .map(|p| p.1)
         .collect();
     std::panic::set_hook(quiet);
     if timing.is_none() {
-        let slower: Vec<&str> = redrawn.iter().filter(|w| !differ(&still(was[w.id].0.v.at("art")), &still(w.v.at("art")))).map(|w| w.id).collect();
+        let slower: Vec<&str> = redrawn.iter().filter(|w| !differ(&still(&answer_side(was[w.id].0.v.at("art"))), &still(&answer_side(w.v.at("art"))))).map(|w| w.id).collect();
         assert!(
             slower.len() < 20,
             "changelog.yaml, {name}: {} pictures only move differently, such as {}. Add timing: true, or readers look for a difference that is not there",

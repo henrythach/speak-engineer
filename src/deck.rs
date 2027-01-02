@@ -192,7 +192,7 @@ fn fields(t: &Topic, w: &Val, terms: &HashMap<&str, &str>, dark: &HashSet<String
     let (id, term) = (w.at("id").s(), w.at("term").s());
     let get = |k: &str| w.text(k, "").to_string();
     let aka = if w.yes("aka") { format!(r#"<div class="aka">Also called: {}</div>"#, w.strs("aka").join(", ")) } else { String::new() };
-    let hidden = art::hide_pattern(term, &[]).map_or_else(|| get("scenario"), |p| art::blank_with(w.at("scenario").s(), &p));
+    let hidden = art::scenario_on_question(term, w.at("art"), w.text("scenario", ""));
     let story = w.some("story").map_or(String::new(), |s| {
         let label = story_heading(s.at("kind").s());
         format!(r#"<i>{}{}</i>{}<small>Source: <a href="{}">{}</a></small>"#, section_icon(label), label.to_uppercase(), s.at("text").s(), s.at("url").s(), s.at("source").s())

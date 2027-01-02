@@ -31,6 +31,7 @@ words:
   catch: "You can only shrink what you know about. Old test servers are often the way in."
   related: [threat-model, least-privilege, secure-by-default]
   art:
+    hide: [surface]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -115,6 +116,7 @@ words:
   catch: "You can't buy it as a product. It takes years, and every old system in between is a gap."
   related: [defense-in-depth, authentication-vs-authorization, least-privilege]
   art:
+    hide: [trusted]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -207,6 +209,7 @@ words:
   catch: "It doesn't stop attacks by itself. A perfectly valid name can still have an apostrophe in it."
   related: [output-encoding, sql-injection, fail-fast]
   art:
+    hide: [validate]
     kind: flow
     h: 170
     L: 2.2
@@ -232,6 +235,7 @@ words:
   aka: ["output escaping"]
   related: [input-validation, cross-site-scripting, content-security-policy]
   art:
+    hide: [encode]
     kind: scene
     h: 180
     L: 3
@@ -254,6 +258,7 @@ words:
   aka: ["SQLi"]
   related: [input-validation, output-encoding]
   art:
+    hide: [SQL]
     kind: scene
     h: 200
     L: 4
@@ -279,6 +284,7 @@ words:
   catch: "If you want to allow some formatting, escaping everything is no longer enough. Use a well-tested HTML sanitizer."
   related: [output-encoding, content-security-policy, csrf]
   art:
+    hide: [script]
     kind: flow
     order: true
     h: 184
@@ -401,6 +407,7 @@ words:
   catch: "Every tool from outside, such as a chat window, needs its own exception."
   related: [cross-site-scripting, output-encoding, defense-in-depth]
   art:
+    hide: [policy]
     kind: scene
     h: 180
     L: 3
@@ -424,6 +431,7 @@ words:
   catch: "Slow is the point, so many sign-ins at once cost real computer time."
   related: [secrets-management, brute-force-attack, encryption-at-rest-vs-in-transit]
   art:
+    hide: [hash]
     kind: flow
     order: true
     h: 170
@@ -450,6 +458,7 @@ words:
   catch: "You still need one first secret to get at the others."
   related: [key-rotation, least-privilege, password-hashing]
   art:
+    hide: [secret]
     kind: split
     title_tones: [red, accent]
     panels:
@@ -556,6 +565,7 @@ words:
   source: RFC 7519
   related: [refresh-token, key-rotation, oauth-scopes]
   art:
+    hide: [token]
     kind: scene
     h: 180
     L: 3
@@ -582,6 +592,7 @@ words:
   details: ["<b>Where it is kept,</b> since it is worth far more than the short one."]
   related: [jwt, oauth-scopes, key-rotation]
   art:
+    hide: [refresh]
     kind: timeline
     L: 6
     rowh: 46
@@ -1229,6 +1240,7 @@ words:
   related: [attribute-based-access-control, least-privilege, authentication-vs-authorization, privilege-escalation, need-to-know]
   source: NIST; formalized by David Ferraiolo and Rick Kuhn, 1992
   art:
+    hide: [role]
     kind: scene
     h: 250
     L: 4
@@ -1885,6 +1897,7 @@ words:
   related: [encryption-at-rest-vs-in-transit, key-rotation, secrets-management, symmetric-vs-asymmetric-encryption]
   alt: A main key stays in a safe. It locks a small key inside an envelope. The small key locks the file.
   art:
+    hide: [envelope]
     kind: scene
     h: 170
     els:
@@ -1894,8 +1907,9 @@ words:
       - {p: text, x: 52, y: 30, label: main key, tone: accent, size: 11.5, weight: 700, anchor: middle}
       - {p: text, x: 52, y: 136, label: stays in a safe, tone: muted, size: 10.5, anchor: middle}
       - {p: arrow, x: 100, y: 80, x2: 128, y2: 80}
-      - {p: path, d: "M136 52 L222 52 L222 108 L136 108 Z M136 52 L179 84 L222 52", fill: white, tone: ink}
-      - {p: key, x: 166, y: 96, tone: accent}
+      - {p: path, d: "M136 52 L222 52 L222 108 L136 108 Z M136 52 L179 84 L222 52", fill: white, tone: ink, side: answer}
+      - {p: box, x: 136, y: 52, w: 86, h: 56, label: '?', size: 18, dashed: true, stroke: muted, side: question}
+      - {p: key, x: 166, y: 96, tone: accent, side: answer}
       - {p: text, x: 179, y: 30, label: file key, tone: accent, size: 11.5, weight: 700, anchor: middle}
       - {p: text, x: 179, y: 136, label: locked by main key, tone: muted, size: 10.5, anchor: middle}
       - {p: arrow, x: 230, y: 80, x2: 258, y2: 80}
@@ -1916,6 +1930,7 @@ words:
   related: [secrets-management, openid-connect, least-privilege, mutual-tls, key-rotation]
   alt: A deploy job shows its badge to the cloud's identity check. It gets a pass that is good for one hour, and uses it to reach the servers.
   art:
+    hide: [identity]
     kind: scene
     h: 186
     els:

@@ -34,6 +34,7 @@ words:
   catch: "It only helps if someone could really have thought that it was a goal."
   related: [in-scope-vs-out-of-scope, yagni, gold-plating]
   art:
+    hide: [goal]
     kind: scene
     h: 160
     L: 3
@@ -103,6 +104,7 @@ words:
   source: Scrum Guide
   related: [acceptance-criteria, stop-condition, sanity-check]
   art:
+    hide: [done]
     kind: flow
     order: true
     h: 130
@@ -160,18 +162,44 @@ words:
   catch: "If it works, someone will want to ship it. Agree beforehand that it goes in the trash."
   source: Extreme Programming (Kent Beck, Ward Cunningham)
   related: [timebox, throwaway-prototype, tracer-bullet]
+  alt: Someone asks whether the PDF library can handle right-to-left text, and tries it in an experiment that takes half a day at most. The answer, yes with one workaround, is kept. The code goes in the trash.
   art:
     kind: scene
-    h: 160
-    L: 3.2
+    h: 212
+    L: 9
     els:
-      - {p: line, x: 20, y: 120, x2: 140, y2: 120, tone: line, sw: 2}
-      - {p: path, d: "M60 120 L80 30 L100 120", tone: accent, sw: 3, fill: accent}
-      - {p: text, x: 80, y: 22, label: "can it work?", tone: accent, size: 11, anchor: middle}
-      - {p: text, x: 80, y: 140, label: half a day, tone: muted, size: 10, anchor: middle}
-      - {p: arrow, x: 120, y: 80, x2: 180, y2: 80, tone: ink}
-      - {p: chip, x: 186, y: 64, w: 146, h: 32, fill: white, stroke: ink, label: '"yes, with a workaround"', size: 10}
-      - {p: text, x: 259, y: 122, label: code thrown away, tone: muted, size: 10, anchor: middle}
+      - p: group
+        step: 1
+        els:
+          - {p: speech, x: 8, y: 10, w: 164, h: 46, label: "Can the PDF library\nhandle right-to-left text?", tail: [34, 90], tone: accent, size: 11}
+          - {p: person, x: 32, y: 104, reach: [58, 122]}
+      - p: group
+        step: 2
+        els:
+          - {p: window, x: 60, y: 84, w: 112, h: 74, label: experiment}
+          - {p: bars, x: 74, y: 109, w: 84, h: 42, n: 4, fill: bar}
+          - {p: ring, x: 70, y: 178, r: 8, tone: ink}
+          - {p: path, d: "M70 173 L70 178 L73.5 180", tone: ink, sw: 1.8}
+          - {p: text, x: 84, y: 182, label: half a day at most, tone: ink, size: 11}
+      - p: group
+        step: 3
+        els:
+          - {p: arrow, x: 176, y: 106, x2: 212, y2: 76, tone: ink}
+          - {p: box, x: 220, y: 26, w: 112, h: 58, fill: green, stroke: green}
+          - {p: check, x: 237, y: 55, r: 9, tone: green}
+          - {p: text, x: 253, y: 52, label: "Yes, with one", tone: ink, size: 10.5}
+          - {p: text, x: 253, y: 66, label: workaround, tone: ink, size: 10.5}
+          - {p: text, x: 276, y: 18, label: keep the answer, tone: green, size: 11, anchor: middle}
+      - p: group
+        step: 4
+        els:
+          - {p: arrow, x: 176, y: 134, x2: 246, y2: 126, tone: ink}
+          - {p: path, d: "M262 146 L258 114 L286 110 L291 146 Z", tone: ink, fill: white, sw: 1.8}
+          - {p: path, d: "M265 121 L280 119 M266 128 L275 127 M267 135 L282 133", tone: bar, sw: 2.5}
+          - {p: path, d: "M252 142 L300 142 L295 184 L257 184 Z", tone: ink, fill: white}
+          - {p: line, x: 248, y: 142, x2: 304, y2: 142, tone: ink, sw: 3}
+          - {p: path, d: "M266 151 L268 176 M276 151 L276 176 M286 151 L284 176", tone: ink, sw: 1.8}
+          - {p: text, x: 276, y: 200, label: throw the code away, tone: ink, size: 11, anchor: middle}
 
 - id: tracer-bullet
   term: tracer bullet
@@ -236,6 +264,7 @@ words:
   catch: "The first one is by far the most work, because all the layers have to be there."
   related: [tracer-bullet, walking-skeleton, small-prs]
   art:
+    hide: [slice]
     kind: scene
     h: 170
     L: 2.6
@@ -258,18 +287,20 @@ words:
   contrast: "<b>vs production code:</b> a <b>throwaway prototype</b> optimizes for learning speed and is deleted. The danger is when it quietly becomes production without the missing tests and error handling."
   catch: "People who see it think that it is nearly done, so make it look rough."
   related: [spike, tracer-bullet, technical-debt]
+  alt: A rough dashboard with a demo button and hard-coded data goes into a trash can. It is never shipped.
   art:
     kind: scene
     h: 170
     L: 5
     els:
-      - {p: arrow, x: 186, y: 76, x2: 236, y2: 76, tone: muted, dashed: true}
-      - {p: box, x: 244, y: 40, w: 74, h: 74, fill: red, stroke: red, dashed: true}
-      - {p: text, x: 281, y: 32, label: trash, tone: red, size: 12, anchor: middle, weight: 700}
-      - {p: text, x: 281, y: 132, label: never shipped, tone: red, size: 10, anchor: middle}
+      - {p: arrow, x: 186, y: 60, x2: 240, y2: 46, tone: muted, dashed: true}
+      - {p: text, x: 281, y: 146, label: "trash, never shipped", tone: red, size: 10, anchor: middle}
       - {p: box, x: 24, y: 20, w: 150, h: 110, fill: none, stroke: muted, dashed: true}
-      - {p: text, x: 99, y: 78, label: "prototype", tone: muted, size: 11, anchor: middle}
-      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1, 1, 1], [25, 0, 0, 1, 1, 1], [45, 182, 2, 1, 0.42, 0.42], [94, 182, 2, 1, 0.42, 0.42], [100, 0, 0, 1, 1, 1]]}, els: [{p: window, x: 24, y: 20, w: 150, h: 110, label: prototype}, {p: bars, x: 38, y: 48, w: 100, h: 36, n: 3}, {p: button, x: 38, y: 94, w: 70, h: 24, label: Demo, size: 10}]}
+      - {p: text, x: 99, y: 78, label: dashboard, tone: muted, size: 11, anchor: middle}
+      - {p: group, anim: {preset: keys, frames: [[0, 0, 0, 1, 1, 1], [25, 0, 0, 1, 1, 1], [36, 90, -32, 1, 0.6, 0.6], [47, 182, -36, 1, 0.42, 0.42], [55, 182, 0, 1, 0.42, 0.42], [100, 182, 0, 1, 0.42, 0.42]]}, els: [{p: window, x: 24, y: 20, w: 150, h: 110, label: dashboard}, {p: bars, x: 38, y: 48, w: 100, h: 36, n: 3}, {p: button, x: 38, y: 94, w: 70, h: 24, label: Demo, size: 10}]}
+      - {p: path, d: "M248 80 L314 80 L307 128 L255 128 Z", tone: ink, fill: white}
+      - {p: line, x: 243, y: 80, x2: 319, y2: 80, tone: ink, sw: 3}
+      - {p: path, d: "M267 90 L269 118 M281 90 L281 118 M295 90 L293 118", tone: ink, sw: 1.8}
       - {p: text, x: 99, y: 152, label: hard-coded data, tone: muted, size: 10, anchor: middle}
 
 - id: timebox
@@ -300,6 +331,7 @@ words:
   catch: "Sometimes the extra thing is exactly what was missing, so write it down before you say no."
   related: [gold-plating, in-scope-vs-out-of-scope, non-goal]
   art:
+    hide: [scope]
     kind: chart
     h: 150
     L: 3.2
@@ -414,6 +446,7 @@ words:
   related: [yak-shaving, timebox, spike]
   alt: "A person at the task on the surface. Beside them, a hole leads down a long tunnel to a rabbit deep underground."
   art:
+    hide: [rabbit, hole]
     kind: scene
     h: 198
     L: 5
@@ -464,6 +497,7 @@ words:
   catch: "Without a name or a ticket, it will still be there in five years."
   related: [stub-it-out, technical-debt, stated-assumption]
   art:
+    hide: [TODO]
     kind: code
     panels:
       - title: converter
@@ -483,6 +517,7 @@ words:
   catch: "If the habit itself is bad, you spread it. Change that everywhere, in a separate step."
   related: [reference-implementation, consistent-terminology, principle-of-least-surprise]
   art:
+    hide: [existing]
     kind: scene
     h: 150
     L: 2.6
@@ -507,6 +542,7 @@ words:
   catch: "Whatever is wrong in the example gets copied as well."
   related: [match-existing-conventions, worked-example, characterization-test]
   art:
+    hide: [reference]
     kind: flow
     h: 140
     L: 2.4
@@ -548,6 +584,7 @@ words:
   catch: "\"All tests pass\" can also be reached by deleting a test, so say what isn't allowed."
   related: [definition-of-done, timebox, ask-before]
   art:
+    hide: [stop]
     kind: timeline
     L: 6
     rowh: 44
@@ -583,6 +620,7 @@ words:
   catch: "It works best when the list is short, so every question gets a real look."
   related: [one-way-vs-two-way-door, checkpoint, blast-radius]
   art:
+    hide: [ask]
     kind: flow
     h: 166
     L: 2.6
@@ -606,7 +644,7 @@ words:
   catch: "A list of twenty won't be read. Put the ones that change the result on top."
   related: [open-question, scope-ambiguity, todo-marker]
   art:
-    hide: [assumption]
+    hide: ["assumption"]
     kind: scene
     h: 150
     L: 3
@@ -695,6 +733,7 @@ words:
   catch: "For something small, reading the plan takes longer than the work."
   related: [checkpoint, open-question, architecture-decision-record]
   art:
+    hide: [plan]
     kind: flow
     order: true
     h: 140

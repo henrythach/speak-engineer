@@ -256,6 +256,10 @@
   what: A red bull that nobody recognized, and 37 other drawings like it. Later, a house on a wavy line for a lake house
   judgment: Recognizing a drawing takes someone who looks at it without having read the card
   review: picture
+- id: symbol-that-explains-nothing
+  what: The card for spike showed a blue triangle on a line. It was meant as a literal spike, but it looked like a chart, and taught nothing about the word
+  judgment: The script sees a shape with labels. Whether somebody takes it for a chart, and learns something from it, is for a reader who has not read the card
+  review: picture
 - id: wrong-thing-shown
   what: About 60 pictures showed the wrong thing, such as a force push that did not overwrite anything
   judgment: That takes knowing what the word means. An independent reviewer looks at every new picture
@@ -571,6 +575,9 @@
   says: ["^microservices, icon: “stockroom” has no icon"]
 
 # ---------------------------------------------------------------- releases and the repository
+- id: release-picture-half-faint
+  what: The picture of release 1.15.1 stopped spike while its last two steps, the answer and the trash can, were still faint. Every drawing was stopped at the same moment
+  design: Each drawing in that picture stops at the moment when most of it is drawn (`FULLEST` in src/release.rs)
 - id: notes-too-long
   what: Release 1.9.1 was not published, because its notes were longer than GitHub allows
   version: next
@@ -776,3 +783,17 @@
   what: The prompt of input mask asked for groups of four digits in a card number, and American Express has 4-6-5
   judgment: It takes knowledge of the subject to miss the case that is not there
   review: text
+- id: telling-word-of-the-title
+  what: A telling word of a longer title stayed on the question side, such as “no momentum” for momentum scrolling and “prototype” for throwaway prototype, because only the whole title was blanked
+  before: v1.15
+  check: recipe
+  says: ["^momentum-scrolling, word: .*the picture", "^throwaway-prototype, word: .*prototype", "^landmark-regions, word: .*the scenario"]
+- id: telling-word-inside-another
+  what: A hidden word still stood inside a longer one, such as “indirect” beside the blank for “direct” in direct manipulation
+  before: v1.15.1
+  check: recipe
+  says: ["^direct-manipulation, word: .*indirect", "^trace-context-propagation, word: .*traceparent"]
+- id: drawing-gives-the-answer
+  what: The question side showed the thing that the word is named after, such as a red fish for red herring, an anchor for anchoring, and a castle with water around it for moat
+  judgment: A script cannot tell what a drawing looks like
+  review: picture

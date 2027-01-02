@@ -359,7 +359,7 @@ fn scene_faults(r: &Val, word: &Val, category: &str, put: &mut impl FnMut(&'stat
         }
     }
     // boxes
-    let drawn: Vec<&Val> = els.iter().copied().filter(|e| !is(e, "p", &["text", "arrow", "line", "group"]) && !e.yes("side")).chain(nodes).collect();
+    let drawn: Vec<&Val> = els.iter().copied().filter(|e| !is(e, "p", &["text", "arrow", "line", "group"]) && !e.is("side", "question")).chain(nodes).collect();
     let boxed = |e: &Val| {
         let kind = e.get("p").map_or_else(|| shape(e, "box"), Val::s);
         BOXES.contains(&kind) || kind == "none"
@@ -464,26 +464,28 @@ fn alnum(t: &str) -> Vec<String> {
     t.to_lowercase().split(|c: char| !c.is_ascii_lowercase() && !c.is_ascii_digit()).filter(|w| !w.is_empty()).map(String::from).collect()
 }
 
+/// The scenario as the question side shows it.
+fn scenario(c: &Card) -> String {
+    art::scenario_on_question(c.term, c.w.at("art"), &text::unescape(&rx!("<[^>]+>").replace_all(c.w.at("scenario").s(), "")))
+}
+/// The start of a word, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too.
+fn stem(x: &str) -> String {
+    let short = rx!("(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$").replace(x, "").into_owned();
+    if short.len() > 2 { short } else { x.into() }
+}
+const SMALL: [&str; 9] = ["vs", "the", "a", "an", "of", "to", "and", "in", "on"];
+
 /// The word itself, where the question side of the card can show it.
 fn answers(d: &Deck, c: &Card, put: &mut impl FnMut(String)) {
     if c.w.at("art").yes("show_term") {
         return;
     }
     let (term, shown) = (without_brackets(c.term).trim().to_string(), shown(d.full(c)));
-    // stems, so that "debouncing", "stable sorted", and "orchestrator" for orchestration count too
-    let stem: Vec<String> = alnum(&term)
-        .into_iter()
-        .filter(|x| !["vs", "the", "a", "an", "of", "to", "and", "in", "on", "for"].contains(&x.as_str()))
-        .map(|x| {
-            let short = rx!("(?:ations?|ators?|ions?|ors?|ing|ed|es|s|e|y|ies)$").replace(&x, "").into_owned();
-            if short.len() > 2 { short } else { x }
-        })
-        .collect();
+    let stem: Vec<String> = alnum(&term).iter().filter(|x| !SMALL.contains(&x.as_str()) && *x != "for").map(|x| stem(x)).collect();
     if stem.concat().len() <= 2 {
         return;
     }
-    let scenario = text::unescape(&rx!("<[^>]+>").replace_all(c.w.at("scenario").s(), ""));
-    let scenario = art::hide_pattern(c.term, &[]).map_or(scenario.clone(), |p| art::blank_with(&scenario, &p));
+    let scenario = scenario(c);
     let text = shown.iter().map(|s| s.1.as_str()).chain([scenario.as_str()]).collect::<Vec<_>>().join(" | ").to_lowercase();
     if text.contains(&stem[0]) && has(&re(&stem.iter().map(|s| format!(r"\b{s}\w{{0,4}}")).collect::<Vec<_>>().join(r"[\s/-]+")), &text) {
         let at = shown.iter().find(|s| s.1.to_lowercase().contains(&stem[0])).map_or("the scenario", |s| &s.1);
@@ -516,6 +518,47 @@ fn halves(d: &Deck, c: &Card, put: &mut impl FnMut(String)) {
         };
         if !t.is_empty() && shown.iter().any(whole) {
             put(format!("“{t}” is part of the answer, and can be read on the question side"));
+        }
+    }
+}
+
+/// A word that this many cards use is an everyday word of the deck, such as server, test, or cache: it tells a reader nothing about the title.
+const EVERYDAY: usize = 20;
+/// How many cards use a word, by its stem.
+fn used(d: &Deck) -> HashMap<String, usize> {
+    let mut n: HashMap<String, usize> = HashMap::new();
+    for c in d.all() {
+        let said = ["def", "scenario", "long"].map(|k| c.w.text(k, "")).join(" ");
+        let words: HashSet<String> = alnum(&said).iter().map(|x| stem(x)).collect();
+        words.into_iter().for_each(|w| *n.entry(w).or_default() += 1);
+    }
+    n
+}
+
+/// One telling word of a longer title, on the question side: “prototype” for throwaway prototype leaves only half of the answer to guess.
+fn one_word(d: &Deck, c: &Card, used: &HashMap<String, usize>, put: &mut impl FnMut(String)) {
+    if c.w.at("art").yes("show_term") {
+        return;
+    }
+    let (shown, scenario) = (shown(d.full(c)), scenario(c));
+    let seen = || shown.iter().map(|s| (if s.0 == "aria" { "the description" } else { "the picture" }, s.1.as_str())).chain([("the scenario", scenario.as_str())]);
+    for w in alnum(&without_brackets(c.term)) {
+        if SMALL.contains(&w.as_str()) || used.get(&stem(&w)).is_some_and(|n| *n >= EVERYDAY) {
+            continue;
+        }
+        let Some(p) = art::hide_pattern(&w, &[]) else { continue };
+        if let Some((at, t)) = seen().find(|(_, t)| art::blank_with(t, &p) != **t) {
+            put(format!("“{w}” is a telling word of the title, and {at} shows it on the question side: {}. List it under `hide`", start(t, 70)));
+        }
+    }
+    // “indirect” still says “direct”
+    let hidden: Vec<String> = alnum(&without_brackets(c.term)).into_iter().filter(|w| !SMALL.contains(&w.as_str())).collect();
+    for w in hidden.iter().filter(|w| w.len() > 4) {
+        let Some(p) = art::hide_pattern(w, &[]) else { continue };
+        let is_hidden = c.w.at("art").at("hide").list().iter().any(|h| art::blank_with(&h.to_string(), &p) != h.to_string());
+        let longer = |t: &str| alnum(t).into_iter().find(|x| x.len() > w.len() && x.contains(w.as_str()));
+        if let Some((at, x)) = is_hidden.then(|| seen().find_map(|(at, t)| longer(t).map(|x| (at, x)))).flatten() {
+            put(format!("“{w}” is hidden on the question side, but {at} still says it there, in “{x}”. List that under `hide` too"));
         }
     }
 }
@@ -560,6 +603,7 @@ fn learn(d: &Deck) -> HashMap<String, BTreeSet<String>> {
 
 pub fn find(d: &Deck) -> Vec<Found> {
     let known = if d.drawn.is_empty() { Some(learn(d)) } else { None }; // src/art.rs may no longer know what an old picture asks for
+    let used = used(d);
     let one = |c: &Card| {
         let (recipe, mut out) = (c.w.at("art"), vec![]);
         let mut put = |rule: &'static str, what: String| out.push(found(c.id, rule, what));
@@ -578,6 +622,7 @@ pub fn find(d: &Deck) -> Vec<Found> {
         }
         answers(d, c, &mut |what| put("answer", what));
         halves(d, c, &mut |what| put("answer", what));
+        one_word(d, c, &used, &mut |what| put("word", what));
         disagrees(c.w, recipe, &mut |what| put("agree", what));
         if recipe.is("kind", "flow") && !recipe.at("edges").list().iter().any(|e| e.yes("dot_tone")) {
             dots(svg, &mut |what| put("color", what));

@@ -10,7 +10,7 @@
 //! releases/<version>/comments (see "The before-and-after page" in CLAUDE.md). The old pictures and texts are those of the newest released version, as
 //! history/latest.json.gz keeps them, so compare.yaml only holds the categories and the notes.
 use crate::check::{Deck, Said, review};
-use crate::history::unpack;
+use crate::history::{question_side, same_picture, unpack};
 use crate::screens::base64;
 use crate::text::{esc, unescape};
 use crate::val::{Val, parse_yaml};
@@ -139,7 +139,20 @@ fn entry(n: usize, id: &str, note: &Val, old: &Words, new: &Words, ask: Option<&
         (name, said, extra) = (w.at("term").to_string(), if matches!(note, Val::Null) { String::new() } else { note.to_string() }, "");
         let picture = format!(r#"<div class="card">{}</div>"#, is.svg);
         if let Some(was) = old.get(id) {
-            shown = pair(&format!(r#"<div class="card">{}</div>"#, was.svg), &picture, looks(&was.svg) != looks(&is.svg));
+            // what changed is the question side: then that is what there is to look at
+            let (a, b) = (question_side(&format!("{id}@was"), &was.word), question_side(&format!("{id}@is"), w));
+            let side = looks(&a.0) != looks(&b.0);
+            shown = if !was.word.at("art").same(w.at("art")) && side && same_picture(was.word.at("art"), w.at("art")) {
+                extra = " <em>question side</em>";
+                let card = |svg: &str| format!(r#"<div class="card ask-art">{svg}</div>"#);
+                pair(&card(&a.0), &card(&b.0), true)
+            } else {
+                pair(&format!(r#"<div class="card">{}</div>"#, was.svg), &picture, looks(&was.svg) != looks(&is.svg))
+            };
+            if a.1 != b.1 && was.word.at("scenario").same(w.at("scenario")) {
+                let one = |name: &str, class: &str, t: &str| format!(r#"<figure><figcaption{class}>{name}</figcaption><div class="words"><p><b class="k">Example</b>{t}</p></div></figure>"#);
+                shown += &format!(r#"<div class="two texts">{}{}</div>"#, one("Before", "", &a.1), one("After", " class=now", &b.1));
+            }
             let changed: Vec<_> = TEXTS.iter().filter(|(k, _)| !was.word.at(k).same(w.at(k))).collect();
             if !changed.is_empty() {
                 let side = |name: &str, class: &str, x: &Val| {
