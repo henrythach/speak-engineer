@@ -27,7 +27,7 @@ fn scripts(d: &Deck) -> Vec<(String, String)> {
 fn address(d: &Deck, put: &mut dyn FnMut(String)) {
     let mut n = 0;
     for (f, text) in scripts(d) {
-        let known = rx!(r#""serviceWorker" in navigator|navigator\.serviceWorker\.getRegistration\(root\)|navigator\.serviceWorker\??\.register\((?:ROOT \+ "sw\.js"|new URL\("sw\.js", root\)), \{ updateViaCache: "none" \}\)"#);
+        let known = rx!(r#""serviceWorker" in navigator|navigator\.serviceWorker\.getRegistration\(root\)|navigator\.serviceWorker\.controller\?\.scriptURL === |navigator\.serviceWorker\??\.register\((?:ROOT \+ "sw\.js"|new URL\("sw\.js", root\)), \{ updateViaCache: "none" \}\)"#);
         n += known.find_iter(&text).filter(|m| m.as_ref().unwrap().as_str().contains("register")).count();
         if known.replace_all(&text, "").contains("serviceWorker") {
             put(format!("site/{f} uses serviceWorker in another way than to start sw.js, at the top of the site, with only updateViaCache: \"none\""));
