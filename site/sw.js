@@ -13,6 +13,8 @@ const root = registration.scope;
 
 const fits = async (f, r) => {
   if (!r || !r.ok) return false;
+  /* Virus scanners and company networks may add something to a page on its way. That is fine, as long as it is the page of this version. */
+  if (f.endsWith(".html")) return (await r.clone().text()).includes(`<meta name="build" content="${CACHE.slice(-10)}">`);
   const sum = new Uint8Array(await crypto.subtle.digest("SHA-256", await r.clone().arrayBuffer()));
   return f.includes(`.${[...sum.slice(0, 5)].map(b => b.toString(16).padStart(2, "0")).join("")}.`);
 };
@@ -38,10 +40,11 @@ addEventListener("activate", e => e.waitUntil((async () => {
 })()));
 
 /* A tab asks as it would without us: a page from a few minutes ago opens at once. An installed app has no reload button, so there "no-cache" asks the server every time.
-   No page may wait for this question: after a moment the answer is no. */
-const app = () => Promise.race([caches.has(APP).catch(() => false), new Promise(done => setTimeout(done, 300, false))]);
+   Nothing may wait long for what is saved: after a moment we go on without it. */
+const within = (ms, what) => Promise.race([what.catch(() => { }), new Promise(done => setTimeout(done, ms))]);
+const app = () => within(300, caches.has(APP));
 const open = async request => fetch(await app() ? new Request(request, { cache: "no-cache" }) : request);
-const kept = async url => { try { return await caches.match(url, { cacheName: CACHE }) || await caches.match(url); } catch { } };
+const kept = async url => await within(3000, caches.match(url, { cacheName: CACHE })) || await within(3000, caches.match(url));
 
 addEventListener("fetch", e => {
   const { request } = e, url = request.url.split(/[?#]/)[0];

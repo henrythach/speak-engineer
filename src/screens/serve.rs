@@ -15,14 +15,16 @@ pub struct How {
     /// When false, it hangs up without an answer.
     pub online: bool,
     /// The server has trouble with every address that has this in it.
-    pub trouble: &'static str,
+    pub trouble: String,
+    /// Something on the way adds a script to every page, as some virus scanners and company networks do.
+    pub meddled: bool,
     pub asked: Vec<String>,
     /// With it, every page follows the files that are saved (live.rs).
     pub live: Option<Arc<Live>>,
 }
 impl How {
     pub fn of(folder: &Path) -> How {
-        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: "", asked: vec![], live: None }
+        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: String::new(), meddled: false, asked: vec![], live: None }
     }
 }
 
@@ -70,15 +72,15 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
                 same = v.trim().into();
             }
         }
-        let (folder, under, keep, live, trouble) = {
+        let (folder, under, keep, live, trouble, meddled) = {
             let mut h = how.lock().unwrap();
             if !h.online {
                 return Ok(());
             }
             let url = first.split(' ').nth(1).unwrap_or("/").to_string();
-            let trouble = !h.trouble.is_empty() && url.contains(h.trouble);
+            let trouble = !h.trouble.is_empty() && url.contains(&h.trouble);
             h.asked.push(url);
-            (h.folder.clone(), h.under, h.keep, h.live.clone(), trouble)
+            (h.folder.clone(), h.under, h.keep, h.live.clone(), trouble, h.meddled)
         };
         let url = first.split(' ').nth(1).unwrap_or("/");
         if url == "/__live"
@@ -105,6 +107,7 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
             }
         };
         let body = if live.is_some() && kind.starts_with("text/html") { Live::page(body) } else { body };
+        let body = if meddled && kind.starts_with("text/html") { [&body[..], b"<script>1</script>"].concat() } else { body };
         let tag = format!("\"{}\"", crate::text::fingerprint(&body));
         let head = format!("ETag: {tag}\r\nCache-Control: max-age={keep}\r\n");
         if same == tag {

@@ -26,12 +26,14 @@ runs:
       id: site
       shell: bash
       run: |
-        target/release/speak note  # both files in notes/ need the text that the owner wrote or approved
+        off="$(grep -cx 'offline: off' site/offline.yaml || true)"  # the way out (site/README.md, "Offline") waits for nothing that can wait
+        if [[ "$off" == 0 ]]; then target/release/speak note; fi  # both files in notes/ need the text that the owner wrote or approved
         version="$(tr -d '[:space:]' < VERSION)"
         target/release/speak site --version "$version" --apkg "speak-engineer-v$version.apkg"
         target/release/speak keep kept/versions
         draw="$(target/release/speak previews --cache kept/previews --out site/_site/previews --count)"
         if ! [[ "$draw" =~ ^[0-9]+$ ]]; then echo "::error::“$draw” is not a number, so every publish would wait for a browser"; exit 1; fi
+        if [[ "$off" != 0 ]]; then draw=0; fi
         echo "draw=$draw" >> "$GITHUB_OUTPUT"
 
     # Most pushes change no picture, and then nobody has to wait for a browser.

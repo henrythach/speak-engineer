@@ -84,12 +84,15 @@ fn gate(d: &Deck, put: &mut dyn FnMut(String)) {
         let Some(out) = steps.iter().position(|s| s.text("uses", "").contains("deploy-pages@")) else { continue };
         let only = |s: &Val, keys: &[&str]| s.map().iter().all(|(k, _)| keys.contains(&k.as_str()));
         let tried = steps[..out].iter().any(|s| only(s, &["name", "run"]) && s.text("run", "").trim() == TRY.trim());
-        let bound = only(&steps[out], &["id", "uses", "with"]) && !job.has("continue-on-error") && !job.has("defaults");
+        let bound = !all.has("defaults") && only(&steps[out], &["id", "uses", "with"]) && !job.has("continue-on-error") && !job.has("defaults");
         if !tried || !bound {
             put(format!("pages.yml has to run exactly this before it publishes, and stop when it fails, without an `if` on either step:\n{TRY}"));
         }
     }
     let all = crate::val::parse_yaml(&d.read(".github/workflows/check.yml").unwrap(), "check.yml");
+    if !all.at("jobs").at("app").at("steps").list().iter().any(|s| s.text("run", "") == "target/release/speak app ${{ matrix.browser }} --against \"$AGAINST\"") {
+        put("the job app in check.yml has to run `speak app` in each browser, and nothing else in that step".into());
+    }
     let browsers = all.at("jobs").at("app").at("strategy").at("matrix").strs("browser");
     for b in ["webkit", "chromium", "firefox"] {
         if !browsers.iter().any(|x| *x == b) {

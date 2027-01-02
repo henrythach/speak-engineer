@@ -564,6 +564,11 @@
   put_back: {file: site/sw.js, find: "  if (!r || !r.ok) return false;", replace: "  return !!r;"}
   check: app damaged files
   says: ["FAIL (when one file does not arrive|a damaged file)"]
+- id: changed-on-the-way
+  what: Somebody whose virus scanner adds a script to every page could never save a new version, and kept a faulty one
+  put_back: {file: site/sw.js, find: 'if (f.endsWith(".html"))', replace: "if (false)"}
+  check: app faulty version
+  says: ["FAIL (a service worker that breaks|could not finish: faulty version)"]
 - id: old-files-gone-too-soon
   what: Right after a release, without a connection, the page that the browser still had found none of its files
   put_back: {file: site/sw.js, find: "old.slice(0, -1)", replace: "old"}

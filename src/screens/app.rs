@@ -63,7 +63,6 @@ impl Sites {
             let new = s.spawn(|| build(root, tmp, "new", &[switch, ("site/words/index.html", &title), ("site/library.js", &script)]));
             let off = s.spawn(|| build(root, tmp, "off", &[("site/offline.yaml", &|_| "offline: off\n".into())]));
             let bad = s.spawn(|| build(root, tmp, "bad", &[switch, ("site/sw.js", &|_| BAD.into())]));
-            let live = (!against.is_empty()).then(|| before(root, tmp, against)).flatten();
             let old = old.join().unwrap();
             // something outside the list of sw.js, which it has to leave alone
             for (folder, name) in [("download", "deck.apkg"), ("previews", "word.png")] {
@@ -71,7 +70,10 @@ impl Sites {
                     save(old.join(folder).join(name), b"Not a real file.");
                 }
             }
-            Sites { old, new: new.join().unwrap(), off: off.join().unwrap(), bad: bad.join().unwrap(), live }
+            let (new, off, bad) = (new.join().unwrap(), off.join().unwrap(), bad.join().unwrap());
+            // after the others, because it keeps quiet about what goes wrong
+            let live = (!against.is_empty()).then(|| before(root, tmp, against)).flatten();
+            Sites { old, new, off, bad, live }
         })
     }
 }
@@ -279,10 +281,10 @@ fn online(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &
     let list = p.num("async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; }");
     says("online: no more is saved than what is on the list", list == files(&sites.old).len() as f64);
     for (at, what) in [("words/debounce/", "the page of a word"), ("words/", "the library")] {
-        how.lock().unwrap().trouble = "/words/";
+        how.lock().unwrap().trouble = "/words/".into();
         p.goto(&format!("{url}{at}"));
         says(&format!("online: when the server has trouble with {what}, you see that"), p.text("document.body.textContent") == "Trouble");
-        how.lock().unwrap().trouble = "";
+        how.lock().unwrap().trouble.clear();
     }
     p.close();
 }
@@ -292,12 +294,12 @@ fn damaged(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: 
     let library = format!("{url}words/");
     how.lock().unwrap().keep = 0;
     let p = window(browser, DESKTOP);
-    how.lock().unwrap().trouble = "/art/security.";
+    how.lock().unwrap().trouble = files(&sites.old).into_iter().find(|f| f.starts_with("art/")).unwrap();
     p.goto(&library);
     ready(&p);
     p.pause(2500);
     says("when one file does not arrive, nothing is saved", p.num("caches.keys().then(k => k.length)") == 0.0);
-    how.lock().unwrap().trouble = "";
+    how.lock().unwrap().trouble.clear();
     p.goto(&library);
     ready(&p);
     saved(&p);
@@ -392,12 +394,17 @@ fn repaired(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
             bad
         });
         publish(fix);
+        how.lock().unwrap().meddled = true; // also for somebody whose network changes the pages
         // the first visit still gets the error, and brings the fix
         let visits = (1..=10).find(|_| {
             let good = opens(&p);
             p.pause(2500);
             good
         });
+        if name == "the next version" {
+            saved(&p);
+        }
+        how.lock().unwrap().meddled = false;
         says(&format!("a service worker that breaks every page is replaced by {name}: it opens at visit {visits:?}, broken before: {broken}"), broken && visits.is_some_and(|n| n <= 2));
         p.close();
     }
@@ -482,7 +489,13 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.pause(700);
     says("it does not reload while you are doing something", is_new(&p));
     p.with(SLEEP, 5);
-    p.until("!document.title.startsWith('New: ')");
+    // asked again and again: one question that waits while the page reloads once never got an answer from Playwright
+    for _ in 0..100 {
+        if attempt(|| p.is("!document.title.startsWith('New: ')")) == Ok(true) {
+            break;
+        }
+        p.pause(100);
+    }
     ready(&p);
     p.pause(300);
     says("an app left open picks up a new version when you come back", !is_new(&p));

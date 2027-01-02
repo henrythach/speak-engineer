@@ -147,7 +147,7 @@ target/release/speak app --against origin/main   # also from the version that vi
 The site can be added to a phone's home screen (iPhone: Share, then Add to Home Screen. Android: the browser menu). It then opens on the library, full screen, with its own icon. The build writes `manifest.webmanifest`, which tells phones how.
 
 - **It works offline from the first time**, on whatever page it opens, because people who install something expect that.
-- **It has no reload button**, so `app.js` asks the server for every page, also for one from a minute ago. An app left open checks for a new version when you come back to it after a minute. A normal tab gets none of this.
+- **It has no reload button**, so it asks the server for nearly every page, also for one from a minute ago (`sw.js`). An app left open checks for a new version when you come back to it after a minute. A normal tab gets none of this.
 - **Never change `id` in `manifest()`** in `site.rs`. It is how phones know the app.
 
 ## Checking the layout
