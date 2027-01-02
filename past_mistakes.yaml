@@ -5,7 +5,7 @@
 #   put_back  the change that puts the mistake back into the files of today: {file, find, replace}, with `all: true` for every place,
 #             or {file, add} for lines at the end. `version: next` does that in the version after the newest release, and `version: released` in that one
 #   built     the same for the finished website: {page, find, replace}, where `find` is a pattern. A file whose name fits gets the new name too
-#   check     what has to fail: a check of `speak check`, `deck`, `changelog`, `app`, `screens` with the name of a screen, or a whole `speak` command
+#   check     what has to fail: a check of `speak check`, `deck`, `changelog`, `app` with the name of a part (`parts` in src/screens/app.rs), `screens` with the name of a screen, or a whole `speak` command
 #   says      what it has to say: patterns, so that failing for another reason does not count
 #   design    instead of all these: how it is made now rules this mistake out, and why
 #   judgment  instead of all these: why no script can see it. The rule is then in CLAUDE.md, and the mistake counts as missed
@@ -551,19 +551,44 @@
 - id: app-looks-in-the-wrong-folder
   what: The home screen app looked for its offline file in the wrong folder
   put_back: {file: site/partials.html, find: 's.src=new URL("__ROOT__app.js",location)', replace: 's.src="__ROOT__app.js"'}
-  check: app
+  check: app installed app
   says: ["FAIL app.js keeps its address"]
 # Nobody made the next ones. A service worker stays in the browser of every visitor, so they have to be impossible before they happen once.
 - id: saved-page-before-the-new-one
   what: A service worker that shows the saved page first would hide every later version
-  put_back: {file: site/sw.js, find: "const open = async request => fetch(", replace: "const open = async request => await caches.match(root + PAGES[request.url.slice(root.length)]) || fetch("}
-  check: app
+  put_back: {file: site/sw.js, find: "const open = async request => fetch(", replace: "const open = async request => await kept(root + PAGES[request.url.slice(root.length)]) || fetch("}
+  check: app desktop tab
   says: ["FAIL .*(a new version shows|the new one shows)"]
+- id: wrong-file-in-every-version
+  what: A file that was saved wrong went along into every later version, because each one copied it without a look
+  put_back: {file: site/sw.js, find: "  if (!r || !r.ok) return false;", replace: "  return !!r;"}
+  check: app damaged files
+  says: ["FAIL (when one file does not arrive|a damaged file)"]
+- id: old-files-gone-too-soon
+  what: Right after a release, without a connection, the page that the browser still had found none of its files
+  put_back: {file: site/sw.js, find: "old.slice(0, -1)", replace: "old"}
+  check: app damaged files
+  says: ["FAIL .*the page from before still has its files"]
+- id: word-pages-that-never-open
+  what: The service worker could break a page that it does not save, and every check still passed
+  put_back: {file: site/sw.js, find: "e.respondWith(open(request).catch(() => Response.redirect(", replace: "e.respondWith(Promise.resolve(Response.redirect("}
+  check: app online
+  says: ["FAIL online: the page of a word"]
+- id: cache-of-another-site
+  what: The service worker deleted what another site on the same domain had saved
+  put_back: {file: site/sw.js, find: "(speak-engineer|se)-[0-9a-f]{10}$/", replace: "(speak-engineer|se)-/"}
+  check: app damaged files
+  says: ["FAIL what another site on this domain saved"]
 - id: no-way-out
   what: An off switch that leaves the service worker where it is
   put_back: {file: site/sw-off.js, find: "await registration.unregister();", replace: ""}
-  check: app
+  check: app off switch
   says: ["FAIL off switch: one visit"]
+- id: off-switch-nobody-tried
+  what: When it is off, no browser tries the off switch before it is published, so a mistake in it would go live
+  put_back: [{file: site/sw-off.js, find: "await registration.unregister();", replace: "await registration.unregister(;"}, {file: site/offline.yaml, find: "offline: on", replace: "offline: off"}]
+  check: offline
+  says: ["way out: site/sw-off.js changed"]
 - id: off-switch-misses-a-copy
   what: Something that is saved under a name that the off switch does not know stays on the device
   put_back: {file: site/app.js, find: 'caches.open("speak-engineer-app")', replace: 'caches.open("installed")'}
@@ -573,21 +598,31 @@
   what: A browser that may keep sw.js finds a fix later
   put_back: {file: site/library.js, find: '"sw.js", { updateViaCache: "none" }', replace: '"sw.js"'}
   check: offline
-  says: ["address: site/library.js starts a service worker in another way"]
+  says: ["address: site/library.js uses serviceWorker in another way"]
 - id: published-without-a-try
   what: A push to main could publish a faulty service worker, because only pull requests were checked
-  put_back: {file: .github/workflows/pages.yml, find: "target/release/speak app chromium --against HEAD^1", replace: "true"}
+  put_back: {file: .github/workflows/pages.yml, find: "target/release/speak app webkit chromium", replace: "true"}
   check: offline
-  says: ["gate: pages.yml publishes the website without"]
+  says: ["gate: pages.yml has to run exactly this"]
+- id: published-after-a-failed-try
+  what: The step that publishes could run although the one that tries it had failed
+  put_back: {file: .github/workflows/pages.yml, find: "      - id: deployment", replace: "      - id: deployment\n        if: always()"}
+  check: offline
+  says: ["gate: pages.yml has to run exactly this"]
+- id: site-that-moves-away
+  what: After a move to another address, every service worker stays behind at the old one, out of reach
+  put_back: {file: src/site.rs, find: 'BASE: &str = "/speak-engineer/"', replace: 'BASE: &str = "/speak/"'}
+  check: offline
+  says: ["address: .*does not move along"]
 - id: everybody-pays-for-it
   what: Saving the library for somebody whose browser has to save data
   put_back: {file: site/library.js, find: "if (!navigator.connection?.saveData) ", replace: ""}
-  check: app
+  check: app phone tab
   says: ["FAIL .*nothing is saved when the browser has to save data"]
 - id: clicks-wait-for-the-server
   what: With a service worker, every click in a tab asked the server again for a page from a minute ago
-  put_back: {file: site/sw.js, find: "await caches.has(APP).catch(() => false)", replace: "true"}
-  check: app
+  put_back: {file: site/sw.js, find: "await app() ?", replace: "true ?"}
+  check: app desktop tab
   says: ["FAIL .*opens without asking the server again"]
 
 - id: word-without-its-icon

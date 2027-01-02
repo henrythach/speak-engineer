@@ -95,7 +95,7 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `review` | A new or changed card, also when only its question side changed, has no review of the card as it is now, or the review says that something looked odd or unclear. `speak reviews` shows the questions. |
 | `compare` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
 | `repo` | A check does not run on every pull request, this file names something that does not exist, a style sheet reuses a name of another one, something here is not written in Rust, or something that is built is committed. |
-| `offline` | A service worker could get stuck on the device of a visitor: it starts from another address than `sw.js`, the off switch misses something that is saved, or the website is published without `speak app`. |
+| `offline` | A service worker could get stuck on the device of a visitor: it starts from another address than `sw.js`, the off switch changed or misses something that is saved, the site moves to another address, or a workflow publishes it without `speak app`. |
 
 | In Chrome | Fails when |
 | --- | --- |

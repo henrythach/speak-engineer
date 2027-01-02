@@ -126,16 +126,16 @@ Whoever opens the library gets it saved on their device, about 1.9 MB, in every 
 
 - **Last of all.** `library.js` starts it when everything on the page is there. Not when the browser says that it has to save data, and not for somebody who only sees the front page.
 - **Never an old page while there is a connection.** Pages come from the internet, and the saved copy is used only when that fails. In a tab, a page from the last 10 minutes opens at once, as it would without `sw.js`.
-- **Saved as a whole.** Each build has its own copy of everything, and replaces the last one only when it is complete. Files that did not change are not downloaded again.
+- **Saved as a whole.** Each build has its own copy of everything, and takes over only when it is complete. Files that did not change are not downloaded again. Every file is compared with the fingerprint in its name first, so nothing wrong is saved or taken along. The copy before it stays, for pages that are still open.
 - **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.
 - **`speak serve` never saves anything**, so you always see your last change.
 
 A service worker stays in a browser until that browser fetches the next one, and you can't take it back. So:
 
-- **To turn it off, write `offline: off` in `offline.yaml`.** Then `sw-off.js` goes live as `sw.js`, and deletes everything with one visit to any page.
-- **Never delete, rename, or move `sw.js`.** Every browser looks for the next one at that address, and would keep the last one.
-- **A fix arrives by itself**, also where no page opens any more: the first visit fetches it, and the next one works.
-- **Nothing goes live without `speak app`.** `pages.yml` runs it before it publishes, and `speak check offline` makes sure that it does.
+- **To turn it off, write `offline: off` in `offline.yaml`.** Then `sw-off.js` goes live as `sw.js`, and deletes everything with one visit to any page. That needs no browser test, so it is out quickly.
+- **Never delete, rename, or move `sw.js`.** Every browser looks for the next one at that address, and would keep the last one. The same goes for the address of the site: first publish `offline: off` at the old address, and leave it there for some months.
+- **A fix arrives by itself**, also where no page opens any more: the first visit fetches it, and the next one works. Only one that hangs, and never answers, stays longer: the browser gives up on it after some minutes.
+- **Nothing goes live without `speak app`.** `pages.yml` runs it with the finished site before it publishes, and `speak check offline` makes sure that it does.
 
 ```bash
 target/release/speak app                         # publishes new and faulty versions, and cuts the connection, in Chrome and WebKit

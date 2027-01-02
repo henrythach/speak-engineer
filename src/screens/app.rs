@@ -4,6 +4,7 @@
 //!     speak app                            # WebKit and Chrome
 //!     speak app chromium                   # when WebKit is not installed
 //!     speak app --against origin/main      # also from the version of origin/main to this one, as visitors will go
+//!     speak app --site site/_site          # tries this finished website, and not one that is built for it
 //!
 //! Serves the site the way GitHub Pages does (browsers may keep every file for 10 minutes), publishes a new version
 //! halfway, and cuts the connection. For the installed app, the browser is told that it was opened from the home screen.
@@ -52,27 +53,51 @@ struct Sites {
     live: Option<PathBuf>,
 }
 impl Sites {
-    fn build(root: &Path, tmp: &Path, against: &str) -> Sites {
+    fn build(root: &Path, tmp: &Path, against: &str, site: Option<&Path>) -> Sites {
         let on = |_: String| "offline: on\n".to_string(); // also when it is off right now
         let switch: Edit = ("site/offline.yaml", &on);
         let title = |s: String| s.replacen("<title>", "<title>New: ", 1).replacen("data-title=\"", "data-title=\"New: ", 1);
         let script = |s: String| s + "\ndocument.documentElement.dataset.newScript = 1;\n";
         std::thread::scope(|s| {
-            let old = s.spawn(|| build(root, tmp, "old", &[switch]));
+            let old = s.spawn(|| site.map_or_else(|| build(root, tmp, "old", &[switch]), PathBuf::from));
             let new = s.spawn(|| build(root, tmp, "new", &[switch, ("site/words/index.html", &title), ("site/library.js", &script)]));
             let off = s.spawn(|| build(root, tmp, "off", &[("site/offline.yaml", &|_| "offline: off\n".into())]));
             let bad = s.spawn(|| build(root, tmp, "bad", &[switch, ("site/sw.js", &|_| BAD.into())]));
-            let live = (!against.is_empty()).then(|| {
-                let tree = tmp.join("tree");
-                crate::check::git(root, &["worktree", "add", "--quiet", "--detach", tree.to_str().unwrap(), against]);
-                crate::publish::complete(root, &tree);
-                let site = attempt(|| build(&tree, tmp, "live", &[]));
-                crate::check::git(root, &["worktree", "remove", "--force", tree.to_str().unwrap()]);
-                site.unwrap_or_else(|e| panic!("{e}"))
-            });
-            Sites { old: old.join().unwrap(), new: new.join().unwrap(), off: off.join().unwrap(), bad: bad.join().unwrap(), live }
+            let live = (!against.is_empty()).then(|| before(root, tmp, against)).flatten();
+            let old = old.join().unwrap();
+            // something outside the list of sw.js, which it has to leave alone
+            for (folder, name) in [("download", "deck.apkg"), ("previews", "word.png")] {
+                if site.is_none() {
+                    save(old.join(folder).join(name), b"Not a real file.");
+                }
+            }
+            Sites { old, new: new.join().unwrap(), off: off.join().unwrap(), bad: bad.join().unwrap(), live }
         })
     }
+}
+/// The newest version, from `against` back, that has a website. One that does not build never went live, and may not hold up the version that repairs it.
+fn before(root: &Path, tmp: &Path, against: &str) -> Option<PathBuf> {
+    let loud = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let found = (0..5).find_map(|n| {
+        let tree = tmp.join(format!("tree-{n}"));
+        let at = tree.to_str().unwrap();
+        let quiet = |args: &[&str]| std::process::Command::new("git").arg("-C").arg(root).args(args).output().is_ok_and(|o| o.status.success());
+        if !quiet(&["worktree", "add", "--quiet", "--detach", at, &format!("{against}~{n}")]) {
+            return None;
+        }
+        let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            crate::publish::complete(root, &tree);
+            build(&tree, tmp, "live", &[])
+        }));
+        quiet(&["worktree", "remove", "--force", at]);
+        made.ok()
+    });
+    std::panic::set_hook(loud);
+    if found.is_none() {
+        println!("::warning::No version from {against} back could be built, so nobody tried to go from there to this one");
+    }
+    found
 }
 const BAD: &str = r#"addEventListener("install", () => skipWaiting());
 addEventListener("activate", e => e.waitUntil(clients.claim()));
@@ -80,7 +105,8 @@ addEventListener("fetch", e => e.respondWith(Response.error()));
 "#;
 
 const READY: &str = "document.querySelector('#l-list:not([aria-busy])') && !document.querySelector('.settling')";
-const SAVED: &str = "async () => { const n = document.querySelector('meta[name=build]').content, k = (await caches.keys()).filter(k => k.startsWith('se-')); return k.length === 1 && k[0] === 'se-' + n && navigator.serviceWorker.controller?.state === 'activated' ? '' : k.join() || 'nothing'; }";
+const SAVED: &str = "async () => { const n = 'speak-engineer-' + document.querySelector('meta[name=build]').content, r = await navigator.serviceWorker.getRegistration(), k = (await caches.keys()).filter(k => /-[0-9a-f]{10}$/.test(k));
+  return r && !r.installing && !r.waiting && r.active?.state === 'activated' && navigator.serviceWorker.controller === r.active && k.includes(n) && k.length < 3 ? '' : k.join() || 'nothing'; }";
 /// Puts the app away and opens it again `minutes` later. `hidden` is deleted, so that a page that is really going away says so.
 const SLEEP: &str = r#"minutes => { const real = Date.now, set = h => { Object.defineProperty(document, "hidden", { value: h, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); };
   set(true); Date.now = () => real() + minutes * 60e3; set(false);
@@ -89,7 +115,7 @@ const SLEEP: &str = r#"minutes => { const real = Date.now, set = h => { Object.d
 fn ready(p: &Page) {
     p.until(READY);
 }
-/// Waits until the version on screen is saved, and older ones are gone.
+/// Waits until the version on screen is saved. Only the one before it may still be there.
 fn saved(p: &Page) {
     for _ in 0..100 {
         if p.text(SAVED).is_empty() {
@@ -102,17 +128,21 @@ fn saved(p: &Page) {
 
 /// How many bytes a visitor may download to save the site. More than this needs a reason, because most of them never asked for it.
 const MOST: usize = 2_500_000;
-/// What sw.js saves, compressed the way GitHub sends it.
-fn weight(site: &Path) -> usize {
-    use std::io::Write;
+/// What sw.js saves.
+fn files(site: &Path) -> Vec<String> {
     let sw = std::fs::read_to_string(site.join("sw.js")).unwrap();
     let list = sw.split_once("FILES = ").and_then(|s| s.1.split_once(']')).unwrap_or_else(|| stop("sw.js has no list of files")).0;
+    list.split('"').skip(1).step_by(2).map(String::from).collect()
+}
+/// The same, compressed the way GitHub sends it.
+fn weight(site: &Path) -> usize {
+    use std::io::Write;
     let size = |f: &str| {
         let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::default());
         z.write_all(&std::fs::read(site.join(f)).unwrap()).unwrap();
         z.finish().unwrap().len()
     };
-    list.split('"').skip(1).step_by(2).map(size).sum()
+    files(site).iter().map(|f| size(f)).sum()
 }
 
 /// What this browser keeps of the site.
@@ -212,6 +242,101 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
     says(&format!("{who}: offline, the new version is the saved one"), is_new(&p));
     let errors = errors.lock().unwrap().join("\n       ");
     says(&format!("{who}: no script errors {errors}"), errors.is_empty());
+    p.close();
+}
+
+/// With a connection, everything that sw.js does not save has to be just what the server gives.
+fn online(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
+    how.lock().unwrap().keep = 0;
+    let library = format!("{url}words/");
+    let p = window(browser, DESKTOP);
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    let title = |f: &str| {
+        let page = std::fs::read_to_string(sites.old.join(f)).unwrap();
+        crate::text::unescape(page.split_once("<title>").unwrap().1.split_once("</title>").unwrap().0)
+    };
+    for (at, file, what) in [("words/debounce/", "words/debounce/index.html", "the page of a word"), ("words/no-such-word/", "404.html", "a word that does not exist"), ("nowhere", "404.html", "an unknown address")] {
+        how.lock().unwrap().asked.clear();
+        p.goto(&format!("{url}{at}"));
+        let asked = how.lock().unwrap().asked.iter().any(|a| a.ends_with(at));
+        says(&format!("online: {what} is the one from the server"), asked && p.url() == format!("{url}{at}") && p.text("document.title") == title(file));
+    }
+    p.goto(&library);
+    ready(&p);
+    for folder in ["download", "previews"] {
+        if !sites.old.join(folder).is_dir() {
+            continue; // `--site` with a website that has none
+        }
+        let name = crate::words::names(&sites.old.join(folder), "").remove(0);
+        let size = std::fs::metadata(sites.old.join(folder).join(&name)).unwrap().len();
+        says(&format!("online: a file in {folder}/ is the one from the server"), p.num(&format!("fetch('{url}{folder}/{name}').then(async r => r.ok ? (await r.arrayBuffer()).byteLength : -1)")) == size as f64);
+    }
+    for id in ["retry-storm", "idempotent", "closure"] {
+        p.goto(&format!("{library}{id}/"));
+    }
+    let list = p.num("async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n; }");
+    says("online: no more is saved than what is on the list", list == files(&sites.old).len() as f64);
+    for (at, what) in [("words/debounce/", "the page of a word"), ("words/", "the library")] {
+        how.lock().unwrap().trouble = "/words/";
+        p.goto(&format!("{url}{at}"));
+        says(&format!("online: when the server has trouble with {what}, you see that"), p.text("document.body.textContent") == "Trouble");
+        how.lock().unwrap().trouble = "";
+    }
+    p.close();
+}
+
+/// Nothing wrong is ever saved, and when it is there all the same, the next version does not take it along.
+fn damaged(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
+    let library = format!("{url}words/");
+    how.lock().unwrap().keep = 0;
+    let p = window(browser, DESKTOP);
+    how.lock().unwrap().trouble = "/art/security.";
+    p.goto(&library);
+    ready(&p);
+    p.pause(2500);
+    says("when one file does not arrive, nothing is saved", p.num("caches.keys().then(k => k.length)") == 0.0);
+    how.lock().unwrap().trouble = "";
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    says("and the next visit saves everything", true);
+    p.eval("async () => { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (/words\\.\\w+\\.json/.test(r.url)) await c.put(r, new Response('An error page')); } }");
+    how.lock().unwrap().folder = sites.new.clone();
+    p.goto(&format!("{url}changes/"));
+    p.pause(3000);
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    how.lock().unwrap().online = false;
+    p.reload();
+    says("a damaged file is not taken along into the next version", attempt(|| ready(&p)).is_ok() && is_new(&p) && p.count("#l-list .it") > 1000);
+    p.close();
+
+    // The browser kept the page of the last version for 10 minutes, and then the connection is gone.
+    {
+        let mut h = how.lock().unwrap();
+        (h.online, h.keep, h.folder) = (true, 1, sites.old.clone());
+    }
+    let p = window(browser, DESKTOP);
+    p.goto(url);
+    p.eval("() => caches.open('se-other-project').then(() => 0)");
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    p.pause(1500); // so that only sw.js still has the files of this page, as on a visit some days later
+    how.lock().unwrap().keep = 600;
+    p.goto(url);
+    p.goto(&library);
+    ready(&p);
+    how.lock().unwrap().folder = sites.new.clone();
+    p.goto(url);
+    p.pause(3000);
+    how.lock().unwrap().online = false;
+    p.goto(&library);
+    says("offline right after a new version: the page from before still has its files", attempt(|| ready(&p)).is_ok() && p.count("#l-list .it") > 1000);
+    says("what another site on this domain saved is left alone", p.is("caches.has('se-other-project')"));
     p.close();
 }
 
@@ -367,11 +492,12 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.close();
 }
 
-pub fn run(root: &Path, engines: &[String], against: &str) -> bool {
-    look(root, engines, against, &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
+pub fn run(root: &Path, engines: &[String], against: &str, site: Option<&Path>) -> bool {
+    look(root, engines, against, site, "", &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
 }
-pub fn look(root: &Path, engines: &[String], against: &str, tmp: &Path, tell: &(dyn Fn(String) + Sync)) -> bool {
-    let sites = Sites::build(root, tmp, against);
+/// `only`: the name of one part, for `speak past`.
+pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>, only: &str, tmp: &Path, tell: &(dyn Fn(String) + Sync)) -> bool {
+    let sites = Sites::build(root, tmp, against, site);
     let good = AtomicBool::new(true);
     let size = weight(&sites.old);
     good.fetch_and(size <= MOST, Ordering::Relaxed);
@@ -379,7 +505,9 @@ pub fn look(root: &Path, engines: &[String], against: &str, tmp: &Path, tell: &(
     for engine in engines {
         let browser = Browser::launch(engine, &[]);
         type Part<'a> = &'a (dyn Fn(&str, &Mutex<How>, &mut dyn FnMut(&str, bool)) + Sync);
-        let parts: [(&str, Part); 6] = [
+        let parts: [(&str, Part); 8] = [
+            ("online", &|url, how, says| online(&browser, url, how, &sites, says)),
+            ("damaged files", &|url, how, says| damaged(&browser, url, how, &sites, says)),
             ("installed app", &|url, how, says| app(&browser, url, how, &sites, says)),
             ("desktop tab", &|url, how, says| tab(&browser, DESKTOP, "desktop tab", url, how, &sites, says)),
             ("phone tab", &|url, how, says| tab(&browser, PHONE, "phone tab", url, how, &sites, says)),
@@ -389,7 +517,7 @@ pub fn look(root: &Path, engines: &[String], against: &str, tmp: &Path, tell: &(
         ];
         // each part has a server of its own, because it publishes and cuts the connection when it wants
         std::thread::scope(|s| {
-            for (part, tries) in parts {
+            for (part, tries) in parts.into_iter().filter(|p| only.is_empty() || p.0 == only) {
                 let (good, sites) = (&good, &sites);
                 s.spawn(move || {
                     let (url, how) = serve(How { under: "speak-engineer/", keep: 600, ..How::of(&sites.old) });

@@ -14,13 +14,15 @@ pub struct How {
     pub keep: u32,
     /// When false, it hangs up without an answer.
     pub online: bool,
+    /// The server has trouble with every address that has this in it.
+    pub trouble: &'static str,
     pub asked: Vec<String>,
     /// With it, every page follows the files that are saved (live.rs).
     pub live: Option<Arc<Live>>,
 }
 impl How {
     pub fn of(folder: &Path) -> How {
-        How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![], live: None }
+        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: "", asked: vec![], live: None }
     }
 }
 
@@ -68,20 +70,25 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
                 same = v.trim().into();
             }
         }
-        let (folder, under, keep, live) = {
+        let (folder, under, keep, live, trouble) = {
             let mut h = how.lock().unwrap();
             if !h.online {
                 return Ok(());
             }
             let url = first.split(' ').nth(1).unwrap_or("/").to_string();
+            let trouble = !h.trouble.is_empty() && url.contains(h.trouble);
             h.asked.push(url);
-            (h.folder.clone(), h.under, h.keep, h.live.clone())
+            (h.folder.clone(), h.under, h.keep, h.live.clone(), trouble)
         };
         let url = first.split(' ').nth(1).unwrap_or("/");
         if url == "/__live"
             && let Some(live) = &live
         {
             return live.talk(&mut to);
+        }
+        if trouble {
+            write!(to, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: text/html\r\nContent-Length: 7\r\nCache-Control: no-store\r\n\r\nTrouble")?;
+            continue;
         }
         let inside = url.strip_prefix('/').unwrap_or(url);
         let path = file(&folder, inside.strip_prefix(under).unwrap_or(inside));
