@@ -580,19 +580,34 @@ fn switch(browser: &Browser, (size, who, about): ((i64, i64), &str, &str), url: 
     menu(&p);
     let other = p.beside();
     menu(&other);
+    let see = |what: &str| {
+        for (n, t) in [("p", &p), ("other", &other)] {
+            println!("   {who} {what} {n}: {}", t.text("async () => [document.querySelector('.offline').dataset.now, document.querySelector('#l-offline').checked, localStorage['se-offline'], offline.looked, offline.saving, await offline.isSaved(), document.querySelector('#l-about').open, document.visibilityState, (await caches.keys()).join(), window.heard, (await (async () => { const r = await navigator.serviceWorker.getRegistration(), all = await navigator.serviceWorker.getRegistrations(), q = await navigator.serviceWorker.getRegistration(new URL('..', location)); const d = r => r ? r.scope.slice(-16) + ' i:' + r.installing?.state + ' w:' + r.waiting?.state + ' a:' + r.active?.state : 'none'; return 'REG ' + d(r) + ' / ' + d(q) + ' / all ' + all.map(d).join('+') + ' ctl ' + navigator.serviceWorker.controller?.state; })())].join(' | ')"));
+        }
+    };
+    for t in [&p, &other] { t.eval("() => { window.heard = []; for (const n of ['storage', 'focus']) addEventListener(n, () => heard.push(n + Math.round(performance.now()))); }"); }
     p.click("#l-offline");
-    now(&p, "on");
-    let told = now(&other, "on");
+    let t1 = now(&p, "on");
+    let t2 = now(&other, "on");
+    if !t1 || !t2 { see("on"); }
     p.click("#l-offline");
-    says(&format!("switch, {who}: what one tab turns on or off, the other tab says too"), told && now(&other, "off"));
+    let t3 = now(&other, "off");
+    if !t3 { see("off"); }
+    says(&format!("switch, {who}: what one tab turns on or off, the other tab says too {t1} {t2} {t3}"), t1 && t2 && t3);
     other.leave();
     p.click("#l-offline");
 
+    let one = |what: &str| println!("   {who} {what}: {}", p.text("async () => [document.querySelector('.offline').dataset.now, document.querySelector('#l-offline').checked, localStorage['se-offline'], offline.looked, offline.saving, await offline.isSaved(), (await caches.keys()).join(), (await (async () => { const r = await navigator.serviceWorker.getRegistration(), all = await navigator.serviceWorker.getRegistrations(), q = await navigator.serviceWorker.getRegistration(new URL('..', location)); const d = r => r ? r.scope.slice(-16) + ' i:' + r.installing?.state + ' w:' + r.waiting?.state + ' a:' + r.active?.state : 'none'; return 'REG ' + d(r) + ' / ' + d(q) + ' / all ' + all.map(d).join('+') + ' ctl ' + navigator.serviceWorker.controller?.state; })())].join(' | ')"));
     set(true, &sites.new);
     menu(&p);
-    now(&p, "on");
+    one("after going away");
+    let t1 = now(&p, "on");
+    one("before off");
     p.click("#l-offline");
-    says(&format!("switch, {who}: off, and the copies of both versions are gone"), now(&p, "off") && gone(&p));
+    let t2 = now(&p, "off");
+    let t3 = gone(&p);
+    if !t2 || !t3 { one("after off"); }
+    says(&format!("switch, {who}: off, and the copies of both versions are gone {t1} {t2} {t3}"), t2 && t3);
     set(true, &sites.old);
     menu(&p);
     p.pause(700);
