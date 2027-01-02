@@ -225,7 +225,8 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
     p.goto(url);
     p.goto(&library);
     ready(&p);
-    p.pause(1000);
+    p.until("offline.looked"); // before that it would pass whatever offline.js does
+    p.pause(1500);
     says(&format!("{who}: nothing is saved until you turn it on"), p.num(LEFT) == 0.0 && !asked("/sw.js") && !p.is("offline.isOn()"));
     let before = asks(&p, url, how);
     let safari = p.is(SAFARI); // it keeps no pages when Playwright runs it, so there it always asks
@@ -245,7 +246,8 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
     says(&format!("{who}: turned off while it was still saving, nothing is left"), p.num(LEFT) == 0.0);
     p.goto(&library);
     ready(&p);
-    p.pause(700);
+    p.until("offline.looked");
+    p.pause(1000);
     says(&format!("{who}: it stays off, and the library works"), p.num(LEFT) == 0.0 && p.count("#l-list .it") > 1000);
     how.lock().unwrap().trouble = "/sw.js".into();
     let failed = p.is("offline.turnOn().then(() => false, () => true)");
@@ -668,11 +670,13 @@ pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>,
             ("faulty version", &|url, how, says| repaired(&browser, url, how, &sites, says)),
             ("from the live version", &|url, how, says| upgraded(&browser, url, how, &sites, says)),
         ];
-        // each part has a server of its own, because it publishes and cuts the connection when it wants
+        // Each part has a server of its own, because it publishes and cuts the connection when it wants.
+        // Three at a time: with all at once, a page took 15 seconds to open in WebKit on GitHub, and then the checks gave up
+        let todo = Mutex::new(parts.into_iter().filter(|p| only.is_empty() || p.0 == only).collect::<std::collections::VecDeque<_>>());
         std::thread::scope(|s| {
-            for (part, tries) in parts.into_iter().filter(|p| only.is_empty() || p.0 == only) {
-                let (good, sites) = (&good, &sites);
-                s.spawn(move || {
+            for _ in 0..3 {
+                s.spawn(|| loop {
+                    let Some((part, tries)) = todo.lock().unwrap().pop_front() else { break };
                     let (url, how) = serve(How { under: "speak-engineer/", keep: 600, ..How::of(&sites.old) });
                     let done = attempt(|| {
                         tries(&url, &how, &mut |name, ok| {

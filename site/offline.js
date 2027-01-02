@@ -6,6 +6,7 @@
      await offline.turnOff()    deletes what was saved, after 3 seconds in the background. False when the copy stays, because Speak Engineer is also installed here
      offline.can                false when it can't be done, in this browser or because it is off for everybody (offline.yaml): show no button
      offline.size               how much is downloaded, such as "1.6 MB"
+     offline.looked             true once this visit has brought the copy up to date, or begun to. The checks wait for it
      offline.always             true in the installed app, which always saves the library (app.js): show no button there either
    The choice is kept in this browser. Every visit to the library brings the copy up to date, or deletes what was left of it. */
 "use strict";
@@ -59,6 +60,7 @@ const offline = (() => {
     return chosen();
   };
   const turnOff = async () => { choose("off"); return can ? Promise.race([next(remove), after(3000).then(() => true)]) : true; };
-  const keep = () => { if (can && !always && choice()) next(chosen() ? save : remove).catch(() => { }); };
-  return { can, always, size: "__SIZE__", turnOn, turnOff, keep, isSaved, isOn: () => can && (always || chosen()) };
+  const keep = () => { it.looked = true; if (can && !always && choice()) next(chosen() ? save : remove).catch(() => { }); };
+  const it = { can, always, size: "__SIZE__", turnOn, turnOff, keep, isSaved, isOn: () => can && (always || chosen()) };
+  return it;
 })();
