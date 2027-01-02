@@ -11,6 +11,14 @@ const APP = "speak-engineer-app";  // app.js makes this empty cache, so that we 
 const OURS = /^(speak-engineer|se)-[0-9a-f]{10}$/;  // "se-" until January 2027. Everything else belongs to another site on this domain
 const root = registration.scope;
 
+/* "What's new" is not saved: hardly anybody reads it, and it would be an eighth of the download. */
+const font = name => `@font-face{font-family:${name};src:url("${root}${FILES.find(f => f.startsWith(`fonts/${name}`))}")}`;
+const LATER = `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What's new needs a connection</title>
+<style>${font("bricolage")}${font("inter")}:root{color-scheme:light dark;--bg:#fffaf3;--ink:#1c1917;--link:#1d4ed8}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1428;--ink:#e9eefb;--link:#a9c2ff}}:root[data-theme=dark]{--bg:#0d1428;--ink:#e9eefb;--link:#a9c2ff}
+body{margin:0;min-height:90vh;display:grid;place-content:center;padding:24px;background:var(--bg);color:var(--ink);font:18px/1.5 inter,sans-serif}h1{font:800 32px/1.15 bricolage,sans-serif;margin:0 0 8px}p{margin:0 0 20px}a{color:var(--link)}</style>
+<script>try{const t=localStorage.getItem("se-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<h1>What's new needs a connection</h1><p>The library works without one.</p><a href="${root}words/">Open the library</a>`;
+
 const fits = async (f, r) => {
   if (!r || !r.ok) return false;
   /* Virus scanners and company networks may add something to a page on its way. That is fine, as long as it is the page of this version. */
@@ -54,6 +62,7 @@ addEventListener("fetch", e => {
   /* The page of one word is not saved. Without a connection the saved library opens that word. */
   if (request.mode === "navigate" && word) e.respondWith(open(request).catch(() => Response.redirect(`${root}words/#${word[1]}`)));
   else if (request.mode === "navigate" && path in PAGES) e.respondWith(open(request).catch(async err => { const page = await kept(root + PAGES[path]); if (page) return page; throw err; }));
-  /* Also a file of the version before. The pictures of "What's new" are never saved, so they are left to the browser. */
-  else if (/\.[0-9a-f]{10}\.\w+$/.test(path) && !path.startsWith("changes/v")) e.respondWith(kept(url).then(r => r || fetch(request)));
+  else if (request.mode === "navigate" && path === "changes/") e.respondWith(open(request).catch(() => new Response(LATER, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } })));
+  /* Also a file of the version before. */
+  else if (/\.[0-9a-f]{10}\.\w+$/.test(path) && !path.startsWith("changes")) e.respondWith(kept(url).then(r => r || fetch(request)));
 });

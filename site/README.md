@@ -72,7 +72,7 @@ Under a word are the words it is linked to, by kind: Easily confused with, Oppos
 - **A released version is never worked out again.** Only the coming one is compared with the last, which `history/latest.json.gz` has in full. So no build needs git.
 - **Old pictures are kept as their own version drew them**, so "before" is what people really saw.
 - **The page works without a script.** Every word is a link to the library. `changes.js` opens it in place instead, and gets the pictures of that version (`changes/v1.7.json`) on the first tap.
-- **The installed app saves the page but not those files.** Without a connection, a word opens in the library.
+- **It is not saved for offline use**, because hardly anybody reads it there. Without a connection, `sw.js` says so, and leads to the library.
 
 ## The first screen
 
@@ -122,7 +122,7 @@ target/release/speak serve                    # shows it at http://localhost:800
 
 ## Offline
 
-Whoever opens the library gets it saved on their device, about 1.9 MB, in every browser. From then on the front page, the library, and What's new open without a connection. `sw.js` does this, a service worker.
+Whoever opens the library gets it saved on their device, about 1.6 MB, in every browser. From then on the library and the front page open without a connection. `sw.js` does this, a service worker.
 
 - **Last of all.** `library.js` starts it when everything on the page is there. Not when the browser says that it has to save data, and not for somebody who only sees the front page.
 - **Never an old page while there is a connection.** Pages come from the internet, and the saved copy is used only when that fails. In a tab, a page from the last 10 minutes opens at once, as it would without `sw.js`.

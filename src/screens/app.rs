@@ -129,7 +129,7 @@ fn saved(p: &Page) {
 }
 
 /// How many bytes a visitor may download to save the site. More than this needs a reason, because most of them never asked for it.
-const MOST: usize = 2_500_000;
+const MOST: usize = 2_000_000;
 /// What sw.js saves.
 fn files(site: &Path) -> Vec<String> {
     let sw = std::fs::read_to_string(site.join("sw.js")).unwrap();
@@ -189,8 +189,9 @@ fn offline(p: &Page, url: &str, who: &str, says: &mut dyn FnMut(&str, bool)) {
     p.goto(url);
     says(&format!("offline, {who}: the front page opens"), p.count(".hero h1") == 1);
     p.goto(&format!("{url}changes/"));
-    p.on("a[data-id=event-sourcing]", "a => a.click()");
-    says(&format!("offline, {who}: what's new opens, and a word on it opens in the library"), open("event-sourcing"));
+    let said = p.text("document.body.textContent").contains("What's new needs a connection");
+    p.click("a");
+    says(&format!("offline, {who}: what's new says that it needs a connection, and leads to the library"), said && attempt(|| ready(p)).is_ok() && p.url() == library);
 }
 
 /// Whether the server hears of somebody who goes back and forth between two pages that they have seen a minute ago.
@@ -533,6 +534,9 @@ pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>,
     let size = weight(&sites.old);
     good.fetch_and(size <= MOST, Ordering::Relaxed);
     tell(format!("{} {:.1} MB is saved on each device, at most {:.1}", if size <= MOST { "ok  " } else { "FAIL" }, size as f64 / 1e6, MOST as f64 / 1e6));
+    let extra = files(&sites.old).iter().any(|f| f.starts_with("changes"));
+    good.fetch_and(!extra, Ordering::Relaxed);
+    tell(format!("{} what's new is not saved", if extra { "FAIL" } else { "ok  " }));
     for engine in engines {
         let browser = Browser::launch(engine, &[]);
         type Part<'a> = &'a (dyn Fn(&str, &Mutex<How>, &mut dyn FnMut(&str, bool)) + Sync);

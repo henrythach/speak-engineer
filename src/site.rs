@@ -714,7 +714,7 @@ pub fn build(root: &Path, o: &Options) -> String {
     files.add("changes.js", slim(&mine("changes.js")));
     files.add("app.js", slim(&mine("app.js")));
     let saves = |n: &str| [".js", ".json", ".woff2", ".svg", ".jpg"].iter().any(|e| n.ends_with(e));
-    let offline: Vec<String> = files.names.iter().map(|n| n.1.clone()).filter(|n| saves(n)).collect(); // everything the installed app saves
+    let offline: Vec<String> = files.names.iter().map(|n| n.1.clone()).filter(|n| saves(n) && !n.starts_with("changes")).collect(); // everything that is saved on a device: the library and the front page
     let (changes, pictures): (Vec<String>, Vec<Option<(String, String)>>) = log.par_iter().map(|e| change(e, &by_id)).unzip();
     files.todo.extend(pictures.into_iter().flatten().map(|(name, p)| (name, p.into_bytes())));
     let changes = changes.join("\n").replacen("</section>", "</section><script>drawn()</script>", 1);
@@ -814,7 +814,7 @@ pub fn build(root: &Path, o: &Options) -> String {
     let pages: Vec<String> = pages.par_iter().map(|p| p.replace("__BUILD__", &build)).collect();
     for ((name, _), page) in names.iter().zip(&pages) {
         files.todo.push((name.to_string(), page.clone().into_bytes()));
-        if *name != "404.html" {
+        if !["404.html", "changes/index.html"].contains(name) {
             let folder = name.strip_suffix("index.html").unwrap();
             saved.push((folder.into(), files.add(&format!("{folder}offline.html"), page.clone()).into()));
         }

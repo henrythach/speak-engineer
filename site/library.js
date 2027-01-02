@@ -755,7 +755,7 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
-  /* Keeps the whole library on this device, so that it also opens without a connection (sw.js). About 2 MB, most of which the page has already loaded.
+  /* Keeps the whole library on this device, so that it also opens without a connection (sw.js). About 1.6 MB, part of which the page has already loaded.
      Last of all, so that nothing on the page waits for it, and not for somebody whose browser has to save data. */
   const save = () => { if (!navigator.connection?.saveData) navigator.serviceWorker?.register(ROOT + "sw.js", { updateViaCache: "none" }).catch(() => { }); };
 
