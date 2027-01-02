@@ -114,6 +114,11 @@ words:
   prompt: '"Move to zero trust between services: require a signed service identity on every internal call."'
   contrast: "<b>vs perimeter security:</b> the perimeter model trusts everything inside the wall. Zero trust treats the inside like the internet."
   catch: "You can't buy it as a product. It takes years, and every old system in between is a gap."
+  story:
+    kind: origin
+    text: "The term is from 1994, in Stephen Paul Marsh's thesis at the University of Stirling, which described trust with math. It took until 2010 for John Kindervag, who advised companies on security, to make it the name of a way to protect their networks."
+    source: "Wikipedia, Zero trust security model"
+    url: https://en.wikipedia.org/wiki/Zero_trust_security_model
   related: [defense-in-depth, authentication-vs-authorization, least-privilege]
   art:
     hide: [trusted]
@@ -760,6 +765,11 @@ words:
   prompt: '"Don''t rely on security through obscurity: put the admin routes behind auth, even though the URL is unlisted."'
   catch: "Hiding something is fine as an extra. It is only a mistake when nothing else protects it."
   aka: ["security by obscurity"]
+  story:
+    kind: fact
+    text: "The warning against it is older than computers. In 1883, Auguste Kerckhoffs, who taught German in Paris, wrote that a secret code for the army must still be safe when the enemy has stolen the whole system. Only the key should have to be secret."
+    source: "Wikipedia, Kerckhoffs's principle"
+    url: https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle
   related: [defense-in-depth, secure-by-default, attack-surface]
   source: Kerckhoffs's principle (1883)
   art:
@@ -817,6 +827,11 @@ words:
   prompt: '"Treat fetched pages as untrusted: guard against prompt injection, and require confirmation before the agent sends anything outside."'
   contrast: "<b>vs SQL injection:</b> same idea, data mixed into instructions, but there's no parameterized query for natural language. Defend with least privilege, sandboxing, and human confirmation for risky actions."
   catch: "No filter catches all of it, so limit what the model is able to do."
+  story:
+    kind: origin
+    text: "A Twitter user called himbodhisattva used the term first, in May 2022. Simon Willison came up with it on his own that September, and made it known."
+    source: "Wikipedia, Prompt injection"
+    url: https://en.wikipedia.org/wiki/Prompt_injection
   related: [sandboxing, sql-injection, least-privilege]
   art:
     kind: flow
@@ -976,6 +991,11 @@ words:
   prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES (Advanced Encryption Standard), for the data itself."'
   catch: "You still have to know that the public key really belongs to the one you think."
   choose: '<b>Symmetric</b> when both sides already have the same secret key, or for a lot of data, because it is fast. <b>Asymmetric</b> when they have never shared a secret. Many systems use asymmetric first, to agree on a symmetric key.'
+  story:
+    kind: fact
+    text: "The kind with two keys was invented twice. James Ellis, Clifford Cocks, and Malcolm Williamson discovered it at a British intelligence agency in the early 1970s. It was secret, so others got the credit when they found it on their own a few years later."
+    source: "Wikipedia, Public-key cryptography"
+    url: https://en.wikipedia.org/wiki/Public-key_cryptography
   related: [digital-signature, tls, end-to-end-encryption, key-rotation]
   source: NIST SP 800-63-4, glossary
   art:
