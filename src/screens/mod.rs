@@ -190,7 +190,7 @@ fn visit(browser: &Browser, job: Job, site: &Site, root: &Path) -> Seen {
         }
         _ => {}
     });
-    page.wait(15_000);
+    page.wait(30_000); // sliding 1,700 words past takes WebKit on GitHub more than 10 seconds, and once took more than 15
     let done = attempt(|| {
         page.goto(&format!("{}{}", site.base, screen.path));
         settle(&page);
