@@ -39,7 +39,7 @@ pub const COMMANDS: &[(&str, &str)] = &[
     ("deck <version> [--out <file>]", "builds the Anki deck in dist/"),
     ("check [<check> ...] [pictures] [--only <word> ...] [--raw]", "checks the cards, the pictures, and this repository"),
     ("screens [--against <ref>] [--browsers <browser> ...] [--only <screen> ...] [--shard 2/7] [--merge <folder>] [--site <folder>] [--out <folder>]", "checks the layout of the website in real browsers"),
-    ("app [webkit] [chromium]", "checks the home screen app, also without a connection"),
+    ("app [webkit] [chromium] [--against <ref>]", "checks what the site keeps on your device: it works without a connection, and no faulty version can get stuck"),
     ("past [--quick] [--show] [--shard 2/3] [--only <mistake> ...]", "puts every past mistake back, and sees that its check still catches it"),
     ("past --save <mistake> <word> ...", "keeps some cards as the example of a mistake, before they are repaired"),
     ("preview <file> [light|dark|question|dark-question] [ms]", "draws every picture of one topic on a sheet"),
@@ -152,13 +152,18 @@ fn main() {
         return live::serve(&root, port);
     }
     if what == "app" || what == "live" {
-        let some: Vec<String> = args.collect();
+        let mut some: Vec<String> = args.collect();
+        let against = some.iter().position(|a| a == "--against" && what == "app").map_or(String::new(), |i| {
+            let both: Vec<String> = some.drain(i..(i + 2).min(some.len())).collect();
+            both.get(1).cloned().unwrap_or_else(|| usage("--against needs a value."))
+        });
         let all = ["webkit".to_string(), "chromium".to_string()];
         if let Some(x) = some.iter().find(|x| !all.contains(x)) {
             usage(&format!("What is {x}?"));
         }
-        let look = if what == "app" { screens::app::run } else { live::check };
-        std::process::exit(!look(&root, if some.is_empty() { &all } else { &some }) as i32);
+        let some = if some.is_empty() { &all[..] } else { &some };
+        let good = if what == "app" { screens::app::run(&root, some, &against) } else { live::check(&root, some) };
+        std::process::exit(!good as i32);
     }
     let (mut version, mut apkg, mut out, mut cache, mut view, mut frame, mut at) = (None, None, None, None, None, None, vec![]);
     let (mut some, mut count) = (vec![], false);

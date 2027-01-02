@@ -39,6 +39,7 @@ A library of the words engineers need to think clearly and be understood, by AI 
 | `site/first.js` | Makes the library's first screen right before anything is painted. Read "The first screen" in `site/README.md` before you change how a page starts. |
 | `src/logo.rs` | The logo. After changing it, run `speak icons` and commit the icons. |
 | `.github/workflows/check.yml` | Runs every check on every pull request. Each job keeps what it found out, and looks again only at what changed. |
+| `site/offline.yaml` | The off switch for what the site keeps on people's devices: `site/sw.js`, or `site/sw-off.js` in its place. Read "Offline" in `site/README.md` before you change any of them. |
 | `.github/workflows/mac.yml` | Runs `speak live` and `speak check` on a Mac when the program changed, because the owner runs it on one. |
 | `.github/workflows/pages.yml` | Builds and deploys `site/` to GitHub Pages, bundling the newest released `.apkg`. One run per push: it waits for `release.yml` when the push has a new `VERSION`. |
 | `.github/actions/speak/` | Compiles `speak` for a workflow, and keeps it until its code changes. |
@@ -94,6 +95,7 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `review` | A new or changed card, also when only its question side changed, has no review of the card as it is now, or the review says that something looked odd or unclear. `speak reviews` shows the questions. |
 | `compare` | A new or changed card is not on the before-and-after page, the list to look at first is empty, too long, or gives no reason, or a card says that it needs a yes and is not under `approve`. |
 | `repo` | A check does not run on every pull request, this file names something that does not exist, a style sheet reuses a name of another one, something here is not written in Rust, or something that is built is committed. |
+| `offline` | A service worker could get stuck on the device of a visitor: it starts from another address than `sw.js`, the off switch misses something that is saved, or the website is published without `speak app`. |
 
 | In Chrome | Fails when |
 | --- | --- |
@@ -108,7 +110,8 @@ Never make a check weaker to get it to pass. When a picture breaks a rule for a 
 | `speak deck` | The YAML is broken: a value cut at a comma, `yes` turned into true, a stray backslash, raw HTML, British spelling, a color without a dark version, an unknown id. |
 | `speak changelog` | A version has no entry, an entry names a card that did not change, or many pictures only move differently and the entry does not say so. |
 | `speak past` | A mistake from `past_mistakes.yaml` is no longer caught. |
-| `speak screens`, `speak app` | A screen breaks a layout rule, or the home screen app shows an old version. |
+| `speak screens` | A screen breaks a layout rule. |
+| `speak app` | The site does not work offline, in a tab or as an installed app, shows an old version, saves too much, or a faulty service worker would not go away by itself. `pages.yml` runs it before it publishes. |
 | `speak live` | `speak serve` does not show a saved file by itself, loses your place, or hides a mistake. |
 | `speak notes` | The before and after under `show` look the same, or the notes are longer than GitHub takes. |
 

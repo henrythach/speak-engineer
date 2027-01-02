@@ -89,7 +89,8 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
             write!(to, "HTTP/1.1 301 Moved Permanently\r\nLocation: {}/\r\nContent-Length: 0\r\n\r\n", url.split('?').next().unwrap())?;
             continue;
         }
-        let (status, body, kind) = match std::fs::read(&path) {
+        // `speak serve` shows what you saved just now, so there nothing may be kept
+        let (status, body, kind) = match std::fs::read(&path).and_then(|b| if live.is_some() && path.ends_with("sw.js") { Err(std::io::ErrorKind::NotFound.into()) } else { Ok(b) }) {
             Ok(body) => ("200 OK", body, kind(&path)),
             Err(_) => {
                 let page = std::fs::read_to_string(folder.join("404.html")).unwrap_or_default().replace(r#"<base href="/speak-engineer/">"#, &format!(r#"<base href="/{under}">"#));

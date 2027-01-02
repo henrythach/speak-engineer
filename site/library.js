@@ -755,6 +755,10 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
+  /* Keeps the whole library on this device, so that it also opens without a connection (sw.js). About 2 MB, most of which the page has already loaded.
+     Last of all, so that nothing on the page waits for it, and not for somebody whose browser has to save data. */
+  const save = () => { if (!navigator.connection?.saveData) navigator.serviceWorker?.register(ROOT + "sw.js", { updateViaCache: "none" }).catch(() => { }); };
+
   /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page appear. */
   const seen = () => new Promise(done => {
     const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();
@@ -768,7 +772,7 @@
     if (early) { await early; await loadPhrases(); }
     await seen();
     first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
-    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases().then(() => idle(save)); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
     if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
     first.ready();
   }).catch(e => { console.error(e); arrived(); body.classList.remove("settling"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });

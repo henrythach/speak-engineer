@@ -802,7 +802,13 @@ pub fn build(root: &Path, o: &Options) -> String {
     check_fonts(root, &shown);
 
     // The build's name changes when anything on the site does: the pages hold the names of all other files.
-    let sw = slim(&mine("sw.js"));
+    let switch = mine("offline.yaml");
+    let on = match switch.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).collect::<Vec<_>>()[..] {
+        ["offline: on"] => true,
+        ["offline: off"] => false,
+        _ => panic!("site/offline.yaml: write offline: on, or offline: off"),
+    };
+    let sw = slim(&mine(if on { "sw.js" } else { "sw-off.js" })); // always at the address sw.js, where browsers look for the next one
     let build = fingerprint((sw.clone() + &pages.concat()).as_bytes());
     let mut saved: Vec<(String, Val)> = vec![];
     let pages: Vec<String> = pages.par_iter().map(|p| p.replace("__BUILD__", &build)).collect();
@@ -814,6 +820,11 @@ pub fn build(root: &Path, o: &Options) -> String {
         }
     }
     files.todo.push(("sitemap.xml".into(), sitemap(&words).into_bytes()));
+    // A single file that is not there would stop every browser from saving this version.
+    let there: HashSet<&str> = files.todo.iter().map(|f| f.0.as_str()).collect();
+    for f in saved.iter().map(|s| s.1.s()).chain(offline.iter().map(String::as_str)) {
+        assert!(there.contains(f), "sw.js saves {f}, which is not on the site");
+    }
     let keep = Val::List(saved.iter().map(|s| s.1.clone()).chain(offline.into_iter().map(Val::from)).collect());
     files.todo.push(("sw.js".into(), sw.replace("__BUILD__", &build).replace("__PAGES__", &Val::Map(saved).json()).replace("__FILES__", &keep.json()).into_bytes()));
     files.todo.push((".nojekyll".into(), vec![]));

@@ -49,7 +49,7 @@ fn looks(engine: &str, size: &str, dark: bool) -> Val {
         (_, "firefox") => "Desktop Firefox",
         _ => "Desktop Chrome",
     };
-    let mut d = device(name).with("colorScheme", Val::Str(if dark { "dark" } else { "light" }.into()));
+    let mut d = device(name).with("colorScheme", Val::Str(if dark { "dark" } else { "light" }.into())).with("serviceWorkers", Val::Str("block".into())); // `speak app` checks what is saved
     if size == DESKTOP {
         let wide = obj! {"width": 1440, "height": 900};
         d = d.with("viewport", wide.clone()).with("screen", wide);
@@ -451,7 +451,6 @@ const CODE: &str = concat!(
     include_str!("js/card.js"),
     include_str!("js/phrases.js"),
     include_str!("js/settled.js"),
-    include_str!("../../site/sw.js"),
 );
 
 /// Results on their way to the computer that makes the report: a line of JSON, and then all the pictures.

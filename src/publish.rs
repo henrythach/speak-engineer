@@ -28,12 +28,15 @@ fn bring(from: &Path, to: &Path) -> usize {
     all.iter().filter(|f| !to.join(f).exists()).map(|f| save(to.join(f), &fs::read(from.join(f)).unwrap())).count()
 }
 
-/// Gives an older version of the project what it did not need yet when Python made the site: both are made from the same words and fonts.
+/// Gives an older version of the project what it did not need yet: history and fonts, when Python made the site (both are made from the same words and fonts), and the off switch.
 pub fn complete(root: &Path, old: &Path) {
     for part in ["history", "site/fonts"] {
         if !old.join(part).is_dir() {
             files(&root.join(part)).iter().for_each(|f| save(old.join(part).join(f), &fs::read(root.join(part).join(f)).unwrap()));
         }
+    }
+    if !old.join("site/offline.yaml").exists() {
+        save(old.join("site/offline.yaml"), b"offline: on\n"); // it was always on
     }
 }
 

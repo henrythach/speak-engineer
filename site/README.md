@@ -20,8 +20,9 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `site.css` | Colours, header, footer and the front page. The build puts all CSS into the pages themselves. |
 | `first.js` | Makes the library's first screen right before it is painted. The build puts it inside the page. See "The first screen" below. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
-| `../src/screens/` | `speak screens` checks the layout at phone, tablet and desktop size and photographs every screen. `speak app` checks the home screen app: offline, and never an old version. See below. |
-| `app.js`, `sw.js` | Only for people who added the site to their home screen: works offline and stays up to date. See "Home screen app" below. |
+| `../src/screens/` | `speak screens` checks the layout at phone, tablet and desktop size and photographs every screen. `speak app` checks what is saved on a device: the site works offline, and never shows an old version. See "Offline" below. |
+| `sw.js`, `sw-off.js`, `offline.yaml` | Saves the library on the device, so that it opens without a connection, and the off switch. See "Offline" below. |
+| `app.js` | Only for people who added the site to their home screen: stays up to date while it is open. See "Home screen app" below. |
 | `../src/logo.rs` | The logo, drawn once. The icons and the link previews use it. |
 | `favicon.svg`, `icons/` | The browser tab and home screen icons. `speak icons` draws them from the logo. |
 | `../src/publish.rs` | `speak keep` adds the files of the last few versions to the build, for pages still cached somewhere. |
@@ -119,20 +120,35 @@ target/release/speak site                     # -> site/_site/ (download button 
 target/release/speak serve                    # shows it at http://localhost:8000, and follows every file that you save
 ```
 
+## Offline
+
+Whoever opens the library gets it saved on their device, about 1.9 MB, in every browser. From then on the front page, the library, and What's new open without a connection. `sw.js` does this, a service worker.
+
+- **Last of all.** `library.js` starts it when everything on the page is there. Not when the browser says that it has to save data, and not for somebody who only sees the front page.
+- **Never an old page while there is a connection.** Pages come from the internet, and the saved copy is used only when that fails. In a tab, a page from the last 10 minutes opens at once, as it would without `sw.js`.
+- **Saved as a whole.** Each build has its own copy of everything, and replaces the last one only when it is complete. Files that did not change are not downloaded again.
+- **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.
+- **`speak serve` never saves anything**, so you always see your last change.
+
+A service worker stays in a browser until that browser fetches the next one, and you can't take it back. So:
+
+- **To turn it off, write `offline: off` in `offline.yaml`.** Then `sw-off.js` goes live as `sw.js`, and deletes everything with one visit to any page.
+- **Never delete, rename, or move `sw.js`.** Every browser looks for the next one at that address, and would keep the last one.
+- **A fix arrives by itself**, also where no page opens any more: the first visit fetches it, and the next one works.
+- **Nothing goes live without `speak app`.** `pages.yml` runs it before it publishes, and `speak check offline` makes sure that it does.
+
+```bash
+target/release/speak app                         # publishes new and faulty versions, and cuts the connection, in Chrome and WebKit
+target/release/speak app --against origin/main   # also from the version that visitors have now
+```
+
 ## Home screen app
 
 The site can be added to a phone's home screen (iPhone: Share, then Add to Home Screen. Android: the browser menu). It then opens on the library, full screen, with its own icon. The build writes `manifest.webmanifest`, which tells phones how.
 
-- **A normal browser tab gets none of this.** `app.js`, and the offline copy it starts (`sw.js`), only load when the page was opened from the home screen.
-- **Never an old page while there is a connection.** Pages always come from the internet, and the saved copy is used only when that fails. An app left open checks for a new version when you come back to it after a minute.
-- **Saved as a whole.** Each build has its own copy of everything, about 1 MB to download, and replaces the last one only when it is complete.
-- **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.
-- **Don't delete `sw.js` to turn this off.** Installed apps would keep the last one. Publish one that deletes the `se-` caches and unregisters itself.
+- **It works offline from the first time**, on whatever page it opens, because people who install something expect that.
+- **It has no reload button**, so `app.js` asks the server for every page, also for one from a minute ago. An app left open checks for a new version when you come back to it after a minute. A normal tab gets none of this.
 - **Never change `id` in `manifest()`** in `site.rs`. It is how phones know the app.
-
-```bash
-target/release/speak app   # publishes a new version and cuts the connection, in Chrome and WebKit
-```
 
 ## Checking the layout
 

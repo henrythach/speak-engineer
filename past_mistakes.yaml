@@ -553,6 +553,42 @@
   put_back: {file: site/partials.html, find: 's.src=new URL("__ROOT__app.js",location)', replace: 's.src="__ROOT__app.js"'}
   check: app
   says: ["FAIL app.js keeps its address"]
+# Nobody made the next ones. A service worker stays in the browser of every visitor, so they have to be impossible before they happen once.
+- id: saved-page-before-the-new-one
+  what: A service worker that shows the saved page first would hide every later version
+  put_back: {file: site/sw.js, find: "const open = async request => fetch(", replace: "const open = async request => await caches.match(root + PAGES[request.url.slice(root.length)]) || fetch("}
+  check: app
+  says: ["FAIL .*(a new version shows|the new one shows)"]
+- id: no-way-out
+  what: An off switch that leaves the service worker where it is
+  put_back: {file: site/sw-off.js, find: "await registration.unregister();", replace: ""}
+  check: app
+  says: ["FAIL off switch: one visit"]
+- id: off-switch-misses-a-copy
+  what: Something that is saved under a name that the off switch does not know stays on the device
+  put_back: {file: site/app.js, find: 'caches.open("speak-engineer-app")', replace: 'caches.open("installed")'}
+  check: offline
+  says: ["way out: site/app.js saves something under .installed."]
+- id: next-one-from-a-cache
+  what: A browser that may keep sw.js finds a fix later
+  put_back: {file: site/library.js, find: '"sw.js", { updateViaCache: "none" }', replace: '"sw.js"'}
+  check: offline
+  says: ["address: site/library.js starts a service worker in another way"]
+- id: published-without-a-try
+  what: A push to main could publish a faulty service worker, because only pull requests were checked
+  put_back: {file: .github/workflows/pages.yml, find: "target/release/speak app chromium --against HEAD^1", replace: "true"}
+  check: offline
+  says: ["gate: pages.yml publishes the website without"]
+- id: everybody-pays-for-it
+  what: Saving the library for somebody whose browser has to save data
+  put_back: {file: site/library.js, find: "if (!navigator.connection?.saveData) ", replace: ""}
+  check: app
+  says: ["FAIL .*nothing is saved when the browser has to save data"]
+- id: clicks-wait-for-the-server
+  what: With a service worker, every click in a tab asked the server again for a page from a minute ago
+  put_back: {file: site/sw.js, find: "await caches.has(APP).catch(() => false)", replace: "true"}
+  check: app
+  says: ["FAIL .*opens without asking the server again"]
 
 - id: word-without-its-icon
   what: Payments, search, email, and the internet were plain boxes with a word in them, although everybody knows an icon for them

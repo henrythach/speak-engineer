@@ -23,7 +23,7 @@ pub fn attempt<T>(f: impl FnOnce() -> T) -> Result<T, String> {
         Err(e) => resume_unwind(e),
     })
 }
-fn stop(why: impl Into<String>) -> ! {
+pub fn stop(why: impl Into<String>) -> ! {
     resume_unwind(Box::new(Stop(why.into())))
 }
 

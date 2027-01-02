@@ -204,7 +204,7 @@ jobs:
           archive: false
 
   app:
-    name: home screen app, ${{ matrix.browser }}
+    name: offline, ${{ matrix.browser }}
     strategy:
       fail-fast: false
       matrix:
@@ -213,6 +213,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2  # the version that visitors have now
 
       - uses: ./.github/actions/browser
         with:
@@ -220,8 +222,8 @@ jobs:
 
       - uses: ./.github/actions/speak
 
-      - name: Check the home screen app
-        run: target/release/speak app ${{ matrix.browser }}
+      - name: Check what the site keeps on a device
+        run: target/release/speak app ${{ matrix.browser }} --against "$AGAINST"
 
   live:
     name: live reload

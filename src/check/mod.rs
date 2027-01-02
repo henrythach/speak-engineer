@@ -13,6 +13,7 @@ pub mod arrive;
 pub mod drawing;
 pub mod motion;
 pub mod names;
+pub mod offline;
 pub mod page;
 pub mod pictures;
 pub mod recipe;
@@ -179,6 +180,7 @@ pub const QUICK: &[Check] = &[("text", texts::check, Some(texts::find)), ("names
     ("updates", updates::check, None), ("review", review::check, None),
     ("compare", crate::compare::check, None),
     ("repo", repo::check, None),
+    ("offline", offline::check, None),
 ];
 
 /// The ones that need Chrome. `speak check pictures` runs them all.

@@ -170,7 +170,7 @@ fn said(root: &Path, m: &Val, browser: Option<&Browser>, tmp: &Path) -> Result<S
         }
         "app" => {
             let lines = Mutex::new(vec![]);
-            screens::app::look(&own, &["chromium".into()], tmp, &|l| lines.lock().unwrap().push(l));
+            screens::app::look(&own, &["chromium".into()], "", tmp, &|l| lines.lock().unwrap().push(l));
             lines.into_inner().unwrap().into_iter().filter(|l| l.starts_with("FAIL")).map(|l| l + "\n").collect()
         }
         "deck" => {

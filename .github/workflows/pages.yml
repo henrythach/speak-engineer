@@ -38,6 +38,17 @@ jobs:
           token: ${{ github.token }}
           wait: 180
 
+      # A faulty service worker would stay in the browser of every visitor until the next one is out, and a push to main goes around the checks
+      # of a pull request. So this is tried before anything is published, also from the version that visitors have now. Turning it off is never held up.
+      - uses: ./.github/actions/browser
+        with:
+          browser: chromium
+
+      - name: Check that nothing can get stuck on a visitor's device
+        run: |
+          if grep -qx "offline: off" site/offline.yaml; then exit 0; fi
+          target/release/speak app chromium --against HEAD^1
+
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
