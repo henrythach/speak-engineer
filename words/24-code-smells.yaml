@@ -258,14 +258,14 @@ words:
 
 - id: magic-number
   term: magic number
-  def: A bare literal value in the code whose meaning or origin isn't explained.
+  def: A bare literal value in the code whose meaning or origin isn't explained. The usual fix is a constant with a name that says what it means.
   scenario: The code says if (retries &gt; 7). Nobody knows why 7, whether it can change, or whether the 7 in another file is the same rule.
   long: There's an unexplained raw number here; nobody can tell what it means or whether it's safe to change.
-  prompt: '"Find the magic numbers in the scheduler and list what each one seems to mean before we name them."'
-  contrast: "<b>vs replace magic number with named constant:</b> the magic number is the smell; giving it a named constant is the fix."
-  catch: "Not every number needs a name. Dividing by 2 to get half is clear."
-  aka: ["magic constant"]
-  related: [replace-magic-number-with-constant, stringly-typed, intention-revealing-name]
+  prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES. Ask me about any you can''t explain."'
+  catch: "Not every number needs a name: dividing by 2 to get half is clear. And a name such as SEVEN explains nothing."
+  aka: ["magic constant", "replace magic number with named constant"]
+  related: [stringly-typed, intention-revealing-name, extract-variable, rename-symbol]
+  source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
   alt: A bare 7 inside a condition, circled, asking why
   art:
     kind: scene
@@ -558,7 +558,7 @@ words:
   long: This code is nested way too deep; flatten it with early returns so the main path runs down the left edge.
   prompt: '"Flatten this arrow code with guard clauses so the happy path isn''t nested more than two levels."'
   aka: ["pyramid of doom"]
-  related: [guard-clause, replace-nested-conditional-with-guard-clauses, cyclomatic-complexity]
+  related: [guard-clause, cyclomatic-complexity]
   alt: Code lines indent further and further, then back, forming an arrow shape
   art:
     hide: [arrow]

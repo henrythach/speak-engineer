@@ -440,39 +440,36 @@ words:
 - id: guard-clause
   term: guard clause
   def: A check at the top of a function that returns or throws early for bad or trivial cases, so the main logic isn't nested inside if-blocks.
-  scenario: The real work of a function sits five if-statements deep, and the else branches for each failure are 40 lines further down.
+  scenario: The real work of a function sits three if-statements deep, and the else branches for each failure are 40 lines further down.
   long: Handle the bad cases first and bail out right away, so the normal path runs straight down the function without all the nesting.
-  prompt: '"Flatten this with guard clauses: return early if the user is null or the cart is empty."'
+  prompt: '"Flatten this with guard clauses: return early if there is no user, the account is unpaid, or the user is banned."'
   contrast: "<b>vs early return:</b> early return is the general move of leaving a function before the end. A guard clause is the specific use of it to reject preconditions up front."
   catch: "In a long function, all those exits make it easy to skip the cleanup at the end."
-  aka: ["early return"]
+  aka: ["early return", "replace nested conditional with guard clauses"]
   related: [fail-fast, precondition, happy-path]
-  alt: Deeply nested code beside flat code with early returns at the top
+  source: Martin Fowler, Refactoring (2nd ed.)
+  alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
   art:
     kind: code
-    L: 2.4
     panels:
       - title: nested
         title_tone: red
         lines:
-          - {w: .5}
-          - {w: .55, i: 1}
-          - {w: .55, i: 2}
-          - {w: .5, i: 3}
-          - {w: .6, i: 4, tone: ink, hl: accent}
-          - {w: .4, i: 3, tone: red}
-          - {w: .4, i: 2, tone: red}
-          - {w: .4, i: 1, tone: red}
+          - {w: 0.3, tone: bar, label: if user}
+          - {w: 0.3, i: 1, tone: bar, label: if paid}
+          - {w: 0.3, i: 2, tone: bar, label: "if !banned"}
+          - {w: 0.6, i: 3, tone: ink, hl: accent}
+          - {w: 0.2, i: 2, tone: bar}
+          - {w: 0.2, i: 1, tone: bar}
+          - {w: 0.2, tone: bar}
       - title: guard clauses
         title_tone: accent
         lines:
-          - {w: .5}
-          - {w: .45, i: 1, tone: red, label: return}
-          - {w: .45, i: 1, tone: red, label: return}
+          - {w: 0.2, tone: accent, label: "if !user return"}
+          - {w: 0.2, tone: accent, label: "if !paid return"}
+          - {w: 0.2, tone: accent, label: if banned return}
           - {gap: true}
-          - {w: .8, i: 1, tone: ink, hl: accent, anim: {preset: pulse}}
-          - {w: .7, i: 1, tone: ink}
-          - {w: .6, i: 1, tone: ink}
+          - {w: 0.44, tone: ink, hl: accent}
 
 - id: boolean-trap
   term: boolean trap

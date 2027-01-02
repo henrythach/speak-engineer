@@ -266,36 +266,6 @@ words:
           - {gap: true}
           - {w: 0.5}
 
-- id: replace-magic-number-with-constant
-  term: replace magic number with named constant
-  def: Swap an unexplained literal value in the code for a constant whose name says what it means.
-  scenario: The code says if (elapsed &gt; 86400). Nobody remembers why. It becomes if (elapsed &gt; SECONDS_PER_DAY).
-  long: This raw number in the middle of the code means something; give it a name that says what, and use the name.
-  prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES."'
-  catch: "A name such as SEVEN explains nothing. Say what it is for."
-  related: [extract-variable, rename-symbol]
-  source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
-  alt: A bare 86400 becomes SECONDS_PER_DAY
-  art:
-    hide: ["magic number", "named constant"]
-    kind: split
-    title_tones: [red, accent]
-    panels:
-      - kind: scene
-        title: magic number
-        h: 130
-        els:
-          - {p: box, x: 30, y: 30, w: 280, h: 56, fill: white, stroke: red}
-          - {p: text, x: 170, y: 66, label: "wait(86400)", tone: ink, size: 24, anchor: middle}
-          - {p: text, x: 170, y: 116, label: "86400 what?", tone: red, size: 20, anchor: middle}
-      - kind: scene
-        title: named constant
-        h: 130
-        els:
-          - {p: box, x: 10, y: 30, w: 320, h: 56, fill: accent, stroke: accent}
-          - {p: text, x: 170, y: 66, label: "wait(SECONDS_PER_DAY)", tone: ink, size: 22, anchor: middle}
-          - {p: text, x: 170, y: 116, label: says what it is, tone: accent, size: 20, anchor: middle}
-
 - id: decompose-conditional
   term: decompose conditional
   def: Pull a complicated condition and its branches out into functions whose names say what they check and do.
@@ -303,7 +273,7 @@ words:
   long: This if is hard to read; move the condition and each branch into small functions with names, so the if reads like a sentence.
   prompt: '"Decompose the conditional in charge(): extract isSummer(), summerCharge(), and regularCharge()."'
   contrast: "<b>vs consolidate conditional:</b> decompose names one complicated condition and its branches. Consolidate merges several separate checks that lead to the same result into one."
-  related: [consolidate-conditional, extract-function, replace-nested-conditional-with-guard-clauses]
+  related: [consolidate-conditional, extract-function, guard-clause]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A long tangled if and its big branches become three short named calls
   art:
@@ -335,7 +305,7 @@ words:
   prompt: '"Consolidate the three early-return-zero checks into one isNotEligible() condition."'
   contrast: "<b>vs decompose conditional:</b> consolidate merges many checks with the same outcome into one. Decompose breaks one hard-to-read condition into named pieces."
   catch: "Keep them apart if the reasons differ, or people get a vague message."
-  related: [decompose-conditional, replace-nested-conditional-with-guard-clauses]
+  related: [decompose-conditional, guard-clause]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three separate ifs that all return zero become one named check
   art:
@@ -391,38 +361,6 @@ words:
           - {w: 0.3, tone: accent, label: Triangle.area()}
           - {w: 0.5, i: 1}
           - {w: 0.25, tone: ink, label: shape.area()}
-
-- id: replace-nested-conditional-with-guard-clauses
-  term: replace nested conditional with guard clauses
-  def: Handle the special and error cases first with early returns, so the main logic sits flat at the bottom instead of deep inside ifs.
-  scenario: The real work is three ifs deep, after checks for no user, unpaid account, and banned user. You flip each check to return early, and the work moves to the left margin.
-  long: Get the bail-out cases out of the way at the top with early returns, so the normal path isn't buried inside layers of if-else.
-  prompt: '"Replace the nested ifs in pay() with guard clauses that return early for each invalid case."'
-  related: [decompose-conditional, consolidate-conditional, introduce-assertion]
-  source: Martin Fowler, Refactoring (2nd ed.)
-  alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
-  art:
-    hide: ["guard clause", nested]
-    kind: code
-    panels:
-      - title: nested
-        title_tone: red
-        lines:
-          - {w: 0.3, label: if user}
-          - {w: 0.3, i: 1, label: if paid}
-          - {w: 0.3, i: 2, label: "if !banned"}
-          - {w: 0.6, i: 3, tone: red, hl: red}
-          - {w: 0.2, i: 2}
-          - {w: 0.2, i: 1}
-          - {w: 0.2}
-      - title: guard clauses
-        title_tone: accent
-        lines:
-          - {w: 0.2, tone: accent, label: "if !user return"}
-          - {w: 0.2, tone: accent, label: "if !paid return"}
-          - {w: 0.2, tone: accent, label: if banned return}
-          - {gap: true}
-          - {w: 0.8, tone: ink, hl: accent}
 
 - id: split-loop
   term: split loop
@@ -749,7 +687,7 @@ words:
   long: Instead of returning a magic number when it fails and hoping every caller checks it, make it throw an error.
   prompt: '"Replace the -1 error codes in save() with a thrown SaveError and update the callers."'
   catch: "For something that happens all the time, such as \"not found\", an exception is too heavy."
-  related: [introduce-assertion, replace-magic-number-with-constant]
+  related: [introduce-assertion, magic-number]
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
   art:
@@ -780,7 +718,7 @@ words:
   long: Write down the thing this code assumes is always true as a check that blows up if it's ever false.
   prompt: '"Introduce an assertion that the cart is non-empty at the top of checkout()."'
   catch: "It is for mistakes of the programmer, not for what people type in."
-  related: [replace-nested-conditional-with-guard-clauses, replace-error-code-with-exception, invariant]
+  related: [guard-clause, replace-error-code-with-exception, invariant]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: An assert line at the top of a function flashes red when a bad value arrives
   art:
