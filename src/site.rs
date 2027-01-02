@@ -666,6 +666,13 @@ fn sweep(out: &Path, made: &HashSet<&str>, folders: &HashSet<&str>, at: &str) {
     }
 }
 
+/// How many bytes a file is on its way to a visitor.
+pub fn zipped(data: &[u8]) -> usize {
+    let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::default());
+    std::io::Write::write_all(&mut z, data).unwrap();
+    z.finish().unwrap().len()
+}
+
 pub fn build(root: &Path, o: &Options) -> String {
     let topics = words::topics(root);
     let ((mut cats, words), (log, said)) = rayon::join(|| load(root, &topics), || rayon::join(|| history::load(root, &topics), || phrases(root, &topics)));
@@ -685,10 +692,6 @@ pub fn build(root: &Path, o: &Options) -> String {
         files.add(f, bytes(&format!("site/{f}")));
     }
     files.add("search.js", slim(&mine("search.js")));
-    let optional = root.join("site/offline.js").exists(); // a version from before it has to build too: its files stay on the site for a while (publish.rs)
-    if optional {
-        files.add("offline.js", slim(&mine("offline.js")));
-    }
     files.add("wall.json", wall(&by_id).json());
     let in_order: Vec<&Word> = cats.iter().flat_map(|c| words.iter().filter(|w| w.c == c.slug)).collect(); // as in the list
     let of = |c: &Cat| -> Vec<&Word> { words.iter().filter(|w| w.c == c.slug).collect() };
@@ -718,6 +721,19 @@ pub fn build(root: &Path, o: &Options) -> String {
     files.add("changes.js", slim(&mine("changes.js")));
     files.add("app.js", slim(&mine("app.js")));
     let saves = |n: &str| [".js", ".json", ".woff2", ".svg", ".jpg"].iter().any(|e| n.ends_with(e));
+    let switch = mine("offline.yaml");
+    let on = match switch.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).collect::<Vec<_>>()[..] {
+        ["offline: on"] => true,
+        ["offline: off"] => false,
+        _ => panic!("site/offline.yaml: write offline: on, or offline: off"),
+    };
+    let optional = root.join("site/offline.js").exists(); // a version from before it has to build too: its files stay on the site for a while (publish.rs)
+    if optional {
+        // as GitHub sends it. The two pages come later, because they hold the name of this file: about 60 KB
+        let size: usize = files.todo.par_iter().filter(|f| saves(&f.0) && !f.0.starts_with("changes")).map(|f| zipped(&f.1)).sum();
+        let size = format!("{:.1} MB", (size + 60_000) as f64 / 1e6);
+        files.add("offline.js", slim(&mine("offline.js").replace("__OFFLINE__", if on { "true" } else { "false" }).replace("__SIZE__", &size)));
+    }
     let offline: Vec<String> = files.names.iter().map(|n| n.1.clone()).filter(|n| saves(n) && !n.starts_with("changes")).collect(); // everything that is saved on a device: the library and the front page
     let (changes, pictures): (Vec<String>, Vec<Option<(String, String)>>) = log.par_iter().map(|e| change(e, &by_id)).unzip();
     files.todo.extend(pictures.into_iter().flatten().map(|(name, p)| (name, p.into_bytes())));
@@ -806,12 +822,6 @@ pub fn build(root: &Path, o: &Options) -> String {
     check_fonts(root, &shown);
 
     // The build's name changes when anything on the site does: the pages hold the names of all other files.
-    let switch = mine("offline.yaml");
-    let on = match switch.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()).collect::<Vec<_>>()[..] {
-        ["offline: on"] => true,
-        ["offline: off"] => false,
-        _ => panic!("site/offline.yaml: write offline: on, or offline: off"),
-    };
     let sw = slim(&mine(if on { "sw.js" } else { "sw-off.js" })); // always at the address sw.js, where browsers look for the next one
     let build = fingerprint((sw.clone() + &pages.concat()).as_bytes());
     let mut saved: Vec<(String, Val)> = vec![];

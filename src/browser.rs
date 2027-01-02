@@ -285,6 +285,17 @@ impl Page {
     pub fn facts(guid: &Val) -> Val {
         driver().facts(guid.at("guid").s())
     }
+    /// Another tab beside this one, which shares everything that the browser keeps.
+    pub fn beside(&self) -> Page {
+        let d = driver();
+        let page = d.ask(&self.context, "newPage", obj! {}, SLOW).at("page").at("guid").s().to_string();
+        let frame = d.facts(&page).at("mainFrame").at("guid").s().to_string();
+        Page { page, frame, context: self.context.clone(), wait: 15_000, routes: Default::default() }
+    }
+    /// Closes only this tab.
+    pub fn leave(self) {
+        self.on_page("close", obj! {});
+    }
     pub fn close(self) {
         let d = driver();
         d.ask(&self.context, "close", obj! {}, SLOW);

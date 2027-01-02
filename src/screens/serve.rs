@@ -16,6 +16,8 @@ pub struct How {
     pub online: bool,
     /// The server has trouble with every address that has this in it.
     pub trouble: String,
+    /// The answer to every address that has this in it does not come, until this is empty again.
+    pub stuck: String,
     /// Something on the way adds a script to every page, as some virus scanners and company networks do.
     pub meddled: bool,
     pub asked: Vec<String>,
@@ -24,7 +26,7 @@ pub struct How {
 }
 impl How {
     pub fn of(folder: &Path) -> How {
-        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: String::new(), meddled: false, asked: vec![], live: None }
+        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: String::new(), stuck: String::new(), meddled: false, asked: vec![], live: None }
     }
 }
 
@@ -87,6 +89,9 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
             && let Some(live) = &live
         {
             return live.talk(&mut to);
+        }
+        while { let h = how.lock().unwrap(); !h.stuck.is_empty() && url.contains(&h.stuck) } {
+            std::thread::sleep(std::time::Duration::from_millis(50));
         }
         if trouble {
             write!(to, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: text/html\r\nContent-Length: 7\r\nCache-Control: no-store\r\n\r\nTrouble")?;
