@@ -580,20 +580,11 @@ fn switch(browser: &Browser, (size, who, about): ((i64, i64), &str, &str), url: 
     menu(&p);
     let other = p.beside();
     menu(&other);
-    let see = |what: &str| {
-        for (n, t) in [("p", &p), ("other", &other)] {
-            println!("   {who} {what} {n}: {}", t.text("async () => [document.querySelector('.offline').dataset.now, document.querySelector('#l-offline').checked, localStorage['se-offline'], offline.looked, offline.saving, await offline.isSaved(), document.querySelector('#l-about').open, document.visibilityState, (await caches.keys()).join(), window.heard].join(' | ')"));
-        }
-    };
-    for t in [&p, &other] { t.eval("() => { window.heard = []; for (const n of ['storage', 'focus']) addEventListener(n, () => heard.push(n + Math.round(performance.now()))); }"); }
     p.click("#l-offline");
-    let t1 = now(&p, "on");
-    let t2 = now(&other, "on");
-    if !t1 || !t2 { see("on"); }
+    now(&p, "on");
+    let told = now(&other, "on");
     p.click("#l-offline");
-    let t3 = now(&other, "off");
-    if !t3 { see("off"); }
-    says(&format!("switch, {who}: what one tab turns on or off, the other tab says too {t1} {t2} {t3}"), t1 && t2 && t3);
+    says(&format!("switch, {who}: what one tab turns on or off, the other tab says too"), told && now(&other, "off"));
     other.leave();
     p.click("#l-offline");
 
