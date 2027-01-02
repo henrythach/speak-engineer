@@ -802,3 +802,8 @@
   what: The question side showed the thing that the word is named after, such as a red fish for red herring, an anchor for anchoring, and a castle with water around it for moat
   judgment: A script cannot tell what a drawing looks like
   review: picture
+- id: first-only-a-list
+  what: The cards to look at first were a list of links at the top of the before-and-after page, so on a phone the owner had to scroll up and down to find them
+  put_back: {file: templates/compare.html, find: "@@first@@\n<p class=\"rest\"><b>That was all you need to look at.</b> The rest is optional.</p>\n@@groups@@", replace: "@@groups@@\n@@first@@"}
+  check: page
+  says: ["the cards to look at first are not at the top themselves"]

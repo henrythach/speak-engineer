@@ -126,8 +126,9 @@ fn pair(left: &str, right: &str, differ: bool) -> String {
     )
 }
 
-/// One card. `ask`: the question that needs a yes or a no, if there is one.
-fn entry(n: usize, id: &str, note: &Val, old: &Words, new: &Words, ask: Option<&Val>, root: &Path) -> String {
+/// One card. `why`: the reason to look at it first. `ask`: the question that needs a yes or a no. Most cards have neither.
+#[allow(clippy::too_many_arguments)]
+fn entry(n: usize, id: &str, note: &Val, old: &Words, new: &Words, why: Option<&Val>, ask: Option<&Val>, root: &Path) -> String {
     let (name, said, mut extra, mut shown);
     if let Val::Map(_) = note {
         // something else than a card, such as a screen of the website
@@ -172,8 +173,9 @@ fn entry(n: usize, id: &str, note: &Val, old: &Words, new: &Words, ask: Option<&
     });
     let plain = esc(&unescape(&rx!(r"<[^>]+>").replace_all(&name, "")));
     let said = if said.is_empty() { said } else { format!("<p>{said}</p>") };
+    let why = why.map_or(String::new(), |why| format!(r#"<p class="why"><b>Why this one</b>{why}</p>"#));
     format!(
-        r#"<section id="c{n}" data-id="{id}" data-name="{plain}"><h3><i class="n">{n}</i>{name}{extra}</h3>{said}{shown}{question}<div class="remark"><label for="t{n}">Comment</label><textarea id="t{n}" rows="1" placeholder="Leave empty if it’s fine"></textarea><small role="status"></small></div></section>"#
+        r#"<section id="c{n}" data-id="{id}" data-name="{plain}"><h3><i class="n">{n}</i>{name}{extra}</h3>{why}{said}{shown}{question}<div class="remark"><label for="t{n}">Comment</label><textarea id="t{n}" rows="1" placeholder="Leave empty if it’s fine"></textarea><small role="status"></small></div></section>"#
     )
 }
 
@@ -184,24 +186,37 @@ pub fn page(root: &Path, plan: &Val, old: &Words, new: &Words) -> String {
         css = css.replace(&format!(r#"url("{f}")"#), &format!(r#"url("{}")"#, data(&root.join("media").join(&f))));
     }
     let link = |at: &str, name: &str, count: &str, cards: &str| format!(r##"<a href="#{at}" data-cards="{cards}"><span>{name}<em></em></span><b>{count}</b></a>"##);
-    let (first, approve) = (plan.at("first").map(), plan.at("approve"));
-    let mut number: HashMap<&str, (usize, String)> = HashMap::new();
-    let (mut groups, mut menu) = (String::new(), link("first", "Look at these first", &first.len().to_string(), ""));
-    for (k, g) in plan.at("groups").list().iter().enumerate() {
-        let (title, k) = (g.at("title").s(), k + 1);
+    let ids = |all: &[&(String, Val)]| all.iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(" ");
+    let (first, approve) = (plan.at("first"), plan.at("approve"));
+    // The number of a card is its place in compare.yaml, also when it is one to look at first. So moving it to the top changes no number
+    let (mut n, mut tops, mut groups, mut menu, mut k) = (0, HashMap::new(), String::new(), String::new(), 0);
+    for g in plan.at("groups").list() {
+        let (title, mut rest, mut html) = (g.at("title").s(), vec![], String::new());
+        for card in cards(g) {
+            n += 1;
+            let made = entry(n, &card.0, &card.1, old, new, first.get(&card.0), approve.get(&card.0), root);
+            if first.has(&card.0) {
+                tops.insert(card.0.as_str(), made);
+            } else {
+                rest.push(card);
+                html += &made;
+            }
+        }
+        if rest.is_empty() {
+            continue; // all of it is at the top
+        }
+        k += 1;
         groups += &format!(r#"<h2 id="g{k}">{title}</h2>"#);
         if let Some(intro) = g.some("intro") {
             groups += &format!("<p>{intro}</p>");
         }
-        for (i, note) in cards(g) {
-            let n = number.len() + 1;
-            number.insert(i, (n, if let Val::Map(_) = note { note.at("title").to_string() } else { new.get(i).map_or(i.clone(), |w| w.word.at("term").to_string()) }));
-            groups += &entry(n, i, note, old, new, approve.get(i), root);
-        }
-        menu += &link(&format!("g{k}"), title, &cards(g).len().to_string(), &cards(g).iter().map(|c| c.0.as_str()).collect::<Vec<_>>().join(" "));
+        groups += &html;
+        menu += &link(&format!("g{k}"), title, &rest.len().to_string(), &ids(&rest));
     }
+    let top: Vec<&(String, Val)> = first.map().iter().collect();
+    menu = link("first", "Look at these first", &top.len().to_string(), &ids(&top)) + &menu;
     menu += &link("done", "Your comments", "", "");
-    let first: String = first.iter().map(|(i, why)| format!(r##"<li><a href="#c{0}"><i class="n">{0}</i>{1}</a><br>{why}</li>"##, number[i.as_str()].0, number[i.as_str()].1)).collect();
+    let first: String = top.iter().map(|c| tops[c.0.as_str()].as_str()).collect();
     let (version, title) = (plan.at("version").to_string(), plan.at("title").to_string());
     let fill = |name: &str| match name {
         "css" => css.clone(),
