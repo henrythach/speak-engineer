@@ -13,12 +13,38 @@ planning-fallacy:
   text: "The new story, on the Big Dig, at the owner's request. Checked against the article by Wendy Haynes (2008): a plan from the mid-1980s for $2.6 billion and the end of 1998, substantially completed late in 2007 for nearly $15 billion, so nine years late. The first version said that inflation was about half of the increase. A PMI paper credits that figure to the project's own managers, so it was replaced: the National Research Council (2003) gives $2.6 billion and $8.0 billion, both in 1982 dollars. 8.0 / 2.6 = 3.1, so about tripled holds, though $8.0 billion was an estimate from before the end. US dollars. Part of the growth was added scope. Checked again: ok. Quotes came through WebFetch"
 
 guard-clause:
-  card: "69f3a9c7"
+  card: "3c7a4aa9"
   title: "The most common name. “Early return” is real but a little broader, and “replace nested conditional with guard clauses” is the refactoring in Martin Fowler's catalog"
-  text: "Joined with the card of that refactoring. The source is right: it is in chapter 10 of the 2nd edition. Three ifs in the example, three in the picture, and the prompt names the same three checks. The warning about cleanup stays. One idea. Nothing useful is lost"
+  text: "Joined with the card of the refactoring, whose name is now in the meaning: it is not another name for a guard clause. The source is right, chapter 10 of the 2nd edition. Three ifs in the example, three in the picture, and the prompt names the same three checks. Ok"
   picture: "Before reading the card: on the left three ifs step to the right, with the work at the deepest point, and step back. On the right three one-line checks that return, and then the work at the left margin. Still at every moment, nothing clipped. The gray staircase was faint and is now tone bar. The work was red on the left and black on the right, and is now the same on both sides, also in length, as the reviewer suggested. The question side blanks “guard clauses”; “nested” and “return” stay, a fair hint. Ok in all four modes"
 
 magic-number:
-  card: "a1b0f729"
+  card: "6375ceec"
   title: "The most common name. Wikipedia has “magic number or magic constant”. Fowler's catalog has Replace Magic Literal, also as Replace Magic Number with Symbolic Constant, and “named constant” is a common way to say that"
-  text: "Joined with the card of that refactoring. The fix is now in the definition and the prompt, and the warning about SEVEN came along. The example with 86400 is gone, and nothing essential with it. Ok. The book's own table of contents was not seen for this one, only Fowler's online catalog"
+  text: "Joined with the card of the fix. Fowler's names for it are Replace Magic Literal (2nd edition) and Replace Magic Number with Symbolic Constant (his catalog), not with named constant, so the name was changed. The fix stands in the meaning and not under Also called. Checked again: ok"
+
+command-query-separation:
+  card: "d2f8110f"
+  text: "Every fact is right: “separate query from modifier” is the refactoring in Fowler's catalog, based on Bertrand Meyer's rule. The example calls the function twice and two bills go out. The old prompt split the taking of the next number, which the catch says to keep in one step; the new one does not. Ok"
+  picture: "Before reading the card: a red getTotalAndBill() sums, emails, and returns. Beside it getTotal(), “safe to repeat”, and sendBill(), “has an effect”. Clear and still, nothing collides. The question side blanks “separated”. Ok"
+
+primitive-obsession:
+  card: "5d4736ac"
+  text: "Fowler links this smell to Replace Primitive with Object, and lists other fixes too, so the card now says “the usual fix”. The catch first said that Money is saved as text; it now says a plain string or number. Checked again: ok"
+
+data-clumps:
+  card: "6e6fc279"
+  text: "Fowler groups the fields into a class, and then passes that object to shorten the lists of arguments. The card first named only the fix for arguments, and now names both. Checked again: ok"
+
+concurrency-vs-parallelism:
+  card: "d041277a"
+  text: "Joined with the card for parallelism, which this one already explained. Prompt, catch, and picture agree. The prompt asks for concurrency where the work waits, and for parallelism where it keeps the processor busy. Ok"
+
+law-of-demeter:
+  card: "94309385"
+  text: "The rule, now with the wallet from “The Paperboy, the Wallet, and the Law of Demeter” by David Bock, which the Demeter project at Northeastern cites. customer.pay() is a correct example. The long way first described a chain, nearly as on message chain, and was rewritten. Clearly different from message chain now: one is a rule about whom to talk to, the other a pattern that you can see in code. Checked again: ok"
+  picture: "Before reading the card: checkout sends pay($20) to a customer, who has an arrow to a wallet. A red line, crossed out, goes straight from checkout to the wallet. Clear in all four modes, nothing is given away. The dot touched the label and the wallet was a plain box; the label moved up and the wallet has a clasp. The clasp then sat almost on the edge, and was moved inward by the writer as the reviewer said"
+
+message-chain:
+  card: "bd76af01"
+  text: "Fowler fixes this smell with Hide Delegate. He is milder about chains than the law is, so “usually” stays. The example had a city that the picture does not show, and now has the same steps. Checked again: ok"

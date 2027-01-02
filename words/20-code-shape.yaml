@@ -400,52 +400,44 @@ words:
 
 - id: command-query-separation
   term: command-query separation (CQS)
-  def: Every method either answers a question (query, no changes) or does something (command, no answer), never both.
-  scenario: stack.pop() both removes and returns the top item, so a debugger that evaluates it to "just look" silently changes the stack.
+  def: Every method either answers a question (query, no changes) or does something (command, no answer), never both. Splitting one that does both is called <b>separate query from modifier</b>.
+  scenario: getTotalAndBill() returns the total, but it also emails the customer a bill. Somebody calls it twice to check the total, and two bills go out.
   long: Have methods that only read and return, and separate methods that only change things, so asking a question can never change state by accident.
-  prompt: '"Follow CQS: split nextId() into peekNextId() and reserveId()."'
+  prompt: '"Follow CQS: split getTotalAndBill() into getTotal() and sendBill()."'
   source: Bertrand Meyer, Object-Oriented Software Construction (1988)
   contrast: "<b>vs CQRS:</b> CQS is a rule for single methods. CQRS applies the same split to whole models or services, with separate read and write sides."
   catch: "Sometimes you need both in one step, such as taking the next number while others do the same."
   related: [side-effect, cqrs, tell-dont-ask]
-  alt: A query returns a value and leaves state unchanged; a command changes state and returns nothing
+  alt: One function that reads and sends becomes a safe read-only function and a separate action
   art:
-    hide: [command, query]
-    kind: split
-    title_tones: [accent, ink]
+    hide: [separated, separate, separation]
+    kind: code
     panels:
-      - kind: flow
-        title: query
-        h: 200
-        nodes:
-          - {id: c, label: balance(), x: 10, y: 60, w: 130, h: 60, size: 20}
-          - {id: s, label: state, x: 220, y: 60, w: 110, h: 60, size: 20, tone: muted}
-        edges:
-          - {from: c, to: s, offset: -14, dots: 1}
-          - {from: s, to: c, offset: -14, dots: 1}
-        notes:
-          - {x: 180, y: 50, text: "→ 42", anchor: middle, size: 20, tone: accent, weight: 700}
-          - {x: 170, y: 176, text: answers · changes nothing, anchor: middle, size: 18, tone: accent, weight: 700}
-      - kind: flow
-        title: command
-        h: 200
-        nodes:
-          - {id: c, label: deposit(5), x: 10, y: 60, w: 130, h: 60, size: 20}
-          - {id: s, label: state, x: 220, y: 60, w: 110, h: 60, size: 20, tone: accent, stroke: accent, anim: {preset: pulse}}
-        edges:
-          - {from: c, to: s, dots: 1}
-        notes:
-          - {x: 170, y: 176, text: changes · answers nothing, anchor: middle, size: 18, tone: ink, weight: 700}
+      - title: reads AND acts
+        title_tone: red
+        lines:
+          - {w: 0.3, tone: red, hl: red, label: getTotalAndBill()}
+          - {w: 0.4, i: 1, label: sum lines}
+          - {w: 0.4, i: 1, tone: red, label: send email}
+          - {w: 0.4, i: 1, label: return total}
+      - title: separated
+        title_tone: accent
+        lines:
+          - {w: 0.3, tone: green, label: getTotal()}
+          - {w: 0.25, i: 1, label: safe to repeat}
+          - {gap: true}
+          - {w: 0.3, tone: accent, label: sendBill()}
+          - {w: 0.25, i: 1, label: has an effect}
 
 - id: guard-clause
   term: guard clause
-  def: A check at the top of a function that returns or throws early for bad or trivial cases, so the main logic isn't nested inside if-blocks.
+  def: A check at the top of a function that returns or throws early for bad or trivial cases, so the main logic isn't nested inside if-blocks. Changing nested code this way is called <b>replace nested conditional with guard clauses</b>.
   scenario: The real work of a function sits three if-statements deep, and the else branches for each failure are 40 lines further down.
   long: Handle the bad cases first and bail out right away, so the normal path runs straight down the function without all the nesting.
   prompt: '"Flatten this with guard clauses: return early if there is no user, the account is unpaid, or the user is banned."'
   contrast: "<b>vs early return:</b> early return is the general move of leaving a function before the end. A guard clause is the specific use of it to reject preconditions up front."
   catch: "In a long function, all those exits make it easy to skip the cleanup at the end."
-  aka: ["early return", "replace nested conditional with guard clauses"]
+  aka: ["early return"]
   related: [fail-fast, precondition, happy-path]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
@@ -766,10 +758,10 @@ words:
 
 - id: law-of-demeter
   term: law of Demeter
-  def: A method should only talk to its close collaborators, not reach through them to the objects they hold.
-  scenario: The checkout calls order.getCustomer().getAddress().getZip(), so changing how addresses are stored breaks checkout.
-  long: Don't chain through one object to get at its insides; ask the object you have for what you need and let it go get it.
-  prompt: '"Fix the Demeter violation: add order.shippingZip() instead of reaching through customer.address."'
+  def: A method should only talk to its close collaborators, not reach through them to the objects they hold. Code that breaks this rule often looks like a <b>message chain</b>.
+  scenario: To get paid, the checkout code opens the customer's wallet and takes out the money. Then customers start to pay by phone, and checkout breaks. It should have asked the customer to pay.
+  long: Only deal with the objects you were given. Ask them to do the job, and don't reach inside them for the things they hold.
+  prompt: '"Follow the law of Demeter: checkout should call customer.pay(amount), and never touch customer.wallet."'
   catch: "Follow it blindly and you get lots of functions that only pass a call on."
   aka: ["principle of least knowledge"]
   story:
@@ -778,25 +770,26 @@ words:
     source: "Wikipedia, Law of Demeter"
     url: https://en.wikipedia.org/wiki/Law_of_Demeter
   source: Northeastern University's Demeter project (1987)
-  related: [coupling, tell-dont-ask, encapsulation]
-  alt: Checkout talks to Order; a direct reach through to Address is blocked
+  related: [message-chain, coupling, tell-dont-ask, encapsulation]
+  alt: Checkout asks the customer to pay, and the customer opens the wallet. Reaching past the customer into the wallet is crossed out.
   art:
     kind: flow
     h: 170
     L: 2.4
     nodes:
-      - {id: you, label: checkout, x: 8, y: 64, w: 90, h: 40}
-      - {id: o, label: Order, x: 128, y: 10, w: 86, h: 38}
-      - {id: c, label: Customer, x: 244, y: 64, w: 88, h: 40}
-      - {id: a, label: Address, x: 128, y: 122, w: 86, h: 38, tone: muted}
+      - {id: you, label: checkout, x: 8, y: 64, w: 90, h: 44}
+      - {id: c, label: customer, shape: person, label_at: top, x: 271, y: 26, w: 34, h: 46}
+      - {id: a, label: wallet, x: 246, y: 118, w: 84, h: 42, tone: muted}
     edges:
-      - {from: you, to: o, dots: 1, label: ok, label_tone: accent}
-      - {from: o, to: c}
+      - {from: you, to: c, dots: 1}
       - {from: c, to: a}
       - {from: you, to: a, blocked: true, tone: red}
+    els:
+      - {p: box, x: 310, y: 131, w: 24, h: 16, fill: white, stroke: ink}
+      - {p: dot, x: 318, y: 139, r: 2.5, tone: ink}
     notes:
-      - {x: 8, y: 150, text: order.customer, tone: red, size: 9}
-      - {x: 8, y: 162, text: .address.zip, tone: red, size: 9}
+      - {x: 176, y: 54, text: "pay($20)", tone: accent, size: 11, anchor: middle}
+      - {x: 172, y: 146, text: customer.wallet, tone: red, size: 11, anchor: middle}
 
 - id: tell-dont-ask
   term: tell, don't ask

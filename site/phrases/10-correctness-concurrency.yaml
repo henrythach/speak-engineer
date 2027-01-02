@@ -32,6 +32,6 @@ cancellation: stop work nobody needs; user closed the page; abort the old reques
 structured-concurrency: child tasks end with the parent; no forgotten background jobs; tasks belong together | tasks children scope leak background parent nursery
 optimistic-locking: check the version when saving; someone else changed it, reload; assume no conflict | version conflict save edit hope two users
 pessimistic-locking: lock it before you edit; others have to wait; reserve the record | reserve block wait checkout edit exclusive row
-concurrency-vs-parallelism: juggling tasks or really doing them at once; one worker taking turns or two workers; is async the same as multithreading | juggle turns simultaneously cores threads async cook waiting
+concurrency-vs-parallelism: juggling tasks or really doing them at once; one worker taking turns or two workers; is async the same as multithreading; many workers at the same time; use all cores; split the work | juggle turns simultaneously cores threads async cook waiting simultaneous workers split same time multiple
 thread-pool: fixed number of workers; too many threads; reuse threads instead of starting new ones; jobs wait in line for a worker | worker queue threads limit reuse executor jobs
 copy-on-write: copy only when something changes; share until someone edits; instant copy of a big file | share duplicate snapshot fork lazy clone memory

@@ -802,11 +802,12 @@ words:
   def: 'Concurrency is having several tasks in progress during the same period, even if one worker has to switch between them. Parallelism is doing several at the very same moment, which takes more than one worker.'
   scenario: One cook stirs the soup, chops an onion while it simmers, and goes back to the soup. That is the first. Two cooks who each make a dish at the same time is the second.
   long: Is one worker juggling several jobs that are mostly waiting, or are several workers really busy at the same time?
-  prompt: '"These jobs mostly wait for the network, so make them concurrent on one thread. Don''t add processes for parallelism."'
+  prompt: '"The downloads mostly wait for the network, so make them concurrent on one thread. Resizing the images keeps the processor busy, so do that in parallel on all cores."'
+  catch: "Parallel work has to be split up and put together again, so a small job can get slower."
   details: ["<b>What the tasks are busy with:</b> waiting (network, disk) or calculating."]
   choose: "<b>Concurrency</b> when tasks mostly wait for something. <b>Parallelism</b> when they keep a processor busy."
   source: 'Rob Pike, "Concurrency is not parallelism", 2012'
-  related: [parallelism, async-await, event-loop, thread-pool, amdahls-law]
+  related: [async-await, event-loop, thread-pool, amdahls-law]
   alt: Above, one worker goes back and forth between task A and task B. Below, two workers each do one task at the same time and are done sooner.
   art:
     kind: scene

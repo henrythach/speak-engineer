@@ -99,6 +99,11 @@ pub const RETIRED: &[(&str, Option<&str>)] = &[
     ("make-the-change-easy", Some("preparatory-refactoring")),
     ("replace-magic-number-with-constant", Some("magic-number")),
     ("replace-nested-conditional-with-guard-clauses", Some("guard-clause")),
+    ("separate-query-from-modifier", Some("command-query-separation")),
+    ("replace-primitive-with-object", Some("primitive-obsession")),
+    ("introduce-parameter-object", Some("data-clumps")),
+    ("hide-delegate", Some("message-chain")),
+    ("parallelism", Some("concurrency-vs-parallelism")),
 ];
 
 /// Writes a file, and makes the folders it needs. An older copy is written over instead of emptied first: Linux then waits for the disk.
