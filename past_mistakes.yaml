@@ -685,8 +685,8 @@
 - id: switch-that-does-nothing
   what: The switch in the about menu and the part that saves were each tested alone, so one could stop calling the other and no check would see it
   put_back: {file: site/library.js, find: "offline.turnOff().then(all", replace: "Promise.resolve(true).then(all"}
-  check: app switch on a phone
-  says: ["FAIL switch, .*off, and the copies"]
+  check: app no switch
+  says: ["FAIL switch: off in a tab"]
 - id: saves-forever
   what: The limit of 3 minutes for saving the library was gone, and no check looked
   put_back: {file: site/offline.js, find: "after(it.limit)", replace: "after(3e7)"}
