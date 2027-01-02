@@ -74,6 +74,19 @@ const first = (() => {
 
   /* About. The browser opens it by itself where it knows commandfor. The cursor leaves the search box first, or closing About would put it back there, with the keyboard of a phone. */
   const about = $("#l-about"); $$(".info, .who").forEach(b => b.addEventListener("click", () => { box.blur(); if (!about.open) about.showModal(); })); closeBeside(about, () => about.close());
+  /* The note is a page of its own in About. Back and Escape lead to the menu, and About always opens on the menu. */
+  const row = $("#l-letter"), letter = $(".letter", about), turn = on => { letter.hidden = !on; $(".menu", about).hidden = on; about.scrollTop = 0; };
+  row.addEventListener("click", () => { turn(true); $(".back", about).focus(); });
+  $(".back", about).addEventListener("click", () => { turn(false); row.focus(); });
+  about.addEventListener("cancel", e => { if (!letter.hidden) { e.preventDefault(); turn(false); row.focus(); } });
+  about.addEventListener("close", () => turn(false));
+  /* The offline switch stands right from the start. library.js makes it work, with offline.js. It is not there when site/offline.yaml says off. */
+  const offlineSwitch = $("#l-offline");
+  if (offlineSwitch) {
+    const at = offlineSwitch.parentNode; at.hidden = !("serviceWorker" in navigator && "caches" in window);
+    if (navigator.standalone || matchMedia("(display-mode:standalone)").matches) { offlineSwitch.hidden = true; at.dataset.now = "app"; $("b", at).textContent = "Works offline"; }
+    else try { if (localStorage.getItem("se-offline") === "on") { offlineSwitch.checked = true; at.dataset.now = "on"; } } catch { }
+  }
 
   /* What you press before library.js is ready happens as soon as it is. */
   let early = null;

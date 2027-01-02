@@ -23,7 +23,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -37,6 +37,28 @@ jobs:
         with:
           token: ${{ github.token }}
           wait: 180
+
+      # A faulty service worker would stay in the browser of every visitor until the next one is out, and a push to main goes around the checks
+      # of a pull request. So the finished site is tried before it is published, also from the version that visitors have now. Turning it off needs no browser.
+      - id: offline
+        run: |
+          echo "on=$(grep -cx 'offline: on' site/offline.yaml)" >> "$GITHUB_OUTPUT"
+
+      - uses: ./.github/actions/browser
+        if: steps.offline.outputs.on != '0'
+        with:
+          browser: chromium
+
+      - uses: ./.github/actions/browser
+        if: steps.offline.outputs.on != '0'
+        with:
+          browser: webkit
+
+      - name: Check that nothing can get stuck on a visitor's device
+        run: |
+          target/release/speak check offline
+          if grep -qx "offline: off" site/offline.yaml; then exit 0; fi
+          target/release/speak app webkit chromium --against HEAD^1 --site site/_site
 
       - id: deployment
         uses: actions/deploy-pages@v4

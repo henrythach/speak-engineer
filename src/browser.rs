@@ -23,7 +23,7 @@ pub fn attempt<T>(f: impl FnOnce() -> T) -> Result<T, String> {
         Err(e) => resume_unwind(e),
     })
 }
-fn stop(why: impl Into<String>) -> ! {
+pub fn stop(why: impl Into<String>) -> ! {
     resume_unwind(Box::new(Stop(why.into())))
 }
 
@@ -115,7 +115,7 @@ impl Driver {
         };
         match rx.recv_timeout(Duration::from_millis(timeout as u64 + 60_000)) {
             Ok(Ok(said)) => said,
-            Ok(Err(why)) => stop(why),
+            Ok(Err(why)) => stop(format!("{why} ({what})")),
             Err(_) => {
                 self.wait.lock().unwrap().remove(&id);
                 stop(format!("{what}: no answer"))
@@ -285,6 +285,17 @@ impl Page {
     pub fn facts(guid: &Val) -> Val {
         driver().facts(guid.at("guid").s())
     }
+    /// Another tab beside this one, which shares everything that the browser keeps.
+    pub fn beside(&self) -> Page {
+        let d = driver();
+        let page = d.ask(&self.context, "newPage", obj! {}, SLOW).at("page").at("guid").s().to_string();
+        let frame = d.facts(&page).at("mainFrame").at("guid").s().to_string();
+        Page { page, frame, context: self.context.clone(), wait: 15_000, routes: Default::default() }
+    }
+    /// Closes only this tab.
+    pub fn leave(self) {
+        self.on_page("close", obj! {});
+    }
     pub fn close(self) {
         let d = driver();
         d.ask(&self.context, "close", obj! {}, SLOW);
@@ -296,6 +307,10 @@ impl Page {
     // where it is
     pub fn goto(&self, url: &str) {
         self.frame("goto", obj! {"url": url, "waitUntil": "load"});
+    }
+    /// Does not wait for the files of the page.
+    pub fn goto_started(&self, url: &str) {
+        self.frame("goto", obj! {"url": url, "waitUntil": "commit"});
     }
     pub fn reload(&self) {
         self.on_page("reload", obj! {"waitUntil": "load"});
