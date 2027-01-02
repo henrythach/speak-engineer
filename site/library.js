@@ -755,6 +755,35 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
+  /* The switch in About that saves the library on this device. offline.js does the work, and when that did not arrive there is no switch. */
+  const offlineSwitch = () => {
+    const b = $("#l-offline"), at = b?.parentNode; if (!b) return;
+    if (typeof offline === "undefined") { at.hidden = true; return; }
+    if (!offline.can || offline.always) return;
+    let run = 0, busy = false, gone = false, again;  // only the last press counts
+    const say = (now, on) => { at.dataset.now = now; b.checked = on; };
+    /* What is true now? Another tab, the installed app, or the browser can change it. */
+    const look = async opened => {
+      const me = run; if (busy) return;
+      const saved = await offline.isSaved().catch(() => false), on = offline.isOn(), was = at.dataset.now; if (busy || me !== run) return;
+      if (on) say(saved ? "on" : !offline.looked || offline.saving ? "busy" : "wait", true);
+      else if (saved && !gone) say(offline.looked ? "kept" : was === "kept" ? was : "off", false);
+      else say(was === "failed" && !opened ? was : "off", false);
+      clearTimeout(again); if (on !== saved && $("#l-about").open) again = setTimeout(look, 1000);  // it can still change
+    };
+    const press = () => {
+      const me = ++run, on = b.checked, done = (now, on) => { if (me === run) { busy = false; say(now, on); } };
+      busy = true; gone = !on; say(on ? "busy" : "off", on);
+      if (on) offline.turnOn().then(all => done(all ? "on" : "off", all), () => done("failed", false));
+      else offline.turnOff().then(all => { if (me === run) gone = all; done(all ? "off" : "kept", false); }, () => done("off", false));
+    };
+    b.addEventListener("change", press);
+    $$(".info, .who").forEach(o => o.addEventListener("click", () => look(true)));
+    ["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));
+    if (b.checked !== (at.dataset.now === "on")) press(); else look();  // you were faster
+  };
+  offlineSwitch();
+
   /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page appear. */
   const seen = () => new Promise(done => {
     const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();
@@ -768,7 +797,7 @@
     if (early) { await early; await loadPhrases(); }
     await seen();
     first.place(); const typed = box.value.trim(); q = box.value = asked(); if (!q) unask();
-    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases(); }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
+    start(() => buildIndex(words, () => setTimeout(() => { body.classList.remove("settling"); restoring(); if (dlg.open) reveal(current); loadPhrases().then(() => typeof offline === "undefined" || idle(offline.keep));  /* last of all, and only for somebody who turned it on (offline.js) */ }, 300))); current = byId[target()] || q && shown[0] || inTopic(topics[0].slug)[0]; show(current); mark(); listen(); route();
     if (typed !== q) { box.value = typed; box.dispatchEvent(new Event("input")); }  // you were faster
     first.ready();
   }).catch(e => { console.error(e); arrived(); body.classList.remove("settling"); list.removeAttribute("aria-busy"); list.innerHTML = `<p class="none">The words did not load. Check your connection and reload the page.</p>`; });

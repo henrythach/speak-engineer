@@ -14,13 +14,19 @@ pub struct How {
     pub keep: u32,
     /// When false, it hangs up without an answer.
     pub online: bool,
+    /// The server has trouble with every address that has this in it.
+    pub trouble: String,
+    /// The answer to every address that has this in it does not come, until this is empty again.
+    pub stuck: String,
+    /// Something on the way adds a script to every page, as some virus scanners and company networks do.
+    pub meddled: bool,
     pub asked: Vec<String>,
     /// With it, every page follows the files that are saved (live.rs).
     pub live: Option<Arc<Live>>,
 }
 impl How {
     pub fn of(folder: &Path) -> How {
-        How { folder: folder.into(), under: "", keep: 0, online: true, asked: vec![], live: None }
+        How { folder: folder.into(), under: "", keep: 0, online: true, trouble: String::new(), stuck: String::new(), meddled: false, asked: vec![], live: None }
     }
 }
 
@@ -68,14 +74,15 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
                 same = v.trim().into();
             }
         }
-        let (folder, under, keep, live) = {
+        let (folder, under, keep, live, trouble, meddled) = {
             let mut h = how.lock().unwrap();
             if !h.online {
                 return Ok(());
             }
             let url = first.split(' ').nth(1).unwrap_or("/").to_string();
+            let trouble = !h.trouble.is_empty() && url.contains(&h.trouble);
             h.asked.push(url);
-            (h.folder.clone(), h.under, h.keep, h.live.clone())
+            (h.folder.clone(), h.under, h.keep, h.live.clone(), trouble, h.meddled)
         };
         let url = first.split(' ').nth(1).unwrap_or("/");
         if url == "/__live"
@@ -83,13 +90,21 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
         {
             return live.talk(&mut to);
         }
+        while { let h = how.lock().unwrap(); !h.stuck.is_empty() && url.contains(&h.stuck) } {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+        }
+        if trouble {
+            write!(to, "HTTP/1.1 503 Service Unavailable\r\nContent-Type: text/html\r\nContent-Length: 7\r\nCache-Control: no-store\r\n\r\nTrouble")?;
+            continue;
+        }
         let inside = url.strip_prefix('/').unwrap_or(url);
         let path = file(&folder, inside.strip_prefix(under).unwrap_or(inside));
         if path.is_dir() {
             write!(to, "HTTP/1.1 301 Moved Permanently\r\nLocation: {}/\r\nContent-Length: 0\r\n\r\n", url.split('?').next().unwrap())?;
             continue;
         }
-        let (status, body, kind) = match std::fs::read(&path) {
+        // `speak serve` shows what you saved just now, so there nothing may be kept
+        let (status, body, kind) = match std::fs::read(&path).and_then(|b| if live.is_some() && path.ends_with("sw.js") { Err(std::io::ErrorKind::NotFound.into()) } else { Ok(b) }) {
             Ok(body) => ("200 OK", body, kind(&path)),
             Err(_) => {
                 let page = std::fs::read_to_string(folder.join("404.html")).unwrap_or_default().replace(r#"<base href="/speak-engineer/">"#, &format!(r#"<base href="/{under}">"#));
@@ -97,6 +112,7 @@ fn talk(stream: TcpStream, how: &Mutex<How>) -> std::io::Result<()> {
             }
         };
         let body = if live.is_some() && kind.starts_with("text/html") { Live::page(body) } else { body };
+        let body = if meddled && kind.starts_with("text/html") { [&body[..], b"<script>1</script>"].concat() } else { body };
         let tag = format!("\"{}\"", crate::text::fingerprint(&body));
         let head = format!("ETag: {tag}\r\nCache-Control: max-age={keep}\r\n");
         if same == tag {

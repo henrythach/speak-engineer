@@ -5,7 +5,7 @@
 #   put_back  the change that puts the mistake back into the files of today: {file, find, replace}, with `all: true` for every place,
 #             or {file, add} for lines at the end. `version: next` does that in the version after the newest release, and `version: released` in that one
 #   built     the same for the finished website: {page, find, replace}, where `find` is a pattern. A file whose name fits gets the new name too
-#   check     what has to fail: a check of `speak check`, `deck`, `changelog`, `app`, `screens` with the name of a screen, or a whole `speak` command
+#   check     what has to fail: a check of `speak check`, `deck`, `changelog`, `app` with the name of a part (`parts` in src/screens/app.rs), `screens` with the name of a screen, or a whole `speak` command
 #   says      what it has to say: patterns, so that failing for another reason does not count
 #   design    instead of all these: how it is made now rules this mistake out, and why
 #   judgment  instead of all these: why no script can see it. The rule is then in CLAUDE.md, and the mistake counts as missed
@@ -488,6 +488,41 @@
   put_back: {file: site/search.js, find: "const full = typed?.includes(w) ? 1 : 0;", replace: "const full = 0;"}
   check: screens Library, a search by phrase
   says: ["do not find their word"]
+- id: note-fills-the-menu
+  what: The note of the owner stood open in the about menu, and made it so long that it covered nearly the whole screen of a phone
+  put_back: {file: site/words/index.html, find: '<div class="letter" hidden>', replace: '<div class="letter">'}
+  check: screens Library, about, its note
+  says: ["the note makes the about menu long"]
+- id: offline-texts-below-each-other
+  what: Everything that the offline switch can say took its own room, so the row was three times as high as its text. It never went live
+  put_back: {file: site/library.css, find: "#l-about .offline small{display:grid}", replace: ""}
+  check: screens Library, about, offline
+  says: ["under its name: the other texts take room too"]
+- id: one-script-takes-the-library-along
+  what: When offline.js did not arrive, the library stopped at its first 30 words and had no search
+  put_back: {file: site/library.js, find: 'if (typeof offline === "undefined") { at.hidden = true; return; }', replace: ""}
+  check: screens Library, about, offline, late
+  says: ["script error: offline is not defined"]
+- id: ready-with-nothing-saved
+  what: The offline switch said "Ready" without asking whether anything is saved
+  put_back: {file: site/library.js, find: 'say(saved ? "on" :', replace: 'say(true ? "on" :'}
+  check: screens Library, about, offline
+  says: ["when the browser threw the copy away, the offline switch says .Ready"]
+- id: switch-does-not-look-again
+  what: The offline switch kept saying what was true before, after another tab changed it
+  put_back: {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}
+  check: screens Library, about, offline
+  says: ["when another tab turned it off"]
+- id: press-before-the-script
+  what: A press on the offline switch before library.js was there got lost
+  put_back: {file: site/library.js, find: 'if (b.checked !== (at.dataset.now === "on")) press(); else look();', replace: "look();"}
+  check: screens Library, about, offline, late
+  says: ["a press on the offline switch before library.js is there gets lost"]
+- id: ready-before-it-looked
+  what: With the about menu open before library.js was there, the offline switch said "Ready" with nothing saved
+  put_back: [{file: site/library.js, find: "press(); else look();", replace: "press();"}, {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}]
+  check: screens Library, about, offline, late
+  says: ["with nothing saved, when the menu was open before library.js was there"]
 - id: words-jump-to-another-column
   what: In Safari, words jumped to another column after you chose the Words view
   put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}
@@ -551,8 +586,137 @@
 - id: app-looks-in-the-wrong-folder
   what: The home screen app looked for its offline file in the wrong folder
   put_back: {file: site/partials.html, find: 's.src=new URL("__ROOT__app.js",location)', replace: 's.src="__ROOT__app.js"'}
-  check: app
+  check: app installed app
   says: ["FAIL app.js keeps its address"]
+# Nobody made the next ones. A service worker stays in the browser of every visitor, so they have to be impossible before they happen once.
+- id: saved-page-before-the-new-one
+  what: A service worker that shows the saved page first would hide every later version
+  put_back: {file: site/sw.js, find: "const open = async request => fetch(", replace: "const open = async request => await kept(root + PAGES[request.url.slice(root.length)]) || fetch("}
+  check: app desktop tab
+  says: ["FAIL .*(a new version shows|the new one shows)"]
+- id: wrong-file-in-every-version
+  what: A file that was saved wrong went along into every later version, because each one copied it without a look
+  put_back: {file: site/sw.js, find: "  if (!r || !r.ok) return false;", replace: "  return !!r;"}
+  check: app damaged files
+  says: ["FAIL (when one file does not arrive|a damaged file)"]
+- id: changed-on-the-way
+  what: Somebody whose virus scanner adds a script to every page could never save a new version, and kept a faulty one
+  put_back: {file: site/sw.js, find: 'if (f.endsWith(".html"))', replace: "if (false)"}
+  check: app faulty version
+  says: ["FAIL (a service worker that breaks|could not finish: faulty version)"]
+- id: old-files-gone-too-soon
+  what: Right after a release, without a connection, the page that the browser still had found none of its files
+  put_back: {file: site/sw.js, find: "old.slice(0, -1)", replace: "old"}
+  check: app damaged files
+  says: ["FAIL .*the page from before still has its files"]
+- id: word-pages-that-never-open
+  what: The service worker could break a page that it does not save, and every check still passed
+  put_back: {file: site/sw.js, find: "e.respondWith(open(request).catch(() => Response.redirect(", replace: "e.respondWith(Promise.resolve(Response.redirect("}
+  check: app online
+  says: ["FAIL online: the page of a word"]
+- id: cache-of-another-site
+  what: The service worker deleted what another site on the same domain had saved
+  put_back: {file: site/sw.js, find: "(speak-engineer|se)-[0-9a-f]{10}$/", replace: "(speak-engineer|se)-/"}
+  check: app damaged files
+  says: ["FAIL what another site on this domain saved"]
+- id: no-way-out
+  what: An off switch that leaves the service worker where it is
+  put_back: {file: site/sw-off.js, find: "await registration.unregister();", replace: ""}
+  check: app off switch
+  says: ["FAIL off switch: one visit"]
+- id: off-switch-nobody-tried
+  what: When it is off, no browser tries the off switch before it is published, so a mistake in it would go live
+  put_back: [{file: site/sw-off.js, find: "await registration.unregister();", replace: "await registration.unregister(;"}, {file: site/offline.yaml, find: "offline: on", replace: "offline: off"}]
+  check: offline
+  says: ["way out: site/sw-off.js changed"]
+- id: off-switch-misses-a-copy
+  what: Something that is saved under a name that the off switch does not know stays on the device
+  put_back: {file: site/app.js, find: 'caches.open("speak-engineer-app")', replace: 'caches.open("installed")'}
+  check: offline
+  says: ["way out: site/app.js saves something under .installed."]
+- id: next-one-from-a-cache
+  what: A browser that may keep sw.js finds a fix later
+  put_back: {file: site/offline.js, find: '"sw.js", root), { updateViaCache: "none" }', replace: '"sw.js", root)'}
+  check: offline
+  says: ["address: site/offline.js uses serviceWorker in another way"]
+- id: published-without-a-try
+  what: A push to main could publish a faulty service worker, because only pull requests were checked
+  put_back: {file: .github/workflows/pages.yml, find: "target/release/speak app webkit chromium", replace: "true"}
+  check: offline
+  says: ["gate: pages.yml has to run exactly this"]
+- id: published-after-a-failed-try
+  what: The step that publishes could run although the one that tries it had failed
+  put_back: {file: .github/workflows/pages.yml, find: "      - id: deployment", replace: "      - id: deployment\n        if: always()"}
+  check: offline
+  says: ["gate: pages.yml has to run exactly this"]
+- id: site-that-moves-away
+  what: After a move to another address, every service worker stays behind at the old one, out of reach
+  put_back: {file: src/site.rs, find: 'BASE: &str = "/speak-engineer/"', replace: 'BASE: &str = "/speak/"'}
+  check: offline
+  says: ["address: .*does not move along"]
+- id: last-version-no-longer-builds
+  what: A new file that the build asks for made every older version impossible to build, so people who still had an older page would have lost its files
+  design: "check.yml runs speak app --against main, which builds the version of main with the program of today, and fails when that stops"
+- id: everybody-pays-for-it
+  what: Everybody who opened the library downloaded all of it, although most only come to look
+  put_back: {file: site/offline.js, find: "if (!can || always || !choice()) return;", replace: "return next(save);"}
+  check: app phone tab
+  says: ["FAIL .*nothing is saved until you turn it on"]
+- id: off-and-on-again
+  what: Off and on again without leaving the page said that it was on, with nothing saved
+  put_back: {file: site/offline.js, find: "ask(r.active)", replace: "0"}
+  check: app phone tab
+  says: ["FAIL (.*on again, on the same page|could not finish: phone tab.*could not be saved)"]
+- id: two-clicks-at-once
+  what: On and off at the same time undid each other, and it said that it was on with nothing saved
+  put_back: [{file: site/offline.js, find: "const done = line.then(() => alone(job));", replace: "const done = Promise.resolve().then(job);"}, {file: site/offline.js, find: "if (chosen()) return true;", replace: ""}]
+  check: app choosing
+  says: ["FAIL choosing: "]
+- id: tabs-undo-each-other
+  what: A tab that just opened and deleted what was left over undid what another tab turned on at that moment
+  put_back: {file: site/offline.js, find: "navigator.locks ?", replace: "false ?"}
+  check: app choosing
+  says: ["FAIL choosing: a second tab"]
+- id: app-loses-its-copy
+  what: Turning it off in a tab deleted the copy of the installed app, which shares it
+  put_back: {file: site/offline.js, find: "if (await installed()) return false;", replace: ""}
+  check: app choosing
+  says: ["FAIL choosing: turning it off in a tab"]
+- id: button-that-hangs
+  what: Turning it off waited for a download that had stalled
+  put_back: {file: site/offline.js, find: "after(3000)", replace: "after(3e6)"}
+  check: app choosing
+  says: ["FAIL (choosing: turning it off does not wait|could not finish: choosing)"]
+- id: switch-that-does-nothing
+  what: The switch in the about menu and the part that saves were each tested alone, so one could stop calling the other and no check would see it
+  put_back: {file: site/library.js, find: "offline.turnOff().then(all", replace: "Promise.resolve(true).then(all"}
+  check: app no switch
+  says: ["FAIL switch: off in a tab"]
+- id: saves-forever
+  what: The limit of 3 minutes for saving the library was gone, and no check looked
+  put_back: {file: site/offline.js, find: "after(it.limit)", replace: "after(3e7)"}
+  check: app choosing
+  says: ["FAIL (choosing: on a connection that hangs|could not finish: choosing)"]
+- id: copy-of-an-app-that-is-gone
+  what: After the installed app was removed, its copy could not be deleted any more
+  put_back: {file: site/offline.js, find: "if (await installed()) return false;", replace: "if (await caches.has(APP)) return false;"}
+  check: app choosing
+  says: ["FAIL choosing: a copy of an app that was removed"]
+- id: app-from-before-the-choice
+  what: An app from before offline was a choice would have lost its copy to a tab beside it
+  put_back: {file: site/offline.js, find: "if (first && await mine() && !await caches.has(APP))", replace: "if (false)"}
+  check: app choosing
+  says: ["FAIL choosing: turning it off leaves the copy of an app alone"]
+- id: notice-with-a-connection
+  what: The notice that What's new needs a connection could show to everybody, and no check looked
+  put_back: {file: site/sw.js, find: 'path === "changes/") e.respondWith(open(request).catch(() => new', replace: 'path === "changes/") e.respondWith(Promise.resolve(new'}
+  check: app online
+  says: ["FAIL online: what's new"]
+- id: clicks-wait-for-the-server
+  what: With a service worker, every click in a tab asked the server again for a page from a minute ago
+  put_back: {file: site/sw.js, find: "await app() ?", replace: "true ?"}
+  check: app desktop tab
+  says: ["FAIL .*opens without asking the server again"]
 
 - id: word-without-its-icon
   what: Payments, search, email, and the internet were plain boxes with a word in them, although everybody knows an icon for them

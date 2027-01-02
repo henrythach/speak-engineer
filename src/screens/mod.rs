@@ -49,7 +49,7 @@ fn looks(engine: &str, size: &str, dark: bool) -> Val {
         (_, "firefox") => "Desktop Firefox",
         _ => "Desktop Chrome",
     };
-    let mut d = device(name).with("colorScheme", Val::Str(if dark { "dark" } else { "light" }.into()));
+    let mut d = device(name).with("colorScheme", Val::Str(if dark { "dark" } else { "light" }.into())).with("serviceWorkers", Val::Str("block".into())); // `speak app` checks what is saved
     if size == DESKTOP {
         let wide = obj! {"width": 1440, "height": 900};
         d = d.with("viewport", wide.clone()).with("screen", wide);
@@ -190,7 +190,7 @@ fn visit(browser: &Browser, job: Job, site: &Site, root: &Path) -> Seen {
         }
         _ => {}
     });
-    page.wait(15_000);
+    page.wait(30_000); // sliding 1,700 words past takes WebKit on GitHub more than 10 seconds, and once took more than 15
     let done = attempt(|| {
         page.goto(&format!("{}{}", site.base, screen.path));
         settle(&page);
@@ -451,7 +451,6 @@ const CODE: &str = concat!(
     include_str!("js/card.js"),
     include_str!("js/phrases.js"),
     include_str!("js/settled.js"),
-    include_str!("../../site/sw.js"),
 );
 
 /// Results on their way to the computer that makes the report: a line of JSON, and then all the pictures.

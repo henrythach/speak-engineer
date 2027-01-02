@@ -1,10 +1,15 @@
 /* Only for people who opened Speak Engineer from their home screen (partials.html loads it for nobody else).
-   It keeps a copy for when there is no connection (sw.js), and picks up a new version while the app stays open:
+   It keeps a copy for when there is no connection (sw.js), also of the front page alone, and picks up a new version while the app stays open:
    an app on a phone can sleep for days without loading its page again, and has no reload button. */
 "use strict";
 {
   const root = new URL("./", document.currentScript.src), AWAY = 60e3;
-  if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" }).catch(() => { }));
+  /* Tells sw.js that this is an app, and offline.js when it was last used. */
+  const used = () => { if ("caches" in window) caches.open("speak-engineer-app").then(c => c.put(new URL("opened", root), new Response(Date.now()))).catch(() => { }); };
+  if ("serviceWorker" in navigator) addEventListener("load", () => {
+    used();
+    navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" }).catch(() => { });
+  });
 
   /* Back after a minute or more: is the site newer than this page? Then load it, unless you are already doing something. In that case, next time. */
   const build = document.querySelector("meta[name=build]").content;
@@ -12,6 +17,7 @@
   ["pointerdown", "touchstart", "keydown", "wheel"].forEach(n => addEventListener(n, () => { touched = true; }, { passive: true, capture: true }));
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden) { left = Date.now(); return; }
+    used();
     if (Date.now() - left < AWAY) return;
     touched = false;
     try {
