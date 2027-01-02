@@ -29,6 +29,11 @@
   before: v1.3
   check: text
   says: ["^three-valued-logic, escaped"]
+- id: escaped-on-whats-new
+  what: The "What's new" page showed "Motion &amp; animation"
+  put_back: {file: changelog.yaml, find: "summary: Everything that moves", replace: "summary: Motion &amp; animation. Everything that moves"}
+  check: changelog
+  says: ["shows “&amp;” to the reader"]
 - id: clipped-by-a-stacking-context
   what: An example said that a stacking context clips a tooltip. It decides what is on top, and clipping is another problem with another fix
   before: v1.11.5
