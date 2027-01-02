@@ -1129,11 +1129,12 @@ fn pointing(at: &At) -> Said {
     let mut passed: Said = vec![];
     for _ in 0..5 {
         p.eval("() => { window.shows = []; }");
-        let (mut last, mut slowest) = (std::time::Instant::now(), 0);
+        let (mut sent, mut slowest) = (std::time::Instant::now(), 0);
         for (x, y) in spots.iter().map(|s| (s.1, s.2)).chain([(700.0, 5.0)]) {
+            let now = std::time::Instant::now();
             p.mouse(x, y);
-            slowest = slowest.max(last.elapsed().as_millis());
-            last = std::time::Instant::now();
+            slowest = slowest.max(sent.elapsed().as_millis());  // from before the last move, because the page can be busy with that one while it already counts
+            sent = now;
             p.pause(150);
         }
         passed = at.list("window.shows").into_iter().filter(|i| *i != start).collect();
