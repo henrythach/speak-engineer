@@ -1125,13 +1125,22 @@ fn pointing(at: &At) -> Said {
     let spots: Vec<(&str, f64, f64)> = spots.list().iter().map(|s| (s.list()[0].s(), s.list()[1].f(), s.list()[2].f())).collect();
     let start = p.text(open_now);
     p.eval(&format!("() => {{ window.shows = []; new MutationObserver(() => window.shows.push({open_now})).observe(document.querySelector('#l-pane'), {{ attributeFilter: ['data-id'] }}); }}"));
-    for (_, x, y) in &spots {
-        p.mouse(*x, *y);
-        p.pause(150);
+    // On a busy computer the mouse can stand still on a word for so long that it counts as resting. That says nothing, so then it moves again
+    let mut passed: Said = vec![];
+    for _ in 0..5 {
+        p.eval("() => { window.shows = []; }");
+        let (mut last, mut slowest) = (std::time::Instant::now(), 0);
+        for (x, y) in spots.iter().map(|s| (s.1, s.2)).chain([(700.0, 5.0)]) {
+            p.mouse(x, y);
+            slowest = slowest.max(last.elapsed().as_millis());
+            last = std::time::Instant::now();
+            p.pause(150);
+        }
+        passed = at.list("window.shows").into_iter().filter(|i| *i != start).collect();
+        if passed.is_empty() || slowest < 280 {
+            break;
+        }
     }
-    p.mouse(700.0, 5.0);
-    p.pause(50);
-    let passed: Said = at.list("window.shows").into_iter().filter(|i| *i != start).collect();
     say!(out, !passed.is_empty(), "moving across the list shows words on the way: {}", passed.join(", "));
     let (id, x, y) = spots.iter().rev().find(|s| s.0 != start).unwrap();
     p.mouse(*x, *y);
