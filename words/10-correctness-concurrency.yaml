@@ -185,6 +185,11 @@ words:
   scenario: The urgent task needs a lock held by a background task. The background task never gets CPU because medium tasks keep taking it, so the urgent task waits.
   long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps preempting it.
   prompt: '"Use priority inheritance on this lock to avoid priority inversion."'
+  story:
+    kind: fact
+    text: "It happened on Mars. In 1997, the Pathfinder lander kept restarting itself: a weather task held a lock that an urgent task needed, and a medium one got in between. Engineers made it happen on a replica on Earth, then sent a short program to Mars that changed one setting."
+    source: "Mike Jones, What really happened on Mars Rover Pathfinder, 1997"
+    url: https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html
   source: Lampson and Redell, "Experience with Processes and Monitors in Mesa" (1980).
   related: [starvation, mutex]
   art:
