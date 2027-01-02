@@ -587,6 +587,11 @@ words:
   long: Do this the most straightforward way that works; don't add layers, patterns, or abstractions unless there's a concrete reason.
   prompt: '"Keep it simple: a plain function and a dictionary, no framework."'
   catch: "What is simple for the writer may not be for the reader, so agree on who it has to be simple for."
+  story:
+    kind: origin
+    text: "Kelly Johnson, who led Lockheed's Skunk Works, is said to have handed his designers a few tools. The jet they designed had to be one that an average mechanic could repair in a war, with only those. He wrote the phrase without a comma: \"Keep it simple stupid\"."
+    source: "Wikipedia, KISS principle"
+    url: https://en.wikipedia.org/wiki/KISS_principle
   source: "Usually attributed to engineer Kelly Johnson (1960s)"
   related: [yagni, deep-module, orthogonality]
   alt: A tangle of boxes and arrows versus three boxes in a straight line
@@ -770,6 +775,11 @@ words:
   prompt: '"Fix the Demeter violation: add order.shippingZip() instead of reaching through customer.address."'
   catch: "Follow it blindly and you get lots of functions that only pass a call on."
   aka: ["principle of least knowledge"]
+  story:
+    kind: origin
+    text: "Demeter was not a person in the field but a project at Northeastern University, named after the Greek goddess of farming. The team had worked on a language called Zeus, so they picked Zeus's sister. Farming also fit their view that software should be grown from the bottom up."
+    source: "Wikipedia, Law of Demeter"
+    url: https://en.wikipedia.org/wiki/Law_of_Demeter
   source: Northeastern University's Demeter project (1987)
   related: [coupling, tell-dont-ask, encapsulation]
   alt: Checkout talks to Order; a direct reach through to Address is blocked
@@ -982,6 +992,11 @@ words:
   scenario: A config reader accepts "Yes", "yes ", and "TRUE" as true, but always writes the file back as true.
   long: Accept slightly messy input that we can safely understand, but always send out clean, exact output that follows the spec.
   prompt: '"Apply Postel''s law to the CSV importer: trim whitespace and accept both comma styles, but always export RFC 4180, the CSV standard."'
+  story:
+    kind: fact
+    text: "The internet's own engineers now argue with it. In 2023, RFC 9413 warned that being liberal in what you accept lets mistakes live on: a flaw \"can become entrenched as a de facto standard\", and then everyone has to copy it."
+    source: "Wikipedia, Robustness principle"
+    url: https://en.wikipedia.org/wiki/Robustness_principle
   source: Jon Postel, RFC 761 (1980)
   contrast: "<b>vs parse, don't validate:</b> both normalize input at the edge. Postel leans toward accepting more; overdone, it lets sloppy input spread, so many modern protocols choose to reject early instead."
   catch: "Accept sloppy input long enough, and everyone has to accept it forever."
@@ -1044,6 +1059,11 @@ words:
   long: People will depend on whatever our system actually does, not just on what we documented, so even a harmless change can break somebody.
   prompt: '"Think Hyrum''s law: which undocumented behavior of this endpoint, like sort order or error text, could callers rely on?"'
   catch: "It explains why changes hurt, but it is no reason never to change anything."
+  story:
+    kind: origin
+    text: "Hyrum Wright spent years improving the C++ code that all of Google shares. Even the simplest change made something break in a system far away. His colleague Titus Winters gave the observation its name."
+    source: "Hyrum Wright, Hyrum's Law"
+    url: https://www.hyrumslaw.com/
   related: [breaking-change, api-surface-area, backward-compatibility, information-hiding]
   source: Observation by Hyrum Wright, named and popularized by Titus Winters
   alt: An API promises only a list of users, but callers also rely on its sort order, its speed, and a typo

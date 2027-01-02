@@ -6,12 +6,14 @@
 //!   - a retired word is still there, or the word that took its place is not
 //!   - the note type changed: its number, its 16 fields and their order, or the names of its card templates
 //!   - a retired field is filled again, or MyNotes, which belongs to the learner
+//!   - a released topic has another name now, and site/first.js does not lead its old link to the new one
 //!   - two words have the same name, so nobody can answer the card
 //!   - what is in the deck changed, and VERSION did not
 use super::*;
 use crate::history::unpack;
 use crate::words::{RETIRED, version};
 use crate::deck;
+use crate::text::slug;
 
 // What people have in their Anki. These lines never change: the point is that src/deck.rs can't drift away from them.
 const MODEL_ID: i64 = 1734567101;
@@ -29,6 +31,15 @@ fn released(d: &Deck, newest: &Val) -> HashMap<String, String> {
     for f in crate::words::names(&d.root.join("history"), ".json.gz").iter().filter(|f| f.starts_with('v')) {
         let was = unpack(&d.root, f).unwrap();
         out.extend(was.at("retired").list().iter().map(|r| (r.list()[0].s().to_string(), format!("before {}", f.trim_end_matches(".json.gz")))));
+    }
+    out
+}
+
+/// The names of all topics that a released version had, as far as a word was ever in them.
+fn topics_before(d: &Deck, newest: &Val) -> std::collections::BTreeSet<String> {
+    let mut out: std::collections::BTreeSet<String> = newest.at("words").map().iter().map(|(_, w)| w.at("topic").s().to_string()).collect();
+    for f in crate::words::names(&d.root.join("history"), ".json.gz").iter().filter(|f| f.starts_with('v')) {
+        out.extend(unpack(&d.root, f).unwrap().at("moved").list().iter().map(|m| m.list()[1].s().to_string()));
     }
     out
 }
@@ -66,6 +77,14 @@ pub fn check(d: &Deck) -> Said {
             bad.push(format!("{i} is in RETIRED: take it out of words/, or out of that list"));
         } else if let Some(w) = instead.filter(|w| !now.contains(w)) {
             bad.push(format!("{i} is in RETIRED: {w}, which should take its place, does not exist"));
+        }
+    }
+    let here: HashSet<String> = d.topics.iter().map(|t| slug(&t.name)).collect();
+    let first = d.read("site/first.js").unwrap_or_default();
+    for name in topics_before(d, &frozen) {
+        let was = slug(&name);
+        if !here.contains(&was) && !first.contains(&format!("\"#topic-{was}\"")) {
+            bad.push(format!("the topic {name} is gone or has another name: lead words/#topic-{was} to the new one in site/first.js"));
         }
     }
     let v = d.read("VERSION").map_or_else(|| version(&d.root), |v| v.trim().into());

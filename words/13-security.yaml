@@ -114,6 +114,11 @@ words:
   prompt: '"Move to zero trust between services: require a signed service identity on every internal call."'
   contrast: "<b>vs perimeter security:</b> the perimeter model trusts everything inside the wall. Zero trust treats the inside like the internet."
   catch: "You can't buy it as a product. It takes years, and every old system in between is a gap."
+  story:
+    kind: origin
+    text: "The term is from 1994, in Stephen Paul Marsh's thesis at the University of Stirling, which described trust with math. It took until 2010 for John Kindervag, who advised companies on security, to make it the name of a way to protect their networks."
+    source: "Wikipedia, Zero trust security model"
+    url: https://en.wikipedia.org/wiki/Zero_trust_security_model
   related: [defense-in-depth, authentication-vs-authorization, least-privilege]
   art:
     hide: [trusted]
@@ -256,6 +261,11 @@ words:
   prompt: '"Fix the SQL injection in search: use parameterized queries, never string concatenation."'
   contrast: "<b>Fix:</b> parameterized queries (prepared statements) send the SQL and the values separately, so input is always data, never code."
   aka: ["SQLi"]
+  story:
+    kind: fact
+    text: "In 2014, a business owner in Poland put a command that deletes a table in the company's legal name, hoping to break the programs that collect addresses for spam. In an xkcd comic from 2007, a mother did much the same with her son's name, and his school lost its student records."
+    source: "Wikipedia, SQL injection"
+    url: https://en.wikipedia.org/wiki/SQL_injection
   related: [input-validation, output-encoding]
   art:
     hide: [SQL]
@@ -755,6 +765,11 @@ words:
   prompt: '"Don''t rely on security through obscurity: put the admin routes behind auth, even though the URL is unlisted."'
   catch: "Hiding something is fine as an extra. It is only a mistake when nothing else protects it."
   aka: ["security by obscurity"]
+  story:
+    kind: fact
+    text: "The warning against it is older than computers. In 1883, Auguste Kerckhoffs, who taught German in Paris, wrote that a secret code for the army must still be safe when the enemy has stolen the whole system. Only the key should have to be secret."
+    source: "Wikipedia, Kerckhoffs's principle"
+    url: https://en.wikipedia.org/wiki/Kerckhoffs%27s_principle
   related: [defense-in-depth, secure-by-default, attack-surface]
   source: Kerckhoffs's principle (1883)
   art:
@@ -966,6 +981,11 @@ words:
   prompt: '"Use asymmetric encryption only to agree on a key, then symmetric encryption, AES (Advanced Encryption Standard), for the data itself."'
   catch: "You still have to know that the public key really belongs to the one you think."
   choose: '<b>Symmetric</b> when both sides already have the same secret key, or for a lot of data, because it is fast. <b>Asymmetric</b> when they have never shared a secret. Many systems use asymmetric first, to agree on a symmetric key.'
+  story:
+    kind: fact
+    text: "The kind with two keys was invented twice. James Ellis, Clifford Cocks, and Malcolm Williamson discovered it at a British intelligence agency in the early 1970s. It was secret, so others got the credit when they found it on their own a few years later."
+    source: "Wikipedia, Public-key cryptography"
+    url: https://en.wikipedia.org/wiki/Public-key_cryptography
   related: [digital-signature, tls, end-to-end-encryption, key-rotation]
   source: NIST SP 800-63-4, glossary
   art:
@@ -1107,6 +1127,11 @@ words:
   contrast: In browser specs the name also means any cookie without an expiry date, which is dropped when the browser session ends.
   details: ["<b>How long someone stays signed in,</b> and what \"sign out everywhere\" does."]
   catch: "Whoever steals it is signed in as you, without a password."
+  story:
+    kind: origin
+    text: "Unix programmers had a \"magic cookie\": a bit of data that a program gets and sends back unchanged. In June 1994, Lou Montulli at Netscape used the idea for an online store, so that each shopper's computer could remember the order, and kept the name."
+    source: "Wikipedia, HTTP cookie"
+    url: https://en.wikipedia.org/wiki/HTTP_cookie
   related: [jwt, csrf, sticky-session, authentication-vs-authorization]
   source: RFC 6265 (HTTP State Management Mechanism)
   art:
@@ -1527,6 +1552,11 @@ words:
   prompt: '"What would a denial of service look like for the export endpoint? Add a size limit, a timeout, and a rate limit per account."'
   contrast: "<b>vs thundering herd:</b> a denial of service is meant to hurt. A thundering herd is real clients all arriving at once."
   catch: "A sudden crowd of real visitors looks almost the same."
+  story:
+    kind: fact
+    text: "What is thought to be the first such attack hit Panix, one of the oldest internet providers in the world, on September 6, 1996. It was down for several days."
+    source: "Wikipedia, Denial-of-service attack"
+    url: https://en.wikipedia.org/wiki/Denial-of-service_attack
   related: [rate-limiting, load-shedding, attack-surface, thundering-herd]
   alt: On the left one machine floods a server, on the right five machines flood it together; the real user gets no answer in both
   art:
@@ -1648,6 +1678,11 @@ words:
   details: ["<b>What is off limits,</b> and when they may do it."]
   catch: "It shows what was wrong in that week, not that everything else is safe."
   aka: ["pen test"]
+  story:
+    kind: origin
+    text: "In the 1970s, the people who did this were called tiger teams: groups of attackers paid by the US government and by companies to break into their own computers. In the early studies, they got into virtually every system they tried."
+    source: "Wikipedia, Penetration test"
+    url: https://en.wikipedia.org/wiki/Penetration_test
   related: [threat-model, attack-surface, chaos-engineering, cve]
   source: NIST SP 800-115, Technical Guide to Information Security Testing and Assessment
   alt: A tester with a signed agreement tries three doors; two hold, the old API lets them in, and this goes in a report

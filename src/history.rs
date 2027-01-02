@@ -4,6 +4,7 @@
 //! another speed or movement is none either: before and after look the same side by side.
 use crate::art;
 use crate::val::{Val, parse_json, parse_yaml};
+use crate::rx;
 use crate::words::{Topic, read, version};
 use flate2::read::GzDecoder;
 use rayon::prelude::*;
@@ -108,6 +109,10 @@ fn entries(root: &Path) -> Vec<Entry> {
         }
         for k in need {
             assert!(e.has(k), "{name}: write {k}");
+        }
+        // unlike the texts of the cards, these are plain text: an escaped sign would show as it is written
+        if let Some(code) = rx!(r"&(?:[a-z]+|#\d+);").find(&e.json()).unwrap() {
+            panic!("{name}: shows “{}” to the reader. Write the sign itself", code.as_str());
         }
         assert!(matches!(e.at(is), Val::Str(s) if is == "version" || s.len() == 10), r#"{name}: write version: "1.7" with quotes, and site: 2026-12-24 without"#);
         out.push(Entry { version: e.get("version").map(|v| v.s().into()), said: e, facts: Facts::default() });

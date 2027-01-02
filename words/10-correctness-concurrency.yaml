@@ -94,6 +94,11 @@ words:
   scenario: The image service can handle three uploads at a time. The fourth and fifth uploads wait until one of the three finishes.
   long: Only let a fixed number of these run at the same time, and make the extra ones wait until a slot frees up.
   prompt: '"Use a semaphore to cap concurrent uploads at 3."'
+  story:
+    kind: origin
+    text: "The name comes from railroad signals. Edsger Dijkstra, who was Dutch, named the two operations P and V. V is usually explained as <i>verhogen</i>, to increase. He later wrote that P is for <i>prolaag</i>, a word made up from \"probeer te verlagen\": try to decrease."
+    source: "Wikipedia, Semaphore (programming)"
+    url: https://en.wikipedia.org/wiki/Semaphore_(programming)
   source: Edsger Dijkstra (1962-65), with operations P and V.
   contrast: "<b>vs mutex:</b> a semaphore with N permits lets N in. A mutex is the one-at-a-time case, and only its owner may unlock it."
   details: ["<b>What the rest should do:</b> wait, give up after a while, or get an error."]
@@ -185,6 +190,11 @@ words:
   scenario: The urgent task needs a lock held by a background task. The background task never gets CPU because medium tasks keep taking it, so the urgent task waits.
   long: The important thing is waiting on a lock that an unimportant thing holds, and the unimportant thing can't finish because everything in between keeps preempting it.
   prompt: '"Use priority inheritance on this lock to avoid priority inversion."'
+  story:
+    kind: fact
+    text: "It happened on Mars. In 1997, the Pathfinder lander kept restarting itself: a weather task held a lock that an urgent task needed, and a medium one got in between. Engineers reproduced it on Earth, then sent a short program to Mars that changed the settings of three locks."
+    source: "Mike Jones, What really happened on Mars Rover Pathfinder, 1997"
+    url: https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html
   source: Lampson and Redell, "Experience with Processes and Monitors in Mesa" (1980).
   related: [starvation, mutex]
   art:

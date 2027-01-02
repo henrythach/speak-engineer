@@ -29,6 +29,11 @@
   before: v1.3
   check: text
   says: ["^three-valued-logic, escaped"]
+- id: escaped-on-whats-new
+  what: The "What's new" page showed "Motion &amp; animation"
+  put_back: {file: changelog.yaml, find: "summary: Everything that moves", replace: "summary: Motion &amp; animation. Everything that moves"}
+  check: changelog
+  says: ["shows “&amp;” to the reader"]
 - id: clipped-by-a-stacking-context
   what: An example said that a stacking context clips a tooltip. It decides what is on top, and clipping is another problem with another fix
   before: v1.11.5
@@ -108,7 +113,7 @@
 # ---------------------------------------------------------------- pictures: how they are put together
 - id: value-cut-at-comma
   what: YAML cut an animation setting at its comma, and the ball in "lerp" never moved
-  put_back: {file: words/01-interaction-feel.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
+  put_back: {file: words/05-motion-animation.yaml, find: 'note: "jumps there in one frame"', replace: "note: jumps there, in one frame"}
   check: deck
   says: ["cut at a comma"]
 - id: yes-turned-into-true
@@ -778,6 +783,11 @@
   put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
   check: updates
   says: ["Raise VERSION"]
+- id: renamed-topic-loses-its-link
+  what: A topic got another name, and a link to the old one showed the start of the list instead. This was found before it went live
+  put_back: {file: site/first.js, find: '"#topic-interaction-game-feel"', replace: '"#nothing"'}
+  check: updates
+  says: ["lead words/#topic-interaction-game-feel to the new one"]
 - id: fixed-after-the-review
   what: Cards were changed after their review, and the last changes went out without a second look
   put_back: {file: words/01-interaction-feel.yaml, find: "def: ", replace: "def: Another meaning. "}
@@ -961,3 +971,8 @@
   what: The question side showed the thing that the word is named after, such as a red fish for red herring, an anchor for anchoring, and a castle with water around it for moat
   judgment: A script cannot tell what a drawing looks like
   review: picture
+- id: first-only-a-list
+  what: The cards to look at first were a list of links at the top of the before-and-after page, so on a phone the owner had to scroll up and down to find them
+  put_back: {file: templates/compare.html, find: "@@first@@\n<p class=\"rest\"><b>That was all you need to look at.</b> The rest is optional.</p>\n@@groups@@", replace: "@@groups@@\n@@first@@"}
+  check: page
+  says: ["the cards to look at first are not at the top themselves"]

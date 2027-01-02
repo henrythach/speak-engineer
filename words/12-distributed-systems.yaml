@@ -35,6 +35,11 @@ words:
   contrast: "<b>vs PACELC:</b> CAP only talks about the partition case. PACELC adds the normal case: even with no partition you trade latency against consistency."
   catch: "\"Pick two of three\" is misleading. The choice only comes up while the network is broken."
   aka: ["Brewer's theorem"]
+  story:
+    kind: fact
+    text: "It began as a guess. Eric Brewer presented it as a conjecture in 2000, and it was proved two years later. In 2012, Brewer himself wrote that the popular summary, pick two out of three, is misleading: you only have to choose while the network is split."
+    source: "Wikipedia, CAP theorem"
+    url: https://en.wikipedia.org/wiki/CAP_theorem
   related: [network-partition, pacelc, eventual-consistency]
   source: Eric Brewer's conjecture (2000), proved by Gilbert and Lynch (2002).
   art:
@@ -212,6 +217,11 @@ words:
   long: Use a protocol so all the machines settle on the same decision and never change it, even when some fail midway.
   prompt: '"Don''t hand-roll this; use an existing consensus implementation (Raft) for the config store."'
   catch: "Every decision takes a few messages back and forth, and more than half have to be up to accept it."
+  story:
+    kind: fact
+    text: "Paxos, one of the best-known ways to do it, is named after a Greek island. Leslie Lamport explained it with a made-up parliament there, whose members \"continually wandered in and out\". The first version is from 1989, but no journal published it until 1998."
+    source: "Wikipedia, Paxos (computer science)"
+    url: https://en.wikipedia.org/wiki/Paxos_(computer_science)
   related: [leader-election, quorum, byzantine-fault]
   source: Paxos (Lamport, 1998) and Raft (Ongaro and Ousterhout, 2014) are the best-known algorithms.
   alt: "Two rows with the same five servers. First, two of them say A and three say B. A's proposal gets through first, and then all five say A. All five saying B would be just as good."
@@ -500,6 +510,11 @@ words:
   prompt: '"Order the log entries with a Lamport clock instead of server timestamps."'
   contrast: "<b>vs vector clock:</b> a Lamport clock is one number, so it can order events but can't tell you two events were concurrent. A vector clock can."
   catch: "It gives an order, but can't tell you whether two things really had anything to do with each other."
+  story:
+    kind: origin
+    text: "The idea came from physics. Leslie Lamport knew special relativity, in which observers can disagree about which of two events came first. So when he read a note about copies of a database, he saw that its order of events could break cause and effect, and wrote a correction."
+    source: "Leslie Lamport, note on Time, Clocks and the Ordering of Events in a Distributed System"
+    url: https://www.microsoft.com/en-us/research/publication/time-clocks-ordering-events-distributed-system
   related: [vector-clock, happens-before, clock-skew]
   source: Leslie Lamport, "Time, Clocks, and the Ordering of Events in a Distributed System" (1978).
   art:

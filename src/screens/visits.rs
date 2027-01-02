@@ -856,6 +856,16 @@ fn old_link(at: &At) -> Said {
     out
 }
 
+/// A topic that got another name: its old link leads to the new one.
+fn old_topic(at: &At) -> Said {
+    let (p, mut out) = (at.page, vec![]);
+    landed(p);
+    say!(out, p.text("location.pathname + location.hash") != "/words/#topic-interaction", "the old link did not turn into the new address: {}", p.url());
+    let top = p.num("document.querySelector('#l-list [data-k=interaction]').getBoundingClientRect().top - document.querySelector('#l-tools').offsetHeight");
+    say!(out, top.abs() > 60.0, "the topic of the old link lands {top:.0}px off");
+    out
+}
+
 /// The address follows the word that is open, together with what the Share button sends. The links that came with the page keep leading to the right place.
 fn links(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
@@ -929,7 +939,7 @@ fn to_topic(at: &At) -> Said {
     p.click(".in-topic a >> nth=0");
     at.settle();
     landed(p);
-    say!(out, p.text("location.pathname + location.hash") != "/words/#topic-interaction-game-feel" || p.count("dialog[open]") > 0, "the link to the topic leads to {}", p.url());
+    say!(out, p.text("location.pathname + location.hash") != "/words/#topic-interaction" || p.count("dialog[open]") > 0, "the link to the topic leads to {}", p.url());
     out
 }
 
@@ -1438,6 +1448,7 @@ pub const SCREENS: &[Screen] = &[
     s("First screen, what's new", "changes/", first_screen, cost(ALL, 6)),
     s("First screen, a link to a topic", "words/#topic-security", gray_bars, cost(ALL, 7)),
     s("A word, old link", "words/#debounce", old_link, ALL),
+    s("A topic, its old link", "words/#topic-interaction-game-feel", old_topic, ALL),
     s("A word, its links", "words/debounce/", links, cost(ALL, 9)),
     s("A word, linked words", "words/debounce/", linked_words, ALL),
     s("A word, linked words, dark", "words/debounce/", linked_words, DARK),

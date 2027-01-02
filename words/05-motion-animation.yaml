@@ -150,6 +150,11 @@ words:
   long: A precise, custom easing written as four numbers, used when the standard ease-in or ease-out isn't quite right.
   prompt: '"Use cubic-bezier(0.2, 0.8, 0.2, 1) for the drawer."'
   catch: "One curve can overshoot once, but it can't bounce several times. For that you need a spring or the linear() function."
+  story:
+    kind: origin
+    text: "The curves come from car design, and Bézier was not the first. Paul de Casteljau worked on them at Citroën in 1959, but his work was not published until the 1980s. Pierre Bézier found them on his own at Renault, and told the world about them in the 1960s."
+    source: "Wikipedia, Bézier curve"
+    url: https://en.wikipedia.org/wiki/B%C3%A9zier_curve
   related: [easing-curve, ease-out, ease-in]
   art:
     hide: [cubic, bezier]
@@ -349,6 +354,11 @@ words:
   prompt: '"Add a subtle parallax to the hero background (0.3× scroll speed)."'
   details: ["<b>What people get who turned motion down:</b> no movement at all."]
   catch: "It can make people feel sick, and it is easy to make scrolling stutter with it."
+  story:
+    kind: fact
+    text: "Filmmakers did it long before websites. In 1933, Ub Iwerks built a camera that filmed several layers of drawings at once, using some parts of an old Chevrolet. Disney used a more advanced one for <i>Snow White</i>."
+    source: "Wikipedia, Multiplane camera"
+    url: https://en.wikipedia.org/wiki/Multiplane_camera
   related: [scroll-driven-animation, reduced-motion]
   alt: 'Two layers, one behind the other. The far one with mountains slides a little, while the near one with trees slides four times as far.'
   art:
@@ -779,3 +789,85 @@ words:
     rows:
       - {label: fixed duration, timing: ease-in-out, frames: [[0, 0], [50, 0.8], [100, 0.8]], tone: muted, marks: [{at: 0.8, label: rest}]}
       - {label: spring, timing: linear, frames: [[0, 0], [18, 0.95], [30, 0.7], [42, 0.86], [54, 0.77], [66, 0.82], [78, 0.8], [100, 0.8]], marks: [{at: 0.8}]}
+
+- id: impact-frame
+  term: impact frame
+  def: One stylized, high-contrast frame shown at the moment of contact.
+  scenario: As the punch lands, a single frame flashes in stark black and white before the animation continues.
+  long: Right when the hit connects, show one special frame that looks very different from the rest, like a flash, so the moment pops.
+  prompt: '"Insert a one-frame impact flash when the punch connects."'
+  details: ["<b>A version without the flash,</b> for people who are sensitive to flashing light."]
+  related: [hitstop, screen-shake]
+  art: {kind: frames, angles: [-70, -45, -20, 5, 30, 55, 75, 85], flash: [3], flash_label: "impact frame"}
+
+- id: lerp
+  term: lerp (linear interpolation)
+  def: Move part of the way from a current value toward a target value.
+  scenario: Each frame the camera moves 10% of the remaining distance toward the player, so it follows smoothly and slows as it catches up.
+  long: Instead of jumping straight to the target, move a fraction of the gap each frame so the motion is smooth.
+  prompt: '"Lerp the camera toward the player with a factor of 0.1 per frame."'
+  catch: "Moving a fixed part of the way each frame depends on the frame rate, so it is faster on a faster screen."
+  related: [easing-curve, spring-physics, render-interpolation]
+  art:
+    kind: motion
+    quick: true
+    onion: 24
+    L: 4
+    rows:
+      - {label: snap, tone: muted, timing: step-end, frames: [[0, 0.1], [12, 0.9], [100, 0.9]], marks: [{at: 0.9, label: target}], note: "jumps there in one frame"}
+      - {label: lerp, frames: [[0, 0.1], [12, 0.1], [16, 0.324], [20, 0.485], [24, 0.601], [28, 0.685], [32, 0.745], [36, 0.789], [40, 0.82], [44, 0.842], [48, 0.858], [52, 0.87], [56, 0.878], [60, 0.884], [64, 0.889], [68, 0.892], [72, 0.9], [100, 0.9]], marks: [{at: 0.9}], note: "each frame covers part of the gap left"}
+
+- id: delta-time
+  term: delta time
+  def: The time since the last frame, used so movement speed doesn't depend on frame rate.
+  scenario: On a slow computer frames come less often, but each step is bigger, so the car still crosses the screen in 2 seconds.
+  long: Multiply movement by how much time passed since the last frame, so things move at the same speed whether the game runs fast or slow.
+  prompt: '"Scale movement by delta time so speed is the same at 30 and 120 fps."'
+  details: ["<b>The longest step you accept.</b> After a freeze, one huge step can push things through walls."]
+  related: [fixed-timestep, render-interpolation]
+  art:
+    kind: motion
+    quick: true
+    onion: 12
+    L: 2.4
+    rest: 3
+    rows:
+      - {label: 60 fps, timing: steps(12), frames: [[0, 0], [90, 1], [100, 1]]}
+      - {label: 15 fps, timing: steps(3), frames: [[0, 0], [90, 1], [100, 1]], note: "bigger steps, same arrival time"}
+
+- id: fixed-timestep
+  term: fixed timestep
+  def: Run game logic or physics in equal-sized steps, no matter how uneven the frames are.
+  scenario: Frames arrive at uneven times, but physics always advances in exact 1/60-second steps, so jumps are the same height every time.
+  long: Update physics in steady, equal ticks and catch up with extra ticks when frames are late, so results are repeatable.
+  prompt: '"Move physics to a fixed 60 Hz timestep with an accumulator."'
+  contrast: "<b>vs delta time:</b> delta time scales each update by however long the frame took. A fixed timestep always uses the same step size, running more or fewer steps to catch up."
+  catch: "When one step takes longer to compute than it lasts, the game falls further and further behind."
+  related: [delta-time, render-interpolation]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: frames, kind: tick, tone: muted, dots: [0.2, 0.5, 1.3, 1.6, 2.7, 3.0, 3.8]}
+      - {label: physics steps, kind: tick, tone: accent, dots: [0.4, 0.8, 1.2, 1.6, 2.0, 2.4, 2.8, 3.2, 3.6]}
+    axis: "uneven frames · even physics"
+
+- id: render-interpolation
+  term: render interpolation
+  def: Drawing an object between its last two physics positions so motion looks smooth.
+  scenario: Physics only updates 30 times a second, but the screen draws at 120. The ball is drawn at in-between positions, so it glides instead of jumping.
+  long: When the screen draws more often than the physics updates, blend between the previous and current positions so movement doesn't stutter.
+  prompt: '"Interpolate render positions between physics steps using the leftover alpha."'
+  catch: "What you see is always a tiny bit behind what the game knows."
+  aka: ["physics interpolation"]
+  related: [fixed-timestep, lerp, delta-time]
+  art:
+    hide: [interpolated]
+    kind: motion
+    quick: true
+    onion: 10
+    L: 2.4
+    rest: 3
+    rows:
+      - {label: physics only, tone: muted, timing: steps(4), frames: [[0, 0], [90, 1], [100, 1]], note: jumps}
+      - {label: interpolated, timing: linear, frames: [[0, 0], [90, 1], [100, 1]], note: glides between steps}
