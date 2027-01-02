@@ -164,6 +164,10 @@ fn main() {
             usage(&format!("What is {x}?"));
         }
         let some = if some.is_empty() { &all[..] } else { &some };
+        if std::env::var("TRY_OFF").is_ok() {
+            screens::app::try_off(&root, &some[0]);
+            return;
+        }
         let good = if what == "app" { screens::app::run(&root, some, &against, site.as_deref()) } else { live::check(&root, some) };
         std::process::exit(!good as i32);
     }
