@@ -755,6 +755,28 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
+  /* The switch in About that saves the library on this device. offline.js does the work. */
+  const offlineSwitch = () => {
+    const b = $("#l-offline"), at = b?.parentNode; if (!b || !offline.can || offline.always) return;
+    let run = 0, busy = false;  // only the last press counts
+    const say = (now, on) => { at.dataset.now = now; b.checked = on; };
+    const look = async () => {
+      if (busy) return;
+      const me = run, on = await offline.isOn(), saved = on && await offline.isSaved(); if (me !== run) return;
+      say(!on ? "off" : saved ? "on" : navigator.onLine ? "busy" : "wait", on);
+      if (on && !saved && $("#l-about").open) setTimeout(() => { if (me === run) look(); }, 1000);  // it is being saved again
+    };
+    const press = () => {
+      const me = ++run, done = (now, on) => { if (me === run) { busy = false; say(now, on); } };
+      busy = b.checked; say(busy ? "busy" : "off", busy);
+      if (busy) offline.turnOn().then(() => done("on", true), () => done("failed", false)); else offline.turnOff().catch(() => { });
+    };
+    b.addEventListener("change", press);
+    $$(".info, .who").forEach(o => o.addEventListener("click", look));
+    if (b.checked !== (at.dataset.now === "on")) press();  // you were faster
+  };
+  offlineSwitch();
+
   /* The words can be here before the fonts. Then the page is not on screen yet (hold in partials.html), and sizes are not final. So first let the page appear. */
   const seen = () => new Promise(done => {
     const root = document.documentElement, held = () => root.classList.contains("hold"); if (!held()) return done();

@@ -544,6 +544,19 @@ fn sitemap(words: &[Word]) -> String {
 }
 
 /// CSS or JavaScript without the comments and blank lines. Only comments that start a line go, so no string can be hit.
+/// The offline switch in the library says how much it downloads, as the server sends it: compressed. When site/offline.yaml says off, there is no switch.
+fn offer(pages: Vec<String>, on: bool, files: &Files, saved: &[String]) -> Vec<String> {
+    let size = |b: &[u8]| {
+        let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::default());
+        std::io::Write::write_all(&mut z, b).unwrap();
+        z.finish().unwrap().len()
+    };
+    let saved: HashSet<&str> = saved.iter().map(String::as_str).collect();
+    let all: usize = files.todo.par_iter().filter(|f| saved.contains(f.0.as_str())).map(|f| size(&f.1)).sum::<usize>() + pages[..2].par_iter().map(|p| size(p.as_bytes())).sum::<usize>();
+    let all = format!("{:.1}", all as f64 / 1e6);
+    pages.into_iter().map(|p| if on { p.replace("__MEGABYTES__", &all) } else { re("(?s)<!-- offline -->.*?<!-- /offline -->\\n?").replace(&p, "").into_owned() }).collect()
+}
+
 fn slim(code: &str) -> String {
     let code = re(r"(?ms)^[ \t]*/\*.*?\*/[ \t]*\n?").replace_all(code, "");
     re(r"\n\s*\n").replace_all(&code, "\n").trim().to_string()
@@ -787,7 +800,7 @@ pub fn build(root: &Path, o: &Options) -> String {
                 }
             }
             for m in re("__[A-Z_]+__").find_iter(&page) {
-                assert!(["__BUILD__", PLACEHOLDER].contains(&m.as_str()), "unfilled placeholder in {name}: {}", m.as_str());
+                assert!(["__BUILD__", "__MEGABYTES__", PLACEHOLDER].contains(&m.as_str()), "unfilled placeholder in {name}: {}", m.as_str());
             }
             let mut to = vec!["favicon.svg", "fonts/inter.woff2", "fonts/bricolage.woff2", "icons/apple-180.png", "app.js"];
             if page.contains("henry.jpg") {
@@ -812,6 +825,7 @@ pub fn build(root: &Path, o: &Options) -> String {
         ["offline: off"] => false,
         _ => panic!("site/offline.yaml: write offline: on, or offline: off"),
     };
+    let pages = offer(pages, on, &files, &offline);
     let sw = slim(&mine(if on { "sw.js" } else { "sw-off.js" })); // always at the address sw.js, where browsers look for the next one
     let build = fingerprint((sw.clone() + &pages.concat()).as_bytes());
     let mut saved: Vec<(String, Val)> = vec![];

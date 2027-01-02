@@ -434,7 +434,7 @@ fn beside_change(at: &At) -> Said {
     beside(at, "#one", "[data-id]:visible >> nth=0")
 }
 
-/// About opens from its button, closes with Escape and with its X, and shows every link and the note of the owner.
+/// About opens from its button, closes with Escape and with its X, and shows every link. The menu is short: the note of the owner is a page of its own in it (`about_note`).
 fn about(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
     if p.count(ABOUT) == 0 {
@@ -454,12 +454,12 @@ fn about(at: &At) -> Said {
     at.settle();
     say!(out, is_open(), "the X does not close the about sheet");
     open();
-    out.extend(own_note(at, "library"));
     for note in ["the note", "a long note"] {
-        // a long one makes the sheet scroll
         if note != "the note" {
             any_note(p);
         }
+        let more = p.num("(a => a.scrollHeight - a.clientHeight)(document.querySelector('#l-about'))");
+        say!(out, more > 1.0, "with {note}, the about menu does not fit on the screen: {more:.0}px of it is out of sight");
         let off = p.num("Math.max(...[...document.querySelectorAll('#l-about a')].map(a => { a.scrollIntoView({ block: 'nearest' }); const r = a.getBoundingClientRect(); return Math.max(-r.top, r.bottom - innerHeight); }))");
         say!(out, off > 1.0, "with {note}, a link in the about sheet is {off:.1}px off the screen, also after scrolling to it"); // browsers round where they scroll to, by less than a pixel
     }
@@ -467,9 +467,100 @@ fn about(at: &At) -> Said {
     at.settle();
     say!(out, !is_open() || at.path() != "/words/", "R opens a random word behind the about sheet");
     let text = p.text("[document.querySelector('#l-about'), ...document.querySelectorAll('#l-side footer')].filter(e => e.checkVisibility()).map(e => e.innerText).join(' ')");
-    let lost: Vec<&str> = ["words for engineers", "What's new", "GitHub", "Suggest a word", "Henry Thach"].into_iter().filter(|w| !text.contains(w)).collect();
+    let lost: Vec<&str> = ["words for engineers", "Use offline", "What's new", "GitHub", "A note from Henry"].into_iter().filter(|w| !text.contains(w)).collect();
     say!(out, !lost.is_empty(), "About no longer has {}", lost.join(", "));
     say!(out, !at.is(PHONE) && p.is("document.querySelector('#l-about').getBoundingClientRect().bottom > document.querySelector('.who').getBoundingClientRect().top"), "About covers the row it opens from");
+    out
+}
+
+/// The note of the owner opens in the about menu, as a page of its own. Back and Escape lead to the menu again, and the next time About opens, it starts with the menu.
+fn about_note(at: &At) -> Said {
+    let (p, mut out) = (at.page, own_note(at, "library"));
+    let (note, menu) = ("#l-about .note", "#l-about nav");
+    let open = || {
+        p.click(ABOUT);
+        at.settle();
+        p.click("#l-letter");
+        at.settle();
+    };
+    let back_at_menu = |out: &mut Said, how: &str| {
+        at.settle();
+        if !p.is("document.querySelector('#l-about').open") {
+            out.push(format!("{how} closes About, instead of going back from the note to the menu"));
+            return p.click(ABOUT);
+        }
+        say!(out, p.visible(note) || !p.visible(menu), "{how} does not lead from the note back to the menu");
+        say!(out, !p.is("document.activeElement.id === 'l-letter'"), "after {how}, the focus is not on the row of the note");
+    };
+    p.click(ABOUT);
+    at.settle();
+    say!(out, p.visible(note), "the note makes the about menu long: it has to open from its row");
+    p.press("Escape");
+    at.settle();
+    open();
+    say!(out, !p.visible(note) || p.visible(menu), "the note does not get the about menu to itself");
+    p.click("#l-about .back");
+    back_at_menu(&mut out, "Back");
+    p.click("#l-letter");
+    at.settle();
+    p.press("Escape");
+    back_at_menu(&mut out, "Escape");
+    p.click("#l-letter");
+    at.settle();
+    p.click("#l-about .shut");
+    at.settle();
+    say!(out, p.is("document.querySelector('#l-about').open"), "the X does not close the about sheet from the note");
+    p.click(ABOUT);
+    at.settle();
+    say!(out, p.visible(note), "About opens on the note, and not on its menu");
+    any_note(p);
+    p.click("#l-letter");
+    at.settle();
+    for sel in ["#l-about .note p >> nth=-1", "#l-about .back"] {
+        p.show(sel);
+        let r = p.rect(sel);
+        say!(out, r.y < -1.0 || r.y + r.h > p.num("innerHeight") + 1.0, "with a long note, {sel} can't be scrolled to");
+    }
+    out
+}
+
+/// The offline switch says what it does, and what happens. What is really saved is for `speak app`: here the browser saves nothing, and offline.js only pretends.
+fn offline(at: &At) -> Said {
+    let (p, mut out) = (at.page, vec![]);
+    p.until("!document.body.classList.contains('settling')");
+    p.eval("Object.assign(offline, { isOn: async () => false, isSaved: async () => false, turnOff: async () => { window.off = (window.off || 0) + 1; }, turnOn: () => new Promise((yes, no) => { window.yes = yes; window.no = no; }) })");
+    p.click(ABOUT);
+    at.settle();
+    let says = |out: &mut Said, when: &str, on: bool, want: &str| {
+        at.settle();
+        let now = p.words(".offline small");
+        say!(out, !now.contains(want), "{when}, the offline switch says “{now}”, and nothing about “{want}”");
+        say!(out, p.is("document.querySelector('#l-offline').checked") != on, "{when}, the offline switch is {}", if on { "off" } else { "on" });
+    };
+    let high = || p.rect("#l-about").h;
+    let was = high();
+    let gaps = p.num("Math.max(...[...document.querySelectorAll('.offline i')].map(i => i.getBoundingClientRect().top - document.querySelector('.offline b').getBoundingClientRect().bottom))");
+    say!(out, gaps > 4.0, "what the offline switch says stands {gaps:.0}px under its name: the other texts take room too");
+    says(&mut out, "at first", false, "on this device");
+    p.click("#l-offline");
+    says(&mut out, "while it saves", true, "Saving");
+    let busy = high();
+    p.eval("no(Error())");
+    says(&mut out, "after it failed", false, "didn't work");
+    let failed = high();
+    p.click("#l-offline");
+    p.eval("yes()");
+    says(&mut out, "when all is saved", true, "Ready");
+    let ready = high();
+    say!(out, [busy, failed, ready].iter().any(|h| (h - was).abs() > 1.0), "the about menu changes its height with what the offline switch says: {was:.0}, {busy:.0}, {failed:.0}, {ready:.0}px");
+    p.click("#l-offline");
+    says(&mut out, "when it is off again", false, "on this device");
+    say!(out, !p.is("window.off === 1"), "turning the offline switch off does not delete what was saved");
+    // turned off while it saves: what comes of that no longer matters
+    p.click("#l-offline");
+    p.click("#l-offline");
+    p.eval("yes()");
+    says(&mut out, "when it is turned off while it saves", false, "on this device");
     out
 }
 
@@ -1257,6 +1348,9 @@ pub const SCREENS: &[Screen] = &[
     plain("Library", "words/", ALL),
     s("Library, quiet", "words/", quiet, ALL),
     s("Library, about", "words/", about, cost(ALL, 6)),
+    s("Library, about, its note", "words/", about_note, cost(ALL, 7)),
+    s("Library, about, its note, dark", "words/", about_note, Opt { dark: true, ..cost(ALL, 7) }),
+    s("Library, about, offline", "words/", offline, cost(ALL, 6)),
     s("Library, beside about", "words/", beside_about, ALL),
     s("Library, beside a word", "words/", beside_word, Opt { only: TABLET, ..ALL }),
     s("Library, both bars", "words/", bars, ALL),
