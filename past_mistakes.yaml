@@ -634,7 +634,7 @@
   design: "check.yml runs speak app --against main, which builds the version of main with the program of today, and fails when that stops"
 - id: everybody-pays-for-it
   what: Everybody who opened the library downloaded all of it, although most only come to look
-  put_back: {file: site/offline.js, find: "if (can && !always && choice()) next(chosen() ? save : remove)", replace: "next(save)"}
+  put_back: {file: site/offline.js, find: "if (!can || always || !choice()) return;", replace: "return next(save);"}
   check: app phone tab
   says: ["FAIL .*nothing is saved until you turn it on"]
 - id: off-and-on-again
@@ -649,7 +649,7 @@
   says: ["FAIL choosing: "]
 - id: app-loses-its-copy
   what: Turning it off in a tab deleted the copy of the installed app, which shares it
-  put_back: {file: site/offline.js, find: "if (await caches.has(APP)) return false;", replace: ""}
+  put_back: {file: site/offline.js, find: "if (await installed()) return false;", replace: ""}
   check: app choosing
   says: ["FAIL choosing: turning it off in a tab"]
 - id: button-that-hangs
@@ -662,6 +662,21 @@
   put_back: {file: site/library.js, find: "offline.turnOff().then(gone", replace: "Promise.resolve(true).then(gone"}
   check: app switch on a phone
   says: ["FAIL switch, .*off, and the copies"]
+- id: saves-forever
+  what: The limit of 3 minutes for saving the library was gone, and no check looked
+  put_back: {file: site/offline.js, find: "after(it.limit)", replace: "after(3e7)"}
+  check: app choosing
+  says: ["FAIL (choosing: on a connection that hangs|could not finish: choosing)"]
+- id: copy-of-an-app-that-is-gone
+  what: After the installed app was removed, its copy could not be deleted any more
+  put_back: {file: site/offline.js, find: "if (await installed()) return false;", replace: "if (await caches.has(APP)) return false;"}
+  check: app choosing
+  says: ["FAIL choosing: a copy of an app that was removed"]
+- id: app-from-before-the-choice
+  what: An app from before offline was a choice would have lost its copy to a tab beside it
+  put_back: {file: site/offline.js, find: "if (first && await mine())", replace: "if (false)"}
+  check: app choosing
+  says: ["FAIL choosing: turning it off leaves the copy of an app alone"]
 - id: notice-with-a-connection
   what: The notice that What's new needs a connection could show to everybody, and no check looked
   put_back: {file: site/sw.js, find: 'path === "changes/") e.respondWith(open(request).catch(() => new', replace: 'path === "changes/") e.respondWith(Promise.resolve(new'}

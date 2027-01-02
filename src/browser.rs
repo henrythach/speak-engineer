@@ -115,7 +115,7 @@ impl Driver {
         };
         match rx.recv_timeout(Duration::from_millis(timeout as u64 + 60_000)) {
             Ok(Ok(said)) => said,
-            Ok(Err(why)) => stop(why),
+            Ok(Err(why)) => stop(format!("{why} ({what})")),
             Err(_) => {
                 self.wait.lock().unwrap().remove(&id);
                 stop(format!("{what}: no answer"))

@@ -6,12 +6,14 @@
      await offline.turnOff()    deletes what was saved, after 3 seconds in the background. False when the copy stays, because Speak Engineer is also installed here
      offline.can                false when it can't be done, in this browser or because it is off for everybody (offline.yaml): show no button
      offline.size               how much is downloaded, such as "1.6 MB"
-     offline.looked             true once this visit has brought the copy up to date, or begun to. The checks wait for it
+     offline.looked             true once this visit has brought the copy up to date, or begun to
+     offline.saving             true while it does that
+     offline.limit              how long turnOn() may take, in milliseconds. The checks don't wait for 3 minutes
      offline.always             true in the installed app, which always saves the library (app.js): show no button there either
    The choice is kept in this browser. Every visit to the library brings the copy up to date, or deletes what was left of it. */
 "use strict";
 const offline = (() => {
-  const root = new URL("./", document.currentScript.src), KEY = "se-offline", OURS = /^(speak-engineer|se)-[0-9a-f]{10}$/, APP = "speak-engineer-app";
+  const root = new URL("./", document.currentScript.src), KEY = "se-offline", OURS = /^(speak-engineer|se)-[0-9a-f]{10}$/, APP = "speak-engineer-app", SEEN = new URL("opened", root);
   const can = __OFFLINE__ && "serviceWorker" in navigator && "caches" in window, always = !!navigator.standalone || matchMedia("(display-mode:standalone)").matches;
   const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
   const chosen = () => choice() === "on";
@@ -20,6 +22,9 @@ const offline = (() => {
   const mine = async () => { const r = await navigator.serviceWorker.getRegistration(root); return r && r.scope === root.href ? r : null; };  // and not that of another site on this domain
   const there = async () => (await caches.keys()).some(k => OURS.test(k));
   const isSaved = async () => can && !!(await mine())?.active && await there();
+  /* The installed app says here when it was last opened (app.js too), because nothing tells us when somebody removes it. After 60 days without it, its copy may go. */
+  const opened = async () => (await caches.open(APP)).put(SEEN, new Response(Date.now()));
+  const installed = async () => Date.now() - await (await caches.match(SEEN, { cacheName: APP }))?.text() < 60 * 864e5;
   const ended = worker => new Promise(done => {
     const look = () => { if (worker.state === "activated" || worker.state === "redundant") done(); };
     worker.addEventListener("statechange", look); look();
@@ -35,7 +40,8 @@ const offline = (() => {
   };
   const remove = async () => {
     if (chosen()) return true;  // turned on again in the meantime
-    if (await caches.has(APP)) return false;  // in Chrome, the installed app and the tabs share one copy
+    if (await installed()) return false;  // in Chrome, the installed app and the tabs share one copy
+    await caches.delete(APP);
     const clear = async () => { for (const k of await caches.keys()) if (OURS.test(k)) await caches.delete(k); };
     const r = await mine(), busy = r?.installing;
     if (r) await r.unregister();
@@ -52,15 +58,19 @@ const offline = (() => {
     if (!can || !choose("on")) throw Error("This browser does not save anything.");
     try {
       const done = next(async () => {
-        if (first && await mine()) await caches.open(APP);  // nobody chose it, and it is there: it belongs to an app from before January 2027
+        if (first && await mine()) await opened();  // nobody chose it, and it is there: it belongs to an app from before January 2027
         if (chosen()) await save();
       });
-      await Promise.race([done, after(180e3).then(() => { throw Error("The connection is too slow to save the library."); })]);
+      await Promise.race([done, after(it.limit).then(() => { throw Error("The connection is too slow to save the library."); })]);
     } catch (e) { if (chosen()) await turnOff(); throw e; }
     return chosen();
   };
   const turnOff = async () => { choose("off"); return can ? Promise.race([next(remove), after(3000).then(() => true)]) : true; };
-  const keep = () => { it.looked = true; if (can && !always && choice()) next(chosen() ? save : remove).catch(() => { }); };
-  const it = { can, always, size: "__SIZE__", turnOn, turnOff, keep, isSaved, isOn: () => can && (always || chosen()) };
+  const keep = async () => {
+    it.looked = true; if (!can || always || !choice()) return;
+    it.saving = chosen(); await next(chosen() ? save : remove).catch(() => { }); it.saving = false;
+  };
+  addEventListener("online", () => { if (it.looked && !it.saving) keep(); });  // what could not be saved without a connection
+  const it = { limit: 180e3, can, always, size: "__SIZE__", turnOn, turnOff, keep, isSaved, isOn: () => can && (always || chosen()) };
   return it;
 })();
