@@ -638,64 +638,6 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.close();
 }
 
-/// TEMPORARY: what hangs in WebKit right after the off switch?
-pub fn try_off(root: &Path, engine: &str) {
-    let tmp = std::env::temp_dir().join("speak-try");
-    let sites = Sites::build(root, &tmp, "", None);
-    let copy = |name: &str, sw: &str| {
-        let to = tmp.join(name);
-        std::process::Command::new("cp").arg("-r").arg(&sites.off).arg(&to).status().unwrap();
-        std::fs::write(to.join("sw.js"), sw).unwrap();
-        to
-    };
-    let real = std::fs::read_to_string(sites.off.join("sw.js")).unwrap();
-    assert!(real.contains("await registration.unregister();"));
-    let stays = copy("stays", &real.replace("await registration.unregister();", ""));
-    let browser = Browser::launch(engine, &[]);
-    std::thread::scope(|s| {
-        for (name, folder, wait, left) in [("as it is", &sites.off, 0, 0), ("a second later", &sites.off, 1000, 0), ("worker stays", &stays, 0, 1)] {
-            let (browser, sites) = (&browser, &sites);
-            s.spawn(move || {
-                for round in 1..=12 {
-                    let (url, how) = serve(How { under: "speak-engineer/", keep: 600, ..How::of(&sites.old) });
-                    let library = format!("{url}words/");
-                    let clock = std::time::Instant::now();
-                    let t = || format!("{:.1}", clock.elapsed().as_secs_f32());
-                    let p = chosen(browser, DESKTOP);
-                    let said = attempt(|| {
-                        p.goto(&library);
-                        ready(&p);
-                        saved(&p);
-                        how.lock().unwrap().folder = folder.clone();
-                        p.goto(&url);
-                        for _ in 0..100 {
-                            if p.num(LEFT) == left as f64 { break; }
-                            p.pause(100);
-                        }
-                        p.pause(wait);
-                    });
-                    if let Err(e) = said { println!("{name} {round}: before: {e}"); continue; }
-                    how.lock().unwrap().asked.clear();
-                    let from = t();
-                    let went = attempt(|| p.goto(&library));
-                    let arrived = t();
-                    let asked = how.lock().unwrap().asked.join(" ");
-                    let done = attempt(|| ready(&p));
-                    println!("{name} {round}: from {from}, goto {went:?} at {arrived}, ready {done:?} at {}", t());
-                    if went.is_err() || done.is_err() {
-                        println!("   asked at that time: {asked}\n   asked now: {}", how.lock().unwrap().asked.join(" "));
-                        println!("   page: {:?}", attempt(|| p.text("[location.href, document.readyState, !!navigator.serviceWorker.controller, document.querySelectorAll('#l-list .it').length, document.body.className, document.querySelector('#l-list')?.getAttribute('aria-busy'), performance.getEntriesByType('resource').map(r => r.name.split('/').pop() + ':' + Math.round(r.responseEnd)).join(' ')].join(' | ')")));
-                        println!("   registrations: {:?}", attempt(|| p.num(LEFT)));
-                        println!("   again: {:?}, ready {:?} at {}", attempt(|| p.goto(&library)), attempt(|| ready(&p)), t());
-                    }
-                    p.close();
-                }
-            });
-        }
-    });
-    browser.close();
-}
-
 pub fn run(root: &Path, engines: &[String], against: &str, site: Option<&Path>) -> bool {
     look(root, engines, against, site, "", &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
 }
