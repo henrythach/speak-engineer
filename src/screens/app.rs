@@ -469,6 +469,94 @@ fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     p.close();
 }
 
+/// The switch in the about menu, pressed as a visitor does, with a connection, without one, and when the site has a new version.
+fn switch(browser: &Browser, (size, who, about): ((i64, i64), &str, &str), url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
+    let library = format!("{url}words/");
+    how.lock().unwrap().keep = 0;
+    let set = |online: bool, folder: &Path| {
+        let mut h = how.lock().unwrap();
+        (h.online, h.folder) = (online, folder.into());
+    };
+    let menu = |p: &Page| {
+        p.goto(&library);
+        ready(p);
+        p.click(about);
+    };
+    let now = |p: &Page, what: &str| attempt(|| p.until_with("now => document.querySelector('.offline').dataset.now === now && document.querySelector('#l-offline').checked === (now === 'on')", what)).is_ok();
+    set(true, &sites.old);
+    let p = window(browser, size);
+    menu(&p);
+    says(&format!("switch, {who}: it is off at first, and nothing is saved"), now(&p, "off") && p.num(LEFT) == 0.0);
+
+    how.lock().unwrap().trouble = "/phrases.".into();
+    p.click("#l-offline");
+    says(&format!("switch, {who}: when a file does not arrive, it says so, is off, and leaves nothing"), now(&p, "failed") && gone(&p));
+    how.lock().unwrap().trouble.clear();
+
+    p.click("#l-offline");
+    says(&format!("switch, {who}: on, and everything is saved"), now(&p, "on") && p.is("offline.isSaved()"));
+    menu(&p);
+    says(&format!("switch, {who}: it is still on at the next visit"), now(&p, "on"));
+
+    set(false, &sites.old);
+    menu(&p);
+    says(&format!("switch, {who}: without a connection, the library opens and the switch is still on"), now(&p, "on") && p.count("#l-list .it") > 1000);
+    p.goto(&format!("{library}debounce/"));
+    says(&format!("switch, {who}: without a connection, a word opens"), attempt(|| p.until("[...document.querySelectorAll('.entry .term')].some(t => t.textContent === 'debounce')")).is_ok());
+
+    set(true, &sites.new);
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    set(false, &sites.new);
+    menu(&p);
+    says(&format!("switch, {who}: a new version takes the place of the saved one, and the switch stays on"), is_new(&p) && now(&p, "on"));
+
+    set(true, &sites.new);
+    menu(&p);
+    now(&p, "on");
+    p.click("#l-offline");
+    says(&format!("switch, {who}: off, and the copies of both versions are gone"), now(&p, "off") && gone(&p));
+    set(true, &sites.old);
+    menu(&p);
+    p.pause(700);
+    says(&format!("switch, {who}: it stays off when the site has a new version, and nothing comes back"), now(&p, "off") && p.num(LEFT) == 0.0);
+    p.close();
+}
+
+/// The switch where there is none: in the installed app, and when it is off for everybody.
+fn no_switch(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
+    let library = format!("{url}words/");
+    how.lock().unwrap().keep = 0;
+    // The installed app saves without a switch, and a tab beside it can't take its copy away.
+    how.lock().unwrap().folder = sites.old.clone();
+    let app = window(browser, DESKTOP);
+    app.first("Object.defineProperty(navigator, 'standalone', { value: true })");
+    app.goto(&library);
+    ready(&app);
+    saved(&app);
+    app.click(".who");
+    says("switch: the installed app has none, and says that it always works offline", !app.visible("#l-offline") && app.words(".offline").contains("Works offline"));
+    let p = app.beside();
+    p.goto(&library);
+    ready(&p);
+    p.click(".who");
+    p.click("#l-offline");
+    p.until("document.querySelector('.offline').dataset.now === 'on'");
+    p.click("#l-offline");
+    let kept = attempt(|| p.until("document.querySelector('.offline').dataset.now === 'kept'")).is_ok();
+    says("switch: off in a tab, it says that the installed app keeps the copy", kept && app.num(LEFT) > 1.0);
+    app.close();
+
+    how.lock().unwrap().folder = sites.off.clone();
+    let p = window(browser, DESKTOP);
+    p.goto(&library);
+    ready(&p);
+    p.click(".who");
+    says("switch: when it is off for everybody, the menu has none", p.count("#l-offline") == 0);
+    p.close();
+}
+
 /// The off switch: how many visits does a saved copy last?
 fn switched_off(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
     let publish = |folder: &Path| {
@@ -659,7 +747,10 @@ pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>,
     for engine in engines {
         let browser = Browser::launch(engine, &[]);
         type Part<'a> = &'a (dyn Fn(&str, &Mutex<How>, &mut dyn FnMut(&str, bool)) + Sync);
-        let parts: [(&str, Part); 9] = [
+        let parts: [(&str, Part); 12] = [
+            ("switch on a phone", &|url, how, says| switch(&browser, (PHONE, "phone", ".info"), url, how, &sites, says)),
+            ("switch on a desktop", &|url, how, says| switch(&browser, (DESKTOP, "desktop", ".who"), url, how, &sites, says)),
+            ("no switch", &|url, how, says| no_switch(&browser, url, how, &sites, says)),
             ("choosing", &|url, how, says| choosing(&browser, url, how, &sites, says)),
             ("online", &|url, how, says| online(&browser, url, how, &sites, says)),
             ("damaged files", &|url, how, says| damaged(&browser, url, how, &sites, says)),

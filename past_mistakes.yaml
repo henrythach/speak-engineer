@@ -657,6 +657,11 @@
   put_back: {file: site/offline.js, find: "after(3000)", replace: "after(3e6)"}
   check: app choosing
   says: ["FAIL (choosing: turning it off does not wait|could not finish: choosing)"]
+- id: switch-that-does-nothing
+  what: The switch in the about menu and the part that saves were each tested alone, so one could stop calling the other and no check would see it
+  put_back: {file: site/library.js, find: "offline.turnOff().then(gone", replace: "Promise.resolve(true).then(gone"}
+  check: app switch on a phone
+  says: ["FAIL switch, .*off, and the copies"]
 - id: notice-with-a-connection
   what: The notice that What's new needs a connection could show to everybody, and no check looked
   put_back: {file: site/sw.js, find: 'path === "changes/") e.respondWith(open(request).catch(() => new', replace: 'path === "changes/") e.respondWith(Promise.resolve(new'}
