@@ -755,26 +755,32 @@
     ["popstate", "hashchange"].forEach(n => addEventListener(n, () => { if (location.href !== routed) route(false, n === "popstate"); }));  // typing an address with # sends both
   };
 
-  /* The switch in About that saves the library on this device. offline.js does the work. */
+  /* The switch in About that saves the library on this device. offline.js does the work, and when that did not arrive there is no switch. */
   const offlineSwitch = () => {
-    const b = $("#l-offline"), at = b?.parentNode; if (!b || !offline.can || offline.always) return;
-    let run = 0, busy = false;  // only the last press counts
+    const b = $("#l-offline"), at = b?.parentNode; if (!b) return;
+    if (typeof offline === "undefined") { at.hidden = true; return; }
+    if (!offline.can || offline.always) return;
+    let run = 0, busy = false, gone = false, again;  // only the last press counts
     const say = (now, on) => { at.dataset.now = now; b.checked = on; };
-    const look = async () => {
-      if (busy) return;
-      const me = run, on = offline.isOn(), saved = on && await offline.isSaved(); if (me !== run) return;
-      say(!on ? "off" : saved ? "on" : navigator.onLine ? "busy" : "wait", on);
-      if (on && !saved && $("#l-about").open) setTimeout(() => { if (me === run) look(); }, 1000);  // it is being saved again
+    /* What is true now? Another tab, the installed app, or the browser can change it. */
+    const look = async opened => {
+      const me = run; if (busy) return;
+      const saved = await offline.isSaved().catch(() => false), on = offline.isOn(), was = at.dataset.now; if (busy || me !== run) return;
+      if (on) say(saved ? "on" : !offline.looked || offline.saving ? "busy" : "wait", true);
+      else if (saved && !gone) say(offline.looked ? "kept" : was === "kept" ? was : "off", false);
+      else say(was === "failed" && !opened ? was : "off", false);
+      clearTimeout(again); if (on !== saved && $("#l-about").open) again = setTimeout(look, 1000);  // it can still change
     };
     const press = () => {
-      const me = ++run, done = (now, on) => { if (me === run) { busy = false; say(now, on); } };
-      busy = b.checked; say(busy ? "busy" : "off", busy);
-      if (busy) offline.turnOn().then(all => done(all ? "on" : "off", all), () => done("failed", false));
-      else offline.turnOff().then(gone => { if (!gone) done("kept", false); }, () => { });
+      const me = ++run, on = b.checked, done = (now, on) => { if (me === run) { busy = false; say(now, on); } };
+      busy = true; gone = !on; say(on ? "busy" : "off", on);
+      if (on) offline.turnOn().then(all => done(all ? "on" : "off", all), () => done("failed", false));
+      else offline.turnOff().then(all => { if (me === run) gone = all; done(all ? "off" : "kept", false); }, () => done("off", false));
     };
     b.addEventListener("change", press);
-    $$(".info, .who").forEach(o => o.addEventListener("click", look));
-    if (b.checked !== (at.dataset.now === "on")) press();  // you were faster
+    $$(".info, .who").forEach(o => o.addEventListener("click", () => look(true)));
+    ["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));
+    if (b.checked !== (at.dataset.now === "on")) press(); else look();  // you were faster
   };
   offlineSwitch();
 

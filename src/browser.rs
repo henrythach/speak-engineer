@@ -308,6 +308,10 @@ impl Page {
     pub fn goto(&self, url: &str) {
         self.frame("goto", obj! {"url": url, "waitUntil": "load"});
     }
+    /// Does not wait for the files of the page.
+    pub fn goto_started(&self, url: &str) {
+        self.frame("goto", obj! {"url": url, "waitUntil": "commit"});
+    }
     pub fn reload(&self) {
         self.on_page("reload", obj! {"waitUntil": "load"});
     }

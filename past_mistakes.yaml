@@ -498,6 +498,31 @@
   put_back: {file: site/library.css, find: "#l-about .offline small{display:grid}", replace: ""}
   check: screens Library, about, offline
   says: ["under its name: the other texts take room too"]
+- id: one-script-takes-the-library-along
+  what: When offline.js did not arrive, the library stopped at its first 30 words and had no search
+  put_back: {file: site/library.js, find: 'if (typeof offline === "undefined") { at.hidden = true; return; }', replace: ""}
+  check: screens Library, about, offline, late
+  says: ["when offline.js does not arrive, the library has only"]
+- id: ready-with-nothing-saved
+  what: The offline switch said "Ready" without asking whether anything is saved
+  put_back: {file: site/library.js, find: 'say(saved ? "on" :', replace: 'say(true ? "on" :'}
+  check: screens Library, about, offline
+  says: ["when the browser threw the copy away, the offline switch says .Ready"]
+- id: switch-does-not-look-again
+  what: The offline switch kept saying what was true before, after another tab changed it
+  put_back: {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}
+  check: screens Library, about, offline
+  says: ["when another tab turned it off"]
+- id: press-before-the-script
+  what: A press on the offline switch before library.js was there got lost
+  put_back: {file: site/library.js, find: 'if (b.checked !== (at.dataset.now === "on")) press(); else look();', replace: "look();"}
+  check: screens Library, about, offline, late
+  says: ["a press on the offline switch before library.js is there gets lost"]
+- id: ready-before-it-looked
+  what: With the about menu open before library.js was there, the offline switch said "Ready" with nothing saved
+  put_back: [{file: site/library.js, find: "press(); else look();", replace: "press();"}, {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}]
+  check: screens Library, about, offline, late
+  says: ["with nothing saved, when the menu was open before library.js was there"]
 - id: words-jump-to-another-column
   what: In Safari, words jumped to another column after you chose the Words view
   put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}

@@ -551,6 +551,41 @@ fn switch(browser: &Browser, (size, who, about): ((i64, i64), &str, &str), url: 
     menu(&p);
     says(&format!("switch, {who}: a new version takes the place of the saved one, and the switch stays on"), is_new(&p) && now(&p, "on"));
 
+    // The browser threw the copy away, and a file does not arrive. What the switch says then has to be true.
+    set(true, &sites.new);
+    let empty = || p.eval("async () => { for (const k of await caches.keys()) await caches.delete(k); }");
+    empty();
+    how.lock().unwrap().trouble = "/phrases.".into();
+    menu(&p);
+    let waits = attempt(|| p.until("document.querySelector('.offline').dataset.now === 'wait' && document.querySelector('#l-offline').checked")).is_ok();
+    how.lock().unwrap().trouble.clear();
+    p.eval("() => { dispatchEvent(new Event('online')); }");
+    says(&format!("switch, {who}: when it can't be saved again, it says that it is not saved, and is on again with the connection"), waits && now(&p, "on") && p.is("offline.isSaved()"));
+
+    // Pressed, or About opened, before library.js is there.
+    empty();
+    how.lock().unwrap().stuck = "/library.".into();
+    p.goto_started(&library);
+    p.until("document.readyState !== 'loading' || document.querySelector('#l-offline')");
+    p.pause(500);
+    p.click(about);
+    let early = p.count("#l-list .it") < 1000;
+    p.click("#l-offline");
+    how.lock().unwrap().stuck.clear();
+    says(&format!("switch, {who}: pressed before the library was ready, it is off, and nothing is left"), early && now(&p, "off") && gone(&p));
+
+    // Another tab, with About open in both.
+    menu(&p);
+    let other = p.beside();
+    menu(&other);
+    p.click("#l-offline");
+    now(&p, "on");
+    let told = now(&other, "on");
+    p.click("#l-offline");
+    says(&format!("switch, {who}: what one tab turns on or off, the other tab says too"), told && now(&other, "off"));
+    other.leave();
+    p.click("#l-offline");
+
     set(true, &sites.new);
     menu(&p);
     now(&p, "on");
@@ -585,6 +620,10 @@ fn no_switch(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says
     p.click("#l-offline");
     let kept = attempt(|| p.until("document.querySelector('.offline').dataset.now === 'kept'")).is_ok();
     says("switch: off in a tab, it says that the installed app keeps the copy", kept && app.num(LEFT) > 1.0);
+    p.goto(&library);
+    ready(&p);
+    p.click(".who");
+    says("switch: and it still says so at the next visit", attempt(|| p.until("document.querySelector('.offline').dataset.now === 'kept'")).is_ok());
     app.close();
 
     how.lock().unwrap().folder = sites.off.clone();

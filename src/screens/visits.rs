@@ -573,6 +573,98 @@ fn offline(at: &At) -> Said {
     p.click("#l-offline");
     p.click("#l-offline");
     says(&mut out, "when the installed app keeps the copy", false, "installed app");
+    // What is true can change without a press: in another tab, in the installed app, or because the browser threw the copy away
+    let truth = |on: bool, saved: bool, saving: bool| {
+        p.eval(&format!("Object.assign(offline, {{ isOn: () => {on}, isSaved: async () => {saved}, looked: true, saving: {saving} }})"));
+    };
+    let again = || {
+        p.press("Escape");
+        at.settle();
+        p.click(ABOUT);
+    };
+    truth(true, false, true);
+    again();
+    says(&mut out, "when the menu opens while a visit saves", true, "Saving");
+    truth(true, false, false);
+    p.pause(1100); // it looks again every second
+    says(&mut out, "when that did not work", true, "Not saved yet");
+    truth(true, true, false);
+    p.pause(1100);
+    says(&mut out, "when it is saved after all", true, "Ready");
+    for event in ["storage", "focus", "pageshow"] {
+        truth(false, false, false);
+        p.eval(&format!("() => {{ dispatchEvent(new Event('{event}')); }}"));
+        says(&mut out, &format!("when another tab turned it off ({event})"), false, "on this device");
+        truth(true, true, false);
+        p.eval(&format!("() => {{ dispatchEvent(new Event('{event}')); }}"));
+        says(&mut out, &format!("when another tab turned it on ({event})"), true, "Ready");
+    }
+    truth(true, false, false);
+    again();
+    says(&mut out, "when the browser threw the copy away", true, "Not saved yet");
+    truth(false, true, false);
+    again();
+    says(&mut out, "when the copy of the installed app is there", false, "installed app");
+    truth(false, false, false);
+    again();
+    says(&mut out, "in the end", false, "on this device");
+    p.click("#l-offline");
+    p.eval("no(Error())");
+    at.settle();
+    p.eval("() => { dispatchEvent(new Event('focus')); }");
+    says(&mut out, "when you come back after it failed", false, "didn't work");
+    out
+}
+
+/// The offline switch before its scripts are there, and when one of them never comes.
+fn offline_late(at: &At) -> Said {
+    let (p, mut out) = (at.page, vec![]);
+    const LIBRARY: &str = r"/library\.[^/]*\.js$";
+    const OFFLINE: &str = r"/offline\.[^/]*\.js$";
+    let held: Arc<Mutex<Vec<Route>>> = Default::default();
+    // Opens the page and the menu while library.js is still on its way
+    let early = || {
+        let keep = held.clone();
+        p.route(LIBRARY, move |r| keep.lock().unwrap().push(r));
+        p.reload_started();
+        p.until("!document.documentElement.classList.contains('hold') && typeof offline !== 'undefined'");
+        p.click(ABOUT);
+        p.pause(300);
+    };
+    let arrives = || {
+        held.lock().unwrap().drain(..).for_each(|r| r.go_on());
+        p.unroute(LIBRARY);
+        p.until("document.querySelector('#l-list:not([aria-busy])') && !document.body.classList.contains('settling')");
+        at.settle();
+    };
+    early();
+    p.eval("() => { offline.turnOn = () => { window.pressed = true; return new Promise(() => { }); }; }");
+    p.click("#l-offline");
+    arrives();
+    say!(out, !p.is("!!window.pressed") || !p.words(".offline small").contains("Saving"), "a press on the offline switch before library.js is there gets lost");
+
+    // Chosen before, and the browser threw the copy away
+    p.eval("localStorage.setItem('se-offline', 'on')");
+    early();
+    p.eval("() => { Object.assign(offline, { isSaved: async () => false, keep: () => { } }); }");
+    arrives();
+    say!(out, p.words(".offline small").contains("Ready"), "the offline switch says “Ready” with nothing saved, when the menu was open before library.js was there");
+    p.eval("localStorage.removeItem('se-offline')");
+
+    p.route(OFFLINE, |r| r.abort());
+    p.reload();
+    let whole = (0..30).any(|_| {
+        p.pause(100);
+        p.count("#l-list .it") > 1000
+    });
+    if !whole {
+        out.push(format!("when offline.js does not arrive, the library has only {} words", p.count("#l-list .it")));
+        return out;
+    }
+    p.click(ABOUT);
+    at.settle();
+    say!(out, p.visible("#l-offline"), "when offline.js does not arrive, there is an offline switch that can't work");
+    p.unroute(OFFLINE);
     out
 }
 
@@ -1371,7 +1463,8 @@ pub const SCREENS: &[Screen] = &[
     s("Library, about", "words/", about, cost(ALL, 6)),
     s("Library, about, its note", "words/", about_note, cost(ALL, 7)),
     s("Library, about, its note, dark", "words/", about_note, Opt { dark: true, ..cost(ALL, 7) }),
-    s("Library, about, offline", "words/", offline, cost(ALL, 6)),
+    s("Library, about, offline", "words/", offline, cost(ALL, 14)),
+    s("Library, about, offline, late", "words/", offline_late, cost(ALL, 10)),
     s("Library, beside about", "words/", beside_about, ALL),
     s("Library, beside a word", "words/", beside_word, Opt { only: TABLET, ..ALL }),
     s("Library, both bars", "words/", bars, ALL),
