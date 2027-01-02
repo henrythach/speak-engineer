@@ -201,8 +201,9 @@ fn offline(p: &Page, url: &str, who: &str, says: &mut dyn FnMut(&str, bool)) {
 fn asks(p: &Page, url: &str, how: &Mutex<How>) -> bool {
     how.lock().unwrap().asked.clear();
     for to in [url, &format!("{url}words/"), url] {
-        p.eval(&format!("() => {{ const a = document.createElement('a'); a.href = '{to}'; document.body.append(a); a.click(); }}"));
-        p.pause(700);
+        p.eval(&format!("() => {{ const a = document.createElement('a'); a.href = '{to}'; document.body.append(a); setTimeout(() => a.click()); }}")); // not in the same breath: the answer would be lost with the page
+        p.until_with("to => location.href === to && document.readyState === 'complete'", to);
+        p.pause(300);
     }
     how.lock().unwrap().asked.iter().any(|a| a.ends_with("/words/"))
 }
