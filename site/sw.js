@@ -54,5 +54,6 @@ addEventListener("fetch", e => {
   /* The page of one word is not saved. Without a connection the saved library opens that word. */
   if (request.mode === "navigate" && word) e.respondWith(open(request).catch(() => Response.redirect(`${root}words/#${word[1]}`)));
   else if (request.mode === "navigate" && path in PAGES) e.respondWith(open(request).catch(async err => { const page = await kept(root + PAGES[path]); if (page) return page; throw err; }));
-  else if (/\.[0-9a-f]{10}\.\w+$/.test(path)) e.respondWith(kept(url).then(r => r || fetch(request)));
+  /* Also a file of the version before. The pictures of "What's new" are never saved, so they are left to the browser. */
+  else if (/\.[0-9a-f]{10}\.\w+$/.test(path) && !path.startsWith("changes/v")) e.respondWith(kept(url).then(r => r || fetch(request)));
 });

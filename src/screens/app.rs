@@ -102,7 +102,7 @@ fn before(root: &Path, tmp: &Path, against: &str) -> Option<PathBuf> {
     found
 }
 const BAD: &str = r#"addEventListener("install", () => skipWaiting());
-addEventListener("activate", e => e.waitUntil(clients.claim()));
+addEventListener("activate", e => e.waitUntil(caches.open("speak-engineer-0000000000").then(() => clients.claim())));
 addEventListener("fetch", e => e.respondWith(Response.error()));
 "#;
 
@@ -159,7 +159,11 @@ fn errors(p: &Page) -> Arc<Mutex<Vec<String>>> {
     let hear = errors.clone();
     p.listen(move |what, said| {
         if what == "pageError" {
-            hear.lock().unwrap().push(said.at("error").at("error").text("message", "unknown").into());
+            let why = said.at("error").at("error").text("message", "unknown");
+            // Safari says this when you leave a page that is still loading something
+            if !why.trim_end().ends_with("due to access control checks.") {
+                hear.lock().unwrap().push(why.into());
+            }
         }
     });
     errors
@@ -179,15 +183,24 @@ fn offline(p: &Page, url: &str, who: &str, says: &mut dyn FnMut(&str, bool)) {
     p.goto(&format!("{library}?q=sends+the+form+twice"));
     p.until("document.querySelector('#l-list .it')?.dataset.id === 'debounce'");
     says(&format!("offline, {who}: search still knows the search phrases"), true);
+    let open = |id: &str| attempt(|| p.until_with("id => location.pathname.endsWith(`/words/${id}/`) && document.title.toLowerCase().startsWith(id.replace(/-/g, ' ')) && [...document.querySelectorAll('.entry')].some(e => e.querySelector('.term')?.textContent.toLowerCase() === id.replace(/-/g, ' ') && e.querySelector('.pic svg'))", id)).is_ok();
     p.goto(&format!("{library}debounce/"));
-    p.until("document.querySelector('.entry .pic svg')");
-    says(&format!("offline, {who}: the page of a word opens that word"), p.is("[...document.querySelectorAll('.entry .term')].some(t => t.textContent === 'debounce')") && p.url().ends_with("/words/debounce/"));
+    says(&format!("offline, {who}: the page of a word opens that word"), open("debounce"));
     p.goto(url);
     says(&format!("offline, {who}: the front page opens"), p.count(".hero h1") == 1);
     p.goto(&format!("{url}changes/"));
     p.on("a[data-id=event-sourcing]", "a => a.click()");
-    p.until("document.querySelector('.entry .pic svg')");
-    says(&format!("offline, {who}: what's new opens, and a word on it opens in the library"), p.url().ends_with("/words/event-sourcing/"));
+    says(&format!("offline, {who}: what's new opens, and a word on it opens in the library"), open("event-sourcing"));
+}
+
+/// Whether the server hears of somebody who goes back and forth between two pages that they have seen a minute ago.
+fn asks(p: &Page, url: &str, how: &Mutex<How>) -> bool {
+    how.lock().unwrap().asked.clear();
+    for to in [url, &format!("{url}words/"), url] {
+        p.eval(&format!("() => {{ const a = document.createElement('a'); a.href = '{to}'; document.body.append(a); a.click(); }}"));
+        p.pause(700);
+    }
+    how.lock().unwrap().asked.iter().any(|a| a.ends_with("/words/"))
 }
 
 /// A normal tab, on a phone or a desktop.
@@ -207,6 +220,8 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
     ready(&p);
     p.pause(1000);
     says(&format!("{who}: nothing is saved when the browser has to save data"), p.num(LEFT) == 0.0);
+    p.goto(url);
+    let before = asks(&p, url, how); // WebKit keeps no pages when Playwright runs it, so there it always asks
     p.close();
 
     let p = window(browser, size);
@@ -221,13 +236,8 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
     says(&format!("{who}: the library is saved after everything else is there"), asked("/sw.js") > asked("/phrases.") && asked("/phrases.").is_some());
     says(&format!("{who}: a tab does not get what is only for the installed app"), asked("/app.").is_none_or(|a| Some(a) > asked("/sw.js")) && p.count("script[src*='/app.']") == 0);
 
-    // GitHub lets a browser keep a page for 10 minutes. A click within that time must not wait for the internet, as before.
-    how.lock().unwrap().asked.clear();
-    for to in [url, &library, url] {
-        p.eval(&format!("() => {{ const a = document.createElement('a'); a.href = '{to}'; document.body.append(a); a.click(); }}"));
-        p.pause(700);
-    }
-    says(&format!("{who}: a page from a minute ago opens without asking the server again"), !how.lock().unwrap().asked.iter().any(|a| a.ends_with("/words/")));
+    // GitHub lets a browser keep a page for 10 minutes. A click within that time must not wait for the internet when it did not before.
+    says(&format!("{who}: a page from a minute ago opens without asking the server again"), before || !asks(&p, url, how));
 
     set(false, &sites.old);
     offline(&p, url, who, says);
@@ -342,6 +352,14 @@ fn damaged(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: 
     p.close();
 }
 
+/// Whether everything is off the device within some seconds.
+fn gone(p: &Page) -> bool {
+    (0..50).any(|_| {
+        p.pause(100);
+        attempt(|| p.num(LEFT)) == Ok(0.0)
+    })
+}
+
 /// The off switch: how many visits does a saved copy last?
 fn switched_off(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
     let publish = |folder: &Path| {
@@ -349,10 +367,6 @@ fn switched_off(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, s
         (h.online, h.folder) = (true, folder.into());
     };
     let library = format!("{url}words/");
-    let gone = |p: &Page| (0..50).any(|_| {
-        p.pause(100);
-        attempt(|| p.num(LEFT)) == Ok(0.0)
-    });
     let p = window(browser, DESKTOP);
     publish(&sites.old);
     p.goto(&library);
@@ -389,7 +403,8 @@ fn repaired(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
         saved(&p);
         publish(&sites.bad);
         let broken = (0..10).any(|_| {
-            let bad = !opens(&p);
+            // Firefox goes around a service worker that fails, and opens the page without it. There it counts when the bad one is in place
+            let bad = !opens(&p) || p.is("/Firefox/.test(navigator.userAgent) && caches.has('speak-engineer-0000000000')");
             p.pause(1500); // a browser looks for a new service worker when the page has been open for a moment
             bad
         });
@@ -402,7 +417,10 @@ fn repaired(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
             good
         });
         if name == "the next version" {
+            p.reload(); // the browser still had the page of the version before
             saved(&p);
+        } else {
+            says("and nothing of it is left on the device", gone(&p));
         }
         how.lock().unwrap().meddled = false;
         says(&format!("a service worker that breaks every page is replaced by {name}: it opens at visit {visits:?}, broken before: {broken}"), broken && visits.is_some_and(|n| n <= 2));
