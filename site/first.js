@@ -49,6 +49,8 @@ const first = (() => {
 
   /* ---------- what the address asks for ----------
      place() needs the final sizes of everything, so it waits for the fonts (drawn() in partials.html). */
+  /* A topic got another name in version 1.16: links to the old one still work. */
+  if (location.hash === "#topic-interaction-game-feel") history.replaceState(history.state, "", "#topic-interaction");
   let hash = ""; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { }
   const q = (new URLSearchParams(location.search).get("q") || "").trim(), topic = hash.startsWith("topic-") && $$("button", side).find(b => b.dataset.k === hash.slice(6));
   let placed = false;
