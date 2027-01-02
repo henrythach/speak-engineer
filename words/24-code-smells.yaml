@@ -142,7 +142,7 @@ words:
   prompt: '"createUser has a long parameter list. Replace the eight arguments with one options object."'
   contrast: "<b>vs data clumps:</b> a long parameter list is about one function taking too much. Data clumps are the same few values traveling together through many functions."
   catch: "Putting them all in one object hides the number, not the problem."
-  related: [introduce-parameter-object, data-clumps, boolean-trap]
+  related: [data-clumps, boolean-trap]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Eight argument chips in a row, two of them swapped
   art:
@@ -163,12 +163,13 @@ words:
 
 - id: data-clumps
   term: data clumps
-  def: The same small group of values that always travel together as separate variables or arguments.
+  def: The same small group of values that always travel together as separate variables or arguments. For arguments, the fix is called <b>introduce parameter object</b>. For fields, it is <b>extract class</b>.
   scenario: street, city, and zip are passed side by side into ship(), bill(), and validate(), and stored as three separate fields in four classes.
   long: These few values always go around together; bundle them into one object so they move as one thing.
   prompt: '"street, city, and zip are a data clump. Introduce an Address type and pass that instead."'
+  catch: "If the values only happen to stand next to each other, the new object means nothing."
   contrast: "<b>vs long parameter list:</b> data clumps are a recurring group across many places. A long parameter list is one function with too many inputs, related or not."
-  related: [introduce-parameter-object, long-parameter-list, primitive-obsession]
+  related: [long-parameter-list, extract-class, primitive-obsession]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three functions each take the same three highlighted arguments
   art:
@@ -197,12 +198,13 @@ words:
 
 - id: primitive-obsession
   term: primitive obsession
-  def: Using raw strings and numbers for domain ideas that deserve their own small types.
+  def: Using raw strings and numbers for domain ideas that deserve their own small types. The usual fix is called <b>replace primitive with object</b>.
   scenario: Money is a float, a phone number is a string, a currency is another string. Someone adds dollars to yen and the compiler never complains.
   long: Don't keep using plain strings and numbers for things like money and emails; give them their own types so they can't be mixed up or be invalid.
   prompt: '"Fix the primitive obsession in billing: introduce Money and Currency types instead of float and string."'
+  catch: "Every place that saves or sends the new type has to turn it back into a plain string or number."
   contrast: "<b>vs stringly typed:</b> stringly typed is the string-only special case, where text stands in for enums, flags, and structure. Primitive obsession covers any bare primitive used for a domain idea."
-  related: [replace-primitive-with-object, stringly-typed, make-illegal-states-unrepresentable]
+  related: [stringly-typed, make-illegal-states-unrepresentable]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Bare string and number chips on the left, named Money, Email, and Phone types on the right
   art:
@@ -258,14 +260,14 @@ words:
 
 - id: magic-number
   term: magic number
-  def: A bare literal value in the code whose meaning or origin isn't explained.
+  def: A bare literal value in the code whose meaning or origin isn't explained. The usual fix, giving it a name that says what it means, is called <b>replace magic number with symbolic constant</b>.
   scenario: The code says if (retries &gt; 7). Nobody knows why 7, whether it can change, or whether the 7 in another file is the same rule.
   long: There's an unexplained raw number here; nobody can tell what it means or whether it's safe to change.
-  prompt: '"Find the magic numbers in the scheduler and list what each one seems to mean before we name them."'
-  contrast: "<b>vs replace magic number with named constant:</b> the magic number is the smell; giving it a named constant is the fix."
-  catch: "Not every number needs a name. Dividing by 2 to get half is clear."
+  prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES. Ask me about any you can''t explain."'
+  catch: "Not every number needs a name: dividing by 2 to get half is clear. And a name such as SEVEN explains nothing."
   aka: ["magic constant"]
-  related: [replace-magic-number-with-constant, stringly-typed, intention-revealing-name]
+  related: [stringly-typed, intention-revealing-name, extract-variable, rename-symbol]
+  source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
   alt: A bare 7 inside a condition, circled, asking why
   art:
     kind: scene
@@ -419,13 +421,13 @@ words:
 
 - id: message-chain
   term: message chain
-  def: A long run of calls that walks through object after object to reach the thing you want.
-  scenario: The code reads order.getCustomer().getAddress().getCity().getZone(). When Address changes shape, this line and forty like it break.
+  def: A long run of calls that walks through object after object to reach the thing you want. It usually breaks the <b>law of Demeter</b>. Giving the first object a method that does the walking is called <b>hide delegate</b>.
+  scenario: The code reads order.getCustomer().getAddress().getZone(). When Address changes shape, this line and forty like it break.
   long: Don't walk through a whole chain of objects to get one value; ask the first object for what you need directly.
-  prompt: '"Replace the message chain order.customer.address.city.zone with an order.deliveryZone() method."'
+  prompt: '"Replace the message chain order.customer.address.zone with an order.deliveryZone() method."'
   contrast: "<b>vs fluent interface:</b> a fluent chain returns the same builder each step, so callers don't learn the structure. A message chain navigates through different objects and couples the caller to all of them."
   catch: "A row of filter and map calls looks the same, but is fine."
-  related: [law-of-demeter, hide-delegate, fluent-interface]
+  related: [law-of-demeter, fluent-interface]
   source: Martin Fowler, Refactoring (2nd ed.); also called a train wreck
   alt: A call hops through four objects one after another
   art:
@@ -558,7 +560,7 @@ words:
   long: This code is nested way too deep; flatten it with early returns so the main path runs down the left edge.
   prompt: '"Flatten this arrow code with guard clauses so the happy path isn''t nested more than two levels."'
   aka: ["pyramid of doom"]
-  related: [guard-clause, replace-nested-conditional-with-guard-clauses, cyclomatic-complexity]
+  related: [guard-clause, cyclomatic-complexity]
   alt: Code lines indent further and further, then back, forming an arrow shape
   art:
     hide: [arrow]

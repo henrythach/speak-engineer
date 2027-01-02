@@ -424,7 +424,7 @@ words:
   prompt: '"Restructure the loop so the compiler can vectorize it: no branches, contiguous floats."'
   catch: "One small \"if\" in the loop can undo it without a warning."
   source: SIMD = single instruction, multiple data (Flynn's taxonomy, 1966)
-  related: [cache-locality, parallelism, hot-path]
+  related: [cache-locality, concurrency-vs-parallelism, hot-path]
   art:
     kind: split
     title_tones: [muted, accent]
@@ -449,25 +449,6 @@ words:
           - {p: box, x: 90, y: 110, w: 160, h: 40, label: a3 + b3, size: 20, fill: accent, stroke: accent, step: 1}
           - {p: box, x: 90, y: 160, w: 160, h: 40, label: a4 + b4, size: 20, fill: accent, stroke: accent, step: 1}
 
-- id: parallelism
-  term: parallelism
-  def: Doing several pieces of work at literally the same moment, on separate cores or machines.
-  scenario: Four thumbnails are resized at once on four CPU cores, so the batch finishes in a quarter of the time.
-  long: Actually run these at the same time on different cores, not just interleave them on one.
-  prompt: '"Parallelize the thumbnail generation across all cores with a worker pool."'
-  contrast: "<b>vs concurrency:</b> concurrency is structuring work so several tasks are in progress and take turns (possible on one core). Parallelism is several tasks executing at the same instant."
-  details: ["<b>What has to stay in order,</b> and what may be mixed up."]
-  catch: "Splitting up and putting together costs time too, so small jobs get slower."
-  source: 'Rob Pike, "Concurrency is not parallelism", 2012'
-  related: [amdahls-law, vectorization, structured-concurrency]
-  art:
-    kind: timeline
-    L: 5
-    tracks:
-      - {label: "1 core, turns", windows: [{from: 0.2, to: 1.0, label: A}, {from: 1.05, to: 1.85, label: B, tone: muted}, {from: 1.9, to: 2.7, label: A}, {from: 2.75, to: 3.55, label: B, tone: muted}]}
-      - {label: core 1, windows: [{from: 0.2, to: 1.8, label: A}]}
-      - {label: core 2, windows: [{from: 0.2, to: 1.8, label: B, tone: muted}]}
-
 - id: amdahls-law
   term: Amdahl's law
   def: The speedup from adding more processors is capped by the part of the work that can't run in parallel.
@@ -475,7 +456,7 @@ words:
   long: However many cores we add, the part that has to run one step at a time sets a hard limit on how much faster the whole job can get.
   prompt: '"Before adding workers, measure the serial part; Amdahl''s law says it caps the speedup."'
   source: Gene Amdahl, 1967
-  related: [parallelism, bottleneck, horizontal-scaling]
+  related: [concurrency-vs-parallelism, bottleneck, horizontal-scaling]
   art:
     kind: chart
     values: [1, 1.8, 3.1, 4.7, 6.4, 7.8, 8.8]

@@ -2478,6 +2478,7 @@ fn code(r: &Val, cx: &mut Ctx) -> (Num, String) {
                 "green" => GREEN,
                 "ink" => INK,
                 "muted" => CODE,
+                "bar" => BAR,
                 _ => "None",
             };
             let ww = ((pw - 22.0 - ind) * ln.num("w", 0.7).f()).max(8.0);

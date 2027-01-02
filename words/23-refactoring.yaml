@@ -186,7 +186,7 @@ words:
   scenario: send(message) needs to know whether a message is urgent. You add an urgent parameter and update all 9 callers, most of them passing false.
   long: Change what this function takes as inputs, and go fix every place that calls it so they all pass the new arguments.
   prompt: '"Change the function signature of send() to send(message, {urgent}) and update all callers."'
-  related: [introduce-parameter-object, parallel-change, rename-symbol]
+  related: [data-clumps, parallel-change, rename-symbol]
   source: Martin Fowler, Refactoring (2nd ed.), also called Change Function Declaration
   alt: A function gains a parameter and each of its callers updates in turn
   art:
@@ -209,93 +209,6 @@ words:
           - {w: 0.3, tone: accent, label: "send(b, true)"}
           - {w: 0.3, tone: accent, label: "send(c, false)"}
 
-- id: introduce-parameter-object
-  term: introduce parameter object
-  def: Replace a group of parameters that always travel together with one object that holds them.
-  scenario: Five functions all take startDate, endDate, and timezone, in that order. You bundle them into a DateRange and pass one argument instead of three.
-  long: These same three arguments are passed around together everywhere; wrap them in one object and pass that instead.
-  prompt: '"Introduce a parameter object: replace (start, end, tz) with a DateRange in all the report functions."'
-  catch: "If the values only happen to stand next to each other, the new object means nothing."
-  related: [change-function-signature, replace-primitive-with-object, extract-class]
-  source: Martin Fowler, Refactoring (2nd ed.)
-  alt: Three loose parameters repeated in several calls become a single range object
-  art:
-    hide: [parameter, object]
-    kind: code
-    panels:
-      - title: same 3 args everywhere
-        title_tone: red
-        lines:
-          - {w: 0.2, label: "f(start, end, tz)"}
-          - {w: 0.2, label: "g(start, end, tz)"}
-          - {w: 0.2, label: "h(start, end, tz)"}
-      - title: one object
-        title_tone: accent
-        lines:
-          - {w: 0.2, tone: accent, label: f(range)}
-          - {w: 0.2, tone: accent, label: g(range)}
-          - {w: 0.2, tone: accent, label: h(range)}
-
-- id: replace-primitive-with-object
-  term: replace primitive with object
-  def: Turn a plain string or number that carries meaning into a small class with its own rules and behavior.
-  scenario: Phone numbers are plain strings, and four places each check and format them differently. A PhoneNumber type validates once and knows how to format itself.
-  long: Stop passing this around as a bare string; make a little type for it that checks it's valid and holds the logic for it.
-  prompt: '"Replace the primitive email string with an Email value object that validates on creation."'
-  catch: "Every place that saves or sends it has to turn it back into plain text."
-  related: [introduce-parameter-object, extract-class, encapsulate-variable]
-  source: Martin Fowler, Refactoring (2nd ed.)
-  alt: Scattered checks on a plain string collapse into one small type that owns them
-  art:
-    kind: code
-    panels:
-      - title: "phone: string"
-        title_tone: red
-        lines:
-          - {w: 0.3, tone: red, label: check format}
-          - {w: 0.5}
-          - {w: 0.3, tone: red, label: check again}
-          - {w: 0.5}
-          - {w: 0.3, tone: red, label: format by hand}
-      - title: "phone: PhoneNumber"
-        title_tone: accent
-        lines:
-          - {w: 0.3, tone: accent, hl: accent, label: class PhoneNumber}
-          - {w: 0.3, i: 1, tone: accent, label: validate()}
-          - {w: 0.3, i: 1, tone: accent, label: format()}
-          - {gap: true}
-          - {w: 0.5}
-
-- id: replace-magic-number-with-constant
-  term: replace magic number with named constant
-  def: Swap an unexplained literal value in the code for a constant whose name says what it means.
-  scenario: The code says if (elapsed &gt; 86400). Nobody remembers why. It becomes if (elapsed &gt; SECONDS_PER_DAY).
-  long: This raw number in the middle of the code means something; give it a name that says what, and use the name.
-  prompt: '"Replace the magic numbers in the retry code with named constants like MAX_RETRIES."'
-  catch: "A name such as SEVEN explains nothing. Say what it is for."
-  related: [extract-variable, rename-symbol]
-  source: Martin Fowler, Refactoring (2nd ed.), "Replace Magic Literal"
-  alt: A bare 86400 becomes SECONDS_PER_DAY
-  art:
-    hide: ["magic number", "named constant"]
-    kind: split
-    title_tones: [red, accent]
-    panels:
-      - kind: scene
-        title: magic number
-        h: 130
-        els:
-          - {p: box, x: 30, y: 30, w: 280, h: 56, fill: white, stroke: red}
-          - {p: text, x: 170, y: 66, label: "wait(86400)", tone: ink, size: 24, anchor: middle}
-          - {p: text, x: 170, y: 116, label: "86400 what?", tone: red, size: 20, anchor: middle}
-      - kind: scene
-        title: named constant
-        h: 130
-        els:
-          - {p: box, x: 10, y: 30, w: 320, h: 56, fill: accent, stroke: accent}
-          - {p: text, x: 170, y: 66, label: "wait(SECONDS_PER_DAY)", tone: ink, size: 22, anchor: middle}
-          - {p: text, x: 170, y: 116, label: says what it is, tone: accent, size: 20, anchor: middle}
-
 - id: decompose-conditional
   term: decompose conditional
   def: Pull a complicated condition and its branches out into functions whose names say what they check and do.
@@ -303,7 +216,7 @@ words:
   long: This if is hard to read; move the condition and each branch into small functions with names, so the if reads like a sentence.
   prompt: '"Decompose the conditional in charge(): extract isSummer(), summerCharge(), and regularCharge()."'
   contrast: "<b>vs consolidate conditional:</b> decompose names one complicated condition and its branches. Consolidate merges several separate checks that lead to the same result into one."
-  related: [consolidate-conditional, extract-function, replace-nested-conditional-with-guard-clauses]
+  related: [consolidate-conditional, extract-function, guard-clause]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A long tangled if and its big branches become three short named calls
   art:
@@ -335,7 +248,7 @@ words:
   prompt: '"Consolidate the three early-return-zero checks into one isNotEligible() condition."'
   contrast: "<b>vs decompose conditional:</b> consolidate merges many checks with the same outcome into one. Decompose breaks one hard-to-read condition into named pieces."
   catch: "Keep them apart if the reasons differ, or people get a vague message."
-  related: [decompose-conditional, replace-nested-conditional-with-guard-clauses]
+  related: [decompose-conditional, guard-clause]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Three separate ifs that all return zero become one named check
   art:
@@ -391,38 +304,6 @@ words:
           - {w: 0.3, tone: accent, label: Triangle.area()}
           - {w: 0.5, i: 1}
           - {w: 0.25, tone: ink, label: shape.area()}
-
-- id: replace-nested-conditional-with-guard-clauses
-  term: replace nested conditional with guard clauses
-  def: Handle the special and error cases first with early returns, so the main logic sits flat at the bottom instead of deep inside ifs.
-  scenario: The real work is three ifs deep, after checks for no user, unpaid account, and banned user. You flip each check to return early, and the work moves to the left margin.
-  long: Get the bail-out cases out of the way at the top with early returns, so the normal path isn't buried inside layers of if-else.
-  prompt: '"Replace the nested ifs in pay() with guard clauses that return early for each invalid case."'
-  related: [decompose-conditional, consolidate-conditional, introduce-assertion]
-  source: Martin Fowler, Refactoring (2nd ed.)
-  alt: A staircase of nested ifs flattens into three early returns and the main work at the left margin
-  art:
-    hide: ["guard clause", nested]
-    kind: code
-    panels:
-      - title: nested
-        title_tone: red
-        lines:
-          - {w: 0.3, label: if user}
-          - {w: 0.3, i: 1, label: if paid}
-          - {w: 0.3, i: 2, label: "if !banned"}
-          - {w: 0.6, i: 3, tone: red, hl: red}
-          - {w: 0.2, i: 2}
-          - {w: 0.2, i: 1}
-          - {w: 0.2}
-      - title: guard clauses
-        title_tone: accent
-        lines:
-          - {w: 0.2, tone: accent, label: "if !user return"}
-          - {w: 0.2, tone: accent, label: "if !paid return"}
-          - {w: 0.2, tone: accent, label: if banned return}
-          - {gap: true}
-          - {w: 0.8, tone: ink, hl: accent}
 
 - id: split-loop
   term: split loop
@@ -512,7 +393,7 @@ words:
   prompt: '"Move function: overdraftCharge() belongs on AccountType, not Account."'
   contrast: "<b>vs extract class:</b> move function relocates one function to an existing home. Extract class creates a new home and moves a group of fields and functions into it."
   aka: ["move method"]
-  related: [extract-class, slide-statements, hide-delegate]
+  related: [extract-class, slide-statements, message-chain]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: A function chip slides from one class box to the class whose data it uses
   art:
@@ -535,7 +416,7 @@ words:
   prompt: '"Extract class: move the phone fields and formatting out of User into a PhoneNumber class."'
   contrast: "<b>vs inline class:</b> opposites. Extract class splits a crowded class in two; inline class folds a class that does too little back into another."
   catch: "If the two halves keep talking to each other all the time, it was one thing after all."
-  related: [inline-class, move-function, replace-primitive-with-object]
+  related: [inline-class, move-function, primitive-obsession]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: One crowded class splits into a smaller class and a new class holding the phone details
   art:
@@ -574,33 +455,6 @@ words:
       - {x: 14, y: 22, text: before, size: 11, weight: 700}
       - {x: 208, y: 22, text: after, size: 11, weight: 700, tone: accent}
 
-- id: hide-delegate
-  term: hide delegate
-  def: Add a method on an object so callers ask it directly, instead of reaching through it to another object.
-  scenario: Callers write person.department.manager everywhere. You add person.manager, so callers no longer need to know departments exist.
-  long: Don't make callers dig through this object to get to the one behind it; give this object a method that does the reaching for them.
-  prompt: '"Hide the delegate: add order.customerName() so callers stop writing order.customer.profile.name."'
-  contrast: "<b>vs remove middle man:</b> opposites. Hide delegate adds forwarding methods to hide a chain; remove middle man deletes forwarding methods that have piled up and lets callers talk to the real object."
-  catch: "Do it for everything and the object turns into a list of functions that only pass things on."
-  related: [remove-middle-man, encapsulate-variable, move-function]
-  source: Martin Fowler, Refactoring (2nd ed.); related to the Law of Demeter
-  alt: The client talks only to Person, which asks Department behind the scenes; the direct client-to-department line is cut
-  art:
-    kind: flow
-    order: true
-    h: 170
-    L: 2.4
-    nodes:
-      - {id: c, label: Client, x: 6, y: 64, w: 70}
-      - {id: p, label: Person, x: 136, y: 64, w: 80, tone: accent, stroke: accent}
-      - {id: d, label: Department, x: 240, y: 64, w: 90}
-    edges:
-      - {from: c, to: p, dots: 1, label: manager(), ly: -14}
-      - {from: p, to: d, dots: 1}
-      - {from: c, to: d, offset: 46, dashed: true, blocked: true, tone: muted}
-    notes:
-      - {x: 170, y: 150, text: client no longer knows Department, anchor: middle, size: 9.5}
-
 - id: remove-middle-man
   term: remove middle man
   def: Delete methods that only forward to another object and let callers use that object directly.
@@ -608,7 +462,7 @@ words:
   long: This class is just passing everything along to another one; let callers talk to that other object directly and delete all the pass-through methods.
   prompt: '"Remove the middle man: delete the forwarding methods on Session and let callers use session.user directly."'
   contrast: "<b>vs hide delegate:</b> opposites. Remove middle man drops forwarding when it has become pure clutter; hide delegate adds forwarding to keep callers from knowing too much."
-  related: [hide-delegate, inline-class, inline-function]
+  related: [message-chain, inline-class, inline-function]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: The middle object fades and the client talks straight to the real object
   art:
@@ -631,7 +485,7 @@ words:
   long: Stop letting code poke this data directly; put a getter and setter in front of it and make everyone go through those.
   prompt: '"Encapsulate the global config variable behind getConfig()/setConfig() and make the raw variable private."'
   aka: ["encapsulate field"]
-  related: [hide-delegate, replace-primitive-with-object, parallel-change]
+  related: [message-chain, primitive-obsession, parallel-change]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Several modules reach the data only through a getter-setter gate; a direct line is cut
   art:
@@ -690,7 +544,7 @@ words:
   long: 'Do this in two clear stages: first turn the input into a clean data structure, then do the real work on that structure, with no mixing.'
   prompt: '"Split phase: first parse the CSV row into an OrderRecord, then compute the total from the record."'
   contrast: "<b>vs split loop:</b> split phase separates stages where the second depends on the first's output. Split loop separates independent jobs that happened to share one loop."
-  related: [split-loop, extract-function, separate-query-from-modifier]
+  related: [split-loop, extract-function, command-query-separation]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: Raw input flows into a parse stage, out as a clean record, then into a compute stage
   art:
@@ -712,36 +566,6 @@ words:
       - {x: 125, y: 118, text: phase 1, anchor: middle}
       - {x: 295, y: 118, text: phase 2, anchor: middle}
 
-- id: separate-query-from-modifier
-  term: separate query from modifier
-  def: Split a function that both returns a value and changes state into one that only reads and one that only changes.
-  scenario: getTotalAndSendBill() returns the total but also emails the customer, so calling it twice sends two bills. You split it into getTotal() and sendBill().
-  long: This function both answers a question and does something with side effects; make one function that just answers and another that just does.
-  prompt: '"Separate the query from the modifier: findMiscreant() should only return the name, and alerting should be its own function."'
-  catch: "If others can come in between the two steps, you may need to keep them together."
-  related: [split-phase, extract-function]
-  source: Martin Fowler, Refactoring (2nd ed.); based on Bertrand Meyer's command-query separation
-  alt: One function that reads and sends becomes a safe read-only function and a separate action
-  art:
-    hide: [separated, separate]
-    kind: code
-    panels:
-      - title: reads AND acts
-        title_tone: red
-        lines:
-          - {w: 0.3, tone: red, hl: red, label: getTotalAndBill()}
-          - {w: 0.4, i: 1, label: sum lines}
-          - {w: 0.4, i: 1, tone: red, label: send email}
-          - {w: 0.4, i: 1, label: return total}
-      - title: separated
-        title_tone: accent
-        lines:
-          - {w: 0.3, tone: green, label: getTotal()}
-          - {w: 0.25, i: 1, label: safe to repeat}
-          - {gap: true}
-          - {w: 0.3, tone: accent, label: sendBill()}
-          - {w: 0.25, i: 1, label: has an effect}
-
 - id: replace-error-code-with-exception
   term: replace error code with exception
   def: Stop returning special values like -1 to signal failure, and throw an exception that callers cannot silently ignore.
@@ -749,7 +573,7 @@ words:
   long: Instead of returning a magic number when it fails and hoping every caller checks it, make it throw an error.
   prompt: '"Replace the -1 error codes in save() with a thrown SaveError and update the callers."'
   catch: "For something that happens all the time, such as \"not found\", an exception is too heavy."
-  related: [introduce-assertion, replace-magic-number-with-constant]
+  related: [introduce-assertion, magic-number]
   source: Martin Fowler, Refactoring (1st ed.); the 2nd edition reframes it around exceptions vs precondition checks
   alt: Every caller checking for -1 is replaced by one place that catches a thrown error
   art:
@@ -780,7 +604,7 @@ words:
   long: Write down the thing this code assumes is always true as a check that blows up if it's ever false.
   prompt: '"Introduce an assertion that the cart is non-empty at the top of checkout()."'
   catch: "It is for mistakes of the programmer, not for what people type in."
-  related: [replace-nested-conditional-with-guard-clauses, replace-error-code-with-exception, invariant]
+  related: [guard-clause, replace-error-code-with-exception, invariant]
   source: Martin Fowler, Refactoring (2nd ed.)
   alt: An assert line at the top of a function flashes red when a bad value arrives
   art:
