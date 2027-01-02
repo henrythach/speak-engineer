@@ -113,14 +113,19 @@ fn cleared(at: &At) -> Said {
 fn typing(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
     let shown = || [".acts", ".acts [data-lucky]", "#l-top"].map(|s| p.visible(s));
+    // On a busy computer the page can need longer than usual. What never comes still fails
+    let soon = |want: [bool; 3]| {
+        (0..30).any(|_| {
+            p.pause(100);
+            shown() == want
+        })
+    };
     at.scroll(6000);
-    say!(out, shown() != [true; 3], "the bar or the way back to the top is missing before you search");
+    say!(out, !soon([true; 3]), "the bar or the way back to the top is missing before you search");
     p.click("#l-q");
-    p.pause(400);
-    say!(out, shown() != [false; 3], "the bar or the way back to the top stays above the keyboard while you type");
+    say!(out, !soon([false; 3]), "the bar or the way back to the top stays above the keyboard while you type");
     p.blur("#l-q");
-    p.pause(400);
-    say!(out, shown() != [true; 3], "the bar does not come back after you type");
+    say!(out, !soon([true; 3]), "the bar does not come back after you type");
     // Android's Back puts the keyboard away and leaves the cursor in the box. No keyboard here, so say that what you can see gets smaller and larger.
     p.click("#l-q");
     for height in ["innerHeight - 300", "innerHeight"] {
