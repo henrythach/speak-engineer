@@ -147,12 +147,21 @@ fn weight(site: &Path) -> usize {
     files(site).iter().map(|f| size(f)).sum()
 }
 
+/// Safari's engine, WebKit.
+const SAFARI: &str = "/AppleWebKit/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent)";
 /// What this browser keeps of the site.
 const LEFT: &str = "async () => (await navigator.serviceWorker.getRegistrations()).length + (await caches.keys()).length";
 const PHONE: (i64, i64) = (390, 844);
 const DESKTOP: (i64, i64) = (1280, 800);
 fn window(browser: &Browser, (w, h): (i64, i64)) -> Page {
     browser.page(obj! {"viewport": obj! {"width": w, "height": h}})
+}
+/// Somebody who turned it on.
+const CHOSEN: &str = "try { localStorage.setItem('se-offline', 'on'); } catch { }";
+fn chosen(browser: &Browser, size: (i64, i64)) -> Page {
+    let p = window(browser, size);
+    p.first(CHOSEN);
+    p
 }
 fn errors(p: &Page) -> Arc<Mutex<Vec<String>>> {
     let errors: Arc<Mutex<Vec<String>>> = Default::default();
@@ -161,7 +170,7 @@ fn errors(p: &Page) -> Arc<Mutex<Vec<String>>> {
         if what == "pageError" {
             let why = said.at("error").at("error").text("message", "unknown");
             // Safari says this when you leave a page that is still loading something
-            if !why.trim_end().ends_with("due to access control checks.") {
+            if !(why.contains("127.0.0.1") && why.trim_end().ends_with("due to access control checks.")) {
                 hear.lock().unwrap().push(why.into());
             }
         }
@@ -210,35 +219,51 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
         let mut h = how.lock().unwrap();
         (h.online, h.folder) = (online, folder.into());
     };
-    let asked = |what: &str| how.lock().unwrap().asked.iter().position(|a| a.contains(what));
+    let asked = |what: &str| how.lock().unwrap().asked.iter().any(|a| a.contains(what));
     let library = format!("{url}words/");
     set(true, &sites.old);
 
-    // Somebody who pays for every megabyte, and says so.
+    // Somebody who only comes to look.
     let p = window(browser, size);
-    p.first("Object.defineProperty(navigator, 'connection', { value: { saveData: true }, configurable: true })");
+    let errors = errors(&p);
+    how.lock().unwrap().asked.clear();
+    p.goto(url);
     p.goto(&library);
     ready(&p);
     p.pause(1000);
-    says(&format!("{who}: nothing is saved when the browser has to save data"), p.num(LEFT) == 0.0);
-    p.goto(url);
-    let before = asks(&p, url, how); // WebKit keeps no pages when Playwright runs it, so there it always asks
-    p.close();
+    says(&format!("{who}: nothing is saved until you turn it on"), p.num(LEFT) == 0.0 && !asked("/sw.js") && !p.is("offline.isOn()"));
+    let before = asks(&p, url, how);
+    let safari = p.is(SAFARI); // it keeps no pages when Playwright runs it, so there it always asks
 
-    let p = window(browser, size);
-    let errors = errors(&p);
-    p.goto(url);
+    p.goto(&library);
+    ready(&p);
+    let on = p.is("offline.turnOn().then(() => offline.isOn())");
+    says(&format!("{who}: turning it on saves everything"), on && p.num("async () => { const k = await caches.keys(); return k.length === 1 ? (await (await caches.open(k[0])).keys()).length : 0; }") == files(&sites.old).len() as f64);
+    p.eval("offline.turnOff().then(() => 0)");
+    says(&format!("{who}: turning it off deletes everything"), p.num(LEFT) == 0.0 && !p.is("offline.isOn()"));
+    says(&format!("{who}: on again, on the same page, saves it again"), p.is("offline.turnOn().then(() => offline.isOn())") && p.num("caches.keys().then(k => k.length)") == 1.0);
+    p.eval("offline.turnOff().then(() => 0)");
+    p.goto(&library);
+    ready(&p);
+    p.eval("async () => { const on = offline.turnOn().catch(() => {}); await new Promise(r => setTimeout(r, 30)); await offline.turnOff(); await on; }");
     p.pause(1000);
-    says(&format!("{who}: the front page alone saves nothing"), p.num(LEFT) == 0.0);
-    how.lock().unwrap().asked.clear();
+    says(&format!("{who}: turned off while it was still saving, nothing is left"), p.num(LEFT) == 0.0);
+    p.goto(&library);
+    ready(&p);
+    p.pause(700);
+    says(&format!("{who}: it stays off, and the library works"), p.num(LEFT) == 0.0 && p.count("#l-list .it") > 1000);
+    how.lock().unwrap().trouble = "/sw.js".into();
+    let failed = p.is("offline.turnOn().then(() => false, () => true)");
+    how.lock().unwrap().trouble.clear();
+    says(&format!("{who}: when it can't be saved, it says so and is off"), failed && p.num(LEFT) == 0.0 && !p.is("offline.isOn()"));
+    p.eval("offline.turnOn().then(() => 0)");
     p.goto(&library);
     ready(&p);
     saved(&p);
-    says(&format!("{who}: the library is saved after everything else is there"), asked("/sw.js") > asked("/phrases.") && asked("/phrases.").is_some());
-    says(&format!("{who}: a tab does not get what is only for the installed app"), asked("/app.").is_none_or(|a| Some(a) > asked("/sw.js")) && p.count("script[src*='/app.']") == 0);
+    says(&format!("{who}: a tab does not get what is only for the installed app"), p.count("script[src*='/app.']") == 0);
 
     // GitHub lets a browser keep a page for 10 minutes. A click within that time must not wait for the internet when it did not before.
-    says(&format!("{who}: a page from a minute ago opens without asking the server again"), before || !asks(&p, url, how));
+    says(&format!("{who}: a page from a minute ago opens without asking the server again"), before && safari || !asks(&p, url, how));
 
     set(false, &sites.old);
     offline(&p, url, who, says);
@@ -262,7 +287,7 @@ fn tab(browser: &Browser, size: (i64, i64), who: &str, url: &str, how: &Mutex<Ho
 fn online(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
     how.lock().unwrap().keep = 0;
     let library = format!("{url}words/");
-    let p = window(browser, DESKTOP);
+    let p = chosen(browser, DESKTOP);
     p.goto(&library);
     ready(&p);
     saved(&p);
@@ -270,7 +295,7 @@ fn online(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &
         let page = std::fs::read_to_string(sites.old.join(f)).unwrap();
         crate::text::unescape(page.split_once("<title>").unwrap().1.split_once("</title>").unwrap().0)
     };
-    for (at, file, what) in [("words/debounce/", "words/debounce/index.html", "the page of a word"), ("words/no-such-word/", "404.html", "a word that does not exist"), ("nowhere", "404.html", "an unknown address")] {
+    for (at, file, what) in [("words/debounce/", "words/debounce/index.html", "the page of a word"), ("changes/", "changes/index.html", "what's new"), ("words/no-such-word/", "404.html", "a word that does not exist"), ("nowhere", "404.html", "an unknown address")] {
         how.lock().unwrap().asked.clear();
         p.goto(&format!("{url}{at}"));
         let asked = how.lock().unwrap().asked.iter().any(|a| a.ends_with(at));
@@ -304,7 +329,7 @@ fn online(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &
 fn damaged(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
     let library = format!("{url}words/");
     how.lock().unwrap().keep = 0;
-    let p = window(browser, DESKTOP);
+    let p = chosen(browser, DESKTOP);
     how.lock().unwrap().trouble = files(&sites.old).into_iter().find(|f| f.starts_with("art/")).unwrap();
     p.goto(&library);
     ready(&p);
@@ -332,7 +357,7 @@ fn damaged(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: 
         let mut h = how.lock().unwrap();
         (h.online, h.keep, h.folder) = (true, 1, sites.old.clone());
     }
-    let p = window(browser, DESKTOP);
+    let p = chosen(browser, DESKTOP);
     p.goto(url);
     p.eval("() => caches.open('se-other-project').then(() => 0)");
     p.goto(&library);
@@ -368,7 +393,7 @@ fn switched_off(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, s
         (h.online, h.folder) = (true, folder.into());
     };
     let library = format!("{url}words/");
-    let p = window(browser, DESKTOP);
+    let p = chosen(browser, DESKTOP);
     publish(&sites.old);
     p.goto(&library);
     ready(&p);
@@ -397,7 +422,7 @@ fn repaired(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     let library = format!("{url}words/");
     let opens = |p: &Page| attempt(|| p.goto(&library)).is_ok() && p.count("#l-list") == 1;
     for (fix, name) in [(&sites.new, "the next version"), (&sites.off, "the off switch")] {
-        let p = window(browser, DESKTOP);
+        let p = chosen(browser, DESKTOP);
         publish(&sites.old);
         p.goto(&library);
         ready(&p);
@@ -441,6 +466,8 @@ fn upgraded(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
             let p = window(browser, PHONE);
             if app {
                 p.first("Object.defineProperty(navigator, 'standalone', { value: true })");
+            } else {
+                p.first(CHOSEN);
             }
             publish(live);
             p.goto(&library);
@@ -537,6 +564,11 @@ pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>,
     let extra = files(&sites.old).iter().any(|f| f.starts_with("changes"));
     good.fetch_and(!extra, Ordering::Relaxed);
     tell(format!("{} what's new is not saved", if extra { "FAIL" } else { "ok  " }));
+    // A version that was live always builds. Only right before publishing, a repair of one that does not may go on (`--site`)
+    if !against.is_empty() && site.is_none() && sites.live.is_none() {
+        good.store(false, Ordering::Relaxed);
+        tell(format!("FAIL the site of {against} no longer builds with this program, so its files would be gone for everybody who still has its pages"));
+    }
     for engine in engines {
         let browser = Browser::launch(engine, &[]);
         type Part<'a> = &'a (dyn Fn(&str, &Mutex<How>, &mut dyn FnMut(&str, bool)) + Sync);

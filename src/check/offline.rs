@@ -27,7 +27,7 @@ fn scripts(d: &Deck) -> Vec<(String, String)> {
 fn address(d: &Deck, put: &mut dyn FnMut(String)) {
     let mut n = 0;
     for (f, text) in scripts(d) {
-        let known = rx!(r#""serviceWorker" in navigator|navigator\.serviceWorker\??\.register\((?:ROOT \+ "sw\.js"|new URL\("sw\.js", root\)), \{ updateViaCache: "none" \}\)"#);
+        let known = rx!(r#""serviceWorker" in navigator|navigator\.serviceWorker\.getRegistration\(root\)|navigator\.serviceWorker\??\.register\((?:ROOT \+ "sw\.js"|new URL\("sw\.js", root\)), \{ updateViaCache: "none" \}\)"#);
         n += known.find_iter(&text).filter(|m| m.as_ref().unwrap().as_str().contains("register")).count();
         if known.replace_all(&text, "").contains("serviceWorker") {
             put(format!("site/{f} uses serviceWorker in another way than to start sw.js, at the top of the site, with only updateViaCache: \"none\""));
@@ -79,10 +79,10 @@ fn gate(d: &Deck, put: &mut dyn FnMut(String)) {
         return;
     }
     let all = crate::val::parse_yaml(&d.read(".github/workflows/pages.yml").unwrap(), "pages.yml");
+    let only = |s: &Val, keys: &[&str]| s.map().iter().all(|(k, _)| keys.contains(&k.as_str()));
     for (_, job) in all.at("jobs").map() {
         let steps = job.at("steps").list();
         let Some(out) = steps.iter().position(|s| s.text("uses", "").contains("deploy-pages@")) else { continue };
-        let only = |s: &Val, keys: &[&str]| s.map().iter().all(|(k, _)| keys.contains(&k.as_str()));
         let tried = steps[..out].iter().any(|s| only(s, &["name", "run"]) && s.text("run", "").trim() == TRY.trim());
         let bound = !all.has("defaults") && only(&steps[out], &["id", "uses", "with"]) && !job.has("continue-on-error") && !job.has("defaults");
         if !tried || !bound {
@@ -90,7 +90,7 @@ fn gate(d: &Deck, put: &mut dyn FnMut(String)) {
         }
     }
     let all = crate::val::parse_yaml(&d.read(".github/workflows/check.yml").unwrap(), "check.yml");
-    if !all.at("jobs").at("app").at("steps").list().iter().any(|s| s.text("run", "") == "target/release/speak app ${{ matrix.browser }} --against \"$AGAINST\"") {
+    if all.at("jobs").at("app").has("if") || all.at("jobs").at("app").has("continue-on-error") || !all.at("jobs").at("app").at("steps").list().iter().any(|s| only(s, &["name", "run"]) && s.text("run", "") == "target/release/speak app ${{ matrix.browser }} --against \"$AGAINST\"") {
         put("the job app in check.yml has to run `speak app` in each browser, and nothing else in that step".into());
     }
     let browsers = all.at("jobs").at("app").at("strategy").at("matrix").strs("browser");

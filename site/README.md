@@ -21,7 +21,7 @@ The library is laid out like an app: one bar with search, no header and no foote
 | `first.js` | Makes the library's first screen right before it is painted. The build puts it inside the page. See "The first screen" below. |
 | `library.css`, `library.js`, `search.js` | The word library: list, views, word entry, side panels you can resize, and search. |
 | `../src/screens/` | `speak screens` checks the layout at phone, tablet and desktop size and photographs every screen. `speak app` checks what is saved on a device: the site works offline, and never shows an old version. See "Offline" below. |
-| `sw.js`, `sw-off.js`, `offline.yaml` | Saves the library on the device, so that it opens without a connection, and the off switch. See "Offline" below. |
+| `offline.js`, `sw.js`, `sw-off.js`, `offline.yaml` | Saves the library on the device of somebody who turns that on, so that it opens without a connection, and the off switch for everybody. See "Offline" below. |
 | `app.js` | Only for people who added the site to their home screen: stays up to date while it is open. See "Home screen app" below. |
 | `../src/logo.rs` | The logo, drawn once. The icons and the link previews use it. |
 | `favicon.svg`, `icons/` | The browser tab and home screen icons. `speak icons` draws them from the logo. |
@@ -122,9 +122,11 @@ target/release/speak serve                    # shows it at http://localhost:800
 
 ## Offline
 
-Whoever opens the library gets it saved on their device, about 1.6 MB, in every browser. From then on the library and the front page open without a connection. `sw.js` does this, a service worker.
+Somebody who turns it on gets the library saved on their device, about 1.6 MB, in every browser. Nobody else does: most people only come to look. From then on the library and the front page open without a connection. `sw.js` does this, a service worker.
 
-- **Last of all.** `library.js` starts it when everything on the page is there. Not when the browser says that it has to save data, and not for somebody who only sees the front page.
+- **Turning it on and off.** `offline.js` does it: `turnOn()`, `turnOff()`, and `isOn()`, for the page that has the button. Off deletes the copy at once.
+- **The installed app always saves it**, without a question (`app.js`), so it shows no button (`offline.always`).
+- **Last of all.** `library.js` brings the copy up to date when everything on the page is there.
 - **Never an old page while there is a connection.** Pages come from the internet, and the saved copy is used only when that fails. In a tab, a page from the last 10 minutes opens at once, as it would without `sw.js`.
 - **Saved as a whole.** Each build has its own copy of everything, and takes over only when it is complete. Files that did not change are not downloaded again. Every file is compared with the fingerprint in its name first, so nothing wrong is saved or taken along. The copy before it stays, for pages that are still open.
 - **The pages of single words are not saved.** Without a connection, such an address opens the word in the saved library.

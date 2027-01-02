@@ -601,9 +601,9 @@
   says: ["way out: site/app.js saves something under .installed."]
 - id: next-one-from-a-cache
   what: A browser that may keep sw.js finds a fix later
-  put_back: {file: site/library.js, find: '"sw.js", { updateViaCache: "none" }', replace: '"sw.js"'}
+  put_back: {file: site/offline.js, find: '"sw.js", root), { updateViaCache: "none" }', replace: '"sw.js", root)'}
   check: offline
-  says: ["address: site/library.js uses serviceWorker in another way"]
+  says: ["address: site/offline.js uses serviceWorker in another way"]
 - id: published-without-a-try
   what: A push to main could publish a faulty service worker, because only pull requests were checked
   put_back: {file: .github/workflows/pages.yml, find: "target/release/speak app webkit chromium", replace: "true"}
@@ -619,11 +619,24 @@
   put_back: {file: src/site.rs, find: 'BASE: &str = "/speak-engineer/"', replace: 'BASE: &str = "/speak/"'}
   check: offline
   says: ["address: .*does not move along"]
+- id: last-version-no-longer-builds
+  what: A new file that the build asks for made every older version impossible to build, so people who still had an older page would have lost its files
+  design: "check.yml runs speak app --against main, which builds the version of main with the program of today, and fails when that stops"
 - id: everybody-pays-for-it
-  what: Saving the library for somebody whose browser has to save data
-  put_back: {file: site/library.js, find: "if (!navigator.connection?.saveData) ", replace: ""}
+  what: Everybody who opened the library downloaded all of it, although most only come to look
+  put_back: {file: site/offline.js, find: "can && !always && chosen()", replace: "can"}
   check: app phone tab
-  says: ["FAIL .*nothing is saved when the browser has to save data"]
+  says: ["FAIL .*nothing is saved until you turn it on"]
+- id: off-and-on-again
+  what: Off and on again without leaving the page said that it was on, with nothing saved
+  put_back: {file: site/offline.js, find: "await ask(r.active)", replace: "return"}
+  check: app phone tab
+  says: ["FAIL .*on again, on the same page"]
+- id: notice-with-a-connection
+  what: The notice that What's new needs a connection could show to everybody, and no check looked
+  put_back: {file: site/sw.js, find: 'path === "changes/") e.respondWith(open(request).catch(() => new', replace: 'path === "changes/") e.respondWith(Promise.resolve(new'}
+  check: app online
+  says: ["FAIL online: what's new"]
 - id: clicks-wait-for-the-server
   what: With a service worker, every click in a tab asked the server again for a page from a minute ago
   put_back: {file: site/sw.js, find: "await app() ?", replace: "true ?"}

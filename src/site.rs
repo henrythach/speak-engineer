@@ -685,6 +685,10 @@ pub fn build(root: &Path, o: &Options) -> String {
         files.add(f, bytes(&format!("site/{f}")));
     }
     files.add("search.js", slim(&mine("search.js")));
+    let optional = root.join("site/offline.js").exists(); // a version from before it has to build too: its files stay on the site for a while (publish.rs)
+    if optional {
+        files.add("offline.js", slim(&mine("offline.js")));
+    }
     files.add("wall.json", wall(&by_id).json());
     let in_order: Vec<&Word> = cats.iter().flat_map(|c| words.iter().filter(|w| w.c == c.slug)).collect(); // as in the list
     let of = |c: &Cat| -> Vec<&Word> { words.iter().filter(|w| w.c == c.slug).collect() };
@@ -790,7 +794,7 @@ pub fn build(root: &Path, o: &Options) -> String {
                 to.push("henry.jpg");
             }
             to.extend(match name {
-                "words/index.html" => &["search.js", "library.js"][..],
+                "words/index.html" => if optional { &["search.js", "offline.js", "library.js"][..] } else { &["search.js", "library.js"] },
                 "changes/index.html" => &["changes.js"],
                 "index.html" => &["wall.json"],
                 _ => &[],

@@ -1,4 +1,4 @@
-/* Lets the site open without a connection, in a browser tab and as an installed app. library.js starts it for everybody who opens the library, and app.js for the installed app.
+/* Lets the site open without a connection. In a browser tab offline.js starts it, for somebody who turned that on, and app.js does for the installed app.
    It can't bring back an old page: pages always come from the internet, and the saved copy is used only when that fails.
    The other files carry a fingerprint of their content in their name, so a saved one is never out of date. Nothing is saved that does not fit its fingerprint:
    a wrong file would otherwise go along into every later version.
@@ -34,11 +34,13 @@ const get = async f => {
   throw Error(`${f} is not what it should be`);
 };
 
-addEventListener("install", e => e.waitUntil((async () => {
+const save = async () => {
   const all = await Promise.all(FILES.map(get)), cache = await caches.open(CACHE);
-  await Promise.all(all.map((r, k) => cache.put(root + FILES[k], r)));
-  await skipWaiting();
-})()));
+  await Promise.all(all.map((r, k) => cache.put(root + FILES[k], r))).catch(async e => { await caches.delete(CACHE); throw e; });  // all of it, or nothing
+};
+addEventListener("install", e => e.waitUntil(save().then(() => skipWaiting())));
+/* offline.js asks for it again when everything was deleted while this stayed. */
+addEventListener("message", e => { if (e.data === "save") e.waitUntil(save().then(() => e.ports[0].postMessage(true), () => e.ports[0].postMessage(false))); });
 
 /* The version before this one stays: a tab that is still open, or a page that the browser kept for 10 minutes, asks for its files. */
 addEventListener("activate", e => e.waitUntil((async () => {
