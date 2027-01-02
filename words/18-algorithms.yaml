@@ -9,6 +9,11 @@ words:
   prompt: '"What''s the Big O of this dedupe? Get it from O(n²) to O(n)."'
   contrast: <b>vs actual speed:</b> Big O is about growth, not seconds. An O(n) loop can lose to an O(n²) one on 10 items; it wins on a million.
   catch: "It says how work grows, not how long it takes. With little data the \"worse\" one can win."
+  story:
+    kind: origin
+    text: "The O stands for <i>Ordnung</i>, German for order. It is older than computers: Paul Bachmann, who studied numbers, introduced it in 1894. Donald Knuth made it popular in computer science in the 1970s."
+    source: "Wikipedia, Big O notation"
+    url: https://en.wikipedia.org/wiki/Big_O_notation
   related: [time-space-tradeoff, brute-force, hash-map]
   source: Notation from Bachmann (1894) and Landau; popularized for algorithms by Knuth.
   art:
@@ -417,6 +422,11 @@ words:
   prompt: '"Put a Bloom filter in front of the store so lookups for missing keys skip the disk read."'
   contrast: <b>vs hash set:</b> a hash set gives exact answers but stores every item. A Bloom filter stores only bits and can say "maybe" for things that were never added.
   catch: "You can't take anything out again, and you have to guess the size beforehand."
+  story:
+    kind: origin
+    text: "Burton Bloom's example in 1970 was about hyphens. Of 500,000 words, about 90% could be split with simple rules, and the rest had to be looked up on a slow disk. His filter told the two groups apart well enough to skip most of the needless lookups."
+    source: "Wikipedia, Bloom filter"
+    url: https://en.wikipedia.org/wiki/Bloom_filter
   related: [hash-map, time-space-tradeoff, cache-hit-and-miss]
   source: Burton H. Bloom, 1970.
   art:
@@ -467,6 +477,11 @@ words:
   prompt: '"The array is sorted, so use binary search instead of a linear scan."'
   contrast: <b>vs linear search:</b> linear search checks items one by one and works on any list. Binary search needs the list sorted but takes about log₂ n looks.
   catch: "If the list isn't really sorted, it gives a wrong answer without complaining."
+  story:
+    kind: fact
+    text: "It is easy to explain and hard to get right. Jon Bentley gave it to professional programmers, and after several hours 90% had it wrong. His own version had a bug that nobody noticed for over twenty years, and Java's had the same one for more than nine."
+    source: "Wikipedia, Binary search"
+    url: https://en.wikipedia.org/wiki/Binary_search
   related: [big-o-notation, binary-search-tree, two-pointers]
   art:
     kind: scene
@@ -579,6 +594,11 @@ words:
   long: Store the words as a tree of letters so I can find every word that starts with what's been typed without scanning the whole list.
   prompt: '"Load the command names into a trie so autocomplete on each keystroke is instant."'
   catch: "It uses a lot of memory for all those little steps."
+  story:
+    kind: fact
+    text: "Nobody agrees on how to say it. Edward Fredkin took the name from the middle of \"retrieval\" and said \"tree\". Others say \"try\", so that people can hear the difference between a trie and a tree."
+    source: "Wikipedia, Trie"
+    url: https://en.wikipedia.org/wiki/Trie
   related: [binary-search-tree, hash-map, breadth-first-search]
   source: Named by Edward Fredkin (1960), from "retrieval".
   art:

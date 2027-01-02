@@ -256,6 +256,11 @@ words:
   prompt: '"Fix the SQL injection in search: use parameterized queries, never string concatenation."'
   contrast: "<b>Fix:</b> parameterized queries (prepared statements) send the SQL and the values separately, so input is always data, never code."
   aka: ["SQLi"]
+  story:
+    kind: fact
+    text: "In 2014, a man in Poland gave his company a legal name that ends in a command that deletes a table, hoping to break the programs that collect addresses for spam. In a well-known xkcd comic from 2007, a mother did much the same with her son's name, and his school lost its student records."
+    source: "Wikipedia, SQL injection"
+    url: https://en.wikipedia.org/wiki/SQL_injection
   related: [input-validation, output-encoding]
   art:
     hide: [SQL]
@@ -882,6 +887,11 @@ words:
   prompt: '"Add a pepper to our password hashing: run each hash through an HMAC (hash-based message authentication code) with a key from the secrets manager, never stored in the database."'
   contrast: <b>vs salt:</b> a salt is random per password and stored with the hash. A pepper is one shared secret stored elsewhere, so it can only help if it does not leak too.
   details: ["<b>What to do if it has to change,</b> because every stored hash was made with it."]
+  story:
+    kind: origin
+    text: "The name is a joke: it goes with salt. When Udi Manber described the idea in 1996, he called it a \"secret salt\". \"Pepper\" came later."
+    source: "Wikipedia, Pepper (cryptography)"
+    url: https://en.wikipedia.org/wiki/Pepper_(cryptography)
   related: [salt, password-hashing, secrets-management, defense-in-depth]
   source: OWASP Password Storage Cheat Sheet
   art:
@@ -1107,6 +1117,11 @@ words:
   contrast: In browser specs the name also means any cookie without an expiry date, which is dropped when the browser session ends.
   details: ["<b>How long someone stays signed in,</b> and what \"sign out everywhere\" does."]
   catch: "Whoever steals it is signed in as you, without a password."
+  story:
+    kind: origin
+    text: "Unix programmers had a \"magic cookie\": a bit of data that a program gets and sends back unchanged. In June 1994, Lou Montulli at Netscape used the idea for an online store, so that each shopper's computer could remember the order, and kept the name."
+    source: "Wikipedia, HTTP cookie"
+    url: https://en.wikipedia.org/wiki/HTTP_cookie
   related: [jwt, csrf, sticky-session, authentication-vs-authorization]
   source: RFC 6265 (HTTP State Management Mechanism)
   art:
@@ -1527,6 +1542,11 @@ words:
   prompt: '"What would a denial of service look like for the export endpoint? Add a size limit, a timeout, and a rate limit per account."'
   contrast: "<b>vs thundering herd:</b> a denial of service is meant to hurt. A thundering herd is real clients all arriving at once."
   catch: "A sudden crowd of real visitors looks almost the same."
+  story:
+    kind: fact
+    text: "What is thought to be the first such attack hit Panix, one of the oldest internet providers in the world, on September 6, 1996. It was down for several days."
+    source: "Wikipedia, Denial-of-service attack"
+    url: https://en.wikipedia.org/wiki/Denial-of-service_attack
   related: [rate-limiting, load-shedding, attack-surface, thundering-herd]
   alt: On the left one machine floods a server, on the right five machines flood it together; the real user gets no answer in both
   art:
@@ -1648,6 +1668,11 @@ words:
   details: ["<b>What is off limits,</b> and when they may do it."]
   catch: "It shows what was wrong in that week, not that everything else is safe."
   aka: ["pen test"]
+  story:
+    kind: origin
+    text: "In the 1970s, the people who did this were called tiger teams: groups of attackers paid by the US government and by companies to break into their own computers. In the early studies, they got into virtually every system they tried."
+    source: "Wikipedia, Penetration test"
+    url: https://en.wikipedia.org/wiki/Penetration_test
   related: [threat-model, attack-surface, chaos-engineering, cve]
   source: NIST SP 800-115, Technical Guide to Information Security Testing and Assessment
   alt: A tester with a signed agreement tries three doors; two hold, the old API lets them in, and this goes in a report
