@@ -1,0 +1,175 @@
+category: "Video games"
+words:
+
+- id: coyote-time
+  term: coyote time
+  def: A short grace period after leaving a ledge during which jump still works.
+  scenario: The player runs off a ledge and presses jump a split second too late. The game still lets them jump.
+  long: If the player presses jump a few frames after they've already walked off the edge of a platform, still let the jump happen as if they were on the ground.
+  prompt: '"Add 100 ms of coyote time to the jump."'
+  catch: "Too much of it looks like walking on air. Players should feel it, not see it."
+  related: [input-buffering, juice]
+  alt: A character runs past a cliff edge and still jumps from mid-air
+  art:
+    kind: scene
+    h: 170
+    L: 5
+    els:
+      - {p: box, x: -6, y: 118, w: 166, h: 60, fill: muted, stroke: line}
+      - {p: box, x: 160, y: 58, w: 46, h: 60, fill: accent, stroke: accent, dashed: true}
+      - {p: text, x: 183, y: 52, label: grace, tone: accent, anchor: middle}
+      - {p: path, d: "M40 108 L160 108 L183 110 Q220 30 290 150", tone: muted, dashed: true}
+      - {p: dot, x: 60, y: 108, r: 8, step: 1}
+      - {p: dot, x: 110, y: 108, r: 8, step: 2}
+      - {p: dot, x: 150, y: 108, r: 8, step: 3}
+      - {p: dot, x: 183, y: 110, r: 8, tone: accent, step: 4}
+      - {p: dot, x: 218, y: 78, r: 8, tone: accent, step: 5}
+      - {p: dot, x: 245, y: 90, r: 8, tone: accent, step: 6}
+      - {p: text, x: 168, y: 140, label: jump pressed here, tone: accent}
+
+- id: input-buffering
+  term: input buffering
+  def: Remember a press made slightly too early and run it as soon as it becomes possible.
+  scenario: You press jump just before landing. The game remembers it and jumps the instant you touch the ground.
+  long: If the player presses jump shortly before they land, don't drop that press; keep it for a moment and do the jump as soon as they're on the ground.
+  prompt: '"Buffer jump input for 120 ms before landing."'
+  catch: "A long buffer makes the game do things people no longer want, because they pressed the button too long ago."
+  related: [coyote-time, combo-window]
+  art:
+    kind: timeline
+    L: 4
+    tracks:
+      - {label: jump pressed, tone: accent, dots: [1.2], windows: [{from: 1.2, to: 1.6, label: remembered}]}
+      - {label: lands, kind: tick, dots: [1.6]}
+      - {label: jump happens, kind: check, tone: accent, dots: [1.6]}
+
+- id: hitstop
+  term: hitstop
+  def: A brief freeze of the action at the moment of impact, so a hit feels heavy.
+  scenario: The sword hits on frame 4. Frames 4, 5, and 6 are the same picture, then the swing continues.
+  long: When an attack connects, pause the animation for a few frames before continuing, so it feels like it really hit something solid.
+  prompt: '"Add 3 frames of hitstop when an attack lands."'
+  details: ["<b>What freezes:</b> only the two characters, or the whole screen."]
+  catch: "On fast, repeated hits it adds up and the game starts to feel slow."
+  aka: ["hit pause", "hitlag"]
+  related: [impact-frame, screen-shake, juice]
+  art: {kind: frames, angles: [-70, -45, -20, 5, 5, 5, 40, 70], frozen: [3, 4, 5], frozen_label: "frozen on impact"}
+
+- id: screen-shake
+  term: screen shake
+  def: A short, sharp shake of the camera to sell a big impact.
+  scenario: When the boss slams the ground, the whole view jolts for a fraction of a second.
+  long: When something big hits, quickly jiggle the whole view a few pixels in random directions for a moment, then settle.
+  prompt: '"Add a 150 ms screen shake on heavy hits, small amplitude."'
+  details: ["<b>How to turn it off.</b> Some people get motion sick from it."]
+  catch: "If everything shakes the screen, nothing feels big anymore."
+  aka: ["camera shake"]
+  related: [hitstop, juice]
+  alt: "A game screen jolts as a huge rock hits the ground and cracks it."
+  art:
+    kind: scene
+    h: 160
+    L: 1.6
+    els:
+      - {p: group, anim: {preset: shake}, els: [{p: window, x: 70, y: 18, w: 200, h: 124, label: game view}, {p: line, x: 82, y: 106, x2: 258, y2: 106, tone: ink, sw: 2.5}, {p: path, d: M130 105 L126 84 L138 64 L158 60 L172 48 L194 56 L206 74 L216 86 L212 105 Z, tone: ink, fill: muted}, {p: path, d: M138 64 L150 76 L146 90 M172 48 L176 66 L192 74 L206 74 M176 66 L166 80, tone: ink, sw: 1.5}, {p: path, d: M148 106 L142 116 L149 124 L145 133 M172 106 L177 116 L170 126 M196 106 L205 114 L201 122, tone: ink}, {p: path, d: M117 96 L104 91 M116 84 L105 74 M224 96 L237 91 M224 80 L235 71, tone: accent, sw: 2.5}]}
+      - {p: path, d: M56 58 Q48 80 56 102 M44 48 Q32 80 44 112 M284 58 Q292 80 284 102 M296 48 Q308 80 296 112, tone: accent, sw: 2.5}
+
+- id: juice
+  term: juice
+  def: Small extra feedback (motion, sound, particles) that makes actions feel satisfying.
+  scenario: Same button, two versions. One just changes. The other bounces, sparkles, and clicks.
+  long: Add lots of little reactions when the user does something, like a bounce, a sparkle, and a sound, so it feels good to do.
+  prompt: '"Add some juice to the collect button: a pop, a few particles, and a soft click."'
+  catch: "It makes a good action feel better, but it can't save one that is boring or slow."
+  related: [microinteraction, screen-shake, hitstop]
+  art:
+    kind: split
+    panels:
+      - kind: scene
+        title: plain
+        h: 150
+        els:
+          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22}
+      - kind: scene
+        title: juiced
+        h: 150
+        L: 1.6
+        els:
+          - {p: ring, x: 170, y: 75, r: 70, tone: accent, anim: {preset: ripple}}
+          - {p: button, x: 60, y: 45, w: 220, h: 60, label: Collect, size: 22, anim: {preset: keys, frames: [[0, 0, 0], [6, 0, 0, 1, 1.12, 1.12], [13, 0, 0, 1, 0.97, 0.97], [18, 0, 0], [100, 0, 0]]}}
+          - {p: dot, x: 40, y: 30, r: 8, tone: accent, anim: {preset: flash}}
+          - {p: dot, x: 300, y: 28, r: 9, tone: accent, anim: {preset: flash, delay: 0.1}}
+          - {p: dot, x: 305, y: 125, r: 8, tone: accent, anim: {preset: flash, delay: 0.2}}
+          - {p: dot, x: 35, y: 122, r: 9, tone: accent, anim: {preset: flash, delay: 0.15}}
+    title_tones: [muted, accent]
+    divider: true
+
+- id: combo-window
+  term: combo window
+  def: The time allowed between inputs for them to chain into a combo.
+  scenario: Hit, then hit again within half a second, and you get the second move of the combo. Wait too long and it resets.
+  long: If the next press comes within a short time after the last one, continue the combo; if it comes too late, start over.
+  prompt: '"Open a 400 ms combo window after each hit."'
+  catch: "Short windows reward practice, but shut out beginners and people with slower hands."
+  related: [input-buffering, cooldown]
+  alt: 'Each hit opens its own short window. The second hit lands inside the first window and makes a combo. The third comes after the second window has closed.'
+  art:
+    hide: [combo, window]
+    kind: timeline
+    L: 5
+    rowh: 42
+    tracks:
+      - {label: hits, dots: [0.5, 1.2, 3.4]}
+      - {label: after the 1st, windows: [{from: 0.5, to: 1.5, label: time left}]}
+      - {label: after the 2nd, windows: [{from: 1.2, to: 2.2, label: time left}]}
+      - {label: chained, kind: check, tone: accent, dots: [1.2], labels: [{t: 1.2, text: in time}]}
+      - {label: resets, kind: cross, dots: [3.4], labels: [{t: 3.4, text: too late}]}
+
+- id: invincibility-frames
+  term: invincibility frames
+  def: A short period after being hit (or while dodging) when a character can't take damage.
+  scenario: After you take a hit, your character flickers for a second. Enemies pass right through you during the flicker.
+  long: After the player gets hurt, make them immune for a brief moment so they don't get hit again and again instantly.
+  prompt: '"Give the player 1 second of invincibility frames after damage, and flicker the sprite."'
+  catch: "If players can trigger them freely, dodging through everything becomes the best plan."
+  aka: ["i-frames"]
+  related: [hitstop, knockback]
+  art:
+    hide: [i-frame]
+    kind: timeline
+    L: 5
+    tracks:
+      - {label: hits, tone: red, dots: [0.8, 1.4, 2.0, 3.4]}
+      - {label: immune, windows: [{from: 0.8, to: 2.6, label: i-frames}]}
+      - {label: damage taken, kind: cross, dots: [0.8, 3.4]}
+
+- id: knockback
+  term: knockback
+  def: Pushing a character backward when they're hit, to show the force of the blow.
+  scenario: The enemy's punch sends your character sliding back a few steps.
+  long: When something gets hit, shove it back in the direction of the hit so the impact feels physical.
+  prompt: '"Apply knockback away from the attacker, scaled by damage."'
+  details: ["<b>What happens at a wall or a ledge.</b>"]
+  catch: "It takes control away for a moment, so a player who is hit again and again can feel stuck."
+  related: [hitstop, screen-shake, invincibility-frames]
+  art:
+    kind: scene
+    h: 150
+    L: 7
+    els:
+      - {p: text, x: 12, y: 40, label: no knockback, tone: muted, weight: 600}
+      - {p: line, x: 100, y: 58, x2: 322, y2: 58, tone: line}
+      - {p: arrow, x: 112, y: 44, x2: 146, y2: 44, tone: red}
+      - {p: text, x: 128, y: 30, label: hit, tone: red, size: 10, anchor: middle}
+      - {p: box, x: 152, y: 30, w: 28, h: 28, fill: muted, stroke: muted}
+      - {p: text, x: 12, y: 108, label: knockback, tone: accent, weight: 600}
+      - {p: line, x: 100, y: 126, x2: 322, y2: 126, tone: line}
+      - {p: arrow, x: 112, y: 112, x2: 146, y2: 112, tone: red}
+      - {p: text, x: 128, y: 98, label: hit, tone: red, size: 10, anchor: middle}
+      - {p: box, x: 152, y: 98, w: 28, h: 28, fill: none, stroke: line, dashed: true}
+      - {p: box, x: 189, y: 98, w: 28, h: 28, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 219, y: 98, w: 28, h: 28, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 240, y: 98, w: 28, h: 28, fill: accent, stroke: accent, onion: true}
+      - {p: box, x: 152, y: 98, w: 28, h: 28, fill: accent, stroke: accent, anim: {preset: keys, ease: ease-out, frames: [[0, 0, 0, 1], [22, 0, 0, 1], [32, 104, 0, 1], [84, 104, 0, 1], [90, 104, 0, 0.3], [90.1, 0, 0, 0.3], [96, 0, 0, 1], [100, 0, 0, 1]]}}
+      - {p: arrow, x: 166, y: 138, x2: 268, y2: 138, tone: accent, dashed: true}
+      - {p: text, x: 276, y: 142, label: pushed back, tone: accent, size: 9, side: answer}
