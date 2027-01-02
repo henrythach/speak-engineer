@@ -21,7 +21,9 @@ const offline = (() => {
   const after = ms => new Promise(done => setTimeout(done, ms));
   const mine = async () => { const r = await navigator.serviceWorker.getRegistration(root); return r && r.scope === root.href ? r : null; };  // and not that of another site on this domain
   const there = async () => (await caches.keys()).some(k => OURS.test(k));
-  const isSaved = async () => can && !!(await mine())?.active && await there();
+  /* When another tab turned it on, Safari tells this one only that the service worker is in charge, and not that it is there. */
+  const works = async () => !!(await mine())?.active || navigator.serviceWorker.controller?.scriptURL === new URL("sw.js", root).href;
+  const isSaved = async () => can && await works() && await there();
   /* The installed app says here when it was last used (app.js too), because nothing tells us when somebody removes it. After 60 days without it, its copy may go. */
   const opened = async () => (await caches.open(APP)).put(SEEN, new Response(Date.now()));
   const installed = async () => Date.now() - await (await caches.match(SEEN, { cacheName: APP }))?.text() < 60 * 864e5;
