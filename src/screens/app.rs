@@ -408,7 +408,8 @@ fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     other.goto(&library);
     ready(&other);
     other.until("offline.looked");
-    other.eval("() => { const real = caches.match.bind(caches); caches.match = async (...a) => { await new Promise(r => setTimeout(r, 200)); return real(...a); }; }"); // on a slow device
+    // it deletes at the worst moment: as soon as the other one has saved everything, and otherwise after a second and a half
+    other.eval("() => { const real = caches.match.bind(caches); caches.match = async (...a) => { for (let n = 0; n < 150 && !(await caches.keys()).some(k => /-[0-9a-f]{10}$/.test(k)); n++) await new Promise(r => setTimeout(r, 10)); return real(...a); }; }");
     let mut good = 0;
     for _ in 0..3 {
         other.eval("() => { offline.keep(); }");
