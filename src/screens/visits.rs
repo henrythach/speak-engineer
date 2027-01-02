@@ -494,7 +494,10 @@ fn about_note(at: &At) -> Said {
     };
     p.click(ABOUT);
     at.settle();
-    say!(out, p.visible(note), "the note makes the about menu long: it has to open from its row");
+    if p.visible(note) {
+        out.push("the note makes the about menu long: it has to open from its row".into());
+        return out;
+    }
     p.press("Escape");
     at.settle();
     open();
@@ -528,7 +531,7 @@ fn about_note(at: &At) -> Said {
 fn offline(at: &At) -> Said {
     let (p, mut out) = (at.page, vec![]);
     p.until("!document.body.classList.contains('settling')");
-    p.eval("Object.assign(offline, { isOn: async () => false, isSaved: async () => false, turnOff: async () => { window.off = (window.off || 0) + 1; }, turnOn: () => new Promise((yes, no) => { window.yes = yes; window.no = no; }) })");
+    p.eval("Object.assign(offline, { isOn: () => false, isSaved: async () => false, turnOff: async () => { window.off = (window.off || 0) + 1; return !window.app; }, turnOn: () => new Promise((yes, no) => { window.yes = yes; window.no = no; }) })");
     p.click(ABOUT);
     at.settle();
     let says = |out: &mut Said, when: &str, on: bool, want: &str| {
@@ -549,7 +552,7 @@ fn offline(at: &At) -> Said {
     says(&mut out, "after it failed", false, "didn't work");
     let failed = high();
     p.click("#l-offline");
-    p.eval("yes()");
+    p.eval("yes(true)");
     says(&mut out, "when all is saved", true, "Ready");
     let ready = high();
     say!(out, [busy, failed, ready].iter().any(|h| (h - was).abs() > 1.0), "the about menu changes its height with what the offline switch says: {was:.0}, {busy:.0}, {failed:.0}, {ready:.0}px");
@@ -559,8 +562,12 @@ fn offline(at: &At) -> Said {
     // turned off while it saves: what comes of that no longer matters
     p.click("#l-offline");
     p.click("#l-offline");
-    p.eval("yes()");
+    p.eval("yes(false)");
     says(&mut out, "when it is turned off while it saves", false, "on this device");
+    p.eval("window.app = true");
+    p.click("#l-offline");
+    p.click("#l-offline");
+    says(&mut out, "when the installed app keeps the copy", false, "installed app");
     out
 }
 

@@ -138,13 +138,7 @@ fn files(site: &Path) -> Vec<String> {
 }
 /// The same, compressed the way GitHub sends it.
 fn weight(site: &Path) -> usize {
-    use std::io::Write;
-    let size = |f: &str| {
-        let mut z = flate2::write::GzEncoder::new(vec![], flate2::Compression::default());
-        z.write_all(&std::fs::read(site.join(f)).unwrap()).unwrap();
-        z.finish().unwrap().len()
-    };
-    files(site).iter().map(|f| size(f)).sum()
+    files(site).iter().map(|f| site::zipped(&std::fs::read(site.join(f)).unwrap())).sum()
 }
 
 /// Safari's engine, WebKit.
@@ -386,6 +380,92 @@ fn gone(p: &Page) -> bool {
     })
 }
 
+/// Turning it on and off in every way that a button and a bad connection can.
+fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
+    const IS: &str = "async () => !!(await navigator.serviceWorker.getRegistration())?.active && (await caches.keys()).some(k => /-[0-9a-f]{10}$/.test(k)) && offline.isOn()";
+    let library = format!("{url}words/");
+    how.lock().unwrap().keep = 0;
+    let open = || {
+        let p = window(browser, DESKTOP);
+        p.goto(&library);
+        ready(&p);
+        p
+    };
+    let p = open();
+    let (said, real) = (p.text("offline.size"), weight(&sites.old) as f64 / 1e6);
+    says(&format!("choosing: the size that it gives, {said}, is the real one"), said.trim_end_matches(" MB").parse::<f64>().is_ok_and(|n| (n - real).abs() < 0.1));
+    p.eval("offline.turnOn().then(() => 0)");
+    for (name, js) in [("off and on at once", "[offline.turnOff(), offline.turnOn()]"), ("off, on, off, and on", "[offline.turnOff(), offline.turnOn(), offline.turnOff(), offline.turnOn()]")] {
+        p.eval(&format!("Promise.allSettled({js}).then(() => 0)"));
+        says(&format!("choosing: {name}, and it is on, with everything saved"), p.is(IS));
+    }
+    let whole = p.is("offline.isSaved()");
+    p.eval("async () => { for (const k of await caches.keys()) await caches.delete(k); }");
+    let thrown_away = !p.is("offline.isSaved()") && p.is("offline.isOn()");
+    p.goto(&library);
+    ready(&p);
+    saved(&p);
+    says("choosing: when the browser threw the copy away, it says that it is not saved, and the next visit saves it again", whole && thrown_away && p.is("offline.isSaved()"));
+    p.eval("Promise.allSettled([offline.turnOn(), offline.turnOff()]).then(() => 0)");
+    says("choosing: on and off at once, and nothing is left", p.num(LEFT) == 0.0 && !p.is("offline.isOn()"));
+    p.close();
+
+    let p = open();
+    p.eval("() => caches.open('speak-engineer-0000000000').then(() => 0)");
+    how.lock().unwrap().trouble = "/phrases.".into();
+    let failed = p.is("offline.turnOn().then(() => false, () => true)");
+    how.lock().unwrap().trouble.clear();
+    says("choosing: one file that does not arrive is no success, also with an old copy there", failed && !p.is("offline.isOn()") && p.num(LEFT) == 0.0);
+    p.close();
+
+    // The connection hangs while it is saving, and the tab is closed.
+    let p = open();
+    how.lock().unwrap().stuck = "/art/security.".into();
+    p.eval("() => { offline.turnOn().catch(() => { }); }");
+    p.pause(700);
+    says("choosing: while it is still saving, it says that it is not saved yet", p.is("offline.isOn()") && !p.is("offline.isSaved()"));
+    let took = p.num("async () => { const t = performance.now(); await offline.turnOff(); return performance.now() - t; }");
+    says(&format!("choosing: turning it off does not wait for a connection that hangs ({took:.0} ms)"), took < 5000.0);
+    let other = p.beside();
+    p.leave();
+    how.lock().unwrap().stuck.clear();
+    other.goto(url);
+    other.pause(1500);
+    other.goto(&library);
+    ready(&other);
+    says("choosing: what was still being saved is gone after the next visit", gone(&other));
+    other.close();
+
+    // In Chrome, the installed app and a tab share one copy.
+    let app = window(browser, DESKTOP);
+    app.first("Object.defineProperty(navigator, 'standalone', { value: true })");
+    app.goto(&library);
+    ready(&app);
+    saved(&app);
+    let p = app.beside();
+    p.goto(&library);
+    ready(&p);
+    let before = p.is("offline.isOn()");
+    p.eval("offline.turnOn().then(() => 0)");
+    let deleted = p.is("offline.turnOff()");
+    p.goto(&library);
+    ready(&p);
+    p.pause(700);
+    how.lock().unwrap().online = false;
+    let works = attempt(|| { app.reload(); ready(&app) }).is_ok() && app.count("#l-list .it") > 1000;
+    says("choosing: turning it off in a tab leaves the copy of the installed app alone, and says so", !before && !deleted && !p.is("offline.isOn()") && works);
+    app.close();
+
+    how.lock().unwrap().online = true;
+    how.lock().unwrap().folder = sites.off.clone();
+    let p = window(browser, DESKTOP);
+    p.first(CHOSEN);
+    p.goto(&library);
+    ready(&p);
+    says("choosing: when it is off for everybody, no button shows", !p.is("offline.can || offline.isOn()"));
+    p.close();
+}
+
 /// The off switch: how many visits does a saved copy last?
 fn switched_off(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut dyn FnMut(&str, bool)) {
     let publish = |folder: &Path| {
@@ -511,6 +591,8 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
 
     set(false, old);
     offline(&p, url, "installed app", says);
+    p.on("#l-list .it", "a => a.click()");
+    p.until("/words\\/[\\w-]+\\/$/.test(location.pathname)");
     // app.js finds sw.js from its own address, which must stay right when the library changes the one of the page.
     let app = p.text("[...document.scripts].map(s => s.src).find(s => /\\/app\\.\\w+\\.js$/.test(s))");
     says("app.js keeps its address when the page changes its own", app.rsplit_once('/').is_some_and(|(a, _)| format!("{a}/") == url));
@@ -534,14 +616,16 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.with(&format!("minutes => {{ ({SLEEP})(minutes); dispatchEvent(new Event('touchstart')); }}"), 5); // at once, before the answer can arrive
     p.pause(700);
     says("it does not reload while you are doing something", is_new(&p));
-    p.with(SLEEP, 5);
-    // asked again and again: one question that waits while the page reloads once never got an answer from Playwright
+    how.lock().unwrap().asked.clear();
+    p.with(&format!("minutes => {{ setTimeout({SLEEP}, 50, minutes); }}"), 5);
+    // Ask the page nothing while it reloads: Playwright sometimes never answers that. The server hears of the question for a new version, and then of the page itself.
     for _ in 0..100 {
-        if attempt(|| p.is("!document.title.startsWith('New: ')")) == Ok(true) {
+        if how.lock().unwrap().asked.iter().filter(|a| a.ends_with("/words/")).count() > 1 {
             break;
         }
         p.pause(100);
     }
+    p.pause(1000);
     ready(&p);
     p.pause(300);
     says("an app left open picks up a new version when you come back", !is_new(&p));
@@ -572,7 +656,8 @@ pub fn look(root: &Path, engines: &[String], against: &str, site: Option<&Path>,
     for engine in engines {
         let browser = Browser::launch(engine, &[]);
         type Part<'a> = &'a (dyn Fn(&str, &Mutex<How>, &mut dyn FnMut(&str, bool)) + Sync);
-        let parts: [(&str, Part); 8] = [
+        let parts: [(&str, Part); 9] = [
+            ("choosing", &|url, how, says| choosing(&browser, url, how, &sites, says)),
             ("online", &|url, how, says| online(&browser, url, how, &sites, says)),
             ("damaged files", &|url, how, says| damaged(&browser, url, how, &sites, says)),
             ("installed app", &|url, how, says| app(&browser, url, how, &sites, says)),

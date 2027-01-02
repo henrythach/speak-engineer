@@ -762,14 +762,15 @@
     const say = (now, on) => { at.dataset.now = now; b.checked = on; };
     const look = async () => {
       if (busy) return;
-      const me = run, on = await offline.isOn(), saved = on && await offline.isSaved(); if (me !== run) return;
+      const me = run, on = offline.isOn(), saved = on && await offline.isSaved(); if (me !== run) return;
       say(!on ? "off" : saved ? "on" : navigator.onLine ? "busy" : "wait", on);
       if (on && !saved && $("#l-about").open) setTimeout(() => { if (me === run) look(); }, 1000);  // it is being saved again
     };
     const press = () => {
       const me = ++run, done = (now, on) => { if (me === run) { busy = false; say(now, on); } };
       busy = b.checked; say(busy ? "busy" : "off", busy);
-      if (busy) offline.turnOn().then(() => done("on", true), () => done("failed", false)); else offline.turnOff().catch(() => { });
+      if (busy) offline.turnOn().then(all => done(all ? "on" : "off", all), () => done("failed", false));
+      else offline.turnOff().then(gone => { if (!gone) done("kept", false); }, () => { });
     };
     b.addEventListener("change", press);
     $$(".info, .who").forEach(o => o.addEventListener("click", look));

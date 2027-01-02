@@ -488,6 +488,16 @@
   put_back: {file: site/search.js, find: "const full = typed?.includes(w) ? 1 : 0;", replace: "const full = 0;"}
   check: screens Library, a search by phrase
   says: ["do not find their word"]
+- id: note-fills-the-menu
+  what: The note of the owner stood open in the about menu, and made it so long that it covered nearly the whole screen of a phone
+  put_back: {file: site/words/index.html, find: '<div class="letter" hidden>', replace: '<div class="letter">'}
+  check: screens Library, about, its note
+  says: ["the note makes the about menu long"]
+- id: offline-texts-below-each-other
+  what: Everything that the offline switch can say took its own room, so the row was three times as high as its text. It never went live
+  put_back: {file: site/library.css, find: "#l-about .offline small{display:grid}", replace: ""}
+  check: screens Library, about, offline
+  says: ["under its name: the other texts take room too"]
 - id: words-jump-to-another-column
   what: In Safari, words jumped to another column after you chose the Words view
   put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}
@@ -624,14 +634,29 @@
   design: "check.yml runs speak app --against main, which builds the version of main with the program of today, and fails when that stops"
 - id: everybody-pays-for-it
   what: Everybody who opened the library downloaded all of it, although most only come to look
-  put_back: {file: site/offline.js, find: "can && !always && chosen()", replace: "can"}
+  put_back: {file: site/offline.js, find: "if (can && !always && choice()) next(chosen() ? save : remove)", replace: "next(save)"}
   check: app phone tab
   says: ["FAIL .*nothing is saved until you turn it on"]
 - id: off-and-on-again
   what: Off and on again without leaving the page said that it was on, with nothing saved
-  put_back: {file: site/offline.js, find: "await ask(r.active)", replace: "return"}
+  put_back: {file: site/offline.js, find: "ask(r.active)", replace: "0"}
   check: app phone tab
-  says: ["FAIL .*on again, on the same page"]
+  says: ["FAIL (.*on again, on the same page|could not finish: phone tab.*could not be saved)"]
+- id: two-clicks-at-once
+  what: On and off at the same time undid each other, and it said that it was on with nothing saved
+  put_back: [{file: site/offline.js, find: "const done = line.then(job);", replace: "const done = Promise.resolve().then(job);"}, {file: site/offline.js, find: "if (chosen()) return true;", replace: ""}]
+  check: app choosing
+  says: ["FAIL choosing: "]
+- id: app-loses-its-copy
+  what: Turning it off in a tab deleted the copy of the installed app, which shares it
+  put_back: {file: site/offline.js, find: "if (await caches.has(APP)) return false;", replace: ""}
+  check: app choosing
+  says: ["FAIL choosing: turning it off in a tab"]
+- id: button-that-hangs
+  what: Turning it off waited for a download that had stalled
+  put_back: {file: site/offline.js, find: "after(3000)", replace: "after(3e6)"}
+  check: app choosing
+  says: ["FAIL (choosing: turning it off does not wait|could not finish: choosing)"]
 - id: notice-with-a-connection
   what: The notice that What's new needs a connection could show to everybody, and no check looked
   put_back: {file: site/sw.js, find: 'path === "changes/") e.respondWith(open(request).catch(() => new', replace: 'path === "changes/") e.respondWith(Promise.resolve(new'}

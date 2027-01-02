@@ -1,49 +1,64 @@
 /* Offline is a choice: in a browser tab nothing is saved until somebody turns it on. This is the part without a button. The page with the button calls:
-     await offline.isOn()       whether the library is saved here, or is going to be
-     await offline.turnOn()     saves it, and is done when all of it is there. Fails when it could not be saved, and then it is off again
-     await offline.turnOff()    deletes everything that was saved
-     offline.can                false in a browser that can't do this: show no button
-     offline.always             true in the installed app, which always saves it (app.js): show no button there either
-   The choice is kept in this browser. Every visit to the library keeps the copy up to date, and brings it back when the browser threw it away. */
+     offline.isOn()             whether somebody chose it in this browser. True in the installed app
+     await offline.isSaved()    whether a whole copy is there. False while it is still saving, and when the browser threw the copy away
+     await offline.turnOn()     saves the library. True when all of it is there, false when it was turned off in the meantime. Fails when it could not be saved,
+                                and then it is off again. Takes as long as the download, at most 3 minutes
+     await offline.turnOff()    deletes what was saved, after 3 seconds in the background. False when the copy stays, because Speak Engineer is also installed here
+     offline.can                false when it can't be done, in this browser or because it is off for everybody (offline.yaml): show no button
+     offline.size               how much is downloaded, such as "1.6 MB"
+     offline.always             true in the installed app, which always saves the library (app.js): show no button there either
+   The choice is kept in this browser. Every visit to the library brings the copy up to date, or deletes what was left of it. */
 "use strict";
 const offline = (() => {
-  const root = new URL("./", document.currentScript.src), KEY = "se-offline", OURS = /^(speak-engineer|se)-([0-9a-f]{10}|app)$/;
-  const can = "serviceWorker" in navigator && "caches" in window, always = !!navigator.standalone || matchMedia("(display-mode:standalone)").matches;
-  const chosen = () => { try { return localStorage.getItem(KEY) === "on"; } catch { return false; } };
-  const choose = on => { try { if (on) localStorage.setItem(KEY, "on"); else localStorage.removeItem(KEY); } catch { } };
-  const start = () => navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" });
+  const root = new URL("./", document.currentScript.src), KEY = "se-offline", OURS = /^(speak-engineer|se)-[0-9a-f]{10}$/, APP = "speak-engineer-app";
+  const can = __OFFLINE__ && "serviceWorker" in navigator && "caches" in window, always = !!navigator.standalone || matchMedia("(display-mode:standalone)").matches;
+  const choice = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const chosen = () => choice() === "on";
+  const choose = how => { try { localStorage.setItem(KEY, how); } catch { } return choice() === how; };
+  const after = ms => new Promise(done => setTimeout(done, ms));
   const mine = async () => { const r = await navigator.serviceWorker.getRegistration(root); return r && r.scope === root.href ? r : null; };  // and not that of another site on this domain
+  const there = async () => (await caches.keys()).some(k => OURS.test(k));
+  const isSaved = async () => can && !!(await mine())?.active && await there();
   const ended = worker => new Promise(done => {
-    const look = () => { if (worker.state === "activated" || worker.state === "redundant") done(worker.state); };
+    const look = () => { if (worker.state === "activated" || worker.state === "redundant") done(); };
     worker.addEventListener("statechange", look); look();
   });
-  const there = async () => (await caches.keys()).some(k => OURS.test(k) && !k.endsWith("-app"));
   /* Somebody who turns it off and on again without leaving the page gets the same service worker back, which has nothing left. So it is asked to save. */
-  const ask = worker => new Promise(done => { const { port1, port2 } = new MessageChannel(); port1.onmessage = e => done(e.data); worker.postMessage("save", [port2]); });
-  const save = async () => {
-    const r = await start(), busy = r.installing || r.waiting; if (busy) await ended(busy);
-    if (r.active && !await there()) await ask(r.active);
-    if (!await there()) throw Error("The library could not be saved.");
-  };
-  const clear = async () => { for (const k of await caches.keys()) if (OURS.test(k)) await caches.delete(k); };
+  const ask = worker => new Promise(done => { const { port1, port2 } = new MessageChannel(); port1.onmessage = done; worker.postMessage("save", [port2]); });
 
-  const turnOff = async () => {
-    choose(false); if (!can) return;
-    const r = await mine(), busy = r && r.installing;
+  const save = async () => {
+    const r = await navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" }), busy = r.installing || r.waiting;
+    if (busy) await ended(busy);
+    if (r.active && !await there()) await Promise.race([ask(r.active), after(60e3)]);
+    if (!await isSaved()) throw Error("The library could not be saved.");
+  };
+  const remove = async () => {
+    if (chosen()) return true;  // turned on again in the meantime
+    if (await caches.has(APP)) return false;  // in Chrome, the installed app and the tabs share one copy
+    const clear = async () => { for (const k of await caches.keys()) if (OURS.test(k)) await caches.delete(k); };
+    const r = await mine(), busy = r?.installing;
     if (r) await r.unregister();
     await clear();
-    if (busy) { await ended(busy); if (!chosen()) await clear(); }  // it was still saving
+    if (busy) { await ended(busy); await clear(); }  // it was still saving
+    return true;
   };
+  /* One after the other: on and off at the same time would undo each other. */
+  let line = Promise.resolve();
+  const next = job => { const done = line.then(job); line = done.catch(() => { }); return done; };
+
   const turnOn = async () => {
-    choose(true);
+    const first = choice() === null;
+    if (!can || !choose("on")) throw Error("This browser does not save anything.");
     try {
-      await save();
-      if (!chosen()) await turnOff();  // turned off in the meantime
-    } catch (e) { await turnOff(); throw e; }
+      const done = next(async () => {
+        if (first && await mine()) await caches.open(APP);  // nobody chose it, and it is there: it belongs to an app from before January 2027
+        if (chosen()) await save();
+      });
+      await Promise.race([done, after(180e3).then(() => { throw Error("The connection is too slow to save the library."); })]);
+    } catch (e) { if (chosen()) await turnOff(); throw e; }
+    return chosen();
   };
-  return {
-    can, always, turnOn, turnOff,
-    isOn: async () => always || can && (chosen() || !!(await mine())?.active),
-    keep: () => { if (can && !always && chosen()) save().then(() => { if (!chosen()) return turnOff(); }).catch(() => { }); },
-  };
+  const turnOff = async () => { choose("off"); return can ? Promise.race([next(remove), after(3000).then(() => true)]) : true; };
+  const keep = () => { if (can && !always && choice()) next(chosen() ? save : remove).catch(() => { }); };
+  return { can, always, size: "__SIZE__", turnOn, turnOff, keep, isSaved, isOn: () => can && (always || chosen()) };
 })();
