@@ -488,6 +488,41 @@
   put_back: {file: site/search.js, find: "const full = typed?.includes(w) ? 1 : 0;", replace: "const full = 0;"}
   check: screens Library, a search by phrase
   says: ["do not find their word"]
+- id: note-fills-the-menu
+  what: The note of the owner stood open in the about menu, and made it so long that it covered nearly the whole screen of a phone
+  put_back: {file: site/words/index.html, find: '<div class="letter" hidden>', replace: '<div class="letter">'}
+  check: screens Library, about, its note
+  says: ["the note makes the about menu long"]
+- id: offline-texts-below-each-other
+  what: Everything that the offline switch can say took its own room, so the row was three times as high as its text. It never went live
+  put_back: {file: site/library.css, find: "#l-about .offline small{display:grid}", replace: ""}
+  check: screens Library, about, offline
+  says: ["under its name: the other texts take room too"]
+- id: one-script-takes-the-library-along
+  what: When offline.js did not arrive, the library stopped at its first 30 words and had no search
+  put_back: {file: site/library.js, find: 'if (typeof offline === "undefined") { at.hidden = true; return; }', replace: ""}
+  check: screens Library, about, offline, late
+  says: ["script error: offline is not defined"]
+- id: ready-with-nothing-saved
+  what: The offline switch said "Ready" without asking whether anything is saved
+  put_back: {file: site/library.js, find: 'say(saved ? "on" :', replace: 'say(true ? "on" :'}
+  check: screens Library, about, offline
+  says: ["when the browser threw the copy away, the offline switch says .Ready"]
+- id: switch-does-not-look-again
+  what: The offline switch kept saying what was true before, after another tab changed it
+  put_back: {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}
+  check: screens Library, about, offline
+  says: ["when another tab turned it off"]
+- id: press-before-the-script
+  what: A press on the offline switch before library.js was there got lost
+  put_back: {file: site/library.js, find: 'if (b.checked !== (at.dataset.now === "on")) press(); else look();', replace: "look();"}
+  check: screens Library, about, offline, late
+  says: ["a press on the offline switch before library.js is there gets lost"]
+- id: ready-before-it-looked
+  what: With the about menu open before library.js was there, the offline switch said "Ready" with nothing saved
+  put_back: [{file: site/library.js, find: "press(); else look();", replace: "press();"}, {file: site/library.js, find: '["storage", "focus", "pageshow"].forEach(n => addEventListener(n, () => look()));', replace: ""}]
+  check: screens Library, about, offline, late
+  says: ["with nothing saved, when the menu was open before library.js was there"]
 - id: words-jump-to-another-column
   what: In Safari, words jumped to another column after you chose the Words view
   put_back: {file: site/library.js, find: "const [from, to] = flows ? [{}, {}] : ", replace: "const [from, to] = "}
@@ -647,6 +682,11 @@
   put_back: {file: site/offline.js, find: "after(3000)", replace: "after(3e6)"}
   check: app choosing
   says: ["FAIL (choosing: turning it off does not wait|could not finish: choosing)"]
+- id: switch-that-does-nothing
+  what: The switch in the about menu and the part that saves were each tested alone, so one could stop calling the other and no check would see it
+  put_back: {file: site/library.js, find: "offline.turnOff().then(gone", replace: "Promise.resolve(true).then(gone"}
+  check: app switch on a phone
+  says: ["FAIL switch, .*off, and the copies"]
 - id: saves-forever
   what: The limit of 3 minutes for saving the library was gone, and no check looked
   put_back: {file: site/offline.js, find: "after(it.limit)", replace: "after(3e7)"}

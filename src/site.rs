@@ -728,10 +728,10 @@ pub fn build(root: &Path, o: &Options) -> String {
         _ => panic!("site/offline.yaml: write offline: on, or offline: off"),
     };
     let optional = root.join("site/offline.js").exists(); // a version from before it has to build too: its files stay on the site for a while (publish.rs)
+    // as GitHub sends it. The two pages come later, because they hold the name of offline.js: about 60 KB
+    let size: usize = files.todo.par_iter().filter(|f| saves(&f.0) && !f.0.starts_with("changes")).map(|f| zipped(&f.1)).sum();
+    let size = format!("{:.1} MB", (size + 60_000) as f64 / 1e6);
     if optional {
-        // as GitHub sends it. The two pages come later, because they hold the name of this file: about 60 KB
-        let size: usize = files.todo.par_iter().filter(|f| saves(&f.0) && !f.0.starts_with("changes")).map(|f| zipped(&f.1)).sum();
-        let size = format!("{:.1} MB", (size + 60_000) as f64 / 1e6);
         files.add("offline.js", slim(&mine("offline.js").replace("__OFFLINE__", if on { "true" } else { "false" }).replace("__SIZE__", &size)));
     }
     let offline: Vec<String> = files.names.iter().map(|n| n.1.clone()).filter(|n| saves(n) && !n.starts_with("changes")).collect(); // everything that is saved on a device: the library and the front page
@@ -772,6 +772,9 @@ pub fn build(root: &Path, o: &Options) -> String {
                 page = front_page(&by_id, &page);
             }
             let library = name == "words/index.html";
+            if library && !on {
+                page = re("(?s) *<!-- offline -->.*?<!-- /offline -->\n").replace(&page, "").into_owned(); // nothing to switch
+            }
             for (k, v) in [
                 ("__HEAD__", part("head")),
                 ("__CSS__", &style(&(css.replace("url(\"", &format!("url(\"{up}")) + &art_rules))),
@@ -797,6 +800,7 @@ pub fn build(root: &Path, o: &Options) -> String {
                 ("__REPO__", REPO_URL),
                 ("__SITE_URL__", SITE_URL),
                 ("__BASE__", BASE),
+                ("__SIZE__", &size.replace(' ', "&nbsp;")),
             ] {
                 if page.contains(k) {
                     page = page.replace(k, v);
