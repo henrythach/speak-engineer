@@ -22,7 +22,7 @@ const offline = (() => {
   const mine = async () => { const r = await navigator.serviceWorker.getRegistration(root); return r && r.scope === root.href ? r : null; };  // and not that of another site on this domain
   const there = async () => (await caches.keys()).some(k => OURS.test(k));
   const isSaved = async () => can && !!(await mine())?.active && await there();
-  /* The installed app says here when it was last opened (app.js too), because nothing tells us when somebody removes it. After 60 days without it, its copy may go. */
+  /* The installed app says here when it was last used (app.js too), because nothing tells us when somebody removes it. After 60 days without it, its copy may go. */
   const opened = async () => (await caches.open(APP)).put(SEEN, new Response(Date.now()));
   const installed = async () => Date.now() - await (await caches.match(SEEN, { cacheName: APP }))?.text() < 60 * 864e5;
   const ended = worker => new Promise(done => {
@@ -58,11 +58,15 @@ const offline = (() => {
     if (!can || !choose("on")) throw Error("This browser does not save anything.");
     try {
       const done = next(async () => {
-        if (first && await mine()) await opened();  // nobody chose it, and it is there: it belongs to an app from before January 2027
+        if (first && await mine() && !await caches.has(APP)) await opened();  // nobody chose it, and it is there: it belongs to an app from before January 2027
         if (chosen()) await save();
       });
       await Promise.race([done, after(it.limit).then(() => { throw Error("The connection is too slow to save the library."); })]);
-    } catch (e) { if (chosen()) await turnOff(); throw e; }
+    } catch (e) {
+      await after(100);  // somebody who leaves the page while it saves ends up here too, and then nothing may be turned off: the next page goes on with it
+      if (chosen()) await turnOff();
+      throw e;
+    }
     return chosen();
   };
   const turnOff = async () => { choose("off"); return can ? Promise.race([next(remove), after(3000).then(() => true)]) : true; };

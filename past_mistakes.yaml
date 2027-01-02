@@ -684,7 +684,7 @@
   says: ["FAIL (choosing: turning it off does not wait|could not finish: choosing)"]
 - id: switch-that-does-nothing
   what: The switch in the about menu and the part that saves were each tested alone, so one could stop calling the other and no check would see it
-  put_back: {file: site/library.js, find: "offline.turnOff().then(gone", replace: "Promise.resolve(true).then(gone"}
+  put_back: {file: site/library.js, find: "offline.turnOff().then(all", replace: "Promise.resolve(true).then(all"}
   check: app switch on a phone
   says: ["FAIL switch, .*off, and the copies"]
 - id: saves-forever
@@ -699,7 +699,7 @@
   says: ["FAIL choosing: a copy of an app that was removed"]
 - id: app-from-before-the-choice
   what: An app from before offline was a choice would have lost its copy to a tab beside it
-  put_back: {file: site/offline.js, find: "if (first && await mine())", replace: "if (false)"}
+  put_back: {file: site/offline.js, find: "if (first && await mine() && !await caches.has(APP))", replace: "if (false)"}
   check: app choosing
   says: ["FAIL choosing: turning it off leaves the copy of an app alone"]
 - id: notice-with-a-connection

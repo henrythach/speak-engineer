@@ -4,8 +4,10 @@
 "use strict";
 {
   const root = new URL("./", document.currentScript.src), AWAY = 60e3;
+  /* Tells sw.js that this is an app, and offline.js when it was last used. */
+  const used = () => { if ("caches" in window) caches.open("speak-engineer-app").then(c => c.put(new URL("opened", root), new Response(Date.now()))).catch(() => { }); };
   if ("serviceWorker" in navigator) addEventListener("load", () => {
-    caches.open("speak-engineer-app").then(c => c.put(new URL("opened", root), new Response(Date.now()))).catch(() => { });  // tells sw.js that this is an app, and offline.js when it was last opened
+    used();
     navigator.serviceWorker.register(new URL("sw.js", root), { updateViaCache: "none" }).catch(() => { });
   });
 
@@ -15,6 +17,7 @@
   ["pointerdown", "touchstart", "keydown", "wheel"].forEach(n => addEventListener(n, () => { touched = true; }, { passive: true, capture: true }));
   document.addEventListener("visibilitychange", async () => {
     if (document.hidden) { left = Date.now(); return; }
+    used();
     if (Date.now() - left < AWAY) return;
     touched = false;
     try {

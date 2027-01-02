@@ -448,6 +448,8 @@ fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     says("choosing: turning it off leaves the copy of an app alone that never said that it is one", !p.is("offline.turnOff()") && p.is("offline.isSaved()"));
     // Nothing tells us that somebody removed the app. An app that was not opened for 60 days may lose its copy.
     p.eval("() => caches.open('speak-engineer-app').then(c => c.put(new URL('../opened', location), new Response(Date.now() - 61 * 864e5)))");
+    p.eval("() => localStorage.removeItem('se-offline')"); // also when this tab never chose anything
+    p.eval("offline.turnOn().then(() => 0)");
     says("choosing: a copy of an app that was removed long ago can be deleted", p.is("offline.turnOff()") && p.num(LEFT) == 0.0);
     p.close();
 
@@ -795,9 +797,11 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     set(true, old); // any other version is a newer one
     p.eval("scrollTo(0, 5000)");
     p.pause(300);
+    p.eval("() => caches.open('speak-engineer-app').then(c => c.put(new URL('../opened', location), new Response(0)))");
     p.with(SLEEP, 0.5);
     p.pause(700);
     says("a short look at another app changes nothing", is_new(&p));
+    says("an app that stays open for months still counts as used", p.is("caches.match(new URL('../opened', location)).then(r => r.text()).then(t => t > 0)"));
     p.with(&format!("minutes => {{ ({SLEEP})(minutes); dispatchEvent(new Event('touchstart')); }}"), 5); // at once, before the answer can arrive
     p.pause(700);
     says("it does not reload while you are doing something", is_new(&p));
