@@ -1,0 +1,19 @@
+name: temporary try
+on:
+  push:
+    branches: [claude/project-thread-6ijepp]
+permissions:
+  contents: read
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/browser
+        with:
+          browser: webkit
+      - uses: ./.github/actions/speak
+      - run: timeout 480 target/release/speak app webkit
+        env:
+          TRY_OFF: 1

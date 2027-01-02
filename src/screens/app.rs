@@ -824,6 +824,53 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.close();
 }
 
+/// TEMPORARY: a worker that stays "installing" in WebKit after its page went away
+pub fn try_off(root: &Path, engine: &str) {
+    let tmp = std::env::temp_dir().join("speak-try");
+    let sites = Sites::build(root, &tmp, "", None);
+    let quick = tmp.join("quick");
+    std::process::Command::new("cp").arg("-r").arg(&sites.old).arg(&quick).status().unwrap();
+    let real = std::fs::read_to_string(quick.join("sw.js")).unwrap();
+    let edited = real.replace("await ask().catch(() => { })", "await Promise.race([ask().catch(() => { }), new Promise(d => setTimeout(d, 10000))])");
+    assert!(edited != real);
+    std::fs::write(quick.join("sw.js"), edited).unwrap();
+    let browser = Browser::launch(engine, &[]);
+    std::thread::scope(|s| {
+        for (name, folder, again) in [("as it is, stays", &sites.old, false), ("as it is, visits", &sites.old, true), ("limit, stays", &quick, false), ("limit, visits", &quick, true)] {
+            let browser = &browser;
+            s.spawn(move || {
+                for round in 1..=3 {
+                    let (url, how) = serve(How { under: "speak-engineer/", keep: 0, ..How::of(folder) });
+                    let library = format!("{url}words/");
+                    let p = window(browser, DESKTOP);
+                    let said = attempt(|| {
+                        p.goto(&library);
+                        ready(&p);
+                        p.eval("() => { offline.turnOn().catch(() => { }); }");
+                        p.goto(&library);
+                        let clock = std::time::Instant::now();
+                        ready(&p);
+                        let mut last = String::new();
+                        while clock.elapsed().as_secs() < 75 {
+                            let state = p.text("async () => { const r = await navigator.serviceWorker.getRegistration(); return [localStorage['se-offline'], offline.saving, r ? 'i:' + r.installing?.state + ' a:' + r.active?.state : 'none', (await caches.keys()).length + ' caches'].join(' | '); }");
+                            let n = { let h = how.lock().unwrap(); let c: Vec<_> = h.asked.iter().filter(|a| a.contains("/art/")).collect(); c.len() };
+                            let now = format!("{state} | {n} art files asked");
+                            if now != last { println!("TRY {name} {round}: {:.0}s {now}", clock.elapsed().as_secs_f32()); }
+                            last = now;
+                            if p.is("offline.isSaved()") { return; }
+                            p.pause(if again { 9000 } else { 1500 });
+                            if again { p.goto(&library); ready(&p); p.pause(1500); }
+                        }
+                    });
+                    println!("TRY {name} {round}: end {said:?}");
+                    p.close();
+                }
+            });
+        }
+    });
+    browser.close();
+}
+
 pub fn run(root: &Path, engines: &[String], against: &str, site: Option<&Path>) -> bool {
     look(root, engines, against, site, "", &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
 }
