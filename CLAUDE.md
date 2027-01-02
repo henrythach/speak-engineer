@@ -186,7 +186,7 @@ People import new releases over old ones. Anki matches notes by GUID and refuses
   choose: "<b>Debounce</b> when ... <b>Throttle</b> when ..."   # optional, X vs Y cards you pick between: when to use which, both names in bold
   story:                       # optional: one short origin or "did you know", fact-checked by reviewers who did not write it
     kind: origin               # origin or fact
-    text: "..."                # at most about 50 words; myths may only appear as myths
+    text: "..."                # at most about 50 words; myths, and what historians dispute, may only appear as such
     source: "Author, title, year"
     url: https://...           # a page that proves the text
   related: [throttle]          # ids; must exist somewhere in words/
