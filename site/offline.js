@@ -51,19 +51,20 @@ const offline = (() => {
     if (busy) { await ended(busy); await clear(); }  // it was still saving
     return true;
   };
-  /* One after the other: on and off at the same time would undo each other. */
+  /* One after the other, in all tabs together: on and off at the same time would undo each other. A tab where it hangs does not hold up the others for longer than the limit. */
   let line = Promise.resolve();
-  const next = job => { const done = line.then(job); line = done.catch(() => { }); return done; };
+  const limited = job => Promise.race([job(), after(it.limit).then(() => { throw Error("The connection is too slow to save the library."); })]);
+  const alone = job => navigator.locks ? navigator.locks.request(KEY, () => limited(job)) : limited(job);
+  const next = job => { const done = line.then(() => alone(job)); line = done.catch(() => { }); return done; };
 
   const turnOn = async () => {
     const first = choice() === null;
     if (!can || !choose("on")) throw Error("This browser does not save anything.");
     try {
-      const done = next(async () => {
+      await next(async () => {
         if (first && await mine() && !await caches.has(APP)) await opened();  // nobody chose it, and it is there: it belongs to an app from before January 2027
         if (chosen()) await save();
       });
-      await Promise.race([done, after(it.limit).then(() => { throw Error("The connection is too slow to save the library."); })]);
     } catch (e) {
       await after(100);  // somebody who leaves the page while it saves ends up here too, and then nothing may be turned off: the next page goes on with it
       if (chosen()) await turnOff();

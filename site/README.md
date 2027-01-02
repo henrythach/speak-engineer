@@ -125,6 +125,7 @@ target/release/speak serve                    # shows it at http://localhost:800
 Somebody who turns it on gets the library saved on their device, about 1.6 MB, in every browser. Nobody else does: most people only come to look. From then on the library and the front page open without a connection. `sw.js` does this, a service worker.
 
 - **Turning it on and off.** `offline.js` does it: `turnOn()`, `turnOff()`, and `isOn()`, for the page that has the button. Off deletes the copy at once.
+- **Leaving in the first tenth of a second.** When somebody turns it on and leaves the page before the service worker has begun, Safari's engine sometimes never starts it, until the browser is opened again. Nothing on a page can change that. The site works as before, and the switch says that it is not saved yet.
 - **The switch is in the about menu**, which opens from the info button on a phone and from the row under the topics on a wide screen. `first.js` draws it as you left it, and `library.js` makes it work. All it can say is in `words/index.html`.
 - **The installed app always saves it**, without a question (`app.js`), so there the row says so and has no switch (`offline.always`).
 - **Last of all.** `library.js` brings the copy up to date when everything on the page is there.

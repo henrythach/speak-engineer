@@ -669,9 +669,14 @@
   says: ["FAIL (.*on again, on the same page|could not finish: phone tab.*could not be saved)"]
 - id: two-clicks-at-once
   what: On and off at the same time undid each other, and it said that it was on with nothing saved
-  put_back: [{file: site/offline.js, find: "const done = line.then(job);", replace: "const done = Promise.resolve().then(job);"}, {file: site/offline.js, find: "if (chosen()) return true;", replace: ""}]
+  put_back: [{file: site/offline.js, find: "const done = line.then(() => alone(job));", replace: "const done = Promise.resolve().then(job);"}, {file: site/offline.js, find: "if (chosen()) return true;", replace: ""}]
   check: app choosing
   says: ["FAIL choosing: "]
+- id: tabs-undo-each-other
+  what: A tab that just opened and deleted what was left over undid what another tab turned on at that moment
+  put_back: {file: site/offline.js, find: "navigator.locks ?", replace: "false ?"}
+  check: app choosing
+  says: ["FAIL choosing: a second tab"]
 - id: app-loses-its-copy
   what: Turning it off in a tab deleted the copy of the installed app, which shares it
   put_back: {file: site/offline.js, find: "if (await installed()) return false;", replace: ""}

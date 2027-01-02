@@ -402,6 +402,24 @@ fn choosing(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says:
     let (said, real) = (p.text("offline.size"), weight(&sites.old) as f64 / 1e6);
     says(&format!("choosing: the size that it gives, {said}, is the real one"), said.trim_end_matches(" MB").parse::<f64>().is_ok_and(|n| (n - real).abs() < 0.1));
     p.eval("offline.turnOn().then(() => 0)");
+    p.eval("offline.turnOff().then(() => 0)");
+    // Another tab opens, and deletes what was left over just when this one is turned on.
+    let other = p.beside();
+    other.goto(&library);
+    ready(&other);
+    other.until("offline.looked");
+    other.eval("() => { const real = caches.match.bind(caches); caches.match = async (...a) => { await new Promise(r => setTimeout(r, 200)); return real(...a); }; }"); // on a slow device
+    let mut good = 0;
+    for _ in 0..3 {
+        other.eval("() => { offline.keep(); }");
+        let on = p.is("offline.turnOn().catch(() => false)");
+        p.pause(700);
+        good += (on && p.is("offline.isSaved()")) as usize;
+        p.eval("offline.turnOff().then(() => 0)");
+    }
+    says(&format!("choosing: a second tab that opens does not undo what you turn on ({good} of 3)"), good == 3);
+    other.leave();
+    p.eval("offline.turnOn().then(() => 0)");
     for (name, js) in [("off and on at once", "[offline.turnOff(), offline.turnOn()]"), ("off, on, off, and on", "[offline.turnOff(), offline.turnOn(), offline.turnOff(), offline.turnOn()]")] {
         p.eval(&format!("Promise.allSettled({js}).then(() => 0)"));
         says(&format!("choosing: {name}, and it is on, with everything saved"), p.is(IS));
@@ -586,11 +604,20 @@ fn switch(browser: &Browser, (size, who, about): ((i64, i64), &str, &str), url: 
     p.click("#l-offline");
     says(&format!("switch, {who}: what one tab turns on or off, the other tab says too"), told && now(&other, "off"));
     other.leave();
+    // On again, and away from the page while it saves. Not in the first tenth of a second: when you leave before the service worker has begun,
+    // WebKit never starts it, and nothing on a page can change that until the browser is opened again (January 2027)
+    how.lock().unwrap().asked.clear();
     p.click("#l-offline");
+    for _ in 0..100 {
+        if how.lock().unwrap().asked.iter().any(|a| a.contains("/art/")) {
+            break;
+        }
+        p.pause(20);
+    }
 
     set(true, &sites.new);
     menu(&p);
-    now(&p, "on");
+    says(&format!("switch, {who}: left while it was saving, the next page finishes it"), now(&p, "on"));
     p.click("#l-offline");
     says(&format!("switch, {who}: off, and the copies of both versions are gone"), now(&p, "off") && gone(&p));
     set(true, &sites.old);
