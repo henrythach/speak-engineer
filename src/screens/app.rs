@@ -824,66 +824,6 @@ fn app(browser: &Browser, url: &str, how: &Mutex<How>, sites: &Sites, says: &mut
     p.close();
 }
 
-/// TEMPORARY: how does a worker that stays "installing" in WebKit get going again?
-pub fn try_off(root: &Path, engine: &str) {
-    let tmp = std::env::temp_dir().join("speak-try");
-    let sites = Sites::build(root, &tmp, "", None);
-    let browser = Browser::launch(engine, &[]);
-    const STATE: &str = "async () => { const r = await navigator.serviceWorker.getRegistration(); return [localStorage['se-offline'], offline.saving, r ? 'i:' + r.installing?.state + ' a:' + r.active?.state : 'none', (await caches.keys()).length + ' caches'].join(' | '); }";
-    std::thread::scope(|s| {
-        for name in ["visits", "again", "new tab", "off"] {
-            let (browser, sites) = (&browser, &sites);
-            s.spawn(move || {
-                let (mut stuck, start) = (0, std::time::Instant::now());
-                for round in 1..=30 {
-                    if stuck == 3 || start.elapsed().as_secs() > 330 { break; }
-                    let (url, how) = serve(How { under: "speak-engineer/", keep: 0, ..How::of(&sites.old) });
-                    let library = format!("{url}words/");
-                    let mut p = window(browser, DESKTOP);
-                    let said = attempt(|| {
-                        p.goto(&library);
-                        ready(&p);
-                        p.eval("() => { offline.turnOn().catch(() => { }); }");
-                        p.pause(round * 20 % 100);
-                        p.goto(&library);
-                        ready(&p);
-                        p.until("offline.looked");
-                        p.pause(8000);
-                        p.is("offline.isSaved()")
-                    });
-                    if said != Ok(false) { println!("TRY {name} {round}: fine {said:?}"); p.close(); continue; }
-                    stuck += 1;
-                    let asked = || how.lock().unwrap().asked.iter().filter(|a| a.contains("/art/")).count();
-                    let say = |p: &Page, what: &str| println!("TRY {name} {round}: {what}: {:?} | {} art", attempt(|| p.text(STATE)), asked());
-                    say(&p, "stuck");
-                    for n in 1..=4 {
-                        let done = attempt(|| match name {
-                            "visits" => { p.goto(&library); ready(&p); p.pause(7000); }
-                            "again" => {
-                                let t = p.text("async () => { const slow = ms => new Promise(d => setTimeout(() => d('slow'), ms)); const r = await navigator.serviceWorker.getRegistration(); const un = r ? await Promise.race([r.unregister(), slow(4000)]) : 'none'; const re = await Promise.race([navigator.serviceWorker.register('../sw.js', { updateViaCache: 'none' }).then(() => 'registered', String), slow(4000)]); return un + ' ' + re; }");
-                                println!("TRY {name} {round}:   {t}");
-                                p.pause(5000);
-                            }
-                            "off" => { let t = p.text("offline.turnOff().then(String)"); println!("TRY {name} {round}:   off {t}"); p.goto(&library); ready(&p); p.pause(5000); }
-                            _ => {}
-                        });
-                        if name == "new tab" {
-                            let q = p.beside();
-                            let old = std::mem::replace(&mut p, q);
-                            old.leave();
-                            let _ = attempt(|| { p.goto(&library); ready(&p); p.pause(7000); });
-                        }
-                        say(&p, &format!("after {n} {done:?}"));
-                        if name != "off" && p.is("offline.isSaved()") { break; }
-                    }
-                    p.close();
-                }
-            });
-        }
-    });
-    browser.close();
-}
-
 pub fn run(root: &Path, engines: &[String], against: &str, site: Option<&Path>) -> bool {
     look(root, engines, against, site, "", &std::env::temp_dir().join(format!("speak-app-{}", std::process::id())), &|line| println!("{line}"))
 }
